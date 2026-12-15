@@ -6,7 +6,9 @@
 
 /* Set the scene position record: state word 1, x = 0x15, y = 8. */
 void set_home_walk_in_target_two(void) {
-    *(s32 *)town_scene_root->position = 1;
+    s32 *state = &town_scene_root->position->script_var_0;
+
+    *state = 1;
     town_scene_root->position->x = 0x15;
     town_scene_root->position->y = 8;
 }

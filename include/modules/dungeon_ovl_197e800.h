@@ -396,7 +396,6 @@ s32 project_and_queue_semitransparent_quad(Quad *quad, ObjectPosition *unused, S
 void create_terrain_tile_quad(s16 tile_x, s32 tile_y, ObjectPosition *origin);
 void interpolate_target_and_finish_transition(State *state, Target *target, SpriteFrameState *color);
 void *allocate_nine_position_objects(ObjectPosition *position);
-typedef struct Bank56Counter { u16 value; u16 rest[4]; } Bank56Counter;
 extern s16 terrain_effect_update_count;
 extern void *bright_effect_source_actor;
 extern void *bright_effect_attacker_actor;
@@ -404,7 +403,7 @@ extern u8 brightening_effect_ellipse_data[];
 extern u16 terrain_effect_height_grid[8][8];
 extern s32 terrain_effect_cell_surfaces[7][8];
 extern s32 brightening_effect_fade_tick;
-extern Bank56Counter brightening_effect_update_count;
+extern s16 brightening_effect_update_count;
 extern u8 bright_effect_config_byte;
 extern s32 bright_effect_sprite_source;
 extern u16 bright_effect_height_samples[];

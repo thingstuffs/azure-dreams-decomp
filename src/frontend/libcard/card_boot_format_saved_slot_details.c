@@ -132,8 +132,7 @@ void card_boot_format_saved_slot_details(CardFileListPanel *record) {
     assetSlot->display.block->fields.y = 0x130;
     do {
         assetSlot = record->pointers[11 + value];
-        recordData = (CardSaveSlot *)((record->selected_slot * sizeof(*recordData)) + (u32)loop_base);
-        if (recordData->fields.icon_flags & (one << value)) {
+        if (loop_base[record->selected_slot].fields.icon_flags & (one << value)) {
             displayValue = *tableCursor;
         } else {
             displayValue = global_table[8];

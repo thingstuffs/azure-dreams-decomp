@@ -34,6 +34,10 @@ void update_slot_machine(SlotMachineBody *self, ObjectPosition *position)
     s16 *payout_digits;
     s32 bet_state;
     ObjectNodeHeader *effect_obj;
+    /* Field pointers: as member stores, the bet, timer and state writes move across the scalar coin total. */
+    u16 *bet;
+    s16 *ticks;
+    s16 *state;
 
     input = &D_8012F130;
     state_or_buttons = self->state;
@@ -59,9 +63,12 @@ void update_slot_machine(SlotMachineBody *self, ObjectPosition *position)
         D_801328F8[0] = 0;
         func_80244588();
         COUNT_STORE(COUNT_VALUE - 1000);
-        *(u16 *)((u8 *)self + 0x64) = 1; /* BYTES: as a member store it is reordered against the coin total update */
-        *(u16 *)((u8 *)self + 0x5E) = 5; /* BYTES: as a member store it is reordered against the coin total update */
-        *(s16 *)((u8 *)self + 0x5C) = 2; /* BYTES: as a member store it is reordered against the coin total update */
+        bet = &self->bet;
+        *bet = 1;
+        ticks = &self->ticks;
+        *ticks = 5;
+        state = &self->state;
+        *state = 2;
         return;
 
     case 2:
@@ -82,7 +89,8 @@ void update_slot_machine(SlotMachineBody *self, ObjectPosition *position)
                 if (COUNT_VALUE < 1000U) {
                     return;
                 }
-                ++*(u16 *)((u8 *)self + 0x64); /* BYTES: as a member store it is reordered against the coin total update */
+                bet = &self->bet;
+                ++*bet;
                 {
                     u32 *balance = &scene_value_total;
                     COUNT_STORE(*balance - 1000);
@@ -96,7 +104,8 @@ void update_slot_machine(SlotMachineBody *self, ObjectPosition *position)
              (self->ticks <= 0))) {
             if (self->bet >= 2U) {
                 COUNT_STORE(COUNT_VALUE + 1000);
-                (*(u16 *)((u8 *)self + 0x64))--; /* BYTES: as a member store it is reordered against the coin total update */
+                bet = &self->bet;
+                (*bet)--;
                 return;
             }
         }

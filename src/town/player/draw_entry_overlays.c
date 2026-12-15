@@ -36,7 +36,7 @@ typedef struct S_800970FC_8 {
    /* late_entry in draw_entry_overlays */
 
 
-#define CUR_CTX (*page_state)
+#define CUR_CTX (work->draw_buffer)
 #define CUR_PAGE (g_game_work.draw_buffer)
 
 /* Draws the entry and its height-dependent textured and solid overlays. */
@@ -73,8 +73,9 @@ s32 draw_entry_overlays(void) {
     ObjectPosition *coord;
     PlayerOverlayTextureRect *texture_rect;
     SpriteFrameState *draw_entry;
+    u16 *draw_flags; /* the flags read goes through it: as a member read it moves above the scratchpad stores */
     GpuContext *draw_ctx;
-    GpuContext **page_state;
+    GameWork *work;
     SpriteQuadScratch *scratch_control;
     s16 *scratch_x;
     s16 *scratch_y;
@@ -82,7 +83,7 @@ s32 draw_entry_overlays(void) {
     u32 rect_height;
     u32 fill_height;
 
-    page_state = &g_game_work.draw_buffer;
+    work = &g_game_work;
     entry = &reference_tile_object;
     alternate_page = CUR_PAGE != upper_draw_context;
     rotation = entry->depth_bias;
@@ -167,7 +168,7 @@ s32 draw_entry_overlays(void) {
                     textured->x3 = (s16) (quad_x + rect_width);
                     rect_height = 0;
                     rect_height = rect->unk_06;
-                    *(s16 *)((u8 *)textured + 0x22) = (s16) (rect_y + rect_height);
+                    textured->y3 = (s16) (rect_y + rect_height);
                     AddPrim(&CUR_CTX->orderTag[496], textured);
                     flat = CUR_CTX->packetCursor;
                     CUR_CTX->packetCursor = flat + 1;
@@ -193,7 +194,7 @@ s32 draw_entry_overlays(void) {
                     flat->x3 = (s16) (quad_x + rect_width);
                     fill_height = 0;
                     fill_height = rect->unk_06;
-                    *(s16 *)((u8 *)flat + 0x16) = (s16) (rect_y + fill_height);
+                    flat->y3 = (s16) (rect_y + fill_height);
                     AddPrim(&CUR_CTX->orderTag[496], flat);
                     flat = CUR_CTX->packetCursor;
                     CUR_CTX->packetCursor = flat + 1;
@@ -215,7 +216,7 @@ s32 draw_entry_overlays(void) {
                     flat->x3 = (s16) (quad_x + rect_width);
                     rect_height = 0;
                     rect_height = rect->unk_06;
-                    *(s16 *)((u8 *)flat + 0x16) = (s16) (rect_y + rect_height);
+                    flat->y3 = (s16) (rect_y + rect_height);
                     AddPrim(&CUR_CTX->orderTag[496], flat);
                     primitive = CUR_CTX->packetCursor;
                     CUR_CTX->packetCursor = (primitive + 0xC);
@@ -239,7 +240,8 @@ s32 draw_entry_overlays(void) {
                 *scratch_x = draw_x;
                 *scratch_y = draw_y;
                 draw_entry->tpage_abr = 0x40U;
-                draw_entry->flags = (u16) ((*(u16 *)((u8 *)draw_entry + 0x14)) | 0xC);
+                draw_flags = &draw_entry->flags;
+                draw_entry->flags = (u16) (*draw_flags | 0xC);
                 draw_sprite_parts(0, draw_entry, 0x1F0);
                 scratch_x = (void *)0;
                 scratch_y = (void *)0;
@@ -248,7 +250,8 @@ s32 draw_entry_overlays(void) {
                 *scratch_x = draw_x;
                 *scratch_y = draw_y;
                 draw_entry->tpage_abr = 0x20U;
-                draw_entry->flags = (u16) ((*(u16 *)((u8 *)draw_entry + 0x14)) & 0xFFF3);
+                draw_flags = &draw_entry->flags;
+                draw_entry->flags = (u16) (*draw_flags & 0xFFF3);
                 draw_sprite_parts(0, draw_entry, 0x1F0);
                 draw_ctx = CUR_CTX;
                 draw_entry->flags = saved_flags;
@@ -273,7 +276,7 @@ s32 draw_entry_overlays(void) {
                 flat->y2 = bottom;
                 flat->x3 = (s16) (quad_x + texture_rect->width);
                 bottom = texture_top + texture_rect->height;
-                *(s16 *)((u8 *)flat + 0x16) = bottom;
+                flat->y3 = bottom;
                 AddPrim(&CUR_CTX->orderTag[496], flat);
                 primitive = CUR_CTX->packetCursor;
                 CUR_CTX->packetCursor = (primitive + 0xC);

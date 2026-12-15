@@ -24,7 +24,7 @@ static ObjectNodeHeader *create_catalog_display_node(ObjectNodeHeader *owner) {
         if (initialize_catalog_display_nodes(payload) != 0) {
             animation_tick_scale = 1;
             initialize_catalog_glyph_cache();
-            node->sprite = (u8 *)node + 0x68;
+            node->sprite = &payload->links;
             initialize_catalog_state(payload);
             register_node(node, draw_tinted_node_sprites_scratch);
             node->update_callback = &D_80126704;

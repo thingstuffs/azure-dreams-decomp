@@ -88,19 +88,17 @@ void apply_entity_effects(void *entity)
 
     {
         s32 slot_index = 2;
-        u8 *slot;
 
         do {
-            slot = (u8 *)actor + slot_index * 3;
-            if (slot[8] != 0) {
+            if (actor->abilities[slot_index].id != 0) {
                 if (actor->status_flags & 0x80) {
-                    boosted_stat = slot[0xA] * 2;
+                    boosted_stat = actor->abilities[slot_index].stored_level * 2;
                     if (boosted_stat >= 0x64) {
                         boosted_stat = 0x63;
                     }
-                    slot[9] = boosted_stat;
+                    actor->abilities[slot_index].effective_level = boosted_stat;
                 } else {
-                    slot[9] = slot[0xA];
+                    actor->abilities[slot_index].effective_level = actor->abilities[slot_index].stored_level;
                 }
             }
             slot_index--;

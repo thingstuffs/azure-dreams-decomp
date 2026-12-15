@@ -62,7 +62,7 @@ void update_directional_actor_effect(void *object)
     switch (state) {
     case 0:
         row_index = 0;
-        brightening_effect_update_count.value = 1;
+        brightening_effect_update_count = 1;
         config_byte = object_bytes->spell.variant;
         D_80027328 = 0;
         source_obj = object_bytes->spell.caster;
@@ -125,7 +125,7 @@ void update_directional_actor_effect(void *object)
                             /* fallthrough */
 
     case 3:
-        if ((s16)brightening_effect_update_count.value == 0) {
+        if (brightening_effect_update_count == 0) {
             restore_saved_map_tile_region();
             object_bytes->spell.phase++;
         }
@@ -1550,12 +1550,12 @@ void update_rotating_fading_tile_quad(TerrainTileQuadBody *quad, ObjectPosition 
         fade_out_ticks = (u16)quad_body->ticks_left - 1;
         quad_body->ticks_left = fade_out_ticks;
         if ((fade_out_ticks << 0x10) <= 0) {
-            remaining_count = (s16)brightening_effect_update_count.value;
+            remaining_count = brightening_effect_update_count;
             if (remaining_count != 0) {
-                effect_count = brightening_effect_update_count.value - 1;
-                brightening_effect_update_count.value = effect_count;
+                effect_count = brightening_effect_update_count - 1;
+                brightening_effect_update_count = effect_count;
                 if ((s16)effect_count == 1) {
-                    brightening_effect_update_count.value = 0U;
+                    brightening_effect_update_count = 0U;
                 }
             }
             NODE_HEADER(quad)->flags |= 0x8000;
@@ -1769,7 +1769,7 @@ void create_terrain_tile_quad(s16 tile_x, s32 tile_y, ObjectPosition *origin) {
         quad->part.data.texture.height = height_tr;
         sprite->source = &quad->part;
         quad->ticks_left = 8;
-        brightening_effect_update_count.value = (s16) ((*(u16 *)((s16 *)&brightening_effect_update_count)) + 1);
+        brightening_effect_update_count++;
     }
 }
 #include "shared/entity_objects.h"

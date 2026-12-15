@@ -46,10 +46,9 @@ void update_picket_spell_leap(ActorRecord *action, ObjectPosition *motion, Sprit
     dir_x_table = dir_step_x;
     angle = actor->facing;
     dir_offset = angle >> 8;
-    dir_offset &= 0xE;
-    dir_x = dir_x_table[dir_offset >> 1];
-    dir_offset += (u32)dir_step_y;
-    dir_y = *(s16 *)dir_offset;
+    dir_offset = (dir_offset & 0xE) >> 1;
+    dir_x = dir_x_table[dir_offset];
+    dir_y = dir_step_y[dir_offset];
     timer = action->action_timer;
     state = action->action_phase;
     action->action_timer = timer - 1;

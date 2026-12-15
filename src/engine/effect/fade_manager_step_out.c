@@ -12,6 +12,7 @@ extern s32 D_800814A0;
 void fade_manager_step_out(FadeManagerBody *manager, ObjectPosition *unused, SpriteFrameState *data) {
     s32 intensity = data->color.c.b;
     s32 countdown = data->scale_x;
+    u16 *flags;
 
     intensity -= 0x10;
     countdown -= 0x200;
@@ -28,7 +29,8 @@ void fade_manager_step_out(FadeManagerBody *manager, ObjectPosition *unused, Spr
     }
 
     unlink_node_if_registered(manager);
-    /* BYTES: NODE_HEADER(manager)->flags |= NODE_REMOVE schedules the D_800814A0 load before the flag store; the halfword store through manager - 2 keeps retail order */
-    *(u16 *)((u8 *)manager - 2) |= NODE_REMOVE;
+    /* Removal mark through a flags pointer: as a member store, the D_800814A0 load moves above it. */
+    flags = &NODE_HEADER(manager)->flags;
+    *flags |= NODE_REMOVE;
     D_800814A0 |= OBJECT_REMOVE_PENDING;
 }

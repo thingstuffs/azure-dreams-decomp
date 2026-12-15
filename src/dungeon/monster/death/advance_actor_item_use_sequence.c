@@ -102,11 +102,11 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
                     }
                 } else {
                     SpriteFrameState *item_id;
-                    u8 *item_defs;
+                    DefEntry *item_defs;
 
                     item_defs = item_action_definitions;
                     item_id = (SpriteFrameState *)(*item_slot);
-                    if (item_defs[((u8)item_id) * 20 + 0x12] == 2) {
+                    if (item_defs[(u8)item_id].kind == 2) {
                         target = (actor->target);
                         if (target != 0) {
                             item_id = NODE_HEADER(target)->sprite;

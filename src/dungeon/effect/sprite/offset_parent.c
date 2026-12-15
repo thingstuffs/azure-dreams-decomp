@@ -13,7 +13,7 @@ s32 project_linked_vertical_point_quads(void *sprite_data, ObjectPosition *posit
     ScreenPoint16 screen_points[2];
     Row_818E6F98_WorkOutput scratch;
     DirectionalEffectWork *effect;
-    GpuContext **state_address;
+    GameWork *work;
     ScreenPoint16 *screen_base;
     s32 *scratch_base;
     ScreenPoint16 *screen_cursor;
@@ -32,7 +32,7 @@ s32 project_linked_vertical_point_quads(void *sprite_data, ObjectPosition *posit
     u16 center_x;
     u32 table_offset;
 
-    state_address = &g_game_work.draw_buffer;
+    work = &g_game_work;
     screen_base = screen_points;
     scratch_base = scratch.w;
 loop:
@@ -53,7 +53,7 @@ loop:
 
     width = screen_points[0].vy - screen_points[1].vy;
     if (ordering_index < 0x1E0U) {
-        state = *state_address;
+        state = work->draw_buffer;
         slot = state->packetCursor;
         state->packetCursor = slot + 1;
         primitive = &slot->quad;
@@ -86,12 +86,12 @@ loop:
         primitive->v0 = primitive->v2 = uv_low;
         primitive->v1 = primitive->v3 = uv_high;
 
-        table_state = *state_address;
-        /* A word store here preserves the draw-buffer reload before the bucket update. */
-        *(u32 *)primitive = (primitive->tag & 0xFF000000) |
+        table_state = work->draw_buffer;
+        /* The draw buffer is read through the GameWork record, so it is reloaded after this tag store. */
+        primitive->tag = (primitive->tag & 0xFF000000) |
             (*(u32 *)((u8 *)&table_state->orderTag[GPU_ORDER_DEPTH_BASE] + table_offset) &
              0x00FFFFFF);
-        table_state = *state_address;
+        table_state = work->draw_buffer;
         *(u32 *)((u8 *)&table_state->orderTag[GPU_ORDER_DEPTH_BASE] + table_offset) =
             (*(u32 *)((u8 *)&table_state->orderTag[GPU_ORDER_DEPTH_BASE] + table_offset) & 0xFF000000) |
             ((u32)primitive & 0x00FFFFFF);

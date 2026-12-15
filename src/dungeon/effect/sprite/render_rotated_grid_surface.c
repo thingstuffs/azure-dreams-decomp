@@ -9,7 +9,7 @@ s32 render_rotated_grid_surface(DirectionalGridEffectBody *node) {
     SVECTOR *source_points;
     u8 *grid_row;
     s32 ring_x;
-    GpuContext **render_context;
+    GameWork *work;
     s32 grid_origin;
     SVECTOR *rotated_points;
     u8 *grid;
@@ -26,7 +26,7 @@ s32 render_rotated_grid_surface(DirectionalGridEffectBody *node) {
     source_points = frame.source;
     rotated_points = frame.rotated;
     grid = (u8 *)frame.screen;
-    render_context = &g_game_work.draw_buffer;
+    work = &g_game_work;
     grid_origin = -720;
     for (;;) {
         object = node;
@@ -175,7 +175,7 @@ s32 render_rotated_grid_surface(DirectionalGridEffectBody *node) {
                 ring = side * 4;
                 do {
                     {
-                        GpuContext *context = *render_context;
+                        GpuContext *context = work->draw_buffer;
                         PolyFT4 *quad = context->packetCursor;
                         u8 *top_pair;
                         u32 link;
@@ -214,11 +214,11 @@ s32 render_rotated_grid_surface(DirectionalGridEffectBody *node) {
                             quad->xy3 = bottom_right;
                         }
                         link = ((quad->tag & tag_mask)
-                            | ((*render_context)->orderTag[GPU_ORDER_DEPTH_BASE] & address_mask));
-                        *(s32 *)quad = (s32)link;
+                            | (work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] & address_mask));
+                        quad->tag = link;
                         point_index += 1;
-                        (*render_context)->orderTag[GPU_ORDER_DEPTH_BASE] =
-                            ((*render_context)->orderTag[GPU_ORDER_DEPTH_BASE] & tag_mask) | ((s32) quad & address_mask);
+                        work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] =
+                            (work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] & tag_mask) | ((s32) quad & address_mask);
                     }
                 } while (point_index < 0xF);
                 side += 1;
