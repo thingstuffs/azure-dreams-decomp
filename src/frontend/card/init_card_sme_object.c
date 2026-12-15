@@ -18,7 +18,7 @@ struct CardDevSmeObject {
 ObjectNodeHeader *init_card_sme_object(struct CardDevLoadNode *owner) {
     ObjectNodeHeader *obj = &card_sme_object.node;
     CardDevMenu4 *card_state = NODE_BODY(obj);
-    s32 state_value;
+    MenuDisplayNode *state_value;
 
     if (func_80047FD8(obj) == 0) {
         obj = func_8003C714(0, obj, 0x68);
@@ -39,7 +39,7 @@ ObjectNodeHeader *init_card_sme_object(struct CardDevLoadNode *owner) {
     card_dev_init_sme_menu_entries(card_state, 4);
     obj->sprite = (struct SpriteFrameState *)&card_state->frame;
     state_value = dispatch_context_through_four_entry_table(card_state->entries);
-    card_state->frame.unk_0C = state_value;
+    card_state->frame.next = state_value;
     card_dev_prepare_save_heading_layout(card_state, owner);
     return obj;
 }

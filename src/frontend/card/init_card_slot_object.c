@@ -33,7 +33,7 @@ ObjectNodeHeader *init_card_slot_object(ObjectNodeHeader *owner)
     }
     card_dev_init_slot_entry_tables(slot_state, 4);
     base->sprite = (struct SpriteFrameState *)&slot_state->frame;
-    slot_state->frame.unk_0C = card_dev_bind_slot_rows_template(slot_state->entry_table);
+    slot_state->frame.next = card_dev_bind_slot_rows_template(slot_state->entry_table);
     func_80407688(slot_state, owner);
     base->update_callback = card_dev_advance_slot_stream_pair;
     return base;

@@ -1,3 +1,4 @@
+#include "dungeon/actor.h"
 #include "shared/audio_commands.h"
 #include "shared/sound_state.h"
 #include "dungeon/globals.h"
@@ -34,8 +35,7 @@ struct ObjectPosition;
 
 extern s32 lookup_masked_byte_table(ActorRecord *actor);
 #include "dungeon/level/unlink_entity_node_api.h"
-extern void *advance_staged_entity_load(); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
-extern void *create_status_linked_render_effect();
+#include "dungeon/actor/state/create_status_linked_render_effect_api.h"
 #include "dungeon/monster/unicorn/update_tinted_sprite_effect.h"
 
    /* the 0x2 bytes before arg0 in update_unicorn_transition, addressed as arg0[-1] */

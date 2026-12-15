@@ -12,7 +12,7 @@ struct Entry;
 s32 register_node(struct ObjectNodeHeader *entry, void *registration_id); /* extern */
 
 /* Create an object with the supplied position and render settings, and clear its status flag. */
-void *create_status_linked_render_effect(ObjectPosition *source_pos, s32 render_param, s16 initial_state, s8 *status) {
+void *create_status_linked_render_effect(ObjectPosition *source_pos, void *render_param, s16 initial_state, s8 *status) {
     ObjectNodeHeader *object;
     StatusLinkedRenderBody *body;
     SpriteFrameState *render_data;

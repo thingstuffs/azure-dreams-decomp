@@ -52,7 +52,6 @@ s32 lookup_masked_byte_table(ActorRecord *actor);  /* extern */
 #include "dungeon/level/unlink_entity_node_api.h"                      /* extern */
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"             /* extern */
 #include "dungeon/item/decrement_monster_entry_count_api.h"                 /* extern */
-#include "dungeon/actor/advance_staged_entity_load_api.h"                /* extern */
 #include "dungeon/select_nearby_target_and_initialize_slot_api.h" /* extern */
 
 extern s16 kid_effect_depth_offset;
@@ -202,7 +201,7 @@ void advance_actor_replacement_sequence(ActorRecord *state, ObjectPosition *posi
         sprite->unk_10 = (s32) (sprite->unk_10 | 0x80000000);
         return;
     case 7:
-        new_actor = advance_staged_entity_load((s32)(entity), actor);
+        new_actor = advance_staged_entity_load(entity, actor);
         actor->target = new_actor;
         if (new_actor == NULL) {
             return;

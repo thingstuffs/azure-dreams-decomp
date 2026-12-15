@@ -113,7 +113,7 @@ void sound_set_cd_cue_parameters(int value_0, int value_1, int value_2, int valu
 s32 lookup_masked_byte_table(ActorRecord *actor);
 #include "dungeon/level/unlink_entity_node_api.h"
 void decrement_monster_entry_count(s16 requested_id, s16 requested_type);
-void * create_status_linked_render_effect(struct ObjectPosition *source_pos, s32 render_param, s16 initial_state, s8 *status);
+#include "dungeon/actor/state/create_status_linked_render_effect_api.h"
 extern u8 clown_direction_frames[];
 extern u8 clown_alt_direction_frames[];
 extern ActorActionHandler clown_callbacks[];

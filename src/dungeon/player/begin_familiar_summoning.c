@@ -23,7 +23,7 @@ s32 begin_familiar_summoning(ActorRecord *record, ObjectPosition *unused_positio
     s32 direction_index;
     s32 condition;
     s8 next_y;
-    CarriedThrowParameters *child;
+    ActorRecord *child;
 
     status = 0;
     child = ((PlayerRecord *)record)->unk_124;
@@ -31,7 +31,8 @@ s32 begin_familiar_summoning(ActorRecord *record, ObjectPosition *unused_positio
     record->action_phase = 0;
     record->unk_8C.word = 0;
     if (child != 0) {
-        value = child->species;
+        /* The carried kind byte is -1 on a dropped-item body: read it signed. */
+        value = (s8)child->species;
         value = value > 0;
         status = value;
     }

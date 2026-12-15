@@ -98,7 +98,7 @@ void sound_set_cd_cue_parameters(int value_0, int value_1, int value_2, int valu
 s32 lookup_masked_byte_table(ActorRecord *actor);
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "dungeon/item.h"
-void *create_status_linked_render_effect();
+#include "dungeon/actor/state/create_status_linked_render_effect_api.h"
 extern u8 griffon_direction_frames[];
 extern u8 griffon_frame_set_3[];
 extern ActorActionHandler griffon_behavior_handlers[];

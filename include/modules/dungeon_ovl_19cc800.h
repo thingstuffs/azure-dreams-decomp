@@ -21,12 +21,8 @@ extern s16 warp_trail_spawn_counter;
 extern u8 warp_sprite_entries[12];
 extern s32 warp_position_phase;
 extern u8 warp_attack_option;
-/* Each warp piece supplies its animation table at +0x0C of the 16-byte sprite source. */
-typedef struct WarpPieceSlot {
-    ShadedModel model;
-    AnimEntry *entries;
-} WarpPieceSlot;
-extern WarpPieceSlot warp_piece_slots[];
+/* Each warp piece is a 16-byte model slot: its animation table is at +0x0C. */
+extern LauncherAnimationSlot warp_piece_slots[];
 
 struct EffectColor;
 struct EventState;
@@ -40,7 +36,7 @@ typedef void (*follower_position_update_fn)(FollowerRecord *, ObjectPosition *, 
 void run_warp_effect_sequence(struct EventState *event);
 struct WarpPhaseEffectBody;
 void advance_effect_phases(struct WarpPhaseEffectBody *object, ObjectPosition *record, SpriteFrameState *sprite);
-void *create_warp_phase_effect(ObjectPosition *source_pos, s32 offset_base);
+void *create_warp_phase_effect(ObjectPosition *source_pos, ActorRecord *caster);
 void run_warp_cutscene(struct Motion *motion, struct Position *position, u8 *color);
 void *spawn_nine_warp_trail_sprites(ObjectPosition *src);
 void advance_effect_motion_and_speed(MotionRecord *motion, ObjectPosition *position);

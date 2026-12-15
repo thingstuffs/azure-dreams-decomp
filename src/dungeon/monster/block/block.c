@@ -2280,7 +2280,7 @@ void finish_sprite_and_restore_tint(MonsterTintTransition *task, ObjectPosition 
     GameWork *fade_state = &g_game_work;
 
     if (task->phase == 0) {
-        block_transition_sprite_source = (s32)(unsigned long)input->source;
+        block_transition_sprite_source = input->source;
         advance_sprite_animation_and_textures(input);
         if (input->flags & 0xE000) {
             unlink_node(NODE_HEADER(task));

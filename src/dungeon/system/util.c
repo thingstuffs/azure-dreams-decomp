@@ -398,7 +398,7 @@ void place_actor_item(ActorRecord *actor, struct DungeonItemEntry *target) {
     place_item_at_valid_floor_position((u16)object->x.w.i >> 6,
                   (u16)object->y.w.i >> 6,
                   object->z.w.i,
-                  (s32)(unsigned long)lookup_item_category_mapped_value(target->kind, target->subtype), (s32 *)target);
+                  lookup_item_category_mapped_value(target->kind, target->subtype), (s32 *)target);
     play_sound_if_enabled(0x50C);
     clear_item_slot(target);
     g_dungeon_status.activity_counts.parts.pending_action_count--;
@@ -671,7 +671,7 @@ s32 release_entity_slot_and_update_flags(DungeonItemEntry *handle, s32 extra_cle
 
     if (index < 0x40) {
         object->unk_44 = 0;
-        build_entity_slot_snapshot(&GAME_STATE->town_monsters[index], (struct S_800422DC_Other *)object);
+        build_entity_slot_snapshot(&GAME_STATE->town_monsters[index], object);
     }
 
     if (handle->flags & 0x20) {

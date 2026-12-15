@@ -37,7 +37,7 @@ void initialize_entity_sprite_effect(ObjectNodeHeader *node, ObjectPosition *pos
 
 /* Create an object and initialize its components and flags from the mode and supplied values. */
 void *create_actor_node_at_tile(s16 mode, s32 part_b_byte_24, s32 part_b_byte_25, s32 part_a_value,
-                    s32 part_b_value)
+                    void *sprite_source)
 {
     s16 saved_byte_24;
     SpriteFrameState *sprite;
@@ -93,7 +93,7 @@ post_kind:
         saved_work->action_id = 0xFF;
         saved_work->route_room = -1;
         saved_work->unk_8C.handler = dispatch_target_action;
-        sprite->source = part_b_value;
+        sprite->source = sprite_source;
     }
     return work;
 }

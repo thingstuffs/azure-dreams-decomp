@@ -27,7 +27,7 @@ void update_player_jump(PlayerRecord *action, ObjectPosition *motion, SpriteFram
     s32 direction;
     u16 ticks;
     s32 phase;
-    CarriedThrowParameters *child;
+    ActorRecord *child;
     SpriteFrameState *anim_sprite;
 
     phase = action->actor.action_phase;
@@ -73,11 +73,11 @@ void update_player_jump(PlayerRecord *action, ObjectPosition *motion, SpriteFram
                 effect_id = measure_directional_stopping_distance(entity->facing, motion, sprite, 8);
                 if ((effect_id << 16) != 0) {
                     child = action->unk_124;
-                    child->state_flags |= 0x200000;
+                    child->flags1C |= 0x200000;
                     entity->flags1C |= 0x200000;
-                    ((CarriedThrowParameters *)action->unk_124)->travel_steps = effect_id;
-                    ((CarriedThrowParameters *)action->unk_124)->unk_84 = 0x78;
-                    ((CarriedThrowParameters *)action->unk_124)->unk_85 = 2;
+                    ((ActorRecord *)action->unk_124)->unk_8A = effect_id;
+                    ((ActorRecord *)action->unk_124)->accuracy = 0x78;
+                    ((ActorRecord *)action->unk_124)->attack_bonus = 2;
                     append_packed_action_record(entity, 0x30, action->actor.action_timer, 0);
 
                     {

@@ -47,7 +47,7 @@ extern void *dungeon_menu_element_record_lists; /* first of nine command pointer
 extern MenuDisplayBlock dungeon_menu_element_blocks[9];
 extern DisplayPositionWords dungeon_menu_element_vectors[9];
 void invalidate_hud_cache(ObjectNodeHeader *node);
-s32 run_object_setup_and_finalize(MenuTableSetup *setup, s32 context);
+MenuDisplayNode *run_object_setup_and_finalize(MenuTableSetup *setup, s32 context);
 extern int dungeon_menu_tag(void *forwarded_ptr, int unused_arg, void *second_ptr);
 
 

@@ -320,7 +320,7 @@ loop_top:
 
 
 /* Allocate a node and initialize its child with supplied values and shared source data. */
-void create_linked_effect_controller(ObjectNodeHeader *node_value, void *child_value)
+void create_linked_effect_controller(ObjectNodeHeader *node_value, u16 *child_value)
 {
     ObjectNodeHeader *node;
     LinkedEffectControllerBody *child;

@@ -12,6 +12,7 @@
 #include "shared/dungeon_effect_status.h"
 #include "shared/record_ptrs.h"
 #include "shared/game_work.h"
+#include "shared/game_state.h"
 #include "shared/object_flags.h"
 #include "shared/dungeon_status.h"
 #include "dungeon/item/actor_target.h"
@@ -21,23 +22,6 @@
 #endif
 
 #include "dungeon/actor/entity_copy.h"
-
-typedef struct Table4Entry {
-    u8 value;
-    u8 pad[3];
-} Table4Entry;
-
-typedef struct Table84Entry {
-    u8 value;
-    u8 pad[0x53];
-} Table84Entry;
-
-typedef struct TablePage {
-    u8 pad0[0x980];
-    Table4Entry table4[64];
-    u8 gap[0x13];
-    Table84Entry table84[64];
-} TablePage;
 
 typedef MonsterFactory SpawnFunc;
 
@@ -49,15 +33,14 @@ extern void copy_entity_record();
 #include "engine/node.h"
 extern void select_indirect_table_entry(void *state_data, s16 table_index, s16 entry_index);
 void func_80047E30(void);
-extern s32 queue_cd_resource(); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
-extern void *register_and_upload_sprite_resource();
-extern s32 begin_sprite_resource_load(); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
+#include "engine/resource.h"
+#include "engine/graphics.h"
+#include "engine/texture/sprite_resources.h"
 
 #include "dungeon/level/unlink_entity_node_api.h"
 extern void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
 extern u8 resource_queue_image_buffer[];
 extern u8 D_80023000[]; /* the dungeon engine's spelling: this address is another object there */
-extern s32 loaded_entity_sprite_resource;
 extern void *familiar_record_slots[];
 extern u8 D_800E0000[];
 #include "dungeon/actor/entity_resource_read_complete.h"

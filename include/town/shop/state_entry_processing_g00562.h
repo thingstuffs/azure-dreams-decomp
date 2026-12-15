@@ -6,16 +6,6 @@
 #include "common.h"
 #include "m2c_compat.h"
 
-typedef struct S_80041E28_Dst S_80041E28_Dst;
-
-typedef struct S_80041E28_Src S_80041E28_Src;
-
-/* extern */
-typedef struct S_800422DC_Other S_800422DC_Other;
-
-typedef struct S_800422DC_Self S_800422DC_Self;
-
-void restore_actor_stats_from_snapshot(S_80041E28_Dst *dst, S_80041E28_Src *src);
 /* extern */
 #include "town/person/object.h"
 /* extern */

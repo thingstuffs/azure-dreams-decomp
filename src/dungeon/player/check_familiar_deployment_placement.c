@@ -8,11 +8,6 @@
 #include "dungeon/player.h"
 
 
-typedef struct S_8009402C_2 {
-    u8 pad_00[0x13];
-    s8 unk_13;
-} S_8009402C_2;   /* temp_v0_2 in check_familiar_deployment_placement */
-
 #include "dungeon/player/familiar_record_entry.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
@@ -32,7 +27,7 @@ s32 check_familiar_deployment_placement(void *actor_arg, void *unused, struct Sp
     s32 blocked_result;
     s16 *x_coord;
     ActorRecord *actor_base;
-    S_8009402C_2 *status;
+    ActorRecord *status;
     ActorRecord *selected_slot;
 
     actor_base = actor_arg;
@@ -50,7 +45,7 @@ s32 check_familiar_deployment_placement(void *actor_arg, void *unused, struct Sp
         if (((shifted_result = find_valid_nearby_position(0, next_x, next_y, x_coord, out_y) << 0x10) == 0) ||
             ((actor->actor.flags1C & 0x100000) &&
              (status = actor->unk_124, (status != NULL)) &&
-             (status->unk_13 > 0) &&
+             ((s8)status->species > 0) && /* carried kind byte: -1 on a dropped-item body, read signed */
              (saved_x = *x_coord, saved_y = *out_y,
               cycle_map_cell_flags(saved_x, saved_y, 0x8000),
               probe_result = find_valid_nearby_position(0, next_x, next_y, x_coord, out_y),

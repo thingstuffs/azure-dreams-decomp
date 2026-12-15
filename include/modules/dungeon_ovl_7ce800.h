@@ -10,7 +10,7 @@ struct LitMeshSprite;
 #include "modules/dungeon_native_abi.h"
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/level/scripted_boundary.h"
-extern void *active_action_object;
+extern ObjectNodeHeader *active_action_object; /* first actor node create_kewne_actor_at_tile allocates; readers take NODE_BODY of it */
 #include "shared/sprite_source.h"
 struct LinkedParticleEffectBody;
 

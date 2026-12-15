@@ -20,7 +20,7 @@
 
 
 
-extern void *active_action_object;
+extern ObjectNodeHeader *active_action_object; /* first actor node create_kewne_actor_at_tile allocates; readers take NODE_BODY of it */
 void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *motion_in, SpriteFrameState *sprite_in);
 
 /* Creates and initializes an entity at the center of the specified tile. */

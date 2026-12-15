@@ -97,7 +97,7 @@ settle:
             colors[2] = motion->item.amount;
             colors[3] = motion->item.flags;
             place_item_at_valid_floor_position(position->velocity_x.w.i, position->velocity_y.w.i,
-                          position->velocity_z.w.i, (s32)(unsigned long)object->source, colors);
+                          position->velocity_z.w.i, object->source, colors);
             NODE_HEADER(motion)->flags |= 0x8000;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             return;

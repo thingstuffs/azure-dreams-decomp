@@ -72,7 +72,7 @@ s32 select_dungeon_spawn_tile(u8 *x_out, u8 *y_out);
 s32 lookup_definition_pair_value(s16 firstKey, s16 secondKey);
 
 s32 advance_actor_pending_action(ActorRecord *actor_state, ObjectPosition *action, SpriteFrameState *status, ActorRecord *actor);
-s32 advance_staged_entity_load(s32 unused, ActorRecord *entity);
+ActorRecord *advance_staged_entity_load(void *unused, ActorRecord *entity); /* every path returns null; callers store it as the replacement actor */
 void advance_status_timers(ActorRecord *record);
 void begin_actor_display_action(ActorRecord *actor, ObjectPosition *unused, SpriteFrameState *display, u8 *facing_variants);
 void begin_actor_spell_action(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *target, u8 *direction_table, void *next_state);

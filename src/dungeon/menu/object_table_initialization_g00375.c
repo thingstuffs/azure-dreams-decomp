@@ -50,7 +50,8 @@ void *create_dungeon_menu_object(void) {
             initialize_nine_record_tables(data, nodes);
             source_table = (s32 *)0x800133A0;
             header->cycle_index_ptr = source_table;
-            object->sprite = run_object_setup_and_finalize(data, source_table[0]);
+            /* The head display node sits in the node's sprite slot; draw_tinted_node_sprites reads it back as a node. */
+            object->sprite = (SpriteFrameState *)run_object_setup_and_finalize(data, source_table[0]);
             invalidate_hud_cache(object);
             object->update_callback = update_dungeon_menu_object;
             register_node(object, dungeon_menu_tag);

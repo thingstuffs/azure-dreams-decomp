@@ -44,7 +44,7 @@ typedef struct SourceLinkedFadeEffectBody {
     s16 copy_position;
 } SourceLinkedFadeEffectBody;
 void apply_spell_element_bonus(s16 effect_id, ActorRecord *unused_arg, ActorRecord *record);
-void *create_actor_node_at_tile(s16 mode, s32 part_b_byte_24, s32 part_b_byte_25, s32 part_a_value, s32 part_b_value);
+void *create_actor_node_at_tile(s16 mode, s32 part_b_byte_24, s32 part_b_byte_25, s32 part_a_value, void *sprite_source);
 void create_record_with_effect_callback(void);
 struct ActorRecord;
 void *create_actor_value_popup(s32 flags, struct ActorRecord *actor, s16 value, u16 callback_mode);

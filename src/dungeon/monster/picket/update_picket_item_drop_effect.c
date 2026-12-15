@@ -61,7 +61,7 @@ void update_picket_item_drop_effect(PicketItemDropBody *drop, ObjectPosition *mo
         place_item_at_valid_floor_position(drop->tile_x,
                       drop->tile_y,
                       (s16)(((u16) motion->z.w.i) - 0x20),
-                      (s32)visual->source, &drop->drop_item_descriptor);
+                      visual->source, &drop->drop_item_descriptor);
         NODE_HEADER(drop)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
 

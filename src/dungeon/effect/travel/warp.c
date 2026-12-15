@@ -171,7 +171,7 @@ void advance_effect_phases(WarpPhaseEffectBody *object, ObjectPosition *record, 
     mode_value = (u16)object->phase;
 
     if (mode == 0) {
-        data_ptr = ((ObjectNodeHeader *)object->source_node_address)->sprite;
+        data_ptr = object->source_node->sprite;
         if (object->initialized == 0) {
             if (resolve_record_orientation_or_fallback(data_ptr->source, data_ptr,
                               &object->offset_x, 0) == 0) {
@@ -182,7 +182,7 @@ void advance_effect_phases(WarpPhaseEffectBody *object, ObjectPosition *record, 
             object->initialized = 1;
         }
 
-        offsets = ((ObjectNodeHeader *)object->source_node_address)->position;
+        offsets = object->source_node->position;
         record->x.w.i =
             offsets->x.w.i + object->offset_x;
         record->y.w.i =
@@ -221,7 +221,7 @@ void advance_effect_phases(WarpPhaseEffectBody *object, ObjectPosition *record, 
 
 
 /* Allocate and initialize an effect object from the supplied part data. */
-void *create_warp_phase_effect(ObjectPosition *source_pos, s32 offset_base) {
+void *create_warp_phase_effect(ObjectPosition *source_pos, ActorRecord *caster) {
     GpuRectBuffer init_data;
     ObjectNodeHeader *object;
     WarpPhaseEffectBody *record;
@@ -246,7 +246,7 @@ void *create_warp_phase_effect(ObjectPosition *source_pos, s32 offset_base) {
         sprite->scale_y = 0xC00;
         sprite->scale_x = 0xC00;
         record = NODE_BODY(object);
-        record->source_node_address = offset_base - 0x20;
+        record->source_node = NODE_HEADER(caster);
     }
 
     result = NULL;
@@ -975,7 +975,7 @@ void advance_animation_index_within_bounds(SpriteFrameState *sprite, s16 *index_
     u32 clamp_flags;
     s8 index;
     s32 initial_index = sprite->frame_index;
-    WarpPieceSlot *source = sprite->source;
+    LauncherAnimationSlot *source = sprite->source;
 
     sprite->frame_entry = &source->entries[initial_index];
     step = *index_step;
@@ -1010,7 +1010,7 @@ void advance_animation_index_within_bounds(SpriteFrameState *sprite, s16 *index_
  * Owner of the animation table.
  */
 void set_animation_entry_address(SpriteFrameState *sprite, s16 entry_index) {
-    WarpPieceSlot *slot = sprite->source;
+    LauncherAnimationSlot *slot = sprite->source;
 
     sprite->frame_entry = &slot->entries[entry_index];
 }
@@ -1083,8 +1083,8 @@ s32 draw_warp_pieces(AnimFrame *frame, ObjectPosition *position, SpriteFrameStat
     /* The setter receives the sprite for each piece. At the end of the group
      * the same cursor receives the next draw node. */
     void *entry_or_link;
-    WarpPieceSlot *slot_base = warp_piece_slots;
-    WarpPieceSlot *slot;
+    LauncherAnimationSlot *slot_base = warp_piece_slots;
+    LauncherAnimationSlot *slot;
     s32 slot_index;
 
     for (;;) {

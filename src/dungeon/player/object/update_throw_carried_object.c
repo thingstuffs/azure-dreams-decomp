@@ -64,8 +64,8 @@ void update_throw_carried_object(ActorRecord *actor, ObjectPosition *motion, Spr
         {
             u32 set_mask;
             u32 linked_flags;
-            CarriedThrowParameters *linked_object;
-            CarriedThrowParameters *linked_result;
+            ActorRecord *linked_object;
+            ActorRecord *linked_result;
             SpriteFrameState *active_anim;
             u8 *active_table;
             s32 entity_angle;
@@ -78,18 +78,18 @@ void update_throw_carried_object(ActorRecord *actor, ObjectPosition *motion, Spr
             mask_or_base = 0xFFEF0000;
             linked_object = player->unk_124;
             set_mask = 0x200000;
-            linked_flags = linked_object->state_flags;
+            linked_flags = linked_object->flags1C;
             mask_or_base |= 0xFFFF;
             linked_flags |= set_mask;
-            linked_object->state_flags = linked_flags;
+            linked_object->flags1C = linked_flags;
             linked_result = player->unk_124;
             active_anim = animation;
-            linked_result->travel_steps = action_result;
+            linked_result->unk_8A = action_result;
             effect_duration = 0x78;
             object_or_base = player->unk_124;
-            ((CarriedThrowParameters *)object_or_base)->unk_84 = effect_duration;
+            ((ActorRecord *)object_or_base)->accuracy = effect_duration;
             object_or_base = player->unk_124;
-            ((CarriedThrowParameters *)object_or_base)->unk_85 = 2;
+            ((ActorRecord *)object_or_base)->attack_bonus = 2;
             entity_flags = entity->flags1C;
             entity_flags &= mask_or_base;
             /* BYTES: The held item word is reached through the page base; naming it as the held item record changes the compiled unit. */

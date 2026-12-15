@@ -20,7 +20,7 @@ void update_player_landing_recovery(PlayerRecord *player, ObjectPosition *action
     s32 saved_status;
     s32 entity_flags;
     s32 object_flags;
-    CarriedThrowParameters *linked_object;
+    ActorRecord *linked_object;
 
     state = player->actor.action_phase;
     switch (state) {
@@ -34,9 +34,9 @@ void update_player_landing_recovery(PlayerRecord *player, ObjectPosition *action
             if (entity->flags1C & 0x100000) {
                 linked_object = player->unk_124;
                 saved_status = *(s32 *)&held_item_record;
-                object_flags = linked_object->state_flags;
+                object_flags = linked_object->flags1C;
                 *(s32 *)&held_item_record = 0;
-                linked_object->state_flags = object_flags & 0xFFF7FFFF;
+                linked_object->flags1C = object_flags & 0xFFF7FFFF;
                 entity_flags = entity->flags1C;
                 saved_held_item_word = saved_status;
                 entity->flags1C = entity_flags & 0xFFEFFFFF;

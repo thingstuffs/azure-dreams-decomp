@@ -57,7 +57,7 @@ void clear_object_buffer_and_state(ObjectNodeHeader *objectAddress);
 void step_menu_open_animation(TextEditorChild *step);
 ColorCommand *initialize_variant_packet(ColorCommand *packet, s32 variant);
 void set_descriptor_fields_and_flag(ColorCommand *packet);
-S_800491F4 *build_menu_selection_chain(S_800491F4 **value);
+S_800491F4 *build_menu_selection_chain(struct ItemMenuPart **parts);
 void copy_display_defaults_to_menu_parts(void *unused, MenuDisplayNode *owner, MenuDisplayBlock *patch_data,
                    DisplayPositionWords *aux_data);
 void initialize_object_destination_fields(TextEditorChild *child, struct ItemMenuPart **parts);

@@ -294,7 +294,7 @@ extern ActorActionHandler block_callbacks[];
 extern SpritePartTexture block_item_effect_sprite_source_template;
 extern u8 block_image_load_done;
 extern u8 block_effect_load_done;
-extern s32 block_transition_sprite_source;
+extern void *block_transition_sprite_source;
 #include "engine/cd.h"
 extern void sound_set_cd_cue_parameters(int value_0, int value_1, int value_2, int value_3);
 extern ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
@@ -338,7 +338,7 @@ extern s32 interpolate_actor_to_terrain_tile(ActorRecord *, ObjectPosition *, Sp
 extern s32 update_actor_transform_from_parent(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, ActorRecord *);
 void spend_actor_mp(ActorRecord *entity, s32 base_reduction);
 
-extern void * create_status_linked_render_effect(struct ObjectPosition *source_pos, s32 render_param, s16 initial_state, s8 *status);
+#include "dungeon/actor/state/create_status_linked_render_effect_api.h"
 #include "dungeon/effect.h"
 /* Retail banks use the signed-halfword height-query return view; this
  * is the existing certified fa7000 contract, not a per-function flag. */

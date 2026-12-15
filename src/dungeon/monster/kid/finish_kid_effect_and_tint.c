@@ -17,7 +17,7 @@ void finish_kid_effect_and_tint(MonsterTintTransition *task, ObjectPosition *con
     GameWork *fade_state = &g_game_work;
 
     if (task->phase == 0) {
-        kid_effect_sprite_source = *(s32 *)&input->source;
+        kid_effect_sprite_source = input->source;
         advance_sprite_animation_and_textures(input);
         if (input->flags & 0xE000) {
             unlink_node(NODE_HEADER(task));

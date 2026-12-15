@@ -1271,7 +1271,7 @@ u16 angle;
 
 
 /* Copy a compact record, widen its signed fields, and apply zero values when its flag is clear. */
-void copy_effect_transform(AnimFrame *dst, ImpactTransformEntry *src) {
+void copy_effect_transform(AnimFrame *dst, AnimEntry *src) {
     s32 zero_args[4];
     s32 signed_field;
 

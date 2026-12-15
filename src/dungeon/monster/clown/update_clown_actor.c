@@ -1894,7 +1894,7 @@ void advance_clown_cd_cue_effect(ActorRecord *state, ObjectPosition *position, S
         if (state->action_phase != 6) {
             return;
         }
-        if (create_status_linked_render_effect(position, *(s32 *)&clown_transition_sprite_source, clown_fade_count, &staged_spawn_count) == 0) {
+        if (create_status_linked_render_effect(position, clown_transition_sprite_source, clown_fade_count, &staged_spawn_count) == 0) {
             return;
         }
         state->action_timer = 0x10U;
@@ -1909,7 +1909,7 @@ void advance_clown_cd_cue_effect(ActorRecord *state, ObjectPosition *position, S
     case 7:
     {
         Rec_D_80082E80 *model_view = model;
-        model_view->unk_60.as_s32 = advance_staged_entity_load(actor, model);
+        model_view->unk_60.as_pv = advance_staged_entity_load(actor, model);
         return;
     }
     }

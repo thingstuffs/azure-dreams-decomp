@@ -37,7 +37,7 @@ void *create_gauge_with_selection_menu(s32 context)
             /* This node has no sprite part: its sprite slot carries the gauge record, which the update dispatch
              * passes to the body's handlers as their third (sprite) argument. */
             object->sprite = (struct SpriteFrameState *)&state->gauge;
-            state->gauge.next = (s32)(unsigned long)link_selection_menu_entries(state->widgets);
+            state->gauge.next = link_selection_menu_entries(state->widgets);
             init_gauge_object(state, context);
             object->update_callback = invoke_leading_object_callback;
             resource = create_animated_selection_menu(2);

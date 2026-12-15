@@ -14,10 +14,8 @@ struct SceneLoadBody;
 
 struct SpriteFrameState;
 struct SpriteAttachmentEntry;
-struct S_80041E28_Dst;
-struct S_80041E28_Src;
-struct S_800422DC_Other;
-struct S_800422DC_Self;
+struct ActorRecord;
+struct S_800422DC_Self; /* TownSlotSnapshot (shared/game_state.h) */
 
 /* Callback body for a deferred resource transition task. */
 typedef struct ScheduleDeferredResourceTransitionBody {
@@ -29,7 +27,7 @@ typedef struct ScheduleDeferredResourceTransitionBody {
 } ScheduleDeferredResourceTransitionBody;
 
 /* build_entity_slot_snapshot.c */
-void build_entity_slot_snapshot(struct S_800422DC_Self *snapshot, struct S_800422DC_Other *source);
+void build_entity_slot_snapshot(struct S_800422DC_Self *snapshot, struct ActorRecord *source);
 
 /* change_map_by_home_rank.c */
 void change_map_by_home_rank(void);
@@ -133,7 +131,7 @@ void reset_transition_state(void);
 struct SpriteAttachmentEntry *resolve_record_orientation_or_fallback(struct SpriteAttachmentEntry *records, struct SpriteFrameState *actor, SVECTOR *out_vec, s16 record_id);
 
 /* restore_actor_stats_from_snapshot.c */
-void restore_actor_stats_from_snapshot(struct S_80041E28_Dst *dst, struct S_80041E28_Src *src);
+void restore_actor_stats_from_snapshot(struct ActorRecord *dst, struct S_800422DC_Self *src);
 
 /* run_deferred_callbacks.c */
 struct MovieListNode;

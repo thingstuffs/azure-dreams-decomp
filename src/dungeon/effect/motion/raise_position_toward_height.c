@@ -30,7 +30,7 @@
 #include "sdk/libgte.h"
 #include "dungeon/system.h"
 
-void (*const dungeon_192a800_entry)(struct S_func_8190B2D0_0 *,void *,void *) = update_rising_capture_effect;
+void (*const dungeon_192a800_entry)(struct S_func_8190B2D0_0 *,void *,struct SpriteFrameState *) = update_rising_capture_effect;
 
 const Rect rising_capture_clip_rect = {832,256,96,88};
 const Rect rising_effect_texture_rect = {832,256,2,2};
@@ -493,7 +493,7 @@ const CoordTable rising_effect_octant_offsets = {{{32,0},{32,32},{0,32},{-32,32}
 
 
 /* Updates a moving effect, its target animation, and cleanup state. */
-void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, void *sprite_arg)
+void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, SpriteFrameState *sprite_arg)
 {
     s16 start_offset[3];
     Rect capture_rect;

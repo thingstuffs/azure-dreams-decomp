@@ -1,3 +1,4 @@
+#include "dungeon/actor.h"
 #include "dungeon/monster/kid.h"
 #include "shared/audio_commands.h"
 #include "shared/sound_state.h"
@@ -54,7 +55,6 @@ extern s16 D_80174F48[];
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
-void *advance_staged_entity_load(); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 void create_cylindrical_effect(); /* Unprototyped: retail passes an unused sprite; dropping it changes bytes. */
 s32 lookup_masked_byte_table(ActorRecord *actor);
 

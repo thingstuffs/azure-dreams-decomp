@@ -92,7 +92,7 @@ void draw_tinted_node_sprites(u8 *parent, struct CardDisplayNode *node)
             work->parent_depth = node->block->fields.mode;
 
             for (;;) {
-                node = *(MenuDisplayNode **)&node->next;
+                node = node->next;
                 if (node == 0) {
                     break;
                 }

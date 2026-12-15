@@ -20,8 +20,6 @@
 #include "slus.h"
 #include "dungeon/globals.h"
 
-typedef struct S_80041E28_Dst S_80041E28_Dst;
-typedef struct S_80041E28_Src S_80041E28_Src;
 
 
 extern s32 familiar_record_slots[];
@@ -63,7 +61,7 @@ void restore_inventory_and_familiars(PlayerRecord *dungeon, ActorRecord *actor, 
     spawn_x = base_x;
     spawn_y = base_y;
     restore_marked_item_flags();
-    restore_actor_stats_from_snapshot(actor, (S_80041E28_Src *)&GAME_STATE->carry.player);
+    restore_actor_stats_from_snapshot(actor, &GAME_STATE->carry.player);
     *(u16 *)dungeon->pad_F8 = GAME_STATE->carry.player_F8;
     dungeon->dungeon_money = GAME_STATE->carry.dungeon_money;
     i = 0;

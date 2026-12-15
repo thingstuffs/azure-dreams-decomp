@@ -139,7 +139,8 @@ extern u8 menu_entry_link_order_alt[];
 extern RECT hud_vram_copy_source_rect;
 extern RECT menu_vram_copy_source_rect;
 
-s32 link_indexed_entry_chain(s32 entries_base, s32 use_alt_order);
+struct CardDisplayNode;
+struct CardDisplayNode *link_indexed_entry_chain(struct CardDisplayNode *nodes, s32 use_alt_order); /* MenuDisplayNode, shared/menu_display.h */
 
 void *create_selection_menu_controller(s16 initialValue);
 

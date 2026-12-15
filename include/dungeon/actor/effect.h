@@ -120,10 +120,10 @@ void advance_effect_positions_and_fade(AngularSegmentBody *effect, ObjectPositio
 
 void unmark_selected_item(void *selection);
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
-s32 place_item_at_valid_floor_position(s32 x, s32 y, s32 z, s32 unused, s32 *object_data);
+s32 place_item_at_valid_floor_position(s32 x, s32 y, s32 z, void *sprite_source, s32 *object_data);
 
 s32 try_apply_paralysis_effect(struct ActorRecord *actor, s32 chance, s32 action);
-ObjectNodeHeader *create_item_render_object(void *parent, void *sprite_source, s16 x, s32 y, s16 z);
+#include "dungeon/actor/effect/create_item_render_object_api.h"
 s32 find_floor_item_at_world_position(s32 input_x, s32 input_y, s32 input_z);
 
 s32 find_valid_floor_item_position(s16 x, s16 y, s16 z, s16 *out_x, s16 *out_y, s16 *out_distance);
@@ -133,7 +133,7 @@ void mark_category_items(s32 group_bit);
 struct ObjectNodeHeader;
 struct State;
 void *create_source_linked_fading_effect(struct ObjectNodeHeader *source, s16 copy_position);
-s32 get_item_sprite_source(void *item_data);
+void *get_item_sprite_source(void *item_data);
 void snapshot_item_flag_bitmap(u16 unused_saved_setting);
 s32 roll_paralysis_effect(struct ActorRecord *state, s16 value, s16 flag);
 s32 roll_poison_effect(struct ActorRecord *state_ptr, s16 limit_input, s16 byte_input);
@@ -149,7 +149,7 @@ void remove_floor_items_at_tile(s16 target_x, s16 target_y);
 
 struct SourceLinkedFadeEffectBody;
 void fade_effect_primitive(struct SourceLinkedFadeEffectBody *effect, ObjectPosition *unused, SpriteFrameState *primitive);
-void *create_status_linked_render_effect(ObjectPosition *source_pos, s32 render_param, s16 initial_state, s8 *status);
+#include "dungeon/actor/state/create_status_linked_render_effect_api.h"
 struct StatusLinkedRenderBody;
 s32 render_actor_sprite_chain(struct StatusLinkedRenderBody *initial_state, ObjectPosition *context, SpriteFrameState *entry);
 void update_owner_linked_pulsing_effect(OwnerLinkedPulseBody *effect, ObjectPosition *position, SpriteFrameState *appearance);

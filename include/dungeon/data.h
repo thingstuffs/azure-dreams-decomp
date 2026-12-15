@@ -357,7 +357,7 @@ extern u8 fusion_period[];
 extern u8 ghosh_object_callback_2[];
 extern u8 golem_object_callback[9];
 extern s8 jitter_phase_amplitudes[];
-extern s32 kid_effect_sprite_source;
+extern void *kid_effect_sprite_source;
 extern u8 nyuel_frame_set_8[];
 extern u8 player_facing_camera_end_direction_frames[];
 extern u8 thrown_item_barong_catch;
@@ -394,6 +394,6 @@ extern u8 monster_slot_g_module_base[];
 extern u8 mandara_wavy_strip_material[];
 extern u8 manoeva_transform_refused_lead_text[];
 extern s32 nyuel_cd_effect_resource_offsets;
-extern s32 nyuel_transition_sprite_source[];
+extern void *nyuel_transition_sprite_source[];
 
 #endif

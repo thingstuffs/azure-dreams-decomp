@@ -1,3 +1,4 @@
+#include "dungeon/actor/effect/create_item_render_object_api.h"
 #include "dungeon/level/tile_flags.h"
 #include "shared/object_node.h"
 #include "shared/record_ptrs.h"
@@ -24,7 +25,6 @@
 
 
 extern s32 find_floor_item_at_world_position(s16, s16, s16); /* Unprototyped: this call retains its local argument widths */
-extern ObjectNodeHeader *create_item_render_object(void *parent, void *sprite_source, s16 x, s32 y, s16 z);
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 /* Moves the entity forward, then returns it to its saved position and restores its callback. */

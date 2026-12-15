@@ -27,7 +27,7 @@ void initialize_menu_primitive_entries(CardDevSlotDetails *panel, s32 count);
 void initialize_menu_item_positions(CardDevSlotDetails *panel);
 void initialize_menu_primitive_settings(MenuDisplayNode *node, MenuDisplayBlock *block, DisplayPositionWords *position);
 void select_memory_task_exit(CardDevSlotDetails *panel);
-s32 register_owner_handler_table(CardDevMenuEntry **entries);
+MenuDisplayNode *register_owner_handler_table(CardDevMenuEntry **entries);
 
 typedef struct { s32 word; s8 byte; } CardSaveCountPrompt;
 

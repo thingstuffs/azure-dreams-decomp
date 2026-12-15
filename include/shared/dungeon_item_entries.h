@@ -30,7 +30,7 @@ typedef struct DungeonItemPosition {
     short ground_height;
     unsigned char pad_06;
     unsigned char field_07;
-    int sprite_source_word; /* 32-bit address returned by get_item_sprite_source */
+    void *sprite_source_word; /* the item's sprite source: get_item_sprite_source, or the thrown item's own source */
 } DungeonItemPosition;
 extern DungeonItemPosition dungeon_ground_item_positions[64];
 #endif

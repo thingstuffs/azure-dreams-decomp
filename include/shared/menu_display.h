@@ -34,7 +34,7 @@ typedef struct CardDisplayNode {
     void *draw_commands; /* template or generated command list; null hides the node */
     MenuDisplayBlock *block;
     DisplayPositionWords *vector;
-    s32 next; /* next node of the chain, or zero; card code stores linker results declared s32 here */
+    struct CardDisplayNode *next; /* next node of the chain, or zero (link_indexed_entry_chain, the card linkers) */
 } MenuDisplayNode;
 
 #endif

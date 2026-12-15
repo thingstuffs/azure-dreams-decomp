@@ -19,8 +19,8 @@ void update_put_down_carried_object(PlayerRecord *action, ObjectPosition *unused
     s32 event_id;
     s32 state;
     s32 saved_value;
-    CarriedThrowParameters *target;
-    CarriedThrowParameters *target_flags;
+    ActorRecord *target;
+    ActorRecord *target_flags;
 
     state = action->actor.action_phase;
     if (state != 1) {
@@ -31,11 +31,12 @@ void update_put_down_carried_object(PlayerRecord *action, ObjectPosition *unused
             if (find_flagged_record_by_id((SpriteAttachmentEntry *)action_data->source, 0) == 0) {
                 target = action->unk_124;
                 player_put_down_target = target;
-                if (target->species <= 0) {
+                /* The carried kind byte is -1 on a dropped-item body: read it signed. */
+                if ((s8)target->species <= 0) {
                     player_put_down_target = 0;
                 }
                 target_flags = action->unk_124;
-                target_flags->state_flags = (target_flags->state_flags & 0xFFF7FFFF);
+                target_flags->flags1C = (target_flags->flags1C & 0xFFF7FFFF);
                 actor->flags1C = (actor->flags1C & 0xFFEFFFFF);
                 get_offset_map_cell_value_and_flags(action_data->tile_x,
                     action_data->tile_y, (actor->facing >> 9) & 7, &query_flags);
@@ -57,7 +58,7 @@ void update_put_down_carried_object(PlayerRecord *action, ObjectPosition *unused
             process_unflagged_linked_entries_alt(actor->next_actor_header);
             process_unflagged_linked_entries(actor->next_actor_header);
             if (player_put_down_target != NULL) {
-                ((ActorRecord *)player_put_down_target)->pending_turn_updates = 0;
+                player_put_down_target->pending_turn_updates = 0;
             }
             action->actor.unk_8C.handler = handle_player_input;
             g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);

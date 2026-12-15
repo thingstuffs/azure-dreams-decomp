@@ -166,7 +166,7 @@ void unlink_node(ObjectNodeHeader *);
 void sound_set_cd_cue_parameters(int value_0, int value_1, int value_2, int value_3);
 s32 lookup_masked_byte_table(ActorRecord *actor);
 #include "dungeon/item.h"
-void *create_status_linked_render_effect();
+#include "dungeon/actor/state/create_status_linked_render_effect_api.h"
 extern u8 child_texture_entries[];
 extern u8 flame_direction_frames[];
 extern u8 flame_alt_direction_frames[];

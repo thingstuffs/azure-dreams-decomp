@@ -61,7 +61,7 @@ s32 apply_monster_equipment_item(ActorRecord *entity, DungeonItemEntry *target, 
         position = NODE_HEADER(entity)->position;
         entity->carried_item.flags = (u8) (entity->carried_item.flags & 0xDF);
         place_item_at_valid_floor_position((u16) position->x.w.i >> 6, (u16) position->y.w.i >> 6, position->z.w.i,
-            (s32)(unsigned long)lookup_item_category_mapped_value(entity->carried_item.kind,
+            lookup_item_category_mapped_value(entity->carried_item.kind,
             entity->carried_item.subtype), (s32 *)&entity->carried_item);
         entity->carried_item.subtype = (u8) target->subtype;
         entity->carried_item.flags = (u8) (entity->carried_item.flags | 0x20);

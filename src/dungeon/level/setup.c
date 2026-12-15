@@ -10,6 +10,7 @@
 #include "shared/sprite_frame_state.h"
 #include "dungeon/item/monster_resource_slots_g00325.h"
 #include "dungeon/menu/state.h"
+#include "engine/scene.h"
 #include "modules/dungeon_dungeon_setup.h"
 #include "dungeon/item.h"
 #include "dungeon/level.h"
@@ -696,8 +697,8 @@ void init_koh_properties_and_entry_tables(void)
     s32 slot_index;
     volatile u8 *clear_ptr;
     s32 source_offset;
-    D_800E3E48_Entry *init_entry;
-    D_800E3E48_Entry **table_slot;
+    ActorRecord *init_entry;
+    ActorRecord **table_slot;
     int entry_page_offset;
     u8 *table_base;
     u8 *entries_base;
@@ -738,10 +739,11 @@ void init_koh_properties_and_entry_tables(void)
         state->carry.player.f50 = 0;
     }
     do {
-    init_entry = &((D_800E3E48_Entry *)familiar_record_storage)[slot_index];
-    table_slot = &((D_800E3E48_Entry **)familiar_record_slots)[slot_index];
+    /* A saved familiar entry is the first 0x8C bytes of its actor; it is restored in place as an actor. */
+    init_entry = (ActorRecord *)&familiar_record_storage[slot_index * sizeof(D_800E3E48_Entry)];
+    table_slot = &((ActorRecord **)familiar_record_slots)[slot_index];
     source_offset = slot_index * 0x54;
-    restore_actor_stats_from_snapshot(init_entry, (void *) (0x800102F0 + source_offset));
+    restore_actor_stats_from_snapshot(init_entry, (TownSlotSnapshot *) (0x800102F0 + source_offset));
 
     *table_slot = init_entry;
     } while ((--slot_index) >= 0);

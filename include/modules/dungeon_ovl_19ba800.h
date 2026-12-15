@@ -3,5 +3,5 @@
 #include "modules/dungeon_native_abi.h"
 #include "dungeon/effect/mesh.h"
 void update_delayed_arc_effect(LinkedEffectControllerBody *, ObjectPosition *);
-void create_linked_effect_controller(ObjectNodeHeader *owner, void *source);
+void create_linked_effect_controller(ObjectNodeHeader *owner, u16 *context);
 #endif

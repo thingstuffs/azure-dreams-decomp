@@ -106,7 +106,7 @@ repeat_settling:
         item_data[2] = motion->item_amount;
         item_data[3] = motion->item_flags;
         place_item_at_valid_floor_position(position->velocity_x.w.i, position->velocity_y.w.i,
-            position->velocity_z.w.i, (s32)(unsigned long)object->source, item_data);
+            position->velocity_z.w.i, object->source, item_data);
         goto mark_removed;
     }
     if (object->flags & 0x8000) {

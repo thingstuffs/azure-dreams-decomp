@@ -47,14 +47,14 @@ void update_lift_object(PlayerRecord *effect_state, void *saved_effect_id, Sprit
         state = effect_state->actor.action_phase;
         if (state == 0) {
             SpriteFrameState *effect_target;
-            CarriedThrowParameters *carried;
+            ActorRecord *carried;
             s32 entity_flags;
             s32 wait_roll;
 
             lift_jitter_offsets[0] = 0;
             lift_jitter_offsets[1] = 0;
             carried = effect_state->unk_124;
-            entity_flags = carried->state_flags;
+            entity_flags = carried->flags1C;
             effect_target = animation;
             if (!(entity_flags & 0x2000)) {
                 if (!(entity_flags & 0x228)) {
@@ -86,7 +86,7 @@ void update_lift_object(PlayerRecord *effect_state, void *saved_effect_id, Sprit
             play_sound_if_enabled(0x510);
             adjust_source_value_and_finalize(effect_state->unk_124, dungeon_lift_object_dislike_tail_message);
             {
-                CarriedThrowParameters *entity;
+                ActorRecord *entity;
                 s32 saved_global;
                 u32 entity_mask;
                 u32 owner_mask;
@@ -96,10 +96,10 @@ void update_lift_object(PlayerRecord *effect_state, void *saved_effect_id, Sprit
                 owner_mask = 0xFFEF0000;
                 entity = effect_state->unk_124;
                 saved_global = *(s32 *)&held_item_record;
-                flags = entity->state_flags;
+                flags = entity->flags1C;
                 owner_mask |= 0xFFFF;
                 *(s32 *)&held_item_record = 0;
-                entity->state_flags = flags & entity_mask;
+                entity->flags1C = flags & entity_mask;
                 saved_held_item_word = saved_global;
                 owner->actor.flags1C = owner->actor.flags1C & owner_mask;
             }

@@ -7,7 +7,7 @@
 typedef struct CardDevMenuEntry {
     CardMenuDisplayNode display;
     s32 *settings;
-    s32 unk_0C;
+    struct CardDisplayNode *next; /* next entry of the linked chain (func_80047358); the frame entry's holds the chain head */
 } CardDevMenuEntry;
 
 typedef MenuDisplayBlock CardDevMenuPrimitive;

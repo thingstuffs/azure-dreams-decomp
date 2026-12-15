@@ -60,22 +60,6 @@ extern s32 register_node(struct ObjectNodeHeader *entry, void *registration_id);
 
 
 
-typedef struct S_80BC172C_0 {
-    u8 pad_00[0x10];
-    M2C_UNK * unk_10;
-    u8 pad_14[0xC];
-    s32 unk_20;
-} S_80BC172C_0;   /* temp_v0 in func_80170F2C */
-
-typedef struct S_80BC172C_1 {
-    u8 pad_00[0x8];
-    s32 unk_08;
-    u8 pad_0C[0x8];
-    s16 unk_14;
-    u8 pad_16[0x1C];
-    s16 unk_32;
-    s16 unk_34;
-} S_80BC172C_1;   /* temp_s0 in func_80170F2C */
 
 /* Spawn an effect at an offset from its parent with randomized motion. */
 

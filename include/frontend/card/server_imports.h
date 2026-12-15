@@ -74,14 +74,17 @@ void request_scene_dispatch_state_8003D548(s32 state);
 void card_diagnostic_printf_8003FA78(const char *format, ...);
 void begin_card_chooser_exit_transition_8003FD58(s32, s32, s32, s32);
 void func_80040560(void *, void *);
-s32 func_80047358(void *entries, void *template_data, s32 entry_count);
+/* Links the entries in the order of the index table and returns the head display node; every caller stores it
+ * in a display node's next link. */
+struct CardDisplayNode *func_80047358(void *entries, void *template_data, s32 entry_count);
 s32 func_80047938(void *, s32, s32);
 s32 func_80047FD8(void *);
 s32 func_800484A4(s32, s32 *);
 s16 draw_tinted_node_sprites_scratch_8004DBDC(void);
 struct CardDevMenu4;
 struct CardDevLoadNode;
-s32 dispatch_context_through_four_entry_table(struct CardDevMenuEntry **entries);
+/* Its result is stored in the SME frame entry's next link, like the func_80047358 linkers' results. */
+struct CardDisplayNode *dispatch_context_through_four_entry_table(struct CardDevMenuEntry **entries);
 struct CardDevSlotMenu;
 void assert_slot_store_value_and_process_state(struct ObjectNodeHeader *node, s32 selection);
 void update_embedded_selected_slot_outputs(struct ObjectNodeHeader *node, s32 *enabled, s32 *selected);

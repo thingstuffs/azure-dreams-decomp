@@ -31,10 +31,6 @@ struct PackedTownEntry {
     s8 byte9;
 } __attribute__((packed));
 
-/* extern */
-typedef struct S_800422DC_Other S_800422DC_Other;
-
-typedef struct S_800422DC_Self S_800422DC_Self;
 
 /* extern */
 typedef struct S_800423C0_Src S_800423C0_Src;

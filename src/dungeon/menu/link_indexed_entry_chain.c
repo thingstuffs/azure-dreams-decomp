@@ -1,17 +1,13 @@
 #include "common.h"
 #include "m2c_compat.h"
 #include "dungeon/menu.h"
-
-typedef struct S_800DCA1C_0 {
-    u8 pad_00[0xC];
-    s32 unk_0C;
-} S_800DCA1C_0;
+#include "shared/menu_display.h"
 
 #include "shared/object_node.h"
 
 /* Link entries to their predecessors in the selected index order and return the last entry. */
-s32 link_indexed_entry_chain(s32 entries_base, s32 use_alt_order) {
-    s32 prev_entry;
+MenuDisplayNode *link_indexed_entry_chain(MenuDisplayNode *nodes, s32 use_alt_order) {
+    MenuDisplayNode *prev_entry;
     u8 *index_ptr;
     u8 *index_order;
     u8 entry_index;
@@ -25,10 +21,10 @@ s32 link_indexed_entry_chain(s32 entries_base, s32 use_alt_order) {
     if (*index_order < 9U) {
         index_ptr = index_order;
         do {
-            ((S_800DCA1C_0 *)(((*index_ptr * 0x10) + entries_base)))->unk_0C = prev_entry;
+            nodes[*index_ptr].next = prev_entry;
             entry_index = *index_ptr;
             index_ptr += 1;
-            prev_entry = entries_base + (entry_index * 0x10);
+            prev_entry = &nodes[entry_index];
         } while ((u8) *index_ptr < 9U);
     }
     return prev_entry;

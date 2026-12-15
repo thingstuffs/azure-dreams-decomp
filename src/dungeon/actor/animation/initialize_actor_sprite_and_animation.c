@@ -1,4 +1,6 @@
 #include "slus.h"
+#include "engine/texture.h"
+#include "dungeon/actor/entity_resource_read_complete.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "dungeon/level.h"
@@ -14,10 +16,8 @@ struct ObjectNodeHeader;
 #include "dungeon/player/object.h"
 #include "dungeon/effect/screen.h"
 
-extern s32 load_and_publish_texture_resource_pair(); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 
-extern s32 loaded_entity_sprite_resource[];
 extern s8 spell_effect_selector_cache[];
 
 /* Initialize an entity sprite, its position, and direction-dependent display flags. */
@@ -34,10 +34,12 @@ void initialize_actor_sprite_and_animation(ObjectNodeHeader *node, ObjectPositio
 
     if (mode == 2) {
         if ((extra_flags << 16) == 0) {
+            /* animation_resource stays an int until its pointee is decided. */
             sprite->animation_resource =
-                load_and_publish_texture_resource_pair(entity_data->species);
+                (s32)(unsigned long)load_and_publish_texture_resource_pair(entity_data->species);
         } else {
-            sprite->animation_resource = loaded_entity_sprite_resource[0];
+            /* animation_resource stays an int until its pointee is decided. */
+            sprite->animation_resource = (s32)(unsigned long)loaded_entity_sprite_resource;
         }
         spell_effect_selector_cache[0] = -1;
     } else {

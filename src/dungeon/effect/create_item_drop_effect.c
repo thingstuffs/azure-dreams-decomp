@@ -1,3 +1,4 @@
+#include "dungeon/actor/effect.h"
 #include "shared/object_node.h"
 #include "dungeon/effect/motion.h"
 #include "shared/entity.h"
@@ -12,8 +13,6 @@
 #define NULL 0
 #endif
 
-s32 get_item_sprite_source(void *item_data);
-extern void place_item_at_valid_floor_position(s32, s32, s32, void *, void *); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 #include "dungeon/effect/tracked_sprite.h"
 
 extern u8 item_effect_descriptor[9];
@@ -49,7 +48,7 @@ void *create_item_drop_effect(u32 x, u32 y, s32 z, DungeonItemEntry *item) {
         place_item_at_valid_floor_position((s32)(x << 0xA) >> 0x10,
                       (s32)(y << 0xA) >> 0x10,
                       (s32)(z << 0x10) >> 0x10,
-                      item_effect_descriptor, item);
+                      item_effect_descriptor, (s32 *)item); /* object_data stays s32 * until the monster byte-array callers are typed (held) */
     }
     return effect;
 }

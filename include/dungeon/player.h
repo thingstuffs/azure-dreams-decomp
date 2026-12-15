@@ -17,20 +17,6 @@ typedef struct FamiliarItemSlotView {
     DungeonItemEntry *item;
 } FamiliarItemSlotView;
 
-/* get_lift_target_at_tile returns either an actor or a dropped item.
- * During a throw both bodies receive these flags, bytes and step count.
- * The player's link itself also holds unrelated objects in other actions. */
-typedef struct CarriedThrowParameters {
-    u8 pad_00[0x13];
-    s8 species; /* Positive for a carried creature, -1 for a dropped item. */
-    u8 pad_14[8];
-    u32 state_flags;
-    u8 pad_20[0x64];
-    u8 unk_84;
-    u8 unk_85;
-    u8 pad_86[4];
-    s16 travel_steps;
-} CarriedThrowParameters;
 
 s32 request_familiar_deployment_change(void *actor_arg, ObjectPosition *position, SpriteFrameState *display, DungeonItemEntry *item, s32 slot);
 s16 get_clamped_adjusted_value(ActorRecord *actor);

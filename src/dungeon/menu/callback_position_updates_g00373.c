@@ -12,8 +12,8 @@ void move_value_toward_target(DungeonMenuSetupBody *menu, s32 unused_coord, s32 
     s32 target;
     s32 delta;
     u32 mode;
-    s32 handle;
-    s32 result;
+    MenuDisplayNode *handle;
+    MenuDisplayNode *result;
 
     state = &menu->tables;
     flags = menu->unk_50;
@@ -37,11 +37,11 @@ void move_value_toward_target(DungeonMenuSetupBody *menu, s32 unused_coord, s32 
 
     if (current != target) {
         menu->unk_58 = 1;
-        handle = *(s32 *)&menu->tables.nodes;
+        handle = menu->tables.nodes;
         mode = 0;
     } else {
         mode = menu->unk_50;
-        handle = *(s32 *)&menu->tables.nodes;
+        handle = menu->tables.nodes;
         mode = mode >> 1;
         mode = mode ^ 1;
         mode = mode % 2;
@@ -49,7 +49,8 @@ void move_value_toward_target(DungeonMenuSetupBody *menu, s32 unused_coord, s32 
     result = link_indexed_entry_chain(handle, mode);
     /* BYTES: sched1/sched2 region barrier or tie: unwrap reorders independent insns (no memory dependence). */
     do {
-        dungeon_menu_object->sprite = (SpriteFrameState *)(unsigned long)result;
+        /* The head display node sits in the node's sprite slot; draw_tinted_node_sprites reads it back as a node. */
+        dungeon_menu_object->sprite = (SpriteFrameState *)result;
     } while (0);
     set_object_value_and_negation(state, current);
 }

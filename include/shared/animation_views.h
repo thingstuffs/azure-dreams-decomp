@@ -14,7 +14,7 @@ typedef struct AnimEntry {
     s8 tx; /* widened to dst->field_14 */
     s8 ty; /* widened to dst->field_18 */
     s8 tz; /* widened to dst->field_1C */
-    u8 pad_15;
+    s8 enabled; /* zero: copy_effect_transform scales the copied matrix to zero */
 } AnimEntry;
 /* The 0x20-byte current-frame block copy_anim_entry_and_widen_fields expands an AnimEntry into: the four
  * leading words copied, the halfword and the three signed bytes widened to words. */

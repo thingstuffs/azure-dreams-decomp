@@ -2,11 +2,11 @@
 #include "town/shop/item_lookup.h"
 #include "town/shop.h"
 
-/* Find the first vacant record among count records of size 0x54. */
+/* Find the first vacant snapshot (species zero) among count records. */
 s32 find_first_vacant_record(const TownSlotSnapshot *records, s32 count) {
     s32 index;
     for (index = 0; index < count; index++, records++) {
-        if (records->pad0[0x13] == 0) {
+        if (records->species == 0) {
             return index;
         }
     }

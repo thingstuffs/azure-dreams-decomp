@@ -236,7 +236,7 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
         }
         template_base = GAME_STATE->town_monsters;
         template_index = actor_type;
-        build_entity_slot_snapshot(&template_base[template_index], (struct S_800422DC_Other *)actor);
+        build_entity_slot_snapshot(&template_base[template_index], actor);
         decrement_monster_entry_count(actor->species, 3);
         actor_slot16 = find_linked_object_slot_index(actor);
         if (actor_slot16 >= 0) {

@@ -9,15 +9,6 @@
 struct DungeonItemEntry;
 
 
-/* Exact access views shared across registered binary consumers. */
-/* Three signed parameters passed to the item-menu lifecycle handlers. */
-/* Leading work words of an item-menu object allocated by create_item_menu_object.
- * start_item_menu_object_processing passes them to the menu reset and child-release handlers. */
-typedef struct ItemMenuParameters {
-    struct ItemMenuObjectNode *menu_object; /* primary menu object header passed to the retirement/reset handler */
-    ObjectNodeHeader *display_controller; /* display controller header scheduled for linked-entry release, or zero */
-    ObjectNodeHeader *dual_buffer_object; /* auxiliary display object whose update callback is replaced for completion */
-} ItemMenuParameters;
 
 /* Three-word item-menu scene state rooted at D_80110EB8. */
 /* Town item-menu scene request words rooted at item_menu_scene_state.
@@ -76,11 +67,12 @@ typedef struct ItemMenuPart {
 } ItemMenuPart;
 
 /* The item-menu state that owns an item-menu object (the payload of the node
- * create_item_menu_object allocates; ItemMenuParameters views the same three leading words). */
+ * create_item_menu_object allocates). start_item_menu_object_processing passes its three leading words to the menu
+ * reset and child-release handlers. */
 typedef struct ItemMenuState {
     struct ItemMenuObjectNode *menu_object; /* item-menu object node from create_item_menu_child_object */
     ObjectNodeHeader *display_controller; /* selected-entry display controller, or null */
-    void *dual_buffer_object; /* create_floating_number_widget result */
+    ObjectNodeHeader *dual_buffer_object; /* create_floating_number_widget result; release_item_menu_object replaces its update callback */
     unsigned char pad_0C[0x4];
     int page; /* current page of ten entries */
     int last_page; /* (count - 1) / 10 */

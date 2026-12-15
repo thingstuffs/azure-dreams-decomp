@@ -25,16 +25,6 @@ struct S_80024BF4_1;
 struct S_80024BF4_2;
 struct ImpactParticleWork;
 
-/* One 22-byte transform in an impact link's animation. Byte 21 controls
- * whether the copied matrix is scaled to zero. */
-typedef struct ImpactTransformEntry {
-    PackedWords4 words;
-    s16 m22;
-    s8 tx;
-    s8 ty;
-    s8 tz;
-    s8 enabled;
-} ImpactTransformEntry;
 
 
 /* Timers and facing selected by the impact spell while spawning particles. */
@@ -57,7 +47,7 @@ struct OwnerFollowingWork;
 void spawn_randomized_textured_particles(struct OwnerFollowingWork *source, s32 center_x, s16 center_y, s16 center_z);
 /* Retail callers pass promoted scalar words; the callee reads their low halves. */
 s32 func_80025CE8(s32, s32, s32, s32);
-void copy_effect_transform(AnimFrame *dst, ImpactTransformEntry *src);
+void copy_effect_transform(AnimFrame *dst, AnimEntry *src);
 void step_entry_index_clamped(SpriteFrameState *sprite, s16 *index_step, s32 min_index, s32 max_index);
 void select_mesh_entry(SpriteFrameState *sprite, s16 entry_index);
 void create_impact_particle_at_offset(struct ObjectNodeHeader *,s32,s32,s32,s32,s32,s32,s32,s32,s32);

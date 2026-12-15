@@ -12,7 +12,7 @@ s32 process_global();
 /* Initializes or retrieves the memory card message object. */
 ObjectNodeHeader *init_card_message_object(struct ObjectNodeHeader *message_param_1, s32 message_param_2, s32 message_param_3, s32 *result_slot)
 {
-    s32 result;
+    MenuDisplayNode *result;
     CardDevDialogDisplay *store_base;
     ObjectNodeHeader *root = card_message_object;
     CardDevDialogDisplay *child = NODE_BODY(card_message_object);

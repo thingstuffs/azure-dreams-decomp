@@ -88,8 +88,8 @@ typedef struct CardBackgroundBody {
 } CardBackgroundBody;
 
 /* bind_dialog_template.c */
-s32 bind_dialog_template(CardMenuDisplayNode **entries);
-s32 forward_target(CardChoiceDisplayNode **entries);
+MenuDisplayNode *bind_dialog_template(CardMenuDisplayNode **entries);
+MenuDisplayNode *forward_target(CardChoiceDisplayNode **entries);
 
 /* build_memory_task_text.c */
 void build_memory_task_text(struct CardDevSlotDetails *panel);
@@ -98,10 +98,10 @@ void build_memory_task_text(struct CardDevSlotDetails *panel);
 void card_animate_selection_marker_rows(CardDevCommandPanel *panel);
 
 /* card_background_bind_dialog_template.c */
-s32 card_background_bind_dialog_template(struct CardDevMenuEntry **entries);
+MenuDisplayNode *card_background_bind_dialog_template(struct CardDevMenuEntry **entries);
 
 /* card_background_bind_template.c */
-s32 card_background_bind_template(CardDevMenuEntry **entries);
+MenuDisplayNode *card_background_bind_template(CardDevMenuEntry **entries);
 
 /* card_background_build_border_packets.c */
 struct CardShadedPanelPackets;
@@ -149,7 +149,7 @@ void card_dev_begin_value_transition(ObjectNodeHeader *object, s32 new_value);
 
 
 /* card_dev_bind_panel_template.c */
-s32 card_dev_bind_panel_template(CardMenuDisplayNode **entries);
+MenuDisplayNode *card_dev_bind_panel_template(CardMenuDisplayNode **entries);
 
 /* card_dev_bind_row_labels.c */
 void card_dev_bind_row_labels(struct CardDevCommandPanel *panel);
@@ -158,7 +158,7 @@ void card_dev_bind_row_labels(struct CardDevCommandPanel *panel);
 void card_dev_bind_slot_label(CardDevMenu4 *panel);
 
 /* card_dev_bind_slot_rows_template.c */
-s32 card_dev_bind_slot_rows_template(struct CardDevSlotEntry **entries);
+MenuDisplayNode *card_dev_bind_slot_rows_template(struct CardDevSlotEntry **entries);
 
 /* card_dev_build_slot_path.c */
 void card_dev_build_slot_path(void *target, s32 entry_index);
@@ -470,7 +470,7 @@ s32 card_boot_format_card_and_wait(s32 card_slot);
 void card_boot_build_slot_path(char *dest, s32 suffix_index);
 
 /* card_info_bind_template.c */
-s32 card_info_bind_template(struct CardDevMenuEntry **entries);
+MenuDisplayNode *card_info_bind_template(struct CardDevMenuEntry **entries);
 
 /* card_info_set_value_and_refresh.c */
 void card_info_set_value_and_refresh(struct ObjectNodeHeader *object, s32 value);

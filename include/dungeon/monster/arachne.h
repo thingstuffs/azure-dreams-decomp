@@ -148,7 +148,7 @@ void sound_set_cd_cue_parameters(int value_0, int value_1, int value_2, int valu
 #include "engine/graphics.h"
 s32 lookup_masked_byte_table(ActorRecord *actor);
 #include "dungeon/item.h"
-void *create_status_linked_render_effect();
+#include "dungeon/actor/state/create_status_linked_render_effect_api.h"
 extern u8 arachne_direction_frames[];
 extern u8 arachne_alt_direction_frames[];
 extern ActorActionHandler arachne_callbacks[];

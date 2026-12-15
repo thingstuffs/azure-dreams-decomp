@@ -80,13 +80,13 @@ s32 select_dungeon_spawn_tile(u8 *x_out, u8 *y_out)
 enum { LOAD_PHASE_OFFSET = -0x30A2, LOAD_PHASE_INDEX = LOAD_PHASE_OFFSET / 2 };
 
 /* Advances staged entity loading and replaces the entity while transferring its state. */
-s32 advance_staged_entity_load(s32 unused, ActorRecord *entity)
+ActorRecord *advance_staged_entity_load(void *unused, ActorRecord *entity)
 {
     DungeonGlobalStatus *status = &g_dungeon_status;
     s32 count = (s16)status->activity_counts.parts.pending_action_count;
     ActorRecord *base;
     s32 offset;
-    s32 load_result;
+    void *load_result;
     u8 *resource_slot;
     ObjectNodeHeader *saved_next_header;
     ObjectNodeHeader *saved_previous_header;
@@ -222,7 +222,7 @@ case 2:
         flags_result = 0;
         *(s16 *)(D_800E0000 + LOAD_PHASE_OFFSET) = 0;
         object_flag_block.flags = update_flags_2 | 0x8000;
-        return flags_result;
+        return NULL;
         default:
             return 0;
         }
@@ -294,11 +294,10 @@ case 2:
             copy_entity_record(replacement, entity);
 
             if (replacement->town_monster_slot < 0x40) {
-                TablePage *table_page = (TablePage *)0x80010000;
                 s32 table_index = replacement->town_monster_slot;
                 u8 table_value = replacement->species;
-                table_page->table84[table_index].value = table_value;
-                table_page->table4[table_index].value = table_value;
+                GAME_STATE->town_monsters[table_index].species = table_value;
+                GAME_STATE->town_monster_entries[table_index].subtype = table_value;
             }
             retain_spawn_resource(replacement->species, 3);
             replay_actor_status_slots(replacement);

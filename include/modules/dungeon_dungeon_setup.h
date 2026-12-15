@@ -205,7 +205,6 @@ extern void *actor_default_frames[];
 #include "dungeon/player/input.h"
 extern void *dungeon_menu_action_state[];
 extern u8 monster_resource_cache_slots[];
-extern void restore_actor_stats_from_snapshot(void *object, void *table);
 extern u8 familiar_record_slots[];
 extern void D_800C7B38();
 struct GameView;

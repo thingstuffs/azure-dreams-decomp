@@ -3,7 +3,7 @@
 
 #include "common.h"
 
-extern struct CarriedThrowParameters *player_put_down_target;
+extern struct ActorRecord *player_put_down_target; /* the carried creature being put down; null for a dropped item */
 extern u8 player_lift_frames[];
 
 #endif

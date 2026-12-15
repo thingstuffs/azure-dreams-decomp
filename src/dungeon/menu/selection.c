@@ -185,11 +185,11 @@ void set_descriptor_fields_and_flag(ColorCommand *packet)
 }
 
 /*
- * Calls build_reverse_indexed_chain with value, menu_selection_chain_indices, 4 and returns its
- * result.
+ * Calls build_reverse_indexed_chain with the selection widget's part table, menu_selection_chain_indices, 4
+ * and returns its result.
  */
-S_800491F4 *build_menu_selection_chain(S_800491F4 **value) {
-    return build_reverse_indexed_chain(value, menu_selection_chain_indices, 4);
+S_800491F4 *build_menu_selection_chain(struct ItemMenuPart **parts) {
+    return build_reverse_indexed_chain(parts, menu_selection_chain_indices, 4);
 }
 
 /* Copies default display records into a selection widget and sets its position, depth, and flags. */
@@ -286,7 +286,7 @@ ObjectNodeHeader *create_selection_child_object(ObjectNodeHeader *parent_object,
     if (object != 0) {
         if (allocate_menu_part_handle(state) != 0) {
             object->sprite =((u8*)object )  + 0x80;
-            state->display.next = (s32)build_menu_selection_chain((S_800491F4 **)state->parts);
+            state->display.next = (MenuDisplayNode *)build_menu_selection_chain(state->parts); /* the chain builder returns the tail node through the shared selection view */
             initialize_selection_child_state(state, parent_object, type_code, text);
             register_node(object, draw_tinted_node_sprites_scratch);
         } else {

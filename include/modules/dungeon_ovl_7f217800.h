@@ -14,7 +14,7 @@ struct ObjectNodeHeader;
 
    /* part1 in func_80158854 */
 
-extern void func_80158A8C(void *entity_state, void *entity_motion, SpriteFrameState *entity_part);
+extern void func_80158A8C(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite);
 extern u8 stealth_slot_c_direction_frames[];
 extern u8 stealth_slot_c_sleep_direction_frames[];
 extern void func_80158F74(void *actor_in, void *actor_data_in, SpriteFrameState *sprite_in, void *status_in);

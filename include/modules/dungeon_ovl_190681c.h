@@ -15,36 +15,6 @@
 #include "sdk/libgte.h"
 
 /* Advance the effect through target selection, movement, impact, and cleanup. */
-typedef struct Row_818E6F98_Primitive {
-    u32 tag;
-    u32 color;
-    s16 x0;
-    s16 y0;
-    u8 u0;
-    u8 v0;
-    u16 clut;
-    s16 x1;
-    s16 y1;
-    u8 u1;
-    u8 v1;
-    u16 tpage;
-    s16 x2;
-    s16 y2;
-    u8 u2;
-    u8 v2;
-    u16 pad1;
-    s16 x3;
-    s16 y3;
-    u8 u3;
-    u8 v3;
-    u8 pad2[0xE];
-} Row_818E6F98_Primitive;
-
-typedef struct Row_818E6F98_DungeonState {
-    u8 pad0[0xB0];
-    u32 ordering_table[0x208];
-    Row_818E6F98_Primitive *next_primitive;
-} Row_818E6F98_DungeonState;
 
 
 /* Queues a textured quad at the supplied world position. */

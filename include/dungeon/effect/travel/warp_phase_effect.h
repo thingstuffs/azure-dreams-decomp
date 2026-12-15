@@ -4,10 +4,10 @@
 #include "common.h"
 
 /* Body allocated by create_warp_phase_effect and advanced by
- * advance_effect_phases. The source node address is stored at body offset 8. */
+ * advance_effect_phases. The caster's node is stored at body offset 8. */
 typedef struct WarpPhaseEffectBody {
     u8 pad_00[0x8];
-    s32 source_node_address;
+    struct ObjectNodeHeader *source_node; /* the caster's node: create_warp_phase_effect stores NODE_HEADER(caster) */
     u8 pad_0C[0x18];
     u16 offset_x;
     u16 offset_y;

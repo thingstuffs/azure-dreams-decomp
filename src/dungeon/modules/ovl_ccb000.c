@@ -2232,7 +2232,7 @@ void restore_scene_tint_slot_c(MonsterTintTransition *task, ObjectPosition *cont
     GameWork *fade_state = &g_game_work;
 
     if (task->phase == 0) {
-        block_slot_c_replacement_source_word = *(s32 *)&input->source;
+        block_slot_c_replacement_source_word = input->source;
         advance_sprite_animation_and_textures(input);
         if (input->flags & 0xE000) {
             unlink_node(NODE_HEADER(task));

@@ -331,14 +331,8 @@ ObjectNodeHeader *create_timed_effect_at_tile(s32 tile_x, s32 tile_y, s32 z, s32
 #include "shared/record_ptrs.h"
 
 
-typedef struct {
-    s32 x;
-    s32 y;
-    s32 z;
-} FuncVec;
-
 /* Ease the thrown object toward its landing tile; on arrival record it in the floor's item table and finish. */
-void update_floor_object_motion(ThrownItemBody *obj, ObjectPosition *pos, FuncVec *target) {
+void update_floor_object_motion(ThrownItemBody *obj, ObjectPosition *pos, SpriteFrameState *target) {
     s16 steps;
     u16 remaining;
     s32 slot;
@@ -375,7 +369,7 @@ void update_floor_object_motion(ThrownItemBody *obj, ObjectPosition *pos, FuncVe
             height = obj->target_height;
             entry->height = height;
             entry->ground_height = height;
-            entry->sprite_source_word = target->z;
+            entry->sprite_source_word = target->source;
             cycle_map_cell_flags(obj->target_tile_x, obj->target_tile_y, TILE_HAS_ITEM);
             select_position_data_and_update_owner(&reference_tile_object, (dungeon_actor_ring_anchor));
         }
@@ -424,16 +418,16 @@ void * create_tile_centered_item_effect(s32 tile_x, s32 tile_y, s32 height, s32 
 extern u8 item_effect_descriptor[];
 
 /* Resolve the item's description: kind 0x12 uses the fixed table, everything else is looked up. */
-s32 get_item_sprite_source(void *item_data)
+void *get_item_sprite_source(void *item_data)
 {
     const DungeonItemEntry *item = item_data;
-    s32 result;
+    void *result;
 
     if (item->kind == ITEM_KIND_EGG) {
 
         result = item_effect_descriptor;
     } else {
-        result = (s32)(unsigned long)lookup_item_category_mapped_value(item->kind, item->subtype);
+        result = lookup_item_category_mapped_value(item->kind, item->subtype);
     }
     return result;
 }
@@ -444,7 +438,7 @@ s32 get_item_sprite_source(void *item_data)
 extern s32 find_first_empty_floor_item_slot(void);
 
 /* Registers an object at a resolved dungeon position or processes its fallback placement. */
-s32 place_item_at_valid_floor_position(s32 x, s32 y, s32 z, s32 unused, s32 *object_data) {
+s32 place_item_at_valid_floor_position(s32 x, s32 y, s32 z, void *sprite_source, s32 *object_data) {
     s16 tile_x;
     s16 tile_y;
     s16 tile_value;
@@ -783,7 +777,7 @@ s32 render_floor_items(s32 unused0, ObjectPosition *unused1, SpriteFrameState *r
 #include "dungeon/effect/tracked_sprite.h"
 
 /* Create a sprite object with the supplied position and default color and scale. */
-ObjectNodeHeader *create_item_render_object(void *parent, void *sprite_source, s16 x, s32 y, s16 z) {
+ObjectNodeHeader *create_item_render_object(void *parent, void *item, s16 x, s32 y, s16 z) {
     ObjectNodeHeader *object;
     SpriteFrameState *sprite;
     ObjectPosition *position;
@@ -801,7 +795,7 @@ ObjectNodeHeader *create_item_render_object(void *parent, void *sprite_source, s
         sprite->color.c.r = 0x80;
         sprite->scale_y = 0x1000;
         sprite->scale_x = 0x1000;
-        sprite->source = get_item_sprite_source(sprite_source);
+        sprite->source = get_item_sprite_source(item);
         create_tracked_effect(object, 0, 0, 0);
     }
     return object;
@@ -946,7 +940,7 @@ void update_dropped_object_motion(DroppedObjectMotionBody *object, register Obje
                     drop_height = (s16) (u16) motion->z.w.i;
                 }
                 place_item_at_valid_floor_position(tile->tile_x, tile->tile_y, drop_height,
-                    (s32)(unsigned long)tile->source, object->item);
+                    tile->source, object->item);
                 NODE_HEADER(object)->flags = (u16) (NODE_HEADER(object)->flags | 0x8000);
                 dungeon_flags = object_flag_block.flags;
                 height = motion->z.w.i;
@@ -1030,7 +1024,7 @@ check_completion:
             land_height = (s16) (u16) motion->z.w.i;
         }
         place_item_at_valid_floor_position(tile->tile_x, tile->tile_y, land_height,
-            (s32)(unsigned long)tile->source, object->item);
+            tile->source, object->item);
         NODE_HEADER(object)->flags = (u16) (NODE_HEADER(object)->flags | 0x8000);
         object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
         unlink_entity_node((ActorRecord *)object_data);  /* ring-member view: this body is a live actor-list node (joined by insert_node_before_primary_actor) seen through the callback's own view */

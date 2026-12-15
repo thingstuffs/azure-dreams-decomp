@@ -1,3 +1,4 @@
+#include "engine/graphics.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "dungeon/player/input.h"
 #include "dungeon/menu/state.h"
@@ -26,7 +27,6 @@
 #include "dungeon/actor/entity_resource_read_complete.h"
 
 
-s32 begin_sprite_resource_load(); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */                   /* extern */
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/item.h"
 #include "dungeon/level.h"
@@ -35,7 +35,6 @@ s32 begin_sprite_resource_load(); /* Unprototyped: uses the value as a pointer w
 
 struct Entity;
 
-extern s32 loaded_entity_sprite_resource;
 extern s16 familiar_deployment_slots;
 extern u8 dungeon_familiar_red_collar_label_message[15];
 extern u8 dungeon_familiar_blue_collar_label_message[16];
