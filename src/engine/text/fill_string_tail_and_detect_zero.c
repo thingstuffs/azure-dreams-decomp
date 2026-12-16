@@ -19,7 +19,7 @@ s32 fill_string_tail_and_detect_zero(u8 *buffer, s32 pair_count)
                 found_zero = 1;
                 if (offset < fill_end) {
                     do {
-                        __builtin_memcpy(buffer + offset, &string_tail_fill_pattern, 3);
+                        __builtin_memcpy(buffer + offset, string_tail_fill_pattern, 3);
                         offset += 2;
                     } while (offset < fill_end);
                     found_zero = 1;

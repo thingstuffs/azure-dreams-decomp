@@ -10,7 +10,7 @@
 #include "town/map/variant_data.h"
 
 
-extern u8 town_map_resource_stream[];
+#include "slus/data.h"
 
 /* Returns whether scene is less than bound. */
 static __inline__ s16 scene_below(s32 scene, s32 bound)

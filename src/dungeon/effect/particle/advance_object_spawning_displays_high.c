@@ -177,7 +177,7 @@ void create_free_slot_display_spawner(SpellEffectHeader *source, ObjectPosition 
         part->color.c.b = 0;
         part->color.c.g = 0;
         part->color.c.r = 0;
-        (*(Copy12 *)&state->part) = *(Copy12 *)&tint_particle_sprite_data;
+        *(PackedVec3 *)&state->part = tint_particle_sprite_data;
         part->source = &state->part;
     }
 }

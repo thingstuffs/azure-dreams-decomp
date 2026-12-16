@@ -373,11 +373,11 @@ retry_position:
     entity->flags14 &= entity_mask;
     do {
         dungeon_setup_802835B8_S_800165B8_3 *sprite = (dungeon_setup_802835B8_S_800165B8_3 *)state;
-        texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(state, (&player_attack_frame_groups)[entry_index], 0, 0);
+        texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(state, player_attack_frame_groups[entry_index], 0, 0);
         equipped_actor_sprite_sources[entry_index] = sprite->unk_08;
-        texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(state, (&player_attack_frame_groups_alt)[entry_index], 0, 0);
+        texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(state, player_attack_frame_groups_alt[entry_index], 0, 0);
         unequipped_actor_sprite_sources[entry_index] = sprite->unk_08;
-        texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(state, (&player_attack_followup_frames)[entry_index], 0, 0);
+        texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(state, player_attack_followup_frames[entry_index], 0, 0);
         attack_followup_actor_sprite_sources[entry_index] = sprite->unk_08;
         entry_index--;
     } while (entry_index >= 0);

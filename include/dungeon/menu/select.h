@@ -220,7 +220,7 @@ typedef struct {
     s32 facing;
     u8 pad10[0x24];
     s32 clear;
-} Scratch;
+} DungeonMenuTerrainScratch;
 
 /* Render a 3x3 grid of terrain faces and its associated objects. */
 

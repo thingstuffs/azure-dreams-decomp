@@ -144,9 +144,6 @@ void spawn_free_slot_display_effect(DisplaySpawnerEffectBody *owner) {
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
-typedef struct Copy12 {
-    s32 word[3];
-} __attribute__((packed)) Copy12;
 
 
 
@@ -180,7 +177,7 @@ void create_display_spawner_effect(SpellEffectHeader *parent, ObjectPosition *un
         part->color.c.b = 0;
         part->color.c.g = 0;
         part->color.c.r = 0;
-        (*(Copy12 *)&state->part) = *(Copy12 *)&free_slot_display_sprite_source;
+        *(PackedVec3 *)&state->part = free_slot_display_sprite_source;
         part->source = &state->part;
     }
 }

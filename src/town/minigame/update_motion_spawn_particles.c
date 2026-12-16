@@ -6,17 +6,6 @@
 #include "shared/dungeon_effect_views.h"
 #include "shared/vector.h"
 
-typedef struct Sprite {
-    u8 pad0[0xC];
-    u32 color;
-    s16 unk10;
-    u8 pad12[2];
-    u16 flags;
-    u8 pad16[6];
-    s16 scale_y;
-    s16 scale_x;
-} Sprite;
-
 #include "engine/node.h"
 #include "sdk/libc.h"
 #include "sdk/libgpu.h"

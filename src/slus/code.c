@@ -120,7 +120,7 @@ int identity_int(int value)
     return value;
 }
 
-extern int cd_cue_parameters[4];
+#include "slus/cue_parameters_data.h"
 
 /* Return the global status block. */
 int *read_sound_stream_cue_pointer(void) {
@@ -291,11 +291,7 @@ void clear_sprite_work_table(void)
     bzero(sprite_resource_slots, sizeof sprite_resource_slots);
 }
 
-typedef struct {
-    u8 unk[0xD000];
-} Struct_800FC000;
-
-extern Struct_800FC000 sprite_resource_slot_buffers[];
+#include "engine/texture/sprite_resource_buffers_data.h"
 
 /* Return the indexed 0xD000-byte global block. */
 void *get_sprite_resource_slot_buffer(s32 index)

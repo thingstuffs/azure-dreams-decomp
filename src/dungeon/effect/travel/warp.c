@@ -251,7 +251,7 @@ void *create_warp_phase_effect(ObjectPosition *source_pos, ActorRecord *caster) 
 #include "shared/tile_object.h"
 #include "shared/entity_objects.h"
 
-typedef struct Motion {
+typedef struct WarpTrailMotion {
     u8 pad0[0x14];
     s16 target_x;
     s16 target_y;
@@ -268,7 +268,7 @@ typedef struct Motion {
     s16 effect_timer;
     u8 pad36[2];
     s16 phase;
-} Motion;
+} WarpTrailMotion;
 
 typedef struct Position {
     u8 pad0[2];
@@ -290,7 +290,7 @@ typedef struct Position {
 extern void spawn_blinking_sprite_flash(s16, s16, s16);
 
 /* Per trail sprite: pick a point by the player's facing, ease this sprite to it, fade out and fire the arrival effects. */
-void run_warp_cutscene(Motion *motion, Position *position, u8 *color)
+void run_warp_cutscene(WarpTrailMotion *motion, Position *position, u8 *color)
 {
     SVECTOR delta;
     SVECTOR base;
@@ -415,7 +415,7 @@ void run_warp_cutscene(Motion *motion, Position *position, u8 *color)
 void *spawn_nine_warp_trail_sprites(ObjectPosition *src)
 {
     s32 i;
-    void (*handler)(Motion *, Position *, u8 *);
+    void (*handler)(WarpTrailMotion *, Position *, u8 *);
     u8 *sub_handler;
     register s32 last_index;
     ObjectNodeHeader *obj;
@@ -425,7 +425,7 @@ void *spawn_nine_warp_trail_sprites(ObjectPosition *src)
     u16 y;
     u16 z;
     SpriteFrameState *render;
-    Motion *part;
+    WarpTrailMotion *part;
     ObjectPosition *coords;
 
     i = 0;

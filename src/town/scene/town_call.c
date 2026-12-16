@@ -4,7 +4,7 @@
 #include "engine/movie.h"
 #include "engine/scene.h"
 #include "town/scene.h"
-extern u32 town_scene_resource_descriptor[2];
+#include "town/scene/resource_request_data.h"
 
 /* town_movie3_call: Clear the shared flag and invoke the movie setup routines. */
 void town_movie3_call(void) {

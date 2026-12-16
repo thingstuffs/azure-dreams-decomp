@@ -11,4 +11,6 @@ typedef struct SoundStreamResourceEntry {
 extern SoundStreamResourceEntry *sound_stream_resource_entries[];
 extern SoundStreamResourceEntry *sound_stream_buffer_entries[2];
 
+extern s16 sound_stream_marker_index[6];
+
 #endif

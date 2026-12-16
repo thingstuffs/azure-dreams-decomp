@@ -8,7 +8,7 @@
 #include "slus/gp_d92c_owned.h"
 #include "town/scene/flags.h"
 
-extern u32 town_scene_resource_descriptor[2];
+#include "town/scene/resource_request_data.h"
 extern u32 D_800D1D54[2];
 
 /* Sets the global flag, runs the setup sequence, and processes both global data blocks. */

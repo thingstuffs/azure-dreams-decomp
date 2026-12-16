@@ -14,7 +14,7 @@
 
 /* extern */
 extern u8 town_map_packed_pixels[0x2000];
-extern void *town_map_processor[];
+#include "town/map/entry_processor_data.h"
 extern s32 D_8008C304[];
 
 void create_town_map_entry_processor(void);

@@ -30,7 +30,7 @@ typedef struct {
     s32 pad18[4];
 } Init40;
 
-extern u8 lit_mesh_renderer_address[];
+#include "engine/graphics/lit_mesh_callback_data.h"
 
 extern void func_8002108C();
 extern void func_80021120();

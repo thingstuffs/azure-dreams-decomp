@@ -2,7 +2,7 @@
 #define R108_BANK42_H
 #include "common.h"
 #include "modules/dungeon_native_abi.h"
-typedef struct { u16 x,y,w,h; } __attribute__((packed)) Rect;
+#include "dungeon/effect/particle/display_copy_records.h"
 typedef struct { s16 x,y; } Point;
 typedef struct { s16 x; u16 y; } OctantOffset; /* one of the eight 32-unit octant steps in rising_effect_octant_offsets */
 /* ABI view of this overlay's packed octant-step table. */

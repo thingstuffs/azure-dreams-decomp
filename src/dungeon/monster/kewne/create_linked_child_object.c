@@ -8,19 +8,13 @@
 #include "engine/node.h"
 #include "dungeon/effect/screen.h"
 
-typedef struct Pair {
-    s32 first;
-    s32 second;
-} Pair;
-
 /* Creates and initializes a child object linked to its parent state. */
 void create_linked_child_object(ActorRecord *parent_state) {
     void *allocation_head_address;
     ObjectNodeHeader **allocation_head;
-    Pair pair;
+    GpuRectBuffer ellipse_rect;
     s32 pair_first;
     s32 pair_second;
-    Pair *pair_ptr;
     ObjectNodeHeader *child;
     SpriteFrameState *visual;
     OwnerAttachedColorBody *child_state;
@@ -33,7 +27,6 @@ void create_linked_child_object(ActorRecord *parent_state) {
         register_node(child, project_sprite_chain);
         pair_first = 0x01000340;
         pair_second = 0x200020;
-        pair_ptr = &pair;
         visual = child->sprite;
         visual->source = kewne_linked_child_sprite_source;
         visual->scale_x = 0x1000;
@@ -42,8 +35,8 @@ void create_linked_child_object(ActorRecord *parent_state) {
         child_state->owner = parent_state;
         child_state->unk_0A = parent_state->facing;
         child_state->ticks_left = 0x30;
-        pair.second = pair_second;
-        pair.first = pair_first;
-        draw_textured_ellipse(kewne_linked_ellipse_parameters, pair_ptr, 1, 0);
+        ellipse_rect.words[1] = pair_second;
+        ellipse_rect.words[0] = pair_first;
+        draw_textured_ellipse(kewne_linked_ellipse_parameters, &ellipse_rect.rect, 1, 0);
     }
 }

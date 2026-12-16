@@ -7,13 +7,7 @@
 #include "sdk/libc.h"
 #include "slus.h"
 
-/* The statically allocated node: the object node header, then the backdrop body. */
-typedef struct MenuBackdropNode {
-    ObjectNodeHeader header;
-    SevenEntryMenuBackdropBody body;
-} MenuBackdropNode;
-
-extern MenuBackdropNode menu_backdrop_node_storage;
+#include "engine/menu/backdrop_node_data.h"
 extern u8 menu_backdrop_tag[16];
 
 /* Initialize or reset the shared node, link its owner and state, and select its active sub-object. */

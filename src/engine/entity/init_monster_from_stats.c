@@ -8,12 +8,6 @@
 /* apply_entity_effects: post-init fixup on the struct just filled in (still
  * nonmatching elsewhere; only the arg setup here needs to match). */
 
-/* 16-byte block (4 words) used to copy the first 4 record fields into the
- * object in one shot, matching retail's load-x4/store-x4 grouping. */
-typedef struct {
-    u32 w0, w1, w2, w3;
-} S_80042640_Block16;
-
 /* Initialize a monster object from its initial-stats record and run the post-init fixup. */
 /* Detail: copies the first 0x14 bytes of the record, ORs the record's flag word into the
  * object's existing flags, tags the object with its monster id, seeds a few fixed/derived
@@ -24,7 +18,7 @@ void init_monster_from_stats(ActorRecord *obj, s16 monsterId)
     s32 *d6d8 = &monster_native_trait_masks[monsterId];
     u32 oldFlags, recFlags;
 
-    *(S_80042640_Block16 *)obj = *(S_80042640_Block16 *)rec;
+    __builtin_memcpy(obj, rec, 16);
     ((u32 *)obj)[4] = ((u32 *)rec)[4];
 
     oldFlags = obj->flags14;

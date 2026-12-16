@@ -370,7 +370,7 @@ void draw_wave_distorted_sprite(WaveScreenOrigin *screen_pos, ParticleState *wav
 
 
 /* Queue drawing with an optional cleared rectangle, then restore the drawing area. */
-void draw_wave_sprite_in_draw_area(ParticleState *wave, void *context, GpuRect *restore_area, Pair16 *draw_pos,
+void draw_wave_sprite_in_draw_area(ParticleState *wave, void *context, GpuRect *restore_area, SignedPair16 *draw_pos,
                    u32 clear_area, s32 draw_option)
 {
     s32 signed_option;
@@ -657,7 +657,7 @@ enum { WAVE_LEVELS_OFFSET = 0x38 };
 void update_expanding_wave_impact_effect(ParticleState *effect, ObjectPosition *unused, SpriteFrameState *output)
 {
     GpuRect source;
-    Pair16 derived;
+    SignedPair16 derived;
     s32 frame;
     s32 peak_frame;
     s32 end_frame;
@@ -813,7 +813,7 @@ typedef struct ProjectileSelf {
 void update_timed(ParticleState *state, ObjectPosition *position_out, SpriteFrameState *effect_arg_arg) {
     SpriteFrameState *effect_arg = effect_arg_arg;
     GpuRect origin;
-    Pair16 anchor;
+    SignedPair16 anchor;
     s32 level_index;
     u8 intensity;
     s16 frame_or_phase;

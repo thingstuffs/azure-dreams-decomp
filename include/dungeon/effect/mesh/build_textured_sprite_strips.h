@@ -19,8 +19,6 @@
 #include "dungeon/effect/spell_effect.h"
 #include "sdk/libgte_matrix.h"
 
-typedef struct { s32 w0, w1, w2, w3; } Blk16;
-
 typedef struct { s32 w0, w1; } Blk8;
 
 

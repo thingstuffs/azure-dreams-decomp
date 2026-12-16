@@ -9,7 +9,6 @@ struct ItemViewBody;
 #include "town/shop/storage_menu.h"
 #include "shared/timed_stream.h"
 #include "m2c_compat.h"
-#include "records/Rec_func_80026CF0_arg0.h"
 #include "records/Rec_func_80027328_arg0.h"
 #include "shared/game_work.h"
 #include "shared/object_node.h"

@@ -3,22 +3,15 @@
 #include "shared/game_work.h"
 #include "engine/menu.h"
 #include "sdk/libgpu.h"
+#include "sdk/libgpu_packets.h"
 
-typedef struct S_80053A88_TILE {
-    u32 tag;
-    u32 code;
-    s16 x0;
-    s16 y0;
-    s16 w;
-    s16 h;
-} S_80053A88_TILE;
 /* Builds tile and draw-mode packets for each node and links enabled packets into the draw list. */
 s32 build_menu_line_tile_packets(MenuLineBody *first_node)
 {
     GameWork *work;
     MenuLineBody *node;
     GpuContext *draw_base;
-    S_80053A88_TILE *tile;
+    TILE *tile;
     DR_MODE *draw_mode;
     s32 tpage;
     GpuContext *next_link;
@@ -36,7 +29,7 @@ s32 build_menu_line_tile_packets(MenuLineBody *first_node)
         tile->y0 = node->panel.y;
         tile->w = node->panel.width;
         tile->h = node->panel.height;
-        tile->code = node->panel.color;
+        __builtin_memcpy(&tile->r0, &node->panel.color, sizeof(node->panel.color));
         SetTile(tile);
         if (node->panel.flags & 1) {
             SetSemiTrans(tile, 1);

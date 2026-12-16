@@ -1,5 +1,6 @@
 #include "common.h"
 #include "engine/message/data.h"
+#include "slus/data.h"
 
 #include "engine/message.h"
 #include "slus.h"

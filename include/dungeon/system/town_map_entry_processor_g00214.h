@@ -12,7 +12,7 @@
 #endif
 
 
-extern void *town_map_processor;
+#include "town/map/entry_processor_data.h"
 
 /* Functions defined in this translation unit. */
 

@@ -30,10 +30,6 @@ typedef struct FallingParticleFieldSpellBody {
     u16 unk_14;
 } FallingParticleFieldSpellBody;
 
-typedef struct {
-    s32 word[6];
-} Copy24;
-
 extern s32 random_particle_update_address[];
 extern s32 D_80024740[];
 

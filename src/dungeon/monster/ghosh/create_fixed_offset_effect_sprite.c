@@ -12,12 +12,6 @@ struct Dst;
 struct Elem;
 
 typedef struct {
-    s32 x;
-    s32 y;
-    s32 z;
-} Vec3;
-
-typedef struct {
     u8 unk00[6];
     s16 field_06;
     u8 unk08[4];

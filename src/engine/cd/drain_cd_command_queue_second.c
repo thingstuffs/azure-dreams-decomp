@@ -5,7 +5,7 @@
 #include "dungeon/system.h"
 #include "shared/dungeon_item_entries.h"
 
-extern DungeonItemEntry cd_load_owner_item_id[];
+#include "engine/scene/cd_owner_item_data.h"
 
 /*
  * Copies cd_load_owner_item_id, submits and drains the CD command queue, then allocates the target item with

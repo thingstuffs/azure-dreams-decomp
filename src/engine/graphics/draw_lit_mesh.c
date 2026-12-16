@@ -22,7 +22,7 @@ void draw_lit_mesh(void *unused, ObjectPosition *position_arg, SpriteFrameState 
     GpuContext *render_state;
     LitMeshFace *face;
     LitMeshQuadPacket *prim;
-    RenderScratch *scratch;
+    LitMeshDrawScratch *scratch;
     u32 vertex_word;
     u16 index_b;
     u16 index_c;
@@ -46,7 +46,7 @@ void draw_lit_mesh(void *unused, ObjectPosition *position_arg, SpriteFrameState 
     PushMatrix();
 
     vertex_word = *&object->scale[0];
-    scratch = (RenderScratch *)0x1F800000;
+    scratch = (LitMeshDrawScratch *)0x1F800000;
 
     scratch->scale[0] = vertex_word;
     scratch->scale[1] = object->scale[1];
@@ -174,7 +174,7 @@ void draw_lit_mesh(void *unused, ObjectPosition *position_arg, SpriteFrameState 
                     }
                 }
 
-                AddPrim((u8 *)scratch->ordering_table + scratch->depth * 4, prim);
+                AddPrim(&scratch->ordering_table[scratch->depth], prim);
                 prim++;
                 sprite->flags &= 0x7FFF;
             }

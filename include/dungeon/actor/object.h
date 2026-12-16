@@ -28,7 +28,6 @@ void *create_positioned_graphic_object(s16 x, s16 y, s16 z, s16 graphic_index, s
 
 extern s32 offset_sprite_object_source;
 extern s32 short_countdown_heading_entries[];
-extern s32 entity_countdown_entries[];
 extern s32 long_countdown_heading_entries[];
 
 extern s32 D_80026E3C;

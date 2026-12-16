@@ -28,12 +28,6 @@ DungeonItemEntry *get_selected_item_data(void);
 #endif
 
 typedef struct {
-    u32 word0;
-    u32 word4;
-    u32 word8;
-} __attribute__((packed)) Copy12;
-
-typedef struct {
     u8 pad0[0x11];
     u8 kind;
     u8 pad12[2];

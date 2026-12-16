@@ -19,9 +19,7 @@ struct ObjectPosition;
 #include "dungeon/data.h"
 
 #include "dungeon/effect/screen.h"
-extern u8 player_attack_frame_groups[];
-extern u8 player_attack_followup_frames[];
-extern u8 player_attack_frame_groups_alt[];
+#include "dungeon/player/attack_frame_data.h"
 
 /* Advances the attack and mixing sequence, resetting element flags at its start and finish. */
 void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *actor) {

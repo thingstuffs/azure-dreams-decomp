@@ -26,7 +26,7 @@ extern LauncherAnimationSlot warp_piece_slots[];
 
 struct EffectColor;
 struct EventState;
-struct Motion;
+struct WarpTrailMotion;
 struct Position;
 struct RenderData;
 
@@ -37,7 +37,7 @@ void run_warp_effect_sequence(struct EventState *event);
 struct WarpPhaseEffectBody;
 void advance_effect_phases(struct WarpPhaseEffectBody *object, ObjectPosition *record, SpriteFrameState *sprite);
 void *create_warp_phase_effect(ObjectPosition *source_pos, ActorRecord *caster);
-void run_warp_cutscene(struct Motion *motion, struct Position *position, u8 *color);
+void run_warp_cutscene(struct WarpTrailMotion *motion, struct Position *position, u8 *color);
 void *spawn_nine_warp_trail_sprites(ObjectPosition *src);
 void advance_effect_motion_and_speed(MotionRecord *motion, ObjectPosition *position);
 void update_effect_position_and_color(ObjectNodeHeader *source, s16 effect_param, s32 render_param);

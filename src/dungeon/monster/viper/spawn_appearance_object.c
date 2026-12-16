@@ -5,7 +5,6 @@
 #include "m2c_compat.h"
 #include "shared/slus_callbacks.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_func_800AD058_arg2.h"
 #include "engine/menu.h"
 #include "dungeon/system.h"
 #include "engine/node.h"

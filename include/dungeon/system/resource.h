@@ -29,7 +29,7 @@ typedef struct {
     u8 *cache_data;
 } DungeonCacheState;
 extern DungeonCacheState town_resource_context;
-extern u32 *packed_resource_descriptor_table_pointer;
+#include "shared/resource_descriptor_table_data.h"
 #include "engine/scene/command_words.h"
 extern s32 func_8008AC84(s32);
 void copy_words_backward_from_offset(u8 *dest_addr, u8 *src_addr, s32 byte_count);

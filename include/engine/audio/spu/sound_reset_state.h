@@ -13,7 +13,6 @@ extern u16 spu_reverb_depth_right;
 extern s32 spu_reverb_delay;
 extern s32 spu_reverb_feedback;
 extern s32 spu_transfer_completion_override;
-extern s32 spu_transfer_uses_fifo;
 extern s32 spu_active_voice_mask;
 extern s32 spu_register_dirty_flags;
 extern s32 spu_buffered_voice_mask;

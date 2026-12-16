@@ -39,7 +39,7 @@ void func_80047E30(void);
 
 #include "dungeon/level/unlink_entity_node_api.h"
 extern void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
-extern u8 resource_queue_image_buffer[];
+#include "shared/resource_queue_image_data.h"
 extern u8 D_80023000[]; /* the dungeon engine's spelling: this address is another object there */
 extern void *familiar_record_slots[];
 extern u8 D_800E0000[];

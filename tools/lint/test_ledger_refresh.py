@@ -449,6 +449,76 @@ class UnionTests(Fixture):
         self.assertEqual(json.loads(self.read(R.UNION_BASELINE))['ids'], ['include/town/view.h::V.x'])
 
 
+class UnionLineTests(Fixture):
+    """A row's `line` is the `union` keyword of its definition: found again from the id, never guessed."""
+
+    HEADER = ('/* one */\n/* two */\n'
+              'typedef struct Rec {\n'
+              '    int a;\n'
+              '    union { s16 s; u16 u; } view;\n'
+              '    struct {\n'
+              '        union { s32 w; u8 b; } deep;\n'
+              '    } inner;\n'
+              '} Rec;\n'
+              'union { int i; float f; } first;\n'
+              'union { int i; float f; } first;\n')
+
+    def row(self, rid, line, status='proven', file='include/town/rec.h'):
+        owner, _, path = rid.split('::')[1].partition('.')
+        return dict(id=rid, file=file, line=line, owner=owner, path=path, status=status, evidence='e',
+                    members=[], retired_to_cast=[])
+
+    def rows(self, *rows):
+        self.write(R.UNIONS, ''.join(json.dumps(r, sort_keys=True) + '\n' for r in rows))
+
+    def run_main(self, *args):
+        out = io.StringIO()
+        with redirect_stdout(out):
+            code = R.main(['--root', str(self.root), '--only', 'unions', '--no-history', *args])
+        return code, out.getvalue()
+
+    def test_moved_unchanged_unlocatable_and_nested(self):
+        self.write('include/town/rec.h', self.HEADER)
+        h = 'include/town/rec.h::'
+        rows = [self.row(h + 'Rec.view', 2),                 # moved: the union is on line 5
+                self.row(h + 'inner.deep', 7),               # nested member union: unchanged
+                self.row(h + 'Rec.first', 9),                # the first of a repeated id: moved to 10
+                self.row(h + 'Rec.first#2', 11),             # the repeat: unchanged
+                self.row(h + 'Rec.gone', 4, 'unproven'),     # not defined here: left, reported
+                self.row(h + 'Rec.old', 4, 'retired'),       # retired: left, counted
+                self.row('include/town/nofile.h::X.y', 3, 'proven', 'include/town/nofile.h')]
+        rows[2]['id'] = h + 'first.first'
+        rows[3]['id'] = h + 'first.first#2'
+        self.rows(*rows)
+        before = self.read(R.UNIONS)
+        code, out = self.run_main('--check')
+        self.assertEqual(code, 1)
+        self.assertIn('union line (proven): line 2 -> line 5', out)
+        self.assertEqual(self.read(R.UNIONS), before)       # --check writes nothing
+        r, _ = self.refresh('unions', write=True)
+        got = {row['id'].split('::')[1]: row for row in self.jsonl(R.UNIONS)}
+        self.assertEqual({k: v['line'] for k, v in got.items()},
+                         {'Rec.view': 5, 'inner.deep': 7, 'first.first': 10, 'first.first#2': 11, 'Rec.gone': 4,
+                          'Rec.old': 4, 'X.y': 3})
+        old = {row['id']: row for row in map(json.loads, before.splitlines())}
+        for row in self.jsonl(R.UNIONS):                    # only `line` is ever rewritten
+            self.assertEqual({k: v for k, v in row.items() if k != 'line'},
+                             {k: v for k, v in old[row['id']].items() if k != 'line'})
+        unresolved = {u[1]: u[3] for u in r.unresolved if u[0] == 'unions'}
+        self.assertIn(h + 'Rec.gone', unresolved)
+        self.assertIn('include/town/nofile.h::X.y', unresolved)
+        self.assertIn('retired rows', ' '.join(u[2] for u in r.unresolved))
+        self.assertNotIn(h + 'Rec.view', unresolved)
+
+    def test_a_second_run_is_clean(self):
+        self.write('include/town/rec.h', self.HEADER)
+        self.rows(self.row('include/town/rec.h::Rec.view', 2))
+        self.refresh('unions', write=True)
+        code, out = self.run_main('--check')
+        self.assertEqual(code, 0)
+        self.assertIn('changes: none', out)
+
+
 class UnionCastTests(Fixture):
     """--base: retired_to_cast entries follow their cast inside the function that held it at the batch start."""
 

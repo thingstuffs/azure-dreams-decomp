@@ -121,7 +121,7 @@ extern u8 D_80024C0C[];
 extern u8 orbit_projectile_sprite_source[];
 #include "dungeon/effect/sprite/shared_entries.h"
 extern M2C_UNK D_80025094;
-extern u8 entity_height_offsets[];
+#include "shared/entity_height_offsets.h"
 struct TrackedCameraWork;
 void interpolate_view_parameters(struct TrackedCameraWork *tracker);
 s32 begin_view_parameter_transition(ObjectNodeHeader *unused, ObjectPosition *request_id, s32 request_value, s16 request_param);

@@ -25,7 +25,7 @@ struct IntVector3;                       /* extern */
 #include "town/player/clear_global_slot_n_5_copy_source_slot_n_2_global_slot_n_2_api.h"                      /* extern */
 #include "town/scene/secondary_object_list_g00528.h"
 extern Rec_D_80100D98 town_position_reference_state;
-extern u8 dir_sprite_flag[];
+#include "shared/dir_step.h"
 #include "shared/minigame_body.h"
 #include "town/scene/collision.h"
 

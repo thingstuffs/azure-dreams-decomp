@@ -13,5 +13,5 @@
 
 
 
-extern s8 view_direction_depth_biases[8];
+#include "shared/view_direction_depth_data.h"
 #endif

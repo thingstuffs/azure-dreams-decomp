@@ -81,7 +81,7 @@ void advance_index_and_mark_completion(TownMapEntryProcessorBody *processor)
     processor->current_index = nextIndex;
     if (nextIndex >= 0x80) {
         NODE_HEADER(processor)->flags |= 0x8000;
-        town_map_processor[0] = 0;
+        town_map_processor = 0;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
@@ -99,6 +99,6 @@ void create_town_map_entry_processor(void)
 
         node->update_callback = D_8008C304;
         processor->current_index = 0;
-        town_map_processor[0] = processor;
+        town_map_processor = processor;
     }
 }

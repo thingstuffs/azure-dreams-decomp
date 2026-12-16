@@ -1075,7 +1075,7 @@ s32 render_three_by_three_terrain_grid(Objects *objects, ViewPosition *view_posi
     Vert *vertices;
     GameWork *render_state;
     MenuMeshCell *cells;
-    Scratch *scratch;
+    DungeonMenuTerrainScratch *scratch;
     GpuContext *draw_buffer;
     GpuContext *active_buffer;
     POLY_FT4 *prim;
@@ -1119,7 +1119,7 @@ s32 render_three_by_three_terrain_grid(Objects *objects, ViewPosition *view_posi
         /* UNION: The initialized cell_y local supplies the row offset for the projected vertices. */
         union { s32 value; } cell_y = {0};
         cell_y.value = -0x60;
-        scratch = (Scratch *)0x1F800000;
+        scratch = (DungeonMenuTerrainScratch *)0x1F800000;
         scratch->view_w = render_params->width;
         scratch->view_h = render_params->height;
         scratch->view_mid = (s32) (render_params->width + render_params->height) >> 1;

@@ -10,6 +10,6 @@ char *fill_wide_string_tail(u8 *dst, s32 field_width) {
 
     fill_string_tail_and_detect_zero(dst, field_width);
     field_end = field_end + (width << 1);
-    strncpy(field_end, (char *)&string_tail_fill_pattern, 2);
+    strncpy(field_end, string_tail_fill_pattern, 2);
     return field_end;
 }

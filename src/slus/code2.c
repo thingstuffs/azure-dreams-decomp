@@ -43,21 +43,16 @@ void set_scene_phase_callback(int value) {
     state->field_C = 0;
 }
 
-extern struct {
-    int f0;
-    int f1;
-    int f2;
-    int f3;
-} cd_cue_parameters;
+#include "slus/cue_parameters_data.h"
 
 /* Copies the four supplied words into cd_cue_parameters in order. */
 void sound_set_cd_cue_parameters(int value_0, int value_1, int value_2, int value_3)
 {
-    struct { int f0; int f1; int f2; int f3; } *values = &cd_cue_parameters;
-    values->f0 = value_0;
-    values->f1 = value_1;
-    values->f2 = value_2;
-    values->f3 = value_3;
+    s32 *values = cd_cue_parameters;
+    values[0] = value_0;
+    values[1] = value_1;
+    values[2] = value_2;
+    values[3] = value_3;
 }
 
 /* reset_scene_frame_callback_list */
@@ -78,27 +73,16 @@ void bind_view_triplet_source(void *state)
 }
 
 /* func_800419EC */
-/* Struct at D_80083CA8 (also referenced elsewhere as D_80083CAE at offset 6):
- * offset 0: int  (rate/quotient, decremented each tick by other code)
- * offset 4: int  (accumulator, used by apply_camera_shake)
- * offset 6: short (aka D_80083CAE - value copied from a1)
- * offset 8: short (countdown counter, copied from a0)
- * Declared >8 bytes so hi/lo addressing is used. */
-extern struct {
-    int field0;
-    short pad4;
-    short field6;
-    short field8;
-} timed_entity_motion_state;
+#include "engine/resource/camera_shake.h"
 
 /*
  * Stores the countdown and total amount, then computes the per-tick quotient in
  * timed_entity_motion_state.
  */
 void initialize_timed_motion_step(unsigned short countdown, unsigned int amount) {
-    timed_entity_motion_state.field8 = countdown;
-    timed_entity_motion_state.field6 = amount;
-    timed_entity_motion_state.field0 = amount / countdown;
+    timed_entity_motion_state.ticks = countdown;
+    timed_entity_motion_state.amplitude.w.i = amount;
+    timed_entity_motion_state.step = amount / countdown;
 }
 
 /* func_8004D110 */
@@ -180,7 +164,6 @@ int monster_get_species_name_text(int index)
     return (int)entries[index].text_04;
 }
 
-extern int vram_row_upload_cache[128];
 
 /* Clears all 128 vram_row_upload_cache words from the last entry to the first. */
 void clear_vram_row_upload_cache(void) {

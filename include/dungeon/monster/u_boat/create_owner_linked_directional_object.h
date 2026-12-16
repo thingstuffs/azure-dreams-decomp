@@ -14,7 +14,7 @@
 #include "dungeon/effect/tracked_sprite.h"
 
 extern u8 D_800D5594[];
-extern s8 view_direction_depth_biases[];
+#include "shared/view_direction_depth_data.h"
 extern u8 u_boat_linked_effect_direction_frames[];
 
 /* Creates an owner-linked object with copied position and direction-adjusted sprite data. */

@@ -12,7 +12,7 @@
 
 extern u8 town_map_cancel_script[];
 extern u8 town_map_confirm_script[];
-extern u8 town_map_status;
+#include "town/map/state_data.h"
 
 /* Handle input and update the object display position for its current state. */
 void handle_town_map_input(TownMapBody *object, ObjectPosition *transform, SpriteFrameState *context) {

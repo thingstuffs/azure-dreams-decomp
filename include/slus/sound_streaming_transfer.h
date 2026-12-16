@@ -4,7 +4,6 @@
 #include "common.h"
 
 #include "engine/audio/spu/reverb_start_address.h"
-extern s32 spu_transfer_uses_fifo;
 #include "engine/audio/spu/sound_range_records.h"
 extern void (* volatile spu_transfer_callback)(u32);
 #include "slus/data.h"

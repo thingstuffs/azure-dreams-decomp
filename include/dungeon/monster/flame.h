@@ -171,7 +171,6 @@ extern u8 child_texture_entries[];
 extern u8 flame_direction_frames[];
 extern u8 flame_alt_direction_frames[];
 extern u8 resident_globals_page[];
-extern u8 dir_sprite_flag[];
 extern u8 flame_callbacks[];
 extern u8 flame_hurt_direction_frames[];
 extern u8 flame_spell_direction_frames[];

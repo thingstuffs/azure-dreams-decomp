@@ -119,7 +119,7 @@ extern void pack_tagged_resource_descriptor(s32, void *, void *, s32);
 #include "modules/control_cd.h"
 extern void invalidate_four_sprite_resource_slots(void);
 extern s32 D_8001022C;
-extern u8 dungeon_button_latch;
+#include "dungeon/player/button_latch_data.h"
 extern s32 D_800E3D1C;
 extern u8 familiar_record_storage[];
 extern void *initialize_scene_object_in_buffer(s32 flags_or_addr, void *buffer, s16 word_count);
@@ -139,9 +139,7 @@ extern void *create_pulsing_effect_object(void);
 extern s32 dungeon_mode_state;
 extern s8 D_80082A3B;
 extern u8 D_80089AA0[];
-extern u8 player_attack_frame_groups;
-extern u8 player_attack_followup_frames;
-extern u8 player_attack_frame_groups_alt;
+#include "dungeon/player/attack_frame_data.h"
 extern s32 attack_followup_actor_sprite_sources[];
 #include "dungeon/player/input.h"
 extern void *dungeon_menu_action_state[];

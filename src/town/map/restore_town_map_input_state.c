@@ -3,7 +3,7 @@
 #include "town/map.h"
 extern s32 D_8008BA00;
 
-extern u8 town_map_status;
+#include "town/map/state_data.h"
 
 /* Select and store an address based on the global byte value. */
 void restore_town_map_input_state(TownMapBody *object) {

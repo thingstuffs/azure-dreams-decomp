@@ -13,9 +13,6 @@ struct ObjectNodeHeader;
 #include "dungeon/effect/spell_effect.h"
 #include "sdk/libgte.h"
 #include "dungeon/effect/particle/display_copy_records.h"
-typedef struct Copy12 {
-    s32 word[3];
-} __attribute__((packed)) Copy12;
 typedef struct {
     u8 pad0[6];
     s16 field6;

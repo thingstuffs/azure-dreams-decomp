@@ -49,6 +49,12 @@ What is re-derived (each value is rewritten only when exactly one current value 
   call lines      prototype-floor arity_evidence entries {path, caller, line}: a line that no longer calls
                   the row's function is re-derived from the caller's calls of it in order, when the caller
                   holds exactly as many calls as the ledger lists for it.
+  union lines     a ledger/unions.jsonl row's `line` (the `union` keyword of its definition) follows the union:
+                  the row's id (`file::owner.member`, `#n` on a repeat) is looked up among the union definitions
+                  the file holds now (tools/typing/union_census.py union_definitions, the keying the census
+                  gave the id) and `line` is rewritten when it moved.  A row whose file or id no longer
+                  holds a union is left and reported (UNRESOLVED); the rows of retired unions, whose
+                  definition is gone by design, are reported as one count.
   cast sites      with --base, a ledger/unions.jsonl retired_to_cast entry `path:N CAST ...` that the row has
                   held unchanged since BASE, in a file edited since BASE, follows its cast within the function
                   that held line N at BASE: the casts with that text in that function are paired in order
@@ -1205,9 +1211,51 @@ def union_rows(r, files):
     refresh_jsonl(r, files, UNIONS, 'unions', row_fn)
     for row_id in witnesses:
         r.fail('unions', row_id, CAST_WITNESSES, 'witness names no union row')
+    union_lines(r, files)
     carry_casts(r, files)
     rederive_casts(r, files)
     return renamed_ids
+
+
+def union_lines(r, files):
+    """ledger/unions.jsonl `line`: re-found from the row's id among the unions the file holds now.
+
+    Rewritten only when the id names exactly one current definition; a row whose file is gone or whose id is not
+    defined there is left as written and reported (retired rows, whose union is gone by design, as one count)."""
+    sys.path.insert(0, str(HERE.parent / 'typing'))
+    import union_census
+    found = {}                                                 # file -> {id: line}, None when unreadable
+    gone = []
+
+    def current(rel):
+        if rel not in found:
+            text = r.tree.cached(rel) if isinstance(rel, str) else None
+            found[rel] = None if text is None else \
+                {key: line for key, _, _, _, _, line in union_census.union_definitions(rel, text)}
+        return found[rel]
+
+    def row_fn(row, where):
+        file, row_id, line = row.get('file'), row.get('id'), row.get('line')
+        if not isinstance(line, int):
+            return row                                          # no citation to keep
+        defined = current(file)
+        if defined is None or row_id not in defined:
+            if row.get('status') == 'retired':
+                gone.append(row_id)
+            else:
+                r.fail('unions', row_id, f'line {line}',
+                       'file gone, or no union of this id defined in it: line left as written')
+            return row
+        if defined[row_id] == line:
+            return row
+        new = dict(row)
+        new['line'] = defined[row_id]
+        r.note('unions', row_id, f'line {line}', f'line {defined[row_id]}', f'union line ({row.get("status")})')
+        return new
+    refresh_jsonl(r, files, UNIONS, 'unions', row_fn)
+    if gone:
+        r.fail('unions', UNIONS, f'{len(gone)} retired rows',
+               'their union is gone (retired): `line` is the historical citation, left as written')
 
 
 def apply_cast_witness(r, row, witness):

@@ -4,12 +4,7 @@
 #include "shared/object_flags.h"
 #include "dungeon/effect/particle.h"
 
-typedef struct {
-    u16 x;
-    u16 y;
-    u16 w;
-    u16 h;
-} __attribute__((packed)) Rect;
+#include "dungeon/effect/particle/display_copy_records.h"
 
 extern Rect rotating_rect_effect_clip_rect;
 extern void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void *screen_pos, s32 clear_bg, s16 draw_flags);

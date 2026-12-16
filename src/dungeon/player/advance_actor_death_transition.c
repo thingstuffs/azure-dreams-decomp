@@ -13,7 +13,7 @@
 #include "dungeon/item.h"
 #include "dungeon/player.h"
 #include "shared/game_state.h"
-extern u8 dungeon_button_latch;
+#include "dungeon/player/button_latch_data.h"
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
 #include "shared/object_node.h"

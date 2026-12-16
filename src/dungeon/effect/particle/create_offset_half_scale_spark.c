@@ -7,22 +7,6 @@
 #include "dungeon/effect/particle.h"
 #include "slus.h"
 
-typedef struct Sprite {
-    u8 pad0[6];
-    s16 field6;
-    u8 pad8[4];
-    u8 colorC;
-    u8 colorD;
-    u8 colorE;
-    u8 padF;
-    s16 field10;
-    u8 pad12[2];
-    u16 flags14;
-    u8 pad16[6];
-    s16 scale1C;
-    s16 scale1E;
-} Sprite;
-
 #include "engine/node.h"
 
 /* Creates a gray half-scale spark at the source position plus the supplied offsets. */

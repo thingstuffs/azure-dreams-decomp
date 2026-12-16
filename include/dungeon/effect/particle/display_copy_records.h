@@ -27,4 +27,6 @@ typedef struct {
     u32 word[4];
 } AlignedBlock;
 
+typedef Rect16 Rect __attribute__((aligned(1)));
+
 #endif

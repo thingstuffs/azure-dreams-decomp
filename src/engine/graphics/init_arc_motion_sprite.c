@@ -7,8 +7,7 @@
 #include "slus.h"
 #include "engine/graphics.h"
 
-/* The selector reads entry zero. Retain the two-entry import bound. */
-extern SpriteSourceEntry arc_motion_sprite_source[2];
+#include "engine/graphics/arc_motion_sprite_data.h"
 
 /* Initializes the object callbacks, sub-object state, linked record, and fixed vector. */
 void init_arc_motion_sprite(CdCueEffectNode *object, struct Controller *sub_object)

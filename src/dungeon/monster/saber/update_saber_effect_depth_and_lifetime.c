@@ -16,7 +16,7 @@ extern u8 resident_globals_page[];
 
    /* other in update_saber_effect_depth_and_lifetime */
 
-extern s8 view_direction_depth_biases[8];
+#include "shared/view_direction_depth_data.h"
 
 /* Adjusts a Saber effect's draw depth relative to its stored origin and facing, advances animation, and
  * expires its timer. */

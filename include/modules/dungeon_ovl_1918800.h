@@ -8,10 +8,7 @@
 /* The two draw-area templates use unaligned word transfers. */
 typedef GpuRect PackedGpuRect __attribute__((aligned(1)));
 
-typedef struct Pair16 {
-    s16 x;
-    s16 y;
-} Pair16;
+#include "shared/vector.h"
 typedef struct {
     s16 x;
     u16 y;
@@ -61,7 +58,7 @@ struct ProjectileSelf;
 struct SpriteFrameState;
 
 void draw_wave_distorted_sprite(struct WaveScreenOrigin *screen_pos, struct ParticleState *wave, void *context, u32 *ordering_table, s32 draw_control);
-void draw_wave_sprite_in_draw_area(struct ParticleState *wave, void *context, GpuRect *restore_area, Pair16 *draw_pos, u32 clear_area, s32 draw_option);
+void draw_wave_sprite_in_draw_area(struct ParticleState *wave, void *context, GpuRect *restore_area, SignedPair16 *draw_pos, u32 clear_area, s32 draw_option);
 s32 draw_linked_brightness_points(struct PointRecord *start_node, ObjectPosition *start_coords);
 void create_random_jitter_child( ObjectNodeHeader *parent, s16 field_34, s32 field_28, s16 field_52, s16 offset_x, s16 offset_y, s16 offset_z);
 void tick_wave_effect_countdown(struct CountdownRecord *record);

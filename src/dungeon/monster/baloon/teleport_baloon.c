@@ -6,7 +6,6 @@
 #include "shared/tile_object.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_func_800D6DC0_arg2.h"
 #include "dungeon/level.h"
 #include "dungeon/actor/spell_resource_ids_g01008.h"
 #include "engine/graphics.h"

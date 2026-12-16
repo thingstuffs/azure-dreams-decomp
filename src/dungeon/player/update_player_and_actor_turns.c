@@ -49,7 +49,7 @@ typedef s32 (*Callback4)(void *, void *, void *, void *);
 #include "engine/graphics.h"
 #include "dungeon/data.h"
 
-extern u8 dungeon_button_latch;
+#include "dungeon/player/button_latch_data.h"
 
 /* Updates the actor, applies movement and input, and processes dungeon actor turns. */
 void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_motion, void *in_sprite) {

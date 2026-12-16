@@ -18,20 +18,16 @@ struct ObjectNodeHeader;
 #include "town/map/link_slots_data.h"
 #include "town/scene/resource_request_data.h"
 extern s32 town_resource_descriptors[218];
-extern u8 town_resource_command[12];
 #include "town/data.h"
 #include "engine/object.h"
 extern void unlink_active_node(ObjectNodeHeader *node);
 extern void push_node_onto_free_list(struct ObjectNodeHeader *);
-extern u8 town_map_status;
 extern void *register_node(void *, void *);
 #include "engine/window/params.h"
 extern void unlink_node_if_registered(void *);
-extern u8 town_map_tag;
+#include "town/map/state_data.h"
 extern u8 D_80037714;
-extern u8 town_map_marker_sprite_source;
 extern const WindowParameters *D_800CFB74[];
-extern u8 town_map_countdown_ticks[];
 extern TownMapUpdate D_800CFC44[];
 
 extern void *town_map_state_values[];

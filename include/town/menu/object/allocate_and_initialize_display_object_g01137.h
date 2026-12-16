@@ -22,7 +22,7 @@ struct ObjectNodeHeader;
 extern void D_800A2180(DoorDisplayBody *, ObjectPosition *, struct LitMeshSprite *);
 extern void D_800A21EC(DoorDisplayBody *, ObjectPosition *, struct LitMeshSprite *);
 /* arg0 in initialize_directional_object_state */
-extern u8 lit_mesh_renderer_address[];
+#include "engine/graphics/lit_mesh_callback_data.h"
 extern s32 D_800A2338;
 extern s32 D_800A23D0;
 

@@ -6,7 +6,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/slus_callbacks.h"
 #include "m2c_compat.h"
-#include "records/Rec_D_80175D54.h"
 #include "shared/dungeon_moving_views.h"
 #include "engine/node/allocation.h"
 #include "engine/node.h"

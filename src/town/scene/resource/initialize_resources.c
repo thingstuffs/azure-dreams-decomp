@@ -8,7 +8,7 @@
 #include "town/map/resource.h"
 #include "town/scene/resource.h"
 
-extern u32 town_scene_resource_descriptor[2];
+#include "town/scene/resource_request_data.h"
 extern u32 D_800D1D54[2];
 #include "shared/game_state.h"
 #include "shared/sprite_frame_state.h"

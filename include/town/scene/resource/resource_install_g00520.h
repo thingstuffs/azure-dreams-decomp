@@ -23,7 +23,7 @@ typedef struct {
     Item *item98;
 } Object;
 
-extern u32 *packed_resource_descriptor_table_pointer;
+#include "shared/resource_descriptor_table_data.h"
 #include "engine/scene/command_words.h"
 extern s32 sum_resource_bytes(s32);
 extern void shift_resource_entries_and_data(s32, s32);

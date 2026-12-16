@@ -5,7 +5,6 @@
 
 #include "common.h"
 #include "m2c_compat.h"
-#include "records/Rec_func_800B1DCC_arg0.h"
 
 struct ObjectNodeHeader;
 typedef void (*DispatchFunc)(struct ObjectNodeHeader *node);

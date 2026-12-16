@@ -97,8 +97,6 @@ typedef struct TargetedFlashEffectBody {
 #include "shared/slus_callbacks.h"
 #include "shared/game_work.h"
 
-typedef struct { s32 w0, w1, w2, w3; } Blk16;
-
 
 
 

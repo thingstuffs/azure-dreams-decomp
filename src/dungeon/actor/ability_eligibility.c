@@ -20,8 +20,7 @@ void copy_species_name_to_actor(ActorRecord *actor) {
     const char *entry_data;
 
     entry_data = monster_species_table[0][actor->species].text_04;
-    /* BYTES: Copy the packed name before writing its terminator. */
-    *(Copy12 *)actor->name = (*(const Copy12 *)entry_data);
+    __builtin_memcpy(actor->name, entry_data, 12);
     actor->name[8] = 0;
 }
 

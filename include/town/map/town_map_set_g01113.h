@@ -23,17 +23,14 @@ struct WindowModel;
 #include "engine/node.h"
 extern void push_node_onto_free_list(struct ObjectNodeHeader *);
 void unlink_node_if_registered(void *block_data);
-extern u8 town_map_tag;
+#include "town/map/state_data.h"
 extern u8 D_80037714;
-extern u8 town_map_marker_sprite_source;
 
 extern s32 D_8008BA00;
 extern const WindowParameters *D_800CFB74[];
-extern u8 town_map_countdown_ticks[];
 extern TownMapUpdate D_800CFC44[];
 
 /* Shared import declarations; data casts preserve each measured view. */
-extern u8 town_map_status;
 
 /* Functions defined in this translation unit. */
 s32 town_map_set(u8 *entries, s32 entry_count);

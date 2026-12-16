@@ -37,7 +37,6 @@ const Rect rising_effect_texture_rect = {832,256,2,2};
 
 #include "dungeon/effect/screen.h"
 #include "dungeon/system/random_range.h"
-extern const u8 level_not_decreased_suffix[];
 
 /* Runs action 0x53 on the target after state and threshold checks. */
 extern SpritePartTexture rising_capture_child_source;

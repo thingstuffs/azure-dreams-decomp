@@ -399,37 +399,47 @@ def access_index(texts):
     return counts, examples
 
 
+def union_definitions(rel, source, tokens=None, pairs=None):
+    """(id, aggregate, enclosing aggregate, field, owner, line) of every union definition in one file.
+
+    The id is `file::owner.field` (`#n` on the nth repeat), the line is the line of the `union` keyword: the
+    key and the line ledger/unions.jsonl rows carry, shared with tools/lint/ledger_refresh.py."""
+    if tokens is None:
+        tokens = score.lex(source)
+        pairs, _ = score.pairs_of(tokens)
+    aggs = aggregates(tokens, pairs)
+    used_ids = Counter()
+    for agg in aggs:
+        if agg['kind'] != 'union':
+            continue
+        parent = min((a for a in aggs if a['body'] < agg['start'] < a['end']),
+                     key=lambda a: a['end'] - a['body'], default=None)
+        field = after_brace(tokens, agg['end'])
+        owner = parent['name'] if parent else agg['name']
+        if not owner:
+            owner = Path(rel).stem
+        keypart = field or agg['name'] or f'anonymous@{source.count(chr(10), 0, tokens[agg["start"]].pos) + 1}'
+        key = f'{rel}::{owner}.{keypart}'
+        used_ids[key] += 1
+        if used_ids[key] > 1:
+            key += f'#{used_ids[key]}'
+        line = source.count('\n', 0, tokens[agg['start']].pos) + 1
+        yield key, agg, parent, field, owner, line
+
+
 def census(root: Path):
     texts = {p.relative_to(root).as_posix(): p.read_text(errors='replace') for p in source_paths(root)}
     counts, examples = access_index(texts)
     rows = []
-    used_ids = Counter()
     for rel, source in texts.items():
         if not re.search(r'\bunion\b', source):
             continue
         tokens = score.lex(source)
-        pairs, warnings = score.pairs_of(tokens)
-        if warnings:
-            # Some merged translation units are imperfect.  Matched sites are
-            # still useful; report a warning instead of inventing a union.
-            pass
-        aggs = aggregates(tokens, pairs)
-        for agg in aggs:
-            if agg['kind'] != 'union':
-                continue
-            parent = min((a for a in aggs if a['body'] < agg['start'] < a['end']),
-                         key=lambda a: a['end'] - a['body'], default=None)
-            field = after_brace(tokens, agg['end'])
-            owner = parent['name'] if parent else agg['name']
-            if not owner:
-                owner = Path(rel).stem
-            keypart = field or agg['name'] or f'anonymous@{source.count(chr(10), 0, tokens[agg["start"]].pos) + 1}'
-            key = f'{rel}::{owner}.{keypart}'
-            used_ids[key] += 1
-            if used_ids[key] > 1:
-                key += f'#{used_ids[key]}'
+        pairs, _ = score.pairs_of(tokens)
+        # Some merged translation units are imperfect.  Matched sites are
+        # still useful; report a warning instead of inventing a union.
+        for key, agg, parent, field, owner, line in union_definitions(rel, source, tokens, pairs):
             members = member_decls(tokens, pairs, agg['body'], agg['end'])
-            line = source.count('\n', 0, tokens[agg['start']].pos) + 1
             # A standalone typedef names a type, not an instance.  Its uses
             # appear under arbitrary field/variable names.  The member-only
             # suffix count is an upper bound, but zero is a sound lexical lead.

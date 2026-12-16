@@ -6,8 +6,6 @@
 #include "common.h"
 #include "town/scene/resource_queue_data.h"
 
-extern void *town_resource_ids[];
-extern u8 town_character_reusable_resource[];
 extern void *town_resource_descriptors[16];
 
 /* Functions defined in this translation unit. */

@@ -6,7 +6,7 @@
 
 /* Regular (>8B) globals accessed via %hi/%lo. */
 extern unsigned char resource_queue_input_buffer[0x10];
-extern unsigned char resource_queue_image_buffer[0x10];
+#include "shared/resource_queue_image_data.h"
 
 /* <=8B global -> $gp small-data STORE, but its address-of must stay %hi/%lo. */
 #include "engine/texture.h"

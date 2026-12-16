@@ -38,7 +38,7 @@ void audio_compute_voice_stereo_volumes(SoundVoiceRecord *voice_arg, AudioChanne
     }
     voice->unk_18 = pan_value;
 
-    product = bank->transfer.volume * audio_master_level.f0;
+    product = bank->transfer.volume * audio_master_level[0];
     product *= sound_params->unk_14;
     product *= sound_params->unk_0C;
     product = (u32)product >> 0xE;

@@ -182,7 +182,7 @@ void audio_apply_channel_control(u8 channel, u8 control, u32 value)
         break;
 
     case 30:
-        audio_master_level.f0 = control_value & 0xFF;
+        audio_master_level[0] = control_value & 0xFF;
         audio_refresh_sequence_voice_volumes();
         break;
 

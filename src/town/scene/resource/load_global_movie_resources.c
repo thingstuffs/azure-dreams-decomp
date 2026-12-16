@@ -2,7 +2,7 @@
 #include "engine/scene.h"
 #include "town/scene/resource.h"
 
-extern u32 town_scene_resource_descriptor[2];
+#include "town/scene/resource_request_data.h"
 extern u32 D_800D1D54[2];
 
 /* Process both global objects with file_load_com, then call reserve_twch_load with 3. */

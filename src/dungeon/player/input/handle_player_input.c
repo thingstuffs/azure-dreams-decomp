@@ -34,7 +34,7 @@
 #include "engine/resource.h"
 extern void (*actor_command_handlers[])(void);
 extern u8 active_actor_command_code;
-extern u8 dungeon_button_latch;
+#include "dungeon/player/button_latch_data.h"
 extern s32 menu_action_argument;
 
 /* Handles actor commands, movement, and facing updates. */

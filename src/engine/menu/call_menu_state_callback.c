@@ -6,10 +6,7 @@
 
 /* byte flags array indexed by the selected entry (obj->selected_entry) */
 
-/* table of callback function pointers indexed by the same state/id field;
-   called as fn(parent_ptr, arg) */
-typedef s32 (*Fn_8007179C)(void *, s32);
-extern Fn_8007179C menu_state_callbacks[];
+#include "engine/menu/state_callback_data.h"
 
 /* Calls the object's state callback with its parent and a flag-dependent argument. */
 s32 call_menu_state_callback(MenuSelectionBody *obj) {

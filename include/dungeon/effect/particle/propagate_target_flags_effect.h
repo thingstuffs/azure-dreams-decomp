@@ -105,20 +105,6 @@ typedef struct StagedParticleSpell {
     u8 pad28[4];
     u16 counter;
 } StagedParticleSpell;
-typedef struct Data {
-    u16 pad0;
-    u16 x;
-    u16 pad4;
-    u16 y;
-    u16 pad8;
-    u16 z;
-} Data;
-typedef struct Object {
-    u8 pad0[8];
-    Data *data;
-    u8 padC[4];
-    void (*callback)(void *);
-} Object;
 typedef union NativeOffsets58 { s16 pairs[8][2]; LocalPoints raw; OffsetTable signed_pairs; } NativeOffsets58;
 extern const NativeOffsets58 target_effect_direction_steps;
 extern const RectTable target_particle_texture_rects;

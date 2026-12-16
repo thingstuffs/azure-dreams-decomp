@@ -19,12 +19,7 @@
 
    /* arg1 in update_ifrit_defeat */
 
-typedef struct {
-    u16 x;
-    u16 y;
-    u16 w;
-    u16 h;
-} __attribute__((packed)) Rect;
+#include "dungeon/effect/particle/display_copy_records.h"
 
 extern Rect ifrit_texture_rects;
 

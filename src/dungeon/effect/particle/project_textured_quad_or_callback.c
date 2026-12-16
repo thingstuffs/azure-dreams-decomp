@@ -879,12 +879,6 @@ typedef struct DirectionOffsetTable {
 } DirectionOffsetTable;
 
 
-typedef struct {
-    s16 x;
-    s16 y;
-    u16 z;
-} Vec3s;
-
 /* These resident data/code addresses are not present in the catalog for this
  * cold overlay row; the binds retain real link-resolved symbols. */
 
@@ -893,7 +887,7 @@ const DirectionOffsetTable textured_quad_octant_offsets = {{ {8, 0}, {8, 8}, {0,
 /* Moves an effect toward its target, emits particles, changes target colors, and applies a timed status. */
 void update_animated_effect_sprite(TargetParticleStatusSpellBody *effect, ObjectPosition *entity, SpriteFrameState *sprite)
 {
-    Vec3s delta;
+    SVECTOR delta;
     DirectionOffsetTable copy;
     ActorRecord *obj;
     ObjectNodeHeader *caster_node;
@@ -948,9 +942,9 @@ void update_animated_effect_sprite(TargetParticleStatusSpellBody *effect, Object
         z_value = caster_position->z.w.i;
         entity->z.w.i = z_value;
         if (!(caster_node->sprite->flags & 0x8000U)) {
-            entity->x.w.i += delta.x;
-            entity->y.w.i += delta.y;
-            entity->z.w.i = entity->z.w.i + delta.z;
+            entity->x.w.i += delta.vx;
+            entity->y.w.i += delta.vy;
+            entity->z.w.i = entity->z.w.i + delta.vz;
         } else {
 L0_adjust_z:
                                        /* MATCH: retain the alternate z calculation's scheduling boundary. */

@@ -41,9 +41,9 @@ typedef struct {
     u16 pad;
 } Vertex;
 
-typedef struct RenderScratch {
+typedef struct LitMeshDrawScratch {
     u8 pad00[0x20];
-    void *ordering_table;
+    u32 *ordering_table;
     u8 pad24[0xC];
     s32 scale[3];
     u8 pad3C[4];
@@ -56,5 +56,5 @@ typedef struct RenderScratch {
     s32 depth;
     u8 padC4[0x50];
     s32 clip;
-} RenderScratch;
+} LitMeshDrawScratch;
 #endif

@@ -16,7 +16,7 @@ struct LitMeshSprite;
 extern void unlink_node_if_registered(void *object);
 #include "engine/node.h"
 #include "shared/town_object.h"
-extern u8 lit_mesh_renderer_address[];
+#include "engine/graphics/lit_mesh_callback_data.h"
 extern u8 town_lit_mesh_collision_bounds[];
 
 /* Shared import declarations; data casts preserve each measured view. */
