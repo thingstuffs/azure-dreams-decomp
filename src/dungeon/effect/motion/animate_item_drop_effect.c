@@ -4,7 +4,7 @@
 #include "shared/object_node.h"
 #include "dungeon/actor/effect.h"
 
-extern s32 item_effect_descriptor;
+#include "engine/menu.h"
 
 /* Animate object motion and scale, then signal completion. */
 void animate_item_drop_effect(ItemDropEffectBody *object, ObjectPosition *motion, SpriteFrameState *display)
@@ -44,7 +44,7 @@ void animate_item_drop_effect(ItemDropEffectBody *object, ObjectPosition *motion
         place_item_at_valid_floor_position(object->grid_x,
                       object->grid_y,
                       (s16)(((u16) motion->z.w.i) - 0x20),
-                      &item_effect_descriptor,
+                      item_effect_descriptor,
                       &object->item);
         NODE_HEADER(object)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;

@@ -7,7 +7,6 @@
 #include "shared/dir_step.h"
 #include "shared/entity.h"
 #include "records/Rec_func_800A9E70_arg0.h"
-#include "records/Rec_func_800AA258_arg2.h"
 
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"

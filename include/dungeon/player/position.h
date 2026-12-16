@@ -3,7 +3,6 @@
 
 /* Function contracts owned by src/dungeon/player/position/ (decision 74; maintained by tools/headers). */
 #include "common.h"
-#include "records/Rec_func_8008D024_arg0.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 s32 begin_front_tile_attack(ActorRecord *body, ObjectPosition *unused, SpriteFrameState *position_arg, ActorRecord *actor_arg);

@@ -15,7 +15,6 @@ typedef struct {
 
 extern BarongDirectionVector barong_direction_vectors[8];
 
-extern ItemCategory item_category_groups[];
 
 /* Body of the scale ramp particle of Barong's item use: update_item_use_action allocates the node, sets
  * the count and installs tick_effect_scale_ramp, which counts it down while it grows and then shrinks the

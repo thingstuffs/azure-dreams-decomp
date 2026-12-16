@@ -13,7 +13,7 @@
 #endif
 
 
-extern s32 item_effect_descriptor;
+#include "engine/menu.h"
 
 
 /* Creates a linked object and initializes its position and rendering state. */
@@ -63,7 +63,7 @@ void create_linked_object_position(void)
         render_state->color.c.b = 0x80;
         render_state->color.c.g = 0x80;
         render_state->color.c.r = 0x80;
-        render_state->source = &item_effect_descriptor;
+        render_state->source = item_effect_descriptor;
         beldo_linked_item_effect_object = object;
     }
 }

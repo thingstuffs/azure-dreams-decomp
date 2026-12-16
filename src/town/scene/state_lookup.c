@@ -55,17 +55,17 @@ s32 *select_response_by_town_state_count(s32 first_value, s32 second_value, s32 
     } else {
         value = get_town_state_count();
         if ((get_script_flag_mask(F_sbs22_pad30) == 0) && ((value < 5) || (consume_required_flag_once(0x47E, 0x79A) != 0))) {
-            result = &D_8001E2F8;
+            result = &fur_shop_first_state_count_response;
             set_script_flag_bit(F_sbs04_pad08);
         } else if ((get_script_flag_mask(F_sbs22_pad31) == 0) && ((value < 0xA) || (consume_required_flag_once(0x47E, 0x79B) != 0))) {
-            result = &D_8001E634;
+            result = &fur_shop_second_state_count_response;
             set_script_flag_bit(F_sbs04_pad08);
         } else if ((get_script_flag_mask(F_sbs22_pad32) == 0) && ((value < 0xF) || (consume_required_flag_once(0x47E, 0x79C) != 0))) {
-            result = &D_8001E79C;
+            result = &fur_shop_third_state_count_response;
             set_script_flag_bit(F_sbs04_pad08);
         } else if ((get_script_flag_mask(F_sbs22_pad33) == 0) && (((value < 0x19) && (check_any_entry_matches_predicate() != 0))
             || (consume_required_flag_once(0x47E, 0x79D) != 0))) {
-            result = &D_8001E9C0;
+            result = &fur_shop_predicate_state_count_response;
             set_script_flag_bit(F_sbs04_pad08);
         } else {
             result = &fur_shop_state_count_fallback_response;

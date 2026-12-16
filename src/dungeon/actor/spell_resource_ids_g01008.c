@@ -18,7 +18,7 @@ s32 resolve_spell_effect_resource_id(s16 index) {
     s32 compare;
 
     index = spell_resource_ids[index];
-    if (((Inner *)dungeon_actor_ring_anchor->weapon)->flag != 0) {
+    if (((SpellResourceWeaponView *)dungeon_actor_ring_anchor->weapon)->flag != 0) {
         compare = index;
         if (compare == 0x32) {
             return 0x33;

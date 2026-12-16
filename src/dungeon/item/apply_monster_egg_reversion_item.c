@@ -103,7 +103,7 @@ s32 apply_monster_egg_reversion_item(ActorRecord *entity, DungeonItemEntry *sour
         spawn_type = (s32)g_dungeon_status.pending_display_owner;
         if (spawn_type == (s32)NODE_HEADER(entity)) {
             cleared_selection = spawn_type & 0x7FFFFFFF;
-            g_dungeon_status.pending_display_owner = (void *)cleared_selection;
+            g_dungeon_status.pending_display_owner = (ObjectNodeHeader *)cleared_selection;
         }
 
         linked_entity = detach_record_and_update_slot_state(entity);

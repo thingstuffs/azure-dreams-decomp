@@ -21,24 +21,14 @@
 
 /* The remainder and its extracted owners use their registered TU recipes. */
 
-struct S_80082E60 {
-    char pad0[4];
-    int field_4;
-    char pad8[3];
-    char field_B;
-    char field_C;
-    char field_D;
-    char pad_E[0xA];
-    char field_18;
-};
 
 
 
 /* Stores the next callback in runtime_dispatch_state and clears its two phase flag bytes. */
-void set_scene_phase_callback(int value) {
-    struct S_80082E60 *state = ((struct S_80082E60 *)&runtime_dispatch_state);
+void set_scene_phase_callback(SceneUpdateCallback value) {
+    RuntimeDispatchState *state = &runtime_dispatch_state;
 
-    state->field_4 = value;
+    state->update = value;
     state->field_D = 0;
     state->field_C = 0;
 }

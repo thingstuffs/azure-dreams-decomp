@@ -1,5 +1,4 @@
 #include "common.h"
-#include "shared/object_payload.h"
 #include "town/menu/catalog_parts.h"
 #include "town/menu.h"
 

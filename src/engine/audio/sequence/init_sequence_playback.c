@@ -19,7 +19,7 @@ s32 init_sequence_playback(void)
     s32 header_offset;
     PackedSequenceHeader *header;
 
-    D_800737D4[0] = 0;
+    audio_sequence_reset_state[0] = 0;
     switch (audio_sequence_format[0]) {
     case 1:
         header_offset = find_sequence_magic_after_offset(0);

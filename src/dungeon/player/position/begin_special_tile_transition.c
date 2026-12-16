@@ -7,7 +7,6 @@
 #include "shared/game_work.h"
 #include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
-#include "records/Rec_func_8008D024_arg0.h"
 #include "dungeon/player.h"
 #include "dungeon/player/input.h"
 #include "dungeon/player/position.h"

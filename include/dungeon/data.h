@@ -18,6 +18,7 @@
 #include "shared/dungeon_trail_views.h"
 #include "shared/entity.h"
 #include "shared/entity_action_selectors.h"
+#include "shared/sprite_source.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/sprite_part_command.h"
 #include "shared/sprite_source.h"
@@ -59,8 +60,8 @@ extern u16 dungeon_status_flags_alias;
 extern u8 battle_message_buffers[ ];
 
 extern u8 child_particle_draw_address[ ];
-extern u8 countdown_sprite_entries[ ];
-extern u8 directional_effect_entries[ ];
+extern SpriteSourceEntry countdown_sprite_entries[];
+extern SpriteSourceEntry directional_effect_entries[];
 extern s16 linked_effect_chain_count[ 6 ];
 extern s16 parent_effect_update_flag;
 extern u8 particle_fade_pixels[ ];

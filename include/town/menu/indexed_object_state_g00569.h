@@ -6,7 +6,6 @@
 #include "common.h"
 #include "shared/object_node.h"
 #include "shared/dungeon_effect_views.h"
-#include "shared/object_payload.h"
 
 extern ObjectNodeHeader *allocate_list_node(s32, ObjectNodeHeader **);
 extern u8 D_800A34E0[];

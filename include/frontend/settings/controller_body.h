@@ -3,11 +3,11 @@
 #include "common.h"
 #include "shared/object_node.h"
 #include "shared/transition_slots.h"
-struct Obj;
+struct SettingsControllerBody;
 /* The sliding sprites and the two selection markers share the controller
  * link and state. The controller keeps their headers in both slot arrays. */
 typedef struct SettingsEffectObjectBody {
-    /* 0x00 */ struct Obj *owner;
+    /* 0x00 */ struct SettingsControllerBody *owner;
     /* 0x04 */ u8 pad_04[4];
     /* 0x08 */ s16 state;
     /* 0x0A */ u16 ticks;
@@ -20,7 +20,7 @@ typedef struct SettingsControllerChildNode {
 } SettingsControllerChildNode;
 
 /* Created and dispatched by create_settings_controller. */
-typedef struct Obj {
+typedef struct SettingsControllerBody {
     unsigned char pad_00[4];
     SettingsControllerChildNode *slotsA[3];
     SettingsControllerChildNode *slotsB[2];

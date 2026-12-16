@@ -79,7 +79,7 @@ typedef struct MainTitleValueEntry {
 } MainTitleValueEntry;
 
 struct MainTitleValueEntry;
-struct Obj;
+struct SettingsControllerBody;
 struct SettingsPositionPair;
 
 /* build_settings_sprite_tiles.c */
@@ -120,7 +120,7 @@ void update_packed_color_entry(MainTitleValueEntry *dest);
 void remove_value_entry_with_marked_source(MainTitleValueEntry *entry);
 
 /* queue_settings_sprite_grid.c */
-s32 queue_settings_sprite_grid(struct Obj *entry, ObjectPosition *position);
+s32 queue_settings_sprite_grid(struct SettingsControllerBody *entry, ObjectPosition *position);
 
 /* update_settings_effect.c */
 void update_settings_effect(SettingsVisualEffectBody *effect);

@@ -71,7 +71,6 @@ void update_relative_depth_and_expire(struct SelectedItemActionEffectBody *state
 
 void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-#include "records/Rec_func_801744DC_arg1.h"
 void set_action_sprite_frame(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void spawn_brief_directional_particle(GlacierPushEffectBody *source, ObjectPosition *origin, SpriteFrameState *unused);
 void spawn_directional_particle(GlacierPushEffectBody *source, ObjectPosition *origin, SpriteFrameState *unused_sprite);

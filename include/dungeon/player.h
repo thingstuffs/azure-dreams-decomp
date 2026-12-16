@@ -3,7 +3,6 @@
 
 /* Function contracts owned by src/dungeon/player/ (decision 74; maintained by tools/headers). */
 #include "common.h"
-#include "records/Rec_func_8008D024_arg0.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_item_entries.h"

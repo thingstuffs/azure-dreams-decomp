@@ -12,7 +12,6 @@
 #include "dungeon/effect/motion.h"
 #include "dungeon/system.h"
 
-#include "shared/dungeon_effect_state.h"
 #include "shared/dungeon_status.h"
 /* Selector entry invokes this complete native state machine. */
 void (*const D_80024000)(TargetedDamageSpell *action, ObjectPosition *motion, SpriteFrameState *visual) = launch_effect_to_target_and_apply_damage;

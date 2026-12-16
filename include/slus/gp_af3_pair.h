@@ -34,8 +34,8 @@ extern s32 load_sound_set(s16 state_index);
 typedef struct {
     void *field0; /* first sound-set CD descriptor */
     void *field4; /* companion sound-set CD descriptor */
-} S_8006E6F4;
-extern S_8006E6F4 sound_set_resources[];
+} SoundSetResourceEntry;
+extern SoundSetResourceEntry sound_set_resources[];
 
 extern s16 test_sound_channel_availability(s16 n);
 

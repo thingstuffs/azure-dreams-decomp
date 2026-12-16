@@ -1,6 +1,5 @@
 #include "dungeon/actor/actor_page.h"
 #include "common.h"
-#include "records/Rec_func_800AA258_arg2.h"
 #include "shared/entity.h"
 #include "dungeon/monster/viper/effect.h"
 #include "shared/object_node.h"

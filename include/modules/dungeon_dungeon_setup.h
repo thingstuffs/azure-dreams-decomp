@@ -71,11 +71,6 @@ typedef struct
 dungeon_setup_80284068_UnalignedWord;
 typedef struct
 {
-    u32 words[0x23];
-}
-dungeon_setup_80284068_Entry;
-typedef struct
-{
     u8 pad0000[0x244];
     dungeon_setup_80284068_UnalignedWord src;
     u8 pad0248[0x50];

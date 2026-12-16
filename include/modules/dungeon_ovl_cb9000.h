@@ -31,7 +31,6 @@ struct SpriteFrameState;
 #include "records/Rec_func_800A9E70_arg0.h"
 #include "records/Rec_D_80082E80.h"
 #include "shared/def_table.h"
-#include "records/Rec_func_80173CFC_arg1.h"
 #include "sdk/abs.h"
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"
@@ -304,7 +303,6 @@ typedef void (*CL_CB9000_80175274_ActionCallback)(void *,void *,void *,void *);
 /* Resume the action dispatcher after the resident action completes. */
 extern u8 resource_completion_callback_address[];
 extern u16 reference_tile_position_alias;
-extern DungeonGlobalStatus g_dungeon_status;
 #include "dungeon/data.h"
 extern u8 dungeon_resource_buffer[];
 extern u8 block_slot_f_frame_set_2[];

@@ -415,7 +415,6 @@ void * create_tile_centered_item_effect(s32 tile_x, s32 tile_y, s32 height, s32 
     g_dungeon_status.activity_counts.parts.pending_action_count++;
     return object;
 }
-extern u8 item_effect_descriptor[];
 
 /* Resolve the item's description: kind 0x12 uses the fixed table, everything else is looked up. */
 void *get_item_sprite_source(void *item_data)

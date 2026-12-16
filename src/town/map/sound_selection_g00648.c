@@ -24,7 +24,7 @@ s16 *build_town_sound_selection(s32 unused, s32 index) {
     s32 entry_index;
     s16 entry_code;
     s16 *output;
-    TownEntry *copy_entries;
+    MapSoundSetting *copy_entries;
     u16 *copy_dest;
 
     town_sound_selection_scratch[0] = -1;
@@ -36,8 +36,8 @@ s16 *build_town_sound_selection(s32 unused, s32 index) {
     if (map_runtime_state.scene_selector != 12) {
         entry_index = index;
     } else {
-        TownEntry *entries;
-        TownEntry *entry;
+        MapSoundSetting *entries;
+        MapSoundSetting *entry;
 
         entry_index = find_sound_entry_or_terminator_index(index);
         entries = map_sound_settings;
@@ -57,10 +57,10 @@ s16 *build_town_sound_selection(s32 unused, s32 index) {
                 break;
             default:
             {
-                TownEntry *found_entry;
+                MapSoundSetting *found_entry;
 
                 copy_dest = (u16 *)&D_80110004[0x31FC];
-                copy_entries = (TownEntry *)&D_800D0004[0x4090];
+                copy_entries = (MapSoundSetting *)&D_800D0004[0x4090];
                 found_entry = &copy_entries[entry_index];
                 copy_dest[2] = found_entry->stream_index;
                 copy_dest[3] = found_entry->sequence_command;

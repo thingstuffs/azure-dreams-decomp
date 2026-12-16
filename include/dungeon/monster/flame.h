@@ -27,7 +27,6 @@ struct SpriteFrameState;
 #include "records/Rec_D_80082E80.h"
 #include "shared/def_table.h"
 #include "shared/object_flags.h"
-#include "records/Rec_func_800AB538_arg0.h"
 #include "shared/gpu_packets.h"
 #include "sdk/libc.h"
 #include "sdk/libgpu.h"

@@ -93,6 +93,6 @@ void initialize_hardware_and_game_state(void)
     reset_scene_sprite_history();
 
     buffer_ptrs = frame_packet_limit_pointers;
-    *buffer_ptrs = (u32)D_801D8D7A;
-    buffer_ptrs[1] = (u32)D_801E964E;
+    *buffer_ptrs = (u32)upper_frame_packet_limit;
+    buffer_ptrs[1] = (u32)lower_frame_packet_limit;
 }

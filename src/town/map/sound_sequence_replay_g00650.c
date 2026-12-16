@@ -13,8 +13,8 @@ s32 town_sd_sq_callagain_sub(s32 sequence_flags) {
     u16 town_sequence;
     u16 fallback_effect;
     u16 fallback_sequence;
-    TownEntry *town_entry;
-    TownEntry *town_entries;
+    MapSoundSetting *town_entry;
+    MapSoundSetting *town_entries;
     u16 *fallback_entries;
     u16 *fallback_entry;
     s32 fallback_index;

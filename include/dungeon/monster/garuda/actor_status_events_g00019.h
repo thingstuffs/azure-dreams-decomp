@@ -11,7 +11,6 @@
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
-#include "records/Rec_func_800AA258_arg2.h"
 
 /* copy_arg0 in wait_garuda_status_and_animate */
 extern s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);

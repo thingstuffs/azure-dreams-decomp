@@ -17,7 +17,6 @@ struct SpriteFrameState;
 #include "shared/slus_callbacks.h"
 #include "shared/game_work.h"
 #include "m2c_compat.h"
-#include "shared/object_payload.h"
 #include "shared/vector.h"
 #include "shared/object_flags.h"
 #include "records/Rec_D_80082E80.h"

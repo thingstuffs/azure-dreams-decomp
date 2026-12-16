@@ -4,7 +4,6 @@
 #include "common.h"
 #include "shared/object_node.h"
 #include "shared/entity.h"
-#include "records/Rec_func_800AA258_arg2.h"
 
 /* Timed visual state shared by the item-grab effect creator and its callback. */
 typedef struct ViperTimedEffectBody {

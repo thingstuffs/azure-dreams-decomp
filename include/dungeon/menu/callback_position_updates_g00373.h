@@ -9,10 +9,6 @@
 
 typedef void (*Func)(void *, MenuDisplayNode *);
 
-typedef struct {
-    u8 pad[0xC];
-    s32 value;
-} GlobalState;
 
 
 /* arg0 in slide_menu_cursor_to_index */

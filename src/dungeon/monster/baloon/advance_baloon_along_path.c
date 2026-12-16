@@ -5,7 +5,6 @@
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
 #include "records/Rec_D_80082E80.h"
-#include "records/Rec_func_801724B0_arg0.h"
 #include "engine/graphics.h"
 #include "dungeon/level.h"
 #include "dungeon/item.h"

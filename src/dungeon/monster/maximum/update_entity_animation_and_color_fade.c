@@ -11,7 +11,6 @@
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
-#include "records/Rec_func_80173204_arg0.h"
 
 
 extern s16 get_tile_chebyshev_distance(void *, void *);

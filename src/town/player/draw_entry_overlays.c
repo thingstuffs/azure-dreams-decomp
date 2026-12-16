@@ -24,15 +24,6 @@
    /* &D_800D0504 in draw_entry_overlays */
 
 
-   /* D_800D04D8 in draw_entry_overlays */
-
-typedef struct S_800970FC_8 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-    u16 unk_04;
-    u16 unk_06;
-} S_800970FC_8;   /* rect in draw_entry_overlays */
-
    /* late_entry in draw_entry_overlays */
 
 
@@ -146,28 +137,28 @@ s32 draw_entry_overlays(void) {
                          ((u8)texture_rect->height);
                 textured->v3 = uv_sum;
                 {
-                    S_800970FC_8 *rect;
+                    RECT *rect;
                     u32 edge_height;
-                    rect = (S_800970FC_8 *)D_800D04D8;
-                    quad_x = ((DisplayXHalfView *)D_800D04D8)->x;
-                    rect_y = rect->unk_02;
+                    rect = (RECT *)D_800D04D8;
+                    quad_x = (u16)rect->x;
+                    rect_y = rect->y;
                     page_offset = page_index;
                     if (page_offset != 0) {
                         rect_y -= 0xE0;
                     }
                     textured->x0 = quad_x;
                     textured->y0 = rect_y;
-                    rect_width = rect->unk_04;
+                    rect_width = (u16)rect->w;
                     textured->x1 = (s16) (quad_x + rect_width);
                     textured->y1 = rect_y;
                     textured->x2 = quad_x;
-                    rect_height = rect->unk_06;
+                    rect_height = (u16)rect->h;
                     textured->y2 = (s16) (rect_y + rect_height);
                     rect_width = 0;
-                    rect_width = rect->unk_04;
+                    rect_width = (u16)rect->w;
                     textured->x3 = (s16) (quad_x + rect_width);
                     rect_height = 0;
-                    rect_height = rect->unk_06;
+                    rect_height = (u16)rect->h;
                     textured->y3 = (s16) (rect_y + rect_height);
                     AddPrim(&CUR_CTX->orderTag[496], textured);
                     flat = CUR_CTX->packetCursor;
@@ -178,22 +169,22 @@ s32 draw_entry_overlays(void) {
                     SetPolyF4(flat);
                     SetSemiTrans(flat, 0);
                     flat->x0 = quad_x;
-                    fill_height = rect->unk_06;
+                    fill_height = (u16)rect->h;
                     flat->y0 = (s16) ((rect_y + fill_height) - overlay_height);
-                    rect_width = rect->unk_04;
+                    rect_width = (u16)rect->w;
                     flat->x1 = (s16) (quad_x + rect_width);
                     fill_height = 0;
-                    edge_height = rect->unk_06;
+                    edge_height = (u16)rect->h;
                     flat->x2 = quad_x;
                     flat->y1 = (s16) ((rect_y + edge_height) - overlay_height);
                     edge_height = 0;
-                    fill_height = rect->unk_06;
+                    fill_height = (u16)rect->h;
                     flat->y2 = (s16) (rect_y + fill_height);
                     rect_width = 0;
-                    rect_width = rect->unk_04;
+                    rect_width = (u16)rect->w;
                     flat->x3 = (s16) (quad_x + rect_width);
                     fill_height = 0;
-                    fill_height = rect->unk_06;
+                    fill_height = (u16)rect->h;
                     flat->y3 = (s16) (rect_y + fill_height);
                     AddPrim(&CUR_CTX->orderTag[496], flat);
                     flat = CUR_CTX->packetCursor;
@@ -205,17 +196,17 @@ s32 draw_entry_overlays(void) {
                     SetSemiTrans(flat, 0);
                     flat->x0 = quad_x;
                     flat->y0 = rect_y;
-                    rect_width = rect->unk_04;
+                    rect_width = (u16)rect->w;
                     flat->x1 = (s16) (quad_x + rect_width);
                     flat->y1 = rect_y;
                     flat->x2 = quad_x;
-                    rect_height = rect->unk_06;
+                    rect_height = (u16)rect->h;
                     flat->y2 = (s16) (rect_y + rect_height);
                     rect_width = 0;
-                    rect_width = rect->unk_04;
+                    rect_width = (u16)rect->w;
                     flat->x3 = (s16) (quad_x + rect_width);
                     rect_height = 0;
-                    rect_height = rect->unk_06;
+                    rect_height = (u16)rect->h;
                     flat->y3 = (s16) (rect_y + rect_height);
                     AddPrim(&CUR_CTX->orderTag[496], flat);
                     primitive = CUR_CTX->packetCursor;

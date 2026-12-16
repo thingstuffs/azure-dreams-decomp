@@ -6,7 +6,6 @@
 #include "shared/slus_callbacks.h"
 #include "shared/dungeon_trail_views.h"
 #include "shared/dungeon_effect_views.h"
-#include "shared/object_payload.h"
 #include "engine/node.h"
 #include "town/event/state.h"
 #include "town/menu.h"
@@ -31,7 +30,7 @@ void fukidasi_set(s32 entry_index, s32 part_index, s32 body_index, s32 body_valu
     void *entry_or_body;
     void *entry_data;
     void *object_template;
-    ObjectPayloadView *entry;
+    ObjectNodeHeader *entry;
     ObjectNodeHeader *object;
     TownObjectRecord *body;
     ObjectPosition *part;
@@ -44,7 +43,7 @@ void fukidasi_set(s32 entry_index, s32 part_index, s32 body_index, s32 body_valu
         entry = object_index_slots[entry_index].object;
         if (entry != NULL) {
             entry_or_body = entry;
-            entry_data = entry->unk_08;
+            entry_data = entry->position;
         }
     }
     object_template = decrement_callback_object_timer;

@@ -184,7 +184,7 @@ void update_ifrit_defeat(ActorRecord *body, MovingPosition *position, SpriteFram
             break;
         }
         effect_list = &g_dungeon_status;
-        if (effect_list->pending_display_owner == (u8 *)entity - 0x20) {
+        if (effect_list->pending_display_owner == NODE_HEADER(entity)) {
             (*(u32 *)&effect_list->pending_display_owner) &= 0x7FFFFFFF;
         }
         distribute_experience_and_report_gains(entity);

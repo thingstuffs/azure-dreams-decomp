@@ -55,6 +55,9 @@ typedef struct ItemCategory {
 } ItemCategory;
 
 extern ItemCategory itemCategoryTable[];
+/* item_category_groups: the dungeon name for the same resident table (0x80073414); readers index it by category
+ * and use .records/.count/.name_format. Only categories using the long record format index as ItemRecord arrays. */
+extern ItemCategory item_category_groups[];
 /* Element zero holds the category-19 records. [4] preserves the resident
  * pointer object's non-small-data addressing; it is not a species count. */
 extern ItemRecord *monster_species_table[4];

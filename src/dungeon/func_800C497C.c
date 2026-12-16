@@ -1,6 +1,5 @@
 #include "common.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_func_800C9F34_arg0.h"
 #include "shared/dungeon_moving_views.h"
 #include "shared/actor_status.h"
 #include "dungeon/item.h"
@@ -24,9 +23,9 @@ void advance_actor_along_path_points(ActorRecord *body, s32 unused, SpriteFrameS
     old_x = sprite->tile_x;
     old_y = sprite->tile_y;
     sprite->tile_x =
-        ((ActorStatusBytesView *)((u8 *)actor + actor->unk_8A))->path_x;
+        actor->path_x[actor->unk_8A];
     sprite->tile_y =
-        ((ActorStatusBytesView *)((u8 *)actor + actor->unk_8A))->path_y;
+        actor->path_y[actor->unk_8A];
     actor->unk_8A = actor->unk_8A + 1;
 
     actor->facing =

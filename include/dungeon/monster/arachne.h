@@ -28,8 +28,6 @@ struct ObjectPosition;
 #include "m2c_compat.h"
 #include "shared/def_table.h"
 #include "shared/object_flags.h"
-#include "records/Rec_func_801736F4_arg0.h"
-#include "records/Rec_func_800AA258_arg2.h"
 #include "shared/gpu_packets.h"
 #include "sdk/libc.h"
 #include "sdk/libgpu.h"

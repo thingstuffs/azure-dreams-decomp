@@ -19,7 +19,6 @@
 #include "town/scene/list_setup.h"
 
 extern void *D_8009BC44;
-extern s32 item_effect_descriptor;
 
 /* The queue shifts whole aligned words and fills each item byte separately. */
 typedef struct QueuedTownItem {

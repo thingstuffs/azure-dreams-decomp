@@ -162,7 +162,7 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
         set_camera_targets(0, &dungeon_camera_targets.rotation, 2);
     }
     linked_actor->unk_9E = (s16) (((u16) world_object->view.view_offset.parts.view_offset_z >> 9) & 7);
-    status_base = &g_dungeon_status.turn_scale;
+    status_base = &g_dungeon_status;
     status_base->flags = (u16) (status_base->flags & 0xFFCF);
     previous_input = &previous_dungeon_activity_snapshot;
     if ((status_base->activity_counts.word == previous_input->activity_counts) && (status_base->active_actor == previous_input->active_actor)

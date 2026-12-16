@@ -5,9 +5,7 @@
 #include "dungeon/actor.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/game_work.h"
-#include "records/Rec_func_800AA258_arg2.h"
 #include "shared/entity.h"
-#include "records/Rec_func_8017360C_arg0.h"
 #include "dungeon/monster/hikewne_frames.h"
 
 #include "dungeon/monster/hikewne.h"

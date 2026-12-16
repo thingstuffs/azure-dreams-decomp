@@ -62,7 +62,6 @@ void finish_successful_actor_action(ActorRecord *action_entity, ObjectPosition *
 void * create_actor_animation_effect(ActorRecord *unused, ObjectPosition *position, SpriteFrameState *sprite);
 
 #include "records/Rec_D_80082E80.h"
-#include "records/Rec_func_80172D08_arg1.h"
 #include "dungeon/actor/callback.h"
 void *create_large_animation_effect(ActorRecord *unused, ObjectPosition *position, SpriteFrameState *source);
 

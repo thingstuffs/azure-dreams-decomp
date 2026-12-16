@@ -26,9 +26,11 @@ struct TownListEntry;
 typedef void (*TownChangeMapCallback)(struct InputRecord *input);
 
 typedef struct TownServiceTable {
-    /* 0x000 */ unsigned char pad_000[0x44];
+    /* 0x000 */ unsigned char pad_000[0x3C];
+    /* 0x03C */ void (*town_map_set)(void *, s32); /* entry 15, S_town_map_set */
+    /* 0x040 */ unsigned char pad_040[0x4];
     /* 0x044 */ int (*callback_044)(int); /* town_map_del */
-    /* 0x048 */ unsigned char pad_048[0x4];
+    /* 0x048 */ s32 (*CheckBuildBuildingLandNo)(u8, void *); /* entry 18, S_CheckBuildBuildingLandNo */
     /* 0x04C */ void (*BuildLandBuilding)(int, int);
     /* 0x050 */ int (*get_item_buy_money)();
     /* 0x054 */ int (*rand_sn)(int limit);
@@ -83,7 +85,9 @@ typedef struct TownServiceTable {
     /* 0x284 */ unsigned char pad_284[0x8];
     /* 0x28C */ void (*callback_28C)(int); /* p_came_set */
     /* 0x290 */ void (*callback_290)(int); /* p_came_rotset */
-    /* 0x294 */ unsigned char pad_294[0x2C];
+    /* 0x294 */ unsigned char pad_294[0x10];
+    /* 0x2A4 */ int (*town_movie3_call)(int); /* entry 169, FNO_town_movie3_call; the scene caller passes 0 */
+    /* 0x2A8 */ unsigned char pad_2A8[0x18];
     /* 0x2C0 */ void (*callback_2C0)(void); /* start_gym_func */
     /* 0x2C4 */ struct Node *(*psn_lookable_get)(short);
     /* 0x2C8 */ unsigned char pad_2C8[4];

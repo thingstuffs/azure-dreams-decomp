@@ -5,30 +5,6 @@
 #include "sdk/memory.h"
 #include "engine/resource.h"
 #include "m2c_compat.h"
-typedef struct {
-    u8 pad0[8];
-    u32 flags0;
-    u32 flags1;
-} ovl_d54c_7FFED9F8_Item;
-typedef struct {
-    u8 pad0[0x48];
-    u8 *script;
-    u8 pad4C[0x14];
-    s32 value60;
-    u8 pad64[0x34];
-    ovl_d54c_7FFED9F8_Item *item98;
-} ovl_d54c_7FFED9F8_Object;
-/* List supplied by the scene. The second word terminates the walk when zero. */
-typedef struct ResourceListEntry {
-    u32 packed_key;
-    s32 value;
-} ResourceListEntry;
-typedef struct {
-    s32 value0, value4, value8, valueC, value10, value14;
-    u8 pad18[0x14];
-    u8 *cache_data;
-} DungeonCacheState;
-extern DungeonCacheState town_resource_context;
 #include "shared/resource_descriptor_table_data.h"
 #include "engine/scene/command_words.h"
 extern s32 func_8008AC84(s32);
@@ -40,6 +16,5 @@ void move_resource_to_front(s32 entry_index);
 u32 *find_packed_resource_descriptor(s32 key_flag, s32 key_high, s32 key_low);
 s32 install_resource_descriptor_at_front(s32 resource_kind, s32 resource_group, s32 resource_id, s32 entry_index);
 void ensure_resource_at_front(s32 resource_flag, s32 resource_group, s32 resource_id);
-void submit_object_resource_data(ovl_d54c_7FFED9F8_Object *object);
-void ensure_packed_resource_list(ResourceListEntry *entries);
+void submit_object_resource_data(ScriptedSceneObject *object);
 #endif

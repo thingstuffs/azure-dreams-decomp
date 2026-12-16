@@ -18,7 +18,6 @@ typedef struct {
     s32 value;
 } __attribute__((packed)) Unaligned32;
 
-extern M2C_UNK item_effect_descriptor;
 /* The drop callback in this image shares its address with a different overlay. */
 void func_80173770(PicketItemDropBody *drop, ObjectPosition *motion, SpriteFrameState *visual);
 
@@ -67,7 +66,7 @@ void spawn_appearance_object(ActorRecord *actor, ObjectPosition *transform, Spri
                 spawned_render->scale_x = angle;
                 work_data = spawned_data;
                 if (actor_data->carried_item.kind == 0x12) {
-                    render_asset = &item_effect_descriptor;
+                    render_asset = item_effect_descriptor;
                     spawned_render->source = render_asset;
                 } else {
                     render_asset = lookup_item_category_mapped_value(

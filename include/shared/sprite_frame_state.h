@@ -90,11 +90,6 @@ typedef struct SpriteAnimationTableView {
 
 
 /* Exact access views shared across registered binary consumers. */
-/* Unsigned flags at +0x14 in the town action dispatcher argument, with 0x16 extent. */
-typedef struct SpriteFlagsView {
-    unsigned char pad_00[0x14];
-    unsigned short flags; /* sprite animation/render flag word */
-} SpriteFlagsView;
 
 /* Sprite tile bytes and byte-addressed animation table, preserving pointer type. */
 typedef struct SpriteTableView {

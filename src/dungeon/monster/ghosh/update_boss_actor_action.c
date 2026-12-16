@@ -16,7 +16,7 @@
 struct ActorRecord;                      /* extern */
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/actor/state.h"
-struct Rec_func_800A9E70_arg0; struct Rec_func_800AA258_arg2;  /* extern */
+struct Rec_func_800A9E70_arg0;  /* extern */
 void func_8016FA84(void *actor, void *action, SpriteFrameState *entity, void *path_arg);                            /* extern */
 struct Rec_func_800A9E70_arg0;
 void func_8017092C(ActorRecord *object, ObjectPosition *unused_1, SpriteFrameState *unused_2, ActorRecord *flag_owner); /* extern */

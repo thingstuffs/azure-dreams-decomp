@@ -5,7 +5,6 @@
 
 #include "common.h"
 #include "m2c_compat.h"
-#include "shared/object_payload.h"
 #include "shared/vector.h"
 #include "town/person/effects.h"
 

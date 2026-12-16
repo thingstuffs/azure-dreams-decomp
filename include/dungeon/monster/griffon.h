@@ -25,8 +25,6 @@ struct ObjectPosition;
 #include "records/Rec_D_80082E80.h"
 #include "m2c_compat.h"
 #include "shared/def_table.h"
-#include "records/Rec_func_800AA258_arg2.h"
-#include "records/Rec_func_801736F4_arg0.h"
 #include "shared/object_flags.h"
 #include "shared/dungeon_moving_views.h"
 #include "sdk/libc.h"

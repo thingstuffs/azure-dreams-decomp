@@ -9,7 +9,7 @@
 /* Loads and initializes a resource, registers its payload in two VRAM cache slots, and returns its table slot. */
 void *load_indexed_sprite_bundle(s32 resource_id) {
     void *payload;
-    S_80048C3C_0 *entry;
+    IndexedSpriteBundleEntry *entry;
     SpriteBundle **resource_slot;
     SpriteBundle *resource;
     s32 load_mode;

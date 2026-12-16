@@ -33,8 +33,8 @@ typedef struct TownEventEntryValueView {
 /* Two signed arguments selected from the town event data tables by select_event_data_table.
  * start_dispatch_event and start_event_message pass them to service +0x2F8. */
 typedef struct TownEventArgumentPair16 {
-    short unk_00; /* first event-service argument, checked against 0x27 by the active-event handler */
-    short unk_02; /* second event-service argument, checked against 0x200 by the active-event handler */
+    short sequence_id; /* first town_seq_reserve argument (service +0x2F8, script call 190); 0x27 in the active-event handler */
+    short sequence_flags; /* second town_seq_reserve argument; 0x200 at every literal call */
 } TownEventArgumentPair16;
 
 /* Indexed value records rooted at D_80016470; the two tail words stay opaque. */

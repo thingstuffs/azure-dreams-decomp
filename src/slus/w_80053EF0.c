@@ -35,7 +35,7 @@ s32 read_sound_mode_blocking_status(s32 mode) {
         if (flags & 0x4000) {
             return 2;
         }
-        if (D_8008485C[0] == 2) {
+        if (sound_mode_four_pending_state[0] == 2) {
             return 3;
         }
         if (flags & 0x400) {

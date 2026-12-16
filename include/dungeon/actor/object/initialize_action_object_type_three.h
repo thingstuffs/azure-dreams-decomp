@@ -7,7 +7,6 @@
 #include "m2c_compat.h"
 #include "shared/town_object.h"
 #include "shared/entity.h"
-#include "records/Rec_func_8009431C_arg0.h"
 struct TownPlayerRecord;
 struct SpriteFrameState;
 #include "shared/town_handler.h"

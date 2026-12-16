@@ -88,7 +88,7 @@ void decelerate_actor_to_tile(ActorRecord *state, ObjectPosition *motion, Sprite
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, info->tile_x, info->tile_y);
         if (g_dungeon_status.pending_display_owner == NODE_HEADER(anim)) {
-            g_dungeon_status.pending_display_owner = (void *)((unsigned long)g_dungeon_status.pending_display_owner & ~0x80000000UL);
+            g_dungeon_status.pending_display_owner = (ObjectNodeHeader *)((unsigned long)g_dungeon_status.pending_display_owner & ~0x80000000UL);
         }
         state->unk_8C.address = D_800D20D8;
         state->action_id = 0xE;

@@ -30,5 +30,5 @@ void init_frame_buffers_for_scene(void)
     frame_data->packetCursor = frame_data->packets;
     SetDispMask(1);
     clear_vram_row_upload_cache();
-    set_scene_phase_callback((s32)begin_object_scene_resource_loading);
+    set_scene_phase_callback(begin_object_scene_resource_loading);
 }

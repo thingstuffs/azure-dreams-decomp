@@ -5,7 +5,6 @@
 #include "sdk/libc.h"
 #include "engine/item.h"
 
-extern ItemCategory item_category_groups[];
 
 /* Format and output an item's value and flag marker for supported item categories. */
 void *format_item_value_and_flag_marker(void *output, DungeonItemEntry *item) {

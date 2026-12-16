@@ -120,7 +120,7 @@ void update_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, S
                 sprite->scale_y = 0x1000;
                 sprite->scale_x = 0x1000;
                 sprite->tpage_abr = 0x60;
-                sprite_data = (SpriteSourceEntry *)directional_effect_entries;
+                sprite_data = directional_effect_entries;
                 sprite->frame_entry = sprite_data;
                 sprite->flags |= 0xC;
                 sprite_source = sprite_data->source;

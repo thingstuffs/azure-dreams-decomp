@@ -8,7 +8,6 @@ struct TownPlayerRecord;
 #include "common.h"
 #include "shared/game_work.h"
 #include "shared/entity.h"
-#include "records/Rec_func_8009431C_arg0.h"
 #include "town.h"
 #include "town/player.h"
 #include "town/player/motion.h"

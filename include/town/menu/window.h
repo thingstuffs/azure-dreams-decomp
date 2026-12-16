@@ -29,7 +29,7 @@ struct SpriteFrameState;
 #include "shared/town_services.h"
 
 typedef struct TownScriptBuffer {
-    func_8009FE60_TownState *state;
+    TownResourceContext *state;
     u8 payload[1];
 } TownScriptBuffer;
 
@@ -152,7 +152,6 @@ extern TownServiceTable town_scene_service_callbacks;
 extern TownResourceLinks town_resource_links;
 extern void *window_sprites[];
 extern s16 shared_animation_sprite_table_index;
-extern s32 item_effect_descriptor;
 struct CollisionBounds;
 extern struct CollisionBounds item_object_bounds;
 extern struct CollisionBounds tall_item_object_bounds;

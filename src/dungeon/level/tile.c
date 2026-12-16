@@ -146,7 +146,7 @@ void remove_non_party_actors(void)
 /* D_80081498 is accessed via %hi/%lo, so its containing symbol must be
  * larger than the -G8 small-data threshold; pad it out. */
 extern struct {
-    ActiveNode *head;
+    ObjectNodeHeader *head;
     int pad[2];
 } active_node_list_head;
 
@@ -157,7 +157,7 @@ extern struct {
  * at 0x80012090 is one.
  */
 void link_pending_actor_nodes(void) {
-    ActiveNode *node = active_node_list_head.head;
+    ObjectNodeHeader *node = active_node_list_head.head;
 
     if (node != 0) {
         do {

@@ -34,8 +34,8 @@ s32 continue_town_event_dispatch(void) {
     if ((u8) town_event_state->dispatchState < 2U) {
         event = select_event_data_table(town_event_state->dispatchState,
                               town_event_state->selection_mode);
-        if (event->unk_00 == 0x27) {
-            if (event->unk_02 == 0x200) {
+        if (event->sequence_id == 0x27) {
+            if (event->sequence_flags == 0x200) {
                 town_scene_root->services->callback_2F8(0x27, 0x200);
             }
         }

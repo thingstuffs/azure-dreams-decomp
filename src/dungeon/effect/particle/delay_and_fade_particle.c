@@ -232,7 +232,7 @@ void decrement_flagged_item_parameters(TimedSpellBody *owner, ObjectPosition *mo
             work->tpage_abr = 0x60;
             work->flags |= 0xC;
             work->frame_entry = countdown_sprite_entries;
-            commands = ((SpriteSourceEntry *)countdown_sprite_entries)->source;
+            commands = countdown_sprite_entries->source;
             spawn_color |= 0x8080;
             work->frame_index = 0;
             work->frame_ticks = 0;
@@ -281,7 +281,7 @@ void decrement_flagged_item_parameters(TimedSpellBody *owner, ObjectPosition *mo
                     work->tpage_abr = 0x20;
                     work->flags |= 0xC;
                     work->frame_entry = countdown_sprite_entries;
-                    commands = ((SpriteSourceEntry *)countdown_sprite_entries)->source;
+                    commands = countdown_sprite_entries->source;
                     spawn_color |= 0x6060;
                     work->frame_index = 0;
                     work->frame_ticks = 0;
@@ -296,7 +296,7 @@ void decrement_flagged_item_parameters(TimedSpellBody *owner, ObjectPosition *mo
                 }
                 dx = 0x3C;
                 update_particle = delay_and_fade_particle;
-                particle_anim = (SpriteSourceEntry *)directional_effect_entries;
+                particle_anim = directional_effect_entries;
                 do {
                     obj = allocate_list_node(0x312, &scene_object_list_anchor.next);
                     if (obj != 0) {

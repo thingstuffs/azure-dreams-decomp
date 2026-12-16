@@ -54,7 +54,7 @@ ObjectNodeHeader *create_item_object_at(DungeonItemEntry *config, ObjectPosition
         ((SceneCollider *)state)->bounds = &tall_item_object_bounds;
     }
     if (type == 0x12 && type == state->item_kind) {
-        render->source = &item_effect_descriptor;
+        render->source = item_effect_descriptor;
     } else {
         render->source = lookup_item_category_mapped_value(state->item_kind, state->item_subtype);
     }

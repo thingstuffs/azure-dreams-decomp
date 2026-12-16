@@ -3,7 +3,6 @@
 #include "shared/sprite_frame_state.h"
 #include "common.h"
 #include "shared/slus_callbacks.h"
-#include "records/Rec_func_80172D08_arg1.h"
 #include "engine/node.h"
 #include "dungeon/monster/golem.h"
 

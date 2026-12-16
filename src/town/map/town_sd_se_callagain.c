@@ -9,8 +9,8 @@
 s32 town_sd_se_callagain(void) {
     MapRuntimeState *town_state;
     s32 entry_index;
-    TownEntry *entries;
-    TownEntry *entry;
+    MapSoundSetting *entries;
+    MapSoundSetting *entry;
 
     town_state = &map_runtime_state;
     entry_index = find_sound_entry_or_terminator_index(town_state->map_index);

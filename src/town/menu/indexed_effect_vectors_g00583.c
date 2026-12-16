@@ -34,7 +34,7 @@ void create_item_category_effect(s32 index, s32 kind) {
         state->item_kind = saved_kind;
 
         if ((saved_kind & 0xFF) == 0x12) {
-            dispatch_result = &item_effect_descriptor;
+            dispatch_result = item_effect_descriptor;
         } else {
             dispatch_result = lookup_item_category_mapped_value(state->item_kind, state->item_subtype);
         }

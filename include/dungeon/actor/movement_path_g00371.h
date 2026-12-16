@@ -13,7 +13,6 @@
 #include "shared/tile_object.h"
 #include "records/Rec_func_800A9E70_arg0.h"
 #include "shared/entity.h"
-#include "records/Rec_func_800AA258_arg2.h"
 #include "records/Rec_D_80082E80.h"
 #include "shared/actor_status.h"
 #include "shared/record_ptrs.h"

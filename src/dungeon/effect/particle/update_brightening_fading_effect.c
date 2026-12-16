@@ -1158,7 +1158,7 @@ void *select_containing_cell_surface(s32 world_x, s32 world_y, s16 min_height) {
     u8 *vertices;
     u8 *planes;
     S_81960530_4 *best_polygon;
-    S_81960530_2 *map_entry;
+    TerrainMapCell *map_entry;
     S_81960530_5 *vertex;
     S_81960530_7 *plane_vertex;
     MapGrid *map_data;
@@ -1179,15 +1179,15 @@ void *select_containing_cell_surface(s32 world_x, s32 world_y, s16 min_height) {
     map_data = &g_game_work.map;
     cell_index += ((u16)world_y >> 6) << map_data->shiftX;
     scratch->query.cell_index = cell_index;
-    map_entry = (S_81960530_2 *)((long)cell_index * 6 + (unsigned long)map_data->cells);
+    map_entry = (TerrainMapCell *)((long)cell_index * 6 + (unsigned long)map_data->cells);
     vertices = map_data->vertices;
     planes = map_data->surface_planes;
     best_polygon = 0;
-    if (map_entry->unk_00 != 0) {
-        scratch->query.face_offset = -map_entry->unk_02;
-        best_polygon = (S_81960530_4 *)map_data->cell_faces[map_entry->unk_00];
+    if (map_entry->face_index != 0) {
+        scratch->query.face_offset = -(u16)map_entry->height_offset;
+        best_polygon = (S_81960530_4 *)map_data->cell_faces[map_entry->face_index];
         polygon = best_polygon;
-        if (((S_81960530_8 *)(planes + best_polygon->unk_10 * 8))->unk_04 < -0x7FF) {
+        if (((S_81960530_6 *)(planes + best_polygon->unk_10 * 8))->unk_04 < -0x7FF) {
             do {
                 if ((polygon->unk_17 & 1) == 0) {
                     cell_x = scratch->query.query_x;
@@ -1244,7 +1244,7 @@ void *select_containing_cell_surface(s32 world_x, s32 world_y, s16 min_height) {
                     }
                 }
                 polygon++;
-            } while (((S_81960530_9 *)(planes + polygon->unk_10 * 8))->unk_04 < -0x7FF);
+            } while (((S_81960530_6 *)(planes + polygon->unk_10 * 8))->unk_04 < -0x7FF);
         }
     }
 

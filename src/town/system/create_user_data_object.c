@@ -3,7 +3,6 @@
 #include "shared/sprite_frame_state.h"
 #include "common.h"
 #include "m2c_compat.h"
-#include "shared/object_payload.h"
 #include "shared/position_views.h"
 #include "engine/node.h"
 #include "town/system.h"

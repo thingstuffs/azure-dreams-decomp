@@ -1,7 +1,5 @@
 #include "common.h"
 #include "town/menu/catalog.h"
-#include "records/Rec_func_801237A4_arg0.h"
-#include "shared/object_payload.h"
 #include "town/menu.h"
 #include "town/menu/catalog_parts.h"
 #include "town/menu/animation.h"

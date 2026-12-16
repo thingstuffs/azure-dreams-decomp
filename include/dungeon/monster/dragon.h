@@ -18,8 +18,6 @@ struct ActorRecord;
 #include "records/Rec_D_80082E80.h"
 #include "m2c_compat.h"
 #include "shared/def_table.h"
-#include "records/Rec_func_801736F4_arg0.h"
-#include "records/Rec_func_800AA258_arg2.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/actor_status.h"
 #include "shared/object_links.h"

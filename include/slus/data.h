@@ -31,14 +31,14 @@ extern MovieListNode town_transition_callback_list;
 extern char scene_string_fallback[];
 extern MATRIX sprite_projection_matrix;
 extern int D_800212DC[ 8 ];
-extern s16 D_8006AE18[ 5 ];
+extern s16 map_change_reset_state[ 5 ];
 extern s8 status_code_query_effect_ids[ ];
 extern u8 mapped_object_status_codes[ ];
 extern MATRIX effect_view_matrix; /* view matrix the effect and linked-sprite renderers compose with; t[2] takes the projection distance or the scaled sprite depth */
 extern char *item_name_text_table[ 4 ];
 extern unsigned char menu_backdrop_link_indices[ 16 ];
 extern unsigned char selection_menu_link_indices[ 16 ];
-extern s32 D_800737D4[ 4 ];
+extern s32 audio_sequence_reset_state[ 4 ];
 extern int *spu_delay_register_pointer[ 4 ];
 extern u8 D_800809C4[ ];
 extern int global_cd_command_six_payload;
@@ -51,24 +51,24 @@ extern s32 D_800814A0_loop;
 extern u32 D_800814A0_scalar;
 extern s32 D_800814A0_store;
 extern s32 D_800814A0_tail;
-extern u16 D_80083164[ ];
+extern u16 frame_counter_halfword_alias[ ];
 /* Copied as one nine-byte lookup set by is_message_byte_in_lookup_set. */
 typedef struct MessageAdvanceBytes {
     s8 bytes[9];
 } MessageAdvanceBytes;
 extern MessageAdvanceBytes message_advance_lookup_bytes;
 
-extern u8 D_80084548[ ];
+extern u8 audio_init_hook_data[ ];
 extern short D_800847F6[ 8 ];
-extern s32 D_8008485C[ 3 ];
+extern s32 sound_mode_four_pending_state[ 3 ];
 extern int sequence_tempo_step[ 4 ];
 extern u32 creature_default_name_pointers[ 3 ];
 extern void (*script_indexed_callbacks[])(void); /* script opcode 0x26 calls entry n with no argument and drops its result */
 extern u8 shared_fade_initial_sprite_commands[ 12 ];
 extern u8 script_group_callback_tables[ ];
 extern u8 town_map_resource_stream[ ];
-extern u8 D_801D8D7A[ 12 ];
-extern u8 D_801E964E[ 12 ];
+extern u8 upper_frame_packet_limit[ 12 ];
+extern u8 lower_frame_packet_limit[ 12 ];
 /* WINDOW_NODE_STORAGE: 0x124-byte static storage of one runtime node (the four are 0x124 apart from 0x800820A8);
  * initialize_runtime_node_storage clears 0x49 words, links the leading ObjectNodeHeader and carves the position
  * and sprite records from the tail.  Declared as an unsized array so no .extern size reaches the assembly. */

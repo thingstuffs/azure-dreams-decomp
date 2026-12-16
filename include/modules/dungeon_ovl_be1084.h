@@ -19,7 +19,6 @@
 #include "m2c_compat.h"
 #include "shared/dungeon_moving_views.h"
 #include "shared/object_links.h"
-#include "shared/object_payload.h"
 #include "shared/position_views.h"
 #include "dungeon/effect/depth_projection_work.h"
 struct ObjectNodeHeader;
@@ -74,7 +73,6 @@ s32 build_projected_tile_packets(u8 *,u16 *);
 
 void advance_damped_motion_and_fade_effect(FadeEffect *,ObjectPosition *);
 /* Compatibility for registered relink copies pending LL4 removal. */
-typedef ObjectPayloadView S_80BC172C_2;
 
 /* Compatibility for registered relink copies pending LL4 removal. */
 typedef MovingPosition S_80BC172C_4;

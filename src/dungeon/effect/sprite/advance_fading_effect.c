@@ -16,6 +16,7 @@
 #include "dungeon/effect/sprite.h"
 #include "dungeon/actor/state.h"
 #include "shared/dungeon_height_query.h"
+#include "dungeon/data.h"
 void (*const dungeon_ovl_188298c_entry)(LinkedTargetEffectBody *ctrl, ObjectPosition *motion, SpriteFrameState *render_data) = move_to_linked_object;
 
 /* Attempts a status effect on compatible, eligible actors within two tiles of the supplied center. */

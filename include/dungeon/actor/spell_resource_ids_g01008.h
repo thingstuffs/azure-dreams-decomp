@@ -29,10 +29,10 @@ struct ObjectPosition;
 #include "sdk/rand.h"
 struct S_800AD594_0;
 
-typedef struct Inner {
+typedef struct SpellResourceWeaponView {
     u8 pad[1];
     u8 flag;
-} Inner;
+} SpellResourceWeaponView;
 
 
 

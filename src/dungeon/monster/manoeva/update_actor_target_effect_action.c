@@ -6,7 +6,6 @@
 #include "m2c_compat.h"
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
-#include "records/Rec_func_80173D78_arg0.h"
 #include "dungeon/monster/manoeva.h"
 #include "dungeon/system.h"
 #include "dungeon/level.h"

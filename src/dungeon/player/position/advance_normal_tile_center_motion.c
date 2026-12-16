@@ -17,7 +17,6 @@
 /* Move toward the target tile, update the animation, and finish when the timer expires. */
 void advance_normal_tile_center_motion(PlayerRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *stats_actor) {
     DungeonGlobalStatus *late_status;
-    u8 * status_page;
     s32 frames_left;
     s32 x_velocity;
     s32 y_position;
@@ -67,8 +66,7 @@ continue_update:
         }
     }
 
-    status_page = (u8 *)(&g_dungeon_status.turn_scale);
-    late_status = (void *)status_page;
+    late_status = &g_dungeon_status;
     timer = late_status->movement_frames_left - 1;
     late_status->movement_frames_left = timer;
     if (timer > 0) {

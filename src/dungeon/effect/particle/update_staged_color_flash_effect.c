@@ -11,7 +11,6 @@
 #include "dungeon/item.h"
 #include "dungeon/system.h"
 
-#include "shared/dungeon_effect_state.h"
 #include "shared/dungeon_sprite_data.h"
 /* Normal selector 9: ordinary typed entry pointer; gcc emits the state table. */
 void (*const dungeon_1864800_entry)(FadingProjectileSpellBody *, ObjectPosition *, SpriteFrameState *) = run_fading_target_projectile;

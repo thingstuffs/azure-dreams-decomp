@@ -16,18 +16,6 @@
 #include "sdk/rand.h"
 #define DUNGEON_INITIAL (g_game_work.draw_buffer)
 #define DUNGEON_FROM_PAGE (g_game_work.draw_buffer)
-typedef struct ovl_9c32d4_809A38E4_Elem {
-    u32 color;
-    s16 x;
-    s16 y;
-    u8  a;
-    u8  b;
-    u16 code;
-} ovl_9c32d4_809A38E4_Elem;
-typedef struct ovl_9c32d4_809A38E4_Block {
-    u32 tag;
-    ovl_9c32d4_809A38E4_Elem e[4];
-} ovl_9c32d4_809A38E4_Block;
 typedef struct ovl_9c32d4_809A38E4_RingRadii {
     u16 inner_x;
     u16 inner_y;

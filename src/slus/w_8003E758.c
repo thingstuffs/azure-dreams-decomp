@@ -501,7 +501,7 @@ process_queue:
     }
 
 finish:
-    if ((D_80083164[0] & 0x7FFF) == 0)
+    if ((frame_counter_halfword_alias[0] & 0x7FFF) == 0)
         cd_driver_prefix[0].counter1 = 0;
     cd_command_read_index = cd_command_read_index & 0x1F;
 }

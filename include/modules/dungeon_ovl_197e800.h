@@ -176,10 +176,6 @@ typedef struct S_81960530_0 {
         struct { u8 pad[0x2]; u16 v; } at02u;
     } unk_160;   /* overlapping accesses */
 } S_81960530_0;
-typedef struct S_81960530_2 {
-    u16 unk_00;
-    u16 unk_02;
-} S_81960530_2;
 typedef struct S_81960530_4 {
     u16 unk_00;
     u16 unk_02;
@@ -204,14 +200,6 @@ typedef struct S_81960530_7 {
     s16 unk_02;
     s16 unk_04;
 } S_81960530_7;
-typedef struct S_81960530_8 {
-    u8 pad_00[0x4];
-    s16 unk_04;
-} S_81960530_8;
-typedef struct S_81960530_9 {
-    u8 pad_00[0x4];
-    s16 unk_04;
-} S_81960530_9;
 typedef struct S_8195FD40_0 {
     u8 pad_00[0x20];
     u32 *ordering_table;

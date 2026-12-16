@@ -15,7 +15,6 @@
 #include "m2c_compat.h"
 #include "shared/entity.h"
 #include "records/Rec_D_80082E80.h"
-#include "records/Rec_func_80174800_arg0.h"
 
 #include "slus/gp_shared_81510.h"
 #include "sdk/libc.h"

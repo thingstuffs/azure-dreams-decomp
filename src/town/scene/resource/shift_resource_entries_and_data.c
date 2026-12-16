@@ -9,7 +9,7 @@ extern s32 sum_resource_bytes(s32 index);
 /* Shifts town entries up one slot and relocates their associated data by the given offset. */
 void shift_resource_entries_and_data(s32 count, s32 data_offset) {
     ResourceCacheEntry *entries;
-    func_8009FE60_TownState *state;
+    TownResourceContext *state;
     s32 src_index;
     s32 entry_value;
     u8 *entry_data;

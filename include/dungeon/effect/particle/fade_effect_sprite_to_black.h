@@ -38,7 +38,6 @@ typedef struct SpriteFadeCountdownBody {
     s16 phase;
 } SpriteFadeCountdownBody;
 
-extern u8 directional_effect_entries[];
 #include "dungeon/effect/sprite/directional_entries.h"
 #include "dungeon/effect/sprite/shared_entries.h"
 s32 get_spell_range(s16 entry_index);

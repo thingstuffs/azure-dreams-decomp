@@ -4,7 +4,6 @@
 #include "shared/sys_flags.h"
 #include "shared/record_ptrs.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_func_800C9F34_arg0.h"
 #include "dungeon/actor.h"
 #include "dungeon/level.h"
 #include "dungeon/player/object.h"
@@ -72,9 +71,9 @@ static void advance_actor_along_path_points(ActorRecord *body_arg, s32 unused, S
     old_x = sprite->tile_x;
     old_y = sprite->tile_y;
     sprite->tile_x =
-        ((ActorStatusBytesView *)((u8 *)actor + actor->unk_8A))->path_x;
+        actor->path_x[actor->unk_8A];
     sprite->tile_y =
-        ((ActorStatusBytesView *)((u8 *)actor + actor->unk_8A))->path_y;
+        actor->path_y[actor->unk_8A];
     actor->unk_8A = actor->unk_8A + 1;
 
     actor->facing =

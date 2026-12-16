@@ -11,7 +11,6 @@
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
 #include "records/Rec_D_80082E80.h"
-#include "records/Rec_func_80173DD4_arg0.h"
 #include "dungeon.h"
 #include "dungeon/level.h"
 #include "engine/entity.h"

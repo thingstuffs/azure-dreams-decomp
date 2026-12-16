@@ -64,7 +64,7 @@ void shift_resource_entries_and_data(s32 record_count, s32 data_offset) {
     ResourceCacheEntry *dst_record;
     ResourceCacheEntry *src_record;
     long records_base;
-    DungeonCacheState *state;
+    TownResourceContext *state;
 
     dst_index = record_count;
     if (dst_index != 0) {
@@ -79,7 +79,7 @@ void shift_resource_entries_and_data(s32 record_count, s32 data_offset) {
             dst_record->id = src_record->id;
             record_value = src_record->size;
             dst_record->size = record_value;
-            data_addr = state->cache_data + sum_resource_bytes(src_index);
+            data_addr = state->cache_buffer + sum_resource_bytes(src_index);
             copy_words_backward_from_offset(data_addr + data_offset, data_addr, record_value);
             dst_index = src_index;
         } while (dst_index != 0);
@@ -90,7 +90,7 @@ void shift_resource_entries_and_data(s32 record_count, s32 data_offset) {
 void move_resource_to_front(s32 entry_index) {
     ResourceCacheEntry *entries;
     ResourceCacheEntry *entry;
-    DungeonCacheState *state;
+    TownResourceContext *state;
     s32 saved_field_0;
     s32 saved_field_1;
     s32 saved_field_2;
@@ -104,10 +104,10 @@ void move_resource_to_front(s32 entry_index) {
     saved_field_2 = entry->id;
     data_size = entry->size;
     scratch_buffer = alloc_gpu_scratch_ring(0x8000);
-    memcpy(scratch_buffer, town_resource_context.cache_data + sum_resource_bytes(entry_index), data_size);
+    memcpy(scratch_buffer, town_resource_context.cache_buffer + sum_resource_bytes(entry_index), data_size);
     shift_resource_entries_and_data(entry_index, data_size);
     state = &town_resource_context;
-    memcpy(state->cache_data, scratch_buffer, data_size);
+    memcpy(state->cache_buffer, scratch_buffer, data_size);
     resource_cache_records[0].kind = saved_field_0;
     entries->group = saved_field_1;
     entries->id = saved_field_2;
@@ -204,8 +204,8 @@ void ensure_resource_at_front(s32 resource_flag, s32 resource_group, s32 resourc
 
 /* Resolves tagged object resource data through the cache, or uses the direct data pointer, then runs
    its script. */
-void submit_object_resource_data(ovl_d54c_7FFED9F8_Object *object) {
-    ovl_d54c_7FFED9F8_Item *item;
+void submit_object_resource_data(ScriptedSceneObject *object) {
+    ScriptedSpawnKey *item;
     u32 tag_mask;
     u32 extra_flags;
     s32 option_bit;
@@ -217,17 +217,17 @@ void submit_object_resource_data(ovl_d54c_7FFED9F8_Object *object) {
 
     item = object->item98;
     if ((item != 0) && (tag_mask = item->flags0 & 0xC0000000, tag_mask == 0xC0000000)) {
-        town_resource_context.value0 = object->value60;
+        town_resource_context.slot = object->value60;
         option_bit = (item->flags0 >> 23) & 1;
-        town_resource_context.value4 = option_bit;
+        town_resource_context.bank = option_bit;
         high_field = (item->flags0 & 0x3F000000) >> 24;
-        town_resource_context.value8 = high_field;
+        town_resource_context.entry_index = high_field;
         middle_field = (item->flags0 & 0x007F0000) >> 16;
-        town_resource_context.valueC = middle_field;
+        town_resource_context.resource_id = middle_field;
         extra_flags = item->flags1;
         if ((extra_flags & tag_mask) == tag_mask) {
-            town_resource_context.value10 = (extra_flags & 0x3F000000) >> 24;
-            town_resource_context.value14 = (item->flags1 & 0x007F0000) >> 16;
+            town_resource_context.extra_group = (extra_flags & 0x3F000000) >> 24;
+            town_resource_context.extra_id = (item->flags1 & 0x007F0000) >> 16;
         }
         ensure_resource_at_front(option_bit, high_field, middle_field);
         data_base = 0x80016000;
@@ -243,10 +243,10 @@ void submit_object_resource_data(ovl_d54c_7FFED9F8_Object *object) {
  * Walks eight-byte resource descriptors until their second word is zero, extracts the
  * flag/group/ID bit fields, and ensures each resource is at the cache front.
  */
-void ensure_packed_resource_list(ResourceListEntry *entries) {
+void ensure_packed_resource_list(PackedResourceEntry *entries) {
     u32 packed_fields;
 
-    if (entries->value != 0) {
+    if (entries->descriptor != 0) {
         do {
             packed_fields = entries->packed_key;
             ensure_resource_at_front(
@@ -255,6 +255,6 @@ void ensure_packed_resource_list(ResourceListEntry *entries) {
                 (u32)(packed_fields & 0x7F0000) >> 0x10
                 );
             entries++;
-        } while (entries->value != 0);
+        } while (entries->descriptor != 0);
     }
 }

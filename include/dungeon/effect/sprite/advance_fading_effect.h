@@ -31,7 +31,6 @@ extern s32 generate_random_value(void);
 #include "dungeon/effect/sprite/rising_entries.h"
 #include "engine/graphics/sprite_animation.h"
 extern s16 get_surface_height_at_record(void *);
-extern u8 countdown_sprite_entries[];
 static __inline__ s32 first_delta_s32_s32(s32 end, s32 start);
 void apply_status_to_nearby_actors(s32 x, s32 y, ActorRecord *caster, s32 flags);
 void fade_sprite_and_replay_once(RisingReplaySpriteBody *state, ObjectPosition *unused, SpriteFrameState *effect);

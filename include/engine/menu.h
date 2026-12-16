@@ -136,6 +136,9 @@ s16 read_terminal_tagged_entry_value(struct SpritePartTexture *entries);
 
 /* lookup_item_category_mapped_value.c */
 void *lookup_item_category_mapped_value(s32 category_index, s32 record_index);
+/* item_effect_descriptor (0x8006E240): the fixed sprite command source of item kind 0x12, used where
+ * lookup_item_category_mapped_value would supply a category icon. */
+extern u8 item_effect_descriptor[];
 
 /* reset_menu_slot_leaf_records.c */
 void reset_menu_slot_leaf_records(MenuSelectionWidgets *widgets);

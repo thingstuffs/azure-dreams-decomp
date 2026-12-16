@@ -4,6 +4,7 @@
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "dungeon/effect/particle/fade_effect_sprite_to_black.h"
+#include "dungeon/data.h"
 #include "shared/object_flags.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/item.h"
@@ -271,7 +272,7 @@ void update_directional_actor_effect(DirectionalProjectileBody *effect, ObjectPo
         return;
     case 1:
         distance_x = 0x14;
-        trail_texture = (SpriteSourceEntry *)directional_effect_entries;
+        trail_texture = directional_effect_entries;
 spawn_trail:
         object = allocate_list_node(0x312, &scene_object_list_anchor.next);
         if (object != 0) {
@@ -452,7 +453,7 @@ spawn_trail:
                         burst_sprite->scale_y = 0x800;
                         burst_sprite->scale_x = 0x800;
                         burst_sprite->tpage_abr = 0x20;
-                        burst_texture = (SpriteSourceEntry *)directional_effect_entries;
+                        burst_texture = directional_effect_entries;
                         burst_sprite->frame_entry = burst_texture;
                         burst_sprite->flags = (u16) (burst_sprite->flags | 0xC);
                         burst_source = burst_texture->source;

@@ -1,8 +1,6 @@
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/game_work.h"
-#include "records/Rec_func_80171CD4_arg0.h"
-#include "records/Rec_func_80171CD4_arg1.h"
 #include "dungeon/monster/saber.h"
 #include "engine/graphics.h"
 

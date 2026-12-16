@@ -405,8 +405,8 @@ void initialize_town_resource_context(TownRectangle **entries) {
     s32 *variables;
     ScriptController *controller;
     ObjectNodeHeader *init_object;
-    func_8009FE60_TownState *town_state;
-    func_8009FE60_TownState *state;
+    TownResourceContext *town_state;
+    TownResourceContext *state;
     func_8009FE60_InitCallback init_callback;
     TownRectangleCallback entry_callback;
     TownRectangle *entry;
@@ -796,7 +796,7 @@ ObjectNodeHeader *create_selection_entry_object(DungeonItemEntry *entry, Fixed16
     type = object->item_kind;
 
     if (type == 0x12) {
-        render_state->source = &item_effect_descriptor;
+        render_state->source = item_effect_descriptor;
     } else if (type == 0x13) {
         set_window_sprite_for_mode(object, render_state, object->item_subtype, D_80100B0C);
     } else {
@@ -945,7 +945,7 @@ void initialize_town_object_by_mode(TownObjectRecord *object, ObjectPosition *po
 
     type = object->item_kind;
     if (type == 0x12) {
-        resource = &item_effect_descriptor;
+        resource = item_effect_descriptor;
     } else if (type == 0x13) {
         u8 *data_base = (u8 *)0x80010000;
 
@@ -1028,7 +1028,7 @@ void init_pulsing_item_entity(TownObjectRecord *entity, ObjectPosition *placemen
     entry_type = table_page[(entity->item_slot * 4) + 0x981];
     entity->item_kind = entry_type;
     if (entry_type == 0x12) {
-        state->source = &item_effect_descriptor;
+        state->source = item_effect_descriptor;
     } else {
         set_window_sprite_for_mode(entity, state, entity->item_subtype,
             ((func_800A10FC_S_8009E85C_6 *)(table_page + ((table_page[(entity->item_slot * 4)

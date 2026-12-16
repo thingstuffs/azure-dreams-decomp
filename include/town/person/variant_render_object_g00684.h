@@ -12,7 +12,6 @@
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
 #include "records/Rec_D_80082D58.h"
-#include "shared/object_payload.h"
 #include "shared/vector.h"
 #include "m2c_compat.h"
 #include "records/Rec_D_80082E80.h"

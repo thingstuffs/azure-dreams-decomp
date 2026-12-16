@@ -40,7 +40,6 @@ typedef struct AngularOffsetEffectBody {
 } AngularOffsetEffectBody;
 
 
-#include "records/Rec_func_80173CFC_arg1.h"
 #include "shared/dungeon_delay_views.h"
 struct ObjectNodeHeader;
 

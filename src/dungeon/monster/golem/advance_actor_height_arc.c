@@ -8,7 +8,6 @@
 #include "shared/dir_step.h"
 #include "shared/entity.h"
 #include "records/Rec_D_80082E80.h"
-#include "records/Rec_func_80172D08_arg1.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/level.h"
 #include "dungeon/player/object/set_record_integer_tile_center_api.h"

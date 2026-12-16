@@ -83,5 +83,5 @@ void change_map(struct InputRecord *input)
     } else {
         map_change_pending[0] = 0;
     }
-    D_8006AE18[0] = 0;
+    map_change_reset_state[0] = 0;
 }

@@ -20,13 +20,13 @@ s32 *select_response_by_selector_and_flags(TownObjectSet *context, s32 check_val
         }
         response = apply_entry_position((u8 *)&D_8001A974, &scene_response_context, context, selector);
         if (resolve_entry_flag(&D_8001A974, context, selector) != 0) {
-            response = &D_8001C64E;
+            response = &fur_shop_flagged_selector_response;
         }
     } else if (selector == 1) {
-        response = &D_8001B824;
+        response = &fur_shop_selector_one_response;
     } else {
         invoke_alternate_handler_with_code_7_a_1();
-        response = &D_8001C5FB;
+        response = &fur_shop_other_selector_response;
     }
     return response;
 }

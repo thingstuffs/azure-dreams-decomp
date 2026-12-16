@@ -5,8 +5,6 @@
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "records/Rec_D_80082E80.h"
-#include "records/Rec_func_80171CD4_arg0.h"
-#include "records/Rec_func_80171CD4_arg1.h"
 #include "engine/graphics.h"
 #include "dungeon/level.h"
 #include "dungeon/item.h"

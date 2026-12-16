@@ -173,7 +173,7 @@ s32 get_reverb_voice_mask(void);
 void apply_voice_attributes_and_key_on(struct SpuVoiceAttr_ *object);
 
 /* code2.c */
-void set_scene_phase_callback(int value);
+void set_scene_phase_callback(void (*value)(void));
 void sound_set_cd_cue_parameters(int value_0, int value_1, int value_2, int value_3);
 void reset_scene_frame_callback_list(void);
 void bind_view_triplet_source(void *state);

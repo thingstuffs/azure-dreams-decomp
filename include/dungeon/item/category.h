@@ -3,8 +3,6 @@
 
 #include "engine/item.h"
 
-/* Dungeon name for the resident itemCategoryTable. Only categories using
- * the long record format can be indexed as ItemRecord arrays. */
-extern ItemCategory item_category_groups[];
+/* item_category_groups (the dungeon name for the resident itemCategoryTable) is declared in engine/item.h. */
 
 #endif

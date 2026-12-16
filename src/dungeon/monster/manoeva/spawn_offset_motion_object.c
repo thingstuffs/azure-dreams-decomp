@@ -6,7 +6,6 @@
 #include "shared/game_work.h"
 #include "shared/dir_step.h"
 #include "records/Rec_D_80082E80.h"
-#include "records/Rec_func_80173D78_arg0.h"
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/monster/manoeva.h"
 #include "dungeon/monster/manoeva/offset_motion_object.h"

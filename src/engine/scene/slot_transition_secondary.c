@@ -30,7 +30,7 @@ void load_object_scene_dispatch_resources(void)
     } else {
         secondary_transition_slot_index = reserve_transition_slot(5, 8);
         runtime_dispatch_state.status_flags &= ~1;
-        set_scene_phase_callback((s32)render_object_scene_until_slot_idle);
+        set_scene_phase_callback(render_object_scene_until_slot_idle);
     }
 }
 
@@ -38,7 +38,7 @@ void load_object_scene_dispatch_resources(void)
 void render_object_scene_until_slot_idle(void) {
     render_object_scene_frame();
     if (runtime_transition_slots[secondary_transition_slot_index].type == 0) {
-        set_scene_phase_callback((int) await_object_scene_confirmation);
+        set_scene_phase_callback(await_object_scene_confirmation);
     }
 }
 
@@ -50,7 +50,7 @@ void await_object_scene_confirmation(void) {
     render_object_scene_frame();
     if (runtime_dispatch_state.transition_requested != 0) {
         secondary_transition_slot_index = reserve_transition_slot(6, 8);
-        set_scene_phase_callback((int) finish_object_scene_when_slot_idle);
+        set_scene_phase_callback(finish_object_scene_when_slot_idle);
     } else {
         update_reset_button_hold();
     }

@@ -9,7 +9,6 @@
 #include "shared/tile_object.h"
 #include "shared/entity_objects.h"
 #include "shared/object_flags.h"
-#include "shared/object_payload.h"
 #include "shared/town_pointees.h"
 #include "town/person/position.h"
 #include "engine/runtime.h"

@@ -20,7 +20,6 @@ typedef struct {
     s32 _8;
 } PointerRecord;
 typedef void (*TownCall)(s32, s32);
-typedef struct { unsigned char pad_000[0x2a4]; int (*service)(int); } SceneService2A4;
 typedef union { PointerRecord record; s32 *pointers[3]; s32 *pointer; } ScenePointerStorage;
 extern s32 D_80017720[3];
 extern ScenePointerStorage birth_step_data_slot;

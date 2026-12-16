@@ -10,7 +10,7 @@ s32 process_entry_if_sbs22_pad29(struct TownObjectSet *context, s32 entryIndex) 
     s32 result;
 
     if (get_script_flag_mask(F_sbs22_pad29) != 0) {
-        D_8001B208 = 0;
+        progress_entry_reset_word = 0;
         result = process_checked_entry(context, entryIndex);
     } else {
         set_flag_from_indexed_entry(context, entryIndex);

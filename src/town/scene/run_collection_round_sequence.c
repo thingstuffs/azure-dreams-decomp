@@ -5,7 +5,6 @@
 #include "shared/dungeon_trail_views.h"
 #include "shared/object_node.h"
 #include "shared/object_node.h"
-#include "shared/object_payload.h"
 #include "town/scene/animation.h"
 #include "town/scene/object.h"
 #include "town/scene.h"

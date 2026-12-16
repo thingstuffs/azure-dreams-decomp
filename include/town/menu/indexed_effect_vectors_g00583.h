@@ -15,7 +15,6 @@ struct TownObjectRecord;
 
 /* extern */
 /* extern */
-extern s32 item_effect_descriptor;
 extern void D_800A8248(struct TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *unused);
 extern s32 town_target_height_offset;
 #include "engine/node.h"

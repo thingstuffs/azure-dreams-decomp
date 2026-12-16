@@ -18,7 +18,6 @@ typedef struct {
 
 #include "dungeon/effect/tracked_sprite.h"
 
-extern u8 item_effect_descriptor[9];
 
 
 /* Creates and initializes a display object from the source position and appearance. */

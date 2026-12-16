@@ -249,7 +249,7 @@ void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, Spr
 
     tracked_actor = g_dungeon_status.pending_display_owner;
     if (tracked_actor == NODE_HEADER(actor)) {
-        g_dungeon_status.pending_display_owner = (void *)((unsigned long)tracked_actor & ~0x80000000UL);
+        g_dungeon_status.pending_display_owner = (ObjectNodeHeader *)((unsigned long)tracked_actor & ~0x80000000UL);
     }
     distribute_experience_and_report_gains(actor);
     detach_record_and_update_slot_state(actor);

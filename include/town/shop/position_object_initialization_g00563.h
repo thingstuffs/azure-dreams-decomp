@@ -24,7 +24,6 @@ extern void *D_8009BC44;
 /* extern */
 /* extern */
 /* extern */
-extern s32 item_effect_descriptor;
 
 /* Functions defined in this translation unit. */
 struct SpriteFrameState;

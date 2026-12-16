@@ -64,7 +64,6 @@ typedef struct T_80170F94_S_80170F94_1 {
 
 #include "shared/object_node.h"
 #include "shared/entity_height_offsets.h"
-#include "records/Rec_func_8017121C_arg1.h"
 #include "shared/entity.h"
 
 #ifndef NULL

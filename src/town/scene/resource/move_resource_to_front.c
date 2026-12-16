@@ -13,7 +13,7 @@ void move_resource_to_front(s32 entry_index)
 {
     ResourceCacheEntry *entries;
     ResourceCacheEntry *entry;
-    func_8009FE60_TownState *state;
+    TownResourceContext *state;
     void *scratch;
     s32 saved_field0;
     s32 saved_field1;

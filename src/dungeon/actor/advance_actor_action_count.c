@@ -10,7 +10,6 @@
 #include "dungeon/level.h"
 
 #include "dungeon/player/object/action_state.h"
-#include "records/Rec_func_800AA258_arg2.h"
 #include "slus.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/state.h"

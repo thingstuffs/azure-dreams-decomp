@@ -49,7 +49,6 @@ void update_threshold_object_with_interaction();
 void add_vertical_gravity(struct ObjectPosition *position);
 
 #include "shared/town_object.h"
-#include "records/Rec_func_8009431C_arg0.h"
 #include "shared/position_views.h"
 struct TownObj;
 struct TownVec;

@@ -2,7 +2,6 @@
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/game_work.h"
-#include "records/Rec_func_801724B0_arg0.h"
 #include "shared/entity.h"
 #include "dungeon/monster/baloon.h"
 

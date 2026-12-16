@@ -14,8 +14,8 @@
 #endif
 
 #include "dungeon/effect/tracked_sprite.h"
+#include "engine/menu.h"
 
-extern u8 item_effect_descriptor[9];
 
 /* Creates and initializes an effect, or invokes its fallback if allocation fails. */
 void *create_item_drop_effect(u32 x, u32 y, s32 z, DungeonItemEntry *item) {

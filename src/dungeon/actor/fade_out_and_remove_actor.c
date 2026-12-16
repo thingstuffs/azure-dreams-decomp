@@ -52,7 +52,7 @@ void fade_out_and_remove_actor(ActorRecord *actor_data_arg, s32 unused, SpriteFr
     }
 
     if (g_dungeon_status.pending_display_owner == NODE_HEADER(actor)) {
-        g_dungeon_status.pending_display_owner = (void *)((unsigned long)g_dungeon_status.pending_display_owner & ~0x80000000UL);
+        g_dungeon_status.pending_display_owner = (ObjectNodeHeader *)((unsigned long)g_dungeon_status.pending_display_owner & ~0x80000000UL);
     }
     detach_record_and_update_slot_state(actor);
     actor_status = actor->flags1C;

@@ -13,7 +13,7 @@ s32 start_event_message(void) {
 
     if (town_event_state->dispatchState == 1) {
         message = select_event_data_table(0, town_event_state->selection_mode);
-        town_scene_root->services->callback_2F8(message->unk_00, message->unk_02);
+        town_scene_root->services->callback_2F8(message->sequence_id, message->sequence_flags);
         town_event_state->dispatchState++;
         set_script_flag_bit(F_sbs01_pad19);
         return 1;

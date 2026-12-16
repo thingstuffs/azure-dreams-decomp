@@ -4,6 +4,5 @@ struct TownPlayerRecord;
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 struct ObjectPosition;
-struct SpriteFlagsView;
 
 #endif

@@ -18,7 +18,7 @@ s32 install_progress_interaction_once(S_80017824_0 *obj, s32 index) {
         offset = index * 0x10;
         ((S_80017824_2 *)((offset + obj->unk_10)))->handler = select_interaction_result_with_refresh;
         entry = offset + obj->unk_10;
-        entry->unk_08 = &D_8001B718;
+        entry->unk_08 = &accepted_progress_interaction_data;
         mark_progress_state_ready();
     }
     return 0;
@@ -41,14 +41,14 @@ s32 install_progress_interaction_or_apply(S_800178B4_0 *menu, s32 index) {
         handler = select_interaction_result_with_refresh;
         ((S_800178B4_1 *)slot_addr)->handler = handler;
         slot = offset + menu->unk_10;
-        slot->unk_08 = &D_8001B718;
+        slot->unk_08 = &accepted_progress_interaction_data;
         mark_progress_state_ready();
         return 0;
     }
     if (get_script_flag_mask(F_sbs04_pad03) != 0) {
         offset2 = index * 0x10;
         ((S_800178B4_3 *)((offset2 + menu->unk_10)))->handler = lookup_entry_with_fallback_e;
-        ((S_800178B4_3 *)((offset2 + menu->unk_10)))->unk_08 = &D_8001B81C;
+        ((S_800178B4_3 *)((offset2 + menu->unk_10)))->unk_08 = &follow_up_progress_interaction_data;
     }
     set_script_flag_bit(menu->unk_18);
     return apply_selected_entry_values(menu, index);

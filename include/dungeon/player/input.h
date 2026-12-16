@@ -10,7 +10,7 @@
 typedef struct DungeonActivitySnapshot {
     u32 activity_counts;
     void *active_actor;
-    void *pending_display_owner;
+    struct ObjectNodeHeader *pending_display_owner;
     s16 pending_trap_count;
     s16 pad_0E;
 } DungeonActivitySnapshot;

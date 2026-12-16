@@ -10,7 +10,7 @@ void init_audio_subsystem(void) {
     audio_reset_sequence_subsystem();
     set_audio_timer_state(1);
     set_audio_entry_count(0x18);
-    noop_audio_init_hook(D_80084548, 1, 1);
+    noop_audio_init_hook(audio_init_hook_data, 1, 1);
     set_sound_flag_update_suppression(0);
     set_audio_bank(4);
     SpuClearReverbWorkArea(4);

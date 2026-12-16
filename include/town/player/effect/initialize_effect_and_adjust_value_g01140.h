@@ -13,7 +13,6 @@ struct ObjectPosition;
 #include "town/scene/collision.h"
 #include "m2c_compat.h"
 #include "shared/entity.h"
-#include "records/Rec_func_8009431C_arg0.h"
 #include "records/Rec_D_800CFCB4.h"
 #include "town/scene/secondary_object_list_g00528.h"
 #include "shared/game_work.h"

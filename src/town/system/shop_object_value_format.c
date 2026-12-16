@@ -8,7 +8,6 @@
 #include "engine/item.h"
 #include "sdk/libc.h"
 
-extern ItemCategory item_category_groups[];
 /*
  * Builds text glyphs for an item's numeric value and flag marker, returning 0 for unsupported
  * categories.

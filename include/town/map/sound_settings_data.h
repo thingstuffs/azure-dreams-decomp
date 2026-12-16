@@ -10,8 +10,8 @@ typedef struct {
     u16 sound_command;
     u16 stream_index;
     s16 sequence_command;
-} TownEntry;
+} MapSoundSetting;
 
-extern TownEntry map_sound_settings[];
+extern MapSoundSetting map_sound_settings[];
 
 #endif

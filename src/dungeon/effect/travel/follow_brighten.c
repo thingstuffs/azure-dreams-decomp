@@ -77,9 +77,9 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
         part->source = D_80026490;
         ((SignedWordView *)radial_effect_colors)->unk_00 = 0;
         ((SignedHalfView *)D_80026474)->unk_00 = 0;
-        ((UnsignedWordView *)&particle_quad_count)->quad_count = 0;
-        ((UnsignedHalfView *)&row_quad_top_color)->top_color = 0;
-        ((UnsignedByteView *)&row_quad_bottom_color)->bottom_color = 0;
+        particle_quad_count = 0;
+        row_quad_top_color = 0;
+        row_quad_bottom_color = 0;
         owner_flags = owner->facing;
         *(u16 *)D_80026484 = 0x1010;
         ((MovingParameter *)effect_params)->outer_color = 0;

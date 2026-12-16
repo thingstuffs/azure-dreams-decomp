@@ -24,8 +24,8 @@
 #include "dungeon/system.h"
 
 #include "dungeon/effect/sprite/rising_entries.h"
-extern u8 countdown_sprite_entries[];
 #include "dungeon/effect/sprite/directional_entries.h"
+#include "dungeon/data.h"
 
 extern s32 resolve_record_orientation_or_fallback(void *, void *, void *, s32);
 

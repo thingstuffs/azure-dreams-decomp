@@ -8,7 +8,6 @@
 #include "common.h"
 #include "shared/slus_callbacks.h"
 #include "dungeon/monster/glacier/advance_particle_with_collision.h"
-#include "records/Rec_func_801744DC_arg1.h"
 #include "shared/dungeon_moving_views.h"
 #include "engine/node.h"
 #include "sdk/libc.h"

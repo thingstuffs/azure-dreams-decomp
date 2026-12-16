@@ -24,7 +24,7 @@ typedef struct DungeonGlobalStatus {
         } parts;
     } activity_counts; /* two counters sharing a word; the player turn controller tests the pair together when waiting for idle */
     /* 0x0C */ void *active_actor; /* currently selected/active actor pointer, or null after reset */
-    /* 0x10 */ void *pending_display_owner; /* actor/object pointer whose display work is pending, or null */
+    /* 0x10 */ struct ObjectNodeHeader *pending_display_owner; /* node header of the actor/object whose display work is pending (bit 31 set while pending), or null */
     /* 0x014 */ struct {
         short pending_trap_count; /* outstanding trap work; cleared with the other activity counters */
         short unk_16;            /* never accessed */

@@ -10,5 +10,5 @@
  */
 void begin_scene_dispatch_resource_loading(void) {
     gpu_scratch_write_pointer = gpu_scratch_buffer_base;
-    set_scene_phase_callback((int)load_scene_dispatch_resources);
+    set_scene_phase_callback(load_scene_dispatch_resources);
 }

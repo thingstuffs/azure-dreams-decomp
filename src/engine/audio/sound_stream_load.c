@@ -45,8 +45,8 @@ s32 select_sound_stream(s16 entry_index, s16 mode)
 s32 load_sound_set(s16 state_index)
 {
     if (sound_stream_state_index != state_index) {
-        S_8006E6F4 *state_table = sound_set_resources;
-        S_8006E6F4 *state_entry = state_table + state_index;
+        SoundSetResourceEntry *state_table = sound_set_resources;
+        SoundSetResourceEntry *state_entry = state_table + state_index;
 
         Control_CD(6, state_entry->field4, 0);
         DrawSync(0);

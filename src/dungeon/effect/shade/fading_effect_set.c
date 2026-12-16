@@ -15,7 +15,6 @@
 #include "shared/game_work.h"
 #include "dungeon/actor/state.h"
 #include "dungeon/effect/shade.h"
-#include "shared/dungeon_effect_state.h"
 #include "shared/dungeon_height_query.h"
 void (*const dungeon_ovl_188898c_entry)(LinkedPathEffectBody *input_ctrl, ObjectPosition *input_motion, SpriteFrameState *render_data) = move_linked_effect_along_path;
 

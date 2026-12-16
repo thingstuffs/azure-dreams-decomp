@@ -64,7 +64,7 @@ void update_directional_actor_effect(TimedSpellBody *effect_arg, ObjectPosition 
         }
 
         particles_left = 5;
-        sprite_set = (SpriteSourceEntry *)directional_effect_entries;
+        sprite_set = directional_effect_entries;
         do {
             entity = allocate_list_node(0x312, &scene_object_list_anchor.next);
             if (entity != 0) {
