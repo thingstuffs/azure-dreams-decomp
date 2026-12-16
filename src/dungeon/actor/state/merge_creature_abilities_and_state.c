@@ -155,11 +155,13 @@ void *merge_creature_abilities_and_state(void *first, void *second, void *destin
     ability_count = 0;
     result_primary = find_matching_initial_stat_slot(result);
     if (result_primary >= 0) {
-        u8 *primary_seen_base =
-            (u8 *) &merged_element + result_primary - 0x28;
+        /* NOTE: Retail's frame lays the seen marks out 0x18 bytes (result) and 0x15 bytes (donor) below
+         * merged_element, and the object code addresses them from there. Naming the buffer members keeps the same
+         * stores without depending on the frame layout. */
+        u8 *primary_seen_base = buffer.result_seen + result_primary;
 
         seen_mark = 1;
-        primary_seen_base[0x10] = (u8) seen_mark;
+        primary_seen_base[0] = (u8) seen_mark;
         element_mask = (s16) find_slot_by_item_group(donor, result->abilities[result_primary].id);
         if (element_mask >= 0) {
             buffer.donor_seen[element_mask] = (u8) seen_mark;
@@ -187,10 +189,8 @@ void *merge_creature_abilities_and_state(void *first, void *second, void *destin
 merge_donor_primary:
     donor_primary = find_matching_initial_stat_slot(donor);
     if (donor_primary >= 0) {
-        u8 *frame_base =
-            (u8 *) &merged_element - 0x28;
-        u8 *visited_base =
-            frame_base + 0x13;
+        u8 *visited_base = buffer.donor_seen;
+
         visited_slot = visited_base + donor_primary;
         if (*visited_slot == 0) {
             result_match = find_slot_by_item_group((ActorRecord *)result, donor->abilities[donor_primary].id);

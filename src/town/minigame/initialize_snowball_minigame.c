@@ -47,6 +47,8 @@ s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_ar
     }
 
     object = allocate_list_node(0x136, &scene_object_list_anchor.next);
+    /* BUG: The allocation above is not checked. With the node pool exhausted, retail stores through the null root part
+     * here; the low 64 KB is mapped on the console, so the store does not fault. */
     root_part->owner = object;
     if (object != 0) {
         object->update_callback = update_snowball_minigame_actor;

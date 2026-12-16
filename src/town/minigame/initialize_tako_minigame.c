@@ -72,6 +72,8 @@ s32 initialize_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
     child_slot = (void **)&parent_state->objects[2];
 create_child:
     object = allocate_flagged_object_node(0x136);
+    /* BUG: The allocation above is not checked. With the node pool exhausted, retail stores through the null parent pointer
+     * here; the low 64 KB is mapped on the console, so the store does not fault. */
     *child_slot = object;
     if (object != NULL) {
         object->update_callback = child_callback;

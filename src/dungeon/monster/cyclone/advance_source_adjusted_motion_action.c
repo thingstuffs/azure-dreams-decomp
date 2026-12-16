@@ -54,6 +54,8 @@ void advance_source_adjusted_motion_action(ActorRecord *controller, ObjectPositi
         ticks_left = controller->action_timer - 1;
         controller->action_timer = ticks_left;
         if ((ticks_left << 0x10) != 0) {
+            /* BUG: `|` where `&` was meant, so the test is always false and the flag is never
+             * consulted. Retail compiles it as written. */
             if ((object->flags | 0x8000) == 0) {
                 break;
             }

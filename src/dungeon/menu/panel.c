@@ -899,7 +899,7 @@ void advance_timed_panel_motion(TimedPanelMotionBody *animation, ObjectPosition 
 #include "dungeon/level/generation_cell.h"
 
 /* Creates an object at the given map position and updates its tile record. */
-s32 create_map_position_object(s32 world_x, s32 world_z) {
+void create_map_position_object(s32 world_x, s32 world_z) {
     DungeonGenerationCell *tile;
     ObjectNodeHeader *object;
     s32 pos_x;

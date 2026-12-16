@@ -13,6 +13,9 @@ s32 count_entries_matching_first(DungeonItemEntry **entries)
     entry = entries;
     first_value = (*entry)->kind;
     count = 0;
+    /* BUG: the table ends in a null pointer, and retail loads the kind through each entry before the cursor test
+     * (0x8004AFFC, 0x8004B004), so at the terminator it reads the kind byte at address 1 through a null item.
+     * Harmless on the console: the low 64 KB is mapped kernel RAM, so the load does not fault. */
     while (entry != 0 && (*entry)->kind == first_value) {
         entry += 1;
         count += 1;

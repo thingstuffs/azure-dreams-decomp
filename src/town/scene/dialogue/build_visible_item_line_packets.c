@@ -54,6 +54,7 @@ s32 build_visible_item_line_packets(PairedIndicators *item)
             }
             buffer->packet_cursor = depth_index;
 
+            /* BUG: The cursor is null once the packet pool is full; see GpuContext. */
             line_packet->color.word = item->blink_color;
             func_8006DD38(line_packet);
             func_8006DBBC(line_packet, 1);
@@ -96,6 +97,7 @@ s32 build_visible_item_line_packets(PairedIndicators *item)
 
                 state_pool->packet_cursor = depth_index;
                 state_work = (u8 *)func_8006D9DC(0, 0, 0, 0);
+                /* BUG: The cursor is null once the packet pool is full; see GpuContext. */
                 func_8006F49C((u8 *)depth_sum, 0, 0, (u16)((u32)state_work), 0);
 
                 state_table = *render_context;

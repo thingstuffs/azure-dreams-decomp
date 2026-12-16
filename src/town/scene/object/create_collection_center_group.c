@@ -43,6 +43,8 @@ void create_collection_center_group(void)
     }
 
     object = func_800373DC(0x136);
+    /* BUG: The allocation above is not checked. With the node pool exhausted, retail stores through the null game pointer
+     * here; the low 64 KB is mapped on the console, so the store does not fault. */
     game->center = object;
     if (object != 0) {
         void *setup_target;

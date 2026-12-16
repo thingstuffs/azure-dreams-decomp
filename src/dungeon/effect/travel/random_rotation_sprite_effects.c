@@ -320,6 +320,8 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
         }
 
         target_pos = &scratch.target;
+        /* BUG: `|` where `&` was meant, so the test is always true and the flag is never
+         * consulted. Retail compiles it as written. */
         if ((owner_header->flags | 0x2000) != 0) {
             ActorRecord *direction_node = primary_actor_record;
 
@@ -371,6 +373,8 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
                 target_pos->z.v = fallback_value;
                 state->spell.phase = 6;
             } else {
+                /* BUG: `|` where `&` was meant, so the test is always true and the flag is never
+                 * consulted. Retail compiles it as written. */
                 if ((owner_header->flags | 0x2000) != 0) {
                     state->status = 1;
                 } else {

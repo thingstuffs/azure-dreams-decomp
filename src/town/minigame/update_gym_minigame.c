@@ -358,6 +358,8 @@ loop_0:
 
                 obj->update_callback = D_80024070;
                 register_node(obj, text_sprite_builder_address);
+                /* BUG: The allocation above is not checked. With the node pool exhausted, retail reads through the null tile pointer
+                 * here; the low 64 KB is mapped on the console, so the load does not fault. */
                 first = tile->panel.x + 4;
                 sprite->x = first;
                 second = (u16)tile->panel.y + 4;

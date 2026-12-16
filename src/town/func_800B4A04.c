@@ -6,5 +6,5 @@
 /* Clears the table byte selected by the record's five-bit index. */
 void clear_indexed_table_flag(DungeonItemEntry *record) {
     GameState *page = GAME_STATE;
-    page->item_monsters[record->flags & 0x1F].pad0[0x13] = 0;
+    page->item_monsters[record->flags & 0x1F].species = 0;
 }

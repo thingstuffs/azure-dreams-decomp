@@ -82,6 +82,8 @@ void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, 
             }
             if (*spell->spell.context & 0x80) {
                 target = &travel.target;
+                /* BUG: `|` where `&` was meant, so the test is always true and the flag is never
+                 * consulted. Retail compiles it as written. */
                 if ((source_node->flags | 0x2000) != 0) {
                     spell->tile_x = D_80082E80.tile_x + dir_step_x[(primary_actor_record->facing >> 9) & 7];
                     spell->tile_y = D_80082E80.tile_y + dir_step_y[(primary_actor_record->facing >> 9) & 7];
@@ -115,6 +117,8 @@ void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, 
                         target->z.v = primary_actor_record->ground_height << 0x10;
                         spell->spell.phase = 5;
                     } else {
+                        /* BUG: `|` where `&` was meant, so the test is always true and the flag is never
+                         * consulted. Retail compiles it as written. */
                         if ((source_node->flags | 0x2000) != 0) {
                             spell->kind = 1;
                         } else {

@@ -49,6 +49,8 @@ void create_town_hud(void) {
     i = 2;
     do {
         object = func_800373DC(2);
+        /* BUG: The allocation above is not checked. With the node pool exhausted, retail stores through the null parent pointer
+         * here; the low 64 KB is mapped on the console, so the store does not fault. */
         *(ObjectNodeHeader **)(slot + 0x4C) = object;
         if (object != NULL) {
             object->update_callback = child_handler;

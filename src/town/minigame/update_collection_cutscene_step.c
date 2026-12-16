@@ -264,6 +264,8 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         draw.blend_mode = 3;
         draw.color = 0x808080;
         draw.clut = 0x7C80;
+        /* NOTE: draw is not initialised here, so this clears bit 0 of whatever stale stack word retail leaves in
+         * flags; the other bits keep that stale value too. */
         draw.flags &= 0xFFFE;
         draw.text = &snowball_round_score_text[scene->round_index];
         draw.value_source = &snowball_round_scores[scene->round_index];

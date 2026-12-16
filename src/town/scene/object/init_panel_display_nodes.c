@@ -49,6 +49,8 @@ s32 init_panel_display_nodes(void) {
         node->update_callback = D_80527D5C;
     }
     node = func_800374FC(0x136, &scene_object_factory_data);
+    /* BUG: The allocation above is not checked. With the node pool exhausted, retail stores through the null root part
+     * here; the low 64 KB is mapped on the console, so the store does not fault. */
     root->owner = node;
     if (node != 0) {
         node->update_callback = D_80527250;

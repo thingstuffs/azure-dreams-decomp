@@ -485,7 +485,8 @@ void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state
             break;
         }
         target_pos = &scratch.work;
-                        /* This expression is intentionally kept in its retail form. */
+        /* BUG: `|` where `&` was meant, so the test is always true and the flag is never
+         * consulted. Retail compiles it as written. */
         if ((owner_data->flags | 0x2000) != 0) {
             short *x_table;
             short *y_table;
@@ -520,6 +521,8 @@ void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state
             (increment_bounded_counter() << 16) == 0) {
             state->spell.phase = 7;
         } else {
+            /* BUG: `|` where `&` was meant, so the test is always false and the flag is never
+             * consulted. Retail compiles it as written. */
             if ((owner_data->flags | 0x2000) == 0) {
                 state->status = 2;
             } else {

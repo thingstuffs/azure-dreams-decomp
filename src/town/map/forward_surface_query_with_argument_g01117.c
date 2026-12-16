@@ -835,10 +835,11 @@ u16 world_z;
                         scratch->quad[7] = ((s16)(vertices[vertex_index].z)) - *&scratch->query_z;
 
                         if (check_scratch_quad_half_turn_gaps(scratch) != 0) {
-                            s16 vertex_coord;
+                            s16 vertex_x;
+                            s16 vertex_z;
                             s32 normal_x;
-                            height = ((normal_x = scratch->planes[record->plane].x) * ((vertex_coord = vertices[record->v0].x) - (s16)scratch->query_x)
-                                      + scratch->planes[record->plane].z * ((vertex_coord = vertices[record->v0].z)
+                            height = ((normal_x = scratch->planes[record->plane].x) * ((vertex_x = vertices[record->v0].x) - (s16)scratch->query_x)
+                                      + scratch->planes[record->plane].z * ((vertex_z = vertices[record->v0].z)
                                           - scratch->query_z)
                                       + scratch->planes[record->plane].y * vertices[record->v0].y) / scratch->planes[record->plane].y;
                             scratch->candidate_height = height;

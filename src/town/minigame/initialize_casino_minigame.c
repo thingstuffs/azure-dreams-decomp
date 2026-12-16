@@ -50,6 +50,8 @@ s32 initialize_casino_minigame(void)
     }
 
     node = allocate_flagged_object_node(0x136);
+    /* BUG: The allocation above is not checked. With the node pool exhausted, retail stores through the null display pointer
+     * here; the low 64 KB is mapped on the console, so the store does not fault. */
     display->child = node;
     if (node != 0) {
         main = NODE_BODY(node);

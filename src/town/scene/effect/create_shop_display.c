@@ -55,6 +55,8 @@ s32 create_shop_display(void)
     slot = &base->panels[2];
     do {
         obj = func_800373DC(0x136);
+        /* BUG: The allocation above is not checked. With the node pool exhausted, retail stores through the null counter pointer
+         * here; the low 64 KB is mapped on the console, so the store does not fault. */
         *slot = (RisingScorePanelNode *)obj;
         if (obj != 0) {
             SpriteFrameState *part;

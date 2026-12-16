@@ -176,6 +176,7 @@ void populate_display_rows(struct ActorRecord *actor, ItemMenuPart **display) {
     } scratch;
     s16 icon_y;
     s32 text_y;
+    s32 item_data;
     s32 row_index;
     DungeonItemEntry **entry_slot;
     DungeonItemEntry *entry;
@@ -196,8 +197,8 @@ void populate_display_rows(struct ActorRecord *actor, ItemMenuPart **display) {
         if (entry == NULL) {
             break;
         }
-        set_display_entry_text_and_position(row_display[6], select_item_data(entry, &scratch.text_style), scratch.text_style, 0x58,
-            text_y);
+        item_data = select_item_data(entry, &scratch.text_style);
+        set_display_entry_text_and_position(row_display[6], item_data, scratch.text_style, 0x58, text_y);
         set_storage_entry_text(row_display[9], format_optional_signed_value(*entry_slot, scratch.detail_text), 0, 0xA0, text_y);
         entry_info = *entry_slot;
         row_display[12]->handler = lookup_item_category_mapped_value(entry_info->kind, entry_info->subtype);

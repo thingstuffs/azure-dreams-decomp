@@ -531,6 +531,8 @@ s32 event_tori_in(void *source) {
             transform = object->position;
             color |= 0x8080;
             object->update_callback = child_handler;
+            /* BUG: The allocation above is not checked. With the node pool exhausted, retail stores through the null pair pointer
+             * here; the low 64 KB is mapped on the console, so the store does not fault. */
             *child_slot = transform;
             render_state = object->sprite;
             source_x_hi = (u16)source_data->position.x.w.i;

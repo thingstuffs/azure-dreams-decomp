@@ -248,6 +248,8 @@ void run_collection_round_sequence(TownCollectionSequence *sequence) {
             record_params.color = record_color;
             record_params.clut = 0x7C80;
             record_params.x = (round_index * 0x10) + 0x64;
+            /* NOTE: record_params is not initialised here, so this clears bit 0 of whatever stale stack word retail leaves
+             * in flags; the other bits keep that stale value too. */
             record_params.flags &= 0xFFFE;
             record_addr = collection_round_score_texts[sequence->round_index];
             record_params.text = record_addr;

@@ -208,6 +208,8 @@ void update_item_use(S_func_80FDD1A0_1 *actor, ObjectPosition *motion, SpriteFra
             }
 
             effect_node = actor->unk_A8;
+            /* BUG: The allocation above is not checked. With the node pool exhausted, retail reads through the null effect node
+             * here; the low 64 KB is mapped on the console, so the load does not fault. */
             effect_sprite = effect_node->header.sprite;
             animations = effect_sprite->frameTable;
             direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor_data->facing + 0x100) >> 9) & 7;

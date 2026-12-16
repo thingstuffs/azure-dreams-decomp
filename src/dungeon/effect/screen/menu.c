@@ -234,6 +234,9 @@ loop_0:
         if (segment < parameters->count)
             goto loop_0;
     }
+    /* NOTE: state_slot is assigned only inside the segment loop, so it is uninitialised when the count is 0.
+     * Every compiler folds it to &g_game_work.draw_buffer, which is what retail stores through; all the defined
+     * spellings tried change the bytes, so it stays this way. */
     (*state_slot)->packetCursor = cursor;
 }
 #include "shared/entity.h"

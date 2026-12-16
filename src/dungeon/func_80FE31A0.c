@@ -238,6 +238,8 @@ void update_item_use_effect_and_idle_return(ActionState *actor, ObjectPosition *
             }
 
             effect_sprite = actor->effect;
+            /* BUG: The allocation above is not checked. With the node pool exhausted, retail reads through the null effect node
+             * here; the low 64 KB is mapped on the console, so the load does not fault. */
             effect_sprite = ((EffectObject *)effect_sprite)->sprite;
             animations = effect_sprite->directionFrames;
             direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor_data->facing + 0x100) >> 9) & 7;

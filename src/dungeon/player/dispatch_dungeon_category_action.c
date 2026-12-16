@@ -32,7 +32,9 @@ s32 dispatch_dungeon_category_action(ActorRecord *actor, DungeonItemEntry *actio
 
     if (action->kind == ITEM_KIND_EGG) {
         if ((s16)dispatch_mode != 0x15) {
-            /* The egg effect copies the entry as one word. */
+            /* The egg effect copies the entry as one word.
+             * NOTE: Retail returns the effect's node address from this path (the call's result is still in the
+             * return register), so callers that test the result with >= 0 read it as failure. */
             create_egg_bomb_effect(actor, (s32 *)action, dispatch_mode);
             return;
         }
@@ -46,8 +48,7 @@ s32 dispatch_dungeon_category_action(ActorRecord *actor, DungeonItemEntry *actio
         if (result < 0) {
             return -1;
         }
-        call_slot_handler_and_update_status(floor_objects[result].subtype, actor, result, 1);
-        return;
+        return call_slot_handler_and_update_status(floor_objects[result].subtype, actor, result, 1);
     }
     g_dungeon_status.activity_counts.parts.pending_action_count += 1;
     handler_entry = dungeon_category_action_handlers[type_index][action_index];
@@ -74,5 +75,5 @@ s32 dispatch_dungeon_category_action(ActorRecord *actor, DungeonItemEntry *actio
         process_unflagged_linked_entries(dungeon_actor_ring_anchor->next_actor_header);
         g_dungeon_status.flags |= 0x812;
     }
-    handler(actor, action, dispatch_mode, handler_param);
+    return handler(actor, action, dispatch_mode, handler_param);
 }

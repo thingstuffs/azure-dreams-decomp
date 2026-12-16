@@ -59,6 +59,8 @@ void create_minigame_display_objects(void)
     child_script = D_80023404;
     do {
         node = allocate_flagged_object_node(2);
+        /* BUG: The allocation above is not checked. With the node pool exhausted, retail stores through the null parent pointer
+         * here; the low 64 KB is mapped on the console, so the store does not fault. */
         parent_state->slot[child_index] = (MinigameReelNode *)node;
         if (node != NULL) {
             node->update_callback = child_script;

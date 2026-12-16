@@ -50,6 +50,8 @@ void create_settings_controller(void) {
     do {
         object = allocate_flagged_object_node(0x111);
         child = (SettingsControllerChildNode *)object;
+        /* BUG: The allocation above is not checked. With the node pool exhausted, retail stores through the null parent pointer
+         * here; the low 64 KB is mapped on the console, so the store does not fault. */
         child_slot[1] = child;
         source_offset = child_index * sizeof(*sources.ids);
         if (object != NULL) {

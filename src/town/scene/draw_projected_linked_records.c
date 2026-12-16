@@ -61,7 +61,9 @@ s32 draw_projected_linked_records(TownCollectionLine *first_record) {
             mode_cursor = mode_end & (0 - ((u32)(depth1_shifted + buffer_limit) >= mode_end));
         }
         (*render_root)->packet_cursor = mode_cursor;
+        /* BUG: The cursor is null once the packet pool is full; see GpuContext. */
         func_8006F49C(draw_mode, 0, 0, func_8006D9DC(0, 0, 0, 0) & 0xFFFF, 0);
+        /* BUG: The cursor is null once the packet pool is full; see GpuContext. */
         primitive->first_color = record->colors[0];
         primitive->second_color = record->colors[1];
         func_8006DD4C(primitive);

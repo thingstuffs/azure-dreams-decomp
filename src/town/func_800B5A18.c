@@ -8,6 +8,7 @@
 /* Populate up to ten page entries and set their type-dependent brightness. */
 void populate_paged_entries_with_brightness(ItemMenuPart **entries, StoragePage *page_info, DungeonItemEntry **source_table) {
     s32 lookup_param;
+    s32 item_data;
     s32 page_index;
     s32 source_index;
     s32 entry_count;
@@ -24,7 +25,8 @@ void populate_paged_entries_with_brightness(ItemMenuPart **entries, StoragePage 
     source_index = page_index * 0xA;
     source = (DungeonItemEntry **)((source_index * sizeof(*source_table)) + (unsigned long)source_table);
     while (entry_count < 0xA && source_index < page_info->count) {
-        (*entry)->handler = func_8004DC14(select_item_data(*source, &lookup_param), lookup_param);
+        item_data = select_item_data(*source, &lookup_param);
+        (*entry)->handler = func_8004DC14(item_data, lookup_param);
         if ((*source)->kind == 0x13) {
             (*entry)->position->color.c.r = dim_shade;
             (*entry)->position->color.c.g = dim_shade;
