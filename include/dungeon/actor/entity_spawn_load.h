@@ -17,9 +17,6 @@
 #include "shared/dungeon_status.h"
 #include "dungeon/item/actor_target.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 #include "dungeon/actor/entity_copy.h"
 

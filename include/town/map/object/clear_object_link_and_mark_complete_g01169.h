@@ -8,7 +8,6 @@ struct LitMeshSprite;
 #include "town/scene/list_setup.h"
 #include "shared/object_flags.h"
 #include "shared/game_work.h"
-#include "m2c_compat.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 

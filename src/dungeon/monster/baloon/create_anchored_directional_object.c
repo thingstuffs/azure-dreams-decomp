@@ -11,9 +11,6 @@
 #include "dungeon/effect/sprite.h"
 #include "dungeon/data.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 

@@ -8,9 +8,6 @@
 #include "engine/node.h"
 #include "dungeon/menu_callbacks_api.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 

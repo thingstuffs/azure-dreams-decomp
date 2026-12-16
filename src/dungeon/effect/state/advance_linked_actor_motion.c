@@ -3,7 +3,7 @@
 #include "dungeon/actor/motion.h"
 #include "dungeon/effect/state.h"
 
-/* extern */
+
 
 /* Set the state pointer to dispatch_target_action when update_linked_actor_motion succeeds. */
 void advance_linked_actor_motion(ActorRecord *state, ObjectPosition *context, SpriteFrameState *data, ActorRecord *extra_data) {

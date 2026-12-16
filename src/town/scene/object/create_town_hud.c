@@ -8,9 +8,6 @@
 #include "town/devkit/old_minigame_imports.h"
 #undef AZ_FOREIGN_LOCAL_FUNC_8023FA58
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 extern void func_8023FA58(); /* Unprototyped: this site's argument count or types differ from the foreign program's import prototype */
 

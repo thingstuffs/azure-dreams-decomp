@@ -1,10 +1,9 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/sprite_frame_state.h"
 #include "town/player.h"
 #include "town/player/state.h"
 
-/* extern */
+
 
    /* arg2 in run_action_with_flag_fallback */
 

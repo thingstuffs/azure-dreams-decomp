@@ -488,9 +488,6 @@ void update_fading_effect_scale(FloatingNumberWidget *effect, ObjectPosition *un
     }
 }
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 

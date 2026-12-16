@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "engine/texture.h"
 #include "frontend/libcard/message.h"
 #include "main/data.h"

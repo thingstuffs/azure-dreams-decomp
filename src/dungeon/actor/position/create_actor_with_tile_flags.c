@@ -15,9 +15,6 @@ struct ObjectNodeHeader;
 #include "dungeon/actor/position.h"
 #include "dungeon/player/object.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"

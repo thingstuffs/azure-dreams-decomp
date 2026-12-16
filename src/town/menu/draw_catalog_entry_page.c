@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/menu/catalog.h"
 #include "town/menu/catalog_glyph_data.h"
 #include "town/menu.h"

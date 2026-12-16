@@ -2,7 +2,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "m2c_compat.h"
 #include "shared/entity.h"
 #include "engine/graphics.h"
 #include "dungeon/effect.h"

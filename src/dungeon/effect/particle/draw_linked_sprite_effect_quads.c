@@ -291,9 +291,6 @@ s32 draw_linked_sprite_effect_quads(SpriteEffect *first_item) {
 #include "shared/entity_objects.h"
 #include "shared/slus_callbacks.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 /* Update the animated effect, track its target, and spawn scattered particles. */
@@ -445,7 +442,6 @@ void mark_owner_while_sprite_animates(AnimatedTargetParticle *effect, ObjectPosi
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
-#include "m2c_compat.h"
 
 
 

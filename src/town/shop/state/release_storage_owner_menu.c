@@ -6,9 +6,6 @@
 #include "town/shop/state.h"
 #include "town/shop/storage_menu.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 /* Releases display entries and linked resources, then marks the object and global list for cleanup. */
 #include "town/shop/resource_entry_initialization_g01156.h"

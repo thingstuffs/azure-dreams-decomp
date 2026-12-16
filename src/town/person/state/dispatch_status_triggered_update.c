@@ -2,7 +2,7 @@
 #include "town/person/state_updates.h"
 #include "shared/sprite_frame_state.h"
 
-/* extern */
+
 
    /* arg2 in dispatch_status_triggered_update */
 #include "town/person/object_setup.h"

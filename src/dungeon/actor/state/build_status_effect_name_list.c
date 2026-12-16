@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "dungeon/item/message.h"
 #include "dungeon/actor/state.h"
 #include "dungeon/data.h"

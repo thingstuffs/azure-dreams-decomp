@@ -11,15 +11,15 @@
 #include "dungeon.h"
 #include "dungeon/level.h"
 
-#include "engine/graphics/select_sprite_entry_api.h"         /* extern */
+#include "engine/graphics/select_sprite_entry_api.h"
 #include "dungeon/actor/motion.h"
-struct ActorRecord;                      /* extern */
+struct ActorRecord;
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/actor/state.h"
-struct Rec_func_800A9E70_arg0;  /* extern */
-void func_8016FA84(void *actor, void *action, SpriteFrameState *entity, void *path_arg);                            /* extern */
 struct Rec_func_800A9E70_arg0;
-void func_8017092C(ActorRecord *object, ObjectPosition *unused_1, SpriteFrameState *unused_2, ActorRecord *flag_owner); /* extern */
+void func_8016FA84(void *actor, void *action, SpriteFrameState *entity, void *path_arg);
+struct Rec_func_800A9E70_arg0;
+void func_8017092C(ActorRecord *object, ObjectPosition *unused_1, SpriteFrameState *unused_2, ActorRecord *flag_owner);
 #include "dungeon/monster/ghosh.h"
 
 /* Updates actor state, directional animation, and action handling. */

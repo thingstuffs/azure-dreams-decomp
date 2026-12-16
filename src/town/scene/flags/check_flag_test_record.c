@@ -1,9 +1,8 @@
 #include "common.h"
 #include "town/scene/flags/event_checks.h"
-#include "m2c_compat.h"
 #include "town/scene/flags.h"
 
-s32 test_object_bitmap_bit(s32 flagIndex);                             /* extern */
+s32 test_object_bitmap_bit(s32 flagIndex);
 #include "town/data.h"
 
 typedef struct S_80016584_0 {

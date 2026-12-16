@@ -1,7 +1,6 @@
 /* Set and initialize the memory card save menu request. */
 
 #include "common.h"
-#include "m2c_compat.h"
 #include "frontend/card.h"
 
 

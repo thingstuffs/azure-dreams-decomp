@@ -402,7 +402,6 @@ void tint_effect_and_advance_motion(BrighteningFollowerEffectBody *effect, Objec
     create_spark_burst_effect(motion);
     effect->particle_count++;
 }
-#include "m2c_compat.h"
 #include "shared/dungeon_moving_views.h"
 
 /* Creates an object, copies three values into its data, and initializes it. */
@@ -528,9 +527,6 @@ void advance_rising_fading_emitter(RisingFadingEmitterBody *effect, ObjectPositi
         create_spark_effect(motion, (effect->effect_value << 24) >> 16, 0x10, 0);
 }
 
-#ifndef NULL
-#define NULL 0
-#endif
 
    /* saved_arg0 in spawn_ring_effects */
 
@@ -728,9 +724,6 @@ void update_spark_effect(JitteredSparkEffectBody *effect, ObjectPosition *motion
 }
 #include "shared/game_work.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 extern u8 resident_globals_page[];
 

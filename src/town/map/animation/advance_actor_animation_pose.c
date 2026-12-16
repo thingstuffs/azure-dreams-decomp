@@ -1,7 +1,6 @@
 #include "engine/graphics/sprite_animation.h"
 #include "modules/town_map_props.h"
 #include "shared/sprite_frame_state.h"
-#include "m2c_compat.h"
 #include "common.h"
 #include "records/Rec_D_80082E80.h"
 #include "shared/dungeon_trail_views.h"

@@ -10,7 +10,6 @@
 #include "shared/record_ptrs.h"
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
-#include "m2c_compat.h"
 #include "shared/dungeon_moving_views.h"
 #include "shared/actor_status.h"
 #include "shared/tile_object.h"
@@ -23,14 +22,14 @@
 
 
 struct ActorRecord;
-#include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"             /* extern */
-s32 check_movement_clearance_and_height(u32, void *, void *, s16);    /* extern */
-s16 test_neighbor_position_relation(s32 src_x, s32 src_y, s32 dst_x, s32 dst_y);                  /* extern */
+#include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+s32 check_movement_clearance_and_height(u32, void *, void *, s16);
+s16 test_neighbor_position_relation(s32 src_x, s32 src_y, s32 dst_x, s32 dst_y);
 #include "dungeon/item/get_actor_height_difference_api.h"
 #include "dungeon/item/position.h"
-s32 update_actor_proximity_flag(struct SpriteFrameState *, ActorRecord *, s32, s32, s8 *); /* extern */
+s32 update_actor_proximity_flag(struct SpriteFrameState *, ActorRecord *, s32, s32, s8 *);
 #include "dungeon/actor/state.h"
-s32 begin_ghosh_front_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);          /* extern */
+s32 begin_ghosh_front_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 
 /* Returns the unsigned byte at the supplied byte offset in dir_step_y. */

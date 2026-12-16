@@ -4,7 +4,6 @@
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/effect/particle.h"
 #include "dungeon/effect/particle/landing_sparks.h"

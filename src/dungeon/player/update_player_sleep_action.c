@@ -13,9 +13,6 @@
 #include "dungeon/player.h"
 #include "dungeon/player/input.h"
 #include "dungeon/data.h"
-#ifndef NULL
-#define NULL 0
-#endif
 
 /* Advances actor animation states, periodic events, and handler transitions. */
 void update_player_sleep_action(ActorRecord *controller, ObjectPosition *unused_position, SpriteAnimationTableView *animation, ActorRecord *actor) {

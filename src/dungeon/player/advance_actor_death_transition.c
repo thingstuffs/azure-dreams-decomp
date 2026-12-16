@@ -7,7 +7,6 @@
 #include "shared/sys_flags.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "m2c_compat.h"
 #include "shared/entity.h"
 #include "dungeon/player/item.h"
 #include "dungeon/item.h"

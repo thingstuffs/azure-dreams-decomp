@@ -67,7 +67,6 @@ typedef struct T_80170F94_S_80170F94_1 {
 #include "shared/entity.h"
 
 #ifndef NULL
-#define NULL 0
 void update_troll_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *state);
 
 #endif

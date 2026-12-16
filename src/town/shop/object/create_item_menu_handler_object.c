@@ -4,9 +4,6 @@
 #include "town/shop/item_menu_actions.h"
 #include "town/shop/object.h"
 #include "town/shop/item.h"
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 /* Create an item-menu object, install its update handler and start its display ramp fully open. */

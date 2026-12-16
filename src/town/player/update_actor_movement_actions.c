@@ -6,21 +6,20 @@ struct TownPlayerRecord;
 #include "shared/position_query.h"
 #include "common.h"
 #include "shared/game_work.h"
-#include "m2c_compat.h"
 #include "shared/entity.h"
 #include "shared/town_object.h"
 #include "town.h"
 #include "town/player.h"
 #include "town/player/object.h"
 
-#include "engine/object/test_resident_bitmap_bit_api.h"                         /* extern */
+#include "engine/object/test_resident_bitmap_bit_api.h"
 #include "town/player/coordinates.h"
-struct TownObjectRecord; struct ObjectPosition; void initialize_actor_action_state(struct TownPlayerRecord *, struct ObjectPosition *, struct SpriteFrameState *);     /* extern */
+struct TownObjectRecord; struct ObjectPosition; void initialize_actor_action_state(struct TownPlayerRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 void initialize_interaction_fallback_action(struct TownPlayerRecord *record, ObjectPosition *ptr, SpriteFrameState *ptr2);
-#include "town/player/store_the_valid_shared_angle_in_offset_hex_10_api.h"                      /* extern */
-#include "town/player/move_both_components_toward_zero_direction_dependent_steps_clamping_zero_api.h"                      /* extern */
-#include "town/player/compute_and_clamps_vector_based_adjustment_updates_town_api.h"      /* extern */
-#include "town/player/position/handle_resolves_movement_collisions_along_one_axis_using_boundary_probes_tile_api.h"                      /* extern */
+#include "town/player/store_the_valid_shared_angle_in_offset_hex_10_api.h"
+#include "town/player/move_both_components_toward_zero_direction_dependent_steps_clamping_zero_api.h"
+#include "town/player/compute_and_clamps_vector_based_adjustment_updates_town_api.h"
+#include "town/player/position/handle_resolves_movement_collisions_along_one_axis_using_boundary_probes_tile_api.h"
 #include "town/player/position.h"
 
    /* &D_800CFCEF in update_actor_movement_actions */

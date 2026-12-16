@@ -2,7 +2,6 @@
 #include "common.h"
 #include "engine/node/registration.h"
 #include "town/map/animation.h"
-#include "m2c_compat.h"
 #include "shared/object_node.h"
 #include "shared/game_work.h"
 #include "shared/object_flags.h"
@@ -11,9 +10,6 @@
 #include "sdk/libc.h"
 #include "town/map.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 

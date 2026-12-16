@@ -8,7 +8,7 @@
 #include "m2c_compat.h"
 
 #include "town/scene/apply_global_delta_record_b_g01233.h"
-/* extern */
+
 extern M2C_UNK D_80017BA8;
 
 /* Functions defined in this translation unit. */

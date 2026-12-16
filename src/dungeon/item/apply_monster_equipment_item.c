@@ -9,7 +9,6 @@
 #include "shared/entity_objects.h"
 #include "shared/record_ptrs.h"
 #include "shared/dungeon_status.h"
-#include "m2c_compat.h"
 #include "dungeon/system.h"
 #include "engine/menu.h"
 #include "dungeon/player/item.h"

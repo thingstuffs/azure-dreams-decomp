@@ -2,7 +2,6 @@
 #include "town/scene/record_queries.h"
 #include "script_symbols.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/player/script_flags.h"
 #include "town/scene/position_entries.h"
 #include "town/scene.h"

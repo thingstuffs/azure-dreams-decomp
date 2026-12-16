@@ -1,6 +1,5 @@
 #include "shared/town_root.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/scene/position_entries.h"
 #include "town/scene.h"
 

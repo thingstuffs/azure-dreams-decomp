@@ -17,9 +17,6 @@
 #include "town/minigame/state.h"
 #include "town/minigame/tako_child_body.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 

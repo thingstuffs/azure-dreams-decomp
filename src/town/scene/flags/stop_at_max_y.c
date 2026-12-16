@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/scene/flags.h"
 
 /* Set the object flag, store the state value, and clear the state's secondary field. */

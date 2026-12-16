@@ -7,7 +7,6 @@
 #include "town/scene/collision.h"
 #include "town/person.h"
 #include "shared/town_object.h"
-#include "m2c_compat.h"
 #include "town/person/object/initialize_object_entries_api.h"
 
 typedef struct {

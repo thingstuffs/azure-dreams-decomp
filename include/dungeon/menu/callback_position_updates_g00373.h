@@ -3,7 +3,6 @@
 /* Callback position updates shared declarations. */
 
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/object_node.h"
 #include "shared/menu_display.h"
 

@@ -1,6 +1,5 @@
 #include "common.h"
 #include "dungeon/actor/state.h"
-#include "m2c_compat.h"
 
 
 /* Reset the record to state 0x34 with flag bit 0 cleared. */

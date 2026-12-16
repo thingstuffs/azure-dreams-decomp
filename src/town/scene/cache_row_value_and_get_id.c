@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/scene.h"
 
 typedef struct S_8065C17C_0 {

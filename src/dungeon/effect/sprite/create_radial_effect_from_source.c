@@ -906,11 +906,10 @@ s32 queue_shaded_line_chain(GradientLineParticleBody *first_owner, ObjectPositio
     (*render_state)->packetCursor = scratch->packet_cursor;
     return 0;
 }
-#include "m2c_compat.h"
 #include "shared/dungeon_moving_views.h"
 
-s32 rsin(s32);                             /* extern */
-s32 rcos(s32);                             /* extern */
+s32 rsin(s32);
+s32 rcos(s32);
 
 /* The three velocity fields store the line endpoint at the origin.
  * Copy it into the current and following rows of the glow grid. */
@@ -1217,9 +1216,6 @@ s32 queue_linked_shaded_quads(RadialQuadBody *quad) {
     return 0;
 }
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 /* Row beginning sixteen points into staged_glow_data. */
 extern PackedQuadVertex staged_glow_lower_row_vertices[];

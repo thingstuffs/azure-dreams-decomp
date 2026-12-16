@@ -8,7 +8,6 @@
 #include "dungeon/level/floor_flags.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/actor.h"
-#include "m2c_compat.h"
 #include "shared/def_table.h"
 #include "shared/dungeon_moving_views.h"
 #include "shared/tile_object.h"
@@ -23,9 +22,6 @@
 
 DungeonItemEntry *get_selected_item_data(void);
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 typedef struct {
     u8 pad0[0x11];

@@ -7,7 +7,6 @@
 #include "town/map/surface_queries.h"
 #include "engine/effect.h"
 #include "shared/game_work.h"
-#include "m2c_compat.h"
 #include "shared/dungeon_floor.h"
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"

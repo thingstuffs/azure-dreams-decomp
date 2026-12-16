@@ -9,9 +9,6 @@
 #include "dungeon/monster/cyclone.h"
 #include "dungeon/globals.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 /* Allocate and initialize an object with source direction, render properties, and copied data. */
 ObjectNodeHeader *create_directional_render_object(ActorRecord *direction_src, ObjectPosition *initial_data, SpriteFrameState *render_ref) {

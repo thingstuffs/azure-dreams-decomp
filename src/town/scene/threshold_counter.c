@@ -11,7 +11,6 @@
 /* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - PD:town/ll34_581000_80016000:80017FB8, PD:town/ll34_594800_80016000:80019268, PD:town/ll34_5b2000_80016000:80017788. */
 
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
 

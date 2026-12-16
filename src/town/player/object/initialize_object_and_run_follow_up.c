@@ -5,7 +5,7 @@
 #include "shared/town_handler.h"
 #include "town/player/object.h"
 
-#include "town/player/object/entity_record_fields.h"                     /* extern */
+#include "town/player/object/entity_record_fields.h"
 
 /* Initialize the object, clear the global flag, and invoke the follow-up routine. */
 void initialize_object_and_run_follow_up(TownPlayerRecord *object, ObjectPosition *followUpArg, struct SpriteFrameState *sprite) {

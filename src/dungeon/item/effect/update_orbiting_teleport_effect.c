@@ -3,7 +3,6 @@
 #include "shared/entity_objects.h"
 #include "shared/object_flags.h"
 #include "shared/entity.h"
-#include "m2c_compat.h"
 #include "shared/dungeon_moving_views.h"
 #include "sdk/libc.h"
 #include "dungeon/item/effect.h"

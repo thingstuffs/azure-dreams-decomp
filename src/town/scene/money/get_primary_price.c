@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/scene/money.h"
 #include "town/scene/primary_price_data.h"
 

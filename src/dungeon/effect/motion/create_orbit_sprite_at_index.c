@@ -4,7 +4,6 @@
 #include "dungeon/effect/motion.h"
 #include "dungeon/effect/spell_effect.h"
 #include "shared/slus_callbacks.h"
-#include "m2c_compat.h"
 #include "shared/dungeon_moving_views.h"
 #include "sdk/libgte.h"
 #include "engine/node.h"

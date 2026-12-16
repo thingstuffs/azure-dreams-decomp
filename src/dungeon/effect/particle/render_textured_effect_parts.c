@@ -14,7 +14,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_sprite_data.h"
 #include "shared/slus_callbacks.h"
-#include "m2c_compat.h"
 #include "shared/entity.h"
 #include "shared/gpu_packets.h"
 #include "shared/game_work.h"

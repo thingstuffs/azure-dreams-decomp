@@ -10,7 +10,6 @@ struct SpriteFrameState;
 #include "shared/action_handler_tables_data.h"
 #include "shared/game_work.h"
 #include "shared/town_handler.h"
-#include "m2c_compat.h"
 
 typedef struct {
     s32 unk0;

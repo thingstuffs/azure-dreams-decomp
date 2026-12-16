@@ -1,6 +1,5 @@
 #include "common.h"
 #include "dungeon/monster/beldo_large_data.h"
-#include "m2c_compat.h"
 #include "dungeon/monster/beldo_large.h"
 #include "sdk/libgte.h"
 #include "dungeon/data.h"

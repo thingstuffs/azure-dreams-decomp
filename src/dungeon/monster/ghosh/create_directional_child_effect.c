@@ -4,7 +4,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/slus_callbacks.h"
 #include "shared/game_work.h"
-#include "m2c_compat.h"
 #include "dungeon/monster/ghosh.h"
 #include "engine/graphics.h"
 #include "engine/node/allocation.h"

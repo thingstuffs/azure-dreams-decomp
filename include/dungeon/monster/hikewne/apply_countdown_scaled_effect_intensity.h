@@ -5,7 +5,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_moving_views.h"
 #include "shared/object_flags.h"
-#include "m2c_compat.h"
 #include "records/Rec_D_80082E80.h"
 #include "engine/node.h"
 #include "engine/node/allocation.h"
@@ -17,8 +16,6 @@ typedef struct S_809750E8_0 {
     s16 unk_AA;
 } S_809750E8_0;   /* arg0 in func_801708E8 */
 
-#define M2C_BREAK() ((void)0)
-#define M2C_SYNC() ((void)0)
 
 /* Applies countdown-scaled intensity and sets completion flags when the countdown expires. */
 

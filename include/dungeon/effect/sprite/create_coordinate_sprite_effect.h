@@ -5,7 +5,6 @@ struct ObjectPosition;
 #include "common.h"
 #include "dungeon/effect/sprite/ribbon_entries.h"
 #include "shared/sprite_frame_state.h"
-#include "m2c_compat.h"
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
 #include "records/Rec_D_80082E80.h"
@@ -13,9 +12,6 @@ struct ObjectPosition;
 #include "dungeon/effect.h"
 #include "dungeon/effect/orbit_ring_spell.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 typedef struct Row_818A4A64_S_818A4A64_2 {
     u8 pad_00[0x2];

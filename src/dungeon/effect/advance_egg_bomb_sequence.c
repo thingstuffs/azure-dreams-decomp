@@ -9,7 +9,6 @@
 #include "shared/game_work.h"
 #include "shared/object_flags.h"
 #include "shared/dungeon_status.h"
-#include "m2c_compat.h"
 #include "dungeon/level.h"
 #include "slus.h"
 #include "dungeon/item/message.h"

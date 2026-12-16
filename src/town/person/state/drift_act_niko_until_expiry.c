@@ -1,13 +1,12 @@
 #include "script_symbols.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/town_object.h"
 #include "engine/object.h"
 #include "town/person/object.h"
 #include "town/person/state.h"
 #include "town/scene/object.h"
 
-#include "town/scene/object/unlink_scene_list_node_api.h"                      /* extern */
+#include "town/scene/object/unlink_scene_list_node_api.h"
 
 /* Adjust the state values and trigger completion when the object's countdown expires. */
 void drift_act_nico_until_expiry(TownObjectRecord *object, ObjectPosition *position) {

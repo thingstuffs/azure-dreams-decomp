@@ -2,9 +2,6 @@
 #include "town/map.h"
 #include "shared/object_node.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 /* Process the initial value and each linked record value until the chain ends. */
 s32 draw_linked_shaded_quad_rings(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {

@@ -3,7 +3,6 @@
 #define DUNGEON_ENGINE_TRAP_EFFECTS_H
 #include "common.h"
 #include "shared/sprite_frame_state.h"
-#include "m2c_compat.h"
 #include "modules/trap_effects_candidate.h"
 #include "shared/dir_step.h"
 #include "shared/dungeon_floor.h"

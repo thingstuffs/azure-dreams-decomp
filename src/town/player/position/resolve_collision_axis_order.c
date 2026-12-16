@@ -1,7 +1,6 @@
 #include "common.h"
 #include "shared/entity.h"
 #include "town/scene/motion/offset_queries.h"
-#include "m2c_compat.h"
 #include "sdk/libc.h"
 #include "town/player.h"
 #include "town/player/position.h"

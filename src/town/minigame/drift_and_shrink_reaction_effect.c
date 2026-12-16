@@ -2,7 +2,6 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_flags.h"
-#include "m2c_compat.h"
 #include "shared/object_links.h"
 #include "town/minigame.h"
 #include "town/minigame/tako_child_body.h"

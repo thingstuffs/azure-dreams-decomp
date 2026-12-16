@@ -1,7 +1,6 @@
 #include "common.h"
 #include "engine/window.h"
 #include "engine/window/attached_message_window.h"
-#include "m2c_compat.h"
 
 #include "slus/data.h"
 

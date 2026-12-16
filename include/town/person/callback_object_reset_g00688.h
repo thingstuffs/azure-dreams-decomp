@@ -7,7 +7,6 @@ struct TownObjectRecord;
 
 #include "common.h"
 #include "town/person/object/initialize_object_entries_api.h"
-#include "m2c_compat.h"
 #include "shared/object_index_slots.h"
 
 

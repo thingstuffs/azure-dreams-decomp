@@ -2,7 +2,6 @@
 #include "town/player/action_initializers.h"
 /* Recovered retail twin. */
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/town_object.h"
 
 #include "engine/window.h"

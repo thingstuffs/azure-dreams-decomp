@@ -11,9 +11,6 @@
 
 typedef s32 M2C_UNK;
 
-#ifndef NULL
-#define NULL 0
-#endif
 
  /* overlays/dungeon/first_pass_matched/func_80D403A8.c */
 extern M2C_UNK fixed_tile_effect_resource_desc;

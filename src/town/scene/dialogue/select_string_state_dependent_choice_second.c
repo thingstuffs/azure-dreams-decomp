@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 
 #include "town/scene/dialogue.h"
 /* Stores value in D_8001954C. */

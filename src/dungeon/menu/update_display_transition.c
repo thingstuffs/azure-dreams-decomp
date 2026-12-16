@@ -5,8 +5,8 @@
 #include "dungeon/menu.h"
 #include "dungeon/menu/object_table_initialization_g00375.h"
 
-u32 strlen();                             /* extern */
-/* extern */
+u32 strlen();
+
 
 enum DisplayTurnStage {
     DISPLAY_TURN_FIRST_QUARTER = 0,

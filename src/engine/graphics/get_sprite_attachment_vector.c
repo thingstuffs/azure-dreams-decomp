@@ -5,9 +5,6 @@
 #include "engine/graphics.h"
 #include "engine/scene.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 /* arg1: entity/actor-like struct; only the status/flag halfword at 0x14 is

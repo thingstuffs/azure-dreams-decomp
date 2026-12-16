@@ -5,7 +5,6 @@
 #include "shared/object_node.h"
 #include "shared/tile_object.h"
 #include "shared/entity_objects.h"
-#include "m2c_compat.h"
 #include "shared/entity.h"
 #include "town/person/position.h"
 #include "town/map/object.h"

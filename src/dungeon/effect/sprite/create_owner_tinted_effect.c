@@ -8,9 +8,6 @@
 #include "dungeon/effect/sprite.h"
 #include "dungeon/data.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 extern M2C_UNK D_800254E0;
 

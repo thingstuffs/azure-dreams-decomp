@@ -13,9 +13,6 @@
 typedef struct Ent Ent;
 
 typedef long long s64;
-#ifndef NULL
-#define NULL 0
-#endif
 
 void *find_eligible_actor_at_tile_and_height(ActorRecord *actor, s32 x, s32 y_in, s16 value);
 ActorRecord *prepare_directional_attack(ActorRecord *, SpriteFrameState *, u32, s32, ActorRecord *);

@@ -1,11 +1,10 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/town_object.h"
 #include "town/person.h"
 #include "town/data.h"
 #include "town/person/mother_event_motion_g00670.h"
 
-#include "town/person/object/initialize_object_entries_api.h"          /* extern */
+#include "town/person/object/initialize_object_entries_api.h"
 
 
 /* Initialize the object state, callback, countdown, and starting value. */

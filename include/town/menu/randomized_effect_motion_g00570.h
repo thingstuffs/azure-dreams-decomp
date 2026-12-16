@@ -9,7 +9,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/slus_callbacks.h"
 #include "records/Rec_D_80082E80.h"
-#include "m2c_compat.h"
 #include "shared/entity.h"
 #include "sdk/libgte.h"
 
@@ -28,7 +27,7 @@ typedef struct RandomizedEffectMotionBody {
 #include "engine/graphics/sprite_animation.h"
 extern s16 randomized_effect_base_angles[];
 extern u8 *randomized_effect_sprite_sources[];
-/* extern */
+
 extern void decrease_primitive_brightness_and_mark_cleanup(RandomizedEffectMotionBody *state,
                                                  ObjectPosition *unused_context, SpriteFrameState *appearance);
 

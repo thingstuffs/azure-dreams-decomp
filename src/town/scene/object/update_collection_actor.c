@@ -2,7 +2,6 @@
 #include "shared/sprite_frame_state.h"
 #include "town/scene/collection.h"
 #include "shared/entity.h"
-#include "m2c_compat.h"
 #include "shared/object_node.h"
 #include "sdk/libc.h"
 #include "town/scene/object.h"
@@ -10,7 +9,7 @@
 #include "town/scene/score_sprite_data.h"
 #include "town/devkit/old_minigame_imports.h"
 
-s16 func_8025E01C(void *position);                          /* extern */
+s16 func_8025E01C(void *position);
 extern s16 D_80132AF2;
 extern u8 collection_actor_jump_frames[12];
 /* Advances the object's motion sequence, switches animations, spawns effects, and handles its exit. */

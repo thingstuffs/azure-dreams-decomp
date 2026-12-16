@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "dungeon/system.h"
 #include "dungeon/effect/sprite.h"
 #include "shared/dungeon_item_entries.h"

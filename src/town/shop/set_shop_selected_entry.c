@@ -1,6 +1,5 @@
 #include "common.h"
 #include "town/shop/shop_window_layout_g00610.h"
-#include "m2c_compat.h"
 #include "town/shop.h"
 #include "slus.h"
 #include "town/shop/position.h"

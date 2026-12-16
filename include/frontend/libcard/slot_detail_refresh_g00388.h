@@ -8,7 +8,6 @@
 #include "frontend/card.h"
 #include "frontend/libcard.h"
 #include "modules/main_server_ship_interfaces.h"
-#include "m2c_compat.h"
 
 extern u8 *card_low_space_guidance_lines[];
 extern u8 card_low_space_heading_message[];

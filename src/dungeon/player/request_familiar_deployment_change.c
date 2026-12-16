@@ -4,12 +4,11 @@
 #include "shared/entity.h"
 #include "shared/tile_object.h"
 #include "dungeon/menu/state.h"
-#include "m2c_compat.h"
 #include "dungeon/player.h"
 #include "dungeon/system.h"
 
 extern void *familiar_record_slots[];
-s16 check_familiar_deployment_placement(); /* extern */
+s16 check_familiar_deployment_placement();
 extern u8 dungeon_familiar_red_collar_label_message[15];
 extern u8 dungeon_familiar_blue_collar_label_message[16];
 #include "shared/dungeon_floor.h"

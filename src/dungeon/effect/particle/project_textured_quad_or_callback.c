@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/dungeon_floor.h"
 #include "shared/entity.h"
 #include "shared/gpu_packets.h"
@@ -602,9 +601,6 @@ void advance_point_effect_toward_terrain(TerrainSeekingPointBody *state, ObjectP
 }
 #include "shared/dungeon_moving_views.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 /* Spawn and initialize an effect at a randomly offset position relative to the source. */
 void create_terrain_seeking_point_effect(

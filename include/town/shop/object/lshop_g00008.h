@@ -6,7 +6,6 @@
 #include "common.h"
 #include "shared/town_root.h"
 #include "shared/record_ptrs.h"
-#include "m2c_compat.h"
 
 typedef void TownFatal1(s32) __attribute__((noreturn));
 

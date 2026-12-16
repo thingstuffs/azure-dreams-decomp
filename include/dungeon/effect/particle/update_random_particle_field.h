@@ -16,9 +16,6 @@
 
 #include "dungeon/item/category.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 /* Spell state for the falling particle field and its timed attack. */
 typedef struct FallingParticleFieldSpellBody {
@@ -35,9 +32,6 @@ extern s32 D_80024740[];
 
 /* Spawns a timed particle effect, processes its midpoint target, and marks completion. */
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 typedef struct FallingParticleEffectBody {
     void * owner;

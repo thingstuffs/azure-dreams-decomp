@@ -4,7 +4,6 @@
 #include "dungeon/system/random.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "m2c_compat.h"
 #include "shared/dungeon_trail_views.h"
 #include "shared/dungeon_item_entries.h"
 #include "dungeon/item.h"
@@ -23,7 +22,7 @@ typedef struct S_80047784 S_80047784;
 #include "shared/sprite_frame_state.h"
 #include "dungeon/data.h"
 #include "dungeon/monster/picket.h"
-void *func_80170908(); /* Slot contract: loading images do not establish one callee contract. */                /* extern */
+void *func_80170908(); /* Slot contract: loading images do not establish one callee contract. */
 extern u8 picket_steal_actor_suffix_text[];
 
 /*

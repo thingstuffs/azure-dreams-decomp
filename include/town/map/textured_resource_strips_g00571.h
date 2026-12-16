@@ -14,9 +14,6 @@
 #include "sdk/libgte.h"
 #include "town/map/display_offset_data.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 /* town in emit_bidirectional_angular_segments */
 

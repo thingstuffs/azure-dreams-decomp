@@ -1,7 +1,6 @@
 #include "common.h"
 #include "shared/record_ptrs.h"
 #include "shared/entity.h"
-#include "m2c_compat.h"
 #include "sdk/libc.h"
 #include "town/shop.h"
 #include "town/shop/position.h"

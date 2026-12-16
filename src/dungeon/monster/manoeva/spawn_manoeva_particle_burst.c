@@ -9,9 +9,6 @@
 #include "engine/node.h"
 #include "sdk/libc.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
    /* arg0 in spawn_manoeva_particle_burst */
 

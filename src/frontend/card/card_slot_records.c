@@ -1,7 +1,6 @@
 /* Copy card slot record fields and refresh the five displayed objects. */
 
 #include "common.h"
-#include "m2c_compat.h"
 #include "engine/resource.h"
 #include "frontend/card.h"
 #include "frontend/libcard.h"

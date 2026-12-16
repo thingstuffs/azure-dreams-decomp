@@ -6,11 +6,7 @@
 #include "town/scene/score_sprite_data.h"
 #include "town/devkit/old_minigame_imports.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
-#include "m2c_compat.h"
 
 /* Creates an object at the given position and configures its color and rendering. */
 void create_colored_object_at_position(s32 color, s32 x, s32 y, s32 z) {

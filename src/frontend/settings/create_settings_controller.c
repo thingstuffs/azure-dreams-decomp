@@ -3,7 +3,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/object_node.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "engine/graphics.h"
 #include "engine/node.h"
 #include "frontend/settings.h"

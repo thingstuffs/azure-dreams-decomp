@@ -4,7 +4,6 @@
 #include "shared/sprite_frame_state.h"
 #include "common.h"
 #include "shared/action_handler_tables_data.h"
-#include "m2c_compat.h"
 #include "shared/town_object.h"
 #include "shared/entity.h"
 struct TownPlayerRecord;

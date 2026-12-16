@@ -3,7 +3,7 @@
 #include "shared/object_node.h"
 #include "dungeon/effect.h"
 
-#include "engine/node/allocation.h"                  /* extern */
+#include "engine/node/allocation.h"
 
 /* Allocate a trail updater when the owner has a sprite source. */
 void create_oriented_offset_effect(ObjectNodeHeader *owner, struct SpritePartCommand *trail_source, s16 payloadShortValue) {

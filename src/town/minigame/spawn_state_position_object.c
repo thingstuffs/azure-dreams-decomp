@@ -8,9 +8,6 @@
 #include "town/scene.h"
 #include "town/minigame/object.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 

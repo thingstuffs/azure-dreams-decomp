@@ -4,7 +4,7 @@
 #include "town/person/state.h"
 typedef struct ReactionState ReactionState;
 
-/* extern */
+
 
 #include "town/person/object_setup.h"
 #include "town/person/object.h"

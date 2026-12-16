@@ -6,7 +6,6 @@
 #include "shared/dir_step.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "m2c_compat.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/level.h"
 #include "dungeon/item.h"

@@ -1,6 +1,5 @@
 #include "common.h"
 #include "shared/object_node.h"
-#include "m2c_compat.h"
 #include "frontend/libcard/state.h"
 
 /* Restore the chooser callback when its notice completes. */

@@ -6,15 +6,14 @@
 #include "common.h"
 #include "town/scene/list_setup.h"
 #include "shared/town_object.h"
-/* extern */
-#include "town/scene/object/unlink_scene_list_node_api.h"                      /* extern */
-#include "m2c_compat.h"
+
+#include "town/scene/object/unlink_scene_list_node_api.h"
 #include "town/system/clear_object_status_and_dispatch_target_api.h"
 #include "shared/slus_callbacks.h"
-/* extern */
-/* extern */
 
-/* extern */
+
+
+
 typedef struct S_800C3960_0 S_800C3960_0;
 
 typedef struct {
@@ -35,7 +34,7 @@ typedef struct {
 
 typedef void (*FuncPtr)(void *, void *, void *);
 
-/* extern */
+
 
 void unlink_node_if_registered(void *block_data);
 #include "town/menu.h"

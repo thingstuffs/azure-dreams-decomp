@@ -5,7 +5,6 @@ struct SlotViewMarkerBody;
 struct LitMeshSprite;
 #include "common.h"
 #include "shared/sprite_frame_state.h"
-#include "m2c_compat.h"
 #include "shared/entity.h"
 #include "modules/dungeon_native_abi.h"
 #include "shared/dungeon_moving_views.h"

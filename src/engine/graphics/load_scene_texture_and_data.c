@@ -7,9 +7,6 @@
 #include "slus/data.h"
 #include "engine/graphics/image_scratch.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 extern u8 scene_texture_data_resource[];
 

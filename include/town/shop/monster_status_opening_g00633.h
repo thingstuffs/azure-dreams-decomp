@@ -6,14 +6,13 @@ struct ShopFirstCallbackObject;
 
 #include "town/shop/object.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/widget_views.h"
 
 
-/* extern */
-/* extern */
-/* extern */
-/* extern */
+
+
+
+
 extern u8 monster_status_spacing_counts[];
 #include "town/shop/monster_status_display_chains_g00632.h"
 

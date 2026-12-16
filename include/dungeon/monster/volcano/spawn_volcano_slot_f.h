@@ -11,9 +11,6 @@
 #include "shared/entity.h"
 struct S_80170A98_2;
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 

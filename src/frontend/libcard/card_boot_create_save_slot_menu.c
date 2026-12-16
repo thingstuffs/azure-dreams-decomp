@@ -2,9 +2,6 @@
 #include "common.h"
 #include "frontend/libcard/interfaces.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 #include "modules/main_server_ship_interfaces.h"
 #include "engine/menu.h"

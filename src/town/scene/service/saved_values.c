@@ -13,7 +13,6 @@
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
 #include "shared/town_pointees.h"
-#include "m2c_compat.h"
 #include "town/data.h"
 
 typedef void (*Callback)(s32);

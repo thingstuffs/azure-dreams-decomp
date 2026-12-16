@@ -12,7 +12,6 @@
 #include "shared/game_work.h"
 #include "shared/object_flags.h"
 #include "shared/dungeon_status.h"
-#include "m2c_compat.h"
 #include "shared/entity.h"
 #include "records/Rec_D_80082E80.h"
 
@@ -45,13 +44,13 @@ typedef struct S_80174B20_9 {
     u8 * unk_2C;
 } S_80174B20_9;
 
-#include "engine/graphics/run_cd_image_commands_api.h" /* extern */
-#include "engine/texture/select_indirect_table_entry_api.h"              /* extern */
-s32 lookup_masked_byte_table(ActorRecord *actor);  /* extern */
-#include "dungeon/level/unlink_entity_node_api.h"                      /* extern */
-#include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"             /* extern */
-#include "dungeon/item/decrement_monster_entry_count_api.h"                 /* extern */
-#include "dungeon/select_nearby_target_and_initialize_slot_api.h" /* extern */
+#include "engine/graphics/run_cd_image_commands_api.h"
+#include "engine/texture/select_indirect_table_entry_api.h"
+s32 lookup_masked_byte_table(ActorRecord *actor);
+#include "dungeon/level/unlink_entity_node_api.h"
+#include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "dungeon/item/decrement_monster_entry_count_api.h"
+#include "dungeon/select_nearby_target_and_initialize_slot_api.h"
 
 extern s16 kid_effect_depth_offset;
 

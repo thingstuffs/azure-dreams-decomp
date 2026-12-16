@@ -6,7 +6,7 @@
 #include "town/player.h"
 #include "town/player/object.h"
 
-#include "town/player/object/entity_record_fields.h"                     /* extern */
+#include "town/player/object/entity_record_fields.h"
 #include "town/player/record.h"
 
 /* Initialize the object's data and state, then run the setup callback. */

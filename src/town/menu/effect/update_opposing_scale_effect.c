@@ -1,14 +1,13 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "sdk/libgte.h"
 #include "town/menu.h"
 #include "shared/sprite_frame_state.h"
 #include "town/menu/effect.h"
 
-/* extern */
 
 
-/* extern */
+
+
 
 /* Update opposing scale offsets until the countdown ends, then restore unit scale. */
 void update_opposing_scale_effect(TownObjectRecord *state, ObjectPosition *position, SpriteFrameState *scale, s32 unused_3) {

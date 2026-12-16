@@ -16,7 +16,6 @@
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
 #include "shared/entity.h"
-#include "m2c_compat.h"
 #include "records/Rec_D_80082E80.h"
 #include "shared/position_views.h"
 #include "engine/node/allocation.h"
@@ -29,7 +28,7 @@
 
 
 
-s32 rand();                /* extern */
+s32 rand();
 
 typedef struct S_func_81832800_1 {
     SpellEffectHeader spell;
@@ -53,7 +52,7 @@ void (*const dungeon_1852800_entry)(S_func_81832800_1 *, ObjectPosition *, Sprit
 
 void update_target_distortion_strike_spell(S_func_81832800_1 *effect, ObjectPosition *position, SpriteFrameState *effect_sprite);
 /* Advance the effect state, move toward its target, and animate spawned particles. */
-s32 rand();                             /* extern */
+s32 rand();
 
 /* Moves a particle trail to a directional target, distorts its sprite, applies the attack, and
    restores its scale. */

@@ -41,7 +41,6 @@ typedef struct EllipseEffectBody {
     s16 state;
     s16 active;
 } EllipseEffectBody;
-#define NULL 0
 typedef struct HomingEffectBody {
     u8 pad_00[0x30];
     s16 remaining_ticks;

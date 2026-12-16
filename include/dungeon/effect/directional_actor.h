@@ -2,7 +2,6 @@
 #define DUNGEON_OVL_190081C_H
 #include "dungeon/effect/particle/vertex_transform.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
 #include "shared/object_flags.h"

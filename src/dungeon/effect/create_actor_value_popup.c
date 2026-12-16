@@ -4,7 +4,6 @@
 #include "shared/entity.h"
 #include "common.h"
 #include "shared/object_node.h"
-#include "m2c_compat.h"
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/menu.h"
 #include "sdk/libc.h"

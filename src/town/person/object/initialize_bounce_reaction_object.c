@@ -6,7 +6,7 @@
 #include "town/data.h"
 #include "shared/object_index_slots.h"
 
-#include "town/person/object/initialize_object_entries_api.h"          /* extern */
+#include "town/person/object/initialize_object_entries_api.h"
 extern M2C_UNK person_bounce_handler_address;
 
 /* Initializes the object from its table entry and resets the companion state. */

@@ -57,7 +57,6 @@ typedef struct StagedParticleEffectBody {
 /* Promoted Layer-2 record names and layouts are shared without changing the bodies. */
 
 #include "shared/tile_object.h"
-#include "m2c_compat.h"
 #include "records/Rec_D_80082E80.h"
 #include "shared/slus_callbacks.h"
 #include "sdk/rand.h"

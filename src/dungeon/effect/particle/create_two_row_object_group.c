@@ -132,9 +132,6 @@ s32 draw_linked_textured_quads(TwoRowObjectGroupBody *first_quad) {
 }
 #include "shared/object_flags.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 typedef struct WorkBlock {
@@ -269,7 +266,6 @@ void update_rotating_effect_vertices(TwoRowObjectGroupBody *effect_data) {
     phase_value = effect_data->unk_02;
     effect_data->unk_02 = phase_value - 1;
 }
-#include "m2c_compat.h"
 #include "shared/entity.h"
 #include "shared/dungeon_moving_views.h"
 

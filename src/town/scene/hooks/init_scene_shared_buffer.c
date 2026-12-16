@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/scene/hooks/invoke_callback_and_set_shared_pointer_second.h"
 
 extern void *D_8001766C;

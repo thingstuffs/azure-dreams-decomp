@@ -10,9 +10,6 @@
 #include "engine/graphics.h"
 #include "engine/node.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 /* Creates an object from the current object's data and initializes its position and appearance. */
 void create_secondary_encounter_object(void) {

@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "sdk/libgte.h"
 #include "engine/resource.h"
 #include "shared/entity.h"

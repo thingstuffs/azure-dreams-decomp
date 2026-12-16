@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/map/resource.h"
 #include "town/map/sound_selection_g00648.h"
 

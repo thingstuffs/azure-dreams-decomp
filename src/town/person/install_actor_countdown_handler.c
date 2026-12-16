@@ -1,6 +1,5 @@
 #include "common.h"
 #include "shared/object_index_slots.h"
-#include "m2c_compat.h"
 #include "town/person.h"
 
 

@@ -1,6 +1,5 @@
 #include "frontend/libcard/paired_choice.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "frontend/libcard.h"
 #include "slus.h"
 

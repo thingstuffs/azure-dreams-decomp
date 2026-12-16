@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "engine/menu.h"
 #include "engine/menu/animated_panel.h"
 #include "engine/window.h"

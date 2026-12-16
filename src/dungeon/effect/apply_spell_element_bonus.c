@@ -2,7 +2,6 @@
 #include "dungeon/actor/spell_resource_ids_data.h"
 #include "shared/actor_property_flags.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/entity.h"
 #include "dungeon/effect.h"
 #include "dungeon/player.h"
@@ -10,7 +9,7 @@
 
 
 
-s32 resolve_alternate_spell_id(); /* Unprototyped: retail call extends the result to this declared width; no shared prototype keeps it */                             /* extern */
+s32 resolve_alternate_spell_id(); /* Unprototyped: retail call extends the result to this declared width; no shared prototype keeps it */
 
 /* Apply effect flags and value bonuses based on the effect and attached record data. */
 void apply_spell_element_bonus(s16 effect_id, ActorRecord *unused_arg, ActorRecord *record) {

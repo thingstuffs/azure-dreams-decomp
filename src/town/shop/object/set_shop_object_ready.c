@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/shop/object.h"
 
 typedef struct S_800B1730_0 {

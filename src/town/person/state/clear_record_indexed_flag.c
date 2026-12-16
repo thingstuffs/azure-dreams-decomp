@@ -2,7 +2,6 @@
 #include "town/person/state_updates.h"
 #include "town/person.h"
 #include "shared/object_index_slots.h"
-#include "m2c_compat.h"
 #include "shared/town_object.h"
 #include "town/person/state.h"
 

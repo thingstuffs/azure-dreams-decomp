@@ -85,9 +85,6 @@ void insert_node_before_primary_actor(ObjectNodeHeader *entry)
 }
 #include "modules/dungeon_engine_tile_map_fragment_b48c8.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 /* Unlink a node and advance the global cursor if it references that node. */
@@ -748,11 +745,10 @@ s32 can_push_adjacent_actor(ActorRecord *facing_state, ActorRecord *actor, s16 t
     return 0;
     return 1;
 }
-#include "m2c_compat.h"
 
 
 
-s32 is_map_coordinate_out_of_bounds(); /* Unprototyped: retail call extends the result to this declared width; no shared prototype keeps it */                        /* extern */
+s32 is_map_coordinate_out_of_bounds(); /* Unprototyped: retail call extends the result to this declared width; no shared prototype keeps it */
 
 typedef struct S_8009AF18_4 {
     u8 pad_00[0x13];

@@ -1,6 +1,5 @@
 #include "common.h"
 #include "town/scene/script_hooks.h"
-#include "m2c_compat.h"
 #include "town/scene.h"
 
 extern s32 D_80019438;

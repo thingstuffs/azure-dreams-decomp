@@ -1,6 +1,5 @@
 #include "common.h"
 #include "town/scene/list_setup.h"
-#include "m2c_compat.h"
 #include "town/scene.h"
 
 

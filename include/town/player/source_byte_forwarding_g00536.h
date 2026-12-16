@@ -5,7 +5,6 @@
 
 #include "common.h"
 #include "shared/town_handler.h"
-#include "m2c_compat.h"
 #include "records/Rec_D_80082D58.h"
 #include "engine/graphics.h"
 

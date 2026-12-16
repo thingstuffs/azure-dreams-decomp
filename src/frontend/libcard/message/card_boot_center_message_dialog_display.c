@@ -1,7 +1,6 @@
 #include "frontend/libcard/message_dialog.h"
 #include "frontend/libcard/display_node.h"
 #include "common.h"
-#include "m2c_compat.h"
 
 #include "frontend/libcard/message.h"
 

@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/town_object.h"
 #include "shared/entity.h"
 #include "town/person/motion.h"
@@ -7,7 +6,7 @@
 
    /* ((TownObjectRecord *)arg0)->unk_80 in advance_motion_and_switch_handler */
 
-#include "town/person/object/initialize_object_entries_api.h"        /* extern */
+#include "town/person/object/initialize_object_entries_api.h"
 #include "town/person/object.h"
 
 /* Advances motion and changes the object handler when the motion step is nonnegative. */

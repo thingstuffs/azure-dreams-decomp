@@ -1,7 +1,6 @@
 #include "common.h"
 #include "town/player/action_initializers.h"
 #include "shared/town_handler_entries.h"
-#include "m2c_compat.h"
 #include "shared/town_object.h"
 #include "shared/entity.h"
 #include "shared/town_handler.h"
@@ -9,7 +8,7 @@
 #include "town/player.h"
 #include "town/player/position_handlers.h"
 
-#include "town/player/object/entity_record_fields.h"                      /* extern */
+#include "town/player/object/entity_record_fields.h"
 
 /* Initialize the object and its transform with fixed placement and settings. */
 void initialize_object_transform_and_handler(TownPlayerRecord *object, ObjectPosition *transform, struct SpriteFrameState *sprite) {

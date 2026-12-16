@@ -6,7 +6,6 @@ struct TownPlayerRecord;
 
 #include "common.h"
 #include "shared/object_index_slots.h"
-#include "m2c_compat.h"
 
 struct ObjectPosition;
 struct SpriteFrameState;

@@ -3,9 +3,6 @@
 #include "town.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
-#ifndef NULL
-#define NULL 0
-#endif
 
 #include "town/event/state.h"
 #include "town/menu.h"

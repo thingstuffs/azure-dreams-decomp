@@ -7,7 +7,6 @@ struct TownPlayerRecord;
 #include "town/scene/collision.h"
 #include "common.h"
 #include "shared/game_work.h"
-#include "m2c_compat.h"
 #include "shared/entity.h"
 #include "shared/town_object.h"
 #include "town/player/coordinates.h"
@@ -19,14 +18,14 @@ struct TownPlayerRecord;
 #include "town/player/object.h"
 
 struct SpriteFrameState;
-void submit_object_resource_data();                         /* extern */
+void submit_object_resource_data();
 void init_radial_effects_action(struct TownPlayerRecord *record, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 void initialize_busy_checked_countdown_action(struct TownPlayerRecord *state, ObjectPosition *argument, struct SpriteFrameState *sprite);
-#include "town/player/store_the_valid_shared_angle_in_offset_hex_10_api.h"                      /* extern */
-#include "town/player/move_both_components_toward_zero_direction_dependent_steps_clamping_zero_api.h"                      /* extern */
-#include "town/player/compute_and_clamps_vector_based_adjustment_updates_town_api.h"      /* extern */
-#include "town/player/position/handle_resolves_movement_collisions_along_one_axis_using_boundary_probes_tile_api.h"                      /* extern */
-#include "town/player/object/entity_record_fields.h"                      /* extern */
+#include "town/player/store_the_valid_shared_angle_in_offset_hex_10_api.h"
+#include "town/player/move_both_components_toward_zero_direction_dependent_steps_clamping_zero_api.h"
+#include "town/player/compute_and_clamps_vector_based_adjustment_updates_town_api.h"
+#include "town/player/position/handle_resolves_movement_collisions_along_one_axis_using_boundary_probes_tile_api.h"
+#include "town/player/object/entity_record_fields.h"
 #include "town/player.h"
 #include "town/event/motion.h"
 #include "town/player/action_initializers.h"

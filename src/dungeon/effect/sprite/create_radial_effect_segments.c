@@ -3,7 +3,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/object_node.h"
 #include "shared/game_work.h"
-#include "m2c_compat.h"
 #include "dungeon/effect/sprite.h"
 #include "dungeon/effect/radial_effect_segment.h"
 #include "engine/graphics.h"

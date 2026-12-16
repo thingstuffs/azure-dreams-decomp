@@ -6,7 +6,6 @@ struct CyclingOffsetParticleBody;
 #include "shared/sprite_frame_state.h"
 #include "common.h"
 #include "modules/dungeon_native_abi.h"
-#include "m2c_compat.h"
 #include "shared/entity.h"
 #include "shared/dungeon_moving_views.h"
 #include "shared/object_node.h"

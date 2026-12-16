@@ -5,7 +5,6 @@
 #include "modules/main_title_callbacks.h"
 #include "shared/object_node.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "engine/node.h"
 #include "frontend/settings.h"
 #include "engine/effect/screen_fade.h"

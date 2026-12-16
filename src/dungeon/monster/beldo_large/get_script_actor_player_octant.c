@@ -2,7 +2,6 @@
 #include "dungeon/monster/beldo_large_data.h"
 #include "shared/object_node.h"
 #include "shared/entity_objects.h"
-#include "m2c_compat.h"
 #include "dungeon/monster/beldo_large.h"
 
 

@@ -1,7 +1,6 @@
 #include "frontend/card/slot_details.h"
 #include "sdk/libc.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "frontend/card.h"
 #include "main/data.h"
 #include "frontend/card/server_imports.h"

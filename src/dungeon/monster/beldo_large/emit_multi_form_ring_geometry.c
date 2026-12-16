@@ -7,9 +7,6 @@
 #include "dungeon/effect/particle.h"
 #include "sdk/memory.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 extern u8 ribbon_texture_command[12];
 

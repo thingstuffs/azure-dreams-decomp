@@ -3,9 +3,6 @@
 #include "frontend/card.h"
 #include "main/data.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 /* Creates an object with initialization data, runs its selected initializer, and sets its callback. */
 CardDevAllocatedObject *create_card_object(s32 unused, s32 *init_data, s32 init_index) {

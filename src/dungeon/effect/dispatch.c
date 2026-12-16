@@ -379,7 +379,6 @@ void *spawn_randomized_particle_burst(s16 x, s16 y, s16 z, s32 sprite_data, u16 
     }
     return first_particle;
 }
-#include "m2c_compat.h"
 
 
 /* Advance effect motion, fade its color, and mark it finished when its timer expires. */

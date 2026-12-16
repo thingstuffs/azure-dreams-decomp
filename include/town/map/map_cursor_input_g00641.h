@@ -6,10 +6,9 @@
 #include "common.h"
 #include "shared/runtime_dispatch.h"
 #include "shared/game_work.h"
-#include "m2c_compat.h"
 
 extern u8 town_map_selection_state[12];
-/* extern */
+
 extern u8 D_800D185C;
 extern u8 town_map_cursor_building_index;
 

@@ -1,6 +1,5 @@
 #include "town/scene/data_access.h"
 #include "common.h"
-#include "m2c_compat.h"
 
 #include "town/scene.h"
 /* Stores D_800176D4 in D_8001778C. */

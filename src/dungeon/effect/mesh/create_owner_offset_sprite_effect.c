@@ -9,9 +9,6 @@
 #include "slus.h"
 #include "engine/node/registration.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 #include "dungeon/effect/sprite/shared_entries.h"
 

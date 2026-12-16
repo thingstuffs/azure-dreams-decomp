@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "dungeon/menu.h"
 #include "town/menu/catalog_parts.h"
 

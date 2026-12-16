@@ -15,11 +15,11 @@ struct TownPlayerRecord;
 struct SpriteFrameState;
 
 void initialize_actor_action_state(struct TownPlayerRecord *object, struct ObjectPosition *state, struct SpriteFrameState *sprite);
-/* extern */
+
 void initialize_action_object(struct TownPlayerRecord *record, struct ObjectPosition *ptr, struct SpriteFrameState *sprite);
-/* extern */
-/* extern */
-/* extern */
+
+
+
 extern void init_input_action_fallback(struct TownPlayerRecord *record, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* Functions defined in this translation unit. */

@@ -12,7 +12,6 @@ struct SpriteFrameState;
 #include "engine/node/registration.h"
 
 #include "dungeon/effect/sprite.h"
-#include "m2c_compat.h"
 #include "shared/object_flags.h"
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"

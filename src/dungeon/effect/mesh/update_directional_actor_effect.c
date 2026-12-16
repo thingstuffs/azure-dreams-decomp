@@ -139,9 +139,6 @@ void update_directional_actor_effect(TargetTintWork *state_data)
 #include "shared/dungeon_moving_views.h"
 #include "shared/dungeon_delay_views.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 
@@ -309,9 +306,6 @@ loop_top:
 
 #include "shared/object_node.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 

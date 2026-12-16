@@ -1,7 +1,6 @@
 #include "shared/movie_list.h"
 #include "common.h"
 #include "engine/movie.h"
-#include "m2c_compat.h"
 #include "engine/audio.h"
 #include "slus.h"
 #include "slus/gp_d92c_owned.h"

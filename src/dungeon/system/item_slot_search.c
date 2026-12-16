@@ -1,7 +1,6 @@
 /* Find free inventory slots and locate an item table entry. */
 
 #include "common.h"
-#include "m2c_compat.h"
 #include "dungeon/system.h"
 #include "shared/game_state.h"
 

@@ -41,9 +41,6 @@ typedef struct EffectAndInitializeSpriteBody {
 
 
 /* Updates a rotating effect, fades and shrinks its sprite, and flags completion. */
-#ifndef NULL
-#define NULL 0
-#endif
 
 typedef struct TexturedOffsetObjectBody {
     struct ThreeWayTargetSpellBody *owner;

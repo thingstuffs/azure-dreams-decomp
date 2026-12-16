@@ -1,16 +1,12 @@
 #ifndef DUNGEON_OVL_7E711800_H
 #define DUNGEON_OVL_7E711800_H
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/object_flags.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "dungeon/effect/sprite.h"
 #include "sdk/rand.h"
 /* Subtracts 12 from the object counter and sets flags when it reaches zero. */
-#ifndef NULL
-#define NULL 0
-#endif
 
 /* Creates an object with randomized position offsets and initializes its state and callbacks. */
 ObjectNodeHeader *allocate_list_node(s32, void *);

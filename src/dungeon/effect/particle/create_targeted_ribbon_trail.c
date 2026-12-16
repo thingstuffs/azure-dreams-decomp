@@ -8,9 +8,6 @@
 #include "engine/node.h"
 #include "slus.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 typedef struct {
     s16 values[8][3][3];

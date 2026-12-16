@@ -3,7 +3,6 @@
 #include "town/menu/object_setup.h"
 #include "town/event/object_setup.h"
 #include "town/scene/list_setup.h"
-#include "m2c_compat.h"
 
 #include "town/data.h"
 #include "shared/sprite_source.h"

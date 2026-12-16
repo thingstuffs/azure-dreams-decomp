@@ -4,7 +4,6 @@
 /* Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - PR:town/ll34_3e5000_80016000:80017ADC, PR:town/ll34_3e5000_80016000:80017AE8, PR:town/ll34_3e5000_80016000:80017AF4, PR:town/ll34_3e5000_80016000:80017B00, PR:town/ll34_3e5000_80016000:80017B0C, PR:town/ll34_3e5000_80016000:80017B18. */
 
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/scene/entry_output.h"
 #include "town/scene/indexed_values_data.h"
 

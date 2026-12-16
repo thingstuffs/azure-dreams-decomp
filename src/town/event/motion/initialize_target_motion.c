@@ -1,7 +1,6 @@
 #include "common.h"
 #include "town/scene/collision.h"
 #include "shared/entity_objects.h"
-#include "m2c_compat.h"
 #include "records/Rec_D_800CFCB4.h"
 #include "shared/entity.h"
 #include "town/event/motion.h"

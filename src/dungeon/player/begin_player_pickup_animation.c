@@ -8,9 +8,6 @@
 #include "dungeon/actor/effect.h"
 #include "engine/graphics.h"
 #include "dungeon/system.h"
-#ifndef NULL
-#define NULL 0
-#endif
 
 extern u8 player_carry_frames[8];
 #include "dungeon/data.h"

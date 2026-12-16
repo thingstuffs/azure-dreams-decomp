@@ -1,6 +1,5 @@
 #include "town/scene/library_scene_data.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/player/script_flags.h"
 #include "town/scene/state_data.h"
 #include "town/scene/position_entries.h"

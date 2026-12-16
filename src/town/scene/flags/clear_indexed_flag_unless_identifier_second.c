@@ -1,6 +1,5 @@
 #include "common.h"
 #include "shared/record_ptrs.h"
-#include "m2c_compat.h"
 #include "town/scene/flags.h"
 
 

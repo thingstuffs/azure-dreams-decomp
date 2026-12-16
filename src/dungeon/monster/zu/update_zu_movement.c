@@ -1052,9 +1052,6 @@ void select_zu_linked_motion_callback(ActorRecord *body, ObjectPosition *positio
 #include "shared/dir_step.h"
 #include "records/Rec_D_80082E80.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 typedef struct S_80172494_7 {
@@ -2256,9 +2253,6 @@ void begin_zu_action_with_message(ActorRecord *work, ObjectPosition *part_a, Spr
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 #include "dungeon/actor/timed_visual_scale_steps.h"
 
@@ -2383,7 +2377,6 @@ void update_zu_timed_effect(ActorRecord *state_input, ObjectPosition *motion_inp
 
 #include "common.h"
 #include "shared/object_flags.h"
-#include "m2c_compat.h"
 #include "shared/object_links.h"
 struct SpriteFrameState;
 

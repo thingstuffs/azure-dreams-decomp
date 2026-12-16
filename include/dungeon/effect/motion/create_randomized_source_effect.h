@@ -19,9 +19,6 @@
 #include "sdk/rand.h"
 
 /* Advance the motion counter, update status flags, and move the position. */
-#ifndef NULL
-#define NULL 0
-#endif
 
 /* Body of the spell effect that moves to its caster's target, lifts and spins the target and applies the
    attack. The radial and rotating sprites it creates keep it as their parent: they read its timer, travel

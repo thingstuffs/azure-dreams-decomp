@@ -5,7 +5,6 @@
 #include "shared/sprite_frame_state.h"
 #include "common.h"
 #include "shared/object_flags.h"
-#include "m2c_compat.h"
 #include "engine/node.h"
 #include "frontend/settings.h"
 #include "frontend/settings/controller_body.h"

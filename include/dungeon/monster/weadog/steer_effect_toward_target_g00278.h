@@ -12,9 +12,6 @@
 #include "sdk/libc.h"
 struct ObjectNodeHeader;
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 typedef struct SteeringEffectWork {
     union {

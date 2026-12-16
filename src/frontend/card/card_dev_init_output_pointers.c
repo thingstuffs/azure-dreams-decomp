@@ -1,6 +1,5 @@
 #include "frontend/card/server_menu.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "frontend/card.h"
 #include "main/data.h"
 

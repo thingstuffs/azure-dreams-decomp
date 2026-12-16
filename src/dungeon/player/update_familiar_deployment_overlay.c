@@ -3,7 +3,6 @@
 #include "shared/object_node.h"
 #include "shared/tile_object.h"
 #include "shared/object_flags.h"
-#include "m2c_compat.h"
 #include "dungeon/player.h"
 #include "engine/graphics.h"
 #include "dungeon/data.h"

@@ -1,7 +1,6 @@
 #include "shared/object_node.h"
 #include "common.h"
 #include "shared/object_flags.h"
-#include "m2c_compat.h"
 #include "shared/dungeon_moving_views.h"
 #include "slus.h"
 #include "dungeon/effect/sprite.h"

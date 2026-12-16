@@ -253,7 +253,7 @@ extern void advance_sprite_animation_and_textures(void *, s16, void *, void *);
 #include "shared/sprite_source.h"
 #include "slus/menu_effect_sprite_entries.h"
 #include "sdk/libgpu.h"
-      /* extern */
+
 #include "engine/texture.h"
 struct ObjectNodeHeader;
 extern void step_actor_animation(SpriteFrameState *entity, s32 slot_index);
@@ -272,9 +272,9 @@ extern u8 *find_or_retain_sprite_resource_slot(s32, s32);
 #include "dungeon/level/unlink_entity_node_api.h"
 extern void update_map_cell_flags_with_item_limit(u8, u8, s32);
 #include "dungeon/effect/tracked_sprite.h"
-void set_message_mode(int value);                     /* extern */
-void call_message_mode_handler(void);                            /* extern */
-void submit_script_with_registered_context(const void *context);                   /* extern */
+void set_message_mode(int value);
+void call_message_mode_handler(void);
+void submit_script_with_registered_context(const void *context);
 extern M2C_UNK familiar_position_prompt_text;
 extern MenuMeshCell menu_mesh_cells[];
 extern s16 D_8002713A[];

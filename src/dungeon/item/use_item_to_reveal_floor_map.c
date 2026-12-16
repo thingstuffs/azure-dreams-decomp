@@ -11,7 +11,6 @@
 #include "dungeon/effect/screen.h"
 
 
-#include "m2c_compat.h"
 #include "shared/sprite_frame_state.h"
 
 #include "dungeon/player/item.h"

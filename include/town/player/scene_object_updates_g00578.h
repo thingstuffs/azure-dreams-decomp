@@ -12,15 +12,11 @@
 #include "shared/entity.h"
 #include "shared/entity_objects.h"
 #include "town/person/object/initialize_object_entries_api.h"
-#include "m2c_compat.h"
 #include "shared/town_object.h"
 #include "shared/dungeon_delay_views.h"
 #include "town/person/position.h"
 #include "slus.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 /* Stack position update_entity_sprite_and_effects passes to the bicycle crossing-effect spawners: the effect position
  * create_town_effect_object copies, then two words the frame keeps after it (an IntVector3 local alone changes the

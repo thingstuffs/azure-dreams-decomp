@@ -1,6 +1,5 @@
 #include "common.h"
 #include "shared/game_work.h"
-#include "m2c_compat.h"
 
 #include "engine/window.h"
 #include "engine/window/choice_info.h"

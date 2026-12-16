@@ -6,7 +6,7 @@
 
 
 
-/* extern */
+
 #include "town/person.h"
 
 #include "town/person/object_setup.h"

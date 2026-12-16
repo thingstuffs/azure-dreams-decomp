@@ -28,9 +28,6 @@ struct ObjectPosition;
 #include "dungeon/data.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 extern s32 lookup_masked_byte_table(ActorRecord *actor);

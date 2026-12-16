@@ -7,7 +7,7 @@
 #include "town/player.h"
 #include "town/player/object.h"
 
-#include "town/player/object/entity_record_fields.h"                     /* extern */
+#include "town/player/object/entity_record_fields.h"
 
 /* Initializes the object with default data and resets its state. */
 void begin_countdown_initialize_action(TownPlayerRecord *object, ObjectPosition *position, SpriteFrameState *initializationValue) {

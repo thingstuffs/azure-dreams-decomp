@@ -7,10 +7,8 @@
 #include "dungeon/effect/sprite.h"
 #include "sdk/libgte.h"
 #include "slus.h"
+#include "m2c_compat.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 extern M2C_UNK D_80024330[];
 

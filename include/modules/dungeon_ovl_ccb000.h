@@ -51,27 +51,27 @@ struct SpriteFrameState;
 
 /* Runs entity callbacks, updates monster facing, and applies motion and floor collision. */
 
-/* extern */
-                     /* extern */
-                           /* extern */
-                  /* extern */
-       /* extern */
-                          /* extern */
-                      /* extern */
- /* extern */
- /* extern */
- /* extern */
- /* extern */
- /* extern */
- /* extern */
- /* extern */
-                            /* extern */
- /* extern */
- /* extern */
- /* extern */
- /* extern */
- /* extern */
- /* extern */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -89,7 +89,7 @@ struct SpriteFrameState;
  * move_data: the movement record (turn flags at +0x98, turn side at +0x9C); position_data: the grid cell
  * the actor stands on; actor_data: the actor. */
 
-/* extern */
+
 
 
 /* Select the overlay animation for the camera-relative facing and enter action 16. */
@@ -97,48 +97,48 @@ struct SpriteFrameState;
 
 /* Checks whether the actor can transition and starts its directional effect. */
 
-/* extern */
- /* extern */
-                          /* extern */
- /* extern */
+
+
+
+
 
 
 
 
 /* Finish the pending action, restore animation, and advance its entity countdown. */
 
-/* extern */
-                      /* extern */
- /* extern */
- /* extern */
+
+
+
+
 
 
 /* Update entity state and flags according to the state query result. */
 
-/* extern */
-                                /* extern */
-            /* extern */
-                /* extern */
+
+
+
+
 
    /* state in finish_block_tile_move_slot_c */
 
 
-            /* extern */
-         /* extern */
-                             /* extern */
-       /* extern */
-              /* extern */
-                      /* extern */
-                      /* extern */
-             /* extern */
-                  /* extern */
-                      /* extern */
-                   /* extern */
+
+
+
+
+
+
+
+
+
+
+
 
 /* Updates tile movement and height interpolation, then finalizes the action when its timer expires. */
 
-/* extern */
-                /* extern */
+
+
 
 
 /* Run this action and restore the main state CL_CCB000_80172944_handler after completion. */
@@ -154,19 +154,19 @@ struct SpriteFrameState;
 
 /* Advance the action wait states, then reset motion and switch scripts. */
 
-/* extern */
+
 
 /* Delegate this action to its resident implementation. */
 
-/* extern */
+
 
 /* Delegate this action to its resident implementation. */
 
-/* extern */
+
 
 /* Delegate this action to its resident implementation. */
 
-/* extern */
+
 
 
 /* Run this action and restore the main state CL_CCB000_80173364_handler when it completes. */
@@ -179,31 +179,31 @@ struct SpriteFrameState;
 
 /* Updates actor state, directional animation, and the shared transition counter. */
 
-/* extern */
-                                /* extern */
-                  /* extern */
+
+
+
 
 
 
 /* Restore the main action handler after movement, or select its fallback animation. */
 
-/* extern */
-                /* extern */
+
+
 
 
 /* Run this action and restore the main state CL_CCB000_80173B00_handler after completion. */
 
-/* extern */
+
 
 
 /* Run this action and restore the main state CL_CCB000_80173B64_handler when it completes. */
 
-/* extern */
+
 
 
 /* Run this action and restore the main state CL_CCB000_80173B9C_handler when it completes. */
 
-/* extern */
+
 
 
 /* Run this action and restore the main state CL_CCB000_80173BD4_handler when it completes. */
@@ -218,7 +218,7 @@ struct SpriteFrameState;
 
 
 
-/* extern */
+
 
 /* Render every point in the linked effect chain. */
 
@@ -233,7 +233,7 @@ extern void *memcpy(void *, const void *, u32);
 
 /* Create three bands of eight effect segments around the supplied position. */
 
-/* extern */
+
 
 
 
@@ -261,23 +261,23 @@ typedef struct CL_CCB000_80174D14_S_80C97514_7 {
 } CL_CCB000_80174D14_S_80C97514_7;   /* temp_s0 in update_block_replacement_slot_c */
 
 
-     /* extern */
-s32 Control_CD(); /* extern */
- /* extern */
- /* extern */
-                           /* extern */
-           /* extern */
-              /* extern */
-                /* extern */
-                          /* extern */
-                      /* extern */
-             /* extern */
-                 /* extern */
-                /* extern */
-                     /* extern */
-     /* extern */
- /* extern */
-      /* extern */
+
+s32 Control_CD();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* Advances the actor transition through turning, color blending, effects, and model replacement. */
 

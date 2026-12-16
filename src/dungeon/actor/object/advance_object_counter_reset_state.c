@@ -1,7 +1,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/town_object.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/object.h"

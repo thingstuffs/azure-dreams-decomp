@@ -4,7 +4,6 @@
 #include "shared/entity.h"
 #include "shared/vector.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/game_work.h"
 
 #include "sdk/libgpu.h"

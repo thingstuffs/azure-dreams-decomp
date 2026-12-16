@@ -4,7 +4,6 @@
 #include "modules/dungeon_native_abi.h"
 #include "shared/animation_views.h"
 #include "shared/entity.h"
-#include "m2c_compat.h"
 #include "records/Rec_func_800249DC_arg0.h"
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/effect/travel/linked_warp_projectile.h"

@@ -9,9 +9,6 @@
 #include "engine/scene.h"
 #include "dungeon/actor/depth_strip_projection_g00337.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 extern SpritePartCommand circular_segment_sprite_source[];
 

@@ -5,9 +5,6 @@
 #include "frontend/card/server_imports.h"
 #include "shared/object_node.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 /* Dual symbols at the same address force load-via-v1 / store-via-at RMW
  * (retail uses separate %hi materializations, not a reused base reg). */

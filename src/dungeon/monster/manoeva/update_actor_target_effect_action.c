@@ -3,7 +3,6 @@
 #include "shared/sprite_frame_state.h"
 #include "common.h"
 #include "dungeon/effect.h"
-#include "m2c_compat.h"
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
 #include "dungeon/monster/manoeva.h"

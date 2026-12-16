@@ -12,9 +12,6 @@
 #include "slus/animation_tick_data.h"
 #include "town/menu/state.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 extern s32 D_80126704;
 

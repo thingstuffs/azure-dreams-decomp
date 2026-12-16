@@ -7,11 +7,10 @@ struct ShopFirstCallbackObject;
 #include "town/shop/object.h"
 #include "shared/sprite_part_command.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "records/Rec_func_800B683C_arg0.h"
 
 extern SpritePartCommand *shop_monster_type_sprite_commands[4];
-/* extern */
+
 
 void initialize_positioned_display_templates(ItemMenuPart *owner, MenuDisplayBlock *display,
                                              ItemMenuDisplayPosition *vector, s32 x, s32 y, s32 z);

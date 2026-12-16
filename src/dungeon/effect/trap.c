@@ -19,7 +19,6 @@
 #include "dungeon/level/experience_data.h"
 #include "dungeon/entity_spawn_variant_data.h"
 #include "dungeon/item/monster_resource_slots_g00325.h"
-#include "m2c_compat.h"
 #include "shared/slus_callbacks.h"
 #include "shared/dungeon_status.h"
 #include "dungeon/item.h"
@@ -762,9 +761,6 @@ void update_bouncing_trap_effect(BouncingTrapEffectBody *effect, ObjectPosition 
 }
 #include "shared/entity_height_offsets.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 
@@ -1619,9 +1615,6 @@ snap_target_tile:
     return;
 }
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 /* Creates a dungeon object with two 5x5 value grids and sets its effect flags. */
 void * create_dual_grid_trap_effect(s32 center_x, s32 center_y, s16 unused_value, ActorRecord *unused_data, s32 reverse_offset)

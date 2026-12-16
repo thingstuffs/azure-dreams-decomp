@@ -2,7 +2,6 @@
 #include "dungeon/monster/ghosh/trail_emitter.h"
 #include "shared/object_node.h"
 #include "shared/object_flags.h"
-#include "m2c_compat.h"
 #include "shared/entity.h"
 
 

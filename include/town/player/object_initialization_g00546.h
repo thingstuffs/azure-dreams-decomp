@@ -10,8 +10,7 @@ struct ObjectPosition;
 #include "shared/town_handler_entries.h"
 #include "shared/town_object.h"
 #include "shared/town_handler.h"
-#include "town/player/object/entity_record_fields.h"                     /* extern */
-#include "m2c_compat.h"
+#include "town/player/object/entity_record_fields.h"
 
 
 #include "town/player/action_reset_data.h"

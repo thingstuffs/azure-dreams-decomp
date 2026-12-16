@@ -1,7 +1,6 @@
 #ifndef DUNGEON_OVL_190D6A4_H
 #define DUNGEON_OVL_190D6A4_H
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/object_flags.h"
 #include "sdk/libc.h"
 #include "dungeon/level.h"

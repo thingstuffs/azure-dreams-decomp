@@ -1,12 +1,11 @@
 #include "script_symbols.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "engine/object.h"
 #include "town/person/object.h"
 #include "town/person.h"
 #include "town/scene/object.h"
 
-#include "town/scene/object/unlink_scene_list_node_api.h"                      /* extern */
+#include "town/scene/object/unlink_scene_list_node_api.h"
 
 /* Advance two accumulators and invoke handlers when flag 0x8000 is set. */
 void advance_weedy_reaction(TownObjectRecord *context, ObjectPosition *accumulators, SpriteFrameState *flagState) {

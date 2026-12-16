@@ -1,6 +1,5 @@
 #include "common.h"
 #include "dungeon/monster/beldo_large.h"
-#include "m2c_compat.h"
 
 
 /* Clear the state value at 0x18 and increment the counter at 0x12. */

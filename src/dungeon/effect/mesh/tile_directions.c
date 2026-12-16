@@ -9,7 +9,6 @@
 #include "shared/game_work.h"
 #include "shared/dir_step.h"
 
-#include "m2c_compat.h"
 #include "slus/owned_800448BC.h"
 #include "dungeon/level.h"
 

@@ -6,9 +6,6 @@
 #include "shared/dungeon_moving_views.h"
 #include "sdk/libc.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 #include "engine/node/allocation.h"
 #include "engine/node.h"

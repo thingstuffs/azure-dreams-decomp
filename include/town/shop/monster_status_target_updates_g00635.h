@@ -5,9 +5,8 @@
 
 #include "town/shop/object.h"
 #include "common.h"
-#include "m2c_compat.h"
 
-/* extern */
+
 #include "engine/resource.h"
 #include "slus.h"
 /* Canonical global flags word shared by several sibling functions across

@@ -1,6 +1,5 @@
 /* Configure this callback using its own slot, table addresses and state constants. */
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/town_object.h"
 
 #include "town/person/object/object_entries_aliases.h"

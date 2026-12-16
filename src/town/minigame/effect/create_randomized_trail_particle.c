@@ -7,9 +7,6 @@
 #include "sdk/libc.h"
 #include "town/minigame/effect.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */

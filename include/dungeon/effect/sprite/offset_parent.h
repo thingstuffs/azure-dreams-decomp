@@ -2,7 +2,6 @@
 #define DUNGEON_OVL_1906F98_H
 #include "dungeon/effect/sprite/fading_entries.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
 #include "shared/object_flags.h"

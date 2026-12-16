@@ -1,7 +1,6 @@
 #include "town/player/initialize_record_with_handler_table_api.h"
 #include "common.h"
 #include "town/player/scene_action_setup.h"
-#include "m2c_compat.h"
 #include "town/player/motion.h"
 #include "shared/sprite_frame_state.h"
 #include "town/player/state.h"

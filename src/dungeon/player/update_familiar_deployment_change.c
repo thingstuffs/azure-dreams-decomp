@@ -16,7 +16,6 @@
 #include "shared/game_work.h"
 #include "shared/object_flags.h"
 #include "shared/dungeon_status.h"
-#include "m2c_compat.h"
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/player/state.h"
 #include "dungeon/player.h"

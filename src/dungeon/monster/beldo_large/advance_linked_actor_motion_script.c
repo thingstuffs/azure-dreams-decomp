@@ -77,10 +77,10 @@ static __inline__ Resource10DirectionOffset *script_direction_at(Resource10Direc
     return &base[(angle >> 9) & 7];
 }
 
-#include "engine/texture/select_indirect_table_entry_api.h"              /* extern */
-#include "engine/graphics/select_sprite_entry_api.h"         /* extern */
+#include "engine/texture/select_indirect_table_entry_api.h"
+#include "engine/graphics/select_sprite_entry_api.h"
 #include "slus.h"
-s32 ground_items_lack_special_pair();                      /* extern */
+s32 ground_items_lack_special_pair();
 extern Table32 beldo_direction_steps;
 extern Table32 beldo_script_velocity_steps;
 

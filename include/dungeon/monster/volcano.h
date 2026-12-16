@@ -27,7 +27,6 @@ struct ObjectPosition;
 #include "shared/tile_object.h"
 #include "shared/record_ptrs.h"
 #include "records/Rec_D_80082E80.h"
-#include "m2c_compat.h"
 #include "shared/object_flags.h"
 #include "shared/object_node.h"
 #include "shared/def_table.h"
@@ -59,23 +58,23 @@ extern u8 volcano_frame_set_6[8],volcano_frame_set_2[8];
 // Initialize object state and apply the table entry for its eight-way orientation.
 
 
-         /* extern */
+
 typedef struct E_80171E10_Ent E_80171E10_Ent;
- /* extern */
-                     /* extern */
-             /* extern */
-                          /* extern */
-                     /* extern */
- /* extern */
+
+
+
+
+
+
 
 /* Check movement conditions and initialize the actor action and directional animation. */
 
 
-         /* extern */
 
- /* extern */
-                          /* extern */
- /* extern */
+
+
+
+
 
 /* Update action state and start a directional animation if the actor passes the checks. */
 
@@ -95,20 +94,20 @@ typedef struct E_80171E10_Ent E_80171E10_Ent;
 
 
 
- /* extern */
-                      /* extern */
-                     /* extern */
-             /* extern */
+
+
+
+
 /* Advances the object state from entity flags and updates the actor. */
 
-/* extern */
-         /* extern */
-      /* extern */
-              /* extern */
-                      /* extern */
-                     /* extern */
-       /* extern */
-                      /* extern */
+
+
+
+
+
+
+
+
 
 
 
@@ -152,10 +151,10 @@ extern u8 volcano_frame_set_3[8],volcano_frame_set_2[8];
 
 /* Advance the action state and update the entity when action flags permit. */
 
-/* extern */
-                      /* extern */
- /* extern */
- /* extern */
+
+
+
+
 
 
 /* Update entity state and flags according to the state query result. */
@@ -169,7 +168,6 @@ typedef s32 E_80174084_M2C_UNK;
 
 
 
-#define NULL 0
 
 static __inline__ u16 offset_coord(u16 coord, u16 offset) {
     return coord + offset;
@@ -181,12 +179,11 @@ static __inline__ u16 set_flags(u16 value, u16 flags) {
 
 /* Spawns four effects with origin offsets, random rotation, and velocity based on the owner heading. */
 
-/* extern */
+
 
 /* Advances the counter, increments both fields for the first eight steps, and updates the record. */
 
 
-#define NULL 0
 
 /* Body of the growing gray sprite node made by create_gray_sprite_ahead: an update counter and the
  * source actor's facing direction (0-7) that picks the tile ahead. */

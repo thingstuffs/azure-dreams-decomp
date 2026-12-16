@@ -14,7 +14,6 @@
 #include "dungeon/item.h"
 #include "dungeon/effect.h"
 
-#include "m2c_compat.h"
 #include "shared/dungeon_floor.h"
 
 #include "dungeon/player/item.h"

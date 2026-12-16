@@ -2,7 +2,6 @@
 #include "common.h"
 #include "shared/object_links.h"
 #include "shared/object_flags.h"
-#include "m2c_compat.h"
 #include "frontend/settings.h"
 
 /* Propagates the linked record high flag to the record and global flags. */

@@ -1,7 +1,6 @@
 #ifndef DUNGEON_OVL_1966800_H
 #define DUNGEON_OVL_1966800_H
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/object_node.h"
 #include "shared/tile_object.h"
 #include "shared/record_ptrs.h"

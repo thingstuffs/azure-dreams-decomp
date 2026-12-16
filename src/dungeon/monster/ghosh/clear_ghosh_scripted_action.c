@@ -1,6 +1,5 @@
 #include "common.h"
 #include "dungeon/monster/ghosh.h"
-#include "m2c_compat.h"
 
 
 

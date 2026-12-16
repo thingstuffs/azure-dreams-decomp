@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/person/entity_display_owner_g00624.h"
 #include "engine/util.h"
 #include "town/shop.h"

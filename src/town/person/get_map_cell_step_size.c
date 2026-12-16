@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/map/position/read_map_cell_at_tile_g01115.h"
 #include "town/person.h"
 #include "town/map.h"

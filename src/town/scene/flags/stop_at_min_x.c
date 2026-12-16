@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/scene/flags.h"
 
 /* Sets the record flag and initializes the state with the supplied value. */

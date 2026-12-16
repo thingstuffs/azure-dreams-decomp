@@ -7,7 +7,6 @@
 #include "shared/entity_objects.h"
 #include "shared/record_ptrs.h"
 #include "shared/dungeon_status.h"
-#include "m2c_compat.h"
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/system.h"
 #include "dungeon/actor/status.h"
@@ -22,7 +21,7 @@
 
 
 
-/* extern */
+
 struct DroppedObjectMotionBody;
 extern s32 resolve_item_attack(struct DungeonItemEntry *request, void *record_data);
 #include "dungeon/player/state/clear_slot_and_update_linked_state_api.h"

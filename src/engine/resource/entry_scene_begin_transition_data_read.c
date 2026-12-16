@@ -1,6 +1,5 @@
 #include "common.h"
 #include "engine/effect/resource_transition.h"
-#include "m2c_compat.h"
 
 #include "engine/graphics.h"
 #include "engine/resource.h"

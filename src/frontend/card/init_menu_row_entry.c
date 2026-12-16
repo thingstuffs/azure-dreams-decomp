@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "frontend/card.h"
 #include "slus/display_commands.h"
 

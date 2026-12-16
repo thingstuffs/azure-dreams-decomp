@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/scene/flags.h"
 #include "town/scene/motion.h"
 #include "town.h"

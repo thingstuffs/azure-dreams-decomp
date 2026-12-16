@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/entity.h"
 #include "town/player/position.h"
 

@@ -1,7 +1,6 @@
 #ifndef DUNGEON_OVL_18BE820_H
 #define DUNGEON_OVL_18BE820_H
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/object_flags.h"
 #include "dungeon/effect/transform.h"
 

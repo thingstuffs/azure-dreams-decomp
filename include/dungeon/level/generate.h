@@ -5,7 +5,6 @@
 #include "dungeon/level/floor_flags.h"
 #include "dungeon/level/generation_cell.h"
 #include "modules/dungeon_floor_switch_owners.h"
-#include "m2c_compat.h"
 #include "shared/entity.h"
 #include "shared/game_work.h"
 #include "shared/game_state.h"
@@ -26,7 +25,6 @@
 #include "dungeon/level.h"
 #include "dungeon/level/room_count_data.h"
 #include "shared/dungeon_image_buffer.h"
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((u8 *)(expr) + (offset)))
 typedef struct {
     u8 kind;
     u8 layout;
@@ -66,7 +64,6 @@ typedef struct FloorLayoutHeader {
     u16 shift_y;
 } FloorLayoutHeader;
 
-#define M2C_SYNC() 0
 extern DungeonRoomEntry generation_region_cell_entries[][16];
 extern s32 generate_random_value(void);
 #include "modules/control_cd.h"

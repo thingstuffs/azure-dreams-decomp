@@ -5,7 +5,6 @@
 #include "shared/object_node.h"
 #include "shared/game_work.h"
 #include "shared/object_flags.h"
-#include "m2c_compat.h"
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/monster/glacier.h"
 #include "sdk/libgte.h"

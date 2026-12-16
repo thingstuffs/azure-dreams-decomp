@@ -1,9 +1,8 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/menu.h"
 #include "town/menu/catalog.h"
 
-/* extern */
+
 
 
 /* Advance the counter and invoke completion when it reaches the target, then reset the state. */

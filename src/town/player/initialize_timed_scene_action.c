@@ -1,6 +1,5 @@
 #include "shared/town_handler.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/town_object.h"
 #include "slus.h"
 #include "town/player.h"

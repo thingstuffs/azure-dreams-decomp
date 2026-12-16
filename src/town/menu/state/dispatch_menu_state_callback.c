@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/menu/state.h"
 #include "town/menu/randomized_effect_motion_g00570.h"
 #include "town/menu/state_callbacks_api.h"

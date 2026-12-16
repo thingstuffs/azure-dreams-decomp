@@ -2,7 +2,7 @@
 #include "shared/town_object.h"
 #include "shared/position_views.h"
 
-/* extern */
+
 
 
    /* arg1 in tick_countdown_toward_target */

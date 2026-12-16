@@ -3,9 +3,6 @@
 #include "dungeon/actor/object.h"
 #include "shared/record_ptrs.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 /* Return whether an enabled object has either linked object flagged with bit 0x10000. */

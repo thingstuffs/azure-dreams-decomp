@@ -4,7 +4,6 @@
 /* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800B3FDC. */
 
 #include "common.h"
-#include "m2c_compat.h"
 
 struct ObjectNodeHeader;
 struct ShopWindow;

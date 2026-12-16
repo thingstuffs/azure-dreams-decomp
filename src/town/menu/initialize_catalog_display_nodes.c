@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/menu/catalog.h"
 #include "shared/item_menu.h"
 #include "town/menu/catalog_parts.h"
@@ -7,9 +6,6 @@
 #include "town/menu.h"
 
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 #include "town/data.h"
 

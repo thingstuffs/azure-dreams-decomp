@@ -6,7 +6,6 @@
 #include "common.h"
 #include "shared/entity_objects.h"
 #include "shared/entity.h"
-#include "m2c_compat.h"
 struct TownObjectRecord;
 
 typedef struct TownPositionHistoryEntry {

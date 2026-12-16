@@ -11,9 +11,6 @@
 #include "dungeon/effect/particle.h"
 #include "slus.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 extern Table32 beldo_direction_steps;

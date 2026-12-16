@@ -4,11 +4,10 @@
 /* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800A2608, CL:town/func_800A265C, CL:town/func_800A2724. */
 
 #include "common.h"
-#include "m2c_compat.h"
 
-/* extern */
+
 #include "town/person/object.h"
-/* extern */
+
 #include "town/data.h"
 extern s32 town_record_capacities[];
 #include "town/scene/paired_value_dispatch_g00647.h"

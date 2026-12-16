@@ -2,7 +2,6 @@
 #include "shared/object_node.h"
 #include "shared/entity.h"
 #include "shared/record_ptrs.h"
-#include "m2c_compat.h"
 #include "dungeon/item.h"
 #include "dungeon/item/state.h"
 

@@ -9,9 +9,6 @@
 #include "town/minigame/brief_random_particle_body.h"
 #include "town/data.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 /* Spawns a gray sprite effect at a randomized offset from the origin. */

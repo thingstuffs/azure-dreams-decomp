@@ -5,7 +5,6 @@ struct TownPlayerRecord;
 /* Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - CL:town/func_80097264, CL:town/func_80097300. */
 
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/town_object.h"
 #include "shared/town_handler.h"
 #include "records/Rec_D_80082D58.h"

@@ -1,7 +1,6 @@
 #include "common.h"
-#include "m2c_compat.h"
 
-#include "frontend/libcard/card_boot_create_or_reset_message_dialog_api.h"   /* extern */
+#include "frontend/libcard/card_boot_create_or_reset_message_dialog_api.h"
 #include "frontend/libcard.h"
 
 /* Forwards the input value with 0xD and two zero arguments to card_boot_create_or_reset_message_dialog. */

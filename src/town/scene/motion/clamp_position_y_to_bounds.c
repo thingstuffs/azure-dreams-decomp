@@ -1,7 +1,6 @@
 #include "town/scene/flags.h"
 #include "shared/entity.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/scene/motion/offset_queries.h"
 #include "town/scene/motion.h"
 

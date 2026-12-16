@@ -228,7 +228,6 @@ void update_brightening_fading_effect(BrighteningFadeBody *effect, ObjectPositio
 
 
 
-#define NULL 0
 
 extern s32 brightening_effect_ellipse_parameters;
 extern struct DungeonParameters shared_effect_ellipse_parameters;
@@ -314,9 +313,6 @@ void update_shaking_tile_mesh(SettlingTileMeshBody *state, ObjectPosition *motio
  * counter before updating it. Both
  * paths preserve their counter stores. */
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 /* Allocate and initialize an object using the map cell at the supplied position. */
 void *create_settling_tile_object(s16 world_x, s16 world_y, s16 world_z, s16 coord_60)
@@ -759,7 +755,6 @@ s32 draw_seven_by_seven_tile_grid(TexturedCommand *tile_data, ObjectPosition *dr
     } while (row < 7);
     return 0;
 }
-#include "m2c_compat.h"
 
 /* Clears the 8-by-8 grid and initializes an object at the given position. */
 void create_animated_tile_grid(s16 x, s16 y, s16 z) {
@@ -975,9 +970,6 @@ s32 draw_linked_object_chain(void *payload, ObjectPosition *position, SpriteFram
     }
 }
 
-#ifndef NULL
-#define NULL 0
-#endif
 
    /* object in spawn_ballistic_tile_fragment_particle */
 
@@ -1923,9 +1915,6 @@ void interpolate_target_and_finish_transition(State *state, Target *target, Spri
     return;
 }
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 extern u8 linked_mesh_processor_address[];
 

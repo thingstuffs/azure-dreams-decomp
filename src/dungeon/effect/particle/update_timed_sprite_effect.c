@@ -373,7 +373,6 @@ next_record:
    `screen_base`, not through `screen` directly, or gcc materialises the array address again
    (`addiu $s0,$sp,0x18`) where retail copies the base register (`move $s0,$s7`). */
 #include "shared/slus_callbacks.h"
-#include "m2c_compat.h"
 
 
 

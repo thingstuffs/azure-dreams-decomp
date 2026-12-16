@@ -2,7 +2,6 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/slus_callbacks.h"
 #include "sdk/libc.h"
 #include "engine/node.h"

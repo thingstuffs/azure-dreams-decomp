@@ -10,7 +10,6 @@
 #include "shared/entity_objects.h"
 #include "shared/entity.h"
 #include "shared/record_ptrs.h"
-#include "m2c_compat.h"
 #include "dungeon/item/message.h"
 #include "dungeon/system.h"
 #include "dungeon/actor/status.h"

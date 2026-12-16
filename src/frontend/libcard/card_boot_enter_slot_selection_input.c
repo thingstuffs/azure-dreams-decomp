@@ -1,6 +1,5 @@
 #include "common.h"
 #include "shared/widget_views.h"
-#include "m2c_compat.h"
 
 #include "modules/main_server_ship_interfaces.h"
 #include "frontend/libcard.h"

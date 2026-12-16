@@ -5,9 +5,6 @@
 #include "engine/node.h"
 #include "town/minigame/object.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 /* Create a lit mesh at the supplied gym position and install its rotation callback. */
 void create_gym_mesh_object(ObjectPosition *position, s32 mesh_index, void *update, struct GymState *parent) {

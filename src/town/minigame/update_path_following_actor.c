@@ -5,7 +5,6 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/game_work.h"
-#include "m2c_compat.h"
 #include "records/Rec_D_80082E80.h"
 #include "engine/graphics.h"
 #include "slus.h"
@@ -21,7 +20,7 @@
 
 
 
-s32 rand();              /* extern */
+s32 rand();
 
 
 /* Updates path following, turning, sprite state, and ground movement. */

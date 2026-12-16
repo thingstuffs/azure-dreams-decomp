@@ -12,9 +12,6 @@
 #include "engine/scene.h"
 #include "dungeon/system.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 /* Updates the effect position, spawns eight objects per tick, and expires after a delay. */
 void update_radial_effect(RadialEffectState *effect) {

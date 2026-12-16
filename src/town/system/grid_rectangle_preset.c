@@ -5,7 +5,6 @@
 #include "shared/town_root.h"
 #include "town/player/coordinates.h"
 #include "town/map/variant_data.h"
-#include "m2c_compat.h"
 #include "town/player.h"
 
 /* Scales a tile target by 64, adds the grid origin and 32, then tests it against the current position. */

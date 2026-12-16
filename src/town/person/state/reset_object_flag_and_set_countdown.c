@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/person/state.h"
 #include "town/data.h"
 

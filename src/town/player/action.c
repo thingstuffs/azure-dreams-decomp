@@ -2,7 +2,6 @@
 #include "town/player/init_movement_action.h"
 #include "common.h"
 #include "shared/town_handler_entries.h"
-#include "m2c_compat.h"
 #include "shared/town_object.h"
 #include "town/player.h"
 #include "town/player/position_handlers.h"

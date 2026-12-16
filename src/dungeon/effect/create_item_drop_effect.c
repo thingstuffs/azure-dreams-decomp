@@ -9,9 +9,6 @@
 #include "engine/node.h"
 #include "dungeon/system.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 #include "dungeon/effect/tracked_sprite.h"
 #include "engine/menu.h"

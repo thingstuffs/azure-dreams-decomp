@@ -19,9 +19,6 @@
 #include "engine/entity.h"
 #include "dungeon/player/item.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 /* The restoration sprite grows, restores both familiars, then emits an
  * orbiting ring as the color fades. */
@@ -43,8 +40,8 @@ struct DungeonItemEntry;
 struct DroppedObjectMotionBody;
 s32 resolve_item_attack(struct DungeonItemEntry *request, void *record_data);
 void clear_item_slot(DungeonItemEntry *slot);
-/* extern */
-/* extern */
+
+
 extern s32 clipped_sprite_renderer_address(u8 *first_data, s32 link_value, struct SpriteFrameState *value_record);
 extern s32 D_800C1718[4];
 

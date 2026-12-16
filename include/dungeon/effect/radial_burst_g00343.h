@@ -11,9 +11,6 @@
 #include "sdk/libgte.h"
 #include "sdk/rand.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 typedef struct DungeonEffect {
     u8 pad0[2];

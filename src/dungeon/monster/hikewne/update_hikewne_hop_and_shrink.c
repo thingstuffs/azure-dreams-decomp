@@ -3,7 +3,7 @@
 #include "dungeon/actor/motion.h"
 #include "dungeon/monster/hikewne.h"
 
-/* extern */
+
 
 
 

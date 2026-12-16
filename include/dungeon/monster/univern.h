@@ -14,7 +14,6 @@
 #include "shared/record_ptrs.h"
 #include "records/Rec_func_800A9E70_arg0.h"
 #include "shared/entity.h"
-#include "m2c_compat.h"
 #include "records/Rec_D_80082E80.h"
 #include "shared/def_table.h"
 #include "shared/object_flags.h"

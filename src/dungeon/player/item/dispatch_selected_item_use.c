@@ -3,7 +3,6 @@
 #include "shared/tile_object.h"
 #include "dungeon/menu/state.h"
 #include "shared/object_node.h"
-#include "m2c_compat.h"
 #include "dungeon/item/actor_target.h"
 #include "dungeon/player.h"
 #include "dungeon/player/item.h"

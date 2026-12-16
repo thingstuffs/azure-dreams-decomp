@@ -19,7 +19,6 @@
 #include "shared/object_flags.h"
 #include "shared/object_node.h"
 #include "shared/dungeon_status.h"
-#include "m2c_compat.h"
 
 #include "records/Rec_func_8008ACDC_arg0.h"
 #include "records/Rec_D_80082E80.h"

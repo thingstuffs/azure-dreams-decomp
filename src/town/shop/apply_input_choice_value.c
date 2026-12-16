@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/shop.h"
 
 /* Processes the entry when its lookup returns a valid index. */

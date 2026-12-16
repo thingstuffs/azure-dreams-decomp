@@ -25,7 +25,7 @@ struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
-s16 sample_terrain_surface_height(u16, u16, s16);                   /* extern */
+s16 sample_terrain_surface_height(u16, u16, s16);
 extern void ghosh_action_resume_address(void);
 
 typedef struct S_8016B0E8_0 {

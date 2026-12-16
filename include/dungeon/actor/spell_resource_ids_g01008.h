@@ -21,7 +21,6 @@ struct ObjectPosition;
 #include "shared/object_node.h"
 #include "shared/tile_object.h"
 #include "shared/object_flags.h"
-#include "m2c_compat.h"
 #include "shared/dungeon_moving_views.h"
 #include "shared/slus_cd_callback.h"
 #include "shared/slus_callbacks.h"

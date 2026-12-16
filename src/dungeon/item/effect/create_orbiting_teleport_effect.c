@@ -9,9 +9,6 @@
 #include "sdk/libc.h"
 #include "dungeon/effect/mesh_callbacks_api.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 /*
  * Links the teleport effect to its owner and initializes its orbit and phase from the requested

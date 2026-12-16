@@ -1,6 +1,5 @@
 /* Recovered retail twin. */
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/town_object.h"
 #include "shared/town_handler.h"
 #include "town.h"

@@ -1,6 +1,5 @@
 #include "common.h"
 #include "dungeon/actor/state.h"
-#include "m2c_compat.h"
 
 
 /* Sets the actor's action to 8 with a timer of 0x40, clears its phase and action handler, and updates its flags. */

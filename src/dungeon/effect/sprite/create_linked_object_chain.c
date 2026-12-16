@@ -8,9 +8,6 @@
 #include "engine/node.h"
 #include "engine/scene.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
    /* header in create_linked_object_chain */
 

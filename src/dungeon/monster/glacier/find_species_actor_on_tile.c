@@ -4,9 +4,6 @@
 #include "shared/sprite_frame_state.h"
 #include "dungeon/monster/glacier.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 

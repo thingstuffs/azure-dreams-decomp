@@ -1,7 +1,6 @@
 #include "common.h"
 #include "shared/record_ptrs.h"
 #include "shared/entity.h"
-#include "m2c_compat.h"
 #include "dungeon/menu.h"
 #include "dungeon/menu/state.h"
 #include "dungeon/menu/object_table_initialization_g00375.h"

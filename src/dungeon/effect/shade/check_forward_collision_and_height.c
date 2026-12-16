@@ -1,6 +1,5 @@
 #include "common.h"
 #include "dungeon/actor/ability_eligibility.h"
-#include "m2c_compat.h"
 #include "shared/entity.h"
 #include "dungeon/level.h"
 #include "dungeon/effect/shade.h"

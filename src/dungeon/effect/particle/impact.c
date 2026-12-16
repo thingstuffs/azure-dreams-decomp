@@ -341,9 +341,6 @@ void update_impact_particle_slow_shrink(ImpactParticleWork *effect, ObjectPositi
 #include "shared/record_ptrs.h"
 #include "shared/dungeon_status.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 typedef struct ShrinkingEntryEffectBody {
     u8 pad_00[0x20];
@@ -470,7 +467,6 @@ void shrink_effect_and_spawn_particles(ShrinkingEntryEffectBody *effect, ObjectP
     }
 }
 
-#include "m2c_compat.h"
 
 /* Create and initialize an effect at the supplied position. */
 void create_shrinking_entry_particle_effect(ObjectNodeHeader *target, ObjectPosition *position) {

@@ -1,8 +1,7 @@
 #include "common.h"
 #include "shared/entity.h"
-#include "m2c_compat.h"
 
-s32 get_clamped_transform_coordinate(ObjectPosition *object);                          /* extern */
+s32 get_clamped_transform_coordinate(ObjectPosition *object);
 #include "town/person/object_setup.h"
 #include "town/player.h"
 #include "town/person/object.h"

@@ -1,7 +1,6 @@
 #include "common.h"
 #include "shared/object_flags.h"
 #include "shared/object_node.h"
-#include "m2c_compat.h"
 #include "dungeon/effect/particle.h"
 
 /* Decrement the record count and set record and global flags when it reaches zero. */

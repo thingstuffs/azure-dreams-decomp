@@ -9,13 +9,12 @@ struct SpriteFrameState;
 /* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800A7DDC. */
 
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/town_handler.h"
 #include "shared/entity.h"
 
 
 #include "engine/node.h"
-/* extern */
+
 extern u8 bicycle_ride_direction_frames[];
 
 /* Functions defined in this translation unit. */

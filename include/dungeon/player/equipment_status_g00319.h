@@ -6,7 +6,6 @@
 #include "shared/entity.h"
 #include "shared/dungeon_item_entries.h"
 #include "dungeon/player/actor_sprite_sources.h"
-#include "m2c_compat.h"
 
 extern u8 equip_bag_full_lead_text[];
 extern u8 equip_bag_full_suffix_text[];

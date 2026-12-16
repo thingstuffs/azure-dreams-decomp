@@ -5,9 +5,6 @@
 #include "town/minigame/effect.h"
 #include "town/scene/collection.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 /* Creates an effect with two vectors, two colors, and the supplied parameters. */
 void create_paired_vector_color_effect(void *effect_param, const CollectionLineVector *vectors,

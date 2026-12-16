@@ -1,6 +1,5 @@
 #include "common.h"
 #include "shared/record_ptrs.h"
-#include "m2c_compat.h"
 #include "dungeon/player.h"
 
 /* Store the value with bit 15 set in the indexed entry's linked record. */

@@ -1,6 +1,5 @@
 #include "common.h"
 #include "shared/resident_resources.h"
-#include "m2c_compat.h"
 #include "slus.h"
 #include "town/shop.h"
 #include "town/shop/shop_window_layout_g00610.h"

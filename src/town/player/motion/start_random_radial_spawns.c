@@ -1,7 +1,6 @@
 #include "common.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
-#include "m2c_compat.h"
 #include "shared/dungeon_delay_views.h"
 #include "town/player/motion.h"
 #include "town/person.h"

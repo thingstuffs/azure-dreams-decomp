@@ -8,7 +8,6 @@
 #include "shared/entity.h"
 #include "shared/dungeon_moving_views.h"
 #include "shared/object_flags.h"
-#include "m2c_compat.h"
 #include "engine/node.h"
 
 #include "shared/sprite_frame_state.h"

@@ -2,7 +2,6 @@
 #ifndef DUNGEON_ENGINE_ENTITY_PANEL_H
 #define DUNGEON_ENGINE_ENTITY_PANEL_H
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/entity.h"
 #include "shared/entity_height_offsets.h"
 #include "shared/game_work.h"

@@ -168,10 +168,10 @@ void destroy_monster_status_object(struct ObjectNodeHeader *object);
 
 void release_storage_item_menu(struct ObjectNodeHeader *object);
 
-/* extern */
+
 ObjectNodeHeader *create_item_menu_display_controller(ItemMenuStateNode *owner, s32 position, s32 x, s32 y, DungeonItemEntry *entry);
 
-/* extern */
+
 struct ShopFirstCallbackObject;
 s32 queue_monster_status_reload(struct ShopFirstCallbackObject *);
 

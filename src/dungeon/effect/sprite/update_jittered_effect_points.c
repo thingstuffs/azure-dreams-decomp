@@ -319,7 +319,6 @@ void advance_target_chasing_emitter(JitteredPointSequenceBody *object, ObjectPos
     }
 }
 
-#include "m2c_compat.h"
 #include "shared/dungeon_moving_views.h"
 
 

@@ -1,9 +1,8 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/position_views.h"
 #include "town/player/object.h"
 
-/* extern */
+
 
    /* arg0 in tick_countdown_and_initialize_object */
 

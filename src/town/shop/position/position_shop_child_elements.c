@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/shop/shop_window_layout_g00610.h"
 #include "town/shop/position.h"
 

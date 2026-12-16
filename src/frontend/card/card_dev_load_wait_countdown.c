@@ -1,6 +1,5 @@
 #include "common.h"
 #include "shared/object_node.h"
-#include "m2c_compat.h"
 #include "frontend/card.h"
 #include "main/data.h"
 #include "frontend/card/load.h"

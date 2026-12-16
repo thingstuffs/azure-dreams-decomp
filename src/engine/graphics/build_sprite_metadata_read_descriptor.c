@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 
 /* manual g1 strike 2: preserve the incoming second argument through the call */
 #include "engine/graphics.h"

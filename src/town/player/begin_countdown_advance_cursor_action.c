@@ -2,13 +2,12 @@
 #include "common.h"
 #include "town/player/action_reset_data.h"
 #include "shared/town_handler_entries.h"
-#include "m2c_compat.h"
 #include "shared/town_object.h"
 #include "town/player.h"
 #include "town/player/position_handlers.h"
 #include "town/player/object.h"
 
-#include "town/player/object/entity_record_fields.h"                     /* extern */
+#include "town/player/object/entity_record_fields.h"
 
 /* Initializes an object with default state and clears the shared flag. */
 void begin_countdown_advance_cursor_action(TownPlayerRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {

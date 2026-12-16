@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/entity.h"
 #include "town/scene/flags.h"
 /* Set the state flag, initialize the object's fixed-point value, and clear its paired field. */

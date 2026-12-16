@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/devkit.h"
 
 /* Writes back the state byte at offset 0x0E and returns the input value. */

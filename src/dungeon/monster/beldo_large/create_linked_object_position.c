@@ -8,9 +8,6 @@
 #include "engine/node/allocation.h"
 #include "engine/node.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 #include "engine/menu.h"

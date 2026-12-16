@@ -12,9 +12,6 @@ struct TownPlayerRecord;
 #include "shared/sprite_frame_state.h"
 
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 extern void initialize_actor_action_state(struct TownPlayerRecord *object, ObjectPosition *state, struct SpriteFrameState *sprite);
 void initialize_action_object(struct TownPlayerRecord *record, struct ObjectPosition *ptr, struct SpriteFrameState *sprite);

@@ -8,7 +8,6 @@
 #include "dungeon/actor/status.h"
 #include "engine/node/allocation.h"
 #ifndef NULL
-#define NULL 0
 void update_noise_behavior(ActorRecord *motion, ObjectPosition *render_ctx, SpriteFrameState *map_entity, ActorRecord *actor);
 /* Draw callback copy of queue_projected_mesh_points_and_texture_packets. */
 s32 func_80170D2C(u8 *node_data, u16 *position);

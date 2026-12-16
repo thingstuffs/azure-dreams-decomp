@@ -1,6 +1,5 @@
 #include "common.h"
 #include "shared/entity.h"
-#include "m2c_compat.h"
 #include "shared/object_node.h"
 #include "town/scene/motion.h"
 #include "town/data.h"

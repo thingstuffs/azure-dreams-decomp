@@ -9,9 +9,6 @@
 #include "dungeon/effect/motion.h"
 #include "dungeon/effect/shade.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 #include "dungeon/effect/sprite/shared_entries.h"
 

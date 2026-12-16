@@ -11,7 +11,6 @@
 
 void (*const dungeon_18d6800_entry)(ReachableTileTravelBody *, ObjectPosition *, SpriteFrameState *) = advance_movement_toward_reachable_tile;
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/entity.h"
 
 /* Adds a random gain to the target actor's pending HP delta (doubled when its HP is odd), then caps and applies it. */
@@ -52,9 +51,6 @@ void lower_animated_sprite(ColoredOffsetSpriteBody *counter_state, ObjectPositio
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 #include "dungeon/effect/sprite/shared_entries.h"

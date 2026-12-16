@@ -353,7 +353,7 @@ void create_timed_status_object(void) {
 #include "shared/entity.h"
 #include "records/Rec_func_800A5DFC_arg1.h"
 
-/* extern */
+
 
 /* Applies damage capped to leave one HP and displays the hit effect when applicable. */
 void apply_poison_damage(ActorRecord *entity, ObjectPosition *effect_pos) {
@@ -736,7 +736,7 @@ void clear_pending_action_event(void) {
     }
 }
 
-s32 generate_random_value(void);                             /* extern */
+s32 generate_random_value(void);
 
 /* Combine the adjusted input divided by four with the helper result low bits. */
 s32 get_random_scaled_value(s16 input_value) {

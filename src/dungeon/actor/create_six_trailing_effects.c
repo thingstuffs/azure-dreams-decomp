@@ -6,7 +6,6 @@
 #include "shared/entity.h"
 #include "common.h"
 #include "shared/object_node.h"
-#include "m2c_compat.h"
 #include "engine/node/allocation.h"
 #include "engine/node.h"
 #include "dungeon/actor.h"

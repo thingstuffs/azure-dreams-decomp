@@ -1,7 +1,6 @@
 /* Recovered retail twin. */
 #include "common.h"
 #include "town/player/action_reset_data.h"
-#include "m2c_compat.h"
 #include "shared/town_object.h"
 #include "shared/town_handler.h"
 

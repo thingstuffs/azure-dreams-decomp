@@ -1,6 +1,5 @@
 #include "shared/town_event_state.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/scene/event.h"
 #include "town/data.h"
 #include "town/player/state.h"

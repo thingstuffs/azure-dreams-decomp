@@ -1,6 +1,6 @@
 #include "common.h"
 
-#include "frontend/libcard/card_boot_create_or_reset_message_dialog_api.h"   /* extern */
+#include "frontend/libcard/card_boot_create_or_reset_message_dialog_api.h"
 #include "frontend/libcard.h"
 
 /* Initializes a request with selector 0 and mode 1. */

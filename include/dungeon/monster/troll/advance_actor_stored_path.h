@@ -26,9 +26,6 @@
 #include "shared/actor_status.h"
 #include "shared/object_node.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 

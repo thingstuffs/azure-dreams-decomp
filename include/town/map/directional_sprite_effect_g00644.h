@@ -16,7 +16,6 @@ struct SpriteFrameState;
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
 #include "shared/game_work.h"
-#include "m2c_compat.h"
 #include "shared/vector.h"
 #include "shared/object_flags.h"
 #include "records/Rec_D_80082E80.h"
@@ -29,17 +28,17 @@ struct Dst;
 
 struct Elem;
 
-/* extern */
 
-/* extern */
 
-/* extern */
-/* extern */
-/* extern */
+
+
+
+
+
 extern void D_800BC6CC();
 #include "shared/sprite_source.h"
 extern SpriteSourceEntry town_directional_sprite_entries[];
-/* extern */
+
 extern void D_800BC764();
 extern s32 D_800D20E4;
 

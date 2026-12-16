@@ -1,6 +1,5 @@
 #include "town/person/effects.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/object_index_slots.h"
 #include "shared/town_object.h"
 #include "slus.h"

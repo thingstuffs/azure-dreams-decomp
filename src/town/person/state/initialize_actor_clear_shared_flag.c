@@ -1,10 +1,9 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/town_object.h"
 #include "town/person/state.h"
 #include "town/person.h"
 
-#include "town/person/object/initialize_object_entries_api.h"          /* extern */
+#include "town/person/object/initialize_object_entries_api.h"
 #include "shared/object_node.h"
 #include "town/person/action_heading_tables.h"
 

@@ -13,7 +13,6 @@ struct ObjectNodeHeader;
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_node.h"
-#include "m2c_compat.h"
 
 #include "slus/gp_shared_81510.h"
 #include "dungeon/actor/state.h"

@@ -1,7 +1,6 @@
 #include "common.h"
 #include "town/scene/collection.h"
 #include "shared/object_node.h"
-#include "m2c_compat.h"
 #include "town/scene/dialogue.h"
 #include "town/data.h"
 

@@ -4,7 +4,6 @@
 
 #include "common.h"
 #include "shared/menu_display.h"
-#include "m2c_compat.h"
 #include "shared/object_node.h"
 #include "shared/object_flags.h"
 #include "engine/node/registration.h"
@@ -42,7 +41,7 @@ typedef struct DungeonMenuSetupBody {
     s32 unk_5C;
 } DungeonMenuSetupBody;
 
-/* extern */
+
 extern void *dungeon_menu_element_record_lists; /* first of nine command pointers */
 extern MenuDisplayBlock dungeon_menu_element_blocks[9];
 extern DisplayPositionWords dungeon_menu_element_vectors[9];

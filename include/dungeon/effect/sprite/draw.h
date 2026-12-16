@@ -2,7 +2,6 @@
 #define DUNGEON_OVL_191284C_H
 #include "common.h"
 #include "sdk/libgte_matrix.h"
-#include "m2c_compat.h"
 #include "shared/gpu_packets.h"
 #include "shared/game_work.h"
 #include "dungeon/effect/spell_effect.h"

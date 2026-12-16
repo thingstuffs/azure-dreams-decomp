@@ -1,6 +1,5 @@
 #include "script_symbols.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
 #include "town/scene/event.h"

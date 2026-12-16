@@ -4,7 +4,6 @@
 #include "shared/actor_action_flags.h"
 #include "shared/sys_flags.h"
 #include "shared/dungeon_status.h"
-#include "m2c_compat.h"
 #include "shared/entity.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/actor/state.h"

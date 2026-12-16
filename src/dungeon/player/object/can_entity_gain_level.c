@@ -410,7 +410,6 @@ loop_0:
     }
 }
 
-#include "m2c_compat.h"
 
 
 /* Lower an entity by one level, adjust its stats and spells, and optionally show a message. */
@@ -823,9 +822,6 @@ void accumulate_experience_award(ActorRecord *record, u16 amount)
     dungeon_floor_flags |= 0x100000;
 }
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 

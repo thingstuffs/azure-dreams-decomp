@@ -17,9 +17,6 @@
 #include "dungeon/item.h"
 #include "dungeon/item/actor_target.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 

@@ -10,9 +10,6 @@
 #include "sdk/libgte.h"
 #include "sdk/libgpu_packets.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 /* Transform sprite quads, clip them to the screen, and link visible packets into the ordering table. */
 void draw_sprite_clipped(void *context, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias)

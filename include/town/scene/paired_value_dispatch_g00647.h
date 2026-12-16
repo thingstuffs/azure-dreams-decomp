@@ -5,10 +5,9 @@
 
 #include "common.h"
 #include "shared/object_node.h"
-#include "m2c_compat.h"
 
 
-/* extern */
+
 
 extern s16 paired_scene_flag_ids[66];
 extern s16 scene_resident_flag_ids[66];

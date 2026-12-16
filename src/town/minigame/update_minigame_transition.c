@@ -4,7 +4,6 @@
 #include "town/minigame/object.h"
 #include "town/minigame/effect.h"
 
-#include "m2c_compat.h"
 #include "shared/item_menu.h"
 
 /* Updates the object transition state, height, and display values. */

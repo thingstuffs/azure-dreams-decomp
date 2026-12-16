@@ -17,7 +17,6 @@ struct ObjectPosition;
 #include "common.h"
 #include "shared/action_handler_tables_data.h"
 #include "town/scene/collision.h"
-#include "m2c_compat.h"
 #include "shared/entity.h"
 #include "shared/entity_objects.h"
 #include "shared/game_work.h"

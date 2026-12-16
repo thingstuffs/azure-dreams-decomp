@@ -4,12 +4,8 @@
 #include "dungeon/effect/mesh.h"
 #include "common.h"
 #include "engine/node/registration.h"
-#include "m2c_compat.h"
 #include "sdk/rand.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 

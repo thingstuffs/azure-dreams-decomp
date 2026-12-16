@@ -6,9 +6,6 @@
 #include "town/map/animation.h"
 #include "town/map/short_lived_particle.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 typedef struct {
     u8 pad00[4];

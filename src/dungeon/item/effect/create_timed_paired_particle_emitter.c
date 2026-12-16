@@ -8,9 +8,6 @@
 #include "dungeon/system.h"
 #include "engine/node.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
    /* arg0 in create_timed_paired_particle_emitter */
 

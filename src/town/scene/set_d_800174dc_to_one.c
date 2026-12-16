@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 
 #include "town/scene.h"
 /* Stores 1 in D_800174DC. */

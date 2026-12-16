@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/player/item.h"
 #include "town/player/state.h"
 #include "town/player.h"

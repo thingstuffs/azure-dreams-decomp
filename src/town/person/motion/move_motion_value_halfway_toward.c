@@ -1,6 +1,5 @@
 #include "common.h"
 #include "shared/entity_objects.h"
-#include "m2c_compat.h"
 #include "shared/dungeon_delay_views.h"
 #include "town/person/motion.h"
 #include "town/menu/indexed_effect_vectors_g00583.h"

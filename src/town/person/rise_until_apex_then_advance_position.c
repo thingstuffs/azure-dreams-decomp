@@ -1,12 +1,11 @@
 #include "town/person/motion.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/entity.h"
 #include "shared/town_object.h"
 #include "town/person.h"
 #include "town/player.h"
 
-#include "town/person/object/initialize_object_entries_api.h"  /* extern */
+#include "town/person/object/initialize_object_entries_api.h"
 #include "town/person/object_setup.h"
 #include "town/person/airborne_heading_tables.h"
 

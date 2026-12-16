@@ -1,6 +1,5 @@
 #include "common.h"
 #include "slus/gp_d92c_owned.h"
-#include "m2c_compat.h"
 #include "engine/movie.h"
 #include "engine/scene.h"
 #include "town/scene.h"

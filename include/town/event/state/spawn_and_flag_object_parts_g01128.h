@@ -8,7 +8,6 @@
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/vector.h"
-#include "m2c_compat.h"
 #include "shared/slus_callbacks.h"
 #include "shared/object_flags.h"
 #include "shared/entity.h"
@@ -20,9 +19,6 @@
 #include "slus.h"
 #include "town/menu/window.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 /* One part's pair in randomized_effect_part_callbacks: the node update callback and the body's secondary
  * callback, both passed to create_town_effect_object. */

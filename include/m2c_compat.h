@@ -7,9 +7,6 @@ typedef float f32;
 typedef double f64;
 typedef long long s64;
 typedef unsigned long long u64;
-#ifndef NULL
-#define NULL 0
-#endif
 /*
  * This header contains macros emitted by m2c in "valid syntax" mode,
  * which can be enabled by passing `--valid-syntax` on the command line.

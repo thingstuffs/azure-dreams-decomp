@@ -3,15 +3,11 @@
 struct ObjectPosition;
 #include "common.h"
 #include "dungeon/effect/particle.h"
-#include "m2c_compat.h"
 #include "shared/object_flags.h"
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
 #include "engine/node.h"
 #include "sdk/libgpu.h"
-#ifndef NULL
-#define NULL 0
-#endif
 
 typedef struct {
     u8 pad_00[0x20];

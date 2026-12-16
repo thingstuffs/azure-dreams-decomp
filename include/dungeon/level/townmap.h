@@ -8,7 +8,6 @@ struct ObjectNodeHeader;
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
-#include "m2c_compat.h"
 #include "shared/entity_objects.h"
 #include "shared/game_work.h"
 #include "shared/object_flags.h"

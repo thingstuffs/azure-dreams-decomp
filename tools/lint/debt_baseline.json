@@ -1,4 +1,4 @@
-{"by_class":{"generated_layouts":431,"goto":223,"local_externs":1837,"m2c_macros":216,"pointer_casts":5093,"sign_views":763,"volatile":47},"by_file":{
+{"by_class":{"generated_layouts":431,"goto":223,"local_externs":1837,"m2c_macros":214,"pointer_casts":5093,"sign_views":763,"volatile":47},"by_file":{
 "src/dungeon":{
 "D_80283000.c":[150,{"<global>":[150,0,0,0,0,0,13]}],
 "D_80283034.c":[200,{"<global>":[200,0,0,0,0,0,18]}],
@@ -77,7 +77,7 @@
 "alternate_effect_shade_and_decay.c":[205,{"alternate_effect_shade_and_decay#1":[205,0,0,0,0,0,1]}],
 "create_owner_linked_pulsing_effect.c":[457,{"<global>":[13,2,0,1]}],
 "effect.c":[8055,{"<global>":[116,2,1],"create_dropped_item_object#1":[380,0,0,0,0,0,1],"mark_category_items#1":[230,0,0,0,0,0,2],"place_item_at_valid_floor_position#1":[281,0,0,0,0,0,1],"remove_floor_items_at_tile#1":[129,0,0,0,0,0,1],"render_floor_items#1":[2108,0,0,0,0,0,13,1],"select_random_eligible_item_entry#1":[301,0,0,0,0,0,6],"snapshot_item_flag_bitmap#1":[229,0,1,0,0,0,2],"update_dropped_object_motion#1":[1851,0,0,0,1,0,12],"update_floor_object_motion#1":[330,0,0,0,0,0,1]}],
-"render_actor_sprite_parts.c":[2438,{"<global>":[226,0,2,2],"render_actor_sprite_parts#1":[2212,0,2,0,0,0,20]}],
+"render_actor_sprite_parts.c":[2438,{"<global>":[226,0,2],"render_actor_sprite_parts#1":[2212,0,2,0,0,0,20]}],
 "update_owner_linked_pulsing_effect.c":[529,{"<global>":[16,0,1],"update_owner_linked_pulsing_effect#1":[513,0,1,0,0,0,2]}]
 },
 "src/dungeon/actor/motion":{

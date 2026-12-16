@@ -1,6 +1,5 @@
 #include "common.h"
 #include "town/scene/script_hooks.h"
-#include "m2c_compat.h"
 #include "town/scene.h"
 
 /* Stores D_80017800 in D_800178D0. */

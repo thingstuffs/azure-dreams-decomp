@@ -5,7 +5,6 @@
 #include "dungeon/level/experience_data.h"
 #include "dungeon/item/monster_resource_slots_g00325.h"
 #include "modules/dungeon_floor_switch_owners.h"
-#include "m2c_compat.h"
 #include "shared/dungeon_item_entries.h"
 #include "shared/record_ptrs.h"
 #include "shared/dungeon_floor.h"

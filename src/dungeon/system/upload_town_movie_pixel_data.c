@@ -1,7 +1,6 @@
 #include "slus/map_state.h"
 #include "common.h"
 #include "slus/town_map_selection_data.h"
-#include "m2c_compat.h"
 #include "engine/movie.h"
 #include "dungeon/system.h"
 

@@ -1,7 +1,7 @@
 #include "common.h"
 #include "sdk/libgpu.h"
 
-s32 get_cached_catalog_glyph(); /* Unprototyped: retail call extends the result to this declared width; no shared prototype keeps it */                             /* extern */
+s32 get_cached_catalog_glyph(); /* Unprototyped: retail call extends the result to this declared width; no shared prototype keeps it */
 
 typedef struct S_801239B8_0 {
     u8 unk_00;

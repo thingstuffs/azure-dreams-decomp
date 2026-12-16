@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/item_menu.h"
 #include "shared/dungeon_item_entries.h"
 #include "engine/menu.h"

@@ -1,7 +1,6 @@
 #include "modules/dungeon_ovl_19cc800.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/effect/travel.h"
-#include "m2c_compat.h"
 #include "shared/gpu_packets.h"
 #include "shared/sprite_source.h"
 #include "engine/graphics/sprite_scratch.h"
@@ -203,9 +202,6 @@ void advance_effect_phases(WarpPhaseEffectBody *object, ObjectPosition *record, 
 }
 
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 /* Position block (three 4-byte slots, only the second halfword of each is used). */
 
@@ -405,9 +401,6 @@ void run_warp_cutscene(WarpTrailMotion *motion, Position *position, u8 *color)
 }
 
 
-#ifndef NULL
-#define NULL 0
-#endif
 
    /* src in func_819AD1DC */
 
@@ -634,7 +627,6 @@ void create_warp_follower_sprite(ObjectNodeHeader *owner, s16 angle) {
     }
 }
 
-#include "m2c_compat.h"
 
 
 s32 rsin(s32);
@@ -1103,9 +1095,6 @@ s32 draw_warp_pieces(AnimFrame *frame, ObjectPosition *position, SpriteFrameStat
 }
 
 
-#ifndef NULL
-#define NULL 0
-#endif
 
    /* arg1 in create_fading_copy_effect */
 
@@ -1283,9 +1272,6 @@ void fade_warp_color_by_quarter(void *record, ObjectPosition *unused, SpriteFram
 }
 
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 typedef struct Coord {
     s16 unk0;

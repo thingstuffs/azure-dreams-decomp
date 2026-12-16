@@ -1,10 +1,9 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/town_object.h"
 #include "town/scene/object.h"
 #include "town/event/object.h"
 
-#include "town/scene/object/unlink_scene_list_node_api.h"                      /* extern */
+#include "town/scene/object/unlink_scene_list_node_api.h"
 #include "shared/town_state.h"
 #include "town/event/motion.h"
 struct Actor;

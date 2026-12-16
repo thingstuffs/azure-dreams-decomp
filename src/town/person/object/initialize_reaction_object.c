@@ -4,7 +4,7 @@
 #include "shared/town_object.h"
 #include "town/person/object.h"
 
-#include "town/person/object/initialize_object_entries_api.h"          /* extern */
+#include "town/person/object/initialize_object_entries_api.h"
 extern M2C_UNK D_800C9864;
 extern s32 primary_reaction_entries[];
 

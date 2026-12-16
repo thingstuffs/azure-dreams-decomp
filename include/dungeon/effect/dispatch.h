@@ -3,7 +3,6 @@
 #define DUNGEON_ENGINE_EFFECT_DISPATCH_H
 #include "common.h"
 #include "dungeon/level/direction_offsets.h"
-#include "m2c_compat.h"
 #include "records/Rec_D_80082E80.h"
 #include "shared/dungeon_floor.h"
 #include "shared/dungeon_status.h"

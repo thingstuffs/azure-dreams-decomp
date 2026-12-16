@@ -242,9 +242,6 @@ loop_0:
 #include "shared/object_flags.h"
 #include "shared/dungeon_moving_views.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 typedef struct ShortVec {
     s16 x;
@@ -449,7 +446,6 @@ void update_blinking_sprite_flash(BlinkingFlashBody *state, ObjectPosition *unus
     }
     primitive->color.word = 0x00101010;
 }
-#include "m2c_compat.h"
 
 
 extern void update_blinking_sprite_flash(BlinkingFlashBody *state, ObjectPosition *unused, SpriteFrameState *primitive);
@@ -1357,9 +1353,6 @@ void *create_item_target_selector(DungeonItemEntry *selection_data) {
     return objects[0];
 }
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 /* Test flag 0x20000 for a valid object outside the excluded state. */
@@ -2569,9 +2562,6 @@ void create_wrapped_texture_scroll(s16 value) {
     }
 }
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 /* Register the draw and update callbacks against the supplied sprite owner. */
 ObjectNodeHeader *create_tracked_effect(ObjectNodeHeader *owner, s16 mode, void *frame_table_slot, void *unused)
@@ -2598,9 +2588,6 @@ ObjectNodeHeader *create_tracked_effect(ObjectNodeHeader *owner, s16 mode, void 
     return object;
 }
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 extern ObjectNodeHeader *active_node_list_head;
 

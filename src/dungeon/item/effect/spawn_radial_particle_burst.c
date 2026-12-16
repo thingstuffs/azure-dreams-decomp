@@ -3,15 +3,11 @@
 #include "shared/sprite_frame_state.h"
 #include "common.h"
 #include "shared/dungeon_sprite_data.h"
-#include "m2c_compat.h"
 #include "shared/slus_callbacks.h"
 #include "dungeon/item/effect.h"
 #include "dungeon/item.h"
 #include "sdk/libgte.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 extern void register_node(void *, u8 *, s32, void *);
 

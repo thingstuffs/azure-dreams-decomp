@@ -11,9 +11,6 @@
 #include "engine/node/allocation.h"
 #include "dungeon/data.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 

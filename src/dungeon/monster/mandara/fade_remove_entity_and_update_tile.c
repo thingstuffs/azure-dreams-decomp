@@ -3,7 +3,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/object_flags.h"
 #include "shared/dungeon_status.h"
-#include "m2c_compat.h"
 #include "records/Rec_D_80083460.h"
 #include "records/Rec_D_80082E80.h"
 #include "dungeon/actor.h"

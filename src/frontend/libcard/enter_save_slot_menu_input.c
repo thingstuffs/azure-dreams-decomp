@@ -3,7 +3,6 @@
 #include "frontend/libcard/message.h"
 #include "common.h"
 #include "shared/widget_views.h"
-#include "m2c_compat.h"
 #include "frontend/libcard.h"
 #include "frontend/libcard/resource.h"
 

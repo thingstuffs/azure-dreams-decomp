@@ -18,9 +18,6 @@
 #include "engine/entity.h"
 #include "engine/object.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 #include "engine/texture/select_indirect_table_entry_api.h"

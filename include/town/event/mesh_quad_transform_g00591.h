@@ -4,7 +4,6 @@
 /* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800AC7B4, CL:town/func_800AC8E4, CL:town/func_800AC908, CL:town/func_800AC9AC, PD:town/engine:80100D18, PD:town/engine:80100D1C, PD:town/engine:80100D40. */
 
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/game_work.h"
 #include "shared/entity.h"
 #include "sdk/libgte_matrix.h"
@@ -43,7 +42,7 @@ typedef struct S_func_800AC9AC_3 {
     u16 unk_22;
 } S_func_800AC9AC_3;
 
-/* extern */
+
 extern s32 mesh_transform_translation[4];
 extern void add_entity_position_to_menu_vector(SVECTOR *components, Fixed1616 increments[3]);
 

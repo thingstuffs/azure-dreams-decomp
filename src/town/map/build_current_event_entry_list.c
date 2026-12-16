@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/map.h"
 #include "town/data.h"
 #include "town/map/event_entry_data.h"

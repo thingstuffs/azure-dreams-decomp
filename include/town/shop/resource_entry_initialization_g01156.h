@@ -8,7 +8,6 @@
 /* Resource entry initialization declarations. */
 /* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800B5204. */
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/object_node.h"
 #include "shared/object_flags.h"
 #include "shared/item_menu.h"
@@ -31,11 +30,11 @@ typedef struct ItemMenuInputObject {
 } ItemMenuInputObject;
 
 s32 func_800B0718(void);
-/* extern */
-/* extern */
-/* extern */
-/* extern */
-/* extern */
+
+
+
+
+
 void handle_item_move_menu_input(ItemMenuInputObject *menu);
 extern void func_800B3A80(s32);
 extern void release_storage_owner_menu(ObjectNodeHeader *object);

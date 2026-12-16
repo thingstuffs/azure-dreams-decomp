@@ -3,7 +3,6 @@
 #include "common.h"
 #include "dungeon/actor/motion.h"
 #include "shared/dir_step.h"
-#include "m2c_compat.h"
 #include "shared/entity.h"
 #include "dungeon/level.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"

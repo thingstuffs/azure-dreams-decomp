@@ -3,7 +3,6 @@
 #include "shared/actor_status_ids.h"
 #include "common.h"
 #include "dungeon/system/random.h"
-#include "m2c_compat.h"
 #include "dungeon/item.h"
 #include "dungeon/menu.h"
 #include "dungeon/system.h"

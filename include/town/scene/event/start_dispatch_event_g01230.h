@@ -9,7 +9,6 @@
 #include "shared/town_event_state.h"
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
-#include "m2c_compat.h"
 #include "script_symbols.h"
 
 extern void func_8001E578(s32 id);

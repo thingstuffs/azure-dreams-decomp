@@ -15,9 +15,6 @@
 #include "town/data.h"
 #include "engine/node/registration.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
    /* prim in create_minigame_display_objects */
 

@@ -1,6 +1,5 @@
 #include "common.h"
 #include "shared/dungeon_status.h"
-#include "m2c_compat.h"
 #include "dungeon/monster/hikewne.h"
 
 #include "dungeon/player/object/action_state.h"

@@ -11,9 +11,6 @@
 #include "town/scene.h"
 #include "town/minigame/state.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 

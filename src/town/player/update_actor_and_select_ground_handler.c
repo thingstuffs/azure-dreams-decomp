@@ -1,14 +1,13 @@
 #include "town/player/position_handlers.h"
 #include "shared/position_query.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/entity.h"
 #include "town/player/coordinates.h"
 #include "town/player.h"
 #include "town/player/object.h"
 
-#include "town/player/compute_and_clamps_vector_based_adjustment_updates_town_api.h"      /* extern */
-#include "town/player/position/handle_resolves_movement_collisions_along_one_axis_using_boundary_probes_tile_api.h"                      /* extern */
+#include "town/player/compute_and_clamps_vector_based_adjustment_updates_town_api.h"
+#include "town/player/position/handle_resolves_movement_collisions_along_one_axis_using_boundary_probes_tile_api.h"
 #include "shared/sprite_frame_state.h"
 #include "town/player/position.h"
 

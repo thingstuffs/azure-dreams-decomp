@@ -1,6 +1,5 @@
 #include "shared/dungeon_status.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/entity.h"
 #include "dungeon/actor.h"
 

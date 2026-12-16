@@ -5,7 +5,6 @@
 #include "sdk/libgte_matrix.h"
 #include "sdk/libgpu_packets.h"
 #include "shared/gpu_packets.h"
-#include "m2c_compat.h"
 #include "shared/dir_step.h"
 #include "shared/dungeon_item_entries.h"
 #include "shared/dungeon_status.h"

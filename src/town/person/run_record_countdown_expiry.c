@@ -1,7 +1,6 @@
 #include "common.h"
 #include "town/person/actor_data_references_g00663.h"
 #include "town/person.h"
-#include "m2c_compat.h"
 #include "shared/town_object.h"
 
 #include "town/person/object_setup.h"

@@ -1,6 +1,5 @@
 #include "common.h"
 #include "town/scene/choice_data.h"
-#include "m2c_compat.h"
 #include "town/scene.h"
 #include "town/data.h"
 

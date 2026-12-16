@@ -1,6 +1,5 @@
 #include "common.h"
 #include "engine/graphics.h"
-#include "m2c_compat.h"
 #include "shared/town_object.h"
 #include "engine/node.h"
 #include "town/menu.h"

@@ -11,7 +11,6 @@
 #include "shared/object_flags.h"
 #include "shared/dir_step.h"
 #include "shared/entity.h"
-#include "m2c_compat.h"
 
 #include "slus/gp_shared_81510.h"
 #include "engine/node.h"

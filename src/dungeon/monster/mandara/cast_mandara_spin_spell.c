@@ -4,7 +4,6 @@
 #include "shared/record_ptrs.h"
 #include "shared/entity.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
 #include "shared/game_work.h"

@@ -8,7 +8,6 @@
 #include "town/minigame/keima_selection_mask_data.h"
 #include "shared/entity_objects.h"
 #include "shared/object_node.h"
-#include "m2c_compat.h"
 #include "slus.h"
 #include "engine/runtime.h"
 #include "town/person/effects.h"
@@ -29,11 +28,11 @@ typedef struct MinigameSlot {
     ObjectNodeHeader *node;
 } MinigameSlot;
 
-void func_80021120();   /* extern */
-s32 rsin();                             /* extern */
-s32 rcos();           /* extern */
-s32 rand();                      /* extern */
-#include "town/shop/display_objects.h"       /* extern */
+void func_80021120();
+s32 rsin();
+s32 rcos();
+s32 rand();
+#include "town/shop/display_objects.h"
 extern s32 town_money;
 
 /* Updates the minigame state, pays out gold, and resolves object collisions. */

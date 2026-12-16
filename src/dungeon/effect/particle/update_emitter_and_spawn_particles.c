@@ -5,9 +5,6 @@
 #include "dungeon/effect/head_bank_imports.h"
 #include "dungeon/globals.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 extern s32 D_8010AA44;
 

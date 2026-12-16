@@ -1,7 +1,6 @@
 #include "common.h"
 #include "shared/object_node.h"
 #include "shared/game_work.h"
-#include "m2c_compat.h"
 #include "sdk/libgte.h"
 #include "engine/node/allocation.h"
 #include "town/map/object.h"

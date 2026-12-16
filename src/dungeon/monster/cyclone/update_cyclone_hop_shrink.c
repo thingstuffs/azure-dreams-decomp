@@ -1,7 +1,6 @@
 
 struct SpriteFrameState;
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/monster/cyclone.h"

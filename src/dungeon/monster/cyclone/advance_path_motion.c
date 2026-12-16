@@ -3,7 +3,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "m2c_compat.h"
 #include "records/Rec_D_80082E80.h"
 #include "engine/graphics.h"
 #include "dungeon/level.h"
@@ -12,7 +11,7 @@
 
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
-s32 check_movement_clearance_and_height(u32, void *, void *, s16); /* extern */
+s32 check_movement_clearance_and_height(u32, void *, void *, s16);
 #include "dungeon/item/position.h"
 
 /* Advance the entity along its stored path and update its heading and movement timing. */

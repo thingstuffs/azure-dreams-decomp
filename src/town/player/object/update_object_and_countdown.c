@@ -3,7 +3,7 @@
 #include "shared/town_object.h"
 #include "town/player/object.h"
 
-#include "town/player/initialize_record_with_handler_table_api.h"     /* extern */
+#include "town/player/initialize_record_with_handler_table_api.h"
 #include "town/person/position.h"
 
 

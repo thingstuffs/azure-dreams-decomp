@@ -3,9 +3,6 @@
 #include "common.h"
 #include "engine/audio.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 /* Sibling struct (matches src/code.c's SoundTask and src/w_800544A4.c's
  * SoundTask field-for-field): no-arg completion callback at 0x0, s32

@@ -1,6 +1,5 @@
 #include "common.h"
 #include "frontend/card/slot_marker.h"
-#include "m2c_compat.h"
 #include "frontend/card.h"
 #include "frontend/card/server_imports.h"
 #include "main/data.h"

@@ -3,7 +3,7 @@
 #include "engine/window.h"
 #include "town/person.h"
 
-/* extern */
+
 
 /* Call start_reaction_countdown and store the result of scale_random_by_limit(3) plus one. */
 void initialize_reaction_timer(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {

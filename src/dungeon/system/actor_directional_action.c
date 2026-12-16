@@ -3,10 +3,9 @@
 #include "dungeon/actor/motion.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "m2c_compat.h"
 #include "engine/graphics.h"
 #include "dungeon/actor.h"
-/* extern */
+
 static void apply_actor_delta_and_cap_value(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* Starts action 7 with directional frames when ready; otherwise applies the pending actor delta. */

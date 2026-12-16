@@ -4,9 +4,6 @@
 #include "town/map.h"
 #include "town/data.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 /* Run both contexts' callbacks, then update the flag from the current mode and threshold. */
 void run_dual_context_callbacks(void)

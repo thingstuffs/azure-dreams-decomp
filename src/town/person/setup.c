@@ -6,7 +6,7 @@
 #include "engine/menu.h"
 #include "town/person.h"
 #include "town/person/position.h"
-struct ObjectNodeHeader;             /* extern */
+struct ObjectNodeHeader;
 
 /* Creates an object, initializes its render data, and runs its callback. */
 void * create_owner_following_sprite(TownObjectRecord *linked_object) {

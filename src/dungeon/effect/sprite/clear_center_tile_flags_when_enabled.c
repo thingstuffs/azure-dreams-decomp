@@ -1,11 +1,9 @@
 #include "shared/dungeon_item_entries.h"
 #include "common.h"
 #include "shared/game_work.h"
-#include "m2c_compat.h"
 #include "engine/runtime.h"
 #include "dungeon/effect/sprite.h"
 #include "dungeon/level/generation_cell.h"
-#define ARM_RRX(x, shift) (0)
 
 
 /* Clear bit 15 in the 3x3 grid region when flag 0xA2 is set; otherwise reset the state bytes. */

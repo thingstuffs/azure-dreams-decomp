@@ -4,7 +4,6 @@
 /* Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - CL:town/func_800B47B0, CL:town/func_800B47E8. */
 
 #include "common.h"
-#include "m2c_compat.h"
 
 struct ObjectNodeHeader;
 typedef void (*DispatchFunc)(struct ObjectNodeHeader *node);

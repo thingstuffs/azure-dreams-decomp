@@ -10,9 +10,6 @@
 #include "town/devkit/old_minigame_imports.h"
 #undef AZ_FOREIGN_LOCAL_FUNC_802441A4
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 /* RAW m2c DRAFT -- NOT A LANDABLE CANDIDATE.
  * Row func_8080F4A4, disassembled at the RECOVERED true load base
@@ -20,7 +17,7 @@
  * 0x80080000 sweep base the window yaml still declares.
  * Adoption requires the recovered overlay-base fix.
  */
-void func_802441A4();                   /* extern */ /* Unprototyped: this site's argument count or types differ from the foreign program's import prototype */
+void func_802441A4();                    /* Unprototyped: this site's argument count or types differ from the foreign program's import prototype */
 #include "town/scene/value_total_data.h"
 extern u8 D_80095AA0[16];
 /* Updates the betting game, its animations, and payout or refund coins. */

@@ -13,9 +13,6 @@
 #include "engine/entity.h"
 #include "dungeon/menu/select.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 /* Create an entity from spawn data and update its tracked reference. */
 ObjectNodeHeader *spawn_manoeva_from_record(ActorRecord *body, ObjectPosition *unused1, SpriteFrameState *position, ActorRecord *spawn_data) {

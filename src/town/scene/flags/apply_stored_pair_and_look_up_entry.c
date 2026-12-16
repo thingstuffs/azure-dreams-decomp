@@ -1,7 +1,6 @@
 #include "town/scene/event.h"
 #include "common.h"
 #include "town/scene/position_entries.h"
-#include "m2c_compat.h"
 #include "town/scene.h"
 
 extern ScenePositionEntry D_80018E80;

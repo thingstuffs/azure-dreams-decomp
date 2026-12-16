@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/town_object.h"
 
 #include "town/person/object_setup.h"

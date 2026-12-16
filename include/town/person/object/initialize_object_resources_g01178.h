@@ -14,16 +14,13 @@ struct TownObjectRecord;
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 /* ((S_800C4F6C_5 *)arg0)->unk_80 in initialize_camera_chase_object */
 /* arg1 in initialize_camera_chase_object */
 
 
-/* extern */
-/* extern */
+
+
 extern M2C_UNK camera_chase_heading_entries;
 extern M2C_UNK camera_chase_animation_lists;
 extern M2C_UNK camera_chase_descriptor;

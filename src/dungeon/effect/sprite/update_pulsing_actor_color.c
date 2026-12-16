@@ -1,7 +1,6 @@
 #include "common.h"
 #include "shared/object_node.h"
 #include "shared/object_flags.h"
-#include "m2c_compat.h"
 #include "sdk/libgte.h"
 #include "dungeon/effect/sprite.h"
 

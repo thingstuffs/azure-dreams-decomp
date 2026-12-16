@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "records/Rec_D_80082E80.h"
 #include "dungeon.h"
 

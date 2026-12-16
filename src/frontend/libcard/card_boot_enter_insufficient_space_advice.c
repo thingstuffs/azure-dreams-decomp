@@ -1,7 +1,6 @@
 #include "common.h"
 #include "frontend/libcard/save_menu.h"
 #include "frontend/libcard/message.h"
-#include "m2c_compat.h"
 
 #include "frontend/libcard/interfaces.h"
 #include "frontend/libcard.h"

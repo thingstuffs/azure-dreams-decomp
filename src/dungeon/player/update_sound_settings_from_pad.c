@@ -2,7 +2,6 @@
 #include "shared/game_state.h"
 #include "shared/dungeon_floor.h"
 #include "shared/game_work.h"
-#include "m2c_compat.h"
 #include "dungeon/menu.h"
 #include "dungeon/player/input.h"
 #include "engine/runtime.h"

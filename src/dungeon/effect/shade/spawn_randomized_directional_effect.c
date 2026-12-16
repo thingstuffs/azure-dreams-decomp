@@ -8,9 +8,6 @@
 #include "sdk/libc.h"
 #include "engine/node.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
    /* ((Rec_D_800E3D7C *)arg0)->unk_08.at00_pv.v in spawn_randomized_directional_effect */
 

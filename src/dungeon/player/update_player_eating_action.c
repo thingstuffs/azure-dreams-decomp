@@ -10,7 +10,6 @@
 #include "common.h"
 #include "dungeon/player/item.h"
 #include "shared/game_work.h"
-#include "m2c_compat.h"
 #include "shared/entity.h"
 #include "records/Rec_D_80082E80.h"
 #include "dungeon/actor/effect.h"

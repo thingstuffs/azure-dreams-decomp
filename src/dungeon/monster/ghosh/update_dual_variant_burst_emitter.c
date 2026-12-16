@@ -4,7 +4,6 @@
 #include "shared/object_flags.h"
 #include "shared/object_node.h"
 #include "dungeon/monster/ghosh/trail_emitter.h"
-#include "m2c_compat.h"
 #include "dungeon/monster/ghosh.h"
 
 

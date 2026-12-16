@@ -2,7 +2,6 @@
 #include "common.h"
 #include "shared/action_handler_tables_data.h"
 #include "town/player.h"
-#include "m2c_compat.h"
 #include "shared/entity.h"
 #include "town/player/object.h"
 #include "town/data.h"

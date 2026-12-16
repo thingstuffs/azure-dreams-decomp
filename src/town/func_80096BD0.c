@@ -2,7 +2,6 @@
 #include "shared/town_handler_entries.h"
 #include "common.h"
 #include "town/player/record.h"
-#include "m2c_compat.h"
 #include "shared/town_object.h"
 #include "shared/town_handler.h"
 #include "town.h"

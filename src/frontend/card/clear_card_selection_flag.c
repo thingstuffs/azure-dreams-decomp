@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "frontend/card.h"
 #include "frontend/card/server_aliases.h"
 #include "frontend/card/service/operation_state_data.h"

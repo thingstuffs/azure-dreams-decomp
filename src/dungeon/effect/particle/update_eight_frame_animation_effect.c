@@ -1,6 +1,5 @@
 #include "common.h"
 #include "shared/object_flags.h"
-#include "m2c_compat.h"
 #include "dungeon/effect/particle.h"
 #include "dungeon/effect/particle/particle_update_flag.h"
 

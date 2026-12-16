@@ -4,7 +4,6 @@
 /* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800A97E8. */
 
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/vector.h"
 #include "town/person/effects.h"
 
@@ -29,8 +28,8 @@ typedef struct S_800A6F48_0 {
 
 #include "town/menu/object/create_positioned_sprite_object_g01142.h"
 #include "shared/entity.h"
-/* extern */
-/* extern */
+
+
 extern void D_800A70EC();
 extern PairedEffectOffsets paired_effect_spawn_offsets;
 

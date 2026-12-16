@@ -21,7 +21,6 @@
 #include "shared/game_work.h"
 #include "shared/object_node.h"
 #include "shared/object_flags.h"
-#include "m2c_compat.h"
 #include "shared/entity_height_offsets.h"
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"

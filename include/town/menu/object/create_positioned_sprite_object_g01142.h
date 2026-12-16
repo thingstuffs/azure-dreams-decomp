@@ -10,7 +10,6 @@
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
 #include "shared/vector.h"
-#include "m2c_compat.h"
 #include "shared/entity.h"
 #include "records/Rec_D_80082D58.h"
 #include "town/person/position.h"

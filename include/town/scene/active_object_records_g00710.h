@@ -7,7 +7,6 @@
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
 #include "shared/town_pointees.h"
-#include "m2c_compat.h"
 #include "script_symbols.h"
 #include "shared/dungeon_item_entries.h"
 #include "shared/town_event_buffer.h"

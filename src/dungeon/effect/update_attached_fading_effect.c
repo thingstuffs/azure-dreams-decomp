@@ -8,9 +8,6 @@
 #include "dungeon/effect.h"
 #include "dungeon/effect/popup_body.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 #include "dungeon/data.h"

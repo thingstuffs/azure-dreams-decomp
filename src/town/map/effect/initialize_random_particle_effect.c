@@ -15,9 +15,6 @@
 #include "town/map/state_callbacks_api.h"
 #include "town/menu/window.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 

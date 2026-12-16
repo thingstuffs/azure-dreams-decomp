@@ -30,9 +30,6 @@ typedef struct RadialSparkBody {
     s16 duration;
 } RadialSparkBody;
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 /* Update effect values and flags, then mark the object when its countdown expires. */
 /* Body of the grey sprite that create_positioned_render_effect places at an item projectile's impact:

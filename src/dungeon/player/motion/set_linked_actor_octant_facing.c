@@ -2,7 +2,6 @@
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/record_ptrs.h"
-#include "m2c_compat.h"
 #include "dungeon/player/motion.h"
 
 /* Store the value scaled by 512 in the indexed object's field. */

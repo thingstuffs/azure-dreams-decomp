@@ -1,6 +1,5 @@
 #include "common.h"
 #include "shared/game_state.h"
-#include "m2c_compat.h"
 #include "dungeon/item.h"
 
 

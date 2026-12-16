@@ -5,7 +5,6 @@
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
 #include "shared/game_work.h"
-#include "m2c_compat.h"
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/monster/beldo.h"
 #include "dungeon/data.h"

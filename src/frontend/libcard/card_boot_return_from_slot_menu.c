@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "frontend/libcard.h"
 
 /* Processes the object header and passes its stored value to init_card_boot_request_object. */

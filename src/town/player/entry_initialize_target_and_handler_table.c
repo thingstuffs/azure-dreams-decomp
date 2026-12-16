@@ -1,13 +1,12 @@
 #include "town/player/indexed_action_entries.h"
 #include "town/player/position_handlers.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "engine/script.h"
 #include "shared/town_object.h"
 #include "town.h"
 #include "town/player.h"
 #include "shared/sprite_frame_state.h"
-void initialize_target_and_handler_table();    /* extern */
+void initialize_target_and_handler_table();
 
 /* Check the record, tick its countdown, and dispatch the appropriate handler. */
 void advance_timed_script_controller(TownPlayerRecord *record, ObjectPosition *call_arg_1, SpriteFrameState *call_arg_2, s32 check_arg) {

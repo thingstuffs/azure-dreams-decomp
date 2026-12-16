@@ -11,9 +11,6 @@ struct ObjectNodeHeader;
 #include "shared/dungeon_moving_views.h"
 #include "sdk/libc.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 

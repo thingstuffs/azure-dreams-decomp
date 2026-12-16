@@ -4,7 +4,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
-#include "m2c_compat.h"
 #include "engine/node/allocation.h"
 #include "engine/node.h"
 #include "dungeon/actor/object.h"

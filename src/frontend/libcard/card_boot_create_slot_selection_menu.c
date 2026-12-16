@@ -1,6 +1,5 @@
 #include "common.h"
 #include "shared/object_node.h"
-#include "m2c_compat.h"
 
 #include "modules/main_server_ship_interfaces.h"
 #include "engine/menu.h"
@@ -11,7 +10,7 @@
 #include "main.h"
 
 
-struct S_8003FE78;    /* extern */
+struct S_8003FE78;
 
 /* Creates an object and initializes its state. */
 void *card_boot_create_slot_selection_menu(ObjectNodeHeader *init_value, s32 unused) {

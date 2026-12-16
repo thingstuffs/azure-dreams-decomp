@@ -2,7 +2,6 @@
 #include "common.h"
 #include "dungeon/effect/shade.h"
 #include "shared/object_flags.h"
-#include "m2c_compat.h"
 
 
 /* Advance and damp motion, fade the effect color, and flag expiration. */

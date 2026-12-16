@@ -2,7 +2,6 @@
 #include "shared/object_node.h"
 #include "shared/town_object.h"
 #include "shared/sprite_frame_state.h"
-#include "m2c_compat.h"
 #include "shared/dungeon_effect_views.h"
 #include "town/event/state.h"
 #include "town/player/object.h"

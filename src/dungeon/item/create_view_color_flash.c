@@ -5,9 +5,6 @@
 #include "engine/node/allocation.h"
 #include "dungeon/system.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 /* Creates a timed view color flash with the supplied payload, plays a sound when the event flag is set, and counts a pending action. */
 void create_view_color_flash(s32 payload, s16 trigger_event) {

@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/scene/entry_requests.h"
 #include "town/scene.h"
 

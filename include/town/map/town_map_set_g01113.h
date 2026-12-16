@@ -11,7 +11,6 @@ struct ObjectNodeHeader;
 #include "slus/town_map_selection_data.h"
 #include "town/map/link_slots_data.h"
 #include "shared/sprite_frame_state.h"
-#include "m2c_compat.h"
 struct ObjectNodeHeader;
 
 struct WindowModel;

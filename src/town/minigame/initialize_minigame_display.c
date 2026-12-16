@@ -8,9 +8,6 @@
 #include "town/minigame/object.h"
 #include "town/map/display_fade_g00643.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 extern TownBannerPositions minigame_banner_entry_positions;
 extern s32 text_sprite_builder_address[4];

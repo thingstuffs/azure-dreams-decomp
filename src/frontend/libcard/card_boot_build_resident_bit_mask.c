@@ -1,7 +1,7 @@
 #include "common.h"
 #include "frontend/libcard/interfaces.h"
 
-#include "engine/object/test_resident_bitmap_bit_api.h"                             /* extern */
+#include "engine/object/test_resident_bitmap_bit_api.h"
 #include "frontend/libcard.h"
 #include "main/data.h"
 

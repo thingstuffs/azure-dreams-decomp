@@ -1,7 +1,6 @@
 #include "shared/object_node.h"
 #include "common.h"
 #include "shared/object_flags.h"
-#include "m2c_compat.h"
 #include "dungeon/effect/particle.h"
 #include "shared/sprite_frame_state.h"
 

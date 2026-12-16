@@ -18,12 +18,12 @@ typedef struct S_800A027C_5 {
     u8 unk_03;
 } S_800A027C_5;
 
-/* extern */
+
 extern void *D_8009BC44;
-/* extern */
-/* extern */
-/* extern */
-/* extern */
+
+
+
+
 
 /* Functions defined in this translation unit. */
 struct SpriteFrameState;

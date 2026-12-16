@@ -11,7 +11,6 @@
 #include "dungeon/menu/state.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "m2c_compat.h"
 #include "dungeon/item.h"
 #include "dungeon/item/actor_target.h"
 #include "dungeon/player.h"

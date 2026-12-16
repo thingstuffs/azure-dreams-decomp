@@ -4,13 +4,12 @@
 #include "town/scene/motion/offset_queries.h"
 static void start_adjustment_at_value_bounds(struct MovingCollider *collider, ObjectPosition *position);
 #include "town.h"
-/* extern */
-#include "m2c_compat.h"
+
 #include "town/scene/flags.h"
 #include "town/scene/motion.h"
-/* extern */
-/* extern */
-/* extern */
+
+
+
 
 /* Applies both sets of fixed-point boundary adjustments to the same value and context. */
 void apply_bound_adjustments(struct MovingCollider *collider, ObjectPosition *position) {

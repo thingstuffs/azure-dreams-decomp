@@ -3,7 +3,6 @@
 /* Update the paired card choice selection and animation state. */
 
 #include "common.h"
-#include "m2c_compat.h"
 #include "frontend/libcard.h"
 
 

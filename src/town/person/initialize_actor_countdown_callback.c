@@ -1,6 +1,5 @@
 #include "common.h"
 #include "town/system/object_hooks.h"
-#include "m2c_compat.h"
 #include "shared/object_index_slots.h"
 #include "shared/town_object.h"
 

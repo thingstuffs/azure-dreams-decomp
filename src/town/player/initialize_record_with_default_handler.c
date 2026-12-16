@@ -2,7 +2,6 @@
 #include "town/player/action_reset_data.h"
 #include "town/player/object_initialization_g00546.h"
 #include "shared/town_handler_entries.h"
-#include "m2c_compat.h"
 #include "shared/town_object.h"
 #include "shared/town_handler.h"
 #include "town/player.h"

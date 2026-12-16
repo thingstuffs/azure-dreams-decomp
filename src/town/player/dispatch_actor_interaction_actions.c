@@ -12,18 +12,18 @@ struct TownPlayerRecord;
 #include "town/player.h"
 #include "town/player/motion.h"
 
-#include "engine/object/test_resident_bitmap_bit_api.h"                         /* extern */
+#include "engine/object/test_resident_bitmap_bit_api.h"
 #include "town/player/coordinates.h"
 #include "shared/sprite_frame_state.h"
-void submit_object_resource_data();                         /* extern */
-struct TownObjectRecord;      /* extern */
+void submit_object_resource_data();
+struct TownObjectRecord;
 #include "shared/town_object.h"
-struct TownObjectRecord; struct ObjectPosition; void initialize_actor_action_state(struct TownPlayerRecord *, struct ObjectPosition *, struct SpriteFrameState *);     /* extern */
-struct TownObjectRecord;      /* extern */
-#include "town/player/store_the_valid_shared_angle_in_offset_hex_10_api.h"                      /* extern */
-#include "town/player/move_both_components_toward_zero_direction_dependent_steps_clamping_zero_api.h"                      /* extern */
-#include "town/player/compute_and_clamps_vector_based_adjustment_updates_town_api.h"      /* extern */
-#include "town/player/position/handle_resolves_movement_collisions_along_one_axis_using_boundary_probes_tile_api.h"                      /* extern */
+struct TownObjectRecord; struct ObjectPosition; void initialize_actor_action_state(struct TownPlayerRecord *, struct ObjectPosition *, struct SpriteFrameState *);
+struct TownObjectRecord;
+#include "town/player/store_the_valid_shared_angle_in_offset_hex_10_api.h"
+#include "town/player/move_both_components_toward_zero_direction_dependent_steps_clamping_zero_api.h"
+#include "town/player/compute_and_clamps_vector_based_adjustment_updates_town_api.h"
+#include "town/player/position/handle_resolves_movement_collisions_along_one_axis_using_boundary_probes_tile_api.h"
 #include "town/player/position.h"
 
 /* Update the actor and dispatch town actions from input and interaction state. */

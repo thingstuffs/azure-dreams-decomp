@@ -22,9 +22,6 @@
 #include "town/minigame/object.h"
 #include "town/data.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 

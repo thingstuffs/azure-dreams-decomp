@@ -1,10 +1,9 @@
 #include "common.h"
 #include "shared/entity.h"
-#include "m2c_compat.h"
 #include "town/player.h"
 #include "shared/sprite_frame_state.h"
 
-/* extern */
+
 
 /* Runs the fallback if the value is unchanged and both state fields are zero. */
 void run_action_with_idle_fallback(TownPlayerRecord *value, ObjectPosition *state, SpriteFrameState *sprite) {

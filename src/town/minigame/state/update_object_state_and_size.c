@@ -1,6 +1,5 @@
 #include "common.h"
 #include "shared/object_flags.h"
-#include "m2c_compat.h"
 #include "shared/object_links.h"
 #include "shared/position_views.h"
 #include "town/minigame/state.h"

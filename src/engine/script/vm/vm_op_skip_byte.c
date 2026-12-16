@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 
 #include "shared/runtime_dispatch.h"
 #include "engine/script/vm.h"

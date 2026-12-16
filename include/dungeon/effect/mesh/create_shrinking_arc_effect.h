@@ -5,7 +5,6 @@
 #ifndef DUNGEON_OVL_1930844_H
 #define DUNGEON_OVL_1930844_H
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/object_flags.h"
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"

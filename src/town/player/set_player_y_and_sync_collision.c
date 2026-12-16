@@ -1,10 +1,9 @@
 #include "town/player/position_handlers.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/player.h"
 #include "town/player/state.h"
 
-/* extern */
+
 
 /* Set D_800CFCED, initialize the record, and call sync_collision_motion_y. */
 void set_player_y_and_sync_collision(ObjectPosition *record, s32 initial_value) {

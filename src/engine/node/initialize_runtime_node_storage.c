@@ -2,9 +2,6 @@
 #include "engine/node.h"
 #include "slus.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 /* Clears caller-provided node storage and links it at the list head like allocate_list_node: next at 0x00,
  * the back-link slot at 0x04, flags at 0x1E, and the optional sprite and position records carved from the

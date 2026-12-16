@@ -1,7 +1,6 @@
 #include "frontend/libcard/paired_choice.h"
 #include "common.h"
 #include "shared/widget_views.h"
-#include "m2c_compat.h"
 #include "frontend/libcard.h"
 #include "main/data.h"
 #include "frontend/libcard/message.h"

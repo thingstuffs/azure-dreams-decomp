@@ -2,11 +2,10 @@
 #include "shared/town_handler_entries.h"
 #include "common.h"
 #include "shared/object_index_slots.h"
-#include "m2c_compat.h"
 #include "shared/town_object.h"
 #include "town/player/object.h"
 
-#include "town/player/object/entity_record_fields.h"                     /* extern */
+#include "town/player/object/entity_record_fields.h"
 #include "town/player.h"
 
 

@@ -294,7 +294,6 @@ void update_effect_bounce_and_fade(BounceFadeEffectBody *effect, ObjectPosition 
 }
 #include "shared/object_node.h"
 
-#include "m2c_compat.h"
 
 typedef struct {
     u8 pad0[0x98];
@@ -770,9 +769,6 @@ s32 render_floor_items(s32 unused0, ObjectPosition *unused1, SpriteFrameState *r
     return 0;
 }
 #include "shared/slus_callbacks.h"
-#ifndef NULL
-#define NULL 0
-#endif
 #include "dungeon/effect/tracked_sprite.h"
 
 /* Create a sprite object with the supplied position and default color and scale. */
@@ -1037,9 +1033,6 @@ check_completion:
         + motion->velocity_z.v);
 }
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 

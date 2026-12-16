@@ -4,7 +4,6 @@
 #include "common.h"
 #include "sdk/libgpu_types.h"
 #include "shared/sprite_frame_state.h"
-#include "m2c_compat.h"
 #include "records/Rec_D_800287A4.h"
 #include "shared/dir_step.h"
 #include "shared/dungeon_floor.h"

@@ -1,11 +1,10 @@
 #include "common.h"
 #include "engine/node/registration.h"
-#include "m2c_compat.h"
 #include "shared/town_object.h"
 #include "town/menu.h"
 #include "town/menu/effect.h"
 
-/* extern */
+
 
 /* Decrement the countdown and reset it to ten while changing the handler when it expires. */
 void unregister_sprite_when_timer_expires(TownObjectRecord *object, s32 value) {

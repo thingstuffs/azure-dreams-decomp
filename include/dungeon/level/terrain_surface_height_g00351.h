@@ -6,7 +6,6 @@
 #include "common.h"
 #include "shared/scratchpad.h"
 #include "shared/game_work.h"
-#include "m2c_compat.h"
 #include "sdk/libgte.h"
 #include "dungeon/level.h"
 

@@ -1,6 +1,5 @@
 #include "common.h"
 #include "shared/town_dispatch_object.h"
-#include "m2c_compat.h"
 #include "town/scene/position_entries.h"
 #include "town/scene.h"
 #include "town/scene/flags.h"

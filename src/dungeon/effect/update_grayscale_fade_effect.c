@@ -1,6 +1,5 @@
 #include "common.h"
 #include "shared/object_flags.h"
-#include "m2c_compat.h"
 #include "dungeon/effect.h"
 #include "dungeon/effect/rectangle_effect_updated_data.h"
 #include "dungeon/effect/particle/get_a_random_sign_either.h"

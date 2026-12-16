@@ -2,7 +2,6 @@
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "shared/object_flags.h"
-#include "m2c_compat.h"
 #include "town/minigame.h"
 #include "town/minigame/brief_random_particle_body.h"
 

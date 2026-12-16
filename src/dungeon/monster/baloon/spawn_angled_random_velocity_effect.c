@@ -8,9 +8,6 @@
 #include "engine/node/allocation.h"
 #include "dungeon/monster/baloon.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 /* The installed decay callback scales the source RGB bytes by the remaining life. */
 typedef struct EffectBase {

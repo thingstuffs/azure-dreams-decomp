@@ -4,7 +4,6 @@
 #include "shared/resident_resources.h"
 #include "sdk/memory.h"
 #include "engine/resource.h"
-#include "m2c_compat.h"
 #include "shared/resource_descriptor_table_data.h"
 #include "engine/scene/command_words.h"
 extern s32 func_8008AC84(s32);

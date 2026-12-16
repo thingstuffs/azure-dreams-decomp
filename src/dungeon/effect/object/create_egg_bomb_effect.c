@@ -6,9 +6,6 @@
 #include "dungeon/effect/object.h"
 #include "dungeon/effect/egg_bomb.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 /* Allocates an object, copies the source coordinates, and increments the object counter. */
 void *create_egg_bomb_effect(void *source, s32 *init_value, s16 unused_dispatch_mode) {

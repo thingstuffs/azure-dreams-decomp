@@ -8,7 +8,6 @@ struct ItemViewBody;
 #include "shared/item_menu.h"
 #include "slus/display_commands.h"
 #include "shared/game_work.h"
-#include "m2c_compat.h"
 #include "shared/object_node.h"
 #include "shared/object_flags.h"
 typedef void (*DispatchFunc)(void *context, void *self);

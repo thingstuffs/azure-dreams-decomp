@@ -12,10 +12,10 @@
 #include "shared/object_flags.h"
 #include "sdk/libgte.h"
 
-/* extern */
+
 struct IntVector3;
 
-/* extern */
+
 
 typedef struct {
     u8 pad_00[0x72];
@@ -29,7 +29,7 @@ typedef struct {
     Inner inner;
 } Object;
 
-/* extern */
+
 #include "engine/node.h"
 
 /* Functions defined in this translation unit. */

@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/scene.h"
 
 extern s8 D_8001DCCC[];

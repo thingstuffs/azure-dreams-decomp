@@ -6,13 +6,12 @@
 #include "common.h"
 #include "slus/town_map_selection_data.h"
 #include "shared/game_work.h"
-#include "m2c_compat.h"
 #include "town/map/range_group_checks_g00652.h"
 #include "shared/object_flags.h"
 #include "shared/object_node.h"
 #include "town/map/position.h"
 
-/* extern */
+
 extern u8 town_map_packed_pixels[0x2000];
 #include "town/map/entry_processor_data.h"
 extern s32 D_8008C304[];

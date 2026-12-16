@@ -1,7 +1,6 @@
 #include "common.h"
 #include "shared/object_node.h"
 #include "town/player.h"
-#include "m2c_compat.h"
 #include "shared/town_handler.h"
 #include "engine/node.h"
 #include "town/map/object.h"

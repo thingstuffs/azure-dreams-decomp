@@ -1,8 +1,5 @@
 #include "common.h"
 #include "frontend/card.h"
-#ifndef NULL
-#define NULL 0
-#endif
 /* Point the object's two handler slots at one of two sub-blocks, chosen by a flag word. */
 void card_dev_select_sub_block(CardBackgroundBody *object) {
     s32 *flag_ptr = object->selection_flag;

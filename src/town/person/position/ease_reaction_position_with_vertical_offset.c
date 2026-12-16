@@ -2,7 +2,6 @@
 #include "common.h"
 #include "shared/town_object.h"
 #include "shared/object_node.h"
-#include "m2c_compat.h"
 #include "shared/position_views.h"
 #include "town/person/position.h"
 #include "town/person.h"

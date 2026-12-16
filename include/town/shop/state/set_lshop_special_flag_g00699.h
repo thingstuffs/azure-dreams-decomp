@@ -5,7 +5,6 @@
 
 #include "common.h"
 #include "script_symbols.h"
-#include "m2c_compat.h"
 #include "town/player/script_flags.h"
 
 #include "town/shop/object.h"

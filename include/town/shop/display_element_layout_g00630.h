@@ -6,10 +6,9 @@
 #include "common.h"
 #include "shared/item_menu.h"
 #include "shared/sprite_part_command.h"
-#include "m2c_compat.h"
 #include "shared/entity.h"
 
-/* extern */
+
 extern s32 D_80077FBC[];
 extern SpritePartCommand hp_bar_sprite_commands[];
 

@@ -1,7 +1,6 @@
 #include "dungeon/player.h"
 #include "common.h"
 #include "shared/record_ptrs.h"
-#include "m2c_compat.h"
 #include "dungeon/actor/object.h"
 
 

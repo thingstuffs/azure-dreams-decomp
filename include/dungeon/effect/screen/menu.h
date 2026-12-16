@@ -5,7 +5,6 @@
 #include "dungeon/effect/tracked_sprite.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/sprite_part_command.h"
-#include "m2c_compat.h"
 #include "shared/def_table.h"
 #include "shared/dir_step.h"
 #include "shared/dungeon_status.h"

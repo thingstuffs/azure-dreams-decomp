@@ -3,7 +3,6 @@
 /* Starts town minigames, runs their resource setup, and dispatches table-selected map operations. */
 #include "town/minigame/dispatch.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "engine/object.h"
 
 

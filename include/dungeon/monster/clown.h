@@ -19,7 +19,6 @@ struct ObjectPosition;
 #include "shared/tile_object.h"
 #include "shared/record_ptrs.h"
 #include "records/Rec_func_800A9E70_arg0.h"
-#include "m2c_compat.h"
 #include "shared/def_table.h"
 #include "shared/object_flags.h"
 #include "records/Rec_func_801732A4_arg0.h"
@@ -41,7 +40,6 @@ struct ObjectPosition;
 struct SpriteFrameState;
 struct ObjectPosition;
 
-#define NULL 0
 
 
 

@@ -2,9 +2,6 @@
 #include "shared/dungeon_status.h"
 #include "dungeon/item.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 typedef struct {
     u8 unk0;

@@ -3,15 +3,14 @@
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/slus_callbacks.h"
-#include "m2c_compat.h"
 #include "shared/entity.h"
 #include "records/Rec_D_80082E80.h"
 #include "shared/dungeon_moving_views.h"
 #include "engine/graphics.h"
 
 #include "dungeon/player/familiar_deployment_overlay.h"
-#include "engine/node/allocation.h"                  /* extern */
-s32 register_node(struct ObjectNodeHeader *entry, void *registration_id); /* extern */
+#include "engine/node/allocation.h"
+s32 register_node(struct ObjectNodeHeader *entry, void *registration_id);
 
 /* Create a sprite effect at the supplied position and attach it to its owner. */
 void create_familiar_deployment_overlay(void *owner_body, ObjectPosition *source_pos, SpriteFrameState *owner) {

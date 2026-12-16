@@ -3,7 +3,6 @@
 #include "modules/dungeon_native_abi.h"
 #include "shared/entity.h"
 #include "shared/gpu_packets.h"
-#include "m2c_compat.h"
 #include "sdk/rand.h"
 /* The two draw-area templates use unaligned word transfers. */
 typedef GpuRect PackedGpuRect __attribute__((aligned(1)));

@@ -1,7 +1,6 @@
 #include "dungeon/level/floor_flags.h"
 #include "shared/dungeon_item_entries.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "dungeon/menu.h"
 
 /* Create blue markers at the positions of enabled entries. */

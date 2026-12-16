@@ -5,9 +5,6 @@
 #include "engine/node.h"
 #include "dungeon/effect/mesh.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 /* Creates an object with 30 randomized entries spread across six angular directions. */
 void create_particle_burst_effect(ObjectNodeHeader *line)

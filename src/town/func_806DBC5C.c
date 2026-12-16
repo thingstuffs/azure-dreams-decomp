@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "town.h"
 
 /* Stores 1 in D_80017674. */

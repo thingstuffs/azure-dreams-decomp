@@ -2,7 +2,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/dir_step.h"
 #include "shared/game_work.h"
-#include "m2c_compat.h"
 #include "records/Rec_D_80082E80.h"
 #include "town/minigame/keima.h"
 #include "engine/graphics.h"

@@ -16,7 +16,6 @@
 
 /* Project linked points and queue their tile and draw-mode packets for rendering. */
 #include "shared/object_flags.h"
-#include "m2c_compat.h"
 #include "shared/dungeon_moving_views.h"
 #include "shared/object_links.h"
 #include "shared/position_views.h"
@@ -29,8 +28,6 @@ struct ObjectNodeHeader;
 
 
 
-#define M2C_BREAK() ((void)0)
-#define M2C_SYNC() ((void)0)
 
 /* Advance the effect motion, fade its color, and flag it near its target or when faded out. */
 /* Advance and damp motion; scale the current color by the remaining lifetime. */

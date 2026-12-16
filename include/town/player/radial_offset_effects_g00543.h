@@ -14,9 +14,6 @@
 #include "sdk/rand.h"
 #include "town/map/radial_motion_effect_g00586.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 struct Dst;
 

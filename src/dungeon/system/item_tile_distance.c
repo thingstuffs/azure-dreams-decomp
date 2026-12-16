@@ -2,7 +2,6 @@
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "sdk/libc.h"
-#include "m2c_compat.h"
 #include "records/Rec_D_80082E80.h"
 static s16 get_byte_coordinate_chebyshev_distance(s32 start_x, s32 start_y, s32 end_x, s32 end_y);
 

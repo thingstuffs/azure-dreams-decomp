@@ -9,9 +9,9 @@
 #include "shared/item_menu.h"
 
 extern u8 monster_status_chain_indices[];
-/* extern */
+
 void initialize_display_entry(struct ActorRecord *, ItemMenuPart **, SpritePartCommand *);
-/* extern */
+
 void func_800B640C(struct ActorRecord *, ItemMenuPart **, SpritePartCommand *);
 
 /* Functions defined in this translation unit. */

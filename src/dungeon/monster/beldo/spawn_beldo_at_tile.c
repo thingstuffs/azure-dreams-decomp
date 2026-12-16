@@ -6,7 +6,6 @@
 #include "shared/object_node.h"
 #include "shared/entity_objects.h"
 #include "shared/slus_callbacks.h"
-#include "m2c_compat.h"
 #include "dungeon/monster/beldo.h"
 #include "dungeon/monster/beldo/command_ticks_data.h"
 #include "dungeon/actor.h"

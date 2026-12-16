@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "engine/item.h"
 #include "town/shop.h"
 

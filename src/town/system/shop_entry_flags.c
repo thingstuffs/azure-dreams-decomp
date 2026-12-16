@@ -2,7 +2,6 @@
 
 #include "common.h"
 #include "shared/dungeon_item_entries.h"
-#include "m2c_compat.h"
 #include "town/shop/grid_menu.h"
 #include "slus.h"
 #include "town/system.h"

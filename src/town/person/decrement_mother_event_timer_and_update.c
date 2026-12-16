@@ -1,7 +1,7 @@
 #include "common.h"
 #include "shared/town_object.h"
 
-/* extern */
+
 
 #include "town/person/object_setup.h"
 #include "town/person.h"

@@ -1,9 +1,8 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/menu.h"
 #include "town/menu/catalog.h"
 
-/* extern */
+
 
 
 /* Initialize the state fields before calling reset_catalog_scroll_indicators. */

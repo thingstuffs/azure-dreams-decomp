@@ -1,7 +1,6 @@
 #ifndef OVMOVIE_LIBPRESS_H
 #define OVMOVIE_LIBPRESS_H
 #include "common.h"
-#include "m2c_compat.h"
 #include "sdk/libc.h"
 #include "sdk/libpress.h"
 extern u8 movie_iq_table_header;

@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "dungeon/menu.h"
 #include "dungeon.h"
 #include "dungeon/menu/object_table_initialization_g00375.h"

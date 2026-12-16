@@ -12,9 +12,6 @@ typedef struct {
     s32 value;
 } __attribute__((packed)) unaligned_s32;
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 #include "dungeon/effect/tracked_sprite.h"
 

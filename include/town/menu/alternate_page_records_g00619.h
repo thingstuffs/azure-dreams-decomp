@@ -10,7 +10,7 @@
 #include "slus/item_menu_primary_page_data.h"
 
 void forward_paged_record_data(ItemMenuPart **parts, AlternateStorageOwner *object);
-/* extern */
+
 void fill_paged_menu_slots(AlternateStorageOwner *);
 void populate_record_page_entries(AlternateStorageOwner *);
 

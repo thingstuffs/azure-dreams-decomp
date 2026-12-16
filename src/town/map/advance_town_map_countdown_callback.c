@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/map.h"
 #include "town/map/body.h"
 

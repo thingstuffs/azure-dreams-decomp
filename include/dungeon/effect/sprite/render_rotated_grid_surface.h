@@ -3,7 +3,6 @@
 #ifndef DUNGEON_OVL_7E67B800_H
 #define DUNGEON_OVL_7E67B800_H
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/gpu_packets.h"
 #include "shared/game_work.h"
 #include "sdk/libgpu.h"

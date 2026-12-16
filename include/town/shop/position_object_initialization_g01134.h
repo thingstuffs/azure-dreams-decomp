@@ -15,7 +15,6 @@
 #include "town/menu/window.h"
 #include "shared/dungeon_moving_views.h"
 #include "shared/dungeon_item_entries.h"
-#include "m2c_compat.h"
 #include "town/scene/list_setup.h"
 
 extern void *D_8009BC44;

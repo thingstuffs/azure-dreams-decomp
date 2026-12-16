@@ -8,7 +8,6 @@ struct SpriteFrameState;
 #include "dungeon/effect/spell_effect.h"
 #include "shared/scratchpad.h"
 #include "engine/graphics/sprite_scratch.h"
-#include "m2c_compat.h"
 #include "modules/dungeon_native_abi.h"
 #include "modules/dungeon_draw_chain.h"
 #include "shared/tile_object.h"

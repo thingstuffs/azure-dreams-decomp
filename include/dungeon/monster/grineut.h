@@ -19,7 +19,6 @@ struct ObjectPosition;
 #include "shared/entity.h"
 #include "records/Rec_D_80082E80.h"
 #include "shared/sprite_frame_state.h"
-#include "m2c_compat.h"
 #include "shared/def_table.h"
 #include "sdk/libc.h"
 #include "sdk/libgte.h"

@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "town.h"
 
 extern s32 D_800174E0;

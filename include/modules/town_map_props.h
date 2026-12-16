@@ -3,7 +3,6 @@
 struct SpriteFrameState;
 #include "common.h"
 #include "shared/sprite_frame_state.h"
-#include "m2c_compat.h"
 #include "shared/slus_callbacks.h"
 #include "shared/object_node.h"
 #include "town/map/animated_prop.h"

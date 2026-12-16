@@ -5,7 +5,7 @@
 #include "town/map/object_callbacks_api.h"
 #include "town/data.h"
 
-/* extern */
+
 
 
 /* Initialize the object value and handler when service_script_controller returns zero. */

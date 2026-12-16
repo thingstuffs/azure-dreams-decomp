@@ -14,9 +14,6 @@
 #include "dungeon/actor/alternating_shade.h"
 #include "dungeon/actor/object.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 

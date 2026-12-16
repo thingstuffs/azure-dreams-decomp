@@ -4,7 +4,6 @@
 /* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - PD:town/engine:800D0E44, PD:town/engine:800F8A70. */
 
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/object_flags.h"
 #include "shared/town_object.h"
 #include "shared/sprite_frame_state.h"

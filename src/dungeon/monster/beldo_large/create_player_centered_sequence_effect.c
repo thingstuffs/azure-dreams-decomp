@@ -9,9 +9,6 @@
 #include "dungeon/monster/beldo_large.h"
 #include "dungeon/monster/beldo_large/encounter_position_data.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 /* Create and initialize an object at the global position. */

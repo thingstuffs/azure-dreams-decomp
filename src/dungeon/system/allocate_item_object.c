@@ -4,7 +4,6 @@
 #include "shared/runtime_dispatch.h"
 #include "common.h"
 #include "shared/object_flags.h"
-#include "m2c_compat.h"
 #include "dungeon/menu/state.h"
 #include "dungeon/system.h"
 #include "dungeon/item.h"

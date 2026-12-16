@@ -11,9 +11,6 @@
 #include "town/menu.h"
 #include "town/menu/object.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
    /* entry in fukidasi_set */
 

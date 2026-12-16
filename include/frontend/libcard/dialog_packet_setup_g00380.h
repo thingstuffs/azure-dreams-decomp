@@ -4,7 +4,6 @@
 /* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:main/func_8000F90C, CL:main/func_8000F934, CL:main/func_8000FA30. */
 
 #include "common.h"
-#include "m2c_compat.h"
 #include "frontend/libcard/message_dialog.h"
 
 #include "main/data.h"

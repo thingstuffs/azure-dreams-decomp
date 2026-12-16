@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/dungeon_moving_views.h"
 #include "sdk/libgte.h"
 #include "sdk/libc.h"

@@ -13,9 +13,6 @@ struct TimedPrimitiveBody;
 #include "engine/node.h"
 #include "sdk/rand.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 struct Dst;
 

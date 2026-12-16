@@ -6,7 +6,6 @@
 #include "common.h"
 #include "dungeon/player/object/data.h"
 #include "shared/dungeon_status.h"
-#include "m2c_compat.h"
 #include "dungeon/level.h"
 #include "dungeon/player.h"
 #include "dungeon/player/object.h"

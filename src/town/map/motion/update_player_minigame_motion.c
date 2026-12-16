@@ -4,7 +4,6 @@
 #include "town/minigame/keima.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/game_work.h"
-#include "m2c_compat.h"
 #include "records/Rec_D_80100D98.h"
 #include "sdk/libgte.h"
 #include "town/minigame/entry_state.h"
@@ -21,8 +20,8 @@
 #include "engine/texture.h"
 #include "town/player.h"
 #include "town/map/object.h"
-struct IntVector3;                       /* extern */
-#include "town/player/clear_global_slot_n_5_copy_source_slot_n_2_global_slot_n_2_api.h"                      /* extern */
+struct IntVector3;
+#include "town/player/clear_global_slot_n_5_copy_source_slot_n_2_global_slot_n_2_api.h"
 #include "town/scene/secondary_object_list_g00528.h"
 extern Rec_D_80100D98 town_position_reference_state;
 #include "shared/dir_step.h"

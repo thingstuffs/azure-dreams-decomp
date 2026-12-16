@@ -15,11 +15,11 @@
 #undef AZ_FOREIGN_LOCAL_FUNC_802441A4
 #undef AZ_FOREIGN_LOCAL_FUNC_80058F88
 
-void func_80058F88();        /* extern */ /* Unprototyped: JP identity SD_Call(int); the surplus source arguments preserve the retail instruction stream. */
-void func_802441A4();                       /* extern */ /* Unprototyped: this site's argument count or types differ from the foreign program's import prototype */
-short func_8025E01C(void *position);                     /* extern */
+void func_80058F88();         /* Unprototyped: JP identity SD_Call(int); the surplus source arguments preserve the retail instruction stream. */
+void func_802441A4();                        /* Unprototyped: this site's argument count or types differ from the foreign program's import prototype */
+short func_8025E01C(void *position);
 extern u8 D_80095AA0[];
-void advance_accumulator_reset_lowering_stored(s32 unused, void *position);                      /* extern */
+void advance_accumulator_reset_lowering_stored(s32 unused, void *position);
 typedef struct CollectionLineSpawnData {
     CollectionLineVector points[2];
     s32 colors[2];

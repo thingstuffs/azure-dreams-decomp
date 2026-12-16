@@ -10,7 +10,6 @@
 #include "dungeon/system/random.h"
 #include "shared/game_work.h"
 #include "shared/object_flags.h"
-#include "m2c_compat.h"
 #include "shared/entity.h"
 #include "dungeon/effect/spell_effect.h"
 #include "shared/dungeon_moving_views.h"

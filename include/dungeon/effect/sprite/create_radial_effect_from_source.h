@@ -4,7 +4,6 @@
 #include "shared/dungeon_moving_views.h"
 #include "shared/sprite_frame_state.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "modules/dungeon_native_abi.h"
 #include "sdk/libgpu.h"
 #include "dungeon/effect/sprite.h"

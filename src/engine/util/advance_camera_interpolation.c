@@ -1,7 +1,6 @@
 #include "engine/camera/interpolation.h"
 #include "shared/game_work.h"
 #include "common.h"
-#include "m2c_compat.h"
 
 #include "engine/util.h"
 

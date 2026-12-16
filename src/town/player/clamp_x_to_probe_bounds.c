@@ -1,6 +1,5 @@
 #include "common.h"
 #include "shared/entity.h"
-#include "m2c_compat.h"
 
 struct EntityRec;
 #include "town/player/probe_offset_data.h"

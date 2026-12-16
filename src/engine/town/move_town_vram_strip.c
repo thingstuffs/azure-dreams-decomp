@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 
 #include "engine/graphics.h"
 #include "engine/town.h"

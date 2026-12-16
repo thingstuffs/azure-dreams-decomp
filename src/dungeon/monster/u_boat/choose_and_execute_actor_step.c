@@ -18,9 +18,6 @@
 #include "dungeon/item/state.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 extern s32 check_directional_move_and_terrain(u32, void *, ActorRecord *, u16);
 #include "dungeon/item/get_actor_height_difference_api.h"

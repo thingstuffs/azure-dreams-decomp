@@ -22,9 +22,6 @@
 #include "dungeon/actor/state.h"
 #include "dungeon/item/state.h"
 #include "sdk/libc.h"
-#ifndef NULL
-#define NULL 0
-#endif
 
 /* ---- globals (declared array-style so every access stays %hi/%lo, never $gp) ---- */
 

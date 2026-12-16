@@ -4,7 +4,6 @@ struct ItemMenuPart;
 #include "common.h"
 #include "shared/menu_display.h"
 #include "shared/item_menu.h"
-#include "m2c_compat.h"
 #include "shared/game_work.h"
 #include "shared/object_node.h"
 #include "shared/object_flags.h"

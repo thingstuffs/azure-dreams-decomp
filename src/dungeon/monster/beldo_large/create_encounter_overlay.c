@@ -7,9 +7,6 @@
 #include "dungeon/monster/beldo_large_overlay_object_data.h"
 #include "engine/node.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 /* Creates a sprite object with the selected sprite command and stores its global pointer. */
 void create_encounter_overlay(s32 variant)

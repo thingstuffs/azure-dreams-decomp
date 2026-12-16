@@ -10,7 +10,6 @@ struct SpriteFrameState;
 /* Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - CL:town/func_800A1A60, CL:town/func_800A1D2C, CL:town/func_800A1D60. */
 
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/entity_objects.h"
 #include "shared/entity.h"
 #include "records/Rec_D_800CFCB4.h"
@@ -18,9 +17,6 @@ struct SpriteFrameState;
 #include "shared/dungeon_delay_views.h"
 #include "shared/slus_callbacks.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 struct SceneCollider;
 
@@ -32,7 +28,7 @@ struct PackedTownEntry {
 } __attribute__((packed));
 
 
-/* extern */
+
 typedef struct S_800423C0_Src S_800423C0_Src;
 
 typedef struct S_800423C0_Obj S_800423C0_Obj;
@@ -46,13 +42,13 @@ struct ObjectNodeHeader *create_animated_menu_ring(ObjectPosition *source);
 extern void D_800935BC();
 #include "engine/node.h"
 extern void D_8009F2A8();
-/* extern */
+
 void *get_mode_table_entry(s32 mode); /* The result is used as a pointer; the definition returns an integer. */
-/* extern */
+
 void func_8003E188(s32 field_index, s32 flag);
-/* extern */
+
 void func_80042640(void *obj, s16 monsterId);
-/* extern */
+
 #include "town/data.h"
 
 /* Shared import declarations; data casts preserve each measured view. */

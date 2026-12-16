@@ -1,6 +1,5 @@
 #include "common.h"
 #include "shared/record_ptrs.h"
-#include "m2c_compat.h"
 #include "dungeon/player.h"
 
 /* Set the selected familiar's approach direction. */

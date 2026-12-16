@@ -2,7 +2,6 @@
 #define DUNGEON_OVL_16B08_F6A8_H
 #include "common.h"
 #include "shared/scratchpad.h"
-#include "m2c_compat.h"
 #include "sdk/libgte.h"
 typedef struct ovl_16b08_f6a8_7FFEF6A8_S_7FFEF6A8_0 {
     u8 pad_00[0x6C];

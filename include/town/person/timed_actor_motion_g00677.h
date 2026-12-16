@@ -4,9 +4,8 @@
 /* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - PD:town/engine:800D6268. */
 
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/town_object.h"
-#include "town/person/object/initialize_object_entries_api.h"          /* extern */
+#include "town/person/object/initialize_object_entries_api.h"
 #include "shared/entity.h"
 
 extern void D_800C8FF0();

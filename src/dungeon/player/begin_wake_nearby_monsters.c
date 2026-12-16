@@ -3,9 +3,6 @@
 #include "shared/dungeon_status.h"
 #include "dungeon/player.h"
 #include "engine/graphics.h"
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 /* Starts action 0x24, clears linked action flags, doubles movement time, and selects its animation. */

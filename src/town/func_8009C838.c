@@ -2,7 +2,6 @@
 #include "town/player/turn_actions.h"
 #include "common.h"
 #include "shared/object_index_slots.h"
-#include "m2c_compat.h"
 #include "shared/town_object.h"
 #include "shared/town_handler.h"
 #include "town.h"

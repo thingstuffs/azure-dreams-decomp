@@ -11,7 +11,6 @@
 struct SpriteFrameState;
 #include "common.h"
 #include "shared/sprite_frame_state.h"
-#include "m2c_compat.h"
 #include "records/Rec_D_80082D58.h"
 #include "records/Rec_D_80082E80.h"
 #include "shared/town_object.h"
@@ -87,7 +86,6 @@ typedef struct func_800A10FC_S_8009E85C_6 {
 
 typedef struct TownWindowItemRecord { u8 pad_00[0x14]; u8 unk_14; u8 pad_15[0x37]; u8 kind; u8 type; s8 value; u8 monster_index; } TownWindowItemRecord;
 
-#define NULL 0
 #define TOWN_SYSTEM_SCRATCH ((TownScriptBuffer *)0x80016000U)
 #define TB(idx, off) (D_80010000[(idx) * 4 + (off)])
 

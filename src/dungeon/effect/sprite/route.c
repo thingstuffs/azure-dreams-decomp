@@ -168,9 +168,6 @@ void advance_jittered_effect_toward_terrain(PointRecord *object_data, ObjectPosi
     }
 }
 
-#ifndef NULL
-#define NULL 0
-#endif
 
    /* held_arg0 in func_80024358 */
 
@@ -297,7 +294,6 @@ void tick_route_effect_countdown(ChasingStarEffectBody *record)
     }
 }
 
-#include "m2c_compat.h"
 #include "records/Rec_D_80082E80.h"
 #include "shared/dungeon_height_query.h"
 

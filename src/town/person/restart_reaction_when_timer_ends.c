@@ -1,8 +1,7 @@
 #include "common.h"
 #include "shared/town_object.h"
-#include "m2c_compat.h"
 
-/* extern */
+
 
 
 #include "town/person/object_setup.h"

@@ -1,6 +1,5 @@
 #include "frontend/card/message_display.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "frontend/card.h"
 #include "frontend/card/server_imports.h"
 

@@ -4,9 +4,6 @@
 #include "common.h"
 #include "shared/dungeon_moving_views.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 #include "dungeon/effect/screen.h"
 extern struct DungeonParameters shared_effect_ellipse_parameters;

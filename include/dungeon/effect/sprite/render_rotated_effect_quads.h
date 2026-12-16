@@ -6,7 +6,6 @@
 #define PushMatrix __sdk_PushMatrix
 #include "sdk/libgte.h"
 #undef PushMatrix
-#include "m2c_compat.h"
 #include "shared/scratchpad.h"
 #include "shared/game_work.h"
 #include "sdk/libgpu.h"

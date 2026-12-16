@@ -6,11 +6,7 @@
 #include "engine/node.h"
 #include "dungeon/effect/particle.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
-#include "m2c_compat.h"
 extern u8 ribbon_texture_command[];
 
 /* Returns the signed 16-bit value at step/7 along the supplied delta from the start value. */

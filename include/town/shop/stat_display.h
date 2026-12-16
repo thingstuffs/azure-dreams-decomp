@@ -6,7 +6,6 @@ struct ActorRecord;
 #include "common.h"
 #include "shared/dungeon_item_entries.h"
 #include "shared/item_menu.h"
-#include "m2c_compat.h"
 #include "shared/entity.h"
 #include "shared/widget_views.h"
 #include "engine/item.h"
@@ -26,7 +25,7 @@ extern PlayerRecord *primary_actor_record;
 extern Text5 stat_gauge_text_prefix;
 extern u8 stat_gauge_half_unit_marker[];
 extern u8 stat_gauge_text_suffix[];
-/* extern */
+
 extern Vec3s compared_stats_text_prefix;
 extern char stat_text_format_separator[];
 extern char compared_attack_value_prefix[];

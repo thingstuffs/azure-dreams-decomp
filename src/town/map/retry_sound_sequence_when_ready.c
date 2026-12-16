@@ -1,6 +1,5 @@
 #include "common.h"
 #include "town/map/object_callback.h"
-#include "m2c_compat.h"
 #include "town/event.h"
 #include "town/map.h"
 

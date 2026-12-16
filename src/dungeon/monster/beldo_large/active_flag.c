@@ -7,7 +7,6 @@
 #include "shared/tile_object.h"
 #include "shared/slus_callbacks.h"
 #include "shared/game_work.h"
-#include "m2c_compat.h"
 #include "shared/entity.h"
 #include "engine/node/allocation.h"
 #include "engine/graphics.h"

@@ -13,14 +13,14 @@
 #include "town/shop/item_menu_actions.h"
 
 void *bzero(void *, s32);
-/* extern */
+
 ObjectNodeHeader *create_item_menu_child_at_position(ObjectNodeHeader *parent, s32 x, s32 y, s32 resource_id,
                                                   s32 resource_data, u8 *entry_ids);
-/* extern */
+
 extern M2C_UNK D_800B0490;
 /* arg0 in release_item_menu_display */
 void release_item_menu_list_object(ObjectNodeHeader *object);
-/* extern */
+
 
 
 #endif

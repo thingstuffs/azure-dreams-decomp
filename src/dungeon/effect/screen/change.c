@@ -38,8 +38,8 @@
 
 struct S_8003E2D8;
 typedef struct S_8003E2D8 S_8003E2D8;
-extern s32 AddPrim(void *, void *);              /* extern */
-extern s32 SetTile(void *, s32);                  /* extern */
+extern s32 AddPrim(void *, void *);
+extern s32 SetTile(void *, s32);
 
 /* Draw a full-screen fade and mark the effect complete when its countdown ends. */
 void draw_fullscreen_fade(void *effect, ObjectPosition *unused, SpriteFrameState *fade) {
@@ -89,7 +89,6 @@ void draw_fullscreen_fade(void *effect, ObjectPosition *unused, SpriteFrameState
     }
 }
 #include "shared/record_ptrs.h"
-#include "m2c_compat.h"
 
 
 /* Creates a type 0x212 object and initializes its flag and value. */
@@ -111,7 +110,6 @@ void create_fullscreen_fade(s32 flag, s8 value) {
     }
 }
 
-#define NULL 0
 
 s32 generate_random_value(void);
 
@@ -609,9 +607,6 @@ ActorRecord *prepare_directional_attack(ActorRecord *a, SpriteFrameState *b, u32
 }
 #include "shared/entity.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 /* Returns masked record flags augmented by the selected kind. */

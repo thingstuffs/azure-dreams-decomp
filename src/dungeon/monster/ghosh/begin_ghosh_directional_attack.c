@@ -1,7 +1,6 @@
 #include "shared/sprite_frame_state.h"
 #include "common.h"
 #include "shared/dungeon_status.h"
-#include "m2c_compat.h"
 #include "dungeon/monster/ghosh.h"
 #include "shared/entity.h"
 #include "records/Rec_func_800A9E70_arg0.h"

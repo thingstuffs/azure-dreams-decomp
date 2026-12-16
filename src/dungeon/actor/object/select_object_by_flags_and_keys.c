@@ -3,9 +3,6 @@
 #include "shared/dungeon_status.h"
 #include "dungeon/actor/object.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 typedef struct Func8180F0F4_Obj {
     u8 pad00[0x11];

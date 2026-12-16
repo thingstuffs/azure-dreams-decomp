@@ -1,6 +1,5 @@
 #include "town/devkit/shop_selection_data.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/shop/state.h"
 #include "town/devkit.h"
 #include "town/data.h"

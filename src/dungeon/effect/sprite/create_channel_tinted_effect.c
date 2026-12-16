@@ -2,7 +2,6 @@
 #include "shared/sprite_frame_state.h"
 #include "common.h"
 #include "shared/slus_callbacks.h"
-#include "m2c_compat.h"
 
 #include "records/Rec_D_80082E80.h"
 #include "sdk/libc.h"

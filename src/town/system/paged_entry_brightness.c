@@ -1,7 +1,6 @@
 /* Paged entry brightness and its file-private helper. */
 #include "town/shop/item.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "engine/item.h"
 #include "engine/util.h"
 #include "town/shop/storage_menu.h"

@@ -1,7 +1,6 @@
 #include "frontend/libcard/card_chooser.h"
 #include "shared/object_node.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "frontend/card.h"
 
 /* Resume chooser input when its notice sets the completion flag. */

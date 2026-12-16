@@ -1,6 +1,5 @@
 #include "common.h"
 #include "town/scene/mode_data.h"
-#include "m2c_compat.h"
 #include "town/scene.h"
 #include "town/scene/flags.h"
 

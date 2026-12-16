@@ -7,7 +7,6 @@
 #include "shared/position_views.h"
 #include "shared/vector.h"
 #include "town/map/surface_queries.h"
-#include "m2c_compat.h"
 #include "shared/game_work.h"
 
 /* Cell index used to look up the query tile. */

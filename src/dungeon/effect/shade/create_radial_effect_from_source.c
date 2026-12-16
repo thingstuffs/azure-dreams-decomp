@@ -1,7 +1,6 @@
 #include "dungeon/effect/shade.h"
 #include "common.h"
 #include "shared/entity.h"
-#include "m2c_compat.h"
 
 #include "shared/object_node.h"
 #include "engine/node.h"

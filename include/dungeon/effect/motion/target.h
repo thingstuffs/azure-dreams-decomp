@@ -2,7 +2,6 @@
 #define DUNGEON_OVL_7E71D800_H
 #include "common.h"
 #include "shared/sprite_frame_state.h"
-#include "m2c_compat.h"
 #include "shared/object_flags.h"
 #include "records/Rec_func_800249DC_arg0.h"
 #include "shared/game_work.h"

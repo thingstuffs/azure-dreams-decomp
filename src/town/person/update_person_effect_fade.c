@@ -4,7 +4,6 @@
 #include "shared/object_node.h"
 #include "town/person/offset_effect_body.h"
 #include "shared/object_flags.h"
-#include "m2c_compat.h"
 #include "records/Rec_D_80082E80.h"
 #include "slus.h"
 #include "town/person.h"

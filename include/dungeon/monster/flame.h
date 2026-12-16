@@ -23,7 +23,6 @@ struct SpriteFrameState;
 #include "shared/sprite_frame_state.h"
 #include "dungeon/monster/flame/strip_piece.h"
 #include "records/Rec_func_800A9E70_arg0.h"
-#include "m2c_compat.h"
 #include "records/Rec_D_80082E80.h"
 #include "shared/def_table.h"
 #include "shared/object_flags.h"
@@ -43,7 +42,6 @@ struct S_800AD594_0;
 struct SpriteFrameState;
 struct ObjectPosition;
 
-#define NULL 0
 
 typedef void (*R06_80170BB8_Callback)(void *, void *, void *, void *);
 

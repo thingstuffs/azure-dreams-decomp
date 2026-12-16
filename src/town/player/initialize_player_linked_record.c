@@ -1,7 +1,6 @@
 #include "town/player/position.h"
 #include "common.h"
 #include "town/player/scene_action_setup.h"
-#include "m2c_compat.h"
 #include "shared/town_object.h"
 #include "shared/town_handler.h"
 #include "town/player.h"

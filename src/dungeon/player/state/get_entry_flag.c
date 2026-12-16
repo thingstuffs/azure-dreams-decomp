@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "dungeon/player/state.h"
 
 typedef struct S_80098CEC_0 {

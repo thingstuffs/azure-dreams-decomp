@@ -4,7 +4,6 @@
 /* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_80092594. */
 
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/scene/active_object_overlap_g00529.h"
 
 extern TownMotionListNode town_motion_list;

@@ -6,7 +6,6 @@ struct ObjectNodeHeader;
 
 #include "common.h"
 #include "frontend/libcard/interfaces.h"
-#include "m2c_compat.h"
 #include "modules/main_server_ship_interfaces.h"
 #include "engine/audio/sequence.h"
 #include "frontend/libcard.h"

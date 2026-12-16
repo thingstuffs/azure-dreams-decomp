@@ -1,6 +1,5 @@
 #include "common.h"
 #include "frontend/libcard/format_operation.h"
-#include "m2c_compat.h"
 #include "frontend/libcard.h"
 #include "main/data.h"
 

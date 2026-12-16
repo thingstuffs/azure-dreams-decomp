@@ -3,7 +3,6 @@
 #include "town/player/scene_action_setup.h"
 #include "shared/entity.h"
 #include "shared/town_handler_entries.h"
-#include "m2c_compat.h"
 #include "shared/town_object.h"
 #include "town/player/state.h"
 

@@ -4,7 +4,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/tile_object.h"
 #include "shared/slus_callbacks.h"
-#include "m2c_compat.h"
 #include "shared/entity.h"
 #include "records/Rec_D_80082E80.h"
 #include "shared/dungeon_moving_views.h"
@@ -12,7 +11,7 @@
 #include "engine/graphics.h"
 #include "engine/node.h"
 
-#include "engine/node/allocation.h"                  /* extern */
+#include "engine/node/allocation.h"
 
 /* Creates a sprite effect at the supplied position and links it to its owner. */
 void create_familiar_deployment_effect_with_owner_state(void *owner_body, ObjectPosition *source_pos, SpriteFrameState *owner) {

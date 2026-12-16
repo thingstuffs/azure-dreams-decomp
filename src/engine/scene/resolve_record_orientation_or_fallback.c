@@ -4,9 +4,6 @@
 #include "engine/graphics.h"
 #include "engine/scene.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 /* actor: entity/actor-like struct; only the status/flag halfword at 0x14 is
  * touched directly here (bits 0x6000), the rest is opaque and forwarded on

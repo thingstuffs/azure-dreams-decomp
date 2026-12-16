@@ -25,7 +25,6 @@ struct ObjectPosition;
 #include "records/Rec_D_80082E80.h"
 #include "shared/sprite_frame_state.h"
 #include "records/Rec_func_800A9E70_arg0.h"
-#include "m2c_compat.h"
 #include "shared/def_table.h"
 #include "shared/object_flags.h"
 #include "shared/gpu_packets.h"
@@ -39,7 +38,6 @@ struct ObjectPosition;
 #include "sdk/abs.h"
 struct ObjectPosition;
 
-#define NULL 0
 typedef s32 R12_8017087C_M2C_UNK;
 
 

@@ -1,7 +1,6 @@
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"
-#include "m2c_compat.h"
 #include "shared/vector.h"
 #include "shared/object_node.h"
 #include "town/person/position.h"

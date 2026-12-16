@@ -5,14 +5,13 @@ struct DungeonItemEntry;
 /* Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - CL:town/func_800B2100, CL:town/func_800B2150, CL:town/func_800B2264. */
 
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/game_work.h"
 #include "shared/item_menu.h"
 #include "town/shop.h"
 #include "town/shop/item_menu_actions.h"
 
-/* extern */
-/* extern */
+
+
 #include "town/shop/position.h"
 extern s32 item_menu_page_indicator_flash_color;
 extern u8 D_800AF96C[];

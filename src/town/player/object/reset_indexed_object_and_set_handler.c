@@ -1,14 +1,13 @@
 #include "common.h"
 #include "shared/town_handler_entries.h"
 #include "shared/object_index_slots.h"
-#include "m2c_compat.h"
 #include "shared/town_object.h"
 #include "shared/town_handler.h"
 #include "town/player/object.h"
 #include "town/player.h"
 #include "town/player/target_motion_g00547.h"
 
-#include "town/player/object/entity_record_fields.h"                     /* extern */
+#include "town/player/object/entity_record_fields.h"
 
 /* Clears the object's indexed flag and updates its state and handler. */
 void reset_indexed_object_and_set_handler(TownPlayerRecord *object, ObjectPosition *context, struct SpriteFrameState *sprite) {

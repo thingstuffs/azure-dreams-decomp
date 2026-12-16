@@ -30,7 +30,6 @@ typedef struct RadialHeightSpriteBody {
     u16 origin_x, origin_y, origin_z;
 } RadialHeightSpriteBody;
 
-#define M2C_FIELD(expr, type_ptr, offset)      (*(type_ptr)((s8 *)(expr) + (offset)))
 struct S_818B11B4_0;
 struct S_818B11B4_2;
 struct S_818B1334_1;

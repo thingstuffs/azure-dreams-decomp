@@ -8,7 +8,6 @@ struct ObjectNodeHeader;
 #include "common.h"
 #include "shared/menu_display.h"
 #include "engine/node/registration.h"
-#include "m2c_compat.h"
 #include "shared/object_node.h"
 #include "shared/object_flags.h"
 #include "shared/item_menu.h"

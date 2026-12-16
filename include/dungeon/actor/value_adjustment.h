@@ -1,7 +1,6 @@
 #ifndef DUNGEON_OVL_191E87C_H
 #define DUNGEON_OVL_191E87C_H
 #include "common.h"
-#include "m2c_compat.h"
 #include "dungeon/effect.h"
 
 

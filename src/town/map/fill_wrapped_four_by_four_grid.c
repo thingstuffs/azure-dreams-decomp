@@ -1,7 +1,6 @@
 #include "modules/town_map_props.h"
 #include "common.h"
 #include "shared/game_work.h"
-#include "m2c_compat.h"
 #include "town/map.h"
 
 

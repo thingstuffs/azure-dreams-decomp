@@ -6,7 +6,7 @@
 #include "engine/node.h"
 #include "town/menu/object.h"
 
-#include "town/system/clear_object_status_and_dispatch_target_api.h" /* extern */
+#include "town/system/clear_object_status_and_dispatch_target_api.h"
 #include "town/system.h"
 extern M2C_UNK D_800F838C;
 

@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/object_node.h"
 
 #include "engine/object.h"

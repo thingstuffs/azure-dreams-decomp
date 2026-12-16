@@ -3,7 +3,6 @@
 #include "shared/record_ptrs.h"
 #include "dungeon/system/random.h"
 #include "shared/dir_step.h"
-#include "m2c_compat.h"
 #include "dungeon/item.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/effect.h"

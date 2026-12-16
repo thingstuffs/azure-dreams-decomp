@@ -12,9 +12,6 @@
 #include "engine/graphics.h"
 #include "engine/node/allocation.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
    /* arg1 in spawn_offset_motion_object */
 

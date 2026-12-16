@@ -6,7 +6,6 @@
 #include "shared/tile_object.h"
 #include "shared/game_work.h"
 #include "shared/object_flags.h"
-#include "m2c_compat.h"
 
 
 

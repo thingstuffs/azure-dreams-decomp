@@ -2,7 +2,6 @@
 #include "common.h"
 #include "shared/dir_step.h"
 #include "shared/game_work.h"
-#include "m2c_compat.h"
 #include "dungeon/monster/ghosh.h"
 #include "slus.h"
 #include "sdk/libc.h"

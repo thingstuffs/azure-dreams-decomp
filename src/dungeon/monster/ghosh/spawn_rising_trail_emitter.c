@@ -12,9 +12,6 @@
 struct Dst;
 struct Elem;
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 extern s32 rand(); /* Unprototyped: retail supplies an ignored argument; dropping it changes this TU. */

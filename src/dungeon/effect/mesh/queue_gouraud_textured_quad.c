@@ -1,7 +1,6 @@
 
 #include "common.h"
 #include "shared/game_work.h"
-#include "m2c_compat.h"
 #include "dungeon/effect/mesh.h"
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"

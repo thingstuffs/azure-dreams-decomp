@@ -3,7 +3,6 @@
 #include "shared/sprite_frame_state.h"
 #include "common.h"
 #include "shared/actor_action_flags.h"
-#include "m2c_compat.h"
 
 #include "shared/dungeon_floor.h"
 #include "shared/tile_object.h"

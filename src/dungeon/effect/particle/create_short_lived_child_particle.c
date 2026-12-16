@@ -5,9 +5,6 @@
 #include "shared/dungeon_moving_views.h"
 #include "sdk/libc.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
    /* ((Rec_D_800E3D7C *)arg0)->unk_08.at00_pv.v in create_short_lived_child_particle */
 

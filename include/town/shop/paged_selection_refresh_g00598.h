@@ -4,7 +4,6 @@
 /* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800B03D0, CL:town/func_800B085C. */
 
 #include "common.h"
-#include "m2c_compat.h"
 
 #include "shared/dungeon_item_entries.h"
 

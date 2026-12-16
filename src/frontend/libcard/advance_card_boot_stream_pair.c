@@ -1,6 +1,5 @@
 #include "common.h"
 #include "engine/graphics.h"
-#include "m2c_compat.h"
 #include "frontend/libcard.h"
 #include "frontend/libcard/paired_choice.h"
 

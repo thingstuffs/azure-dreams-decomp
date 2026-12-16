@@ -11,9 +11,6 @@
 #include "town/minigame.h"
 extern M2C_UNK pool_clean_effect_sprite_source;
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 /* event_pool_clean_in: creates the pool cleaning object and initializes its motion and display. */

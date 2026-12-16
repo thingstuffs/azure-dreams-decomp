@@ -6,9 +6,6 @@
 #include "frontend/card/save_operation.h"
 #include "frontend/card/server_imports.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 /* Creates and initializes state and installs its update callback. */
 CardSaveScreenState *card_dev_create_save_screen(ObjectNodeHeader *request) {

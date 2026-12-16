@@ -22,7 +22,7 @@ struct ObjectPosition;
 
 /* arg2 in face_target_and_start_action */
 
-/* extern */
+
 
 extern u8 cyclone_frame_set_2[];
 /* arg0 in search_ahead_and_start_action */

@@ -12,7 +12,6 @@ struct TownObjectRecord;
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/game_work.h"
-#include "m2c_compat.h"
 #include "shared/object_flags.h"
 #include "shared/vector.h"
 #include "town/menu/window.h"

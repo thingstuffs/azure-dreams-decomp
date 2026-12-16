@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/object_node.h"
 #include "dungeon/item.h"
 #include "dungeon/menu/state.h"

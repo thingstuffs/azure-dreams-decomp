@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "frontend/card.h"
 #include "frontend/card/slot_marker.h"
 

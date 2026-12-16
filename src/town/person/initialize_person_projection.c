@@ -2,7 +2,6 @@
 #include "common.h"
 #include "shared/gpu_packets.h"
 #include "shared/game_work.h"
-#include "m2c_compat.h"
 #include "sdk/libgte.h"
 #include "town/person.h"
 

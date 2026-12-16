@@ -1,7 +1,6 @@
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_node.h"
-#include "m2c_compat.h"
 #include "shared/entity.h"
 #include "shared/dungeon_moving_views.h"
 #include "engine/node/allocation.h"
@@ -9,7 +8,7 @@
 #include "dungeon/actor/effect.h"
 struct Entry;
 
-s32 register_node(struct ObjectNodeHeader *entry, void *registration_id); /* extern */
+s32 register_node(struct ObjectNodeHeader *entry, void *registration_id);
 
 /* Create an object with the supplied position and render settings, and clear its status flag. */
 void *create_status_linked_render_effect(ObjectPosition *source_pos, void *render_param, s16 initial_state, s8 *status) {

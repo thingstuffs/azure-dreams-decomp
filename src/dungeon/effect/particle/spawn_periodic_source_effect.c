@@ -1,14 +1,10 @@
 #include "common.h"
 #include "dungeon/effect/emission_data.h"
-#include "m2c_compat.h"
 #include "dungeon/effect/particle.h"
 #include "dungeon/effect/head_bank_imports.h"
 #include "dungeon/data.h"
 #include "sdk/memory.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 extern s32 D_8010C460;
 

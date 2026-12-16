@@ -6,12 +6,9 @@
 #include "shared/game_work.h"
 #include "shared/gpu_packets.h"
 #include "sdk/libgpu_packets.h"
-#include "m2c_compat.h"
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/actor/effect.h"
 
-#define M2C_BREAK() 0
-#define M2C_SYNC() 0
 
 
 typedef struct S_func_800CDFD8_1 {

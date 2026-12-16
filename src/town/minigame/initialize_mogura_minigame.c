@@ -10,9 +10,6 @@
 #include "town/map.h"
 #include "town/minigame.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 extern s32 text_sprite_builder_address[4];
 

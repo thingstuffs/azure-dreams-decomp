@@ -279,9 +279,6 @@ void advance_rising_quad_countdown(RisingPointEffectBody *state, ObjectPosition 
 
 /* Complete callable clone in selector 59. */
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 /* Position block (three 4-byte slots, only the second halfword of each is used). */
 

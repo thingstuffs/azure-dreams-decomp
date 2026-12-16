@@ -5,7 +5,6 @@
 
 #include "common.h"
 #include "slus/town_map_selection_data.h"
-#include "m2c_compat.h"
 #include "shared/dungeon_delay_views.h"
 #include "town/scene/list_setup.h"
 #include "shared/town_object.h"

@@ -8,7 +8,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/slus_callbacks.h"
 #include "shared/dir_step.h"
-#include "m2c_compat.h"
 #include "shared/dungeon_moving_views.h"
 #include "engine/node.h"
 
@@ -31,9 +30,9 @@ typedef struct ReverseMotionSource {
     s16 field16;
 } ReverseMotionSource;
 
-/* extern */
 
-/* extern */
+
+
 
 #include "town/map/motion.h"
 #include "sdk/libgte.h"

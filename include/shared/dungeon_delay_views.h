@@ -1,7 +1,6 @@
 #ifndef SHARED_DUNGEON_DELAY_VIEWS_H
 #define SHARED_DUNGEON_DELAY_VIEWS_H
 #include "common.h"
-#include "m2c_compat.h"
 /* One shared game-view inventory for the delayed-effect producers and callbacks. */
 /* Parent work for the delayed targeted effect at node +0x20. Child callbacks
  * set the activity word while the parent waits for its last particles to fade. */

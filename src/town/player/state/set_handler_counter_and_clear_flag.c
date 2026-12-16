@@ -1,10 +1,9 @@
 #include "common.h"
 #include "town/player/action_reset_data.h"
-#include "m2c_compat.h"
 #include "town/player/state.h"
 #include "town/player/object.h"
 
-#include "town/player/object/entity_record_fields.h"                     /* extern */
+#include "town/player/object/entity_record_fields.h"
 
 
 /* Assign the state table, clear the global flag, set the counter to 12, and initialize the target. */

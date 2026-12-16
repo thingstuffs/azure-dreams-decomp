@@ -1,6 +1,5 @@
 #include "common.h"
 #include "town/map/surface_queries.h"
-#include "m2c_compat.h"
 #include "records/Rec_func_8008ACDC_arg0.h"
 #include "dungeon/system.h"
 

@@ -23,9 +23,6 @@
 #include "shared/sprite_source.h"
 #include "town/player/state.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 extern u8 D_80020224[];
 extern s32 town_money[];

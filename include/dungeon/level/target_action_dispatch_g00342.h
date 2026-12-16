@@ -3,7 +3,6 @@
 /* Target action dispatch shared declarations. */
 
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/dungeon_status.h"
 #include "dungeon/level/floor_object_positions.h"
 #include "dungeon/level.h"
@@ -16,9 +15,9 @@ struct ActorRecord;
  * Handlers that read only the actor declare a prefix of this list. */
 typedef s32 (*D_800DF2A8_fn)(struct ActorRecord *actor, s16 slot_index, s32 slot_bits);
 
-/* extern */
-/* extern */
-/* extern */
+
+
+
 #include "dungeon/actor/status.h"
 extern s32 get_entity_effect_value(void *entry, s32 effect_id);
 struct ActorRecord;

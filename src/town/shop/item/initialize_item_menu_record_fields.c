@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/shop/item.h"
 #include "town/shop/item_menu_cursor_transition_g00601.h"
 

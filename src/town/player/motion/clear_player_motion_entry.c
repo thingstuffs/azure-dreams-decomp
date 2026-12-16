@@ -1,10 +1,9 @@
 #include "common.h"
 #include "shared/object_index_slots.h"
-#include "m2c_compat.h"
 #include "town/player/motion.h"
 #include "town/player/record.h"
 
-/* extern */
+
 
 
 

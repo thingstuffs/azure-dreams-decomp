@@ -5,9 +5,6 @@
 #include "frontend/card/server_aliases.h"
 #include "frontend/card/server_imports.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 /* Allocates and initializes an object and installs its callback. */
 CardDevLoadNode *card_dev_create_load_screen(ObjectNodeHeader *request, s32 mode) {

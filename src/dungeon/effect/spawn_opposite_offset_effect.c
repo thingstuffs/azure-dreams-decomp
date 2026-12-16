@@ -11,9 +11,6 @@
 #include "dungeon/effect.h"
 #include "engine/node/registration.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 

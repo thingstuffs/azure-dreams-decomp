@@ -1,6 +1,5 @@
 #include "common.h"
 #include "slus/map_state.h"
-#include "m2c_compat.h"
 #include "town/player/position.h"
 #include "town/player/state.h"
 #include "town/data.h"

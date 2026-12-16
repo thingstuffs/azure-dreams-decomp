@@ -10,6 +10,16 @@ Retail-use statements come from a decode of every script the US game loads: the 
 TOWN.BIN that the scene loader can load (434,800 bytes; 1,499 of their 1,500 in-file script
 addresses land on decoded instruction starts), plus the text-bearing scripts in the resident
 executable and the DUNGEON overlays. "Common" means more than 100 uses, "rare" means a handful.
+Two further blocks that the scene modules name, at TOWN.BIN `+2DF800` and `+6F4000`, hold only the
+four-byte block header (the rest of the sector is zero) and have no script addresses to count.
+The one address that is not an instruction start in an event file is not a decode miss: it is a
+call into a scene module's own embedded script. In the event file at `+415800` (block 9, loaded by
+the module at `+3E5000`), opcode `0x15` at `+415A3C` calls `0x800161BA`. That address lies inside
+the module image at `0x80016000`, below the replaceable event buffer, so it is file offset
+`+3E51BA`, not a byte of any event file. The routine there sets flag 22 (`0x0C`), calls service 121
+(`0x2E`) and returns (`0x16`); `into_dn_door_jobs` in
+[`src/town/map/door.c`](../../src/town/map/door.c) clears flag 22 when it prepares the first
+dungeon floor.
 
 - [1. Two layers](#1-two-layers)
 - [2. Byte format](#2-byte-format)

@@ -106,9 +106,6 @@ void accelerate_and_expire_animated_sprite(VerticalAccelerationSpriteBody *step_
     }
 }
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 /* Creates a sprite object with initialized state and a copied, adjusted transform. */
 void *create_vertical_acceleration_sprite(LaunchedProjectileSpellBody *owner, ObjectPosition *source_transform, s16 variant) {
@@ -140,7 +137,6 @@ void *create_vertical_acceleration_sprite(LaunchedProjectileSpellBody *owner, Ob
     }
     return NULL;
 }
-#include "m2c_compat.h"
 
    /* Increment both counters and set completion flags when the count reaches its limit. */
 void expire_counted_child_effect(TimedTransformCopyEffectBody *counter_state) {

@@ -3,9 +3,8 @@
 #include "dungeon/menu.h"
 #include "dungeon/menu/callback_position_updates_g00373.h"
 #include "dungeon/menu/object_table_initialization_g00375.h"
-#include "m2c_compat.h"
-/* extern */
-/* extern */
+
+
 static void initialize_nine_entry_links(MenuTableSetup *setup, s32 enable_flag);
 
 /* Links nine widget records to their data, vectors, and resources, then sets layout values and the

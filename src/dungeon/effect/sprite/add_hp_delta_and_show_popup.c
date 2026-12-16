@@ -1,11 +1,10 @@
 #include "common.h"
 #include "dungeon/effect/sprite.h"
-#include "m2c_compat.h"
 #include "shared/entity.h"
 #include "dungeon/effect/screen.h"
 
 
-/* extern */
+
 #include "dungeon/actor.h"
 #include "dungeon/effect.h"
 

@@ -23,9 +23,6 @@
 
 typedef u32 az_uptr;
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 

@@ -585,9 +585,6 @@ void advance_colored_point_toward_terrain(TerrainSeekingColoredPointBody *object
 }
 #include "shared/dungeon_moving_views.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 /* Creates an object at a randomized offset from the source and initializes its actor data. */
 void create_terrain_seeking_colored_point(
@@ -658,9 +655,6 @@ void create_terrain_seeking_colored_point(
 
 #include "shared/dungeon_projectile_views.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 
    /* r0 in func_800251E8 */

@@ -11,27 +11,26 @@ struct ObjectPosition;
 
 #include "common.h"
 #include "town/scene/collision.h"
-#include "m2c_compat.h"
 #include "shared/entity.h"
 #include "records/Rec_D_800CFCB4.h"
 #include "town/scene/secondary_object_list_g00528.h"
 #include "shared/game_work.h"
 #include "shared/position_query.h"
 #include "shared/entity_objects.h"
-/* extern */
-#include "town/player/move_both_components_toward_zero_direction_dependent_steps_clamping_zero_api.h"                      /* extern */
-/* extern */
-#include "town/player/clear_global_slot_n_5_copy_source_slot_n_2_global_slot_n_2_api.h"                 /* extern */
-/* extern */
-#include "town/player/compute_and_clamps_vector_based_adjustment_updates_town_api.h"      /* extern */
-#include "town/player/position/handle_resolves_movement_collisions_along_one_axis_using_boundary_probes_tile_api.h"                      /* extern */
+
+#include "town/player/move_both_components_toward_zero_direction_dependent_steps_clamping_zero_api.h"
+
+#include "town/player/clear_global_slot_n_5_copy_source_slot_n_2_global_slot_n_2_api.h"
+
+#include "town/player/compute_and_clamps_vector_based_adjustment_updates_town_api.h"
+#include "town/player/position/handle_resolves_movement_collisions_along_one_axis_using_boundary_probes_tile_api.h"
 #include "town/player/store_the_valid_shared_angle_in_offset_hex_10_api.h"
 
 
-/* extern */
+
 struct IntVector3;
 
-/* extern */
+
 
 
 struct EntityRec;
@@ -42,22 +41,22 @@ struct EntityRec;
 void initialize_actor_action_state(struct TownPlayerRecord *object, ObjectPosition *state, struct SpriteFrameState *sprite);
 
 extern s32 effect_init_height_offset[];
-/* extern */
-/* extern */
-/* extern */
-/* extern */
+
+
+
+
 #include "town/data.h"
 extern u8 town_position_reference_state[];
 #include "engine/texture.h"
 #include "sdk/abs.h"
 /* arg0 in update_object_view_transition */
 #include "town/map/position.h"
-/* extern */
+
 extern u8 D_800D0000[];
 extern void D_800A5DF8(TownPlayerRecord *, ObjectPosition *, struct SpriteFrameState *);
 #include "engine/resource.h"
 #include "slus.h"
-/* extern */
+
 extern s32 input_angle_with_offset(s32 unused, s32 angle_offset);
 
 /* Shared import declarations; data casts preserve each measured view. */

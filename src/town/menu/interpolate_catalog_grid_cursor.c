@@ -1,6 +1,5 @@
 #include "town/menu/catalog.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/menu.h"
 #include "town/menu/catalog_cursor_data.h"
 

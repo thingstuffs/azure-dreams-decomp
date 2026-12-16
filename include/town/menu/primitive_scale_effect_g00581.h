@@ -4,7 +4,6 @@
 /* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800AA1AC, CL:town/func_800AA268. */
 
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/town_object.h"
 #include "shared/sprite_frame_state.h"
 

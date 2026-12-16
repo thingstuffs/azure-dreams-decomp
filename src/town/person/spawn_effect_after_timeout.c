@@ -3,7 +3,7 @@
 #include "m2c_compat.h"
 #include "shared/town_object.h"
 
-#include "town/person/object/initialize_object_entries_api.h"  /* extern */
+#include "town/person/object/initialize_object_entries_api.h"
 #include "shared/vector.h"
 #include "town/person.h"
 extern M2C_UNK D_800C84B8;

@@ -11,7 +11,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/record_ptrs.h"
 #include "shared/slus_callbacks.h"
-#include "m2c_compat.h"
 #include "shared/gpu_packets.h"
 #include "shared/game_work.h"
 #include "shared/object_node.h"

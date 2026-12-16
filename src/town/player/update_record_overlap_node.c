@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/scene/secondary_object_list_g00528.h"
 #include "town/player.h"
 #include "town/scene.h"

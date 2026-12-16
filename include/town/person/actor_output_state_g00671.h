@@ -4,7 +4,6 @@
 /* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800CAA34. */
 
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/entity.h"
 #include "shared/town_object.h"
 #include "town/person/lookup_motion.h"

@@ -5,7 +5,6 @@
 #include "engine/node/registration.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/sprite_part_command.h"
-#include "m2c_compat.h"
 #include "shared/game_work.h"
 #include "shared/object_flags.h"
 #include "records/Rec_D_80082E80.h"

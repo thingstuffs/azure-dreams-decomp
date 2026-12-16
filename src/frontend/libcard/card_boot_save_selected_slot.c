@@ -4,7 +4,6 @@
 #include "shared/audio_commands.h"
 #include "common.h"
 #include "frontend/libcard/message.h"
-#include "m2c_compat.h"
 #include "frontend/card.h"
 #include "frontend/libcard.h"
 #include "main/data.h"

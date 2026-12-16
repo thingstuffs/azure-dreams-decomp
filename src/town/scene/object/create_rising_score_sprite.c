@@ -8,11 +8,7 @@
 #include "town/scene/score_sprite_data.h"
 #include "town/devkit/old_minigame_imports.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
-#include "m2c_compat.h"
 
 /* Creates an object and initializes its position and sprite data. */
 void create_rising_score_sprite(const RisingScoreSpawn *init_data, s32 y_position)

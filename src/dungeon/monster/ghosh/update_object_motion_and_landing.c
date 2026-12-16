@@ -3,7 +3,6 @@
 #include "shared/dungeon_height_query.h"
 #include "dungeon/monster/ghosh.h"
 #include "shared/object_flags.h"
-#include "m2c_compat.h"
 #include "dungeon/actor/effect.h"
 #include "shared/object_node.h"
 

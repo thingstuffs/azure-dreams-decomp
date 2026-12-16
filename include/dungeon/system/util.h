@@ -3,7 +3,6 @@
 #define DUNGEON_ENGINE_DUNGEON_UTIL_H
 #include "common.h"
 #include "dungeon/level/floor_label.h"
-#include "m2c_compat.h"
 #include "records/Rec_D_80083160.h"
 #include "shared/dungeon_floor.h"
 #include "shared/dungeon_item_entries.h"

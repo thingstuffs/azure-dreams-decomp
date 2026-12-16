@@ -4,7 +4,6 @@
 #include "shared/dungeon_effect_views.h"
 #include "common.h"
 #include "slus/data.h"
-#include "m2c_compat.h"
 #include "modules/dungeon_native_abi.h"
 #include "shared/dir_step.h"
 #include "shared/dungeon_status.h"

@@ -1,11 +1,10 @@
 #include "script_symbols.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/entity.h"
 #include "engine/object.h"
 #include "town/player.h"
 
-#include "town/player/initialize_record_with_handler_table_api.h"        /* extern */
+#include "town/player/initialize_record_with_handler_table_api.h"
 #include "shared/sprite_frame_state.h"
 
 

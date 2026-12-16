@@ -1,6 +1,5 @@
 #include "common.h"
 #include "shared/object_node.h"
-#include "m2c_compat.h"
 #include "engine/window.h"
 #include "engine/node.h"
 #include "town/map/position.h"

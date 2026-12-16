@@ -4,7 +4,6 @@
 /* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800B9C24, CL:town/func_800B9C70, CL:town/func_800B9C90. */
 
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/map/variant_data.h"
 
 /* 128-by-128 tile IDs shared by the town map and building grid. */

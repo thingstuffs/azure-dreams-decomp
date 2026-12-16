@@ -5,7 +5,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
-#include "m2c_compat.h"
 #include "sdk/libgte.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/animation.h"
@@ -33,11 +32,11 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
 #include "sdk/abs.h"
 
 #include "engine/entity/effect_slots.h"
-void func_80042B68(ActorRecord *owner, s8 match_type);                /* extern */
+void func_80042B68(ActorRecord *owner, s8 match_type);
 #include "engine/graphics/sprite_animation.h"
 #include "dungeon/player/object/action_state.h"
 struct ObjectNodeHeader;
-void update_actor_status_and_mp(ActorRecord *entity);                      /* extern */
+void update_actor_status_and_mp(ActorRecord *entity);
 struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;

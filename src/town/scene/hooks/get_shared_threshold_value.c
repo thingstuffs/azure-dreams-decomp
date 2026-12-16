@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/scene/hooks.h"
 
 extern s32 D_80019438;

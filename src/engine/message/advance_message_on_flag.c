@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "engine/message.h"
 
 /* Call wait_message_voice_busy when the object's flag is set. */

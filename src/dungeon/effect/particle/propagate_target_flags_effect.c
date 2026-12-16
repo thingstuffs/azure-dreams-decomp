@@ -12,7 +12,6 @@
 #include "shared/game_work.h"
 #include "shared/object_node.h"
 #include "modules/dungeon_native_abi.h"
-#include "m2c_compat.h"
 #include "records/Rec_D_80082E80.h"
 #include "shared/dungeon_sprite_data.h"
 #include "shared/entity_objects.h"

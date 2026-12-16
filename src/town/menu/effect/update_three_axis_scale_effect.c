@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "sdk/libgte.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/town_object.h"

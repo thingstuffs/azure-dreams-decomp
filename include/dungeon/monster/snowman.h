@@ -23,7 +23,6 @@ struct ObjectPosition;
 #include "records/Rec_func_800A9E70_arg0.h"
 #include "shared/entity.h"
 #include "records/Rec_D_80082E80.h"
-#include "m2c_compat.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/def_table.h"
 #include "records/Rec_D_80083460.h"
@@ -42,7 +41,6 @@ struct ObjectPosition;
 struct SpriteFrameState;
 struct ObjectPosition;
 
-#define NULL 0
 
 /* The converging sprite retains the origin and integrates its own velocity and acceleration. */
 typedef struct SnowmanConvergingSpriteBody {

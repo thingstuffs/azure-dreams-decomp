@@ -2,12 +2,11 @@
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/slus_callbacks.h"
-#include "m2c_compat.h"
 #include "town/event/state.h"
 #include "engine/node.h"
 #include "town/menu/object.h"
 
-struct IntVector3;        /* extern */
+struct IntVector3;
 
 /* Creates an object, copies its source data fields, and initializes its state. */
 void create_timed_effect_object(TownObjectRecord *owner, ObjectPosition *position, SpriteFrameState *source) {

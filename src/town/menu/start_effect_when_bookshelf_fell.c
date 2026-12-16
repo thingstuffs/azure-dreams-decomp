@@ -3,7 +3,7 @@
 #include "shared/town_object.h"
 #include "town/menu.h"
 
-#include "engine/object/test_resident_bitmap_bit_api.h"                         /* extern */
+#include "engine/object/test_resident_bitmap_bit_api.h"
 
 /* Reset the object counter and select its next state when check 0x99 succeeds. */
 void start_effect_when_bookshelf_fell(TownObjectRecord *object) {

@@ -9,9 +9,6 @@
 #include "dungeon/actor/alternating_shade.h"
 #include "dungeon/globals.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 /* Creates a visual object with the given position and size. */

@@ -4,7 +4,6 @@
 /* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800C4508. */
 
 #include "common.h"
-#include "m2c_compat.h"
 
 extern s32 town_map_cell_range_groups;
 extern s16 *default_terrain_height_range_groups[];

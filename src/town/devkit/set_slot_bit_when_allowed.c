@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/devkit.h"
 #include "town/devkit/flag_test_imports.h"
 

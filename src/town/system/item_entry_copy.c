@@ -14,9 +14,9 @@ typedef struct S_800422DC_Self S_800422DC_Self;
 typedef struct S_800423C0_Obj S_800423C0_Obj;
 typedef struct S_800423C0_Src S_800423C0_Src;
 void *get_mode_table_entry(s32 mode); /* The result is used as a pointer; the definition returns an integer. */
-/* extern */
-/* extern */
-/* extern */
+
+
+
 
 
 /* Copies an item into a slot and creates a saved actor record for type 0x13 entries. */

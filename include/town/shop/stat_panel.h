@@ -9,9 +9,9 @@
 #include "shared/runtime_dispatch.h"
 
 int DrawSync(s32);
-/* extern */
+
 void LoadImage(void *, s32);
-/* extern */
+
 #include "slus/display_resource_cache_keys_data.h"
 #include "engine/entity.h"
 #include "town/shop/display_element_layout_g00630.h"

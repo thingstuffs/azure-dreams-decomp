@@ -5,9 +5,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/entity_objects.h"
 #include "shared/slus_callbacks.h"
-#ifndef NULL
-#define NULL 0
-#endif
 
 #include "town/event/state.h"
 #include "town/person/object/initialize_object_entries_api.h"

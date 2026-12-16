@@ -7,9 +7,6 @@
 #define RotMatrix __sdk_RotMatrix
 #include "sdk/libgte.h"
 #undef RotMatrix
-#ifndef NULL
-#define NULL 0
-#endif
 #include "shared/game_work.h"
 
 

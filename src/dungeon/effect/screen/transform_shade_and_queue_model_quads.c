@@ -234,7 +234,6 @@ void transform_shade_and_queue_model_quads(void *parent_matrix, ObjectPosition *
     PopMatrix();
     work->draw_buffer->packetCursor = packet;
 }
-#include "m2c_compat.h"
 
 /* Updates each linked state from its input values and delta using scratchpad memory. */
 s32 queue_linked_visible_rectangle_copies(RectangleCopy *initial_state, ObjectPosition *input_values, SpriteFrameState *initial_delta) {

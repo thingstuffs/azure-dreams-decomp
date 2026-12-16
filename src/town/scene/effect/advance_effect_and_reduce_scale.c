@@ -1,7 +1,6 @@
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
-#include "m2c_compat.h"
 #include "shared/object_node.h"
 #include "town/scene/effect.h"
 #include "town/scene/score_sprite_data.h"

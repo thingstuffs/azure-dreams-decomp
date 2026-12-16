@@ -6,7 +6,6 @@
 #include "town/shop/object.h"
 #include "shared/sprite_part_command.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "records/Rec_func_800B683C_arg0.h"
 #include "shared/resident_resources.h"
 #include "engine/entity.h"

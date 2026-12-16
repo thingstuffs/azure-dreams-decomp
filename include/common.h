@@ -1,6 +1,10 @@
 #ifndef COMMON_H
 #define COMMON_H
 
+#ifndef NULL
+#define NULL 0
+#endif
+
 /* Put each INCLUDE_ASM'd function in its own .text.<name> section so the linker
  * can sort all functions (C + asm, across multi-compiler TU files) back into
  * address order via SORT_BY_NAME(.text.func_*). Defined here (not in the

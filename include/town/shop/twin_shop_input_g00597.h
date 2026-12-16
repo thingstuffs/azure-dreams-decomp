@@ -6,7 +6,6 @@
 #include "common.h"
 #include "engine/script.h"
 #include "shared/object_node.h"
-#include "m2c_compat.h"
 #include "shared/game_work.h"
 #include "town/shop.h"
 

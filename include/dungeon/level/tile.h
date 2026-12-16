@@ -2,7 +2,6 @@
 #ifndef DUNGEON_ENGINE_TILE_MAP_H
 #define DUNGEON_ENGINE_TILE_MAP_H
 #include "common.h"
-#include "m2c_compat.h"
 #include "records/Rec_D_80082E80.h"
 #include "shared/dir_step.h"
 #include "shared/dungeon_floor.h"

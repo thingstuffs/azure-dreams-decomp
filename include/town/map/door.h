@@ -10,7 +10,6 @@
 
 
 #include "common.h"
-#include "m2c_compat.h"
 #include "records/Rec_func_800A0668_arg0.h"
 #include "shared/object_flags.h"
 #include "shared/runtime_dispatch.h"

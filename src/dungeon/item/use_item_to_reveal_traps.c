@@ -10,7 +10,6 @@
 #include "shared/dungeon_status.h"
 
 
-#include "m2c_compat.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 

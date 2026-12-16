@@ -6,9 +6,6 @@
 #include "engine/node.h"
 #include "engine/graphics.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 #include "dungeon/monster/cyclone.h"
 

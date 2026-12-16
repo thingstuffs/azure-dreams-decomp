@@ -1,11 +1,10 @@
 #include "common.h"
 struct TownPlayerRecord;
 #include "town/player/object_initialization_g00546.h"
-#include "m2c_compat.h"
 #include "shared/position_views.h"
 #include "town/player.h"
 
-/* extern */
+
 
    /* arg0 in tick_countdown_and_initialize_target */
 

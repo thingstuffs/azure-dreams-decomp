@@ -7,7 +7,6 @@
 #include "common.h"
 #include "dungeon/monster/hikewne.h"
 #include "engine/graphics/select_sprite_entry_api.h"
-#include "m2c_compat.h"
 #include "shared/dungeon_floor.h"
 #include "shared/object_node.h"
 #include "shared/tile_object.h"

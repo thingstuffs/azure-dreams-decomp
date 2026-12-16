@@ -10,9 +10,6 @@ struct SpriteFrameState;
 #include "records/Rec_D_80082E80.h"
 #include "shared/sprite_source.h"
 #include "sdk/rand.h"
-#ifndef NULL
-#define NULL 0
-#endif
 
 /* The callback body installed by create_actor_spell_effect for resource 24.
  * ObjectNodeHeader precedes it; position and sprite remain separate records. */

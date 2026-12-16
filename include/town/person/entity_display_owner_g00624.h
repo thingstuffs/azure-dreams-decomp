@@ -7,7 +7,7 @@
 #include "m2c_compat.h"
 #include "town/shop/storage_menu.h"
 
-/* extern */
+
 
 typedef struct EntityDisplayLayout {
     char *label;
@@ -20,17 +20,17 @@ typedef struct EntityDisplayLayout {
     void *icon_handler;
 } EntityDisplayLayout;
 
-/* extern */
+
 
 #include "engine/graphics.h"
 void update_slot_menu_elements(StorageMenuObject *, EntityDisplayLayout *, s32);
-/* extern */
+
 void copy_contiguous_display_blocks(SpritePartTexture *);
-/* extern */
+
 void copy_display_template_blocks(SpritePartTexture *);
-/* extern */
+
 void func_800B426C(void *);
-/* extern */
+
 extern EntityDisplayLayout storage_menu_command_layouts[5];
 extern M2C_UNK entity_display_gradient_color;
 /* arg0 in bind_storage_menu_object_color_update; pointer addresses record offset 0x10 */

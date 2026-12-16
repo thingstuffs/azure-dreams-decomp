@@ -1,7 +1,6 @@
 #include "shared/sprite_frame_state.h"
 #include "common.h"
 #include "shared/dungeon_status.h"
-#include "m2c_compat.h"
 #include "shared/entity.h"
 #include "dungeon/effect.h"
 #include "dungeon/monster/death.h"

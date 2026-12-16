@@ -13,7 +13,6 @@ typedef struct SpriteOffsetChild {
     s16 y;
 } SpriteOffsetChild;
 
-#define NULL 0
 
 extern void install_object_handler_and_clear_slot_flag(); /* K&R: retail passes three arguments to this one-parameter function */
 

@@ -10,13 +10,9 @@
 #include "common.h"
 #include "slus/town_map_selection_data.h"
 #include "town/player/carry_item.h"
-#include "m2c_compat.h"
-#include "engine/object/test_resident_bitmap_bit_api.h"                         /* extern */
+#include "engine/object/test_resident_bitmap_bit_api.h"
 #include "script_symbols.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 /* Singly-linked list node headed by D_80081498 (shared shape with
    func_80040418/remove_marked_active_nodes/find_active_list_node/flag_nodes_with_callback_for_removal): next ptr @0x0,

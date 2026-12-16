@@ -4,7 +4,6 @@
 #ifndef DUNGEON_OVL_18D6800_H
 #define DUNGEON_OVL_18D6800_H
 #include "common.h"
-#include "m2c_compat.h"
 #include "records/Rec_D_80082E80.h"
 #include "shared/dir_step.h"
 #include "shared/dungeon_status.h"

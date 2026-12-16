@@ -7,7 +7,7 @@
 #define REC_FUNC_80027018_ARG0_H
 
 #include "common.h"
-#include "m2c_compat.h"   /* M2C_UNK* views: rows that never needed the compat header still compile */
+                          /* M2C_UNK* views: rows that never needed the compat header still compile */
 
 typedef struct Rec_func_80027018_arg0 {
     u8 pad_00[0xF0];

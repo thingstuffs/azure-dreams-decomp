@@ -1,7 +1,6 @@
 #include "common.h"
 #include "shared/resident_resources.h"
 #include "frontend/libcard/interfaces.h"
-#include "m2c_compat.h"
 #include "frontend/libcard/save_heading.h"
 #include "frontend/libcard.h"
 

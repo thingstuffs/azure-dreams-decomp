@@ -2,7 +2,6 @@
 #include "shared/sprite_frame_state.h"
 #include "common.h"
 #include "shared/slus_callbacks.h"
-#include "m2c_compat.h"
 #include "dungeon/effect/motion.h"
 #include "dungeon/effect/spell_effect.h"
 #include "slus.h"

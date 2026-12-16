@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 
 #include "town/scene/grid_queries.h"
 #include "town.h"

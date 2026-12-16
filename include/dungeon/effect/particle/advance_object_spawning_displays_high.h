@@ -7,7 +7,6 @@ struct ObjectNodeHeader;
 #include "shared/dungeon_effect_views.h"
 #include "common.h"
 #include "modules/dungeon_native_abi.h"
-#include "m2c_compat.h"
 #include "shared/entity.h"
 #include "dungeon/effect/particle.h"
 #include "dungeon/effect/spell_effect.h"

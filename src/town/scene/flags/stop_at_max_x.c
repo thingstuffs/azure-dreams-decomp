@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/scene/flags.h"
 
 /* Sets the control flag and initializes the record with a value and a cleared trailing field. */

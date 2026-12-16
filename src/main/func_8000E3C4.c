@@ -1,7 +1,6 @@
 #include "modules/main_server_ship.h"
 #include "common.h"
 #include "sdk/libapi.h"
-#include "m2c_compat.h"
 #include "main.h"
 
 

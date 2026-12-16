@@ -1,6 +1,5 @@
 #include "slus/data.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/scene/hooks.h"
 
 /* Returns the current value of scene_string_fallback. */

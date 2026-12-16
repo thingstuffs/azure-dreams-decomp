@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "frontend/libcard.h"
 #include "frontend/libcard/message.h"
 #include "frontend/libcard/slot_list.h"

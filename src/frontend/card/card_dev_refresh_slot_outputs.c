@@ -1,7 +1,6 @@
 #include "shared/object_node.h"
 #include "frontend/card/choice_panel.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "frontend/card.h"
 
 /* Refresh the choice panel stored after its node header. */

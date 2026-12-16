@@ -1,7 +1,6 @@
 #include "frontend/card/message_display.h"
 #include "sdk/libc.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "frontend/card/message.h"
 #include "main/data.h"
 

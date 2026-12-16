@@ -1,7 +1,6 @@
 #include "town/shop.h"
 #include "town/shop/storage_menu.h"
 #include "common.h"
-#include "m2c_compat.h"
 
 
 /* Passes the source data and its parameter to the destination component. */

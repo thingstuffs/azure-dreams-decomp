@@ -5,7 +5,7 @@
 #include "town/system/object_hooks.h"
 #include "shared/town_object.h"
 
-/* extern */
+
 
 
 #include "town/person/object_setup.h"
@@ -21,9 +21,8 @@ void run_setup_on_timer_expiry(TownObjectRecord *object, struct ObjectPosition *
         apply_object_setup_and_update(object, position, sprite);
     }
 }
-#include "m2c_compat.h"
 
-/* extern */
+
 
 
 /* Decrements the timer and calls the handler when its signed value is nonpositive. */

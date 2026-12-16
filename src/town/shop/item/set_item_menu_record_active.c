@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/shop/item.h"
 
 /* Re-enable the primary item menu after closing its selected display. */

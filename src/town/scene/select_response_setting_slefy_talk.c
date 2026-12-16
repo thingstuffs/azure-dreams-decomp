@@ -1,7 +1,6 @@
 #include "script_symbols.h"
 #include "common.h"
 #include "shared/town_dispatch_object.h"
-#include "m2c_compat.h"
 #include "town/player.h"
 #include "town/player/script_flags.h"
 #include "town/scene/position_entries.h"

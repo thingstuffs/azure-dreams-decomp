@@ -9,9 +9,6 @@
 #include "sdk/libc.h"
 #include "dungeon/effect/shade_callbacks_api.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 #include "dungeon/data.h"
 

@@ -3,7 +3,6 @@
 #include "shared/object_node.h"
 #include "common.h"
 #include "shared/slus_callbacks.h"
-#include "m2c_compat.h"
 #include "shared/dungeon_moving_views.h"
 #include "sdk/libc.h"
 #include "engine/node.h"

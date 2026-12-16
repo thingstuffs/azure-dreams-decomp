@@ -1,8 +1,7 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/person/state.h"
 
-#include "town/person/object/initialize_object_entries_api.h"          /* extern */
+#include "town/person/object/initialize_object_entries_api.h"
 #include "town/person.h"
 #include "town/person/action_heading_tables.h"
 

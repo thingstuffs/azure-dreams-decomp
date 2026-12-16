@@ -1,7 +1,6 @@
 
 #include "common.h"
 #include "dungeon/effect/particle.h"
-#include "m2c_compat.h"
 #include "dungeon/effect/head_bank_imports.h"
 #include "dungeon/data.h"
 #include "dungeon/effect/emission_data.h"

@@ -5,7 +5,6 @@
 #include "engine/entity/effect_slots.h"
 #include "shared/object_flags.h"
 #include "shared/dungeon_status.h"
-#include "m2c_compat.h"
 #include "shared/entity.h"
 #include "dungeon/system.h"
 #include "shared/object_node.h"

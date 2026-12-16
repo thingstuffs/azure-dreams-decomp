@@ -9,7 +9,6 @@
 #include "shared/record_ptrs.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "m2c_compat.h"
 #include "dungeon.h"
 #include "dungeon/level.h"
 #include "dungeon/monster/beldo_large.h"

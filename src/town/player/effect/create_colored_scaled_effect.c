@@ -4,9 +4,6 @@
 #include "town/event/state.h"
 #include "town/menu.h"
 #include "town/player/effect.h"
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 

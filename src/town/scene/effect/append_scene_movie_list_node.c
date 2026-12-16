@@ -1,7 +1,6 @@
 #include "common.h"
 #include "slus/data.h"
 #include "engine/movie.h"
-#include "m2c_compat.h"
 #include "town/scene/effect.h"
 
 

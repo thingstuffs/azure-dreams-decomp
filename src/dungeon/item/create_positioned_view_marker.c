@@ -1279,9 +1279,6 @@ void create_terrain_particle_emitter(s16 tile_x, s16 tile_y, s16 initial_value) 
 }
 #include "shared/object_node.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 #include "shared/sprite_source.h"
 

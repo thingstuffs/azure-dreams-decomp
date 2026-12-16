@@ -13,7 +13,6 @@
 #include "shared/slus_callbacks.h"
 #include "records/Rec_D_80082D58.h"
 #include "shared/vector.h"
-#include "m2c_compat.h"
 #include "records/Rec_D_80082E80.h"
 #include "sdk/libgte.h"
 #include "engine/node/allocation.h"
@@ -27,7 +26,7 @@ typedef struct TownVariantSpriteBody {
     TownObjectRecord *owner;
 } TownVariantSpriteBody;
 
-/* extern */
+
 
 /* arg1 in update_entity_relative_position */
 
@@ -38,15 +37,15 @@ typedef struct S_800CBAAC_0 {
 
 struct Rec_D_800CFCB4;
 
-/* extern */
+
 struct Rec_D_80082E80;
 
 struct IntVector3;
 
 /* extern (function symbol used as callback) */
-/* extern */
 
-/* extern */
+
+
 extern void D_800CBAAC(S_800CBAAC_0 *, ObjectPosition *, SpriteFrameState *);
 
 extern void *variant_object_sprite_sources[];

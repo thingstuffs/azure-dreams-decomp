@@ -14,9 +14,6 @@
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 #include "dungeon/actor/timed_visual_scale_steps.h"

@@ -17,7 +17,6 @@ typedef struct {
     u8 pad_E[6];
 } DungeonRecord;
 
-#include "m2c_compat.h"
 #include "shared/object_node.h"
 
 #include "dungeon/player/item.h"

@@ -6,7 +6,7 @@
 #include "town/player.h"
 #include "town/player/object.h"
 
-#include "town/player/object/entity_record_fields.h"                     /* extern */
+#include "town/player/object/entity_record_fields.h"
 
 /* Initialize the record, assign its handler and count, and apply the setup value. */
 void init_tick_countdown_record(TownPlayerRecord *record, ObjectPosition *position, struct SpriteFrameState *sprite) {

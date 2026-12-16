@@ -4,9 +4,6 @@
 #include "engine/node.h"
 #include "town/minigame/object.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 extern s32 text_sprite_builder_address[4];
 

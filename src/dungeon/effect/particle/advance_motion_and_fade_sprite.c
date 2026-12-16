@@ -15,7 +15,6 @@
 #include "shared/object_flags.h"
 #include "shared/dungeon_status.h"
 
-#include "m2c_compat.h"
 #include "shared/dungeon_moving_views.h"
 #include "shared/dungeon_effect_views.h"
 #include "sdk/libgpu.h"

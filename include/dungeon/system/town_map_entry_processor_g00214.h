@@ -7,9 +7,6 @@
 #include "shared/object_node.h"
 #include "town/map/position.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 
 #include "town/map/entry_processor_data.h"

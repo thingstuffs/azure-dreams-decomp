@@ -1,9 +1,8 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/player.h"
 #include "shared/sprite_frame_state.h"
 
-/* extern */
+
 
 
 /* Updates the object and decrements its countdown if its state is unchanged. */

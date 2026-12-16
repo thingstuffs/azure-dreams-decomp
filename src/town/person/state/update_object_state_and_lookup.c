@@ -5,7 +5,7 @@
 
    /* ((TownObjectRecord *)arg0)->unk_80 in update_object_state_and_lookup */
 
-#include "town/person/object/initialize_object_entries_api.h"                /* extern */
+#include "town/person/object/initialize_object_entries_api.h"
 #include "town/person/object_setup.h"
 #include "town/person/object.h"
 

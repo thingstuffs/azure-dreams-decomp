@@ -8,7 +8,7 @@
 #include "m2c_compat.h"
 
 void func_80019D60(void *);
-/* extern */
+
 extern M2C_UNK D_80017BA4;
 
 /* Functions defined in this translation unit. */

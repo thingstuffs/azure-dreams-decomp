@@ -1,6 +1,5 @@
 #include "common.h"
 #include "frontend/libcard/card_chooser.h"
-#include "m2c_compat.h"
 
 #include "frontend/libcard.h"
 #include "frontend/libcard/interfaces.h"

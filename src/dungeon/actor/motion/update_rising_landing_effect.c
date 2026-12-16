@@ -17,7 +17,6 @@
 #include "shared/dir_step.h"
 #include "dungeon/effect/sprite/landing_entries.h"
 #include "shared/dungeon_sprite_data.h"
-#include "m2c_compat.h"
 #include "sdk/libc.h"
 #include "sdk/libgte.h"
 #include "slus.h"

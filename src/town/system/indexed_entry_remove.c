@@ -2,8 +2,7 @@
 #include "common.h"
 #include "shared/dungeon_item_entries.h"
 #include "shared/game_state.h"
-#include "m2c_compat.h"
-/* extern */
+
 
 /* Clears the byte at 0x80010303 plus 0x54 times the low five bits of record byte 3. */
 static void clear_indexed_table_flag(DungeonItemEntry *record) {

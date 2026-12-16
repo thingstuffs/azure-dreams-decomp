@@ -23,9 +23,6 @@
 #include "town/data.h"
 #include "town/player/state.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 #include "town/menu/indexed_effect_vectors_g00583.h"
 

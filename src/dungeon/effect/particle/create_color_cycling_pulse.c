@@ -6,9 +6,6 @@
 #include "shared/slus_callbacks.h"
 #include "engine/node.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 /* Create and initialize an object at the supplied position with a fixed Z offset. */
 void create_color_cycling_pulse(ObjectPosition *origin)

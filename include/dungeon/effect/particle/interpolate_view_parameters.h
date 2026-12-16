@@ -3,7 +3,6 @@
 struct ActorRecord;
 #include "common.h"
 #include "shared/sprite_frame_state.h"
-#include "m2c_compat.h"
 #include "shared/dir_step.h"
 #include "shared/dungeon_status.h"
 #include "shared/object_flags.h"
@@ -83,8 +82,8 @@ void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, struct 
 void update_attached_effect_motion(AttachedProjectileSpellBody *state, ObjectPosition *output_pos, SpriteFrameState *part);
 extern const B31_818C8FD0_OffsetTable interpolation_direction_offsets;
 extern s16 moving_particle_effect_updated;
-        /* extern */
-extern s32 generate_random_value(void); /* extern */
+
+extern s32 generate_random_value(void);
 extern struct SpriteAttachmentEntry *get_sprite_attachment_vector(void *, void *, void *, s16);
 extern void *func_8003DF74(void *, void *, void *, s32);
 #endif

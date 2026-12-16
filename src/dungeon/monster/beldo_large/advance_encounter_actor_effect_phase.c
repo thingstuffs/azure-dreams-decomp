@@ -5,7 +5,6 @@
 #include "shared/tile_object.h"
 #include "shared/record_ptrs.h"
 #include "shared/game_work.h"
-#include "m2c_compat.h"
 #include "shared/object_links.h"
 #include "slus.h"
 #include "dungeon/system.h"

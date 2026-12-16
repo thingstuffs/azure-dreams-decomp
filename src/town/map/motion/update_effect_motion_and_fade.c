@@ -1,7 +1,6 @@
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_flags.h"
-#include "m2c_compat.h"
 #include "slus.h"
 #include "sdk/libc.h"
 #include "town/map/motion.h"

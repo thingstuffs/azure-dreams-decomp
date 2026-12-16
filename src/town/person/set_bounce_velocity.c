@@ -1,6 +1,5 @@
 #include "town/person/motion.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/entity.h"
 #include "records/Rec_D_80082D58.h"
 #include "town/person.h"

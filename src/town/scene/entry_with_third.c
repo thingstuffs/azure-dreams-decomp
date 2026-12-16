@@ -6,9 +6,6 @@
 #include "town/scene/score_sprite_data.h"
 #include "town/devkit/old_minigame_imports.h"
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 #include "town/data.h"
 extern u8 D_8052E40C[0x2000];

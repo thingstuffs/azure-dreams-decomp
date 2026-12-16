@@ -38,9 +38,6 @@ typedef struct TargetedDamageSpell {
 /* Advance motion counters and position, and set completion flags past the lifetime. */
 typedef s32 Row_81916AEC_unk32;
 
-#ifndef NULL
-#define NULL 0
-#endif
 
 /* The flash reports each rendered frame to the spell that created it. */
 typedef struct ScreenFlashBody {

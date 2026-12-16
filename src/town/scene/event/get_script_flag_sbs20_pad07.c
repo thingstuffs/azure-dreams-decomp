@@ -1,7 +1,6 @@
 #include "script_symbols.h"
 #include "common.h"
 #include "town/scene/event.h"
-#include "m2c_compat.h"
 #include "town/player/state.h"
 
 

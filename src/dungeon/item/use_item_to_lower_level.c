@@ -2,7 +2,6 @@
 #include "shared/entity_action_selectors.h"
 #include "shared/dungeon_item_entries.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/tile_object.h"
 #include "shared/entity_objects.h"
 #include "shared/entity.h"

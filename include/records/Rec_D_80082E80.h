@@ -8,7 +8,7 @@
 #define REC_D_80082E80_H
 
 #include "common.h"
-#include "m2c_compat.h"   /* M2C_UNK* views: rows that never needed the compat header still compile */
+                          /* M2C_UNK* views: rows that never needed the compat header still compile */
 
 typedef struct Rec_D_80082E80 {
     s32 unk_00;

@@ -1,7 +1,6 @@
 #include "frontend/libcard_callbacks_api.h"
 #include "common.h"
 #include "frontend/libcard/save_menu.h"
-#include "m2c_compat.h"
 #include "frontend/libcard.h"
 
 /* Clears flag 0x2000 and restores the saved record value when set. */

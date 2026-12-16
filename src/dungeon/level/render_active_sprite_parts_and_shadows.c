@@ -13,25 +13,24 @@
 #include "shared/game_work.h"
 #include "shared/dungeon_floor.h"
 
-#include "m2c_compat.h"
 #include "slus.h"
 #include "dungeon/level.h"
 #include "sdk/libgpu.h"
 #include "sdk/libgpu_packets.h"
 #include "shared/sprite_part_command.h"
 
-struct MATRIX *CompMatrix(void *, void *, void *); /* extern */
+struct MATRIX *CompMatrix(void *, void *, void *);
 struct MATRIX *ReadRotMatrix(void *);
-struct MATRIX *ScaleMatrix(void *, void *);              /* extern */
-void SetRotMatrix(void *);                   /* extern */
-void SetTransMatrix(void *);                   /* extern */
+struct MATRIX *ScaleMatrix(void *, void *);
+void SetRotMatrix(void *);
+void SetTransMatrix(void *);
 s32 RotTransPers(void *, s32 *, s32 *, s32 *);
 typedef struct GeomSideEffects {
 } GeomSideEffects;
 u32 RotAverage4(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, GeomSideEffects);
 s32 RotTransPers4(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, GeomSideEffects);
 
-s32 RotMatrix(void *, void *, ...);        /* extern */
+s32 RotMatrix(void *, void *, ...);
 
 /* Render active dungeon sprite parts and their ground shadows into the ordering table. */
 s32 render_active_sprite_parts_and_shadows(void *unused_0, ObjectPosition *unused_1, SpriteFrameState *render_params)

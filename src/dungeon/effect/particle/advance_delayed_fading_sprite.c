@@ -281,7 +281,6 @@ void advance_delayed_fading_sprite(DelayParticle *effect, ObjectPosition *motion
         break;
     }
 }
-#include "m2c_compat.h"
 
 
 
