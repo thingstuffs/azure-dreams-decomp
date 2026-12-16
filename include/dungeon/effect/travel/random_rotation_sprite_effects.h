@@ -68,7 +68,7 @@ extern s16 get_surface_height_at_record(void *);
 extern void *create_actor_sprite_at_tile(u8, s16, s16, s16); /* Unprototyped: this call retains its local argument widths */
 extern void func_80042640(void *, s32);
 extern s32 generate_random_value(void);
-void interpolate_view_parameters(RandomRotationSpriteEffectBody *state, ObjectPosition *motion, SpriteFrameState *transform);
+void spin_and_expire_particle(RandomRotationSpriteEffectBody *state, ObjectPosition *motion, SpriteFrameState *transform);
 void *create_random_rotation_sprite_effect(LaunchedEffectBody *context, ObjectPosition *copy_src, s16 initial_value);
 void update_randomized_grayscale_effect(RandomizedGrayscaleEffectBody *entry, ObjectPosition *unused, SpriteFrameState *target);
 void *create_tilted_launched_sprite(LaunchedEffectBody *owner, ObjectPosition *initial_state);

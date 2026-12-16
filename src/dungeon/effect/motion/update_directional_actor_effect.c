@@ -18,13 +18,13 @@
  * (retail 0x80024000, the row symbol add_flag_adjusted_target_value).  The switch table follows it at 0x80024008
  * (gcc's .align 3 for jump tables), and the code starts after the table. */
 
-void (*const dungeon_1972800_entry)(TimedModelTintSpellBody *, void *) = update_directional_actor_effect;
+void (*const dungeon_1972800_entry)(TimedModelTintSpellBody *, void *) = update_spiral_darkening_spell;
 
 /* Advances a timed effect sequence, fading model colors and marking completion. */
 
 /* Loads effect textures, launches a model effect, darkens and restores its target, and waits for
    completion. */
-void update_directional_actor_effect(TimedModelTintSpellBody *effect, void *color_data) {
+void update_spiral_darkening_spell(TimedModelTintSpellBody *effect, void *color_data) {
     GpuRectBuffer upload_rect;
     s16 delay_left;
     s16 fade_left;

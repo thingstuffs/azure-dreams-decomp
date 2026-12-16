@@ -236,7 +236,7 @@ segments:
       - [0x3d568, asm, psyq/libcard/A76] # StopCARD2
       - [0x3d578, asm, psyq/libcard/END] # _ExitCard (zero-frame $ra->BSS BIOS-vector installer)
       - [0x3d5f8, asm, psyq/libc/A56] # exit
-      - [0x3d608, bin]
+      - [0x3d608, bin] # 8 B: the two data words 0x15017350, 0x0040819c between the exit (A56) and puts (A63) stubs; same shape as the MSC00 words at 0x37e80 (0x15097350, 0x00409f9c), so SDK member data of the stub objects. Whether they head puts or trail exit is not proved
       - [0x3d610, asm, psyq/libc/A63] # puts
       - [0x3d628, asm, psyq/libc/C19] # setjmp
       - [0x3d638, asm, psyq/libc/C21] # strcat

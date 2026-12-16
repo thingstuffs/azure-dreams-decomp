@@ -92,6 +92,9 @@ void equip_item_and_update_status(ActorRecord *context, DungeonItemEntry *item) 
     context->weapon = selected_item;
     play_sound_if_enabled(0x508);
     tail_index = item_index;
+    /* BUG: process_dungeon_menu_selection unequips with a null item, so selected_item is null here and retail
+     * reads its kind through address 1 (kind is at +1). Harmless on the console: the low 64 KB is mapped kernel
+     * RAM, so the load does not fault and the byte selects the wand or weapon table for index 0. */
     if (selected_item->kind == 0x10) {
         context->accuracy = wand_accuracy_table[tail_index];
         context->attack_bonus = wand_attack_bonus_table[tail_index];

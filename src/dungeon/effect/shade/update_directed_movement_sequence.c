@@ -10,7 +10,7 @@
 #include "sdk/libc.h"
 #include "dungeon/system.h"
 
-extern void interpolate_view_parameters(ActorRecord *, s32, void *);
+extern void apply_random_hp_gain(ActorRecord *, s32, void *);
 
 
 /* Updates an owner-directed movement sequence and its timed action states. */
@@ -202,7 +202,7 @@ void update_directed_movement_sequence(DirectedMovementSpell *action, ObjectPosi
 
     case 4:
         if (action->timer >= 49) {
-            interpolate_view_parameters(owner->target, action->spell.variant, owner);
+            apply_random_hp_gain(owner->target, action->spell.variant, owner);
             action->timer = 0;
             action->spell.phase++;
         }

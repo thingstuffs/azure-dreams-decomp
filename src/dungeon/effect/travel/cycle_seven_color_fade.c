@@ -15,7 +15,7 @@ void (*const dungeon_18d6800_entry)(ReachableTileTravelBody *, ObjectPosition *,
 #include "shared/entity.h"
 
 /* Adds a random gain to the target actor's pending HP delta (doubled when its HP is odd), then caps and applies it. */
-void interpolate_view_parameters(ActorRecord *target, s32 gain_param, void *record) {
+void apply_random_hp_gain(ActorRecord *target, s32 gain_param, void *record) {
     s32 base_gain;
     register s32 gain;
 
@@ -1029,7 +1029,7 @@ void advance_movement_toward_reachable_tile(ReachableTileTravelBody *state, Obje
         if ((s16) state->phase_ticks < 0x30) {
             break;
         }
-        interpolate_view_parameters(owner->target, state->spell.variant, owner);
+        apply_random_hp_gain(owner->target, state->spell.variant, owner);
 advance_phase:
         state->phase_ticks = 0U;
         state->spell.phase++;

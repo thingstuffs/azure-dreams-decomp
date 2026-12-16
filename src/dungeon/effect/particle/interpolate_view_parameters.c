@@ -20,13 +20,13 @@
 void (*const dungeon_18e8800_entry)(AttachedProjectileSpellBody *, ObjectPosition *, SpriteFrameState *) = update_attached_effect_motion;
 const B31_818C8FD0_OffsetTable interpolation_direction_offsets = {{{32,0},{32,32},{0,32},{-32,32},{-32,0},{-32,65504},{0,65504},{32,65504}}};
 
-   /* the 0x2 bytes before arg0 in interpolate_view_parameters, addressed as arg0[-1] */
+   /* the 0x2 bytes before arg0 in drift_and_grow_particle, addressed as arg0[-1] */
 
 /* Apply the effect offset, update its object, and flag expired or inactive effects. */
 #include "dungeon/effect/sprite/directional_entries.h"
 
 /* Moves and animates an expanding sprite, removing it when its lifetime ends or its hidden flag is set. */
-void interpolate_view_parameters(ExpandingParticleBody *state, ObjectPosition *position, SpriteFrameState *object)
+void drift_and_grow_particle(ExpandingParticleBody *state, ObjectPosition *position, SpriteFrameState *object)
 {
     u16 life;
 
@@ -228,7 +228,7 @@ void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, ObjectP
             if (particle != NULL) {
                 s16 particle_z;
                 expanding_state->life = 0x14;
-                particle->update_callback = interpolate_view_parameters;
+                particle->update_callback = drift_and_grow_particle;
                 register_node(particle, project_sprite_chain);
                 sprite = particle->sprite;
                 sprite->tpage_abr = 0;

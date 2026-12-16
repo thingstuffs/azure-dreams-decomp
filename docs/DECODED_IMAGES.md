@@ -53,7 +53,20 @@ each imported function a reason and bounds its first differing offset when one e
 or a pointer in an owned string table identifies text through its first NUL.
 A gap of zero bytes that ends at the next four-byte boundary is alignment.
 The remaining data has unproved owners, including the byte at 0x083B and the
-aligned zero word at 0xEAAC. With extracted inputs present, the registry and
+aligned zero word at 0xEAAC. Checked against the retail image and the compiled
+objects: five of the twelve bytes (0x00A2 2, 0x083B 1, 0xE821 3, 0xE90F 1,
+0xEB03 1) are one-to-three byte gaps that end on a four-byte boundary but
+hold non-zero bytes, which reads as alignment fill with retail residue (0x00A2 0x76 0x69,
+0x083B 0x0F, 0xE821 0x46 0x55 0x53, 0xE90F 0x2C, 0xEB03 0x45). The three trimmed ranges
+match their objects: the `.rodata` sections of `cache_item_links.c` (44 bytes,
+trimmed to 41), `cache_fusion_result.c` (16 to 15) and `cache_selection_panel.c`
+(20 to 19) have no relocations and end in zero padding of exactly 3, 1 and 1
+bytes, so those gaps are the tail padding of those sections, but the compiler
+emits zeros where retail holds residue, so the bytes cannot be reproduced and stay
+imported. The zero word at 0xEAAC follows the 12-byte `.rodata` of
+`cache_actor_choice.c` (ends at 0xEAAC, no padding) and precedes the `.rodata`
+of `cache_actor_records.c` at 0xEAB0; no object accounts for it. No binding
+changed. With extracted inputs present, the registry and
 build checks derive the table and compare every range. Compiled references must
 reach each text symbol. The table's pointer fields must relocate to its declared
 text bank and agree with the linked addresses in the decoded image. Regenerate the table

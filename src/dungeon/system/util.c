@@ -773,6 +773,9 @@ s16 count_matching_packed_entity_keys(s32 high_byte, s32 low_byte) {
     entry_index = 0x13;
     packed_value &= 0xFFFF;
     do {
+        /* BUG: the scan covers all 20 entries, and empty item_list slots hold null, so retail reads the halfword
+         * at address 0 for each. Harmless on the console: the low 64 KB is mapped kernel RAM, so the load does not
+         * fault. */
         if (*(u16 *)GAME_STATE->item_list[entry_index] == packed_value) {
             match_count++;
         }

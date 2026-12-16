@@ -21,7 +21,7 @@ extern RECT beldo_burst_sprite_clip_rect;
 /* Update a staged particle effect, ramping emission and brightness before fading out. */
 /* Brightens the player sprite while ramping particle emission, then emits projectile bursts, restores
  * gray, and ends the action. */
-void update_dungeon_actor_behavior(EncounterBurstBody *effect) {
+void update_beldo_particle_burst(EncounterBurstBody *effect) {
     ActorRecord *beldo;
     s16 center[4];
     RECT clip;

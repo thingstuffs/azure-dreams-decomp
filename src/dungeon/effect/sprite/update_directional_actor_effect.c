@@ -25,21 +25,21 @@ typedef struct S_81988800_4 {
     u8 pad_00[0xA6];
     u16 unk_A6;
     u8 unk_A8;
-} S_81988800_4;   /* global in update_directional_actor_effect */
+} S_81988800_4;   /* global in update_fragment_grid_area_strike_spell */
 
 
 extern M2C_UNK D_80024D58;
 
 
-void update_directional_actor_effect(TimedTargetHitSpellBody *state_data, ObjectPosition *position_data);
+void update_fragment_grid_area_strike_spell(TimedTargetHitSpellBody *state_data, ObjectPosition *position_data);
 
 /* The module's entry pointer: the first word of its read-only data, at the row's own address
  * (retail 0x80024000, the row symbol add_flag_adjusted_target_value).  The phase table of the switch below follows
  * it at 0x80024008 (gcc's .align 3 for jump tables), and the code starts after the table. */
-void (*const dungeon_19a8800_entry)(TimedTargetHitSpellBody *, ObjectPosition *) = update_directional_actor_effect;
+void (*const dungeon_19a8800_entry)(TimedTargetHitSpellBody *, ObjectPosition *) = update_fragment_grid_area_strike_spell;
 
 /* Advance a timed effect sequence, spawning objects and applying the effect to targets. */
-void update_directional_actor_effect(TimedTargetHitSpellBody *state_data, ObjectPosition *position_data)
+void update_fragment_grid_area_strike_spell(TimedTargetHitSpellBody *state_data, ObjectPosition *position_data)
 {
     s16 offset[3];
     ObjectNodeHeader *object;

@@ -29,15 +29,15 @@
 
 
 
-void update_directional_actor_effect(DirectionalTargetSpell *effect, ObjectPosition *position);
+void update_radial_grid_area_strike_spell(DirectionalTargetSpell *effect, ObjectPosition *position);
 
 /* The module's entry pointer: the first word of its read-only data, at the row's own address
  * (retail 0x80024000, the row symbol add_flag_adjusted_target_value).  The phase table of the switch below follows
  * it at 0x80024008 (gcc's .align 3 for jump tables), and the code starts after the table. */
-void (*const dungeon_19d2800_entry)(DirectionalTargetSpell *, ObjectPosition *) = update_directional_actor_effect;
+void (*const dungeon_19d2800_entry)(DirectionalTargetSpell *, ObjectPosition *) = update_radial_grid_area_strike_spell;
 
 /* Advances a timed effect, spawns its visuals, and applies it to nearby targets. */
-void update_directional_actor_effect(DirectionalTargetSpell *effect, ObjectPosition *position) {
+void update_radial_grid_area_strike_spell(DirectionalTargetSpell *effect, ObjectPosition *position) {
     SVECTOR offset;
     u16 next_phase;
     u16 timer;

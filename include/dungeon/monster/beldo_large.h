@@ -97,7 +97,7 @@ typedef struct PlayerCenteredSequenceEffectBody {
     s32 launch_velocity;
 } PlayerCenteredSequenceEffectBody;
 /* Body of the burst effect that create_encounter_actor_object starts (allocate_flagged_object_node(0x112), the
- * update callback update_dungeon_actor_behavior, drawn through project_sprite_chain). */
+ * update callback update_beldo_particle_burst, drawn through project_sprite_chain). */
 typedef struct EncounterBurstBody {
     u8 pad_00[0x12];
     s16 phase; /* 0 waits for the ring anchor actor's action 0x11, 1 brightens the reference tile and ramps the particle
@@ -130,7 +130,7 @@ void register_encounter_cd_callbacks(s32 input_value);
 /* Callback entry points. */
 void advance_timed_blink_effect(SecondaryEncounterObjectBody *state_data, ObjectPosition *unused, SpriteFrameState *color_data);
 void darken_encounter_view_color(EncounterDarkenerBody *effect);
-void update_dungeon_actor_behavior(EncounterBurstBody *effect);
+void update_beldo_particle_burst(EncounterBurstBody *effect);
 void create_timed_offset_motion_effect(ObjectNodeHeader *unused, s16 duration, s32 offset_x, s32 offset_y, s32 offset_z);
 s32 run_beldo_large_action_script(ActorRecord *entity, ObjectPosition *action_value, SpriteFrameState *aux);
 void start_actor_directional_action(ActorRecord *state, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *actor);

@@ -24,7 +24,7 @@ void create_encounter_actor_object(void) {
         body_storage = object + 1;
         body = body_storage;
         body->ticks = 0;
-        object->update_callback = update_dungeon_actor_behavior;
+        object->update_callback = update_beldo_particle_burst;
         register_node(object, project_sprite_chain);
         position_storage = object->position;
         position = position_storage;

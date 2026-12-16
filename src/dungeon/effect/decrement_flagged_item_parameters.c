@@ -6,13 +6,13 @@
 #include "shared/object_flags.h"
 #include "dungeon/system.h"
 
-TintedSpriteActionEntry const dungeon_1966800_entry = decrement_flagged_item_parameters;
+TintedSpriteActionEntry const dungeon_1966800_entry = update_caster_sprite_copy_spell;
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_status.h"
 
 /* Creates a tinted sprite copy at the actor's attachment offset, plays its sound, and waits for
    completion. */
-void decrement_flagged_item_parameters(TintedSpriteCopySpell *action, ObjectPosition *saved_position)
+void update_caster_sprite_copy_spell(TintedSpriteCopySpell *action, ObjectPosition *saved_position)
 {
     ActorRecord *owner_work;
     ObjectNodeHeader *owner;

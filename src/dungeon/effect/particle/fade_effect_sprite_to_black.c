@@ -11,7 +11,7 @@
 #include "dungeon/system.h"
 
 /* Loader entry pointer; gcc emits the five-state switch table after alignment. */
-void (*const dungeon_184c800_entry)(DirectionalProjectileBody *, ObjectPosition *, SpriteFrameState *) = update_directional_actor_effect;
+void (*const dungeon_184c800_entry)(DirectionalProjectileBody *, ObjectPosition *, SpriteFrameState *) = update_ranged_projectile_spell;
 
 /* The stack frame of the launch/trail states: a target point, a launch offset, a particle spec handed to transform_rotated_vertices
  * and the particle's velocity vector (offsets are from the frame base; the frame starts at sp+0x20). */
@@ -47,7 +47,7 @@ typedef struct EffectFrame {
 } EffectFrame;
 
 /* Updates a projectile effect through launch, flight, impact particles, and fading. */
-void update_directional_actor_effect(DirectionalProjectileBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_ranged_projectile_spell(DirectionalProjectileBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     EffectFrame frame;
     ObjectNodeHeader *owner_object;
     s32 direction_x;

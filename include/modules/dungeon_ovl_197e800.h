@@ -312,7 +312,7 @@ typedef struct S_8002401C_0 {
     u8 pad_10[0xC];
     s16 unk_1C;
 } S_8002401C_0;
-void update_directional_actor_effect(void *object);
+void update_seven_by_seven_tile_grid_spell(void *object);
 struct BrighteningFadeBody;
 void update_brightening_fading_effect(struct BrighteningFadeBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 void *create_brightening_fading_effect(ObjectPosition *source, ActorRecord *source_body);

@@ -30,12 +30,12 @@ typedef struct ParticleEffect {
 } ParticleEffect;
 
 
-void decrement_flagged_item_parameters(TimedSpellBody *owner, ObjectPosition *motion, SpriteFrameState *sprite);
-void (*const dungeon_1870800_entry)(TimedSpellBody *, ObjectPosition *, SpriteFrameState *) = decrement_flagged_item_parameters;
+void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *motion, SpriteFrameState *sprite);
+void (*const dungeon_1870800_entry)(TimedSpellBody *, ObjectPosition *, SpriteFrameState *) = update_ground_trail_strike_spell;
 
 /* Emits a ground-following particle trail and target burst, applies the attack, and waits for effect
    cleanup. */
-void decrement_flagged_item_parameters(TimedSpellBody *owner, ObjectPosition *motion, SpriteFrameState *sprite)
+void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     s32 step_x;
     s32 step_y;

@@ -9,7 +9,7 @@ struct S_81832FE8_0;
 struct HomingShrinkParticle;
 struct HomingBrightenParticle;
 struct StructA2;
-void decrement_flagged_item_parameters(struct S_func_81832800_1 *, struct ObjectPosition *, SpriteFrameState *);
+void update_target_distortion_strike_spell(struct S_func_81832800_1 *, struct ObjectPosition *, SpriteFrameState *);
 void func_800247E8(struct S_81832FE8_0 *);
 void update_shrinking_effect_sprite(struct HomingShrinkParticle *, struct ObjectPosition *, SpriteFrameState *);
 void update_homing_brightening_effect(struct HomingBrightenParticle *, struct ObjectPosition *, SpriteFrameState *);

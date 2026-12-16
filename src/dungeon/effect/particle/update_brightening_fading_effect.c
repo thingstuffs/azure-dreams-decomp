@@ -20,11 +20,11 @@
 #include "dungeon/system.h"
 #include "slus/display_commands.h"
 
-   /* obj in update_directional_actor_effect */
+   /* obj in update_seven_by_seven_tile_grid_spell */
 
-   /* the 0x18 bytes before source in update_directional_actor_effect, addressed as source[-1] */
+   /* the 0x18 bytes before source in update_seven_by_seven_tile_grid_spell, addressed as source[-1] */
 
-   /* display in update_directional_actor_effect */
+   /* display in update_seven_by_seven_tile_grid_spell */
 
 extern s32 D_80027328;
 extern u8 bright_effect_palette_work[];
@@ -32,10 +32,10 @@ extern u8 bright_effect_palette_work[];
 /* The module entry occupies the
  * first read-only word. The aligned switch
  * table follows, before the code. */
-void (*const dungeon_197e800_entry)(void *) = update_directional_actor_effect;
+void (*const dungeon_197e800_entry)(void *) = update_seven_by_seven_tile_grid_spell;
 
 /* Advances the object's state and draws its 7-by-7 grid. */
-void update_directional_actor_effect(void *object)
+void update_seven_by_seven_tile_grid_spell(void *object)
 {
     S_8002401C_0 *object_bytes = object;
     GameWork *palette = &g_game_work;

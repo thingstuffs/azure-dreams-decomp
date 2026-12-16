@@ -16,7 +16,7 @@
 void (*const dungeon_ovl_18b8824_entry)(LaunchedEffectBody *state, ObjectPosition *motion, SpriteFrameState *part) = advance_launched_effect;
 
 /* Advances and spins a particle, increments its owner's counter, and removes it after its lifetime. */
-void interpolate_view_parameters(RandomRotationSpriteEffectBody *state, ObjectPosition *motion, SpriteFrameState *transform)
+void spin_and_expire_particle(RandomRotationSpriteEffectBody *state, ObjectPosition *motion, SpriteFrameState *transform)
 {
     s16 tick_count;
     LaunchedEffectBody *linked_state;
@@ -50,7 +50,7 @@ void *create_random_rotation_sprite_effect(LaunchedEffectBody *context, ObjectPo
 
     obj = allocate_flagged_object_node(0x212);
     if (obj != 0) {
-        obj->update_callback = interpolate_view_parameters;
+        obj->update_callback = spin_and_expire_particle;
         fields = NODE_BODY(obj);
         fields->owner = context;
         fields->ticks = 0;

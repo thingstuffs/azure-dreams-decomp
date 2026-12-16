@@ -77,7 +77,7 @@ typedef struct ExpandingParticleBody {
     s32 y;
     s32 z;
 } ExpandingParticleBody;
-void interpolate_view_parameters(ExpandingParticleBody *state, struct ObjectPosition *position, SpriteFrameState *object);
+void drift_and_grow_particle(ExpandingParticleBody *state, struct ObjectPosition *position, SpriteFrameState *object);
 void advance_accelerating_particle(AcceleratingParticleBody *effect, struct ObjectPosition *position, SpriteFrameState *object);
 void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, struct ObjectPosition *position);
 void update_attached_effect_motion(AttachedProjectileSpellBody *state, ObjectPosition *output_pos, SpriteFrameState *part);

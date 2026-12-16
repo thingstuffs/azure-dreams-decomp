@@ -48,7 +48,7 @@
   "identities": [
     [
       "src/dungeon/effect/particle/fade_effect_sprite_to_black.c",
-      "update_directional_actor_effect",
+      "update_ranged_projectile_spell",
       "-Wcast-function-type",
       "cast between incompatible function types from 's32 (*)(s32)' {aka 'int (*)(int)'} to 's32 (*)(s32,  s32)' {aka 'int (*)(int,  int)'}"
     ],
@@ -194,7 +194,7 @@
   "identity_counts": [
     [
       "src/dungeon/effect/particle/fade_effect_sprite_to_black.c",
-      "update_directional_actor_effect",
+      "update_ranged_projectile_spell",
       "-Wcast-function-type",
       "cast between incompatible function types from 's32 (*)(s32)' {aka 'int (*)(int)'} to 's32 (*)(s32,  s32)' {aka 'int (*)(int,  int)'}",
       1

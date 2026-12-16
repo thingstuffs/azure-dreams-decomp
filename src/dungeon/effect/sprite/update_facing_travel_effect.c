@@ -20,7 +20,7 @@ typedef struct MotionWork {
 } MotionWork;
 
 extern s32 create_random_spin_effect(FacingTravelSpell *, ObjectPosition *);
-extern void interpolate_view_parameters(ActorRecord *, s32, void *);
+extern void apply_random_hp_gain(ActorRecord *, s32, void *);
 
 
 /* Advance an effect toward its target or along its facing direction, then handle its timed states. */
@@ -230,7 +230,7 @@ void update_facing_travel_effect(FacingTravelSpell *state, ObjectPosition *motio
     if (state->timer < 0x30) {
         break;
     }
-    interpolate_view_parameters(owner->target, state->spell.variant, owner);
+    apply_random_hp_gain(owner->target, state->spell.variant, owner);
     state->spell.phase++;
     state->timer = 0;
     break;

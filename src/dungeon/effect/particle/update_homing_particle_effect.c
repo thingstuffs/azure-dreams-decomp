@@ -49,15 +49,15 @@ typedef struct S_func_81832800_6 {
 } S_func_81832800_6;
 
 
-void (*const dungeon_1852800_entry)(S_func_81832800_1 *, ObjectPosition *, SpriteFrameState *) = decrement_flagged_item_parameters;
+void (*const dungeon_1852800_entry)(S_func_81832800_1 *, ObjectPosition *, SpriteFrameState *) = update_target_distortion_strike_spell;
 
-void decrement_flagged_item_parameters(S_func_81832800_1 *effect, ObjectPosition *position, SpriteFrameState *effect_sprite);
+void update_target_distortion_strike_spell(S_func_81832800_1 *effect, ObjectPosition *position, SpriteFrameState *effect_sprite);
 /* Advance the effect state, move toward its target, and animate spawned particles. */
 s32 rand();                             /* extern */
 
 /* Moves a particle trail to a directional target, distorts its sprite, applies the attack, and
    restores its scale. */
-void decrement_flagged_item_parameters(S_func_81832800_1 *effect, ObjectPosition *position, SpriteFrameState *effect_sprite) {
+void update_target_distortion_strike_spell(S_func_81832800_1 *effect, ObjectPosition *position, SpriteFrameState *effect_sprite) {
     ObjectNodeHeader *source_object;
     s32 step_x;
     s32 step_y;

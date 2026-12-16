@@ -87,7 +87,7 @@ typedef struct ColoredOffsetSpriteBody {
     u16 update_count;
     u16 state;
 } ColoredOffsetSpriteBody;
-void interpolate_view_parameters(ActorRecord *target, s32 gain_param, void *record);
+void apply_random_hp_gain(ActorRecord *target, s32 gain_param, void *record);
 void lower_animated_sprite(ColoredOffsetSpriteBody *counter_state, ObjectPosition *value_state, SpriteFrameState *status);
 ObjectNodeHeader *create_colored_offset_sprite(ReachableTileTravelBody *owner, ObjectPosition *source_state, s32 render_param, RadialBandBody *ignored_context);
 void cycle_seven_color_fade(RadialBandBody *effect, ObjectPosition *render_arg, struct SpriteFrameState *color_out);
