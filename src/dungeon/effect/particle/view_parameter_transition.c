@@ -387,6 +387,7 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
     ObjectPosition *source_position;
     ObjectPosition *copy_source;
     s32 state;
+    u32 owner_bits;
 
     owner = effect_data->spell.caster;
     direction_offsets = transition_direction_offsets;
@@ -400,16 +401,18 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
         display->scale_x = 0x1000;
         memcpy(effect_data->sprite_data.bytes, &moving_effect_sprite_command, sizeof(moving_effect_sprite_command));
         display->source = effect_data->sprite_data.bytes;
-        {
-            u32 owner_bits = (u16)owner->facing;
+        owner_bits = (u16)owner->facing;
 
-            attached_particles_alive = 1;
-            effect_data->direction = (owner_bits >> 9) & 7;
-            effect_data->spell.phase++;
-        }
+        attached_particles_alive = 1;
+        effect_data->direction = (owner_bits >> 9) & 7;
+        effect_data->spell.phase++;
 
     case 1:
     {
+        ActorRecord *target;
+        s8 timer;
+        s16 timer_copy;
+        s32 duration_squared;
         SpriteFrameState *record = entity->sprite;
         struct SpriteAttachmentEntry *attachment;
 
@@ -424,36 +427,36 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
         effect_pos->z.w.i = state;
 
         if (!(entity->sprite->flags & 0x8000)) {
+            ObjectNodeHeader *task;
+
             effect_pos->x.w.i += (u16)origin_offset.vx;
             effect_pos->y.w.i += (u16)origin_offset.vy;
             effect_pos->z.w.i += (u16)origin_offset.vz;
-            {
-                ObjectNodeHeader *task = NODE_HEADER(effect_data);
+            task = NODE_HEADER(effect_data);
 
-                if (!(effect_data->flags & 4)) {
-                    register_node(task, project_sprite_chain);
-                    display->tpage_abr = 0x20;
-                    display->color.c.b = 0x14;
-                    display->color.c.g = 0x14;
-                    display->color.c.r = 0x14;
-                    display->flags |= 0x0C;
-                    effect_data->flags |= 4;
-                }
+            if (!(effect_data->flags & 4)) {
+                register_node(task, project_sprite_chain);
+                display->tpage_abr = 0x20;
+                display->color.c.b = 0x14;
+                display->color.c.g = 0x14;
+                display->color.c.r = 0x14;
+                display->flags |= 0x0C;
+                effect_data->flags |= 4;
             }
         } else {
-            effect_pos->z.w.i = (u16)(state - 0x40);
-            {
-                ObjectNodeHeader *task = NODE_HEADER(effect_data);
+            ObjectNodeHeader *task;
 
-                if (!(effect_data->flags & 4)) {
-                    register_node(task, project_sprite_chain);
-                    display->tpage_abr = 0x20;
-                    display->color.c.b = 0x14;
-                    display->color.c.g = 0x14;
-                    display->color.c.r = 0x14;
-                    display->flags |= 0x0C;
-                    effect_data->flags |= 4;
-                }
+            effect_pos->z.w.i = (u16)(state - 0x40);
+            task = NODE_HEADER(effect_data);
+
+            if (!(effect_data->flags & 4)) {
+                register_node(task, project_sprite_chain);
+                display->tpage_abr = 0x20;
+                display->color.c.b = 0x14;
+                display->color.c.g = 0x14;
+                display->color.c.r = 0x14;
+                display->flags |= 0x0C;
+                effect_data->flags |= 4;
             }
         }
 
@@ -461,77 +464,73 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
             break;
         }
 
-        {
-            ActorRecord *target = owner->target;
-            if (target != 0) {
-                SpriteFrameState *sprite;
-                s32 delta;
+        target = owner->target;
+        if (target != 0) {
+            ObjectPosition *target_pos;
+            s32 owner_axis;
+            u32 sprite_axis;
+            SpriteFrameState *sprite;
+            s32 delta;
 
-                {
-                    ObjectPosition *target_pos;
+            copy_source = NODE_HEADER(target)->position;
+            target_pos = copy_source;
+            effect_data->target_height = (u16)target_pos->z.w.i - (entity_height_offsets[target->species] + 0x20);
+            sprite = NODE_HEADER(owner)->sprite;
+            effect_data->next_tile_x = sprite->tile_x + (u8)dir_step_x[effect_data->direction];
+            effect_data->next_tile_y = sprite->tile_y + (u8)dir_step_y[effect_data->direction];
 
-                    copy_source = NODE_HEADER(target)->position;
-                    target_pos = copy_source;
-                    effect_data->target_height = (u16)target_pos->z.w.i - (entity_height_offsets[target->species] + 0x20);
-                    sprite = NODE_HEADER(owner)->sprite;
-                    effect_data->next_tile_x = sprite->tile_x + (u8)dir_step_x[effect_data->direction];
-                    effect_data->next_tile_y = sprite->tile_y + (u8)dir_step_y[effect_data->direction];
-                }
+            owner_axis = owner->target_tile_x;
+            sprite_axis = sprite->tile_x;
 
-                {
-                    s32 owner_axis = owner->target_tile_x;
-                    u32 sprite_axis = sprite->tile_x;
-
-                    if (owner_axis != sprite_axis) {
-                    } else {
-                        owner_axis = owner->target_tile_y;
-                        sprite_axis = sprite->tile_y;
-                    }
-                    delta = owner_axis - sprite_axis;
-                }
-                delta = abs(delta);
-                effect_data->flight_ticks = (delta * 2) - 1;
+            if (owner_axis != sprite_axis) {
             } else {
-                s32 height = (u16)owner->ground_height;
-                effect_data->flight_ticks = 0x20;
-                effect_data->target_height = height - 0x50;
+                owner_axis = owner->target_tile_y;
+                sprite_axis = sprite->tile_y;
             }
-
+            delta = owner_axis - sprite_axis;
+            delta = abs(delta);
+            effect_data->flight_ticks = (delta * 2) - 1;
+        } else {
+            s32 height = (u16)owner->ground_height;
+            effect_data->flight_ticks = 0x20;
+            effect_data->target_height = height - 0x50;
         }
+
         effect_pos->velocity_x.v = direction_offsets.entries[effect_data->direction].x << 16;
         effect_pos->velocity_y.v = (u16)direction_offsets.entries[effect_data->direction].y << 16;
         effect_pos->velocity_z.v = ((effect_data->target_height << 16) -
             effect_pos->z.v) / effect_data->flight_ticks;
-        {
-            s8 timer = effect_data->flight_ticks;
-            s16 timer_copy;
-            s32 duration_squared;
+        timer = effect_data->flight_ticks;
 
-            timer_copy = timer;
-            duration_squared = timer * timer_copy;
-            effect_data->timer = 0;
-            effect_data->spell.phase++;
-            effect_data->initial_ticks = effect_data->flight_ticks;
-            effect_data->ticks_squared = duration_squared;
-        }
+        timer_copy = timer;
+        duration_squared = timer * timer_copy;
+        effect_data->timer = 0;
+        effect_data->spell.phase++;
+        effect_data->initial_ticks = effect_data->flight_ticks;
+        effect_data->ticks_squared = duration_squared;
         break;
     }
 
     case 2:
     {
-        for (index = 0; index < 4; index++) {
-            {
-                s32 random = rand();
-                ObjectNodeHeader *task;
-                s32 particle_color;
-                s32 particle_param;
+        s32 timer_4;
+        s32 remaining;
+        s32 timer_3;
+        s32 remaining_3;
+        s32 timer_2;
+        s32 remaining_2;
 
-                task = NODE_HEADER(effect_data);
-                particle_color = 0x002020E0;
-                random &= 0xFF;
-                particle_param = random | 0x80;
-                spawn_parent_attached_effect(task, effect_data->direction, particle_color, particle_param, 0, 0, 0);
-            }
+        for (index = 0; index < 4; index++) {
+            s32 random = rand();
+            ObjectNodeHeader *task;
+            s32 particle_color;
+            s32 particle_param;
+
+            task = NODE_HEADER(effect_data);
+            particle_color = 0x002020E0;
+            random &= 0xFF;
+            particle_param = random | 0x80;
+            spawn_parent_attached_effect(task, effect_data->direction, particle_color, particle_param, 0, 0, 0);
         }
 
         if (effect_data->sprite_phase == 0) {
@@ -542,27 +541,21 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
             effect_data->sprite_data.fields.u0 -= 0x18;
         }
 
-        {
-            s32 timer = effect_data->initial_ticks;
-            s32 remaining = effect_data->flight_ticks;
-            timer -= remaining;
-            display->color.c.r = (((timer * timer) * 7) << 5) /
-                effect_data->ticks_squared + 0x14;
-        }
-        {
-            s32 timer = effect_data->initial_ticks;
-            s32 remaining = effect_data->flight_ticks;
-            timer -= remaining;
-            display->color.c.g = ((timer * timer) << 7) /
-                effect_data->ticks_squared + 0x14;
-        }
-        {
-            s32 timer = effect_data->initial_ticks;
-            s32 remaining = effect_data->flight_ticks;
-            timer -= remaining;
-            display->color.c.b = ((timer * timer) << 7) /
-                effect_data->ticks_squared + 0x14;
-        }
+        timer_4 = effect_data->initial_ticks;
+        remaining = effect_data->flight_ticks;
+        timer_4 -= remaining;
+        display->color.c.r = (((timer_4 * timer_4) * 7) << 5) /
+            effect_data->ticks_squared + 0x14;
+        timer_3 = effect_data->initial_ticks;
+        remaining_3 = effect_data->flight_ticks;
+        timer_3 -= remaining_3;
+        display->color.c.g = ((timer_3 * timer_3) << 7) /
+            effect_data->ticks_squared + 0x14;
+        timer_2 = effect_data->initial_ticks;
+        remaining_2 = effect_data->flight_ticks;
+        timer_2 -= remaining_2;
+        display->color.c.b = ((timer_2 * timer_2) << 7) /
+            effect_data->ticks_squared + 0x14;
 
         if ((check_adjacent_tile_height_clearance(effect_pos->x.w.i, effect_pos->y.w.i,
                 effect_pos->z.w.i, owner->target) << 16) != 0) {
@@ -616,55 +609,49 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
 
         source = allocate_flagged_object_node(0x212);
         if (source != 0) {
+            u16 spawn_count;
+            s32 spawn_counter;
+            SpriteFrameState *spawn_display;
+            RotatingFadeBody *anim;
+            ObjectPosition *target_pos;
+            ObjectPosition *spawn_pos;
+            SpriteFrameState *spawn_display_2;
             s32 trig;
 
-            {
-                RotatingFadeBody *anim;
-                ObjectPosition *target_pos;
-                ObjectPosition *spawn_pos;
-                anim = NODE_BODY(source);
-                {
-                    u16 spawn_count = effect_data->timer;
-                    anim->radius = 0x80;
-                    anim->timer = 8 - spawn_count;
-                }
-                {
-                    s32 spawn_counter = effect_data->timer;
-                    anim->angle = spawn_counter << 9;
-                }
-                copy_source = NODE_HEADER(owner->target)->position;
-                target_pos = copy_source;
-                anim->center_x = target_pos->x.v;
-                anim->center_y = target_pos->y.v;
-                source->update_callback = advance_rotating_fading_effect;
-                register_node(source, project_sprite_chain);
+            anim = NODE_BODY(source);
+            spawn_count = effect_data->timer;
+            anim->radius = 0x80;
+            anim->timer = 8 - spawn_count;
+            spawn_counter = effect_data->timer;
+            anim->angle = spawn_counter << 9;
+            copy_source = NODE_HEADER(owner->target)->position;
+            target_pos = copy_source;
+            anim->center_x = target_pos->x.v;
+            anim->center_y = target_pos->y.v;
+            source->update_callback = advance_rotating_fading_effect;
+            register_node(source, project_sprite_chain);
 
-                {
-                    SpriteFrameState *spawn_display = source->sprite;
-                    spawn_display->tpage_abr = 0x20;
-                    spawn_display->flags |= 0x0C;
-                }
-                spawn_pos = source->position;
+            spawn_display = source->sprite;
+            spawn_display->tpage_abr = 0x20;
+            spawn_display->flags |= 0x0C;
+            spawn_pos = source->position;
 
-                trig = rsin(anim->angle);
-                spawn_pos->x.v = anim->center_x +
-                    (anim->radius * trig * 0x10);
-                trig = rcos(anim->angle);
-                spawn_pos->y.v = anim->center_y +
-                    (anim->radius * trig * 0x10);
-                spawn_pos->z.v = effect_pos->z.v +
-                    (entity_height_offsets[owner->target->species] << 16);
-            }
+            trig = rsin(anim->angle);
+            spawn_pos->x.v = anim->center_x +
+                (anim->radius * trig * 0x10);
+            trig = rcos(anim->angle);
+            spawn_pos->y.v = anim->center_y +
+                (anim->radius * trig * 0x10);
+            spawn_pos->z.v = effect_pos->z.v +
+                (entity_height_offsets[owner->target->species] << 16);
 
-            {
-                SpriteFrameState *spawn_display = source->sprite;
-                spawn_display->scale_y = 0x1000;
-                spawn_display->scale_x = 0x1000;
-                spawn_display->color.c.b = 0x14;
-                spawn_display->color.c.g = 0x14;
-                spawn_display->color.c.r = 0x14;
-                select_record_entry_and_value(spawn_display, ribbon_sprite_entries, 0);
-            }
+            spawn_display_2 = source->sprite;
+            spawn_display_2->scale_y = 0x1000;
+            spawn_display_2->scale_x = 0x1000;
+            spawn_display_2->color.c.b = 0x14;
+            spawn_display_2->color.c.g = 0x14;
+            spawn_display_2->color.c.r = 0x14;
+            select_record_entry_and_value(spawn_display_2, ribbon_sprite_entries, 0);
         }
 
         effect_data->timer++;
@@ -696,18 +683,16 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
             }
 
             for (index = 0; index < 4; index++) {
-                {
-                    s32 random = rand();
-                    ObjectNodeHeader *task;
-                    s32 particle_color;
-                    s32 particle_param;
+                s32 random = rand();
+                ObjectNodeHeader *task;
+                s32 particle_color;
+                s32 particle_param;
 
-                    task = NODE_HEADER(effect_data);
-                    particle_color = 0x002020E0;
-                    random &= 0xFF;
-                    particle_param = random | 0x80;
-                    spawn_parent_attached_effect(task, effect_data->direction, particle_color, particle_param, 0, 0, 0);
-                }
+                task = NODE_HEADER(effect_data);
+                particle_color = 0x002020E0;
+                random &= 0xFF;
+                particle_param = random | 0x80;
+                spawn_parent_attached_effect(task, effect_data->direction, particle_color, particle_param, 0, 0, 0);
             }
         }
 
@@ -749,16 +734,14 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
 
         effect_data->timer = next_frame;
         if (next_frame >= 31) {
-            {
-                s32 effect_active = attached_particles_alive;
-                effect_data->timer = old_frame;
-                if (effect_active == 0) {
-                    g_dungeon_status.active_actor = 0;
-                    NODE_HEADER(effect_data)->flags |= NODE_REMOVE;
-                    object_flag_block.flags |= OBJECT_REMOVE_PENDING;
-                } else {
-                    attached_particles_alive = 0;
-                }
+            s32 effect_active = attached_particles_alive;
+            effect_data->timer = old_frame;
+            if (effect_active == 0) {
+                g_dungeon_status.active_actor = 0;
+                NODE_HEADER(effect_data)->flags |= NODE_REMOVE;
+                object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            } else {
+                attached_particles_alive = 0;
             }
         }
     }

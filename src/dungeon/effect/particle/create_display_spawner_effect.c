@@ -654,7 +654,7 @@ void update_palette_particle_transition(PaletteTransitionSpellBody *state, void 
         first_palette->high_r = upload_value;
         first_palette->high_g = upload_value;
         first_palette->high_b = upload_value;
-        upload_rect = (GpuRectBuffer){{0x01400380, 0x00400040}};
+        upload_rect = (GpuRectBuffer){0x01400380, 0x00400040};
         draw_textured_ellipse(&ellipse_palette_channel_limits, &upload_rect.rect, 1, 0);
         if (state->ticks >= 0xF) {
             if (!(state->countdown & 1)) {

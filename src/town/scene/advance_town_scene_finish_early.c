@@ -10,6 +10,9 @@
 /* Advance the town scene: finish early on flag 0x1068, else arm the 0x949/0x94A record or run the step check, then hand back to the scene callback. */
 s32 advance_town_scene_finish_early(TownObjectSet *kind, void *param)
 {
+    TownServiceTable *services;
+    s32 first_arg;
+
     set_script_flag_sbs32_pad34();
     if (get_script_flag_mask(Frg_vivian_fine) != 0) {
         set_script_flag_bit(F_sbs32_pad37);
@@ -35,13 +38,9 @@ s32 advance_town_scene_finish_early(TownObjectSet *kind, void *param)
             return 1;
         }
     }
-    {
-        TownServiceTable *services;
-        s32 first_arg;
-        services = town_scene_root->services;
-        first_arg = 0xF;
-        services->callback_2F8(first_arg, 0x200);
-    }
+    services = town_scene_root->services;
+    first_arg = 0xF;
+    services->callback_2F8(first_arg, 0x200);
     return 0;
 }
 

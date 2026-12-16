@@ -65,6 +65,8 @@ s32 queue_projected_translucent_pixel(u8 *node_data, ObjectPosition *position)
     scratch->ordering_table = &render_state->orderTag[GPU_ORDER_DEPTH_BASE];
     scratch->packet_cursor = first_packet;
     for (;;) {
+        ObjectNodeHeader *next_node;
+
         scratch->position.vx = position->x.w.i;
         packet = scratch->packet_cursor;
         scratch->position.vy = position->y.w.i;
@@ -111,14 +113,12 @@ s32 queue_projected_translucent_pixel(u8 *node_data, ObjectPosition *position)
                                     mode_address;
         }
 
-        {
-            ObjectNodeHeader *next_node = NODE_HEADER(node_data)->chain_next;
+        next_node = NODE_HEADER(node_data)->chain_next;
 
-            if (next_node == 0)
-                break;
-            node_data = NODE_BODY(next_node);
-            position = next_node->position;
-        }
+        if (next_node == 0)
+            break;
+        node_data = NODE_BODY(next_node);
+        position = next_node->position;
     }
 
     work->draw_buffer->packetCursor = scratch->packet_cursor;

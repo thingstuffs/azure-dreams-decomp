@@ -20,6 +20,8 @@ extern Unaligned32 ghosh_boss_script_log_data;
 /* Initialize shared state and update the two active entries and their header flags. */
 void initialize_ghosh_boss_script(void)
 {
+    GameState *state_page;
+    Unaligned32 *destination;
     s32 entry_index;
     StateData *state_data;
     ObjectNodeHeader *entry_header;
@@ -27,31 +29,20 @@ void initialize_ghosh_boss_script(void)
     ghosh_command_stream = ghosh_boss_default_command_stream;
     state_data = NODE_BODY(ghosh_boss_node);
     ghosh_command_ticks = 0;
-    {
-        Unaligned32 *source;
-        Unaligned32 *destination;
 
-        state_data->script_active = 1;
-        state_data->boss_active = 1;
+    state_data->script_active = 1;
+    state_data->boss_active = 1;
 
-        destination = (Unaligned32 *)GAME_STATE->log_data;
-        source = &ghosh_boss_script_log_data;
-        *destination = *source;
+    destination = (Unaligned32 *)GAME_STATE->log_data;
+    *destination = ghosh_boss_script_log_data;
 
-        {
-            GameState *state_page;
-            u32 state_flags;
-
-            state_page = GAME_STATE;
-            dungeon_floor_flags |= 0x08000000;
-            state_flags = state_page->log.head.flags;
-            state_page->log.head.cursor = 0;
-            state_page->log.head.repeat = 0;
-            state_page->log.head.length = 0;
-            state_page->log.data = (u8 *)&ghosh_boss_script_log_data;
-            state_page->log.head.flags = (state_flags | 9) & 0xFFEF;
-        }
-    }
+    state_page = GAME_STATE;
+    dungeon_floor_flags |= 0x08000000;
+    state_page->log.head.cursor = 0;
+    state_page->log.head.repeat = 0;
+    state_page->log.head.length = 0;
+    state_page->log.data = (u8 *)&ghosh_boss_script_log_data;
+    state_page->log.head.flags = (state_page->log.head.flags | 9) & 0xFFEF;
 
     for (entry_index = 0; entry_index < 2; entry_index++) {
         ActorRecord *entry = (&dungeon_actor_ring_anchor->unk_AC.address)[entry_index];

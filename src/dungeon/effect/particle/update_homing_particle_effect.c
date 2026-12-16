@@ -121,6 +121,7 @@ void decrement_flagged_item_parameters(S_func_81832800_1 *effect, ObjectPosition
         while (count >= 0) {
             object = allocate_list_node(0x312, &scene_object_list_anchor.next);
             if (object != NULL) {
+                s32 scale;
                 void *callback;
                 ObjectPosition *spawn_position;
                 register_node(object, project_sprite_chain);
@@ -162,18 +163,16 @@ void decrement_flagged_item_parameters(S_func_81832800_1 *effect, ObjectPosition
                 position->z.w.i =
                     (u16) object->position->z.w.i;
                 color = 0xC0C0C0;
-                {
-                    s32 scale = 0x1400;
-                    sprite_flags = sprite->flags;
-                    sprite->scale_y = (s16) scale;
-                    sprite->scale_x = (s16) scale;
-                    sprite->tpage_abr = 0;
-                    sprite->color.word = color;
-                    sprite->frame_entry = particle_texture;
-                    sprite_flags |= 0xC;
-                    sprite->flags = sprite_flags;
-                    texture_source = particle_texture->source;
-                }
+                scale = 0x1400;
+                sprite_flags = sprite->flags;
+                sprite->scale_y = (s16) scale;
+                sprite->scale_x = (s16) scale;
+                sprite->tpage_abr = 0;
+                sprite->color.word = color;
+                sprite->frame_entry = particle_texture;
+                sprite_flags |= 0xC;
+                sprite->flags = sprite_flags;
+                texture_source = particle_texture->source;
                 sprite->frame_index = 0;
                 sprite->frame_ticks = 0;
                 sprite->source = texture_source;

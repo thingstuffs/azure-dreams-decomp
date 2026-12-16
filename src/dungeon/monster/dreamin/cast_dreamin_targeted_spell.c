@@ -35,6 +35,7 @@ void cast_dreamin_targeted_spell(ActorRecord *action_state, ObjectPosition *posi
     s32 wait_frames;
     DungeonGlobalStatus *action_counters;
     SpriteFrameState *target_sprite;
+    u8 *direction_anims;
 
     special_mode = 0;
     switch (action_state->action_phase) {
@@ -157,15 +158,13 @@ void cast_dreamin_targeted_spell(ActorRecord *action_state, ObjectPosition *posi
         position->velocity_y.v = 0;
         position->velocity_x.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
-        {
-            u8 *direction_anims = dreamin_direction_frames;
+        direction_anims = dreamin_direction_frames;
 
-            if (sprite->frameTable != direction_anims) {
-                (sprite->frameTable) = direction_anims;
-                select_sprite_entry(sprite,
-                    direction_anims[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
-                    0);
-            }
+        if (sprite->frameTable != direction_anims) {
+            (sprite->frameTable) = direction_anims;
+            select_sprite_entry(sprite,
+                direction_anims[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                0);
         }
         action_counters = &g_dungeon_status;
         if (action_counters->active_actor != 0) {

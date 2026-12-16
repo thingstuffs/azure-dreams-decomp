@@ -75,6 +75,8 @@ void sync_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosition
     }
 
     if (root->offset_id == 2) {
+        s32 shade;
+
         phase = position_data->frame_index;
         if (phase < 8) {
             reverse_phase = 7;
@@ -82,14 +84,12 @@ void sync_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosition
         } else {
             reverse_phase = phase - 8;
         }
-        {
-            s32 shade =
-                ((reverse_phase * 7) * 2) + 0x20;
+        shade =
+            ((reverse_phase * 7) * 2) + 0x20;
 
-            target_part->color.c.b = shade;
-            target_part->color.c.g = shade;
-            target_part->color.c.r = shade;
-        }
+        target_part->color.c.b = shade;
+        target_part->color.c.g = shade;
+        target_part->color.c.r = shade;
         if (!(position_data->flags & 0x8000) &&
             position_data->frame_index == 0x4 && position_data->frame_ticks == 1) {
             play_sound_if_enabled(0x709);

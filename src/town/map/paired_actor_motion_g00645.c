@@ -402,38 +402,30 @@ void update_tori_pair_motion(EventToriInBody *pair) {
     switch (state) {
     case 0:
         if (tick == 0) {
-            {
-                ObjectPosition *first_position;
-                ObjectPosition *second_position;
 
-                first_position = pair->child_positions[0];
-                second_position = pair->child_positions[1];
-                x_gap = first_position->x.v;
-                x_gap -= second_position->x.v;
-            }
+            x_gap = pair->child_positions[0]->x.v;
+            x_gap -= pair->child_positions[1]->x.v;
             x_gap = abs(x_gap);
-            {
 
-                random_value = x_gap + 0xFFE00000;
-                if (random_value > 0x200000U) {
-                    member_index = 1;
-                    speed_limit = 0x7FFFF;
-                    speed_bias = 0xFFF80000;
-                    member_slot = &pair->child_positions[1];
-                    do {
-                        random_value = rand();
-                        member_motion = *member_slot;
-                        x_speed = (random_value & 0x1FF) << 8;
-                        if (member_motion->velocity_x.v > speed_limit) {
-                            x_speed = 0 - x_speed;
-                        }
-                        member_motion->velocity_x.v = x_speed;
-                        x_motion = *member_slot;
-                        member_slot--;
-                        member_index -= 1;
-                        x_motion->velocity_x.v = (x_motion->velocity_x.v + speed_bias);
-                    } while (member_index >= 0);
-                }
+            random_value = x_gap + 0xFFE00000;
+            if (random_value > 0x200000U) {
+                member_index = 1;
+                speed_limit = 0x7FFFF;
+                speed_bias = 0xFFF80000;
+                member_slot = &pair->child_positions[1];
+                do {
+                    random_value = rand();
+                    member_motion = *member_slot;
+                    x_speed = (random_value & 0x1FF) << 8;
+                    if (member_motion->velocity_x.v > speed_limit) {
+                        x_speed = 0 - x_speed;
+                    }
+                    member_motion->velocity_x.v = x_speed;
+                    x_motion = *member_slot;
+                    member_slot--;
+                    member_index -= 1;
+                    x_motion->velocity_x.v = (x_motion->velocity_x.v + speed_bias);
+                } while (member_index >= 0);
             }
             member_index = 1;
             member_slot = &pair->child_positions[1];
@@ -549,12 +541,8 @@ s32 event_tori_in(void *source) {
             origin->origin_z = (u16)source_data->position.z.w.i;
             x_offset = x_step + 0x01400000;
             transform->x.v = (s32) (source_data->position.x.v + x_offset);
-            {
-                s32 source_y;
-                source_y = source_data->position.y.v;
-                y_offset = child_index << 0x15;
-                transform->y.v = (s32) (source_y + y_offset);
-            }
+            y_offset = child_index << 0x15;
+            transform->y.v = (s32) (source_data->position.y.v + y_offset);
             z_offset = (child_index << 0x13) + 0xFF800000;
             transform->z.v = (s32) (source_data->position.z.v + z_offset);
             transform->velocity_x.v = (motion_base - (child_index << 0x10));

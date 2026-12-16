@@ -196,29 +196,26 @@ void advance_move_action_particles(ActorRecord *action, ObjectPosition *position
                     SpriteFrameState *particle_data;
                     particle = allocate_list_node(0x312, &scene_object_list_anchor.next);
                     if (particle != 0) {
+                        s32 random_x;
+                        s32 origin_x;
+                        s32 particle_x;
+
 
                         register_node(particle, project_sprite_chain);
                         particle_data = particle->sprite;
-                        {
 
-                            particle->update_callback = particle_callback;
-                        }
-                        {
-                            s32 random_x;
-                            s32 origin_x;
-                            s32 particle_x;
+                        particle->update_callback = particle_callback;
 
-                            random_x = generate_random_value() & 0x3F;
-                            origin_x = ((u16) position->x.w.i);
-                            particle_x = coords[4];
+                        random_x = generate_random_value() & 0x3F;
+                        origin_x = ((u16) position->x.w.i);
+                        particle_x = coords[4];
 
-                            origin_x += particle_x;
-                            particle_x = direction_x << 6;
-                            origin_x += particle_x;
-                            origin_x += random_x;
-                            particle->position->x.w.i =
-                                origin_x - 0x1F;
-                        }
+                        origin_x += particle_x;
+                        particle_x = direction_x << 6;
+                        origin_x += particle_x;
+                        origin_x += random_x;
+                        particle->position->x.w.i =
+                            origin_x - 0x1F;
                         particle->position->y.w.i =
                             ((u16) position->y.w.i) + coords[5] +
                             ((s32)direction_y << 6) + (generate_random_value() & 0x3F) - 0x1F;

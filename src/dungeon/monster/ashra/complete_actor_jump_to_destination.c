@@ -50,19 +50,20 @@ void complete_actor_jump_to_destination(ActorRecord *jump, ObjectPosition *motio
         /* BYTES: ashra's jump keeps a 16.16 vertical accumulator in the +0xA8..+0xAB action scratch as one word (lw/sw) over the halfword ActorRecord declares there */
         jump->height_offset.value -= *(s32 *)&jump->unk_A8;
         if (frames_left != 0) {
-            {
-                s32 target_x = sprite->tile_x << 6;
-                s32 current_x = motion->x.w.i - 0x20;
+            s32 target_x;
+            s32 current_x;
+            s32 target_y;
+            s32 current_y;
 
-                motion->velocity_x.v = ((target_x - current_x) << 16) / frames_left;
-            }
-            {
-                s32 target_y = sprite->tile_y << 6;
-                s32 current_y = motion->y.w.i - 0x20;
+            target_x = sprite->tile_x << 6;
+            current_x = motion->x.w.i - 0x20;
 
-                motion->velocity_y.v = ((target_y - current_y) << 16) /
-                    jump->action_timer;
-            }
+            motion->velocity_x.v = ((target_x - current_x) << 16) / frames_left;
+            target_y = sprite->tile_y << 6;
+            current_y = motion->y.w.i - 0x20;
+
+            motion->velocity_y.v = ((target_y - current_y) << 16) /
+                jump->action_timer;
             /* BYTES: ashra's jump keeps a 16.16 vertical accumulator in the +0xA8..+0xAB action scratch as one word (lw/sw) over the halfword ActorRecord declares there */
             *(s32 *)&jump->unk_A8 += motion->velocity_z.v;
             motion->velocity_z.v += 0x40000;
@@ -103,11 +104,9 @@ void complete_actor_jump_to_destination(ActorRecord *jump, ObjectPosition *motio
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, 4);
         advance_status_timers(actor);
-        {
 
-            if (g_dungeon_status.activity_counts.parts.pending_movement_count != 0) {
-                g_dungeon_status.activity_counts.parts.pending_movement_count--;
-            }
+        if (g_dungeon_status.activity_counts.parts.pending_movement_count != 0) {
+            g_dungeon_status.activity_counts.parts.pending_movement_count--;
         }
 
         actor_flags = actor->flags1C;

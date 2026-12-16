@@ -25,6 +25,7 @@ s16 entry_id;
 
 /* Selects a slot by type and ID, clearing flags for special IDs. */
 u8 *find_or_retain_sprite_resource_slot(s32 requested_id, s32 requested_type) {
+    u8 *slot_result_2;
     u8 *result;
     s32 slot_type;
     s32 match_id;
@@ -88,12 +89,9 @@ u8 *find_or_retain_sprite_resource_slot(s32 requested_id, s32 requested_type) {
     }
     goto scan;
 return_type_two:
-    {
-        u8 *slot_result;
-        monster_resource_cache_ids[6] = 0;
-        slot_result = entry;
-        return slot_result;
-    }
+    monster_resource_cache_ids[6] = 0;
+    slot_result_2 = entry;
+    return slot_result_2;
 scan:
     if (slot_index < 6) {
         s32 type_one;

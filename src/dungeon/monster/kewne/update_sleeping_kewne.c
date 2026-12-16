@@ -91,20 +91,17 @@ void update_sleeping_kewne(ActorRecord *actor, ObjectPosition *context, SpriteFr
                 return;
             }
             if ((has_pending_actor_or_turn_action(actor_state) << 16) != 0) {
+                ObjectNodeHeader *previous_node;
+                void *previous_body;
+                ActorRecord *previous_actor;
                 ActorRecord *owner = primary_actor_record;
 
-                {
-                    ObjectNodeHeader *previous_node;
-                    void *previous_body;
-                    ActorRecord *previous_actor;
-
-                    previous_node = owner->previous_actor_header;
-                    previous_body = NODE_BODY(previous_node);
-                    previous_actor = previous_body;
-                    if ((check_entity_relation(actor_state,
-                            previous_actor) << 16) != 0) {
-                        return;
-                    }
+                previous_node = owner->previous_actor_header;
+                previous_body = NODE_BODY(previous_node);
+                previous_actor = previous_body;
+                if ((check_entity_relation(actor_state,
+                        previous_actor) << 16) != 0) {
+                    return;
                 }
             }
             update_actor_status_and_mp(actor_state);

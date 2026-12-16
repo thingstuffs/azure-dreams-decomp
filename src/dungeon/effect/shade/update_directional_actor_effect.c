@@ -43,6 +43,13 @@ void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect
 {
     SVECTOR offset;
     s32 state;
+    SpriteFrameState *source;
+    u16 scale;
+    ObjectPosition *position_2;
+    u16 frames_left;
+    u16 scale_2;
+    u8 brightness;
+    u16 frames_left_2;
 
     state = (s16)effect->phase;
     switch (state) {
@@ -52,8 +59,6 @@ void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect
                         /* fall through */
 
     case 1:
-    {
-        SpriteFrameState *source;
         source = effect->source_node->sprite;
         if ((source->flags & 0x8000) ||
             resolve_record_orientation_or_fallback(source->source, source, &offset, 0) != 0) {
@@ -77,7 +82,6 @@ void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect
                 motion->z.w.i = source_z - 0x20;
             }
         }
-    }
 
         if (*effect->spell_context & 0x80) {
             u16 travel_frames;
@@ -89,29 +93,19 @@ void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect
         break;
 
     case 2:
-    {
-        u16 scale;
         scale = sprite->scale_y + 0x200;
         sprite->scale_y = scale;
         sprite->scale_x = scale;
-    }
-        {
-            ObjectPosition *position;
-            position = effect->target_node->position;
-            motion->velocity_x.v = position->x.v;
-            motion->velocity_y.v = position->y.v;
-        }
+        position_2 = effect->target_node->position;
+        motion->velocity_x.v = position_2->x.v;
+        motion->velocity_y.v = position_2->y.v;
         motion->velocity_z.v = (primary_actor_record->ground_height - 0x50) << 16;
 
-        {
-            s32 angle_index;
-            angle_index = (g_game_work.view.camera_rotation.parts.viewAngle + primary_actor_record->facing + 0x100) >> 7;
-            if (resolve_record_orientation_or_fallback(*(void **)((angle_index & 0x1C) + (long)actor_direction_sprites),
-                              ((&reference_tile_object)), &offset, 0) != 0) {
-                motion->velocity_x.v += offset.vx << 16;
-                motion->velocity_y.v += offset.vy << 16;
-                motion->velocity_z.v += offset.vz << 16;
-            }
+        if (resolve_record_orientation_or_fallback(*(void **)((((g_game_work.view.camera_rotation.parts.viewAngle + primary_actor_record->facing + 0x100) >> 7) & 0x1C) + (long)actor_direction_sprites),
+                          ((&reference_tile_object)), &offset, 0) != 0) {
+            motion->velocity_x.v += offset.vx << 16;
+            motion->velocity_y.v += offset.vy << 16;
+            motion->velocity_z.v += offset.vz << 16;
         }
 
         motion->x.v +=
@@ -124,13 +118,10 @@ void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect
             (motion->velocity_z.v - motion->z.v) /
                 (s16)effect->unk_10 -
             (rsin((s16)effect->unk_10 * 0xAA) << 7);
-        {
-            u16 frames_left;
-            frames_left = effect->unk_10 - 1;
-            effect->unk_10 = frames_left;
-            if ((s16)frames_left > 0) {
-                break;
-            }
+        frames_left = effect->unk_10 - 1;
+        effect->unk_10 = frames_left;
+        if ((s16)frames_left > 0) {
+            break;
         }
 
         motion->x.v = motion->velocity_x.v;
@@ -141,24 +132,17 @@ void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect
         break;
 
     case 3:
-    {
-        u16 scale;
-        u8 brightness;
-        scale = sprite->scale_y + 0x200;
+        scale_2 = sprite->scale_y + 0x200;
         brightness = sprite->color.c.b + 8;
-        sprite->scale_y = scale;
-        sprite->scale_x = scale;
+        sprite->scale_y = scale_2;
+        sprite->scale_x = scale_2;
         sprite->color.c.b = brightness;
         sprite->color.c.g = brightness;
         sprite->color.c.r = brightness;
-    }
-        {
-            u16 frames_left;
-            frames_left = effect->unk_10 - 1;
-            effect->unk_10 = frames_left;
-            if ((s16)frames_left > 0) {
-                break;
-            }
+        frames_left_2 = effect->unk_10 - 1;
+        effect->unk_10 = frames_left_2;
+        if ((s16)frames_left_2 > 0) {
+            break;
         }
 
         NODE_HEADER(effect)->flags |= NODE_REMOVE;

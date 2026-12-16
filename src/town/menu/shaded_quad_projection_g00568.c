@@ -14,6 +14,7 @@ void project_and_enqueue_shaded_quad(vertex_0, vertex_1, vertex_2, vertex_3, sha
     SVECTOR vertex_2, vertex_3;
     u16 shade;
 {
+    GpuContext *quad_ctx;
     OutputPair screen_0;
     OutputPair screen_1;
     OutputPair screen_2;
@@ -25,27 +26,23 @@ void project_and_enqueue_shaded_quad(vertex_0, vertex_1, vertex_2, vertex_3, sha
     u8 *packet;
     ShadedQuadPacket *quad_packet;
 
-    {
-        GpuContext *quad_ctx;
-
-        quad_ctx = g_game_work.draw_buffer;
-        packet = quad_ctx->packetCursor;
-        quad_packet = (ShadedQuadPacket *)packet;
-        quad_ctx->packetCursor = packet + 0x24;
-        quad_packet->blue2 = shade;
-        quad_packet->green2 = shade;
-        quad_packet->red2 = shade;
-        quad_packet->blue0 = shade;
-        quad_packet->green0 = shade;
-        quad_packet->red0 = shade;
-        quad_packet->blue3 = 0;
-        quad_packet->green3 = 0;
-        quad_packet->red3 = 0;
-        quad_packet->blue1 = 0;
-        quad_packet->green1 = 0;
-        quad_packet->red1 = 0;
-        SetPolyG4(packet);
-    }
+    quad_ctx = g_game_work.draw_buffer;
+    packet = quad_ctx->packetCursor;
+    quad_packet = (ShadedQuadPacket *)packet;
+    quad_ctx->packetCursor = packet + 0x24;
+    quad_packet->blue2 = shade;
+    quad_packet->green2 = shade;
+    quad_packet->red2 = shade;
+    quad_packet->blue0 = shade;
+    quad_packet->green0 = shade;
+    quad_packet->red0 = shade;
+    quad_packet->blue3 = 0;
+    quad_packet->green3 = 0;
+    quad_packet->red3 = 0;
+    quad_packet->blue1 = 0;
+    quad_packet->green1 = 0;
+    quad_packet->red1 = 0;
+    SetPolyG4(packet);
     SetSemiTrans(packet, 1);
 
     depth_or_page = RotTransPers4(&vertex_0, &vertex_1, &vertex_2, &vertex_3,

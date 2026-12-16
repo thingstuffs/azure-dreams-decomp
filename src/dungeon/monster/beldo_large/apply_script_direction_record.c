@@ -29,9 +29,6 @@ void apply_script_direction_record(ActorRecord *unused_0, ObjectPosition *record
     } else {
         target_data->facing = (u16)(decoded_value << 9);
     }
-    {
-        register ObjectPosition *reference = &view_reference_entity;
-        record->x.w.i = reference->x.w.i;
-        record->y.w.i = reference->y.w.i;
-    }
+    record->x.w.i = view_reference_entity.x.w.i;
+    record->y.w.i = view_reference_entity.y.w.i;
 }

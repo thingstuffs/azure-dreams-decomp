@@ -26,6 +26,22 @@ void update_jump_movement_and_landing(ActorRecord *jump, ObjectPosition *motion,
     u32 step_x;
     s32 step_y;
     u8 state;
+    s16 *x_table;
+    s16 *y_table;
+    s16 *x_entry;
+    s16 *y_entry;
+    s32 arc;
+    s16 timer;
+    s16 *x_table_2;
+    s16 *y_table_2;
+    s16 *x_entry_2;
+    s16 *y_entry_2;
+    s32 arc_2;
+    s32 direction_x;
+    s32 dir_offset;
+    s16 timer_2;
+    s32 velocity_x_2;
+    s32 velocity_y_2;
 
     state = jump->action_phase;
     if ((u32)state >= 5) {
@@ -33,13 +49,11 @@ void update_jump_movement_and_landing(ActorRecord *jump, ObjectPosition *motion,
     }
     switch (state) {
     case 0:
-        {
-            if (sprite->flags & 0x8000) {
-                jump->action_phase = 4;
-                sprite->flags |= 0x6000;
-                resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
-                return;
-            }
+        if (sprite->flags & 0x8000) {
+            jump->action_phase = 4;
+            sprite->flags |= 0x6000;
+            resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
+            return;
         }
 
         motion->velocity_x.v -=
@@ -70,32 +84,23 @@ void update_jump_movement_and_landing(ActorRecord *jump, ObjectPosition *motion,
         return;
 
     case 1:
-        {
-            s16 *x_table;
-            s16 *y_table;
-            s16 *x_entry;
-            s16 *y_entry;
-            s32 arc;
-            s16 timer;
-
-            x_table = dir_step_x;
-            y_entry = (s16 *)((actor->facing >> 8) & 0xE);
-            x_entry = (s16 *)((s32)y_entry + (u8 *)x_table);
-            y_table = dir_step_y;
-            y_entry = (s16 *)((s32)y_entry + (u8 *)y_table);
-            arc = *x_entry;
-            y_entry = (s16 *)(*y_entry);
-            step_x = arc << 16;
-            step_y = (s32)y_entry << 16;
-            motion->velocity_x.v += step_x;
-            motion->velocity_y.v += step_y;
-            arc = -rsin((jump->action_timer) * 170);
-            jump->unk_A0.value = ((arc * 5) << 8) + 0x300000;
-            timer = jump->action_timer + 1;
-            jump->action_timer = timer;
-            if (timer < 9) {
-                return;
-            }
+        x_table = dir_step_x;
+        y_entry = (s16 *)((actor->facing >> 8) & 0xE);
+        x_entry = (s16 *)((s32)y_entry + (u8 *)x_table);
+        y_table = dir_step_y;
+        y_entry = (s16 *)((s32)y_entry + (u8 *)y_table);
+        arc = *x_entry;
+        y_entry = (s16 *)(*y_entry);
+        step_x = arc << 16;
+        step_y = (s32)y_entry << 16;
+        motion->velocity_x.v += step_x;
+        motion->velocity_y.v += step_y;
+        arc = -rsin((jump->action_timer) * 170);
+        jump->unk_A0.value = ((arc * 5) << 8) + 0x300000;
+        timer = jump->action_timer + 1;
+        jump->action_timer = timer;
+        if (timer < 9) {
+            return;
         }
         sprite->frameTable = kewne_uncached_trail_attack_strike_direction_frames;
         select_sprite_entry(sprite,
@@ -107,54 +112,41 @@ void update_jump_movement_and_landing(ActorRecord *jump, ObjectPosition *motion,
         return;
 
     case 2:
-        {
-            s16 *x_table;
-            s16 *y_table;
-            s16 *x_entry;
-            s16 *y_entry;
-            s32 arc;
-            s32 direction_x;
-            s32 dir_offset;
-            s16 timer;
-            s32 velocity_x;
-            s32 velocity_y;
-
-            if (jump->action_timer == 10) {
-                resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
-            }
-            x_table = dir_step_x;
-            dir_offset = (actor->facing >> 9) & 7;
-            x_entry = &x_table[dir_offset];
-            y_table = dir_step_y;
-            y_entry = &y_table[dir_offset];
-            direction_x = *x_entry;
-            arc = *y_entry;
-            step_x = direction_x << 16;
-            step_y = arc << 16;
-            motion->velocity_x.v += step_x;
-            motion->velocity_y.v += step_y;
-            arc = -rsin((jump->action_timer) * 170);
-            jump->unk_A0.value = ((arc * 5) << 8) + 0x300000;
-            timer = jump->action_timer + 1;
-            jump->action_timer = timer;
-            if (timer < 13) {
-                return;
-            }
-            sprite->frameTable = kewne_uncached_trail_attack_recover_direction_frames;
-            select_sprite_entry(sprite,
-                kewne_uncached_trail_attack_recover_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
-                0);
-
-            velocity_x = -x_table[(actor->facing >> 9) & 7] << 18;
-            velocity_x += velocity_x >> 2;
-            motion->velocity_x.v = velocity_x;
-
-            velocity_y = -y_table[(actor->facing >> 9) & 7] << 18;
-            velocity_y += velocity_y >> 2;
-            motion->velocity_y.v = velocity_y;
-            (*(s32 *)&jump->unk_A8) = motion->velocity_x.v / 24;
-            jump->unk_AC.value = motion->velocity_y.v / 24;
+        if (jump->action_timer == 10) {
+            resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
         }
+        x_table_2 = dir_step_x;
+        dir_offset = (actor->facing >> 9) & 7;
+        x_entry_2 = &x_table_2[dir_offset];
+        y_table_2 = dir_step_y;
+        y_entry_2 = &y_table_2[dir_offset];
+        direction_x = *x_entry_2;
+        arc_2 = *y_entry_2;
+        step_x = direction_x << 16;
+        step_y = arc_2 << 16;
+        motion->velocity_x.v += step_x;
+        motion->velocity_y.v += step_y;
+        arc_2 = -rsin((jump->action_timer) * 170);
+        jump->unk_A0.value = ((arc_2 * 5) << 8) + 0x300000;
+        timer_2 = jump->action_timer + 1;
+        jump->action_timer = timer_2;
+        if (timer_2 < 13) {
+            return;
+        }
+        sprite->frameTable = kewne_uncached_trail_attack_recover_direction_frames;
+        select_sprite_entry(sprite,
+            kewne_uncached_trail_attack_recover_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            0);
+
+        velocity_x_2 = -x_table_2[(actor->facing >> 9) & 7] << 18;
+        velocity_x_2 += velocity_x_2 >> 2;
+        motion->velocity_x.v = velocity_x_2;
+
+        velocity_y_2 = -y_table_2[(actor->facing >> 9) & 7] << 18;
+        velocity_y_2 += velocity_y_2 >> 2;
+        motion->velocity_y.v = velocity_y_2;
+        (*(s32 *)&jump->unk_A8) = motion->velocity_x.v / 24;
+        jump->unk_AC.value = motion->velocity_y.v / 24;
         jump->action_timer = 12;
         jump->action_phase++;
         return;

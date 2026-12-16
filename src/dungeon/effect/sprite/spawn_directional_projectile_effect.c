@@ -35,17 +35,16 @@ void create_damped_directional_projectile(ObjectPosition *position, s16 x_offset
     direction_state = NODE_BODY(global_state);
     effect = allocate_flagged_object_node(effect_type);
     if (effect != 0) {
+        SpriteFrameState *render_state;
+
         effect->update_callback = &advance_gravity_damped_effect_motion;
         register_node(effect, project_sprite_chain);
-        {
-            SpriteFrameState *render_state;
 
-            render_state = effect->sprite;
-            render_state->flags |= 0xC;
-            render_state->tpage_abr = 0x20;
-            render_state->depth_bias = 6;
-            render_state->flags |= 2;
-        }
+        render_state = effect->sprite;
+        render_state->flags |= 0xC;
+        render_state->tpage_abr = 0x20;
+        render_state->depth_bias = 6;
+        render_state->flags |= 2;
         motion = effect->position;
         motion->x.v = (s32) position->x.v;
         motion->y.v = (s32) position->y.v;

@@ -14,6 +14,8 @@ extern ResourceReadState scene_geometry[];
 /* Loads the entry's resource data and selects its working buffer. */
 void load_scene_resource_group(s16 entry_index)
 {
+    s32 buffer_size;
+    void *buffer_address;
     DispatchResourceRecord *entry;
     s32 resource_type;
     ResourceChunkRequest request_a;
@@ -25,6 +27,7 @@ void load_scene_resource_group(s16 entry_index)
     if (resource_type != 0) {
         if (resource_type != 4) {
             if (runtime_dispatch_state.mode != resource_type) {
+                u32 packed_info;
                 s32 block_count;
                 ResourceChunkRequest *resource_info;
                 s32 block_offset;
@@ -54,17 +57,15 @@ void load_scene_resource_group(s16 entry_index)
                     }
                     while (block_offset < (block_count - 0x200));
                 }
-                {
-                    u32 packed_info = resource_info->words[CD_READ_PACKED_TARGET];
-                    block_count = packed_info >> 23;
-                    if (block_count != 0) {
-                        pack_tagged_resource_descriptor(block_count, (packed_info & 0x7FFFFF) + (block_offset << 11),
-                            request_a.words,
-                            resource_info->words[CD_READ_START_SECTOR] + block_offset);
-                        Control_CD(6, request_a.words, 0);
-                    }
-                    drain_cd_command_queue();
+                packed_info = resource_info->words[CD_READ_PACKED_TARGET];
+                block_count = packed_info >> 23;
+                if (block_count != 0) {
+                    pack_tagged_resource_descriptor(block_count, (packed_info & 0x7FFFFF) + (block_offset << 11),
+                        request_a.words,
+                        resource_info->words[CD_READ_START_SECTOR] + block_offset);
+                    Control_CD(6, request_a.words, 0);
                 }
+                drain_cd_command_queue();
             }
         }
         else {
@@ -73,20 +74,16 @@ void load_scene_resource_group(s16 entry_index)
             movie_frame_control = entry->movie->frame_control;
         }
     }
-    {
-        s32 buffer_size;
-        void *buffer_address;
-        if (resource_type == 2) {
-            buffer_size = 0x18800;
-            buffer_address = (&shared_decode_staging_buffer);
-            gpu_scratch_buffer_base = buffer_address;
-        }
-        else {
-            buffer_size = 0x38000;
-            buffer_address = (&gpu_scratch_ring_buffer);
-            gpu_scratch_buffer_base = buffer_address;
-        }
-        gpu_scratch_ring_size = buffer_size;
+    if (resource_type == 2) {
+        buffer_size = 0x18800;
+        buffer_address = (&shared_decode_staging_buffer);
+        gpu_scratch_buffer_base = buffer_address;
     }
+    else {
+        buffer_size = 0x38000;
+        buffer_address = (&gpu_scratch_ring_buffer);
+        gpu_scratch_buffer_base = buffer_address;
+    }
+    gpu_scratch_ring_size = buffer_size;
     runtime_dispatch_state.update = scene_resource_group_records[resource_type].update;
 }

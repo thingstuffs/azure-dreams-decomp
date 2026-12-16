@@ -37,24 +37,22 @@ void *spawn_saber(s16 spawn_flags, s16 attr_a, s16 attr_b, s32 attr_c)
     result = 0;
     object = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (object != 0) {
+        void *handler;
+
         body_storage = object + 1;
         result = body_storage;
         object->update_callback = D_80171320;
         result->species = MONSTER_SABER;
         register_node(object, project_sprite_chain);
 
-        {
-            void *handler;
-
-            part0 = object->position;
-            handler = saber_direction_frames;
-            part0->z.w.i = attr_c;
-            part1 = object->sprite;
-            kind = spawn_flags & 3;
-            part1->tile_y = attr_b;
-            result_copy = body_storage;
-            part1->frameTable = handler;
-        }
+        part0 = object->position;
+        handler = saber_direction_frames;
+        part0->z.w.i = attr_c;
+        part1 = object->sprite;
+        kind = spawn_flags & 3;
+        part1->tile_y = attr_b;
+        result_copy = body_storage;
+        part1->frameTable = handler;
         part1->tile_x = attr_a;
 
         if (kind == 1) {

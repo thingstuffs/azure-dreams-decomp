@@ -74,6 +74,8 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
         break;
     case 3:
         if (animation->flags & 0xE000) {
+            u8 *next_animations;
+
             launch_direction_offset = (actor->facing >> 8) & 0xE;
             motion->velocity_x.v = (dir_step_x[launch_direction_offset >> 1] << 0x11);
             motion->velocity_y.v = (dir_step_y[launch_direction_offset >> 1] << 0x11);
@@ -81,16 +83,13 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
             animation->frameTable = player_attack_leap_direction_frames;
             set_sprite_animation_frame(animation, player_attack_leap_direction_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0,
                 1);
-            {
-                u8 *next_animations;
 
-                if ((actor->weapon) != 0) {
-                    next_animations = player_attack_frame_groups;
-                } else {
-                    next_animations = player_attack_frame_groups_alt;
-                }
-                player->action_frames = next_animations;
+            if ((actor->weapon) != 0) {
+                next_animations = player_attack_frame_groups;
+            } else {
+                next_animations = player_attack_frame_groups_alt;
             }
+            player->action_frames = next_animations;
             player->actor.action_state_flags = (u16) (player->actor.action_state_flags & 0xFFF7);
             player->actor.action_phase = (u8) (player->actor.action_phase + 1);
             return;
@@ -98,20 +97,19 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
         break;
     case 4:
         if (animation->flags & 0xE000) {
+            u8 *next_v1;
+
             windup_animations = player->action_frames;
             animation->frameTable = windup_animations;
             set_sprite_animation_frame(animation, *(windup_animations + (((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
                 >> 9) & 7)), 0, 1);
-            {
-                u8 *next_v1;
 
-                if ((actor->weapon) != 0) {
-                    next_v1 = player_attack_strike_direction_frames;
-                } else {
-                    next_v1 = player_attack_strike_alt_direction_frames;
-                }
-                    player->action_frames = next_v1;
+            if ((actor->weapon) != 0) {
+                next_v1 = player_attack_strike_direction_frames;
+            } else {
+                next_v1 = player_attack_strike_alt_direction_frames;
             }
+                player->action_frames = next_v1;
             player->actor.action_phase = (u8) (player->actor.action_phase + 1);
             return;
         }
@@ -270,17 +268,16 @@ bump_state_9b:
         return_delay = player->actor.action_timer - 1;
         player->actor.action_timer = return_delay;
         if (((return_delay << 0x10) <= 0) || (animation->flags & 0x8000)) {
+            SpriteFrameState *case10_animation;
+
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, animation->tile_x, animation->tile_y);
-            {
-                SpriteFrameState *case10_animation;
-                case10_animation = animation;
-                case10_animation->frameTable = player_attack_end_direction_frames;
-                set_sprite_animation_frame(case10_animation, player_attack_end_direction_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
-                    >> 9) & 7], 0, 1);
-            }
+            case10_animation = animation;
+            case10_animation->frameTable = player_attack_end_direction_frames;
+            set_sprite_animation_frame(case10_animation, player_attack_end_direction_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
+                >> 9) & 7], 0, 1);
             process_unflagged_linked_entries(actor->next_actor_header);
             end_base = &g_dungeon_status;
             end_mask = ~ACTOR_ELEMENT_MASK;

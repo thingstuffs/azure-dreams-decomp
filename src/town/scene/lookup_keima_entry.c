@@ -10,17 +10,16 @@
 /* Codes 50 and 21 select special records when the local entry check succeeds. */
 void *lookup_race_track_entry(TownObjectSet *context, s32 unused, s32 code)
 {
+    void *lookup_data;
     s32 entry_code;
     void *result;
 
     entry_code = code;
-    {
-        void *lookup_data = keima_entries;
-        result = apply_entry_position(lookup_data, keima_flag_conditions, context, entry_code);
-        if (entry_code == 50) {
-            if (resolve_entry_flag(lookup_data, context, 50) != 0) {
-                return D_80018640;
-            }
+    lookup_data = keima_entries;
+    result = apply_entry_position(lookup_data, keima_flag_conditions, context, entry_code);
+    if (entry_code == 50) {
+        if (resolve_entry_flag(lookup_data, context, 50) != 0) {
+            return D_80018640;
         }
     }
     if (entry_code == 21) {

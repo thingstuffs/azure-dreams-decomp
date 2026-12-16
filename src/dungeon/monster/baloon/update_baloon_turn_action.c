@@ -70,31 +70,32 @@ void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position, Spri
     }
 
     if (!(g_dungeon_status.flags & 0x2000)) {
+        u8 current_state;
+        u32 idle_state;
+        void *current_anim;
+        u8 *anim_table;
+
         if ((move_data->flags1C) & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(body, position, sprite, move_data);
             return;
         }
 
-        {
-            u8 current_state = body->action_id;
-            u32 idle_state = 0xE;
-            void *current_anim;
-            u8 *anim_table;
+        current_state = body->action_id;
+        idle_state = 0xE;
 
-            if (current_state != idle_state) {
-                body->action_id = idle_state;
-            }
-            current_anim = sprite->frameTable;
-            anim_table = baloon_default_frames;
-            if (current_anim != anim_table) {
-                (sprite->frameTable) = anim_table;
-                select_sprite_entry(sprite,
-                    anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + move_data->facing + 0x100) >> 9) & 7],
-                    0);
-                sprite->frame_ticks = 1;
-                body->unk_A0.parts.high = 0;
-                body->unk_9E = 0;
-            }
+        if (current_state != idle_state) {
+            body->action_id = idle_state;
+        }
+        current_anim = sprite->frameTable;
+        anim_table = baloon_default_frames;
+        if (current_anim != anim_table) {
+            (sprite->frameTable) = anim_table;
+            select_sprite_entry(sprite,
+                anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + move_data->facing + 0x100) >> 9) & 7],
+                0);
+            sprite->frame_ticks = 1;
+            body->unk_A0.parts.high = 0;
+            body->unk_9E = 0;
         }
 
         move_data->flags1C |= 0x40000;
@@ -134,18 +135,16 @@ void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position, Spri
         if ((sprite->tile_x != reference_tile_object.tile_x || sprite->tile_y != reference_tile_object.tile_y)) {
             if (!(move_data->action_flags & 0x8000)) {
                 if (g_dungeon_status.flags & 0x2000) {
-                    {
-                        ObjectNodeHeader *previous_node;
-                        void *previous_body;
-                        ActorRecord *previous_actor;
+                    ObjectNodeHeader *previous_node;
+                    void *previous_body;
+                    ActorRecord *previous_actor;
 
-                        previous_node = primary_actor_record->previous_actor_header;
-                        previous_body = NODE_BODY(previous_node);
-                        previous_actor = previous_body;
-                        if ((check_entity_relation(move_data,
-                                previous_actor) << 16) != 0) {
-                            return;
-                        }
+                    previous_node = primary_actor_record->previous_actor_header;
+                    previous_body = NODE_BODY(previous_node);
+                    previous_actor = previous_body;
+                    if ((check_entity_relation(move_data,
+                            previous_actor) << 16) != 0) {
+                        return;
                     }
                 }
                 if ((relink_hikewne_path(body, position, sprite, 0) << 16) == 0) {

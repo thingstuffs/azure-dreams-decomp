@@ -125,6 +125,7 @@ s32 scan_flagged_tiles_along_direction(s16 scan_direction, s32 start_x, s32 star
     saved_offset = byte_offset;
     saved_x_step = x_step;
     do {
+        u8 *loop_y_base;
         s16 *loop_x_step;
         x = (s16)x_acc;
         y = (s16)y_acc;
@@ -136,23 +137,17 @@ s32 scan_flagged_tiles_along_direction(s16 scan_direction, s32 start_x, s32 star
             }
         }
 
-        {
-            loop_x_step = saved_x_step;
-            x_acc += *loop_x_step;
-        }
+        loop_x_step = saved_x_step;
+        x_acc += *loop_x_step;
         x = (s16)x_acc;
         if (x < 0 || x >= (1 << bounds->shiftX)) {
             break;
         }
 
-        {
-            u8 *loop_y_base;
-
-            loop_y_base = (u8 *)dir_step_y;
-            loop_y_base += saved_offset;
-            y_step = (s16 *)loop_y_base;
-            y_acc += *y_step;
-        }
+        loop_y_base = (u8 *)dir_step_y;
+        loop_y_base += saved_offset;
+        y_step = (s16 *)loop_y_base;
+        y_acc += *y_step;
         y = (s16)y_acc;
         if (y < 0 || y >= (1 << bounds->shiftY)) {
             break;

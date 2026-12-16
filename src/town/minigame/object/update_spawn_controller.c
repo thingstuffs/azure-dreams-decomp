@@ -57,6 +57,7 @@ void update_spawn_controller(MoleGameController *controller)
 
             object = allocate_list_node(0x136, &scene_object_list_anchor.next);
             if (object != 0) {
+                u16 object_phase;
                 MoleActorBody *object_tail = NODE_BODY(object);
                 object->update_callback = D_80024B48;
                 register_node(object, project_sprite_chain);
@@ -64,11 +65,9 @@ void update_spawn_controller(MoleGameController *controller)
                 object->position->x.v = 0x03200000;
                 object->position->y.v = 0x02E00000;
                 object->position->z.v = 0xFFFC0000;
-                {
-                    u16 object_phase = controller->phase;
-                    object_tail->controller = controller;
-                    object_tail->hole = object_phase;
-                }
+                object_phase = controller->phase;
+                object_tail->controller = controller;
+                object_tail->hole = object_phase;
                 inner_data->scale_y = 0x1000;
                 inner_data->scale_x = 0x1000;
                 inner_data->depth_bias = -0x100;

@@ -62,6 +62,13 @@ void cast_cyclone_targeted_spell(ActorRecord *anim, ObjectPosition *transform_ar
     SpriteFrameState *target_sprite;
     ActorRecord *main_actor;
     void *child;
+    u8 frame;
+    AnimationFrameEntry ****frame_groups;
+    AnimationFrameEntry **frame_table;
+    AnimationFrameEntry *selected_frame;
+    u8 next_state_4;
+    u8 next_state_3;
+    u8 next_state_2;
 
     state = anim->action_phase;
     is_special = 0;
@@ -111,6 +118,7 @@ void cast_cyclone_targeted_spell(ActorRecord *anim, ObjectPosition *transform_ar
             }
         }
         if (*effect_id != 0) {
+            u8 next_state;
             ActorRecord *effect;
 
             anim->action_state_flags &= 0xFF7F;
@@ -143,14 +151,11 @@ void cast_cyclone_targeted_spell(ActorRecord *anim, ObjectPosition *transform_ar
                 return;
             }
             create_actor_linked_effect(actor);
-            {
-                u8 next_state;
 
-                next_state = anim->action_phase;
-                next_state++;
-                anim->action_phase = next_state;
-                return;
-            }
+            next_state = anim->action_phase;
+            next_state++;
+            anim->action_phase = next_state;
+            return;
         }
 
         transform_arg->velocity_z.v = 0;
@@ -190,71 +195,44 @@ void cast_cyclone_targeted_spell(ActorRecord *anim, ObjectPosition *transform_ar
         }
 
         ((S_80172FC0_0 *)anim)->unk_A0 = create_directional_render_object(anim, transform_arg, sprite);
-        {
-            s32 direction;
-            u8 frame;
-            AnimationFrameEntry ****frame_groups;
-            AnimationFrameEntry **frame_table;
-            AnimationFrameEntry *selected_frame;
 
-            {
-                s32 frame_direction;
-                s32 view_angle;
-                s32 actor_angle;
+        frame_groups = *(void **)&sprite->animation_resource;
+        frame_table = **frame_groups;
+        selected_frame =
+            frame_table[cyclone_view_direction_entries[(((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)]];
 
-                view_angle = g_game_work.view.camera_rotation.parts.viewAngle;
-                actor_angle = actor->facing;
-                frame_groups = *(void **)&sprite->animation_resource;
-                frame_direction =
-                    ((view_angle + actor_angle + 0x100) >> 9) & 7;
-                frame_table = **frame_groups;
-                selected_frame =
-                    frame_table[cyclone_view_direction_entries[frame_direction]];
-            }
-            {
-                void *frame_source;
+        sprite->frame_entry = selected_frame;
 
-                sprite->frame_entry = selected_frame;
-                frame_source = selected_frame->source;
-                {
+        sprite->source = selected_frame->source;
+        offset.distance[2] = 0;
+        offset.distance[1] = 0;
+        offset.distance[0] = 0;
+        if (resolve_record_orientation_or_fallback(
+                sprite->source, sprite, &offset.orientation, 0) != 0) {
+            u16 height_offset;
 
-                    sprite->source = frame_source;
-                    offset.distance[2] = 0;
-                    offset.distance[1] = 0;
-                    offset.distance[0] = 0;
-                    if (resolve_record_orientation_or_fallback(
-                            sprite->source, sprite, &offset.orientation, 0) != 0) {
-                        u16 height_offset;
-
-                        transform_arg->x.w.i += offset.distance[0];
-                        transform_arg->y.w.i += offset.distance[1];
-                        height_offset = offset.distance[2];
-                        anim->unk_B0.halves.high = height_offset;
-                        anim->height_offset.parts.high =
-                            transform_arg->z.w.i - actor->ground_height +
-                            (s16)height_offset / 2;
-                    }
-                }
-            }
-            anim->action_state_flags |= 8;
-            actor->flags1C &= ACTOR_REFRESH_GROUND_CLEAR_MASK;
-            sprite->frameTable = cyclone_fade_direction_frames;
-            direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
-            frame = cyclone_fade_direction_frames[direction];
-            select_sprite_entry(sprite, frame, 0);
-            sprite->scale_y = 0x800;
-            sprite->scale_x = 0x800;
+            transform_arg->x.w.i += offset.distance[0];
+            transform_arg->y.w.i += offset.distance[1];
+            height_offset = offset.distance[2];
+            anim->unk_B0.halves.high = height_offset;
+            anim->height_offset.parts.high =
+                transform_arg->z.w.i - actor->ground_height +
+                (s16)height_offset / 2;
         }
-        {
-            u8 next_state;
+        anim->action_state_flags |= 8;
+        actor->flags1C &= ACTOR_REFRESH_GROUND_CLEAR_MASK;
+        sprite->frameTable = cyclone_fade_direction_frames;
+        frame = cyclone_fade_direction_frames[(((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)];
+        select_sprite_entry(sprite, frame, 0);
+        sprite->scale_y = 0x800;
+        sprite->scale_x = 0x800;
 
-            next_state = anim->action_phase;
-            timer = 8;
-            anim->unk_AC.halves.high = timer;
-            next_state++;
-            anim->action_phase = next_state;
-            return;
-        }
+        next_state_4 = anim->action_phase;
+        timer = 8;
+        anim->unk_AC.halves.high = timer;
+        next_state_4++;
+        anim->action_phase = next_state_4;
+        return;
 
     case 3:
         timer = anim->unk_AC.halves.high - 1;
@@ -284,15 +262,12 @@ void cast_cyclone_targeted_spell(ActorRecord *anim, ObjectPosition *transform_ar
         ((S_80172FC0_0 *)anim)->unk_BA = sprite->tpage_abr;
         ((S_80172FC0_0 *)anim)->unk_B8 = sprite->clut;
         sprite->clut -= 0x80;
-        {
-            u8 next_state;
 
-            next_state = anim->action_phase;
-            anim->unk_AC.halves.high = timer;
-            next_state++;
-            anim->action_phase = next_state;
-            return;
-        }
+        next_state_3 = anim->action_phase;
+        anim->unk_AC.halves.high = timer;
+        next_state_3++;
+        anim->action_phase = next_state_3;
+        return;
 
     case 5:
         timer = anim->unk_AC.halves.high - 1;
@@ -309,16 +284,13 @@ void cast_cyclone_targeted_spell(ActorRecord *anim, ObjectPosition *transform_ar
         if (anim->unk_AC.halves.high != 1) {
             return;
         }
-        {
-            u8 next_state;
 
-            next_state = anim->action_phase;
-            timer = 8;
-            anim->unk_AC.halves.high = timer;
-            next_state++;
-            anim->action_phase = next_state;
-            return;
-        }
+        next_state_2 = anim->action_phase;
+        timer = 8;
+        anim->unk_AC.halves.high = timer;
+        next_state_2++;
+        anim->action_phase = next_state_2;
+        return;
 
     case 6:
         timer = anim->unk_AC.halves.high - 1;
@@ -363,13 +335,11 @@ void cast_cyclone_targeted_spell(ActorRecord *anim, ObjectPosition *transform_ar
             direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
             select_sprite_entry(sprite, cyclone_move_direction_frames[direction], 0);
         }
-        {
 
-            if ((g_dungeon_status.active_actor) != 0) {
-                return;
-            }
-            g_dungeon_status.activity_counts.parts.pending_action_count--;
+        if ((g_dungeon_status.active_actor) != 0) {
+            return;
         }
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
         anim->unk_8C.address = dispatch_cyclone_actions;
         sprite->scale_y = 0x1000;
         sprite->scale_x = 0x1000;

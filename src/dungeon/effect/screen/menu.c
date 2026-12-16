@@ -158,93 +158,79 @@ void draw_textured_ellipse_segments(DungeonPosition *position, DungeonParameters
         packet_code = cursor + 7;
         angle_step = segment;
 loop_0:
-        {
-            state_slot = &g_game_work.draw_buffer;
-            scratchpad->prev = scratchpad->cur.xy;
-            center_u = (u8)scratchpad->tex_u
-                + (scratchpad->tex_w >> 1);
-            *((packet_code + 17)) = center_u;
-            *((packet_code + 5)) = center_u;
-            center_v = (u8)scratchpad->tex_v
-                + (scratchpad->tex_h >> 1);
-            *((packet_code + 18)) = center_v;
-            *((packet_code + 6)) = center_v;
-            trig_value = rcos(angle_step / parameters->count);
-            segment += 1;
-            {
-                offset = scratchpad->tex_w;
-                scratch = offset * trig_value;
-                offset = scratch >> 13;
-                *((packet_code + 41)) =
-                    (*((packet_code + 5))) + offset;
-            }
-            trig_value = rsin(angle_step / parameters->count);
-            angle_step += 0x1000;
-            {
-                offset = scratchpad->tex_h;
-                scratch = offset * trig_value;
-                offset = scratch >> 13;
-                *((packet_code + 42)) =
-                    (*((packet_code + 6))) + offset;
-            }
-            trig_value = rcos(angle_step / parameters->count);
-            {
-                offset = parameters->x2;
-                scratch = offset * trig_value;
-                offset = scratch >> 12;
-                scratchpad->cur.v.x = position->x + offset;
-            }
-            trig_value = rsin(angle_step / (parameters->count));
-            {
-                offset = parameters->y2;
-                scratch = offset * trig_value;
-                offset = scratch >> 12;
-                scratchpad->cur.v.y = position->y + offset;
-            }
-            center_xy = *((s32 *) (((u8 *) position) + 0));
-            *((s32 *) (packet_code + 13)) = center_xy;
-            *((s32 *) (packet_code + 1)) = center_xy;
-            *((s32 *) (packet_code + 25)) =
-                scratchpad->cur.xy;
-            *((s32 *) (packet_code + 37)) = scratchpad->prev;
-            trig_value = rcos(angle_step / parameters->count);
-            {
-                offset = scratchpad->tex_w;
-                scratch = offset * trig_value;
-                offset = scratch >> 13;
-                *((packet_code + 29)) = (*((packet_code + 5))) + offset;
-            }
-            trig_value = rsin(angle_step / parameters->count);
-            {
-                offset = scratchpad->tex_h;
-                scratch = offset * trig_value;
-                offset = scratch >> 13;
-                *((packet_code + 30)) = (*((packet_code + 6))) + offset;
-            }
-            *((u16 *) (packet_code + 7)) = parameters->texture;
-            texture_page = parameters->flags;
-            *((u16 *) (packet_code + 19)) = texture_page;
-            if (blend_setting != 0) {
-                *((u16 *) (packet_code + 19)) = (texture_page & 0xFF9F) | ((blend_setting - 1) << 5);
-            }
-            *((s32 *) (((packet_code - 3)) + 0)) = parameters->center_color.word;
-            *((s32 *) (packet_code + 9)) = parameters->center_color.word;
-            outer_color2 = parameters->outer_color.word;
-            *((s32 *) (packet_code + 21)) = outer_color2;
-            quad_packet = cursor;
-            outer_color3 = parameters->outer_color.word;
-            *((s32 *) (packet_code + 33)) = outer_color3;
-            SetPolyGT4(quad_packet);
-            if (blend_setting != 0) {
-                *((packet_code + 0)) |= 2;
-                packet_order = draw_order;
-            } else {
-                packet_order = draw_order;
-            }
-            AddPrim(packet_order, cursor);
-            packet_code += 52;
-            cursor += 52;
+        state_slot = &g_game_work.draw_buffer;
+        scratchpad->prev = scratchpad->cur.xy;
+        center_u = (u8)scratchpad->tex_u
+            + (scratchpad->tex_w >> 1);
+        *((packet_code + 17)) = center_u;
+        *((packet_code + 5)) = center_u;
+        center_v = (u8)scratchpad->tex_v
+            + (scratchpad->tex_h >> 1);
+        *((packet_code + 18)) = center_v;
+        *((packet_code + 6)) = center_v;
+        trig_value = rcos(angle_step / parameters->count);
+        segment += 1;
+        offset = scratchpad->tex_w;
+        scratch = offset * trig_value;
+        offset = scratch >> 13;
+        *((packet_code + 41)) =
+            (*((packet_code + 5))) + offset;
+        trig_value = rsin(angle_step / parameters->count);
+        angle_step += 0x1000;
+        offset = scratchpad->tex_h;
+        scratch = offset * trig_value;
+        offset = scratch >> 13;
+        *((packet_code + 42)) =
+            (*((packet_code + 6))) + offset;
+        trig_value = rcos(angle_step / parameters->count);
+        offset = parameters->x2;
+        scratch = offset * trig_value;
+        offset = scratch >> 12;
+        scratchpad->cur.v.x = position->x + offset;
+        trig_value = rsin(angle_step / (parameters->count));
+        offset = parameters->y2;
+        scratch = offset * trig_value;
+        offset = scratch >> 12;
+        scratchpad->cur.v.y = position->y + offset;
+        center_xy = *((s32 *) (((u8 *) position) + 0));
+        *((s32 *) (packet_code + 13)) = center_xy;
+        *((s32 *) (packet_code + 1)) = center_xy;
+        *((s32 *) (packet_code + 25)) =
+            scratchpad->cur.xy;
+        *((s32 *) (packet_code + 37)) = scratchpad->prev;
+        trig_value = rcos(angle_step / parameters->count);
+        offset = scratchpad->tex_w;
+        scratch = offset * trig_value;
+        offset = scratch >> 13;
+        *((packet_code + 29)) = (*((packet_code + 5))) + offset;
+        trig_value = rsin(angle_step / parameters->count);
+        offset = scratchpad->tex_h;
+        scratch = offset * trig_value;
+        offset = scratch >> 13;
+        *((packet_code + 30)) = (*((packet_code + 6))) + offset;
+        *((u16 *) (packet_code + 7)) = parameters->texture;
+        texture_page = parameters->flags;
+        *((u16 *) (packet_code + 19)) = texture_page;
+        if (blend_setting != 0) {
+            *((u16 *) (packet_code + 19)) = (texture_page & 0xFF9F) | ((blend_setting - 1) << 5);
         }
+        *((s32 *) (((packet_code - 3)) + 0)) = parameters->center_color.word;
+        *((s32 *) (packet_code + 9)) = parameters->center_color.word;
+        outer_color2 = parameters->outer_color.word;
+        *((s32 *) (packet_code + 21)) = outer_color2;
+        quad_packet = cursor;
+        outer_color3 = parameters->outer_color.word;
+        *((s32 *) (packet_code + 33)) = outer_color3;
+        SetPolyGT4(quad_packet);
+        if (blend_setting != 0) {
+            *((packet_code + 0)) |= 2;
+            packet_order = draw_order;
+        } else {
+            packet_order = draw_order;
+        }
+        AddPrim(packet_order, cursor);
+        packet_code += 52;
+        cursor += 52;
         if (segment < parameters->count)
             goto loop_0;
     }
@@ -329,6 +315,8 @@ void update_arcing_effect(ArcingEffectBody *motion, ObjectPosition *coords, Spri
         break;
     case 2:
     {
+        s32 final_flags;
+        u16 object_flags;
         void *entry;
         unsigned long entry_addr;
         s32 start_x;
@@ -376,20 +364,16 @@ void update_arcing_effect(ArcingEffectBody *motion, ObjectPosition *coords, Spri
         coords->y.v = target_pos[1];
         coords->z.v = target_pos[2];
         spawn_blinking_sprite_flash(coords->x.w.i, coords->y.w.i, coords->z.w.i);
-        {
-            s32 final_flags;
-            u16 object_flags;
 
-            object_flags = NODE_HEADER(motion)->flags;
-            object_flags |= 0x8000;
-            NODE_HEADER(motion)->flags = object_flags;
-            counter = (u16)motion->phase;
-            final_flags = object_flag_block.flags;
-            counter += 1;
-            final_flags |= 0x8000;
-            motion->phase = (s16)counter;
-            object_flag_block.flags = final_flags;
-        }
+        object_flags = NODE_HEADER(motion)->flags;
+        object_flags |= 0x8000;
+        NODE_HEADER(motion)->flags = object_flags;
+        counter = (u16)motion->phase;
+        final_flags = object_flag_block.flags;
+        counter += 1;
+        final_flags |= 0x8000;
+        motion->phase = (s16)counter;
+        object_flag_block.flags = final_flags;
         return;
     }
     default:
@@ -404,20 +388,17 @@ extern DungeonParameters shared_effect_ellipse_parameters;
 /* Create an object with default child and tail data when none are supplied. */
 void create_timed_model_effect(ObjectNodeHeader *owner, u16 *context, SpritePartCommand *child_data, SpritePartCommand *tail_data)
 {
+    u8 *call_page;
+    s32 kind;
     ObjectNodeHeader *object;
     SpriteFrameState *sprite;
     ObjectNodeHeader *descriptor;
     ArcingEffectBody *motion;
     ActorRecord *header;
 
-    {
-        u8 *call_page;
-        s32 kind;
-
-        call_page = (u8 *)0x80080000;
-        kind = 0x12;
-        object = allocate_list_node(kind, &scene_object_list_anchor.next);
-    }
+    call_page = (u8 *)0x80080000;
+    kind = 0x12;
+    object = allocate_list_node(kind, &scene_object_list_anchor.next);
     if (object != 0) {
         sprite = object->sprite;
         object->update_callback = update_arcing_effect;
@@ -567,6 +548,7 @@ extern void SetDrawArea(void *, void *);
 /* Queue a clipped sprite with an optional black background, adjusting Y for the active buffer. */
 void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void *screen_pos, s32 clear_bg, s16 draw_flags)
 {
+    GpuContext **context_slot;
     Position draw_pos;
     GpuContext *context;
     void *draw_context;
@@ -588,40 +570,37 @@ void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void 
 
     draw_pos.x = ((Position *)screen_pos)->x;
     y = ((Position *)screen_pos)->y;
-    {
-        GpuContext **context_slot;
 
+    if (shift_y) {
+        y -= 0xE0;
+    }
+    context_slot = &g_game_work.draw_buffer;
+    draw_pos.y = y;
+    draw_transformed_sprite_parts(&draw_pos, sprite, (unsigned long)ordering_table, draw_flags);
+
+    if ((u16)saved_clear_bg != 0) {
+        EllipseFillPacket *clear_packet;
+
+        context = *context_slot;
+        clear_packet = context->packetCursor;
+        context->packetCursor = (u8 *)clear_packet + 0x10;
+        clear_packet->command = 0x60000000;
+        clear_packet->type = 3;
+        clear_packet->x = ((Position *)clip_rect)->x;
+        y = ((Position *)clip_rect)->y;
         if (shift_y) {
             y -= 0xE0;
         }
-        context_slot = &g_game_work.draw_buffer;
-        draw_pos.y = y;
-        draw_transformed_sprite_parts(&draw_pos, sprite, (unsigned long)ordering_table, draw_flags);
-
-        if ((u16)saved_clear_bg != 0) {
-            EllipseFillPacket *clear_packet;
-
-            context = *context_slot;
-            clear_packet = context->packetCursor;
-            context->packetCursor = (u8 *)clear_packet + 0x10;
-            clear_packet->command = 0x60000000;
-            clear_packet->type = 3;
-            clear_packet->x = ((Position *)clip_rect)->x;
-            y = ((Position *)clip_rect)->y;
-            if (shift_y) {
-                y -= 0xE0;
-            }
-            clear_packet->y = y;
-            clear_packet->wordC = *(u32 *)((u8 *)clip_rect + 4);
-            AddPrim(ordering_table, clear_packet);
-        }
-
-        context = *context_slot;
-        area_packet = context->packetCursor;
-        context->packetCursor = area_packet + 1;
-        SetDrawArea(area_packet, clip_rect);
-        AddPrim(ordering_table, area_packet);
+        clear_packet->y = y;
+        clear_packet->wordC = *(u32 *)((u8 *)clip_rect + 4);
+        AddPrim(ordering_table, clear_packet);
     }
+
+    context = *context_slot;
+    area_packet = context->packetCursor;
+    context->packetCursor = area_packet + 1;
+    SetDrawArea(area_packet, clip_rect);
+    AddPrim(ordering_table, area_packet);
 }
 
 
@@ -640,6 +619,13 @@ extern void SetPriority(void *, s32, s32);
 /* Build transformed textured quads from sprite parts and append them to the draw list. */
 void draw_transformed_sprite_parts(void *position, void *context, unsigned long bucket_address, s16 draw_mode)
 {
+    u16 *input;
+    s32 x_2;
+    s32 y_2;
+    s32 raw_x;
+    s32 raw_y;
+    s32 x_component;
+    s32 end_mode_bits;
     SpritePartCallback callback;
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
     SpriteFrameState *sprite = NODE_HEADER(context)->sprite;
@@ -670,50 +656,62 @@ void draw_transformed_sprite_parts(void *position, void *context, unsigned long 
     }
     PushMatrix();
 
-    {
-        u16 *input = position;
-        s32 x;
-        s32 y;
-        s32 raw_x;
-        s32 raw_y;
-        s32 x_component;
+    input = position;
 
-        raw_x = input[0];
-        scratch->position.vx = raw_x;
-        raw_y = input[1];
-        x = (s16)raw_x;
-        scratch->position.vy = raw_y;
-        x_component = sprite->scale_x;
-        y = (s16)raw_y;
-        scratch->input.vx = x_component;
-        y_component = sprite->scale_y;
-        x_component = 0x1000;
-        scratch->input.vz = x_component;
-        scratch->input.vy = y_component;
-        x_component = sprite->offset_x;
-        scratch->extent_x = x_component;
-        x_component = (s16)x_component;
-        y_component = sprite->offset_y;
-        x += x_component;
-        scratch->translation.vx = x;
-        scratch->translation.vz = 0;
-        scratch->extent_y = y_component;
-        y_component <<= 16;
-        y_component >>= 16;
-        y += y_component;
-        scratch->translation.vy = y;
-        TransMatrix(&scratch->matrix_50, &scratch->translation,
-                      x, y);
-        RotMatrix(&sprite->angle_x, &scratch->matrix_50);
-        ScaleMatrix(&scratch->matrix_50, &scratch->input);
-        SetRotMatrix(&scratch->matrix_50);
-        SetTransMatrix(&scratch->matrix_50);
-        scratch->sprite_flags = sprite->flags;
-    }
+    raw_x = input[0];
+    scratch->position.vx = raw_x;
+    raw_y = input[1];
+    x_2 = (s16)raw_x;
+    scratch->position.vy = raw_y;
+    x_component = sprite->scale_x;
+    y_2 = (s16)raw_y;
+    scratch->input.vx = x_component;
+    y_component = sprite->scale_y;
+    x_component = 0x1000;
+    scratch->input.vz = x_component;
+    scratch->input.vy = y_component;
+    x_component = sprite->offset_x;
+    scratch->extent_x = x_component;
+    x_component = (s16)x_component;
+    y_component = sprite->offset_y;
+    x_2 += x_component;
+    scratch->translation.vx = x_2;
+    scratch->translation.vz = 0;
+    scratch->extent_y = y_component;
+    y_component <<= 16;
+    y_component >>= 16;
+    y_2 += y_component;
+    scratch->translation.vy = y_2;
+    TransMatrix(&scratch->matrix_50, &scratch->translation,
+                  x_2, y_2);
+    RotMatrix(&sprite->angle_x, &scratch->matrix_50);
+    ScaleMatrix(&scratch->matrix_50, &scratch->input);
+    SetRotMatrix(&scratch->matrix_50);
+    SetTransMatrix(&scratch->matrix_50);
+    scratch->sprite_flags = sprite->flags;
 
     do {
         scratch = SPRITE_SCRATCH;
         if (!(part->flags & 0x20)) {
+            s32 last_vertex_xy;
+            s32 vertex_xy;
+            s32 tex_extent;
+            s32 tex_extent_2;
+            s32 clut;
+            s32 clut_offset;
+            s32 page_input;
+            s32 page_offset;
+            s16 edge_work;
+            s32 uv_work;
+            s32 uv_work_2;
+            u16 right_u;
+            s32 left_x;
+            s32 bottom_y;
+            s32 top_y;
+            s32 part_code;
+            s32 draw_code;
+            s32 draw_flags;
+            s32 color_code;
             s32 edge;
             s16 edge1;
             s16 edge2;
@@ -722,60 +720,56 @@ void draw_transformed_sprite_parts(void *position, void *context, unsigned long 
             scratch->uv_u_extent = part->data.texture.width;
             scratch->uv_v_extent = part->data.texture.height;
 
-            {
-                if (((part->flags ^ scratch->sprite_flags) & 1) != 0) {
+            if (((part->flags ^ scratch->sprite_flags) & 1) != 0) {
 
-                    edge_byte = part->offset_x;
-                    y_component = scratch->extent_x;
-                    extent = (u16)scratch->uv_u_extent;
-                    edge1 = (s8)edge_byte;
-                    edge1 = -edge1 - y_component;
-                    scratch->vertices[2].vx = edge1;
-                    scratch->vertices[0].vx = edge1;
-                    edge1 -= extent;
-                    scratch->vertices[3].vx = edge1;
-                    scratch->vertices[1].vx = edge1;
-                } else {
+                edge_byte = part->offset_x;
+                y_component = scratch->extent_x;
+                extent = (u16)scratch->uv_u_extent;
+                edge1 = (s8)edge_byte;
+                edge1 = -edge1 - y_component;
+                scratch->vertices[2].vx = edge1;
+                scratch->vertices[0].vx = edge1;
+                edge1 -= extent;
+                scratch->vertices[3].vx = edge1;
+                scratch->vertices[1].vx = edge1;
+            } else {
 
-                    edge_byte = part->offset_x;
-                    y_component = scratch->extent_x;
-                    extent = (u16)scratch->uv_u_extent;
-                    edge1 = (s8)edge_byte;
-                    edge1 -= y_component;
-                    scratch->vertices[2].vx = edge1;
-                    scratch->vertices[0].vx = edge1;
-                    edge1 += extent;
-                    scratch->vertices[3].vx = edge1;
-                    scratch->vertices[1].vx = edge1;
-                }
+                edge_byte = part->offset_x;
+                y_component = scratch->extent_x;
+                extent = (u16)scratch->uv_u_extent;
+                edge1 = (s8)edge_byte;
+                edge1 -= y_component;
+                scratch->vertices[2].vx = edge1;
+                scratch->vertices[0].vx = edge1;
+                edge1 += extent;
+                scratch->vertices[3].vx = edge1;
+                scratch->vertices[1].vx = edge1;
             }
 
-            {
-                if (((part->flags ^ scratch->sprite_flags) & 2) != 0) {
+            if (((part->flags ^ scratch->sprite_flags) & 2) != 0) {
 
-                    edge_byte = part->offset_y;
-                    y_component = scratch->extent_y;
-                    extent = (u16)scratch->uv_v_extent;
-                    edge2 = (s8)edge_byte;
-                    edge2 = -edge2 - y_component;
-                    scratch->vertices[1].vy = edge2;
-                    scratch->vertices[0].vy = edge2;
-                    edge2 -= extent;
-                    scratch->vertices[3].vy = edge2;
-                    scratch->vertices[2].vy = edge2;
-                } else {
+                edge_byte = part->offset_y;
+                y_component = scratch->extent_y;
+                extent = (u16)scratch->uv_v_extent;
+                edge2 = (s8)edge_byte;
+                edge2 = -edge2 - y_component;
+                scratch->vertices[1].vy = edge2;
+                scratch->vertices[0].vy = edge2;
+                edge2 -= extent;
+                scratch->vertices[3].vy = edge2;
+                scratch->vertices[2].vy = edge2;
+            } else {
 
-                    edge_byte = part->offset_y;
-                    y_component = scratch->extent_y;
-                    extent = (u16)scratch->uv_v_extent;
-                    edge2 = (s8)edge_byte;
-                    edge2 -= y_component;
-                    scratch->vertices[1].vy = edge2;
-                    scratch->vertices[0].vy = edge2;
-                    edge2 += extent;
-                    scratch->vertices[3].vy = edge2;
-                    scratch->vertices[2].vy = edge2;
-                }
+                edge_byte = part->offset_y;
+                y_component = scratch->extent_y;
+                extent = (u16)scratch->uv_v_extent;
+                edge2 = (s8)edge_byte;
+                edge2 -= y_component;
+                scratch->vertices[1].vy = edge2;
+                scratch->vertices[0].vy = edge2;
+                edge2 += extent;
+                scratch->vertices[3].vy = edge2;
+                scratch->vertices[2].vy = edge2;
             }
 
             func_80065320(&scratch->vertices[0], &scratch->rotated[0], &scratch->gte_flag);
@@ -783,156 +777,119 @@ void draw_transformed_sprite_parts(void *position, void *context, unsigned long 
             func_80065320(&scratch->vertices[2], &scratch->rotated[2], &scratch->gte_flag);
             func_80065320(&scratch->vertices[3], &scratch->rotated[3], &scratch->gte_flag);
 
-            {
-                s32 vertex_xy;
-
-                /* BYTES: Transfer each transformed XY pair as one word. */
-                vertex_xy = *(s32 *)&scratch->rotated[0].vx;
-                packet->vertex[0].xy.word = vertex_xy;
-                vertex_xy = *(s32 *)&scratch->rotated[1].vx;
-                packet->vertex[1].xy.word = vertex_xy;
-                vertex_xy = *(s32 *)&scratch->rotated[2].vx;
-                packet->vertex[2].xy.word = vertex_xy;
+            /* BYTES: Transfer each transformed XY pair as one word. */
+            vertex_xy = *(s32 *)&scratch->rotated[0].vx;
+            packet->vertex[0].xy.word = vertex_xy;
+            vertex_xy = *(s32 *)&scratch->rotated[1].vx;
+            packet->vertex[1].xy.word = vertex_xy;
+            vertex_xy = *(s32 *)&scratch->rotated[2].vx;
+            packet->vertex[2].xy.word = vertex_xy;
 #if defined(__mips__)
-                /* BYTES: Reuse the incoming address value for the last packed XY word. */
-                bucket_address = *(s32 *)&scratch->rotated[3].vx;
-                vertex_xy = 9;
-                packet->tag.length = vertex_xy;
-                packet->vertex[3].xy.word = bucket_address;
+            /* BYTES: Reuse the incoming address value for the last packed XY word. */
+            bucket_address = *(s32 *)&scratch->rotated[3].vx;
+            vertex_xy = 9;
+            packet->tag.length = vertex_xy;
+            packet->vertex[3].xy.word = bucket_address;
 #else
-                {
-                    s32 last_vertex_xy = *(s32 *)&scratch->rotated[3].vx;
-                    packet->tag.length = 9;
-                    packet->vertex[3].xy.word = last_vertex_xy;
-                }
+            last_vertex_xy = *(s32 *)&scratch->rotated[3].vx;
+            packet->tag.length = 9;
+            packet->vertex[3].xy.word = last_vertex_xy;
 #endif
+
+            tex_extent = scratch->uv_u_extent;
+            y_component = scratch->uv_u_start;
+            tex_extent -= 1;
+            tex_result = tex_extent + y_component;
+            scratch->uv_u_extent = tex_result;
+            if (tex_result & 0x100) {
+                tex_extent = tex_result - 1;
+                scratch->uv_u_extent = tex_extent;
             }
 
-            {
-                s32 tex_extent;
-
-                tex_extent = scratch->uv_u_extent;
-                y_component = scratch->uv_u_start;
-                tex_extent -= 1;
-                tex_result = tex_extent + y_component;
-                scratch->uv_u_extent = tex_result;
-                if (tex_result & 0x100) {
-                    tex_extent = tex_result - 1;
-                    scratch->uv_u_extent = tex_extent;
-                }
-            }
-            {
-                s32 tex_extent;
-
-                tex_extent = scratch->uv_v_extent;
-                y_component = scratch->uv_v_start;
-                tex_extent -= 1;
-                tex_result = tex_extent + y_component;
-                scratch->uv_v_extent = tex_result;
-                if (tex_result & 0x100) {
-                    tex_extent = tex_result - 1;
-                    scratch->uv_v_extent = tex_extent;
-                }
+            tex_extent_2 = scratch->uv_v_extent;
+            y_component = scratch->uv_v_start;
+            tex_extent_2 -= 1;
+            tex_result = tex_extent_2 + y_component;
+            scratch->uv_v_extent = tex_result;
+            if (tex_result & 0x100) {
+                tex_extent_2 = tex_result - 1;
+                scratch->uv_v_extent = tex_extent_2;
             }
 
             scratch->uv_v_extent <<= 8;
             scratch->uv_v_start <<= 8;
 
-            {
-                s32 clut;
-                s32 clut_offset = sprite->clut;
-                if (clut_offset != 0) {
-                    if (scratch->sprite_flags & 0x100) {
-                        packet->vertex[0].uv.bytes.attr = clut_offset;
-                    } else {
-                        clut = part->clut;
-                        packet->vertex[0].uv.bytes.attr = clut_offset + clut;
-                    }
+            clut_offset = sprite->clut;
+            if (clut_offset != 0) {
+                if (scratch->sprite_flags & 0x100) {
+                    packet->vertex[0].uv.bytes.attr = clut_offset;
                 } else {
                     clut = part->clut;
-                    packet->vertex[0].uv.bytes.attr = clut;
+                    packet->vertex[0].uv.bytes.attr = clut_offset + clut;
                 }
+            } else {
+                clut = part->clut;
+                packet->vertex[0].uv.bytes.attr = clut;
             }
 
             packet->vertex[0].uv.pair = scratch->uv_v_start + scratch->uv_u_start;
             packet->vertex[1].uv.pair = scratch->uv_v_start + scratch->uv_u_extent;
 
-            {
-                s32 page_input;
-                s32 page_offset = sprite->tpage_abr;
-                if (page_offset != 0) {
-                    page_input = part->tpage;
-                    page_input &= 0xFF9F;
-                    edge = page_offset + page_input;
+            page_offset = sprite->tpage_abr;
+            if (page_offset != 0) {
+                page_input = part->tpage;
+                page_input &= 0xFF9F;
+                edge = page_offset + page_input;
+            } else {
+                edge = part->tpage;
+            }
+            packet->vertex[1].uv.bytes.attr = edge;
+
+            edge_work = scratch->uv_v_extent;
+            uv_work = (u16)scratch->uv_u_start;
+            left_x = packet->vertex[0].xy.parts.x;
+            edge_work |= uv_work;
+            packet->vertex[2].uv.pair = edge_work;
+            uv_work_2 = (u16)scratch->uv_v_extent;
+            right_u = scratch->uv_u_extent;
+            edge_work = packet->vertex[3].xy.parts.x;
+            uv_work_2 |= right_u;
+            edge_work = edge_work < left_x;
+            packet->vertex[3].uv.pair = uv_work_2;
+            if (edge_work != 0) {
+                uv_work = packet->vertex[3].uv.bytes.u;
+                edge_work = uv_work + 0xFF;
+                packet->vertex[3].uv.bytes.u = edge_work;
+                packet->vertex[1].uv.bytes.u = uv_work;
+            }
+            top_y = packet->vertex[0].xy.parts.y;
+            bottom_y = packet->vertex[3].xy.parts.y;
+            if (bottom_y < top_y) {
+                top_y = packet->vertex[3].uv.bytes.v;
+                bottom_y = top_y + 0xFF;
+                packet->vertex[3].uv.bytes.v = bottom_y;
+                packet->vertex[2].uv.bytes.v = top_y;
+            }
+
+            part_code = part->code;
+            sprite->color.c.code = part_code;
+            draw_flags = scratch->sprite_flags;
+            draw_code = draw_flags & 8;
+            if (draw_code != 0) {
+                draw_code = draw_flags & 4;
+                if (draw_code == 0) {
+                    draw_code = part_code & 0xFD;
                 } else {
-                    edge = part->tpage;
+                    draw_code = part_code | 2;
                 }
-                packet->vertex[1].uv.bytes.attr = edge;
-            }
-            {
-                s16 edge_work;
-                s32 uv_work;
-                s32 uv_work_2;
-                u16 right_u;
-                s32 left_x;
-
-                edge_work = scratch->uv_v_extent;
-                uv_work = (u16)scratch->uv_u_start;
-                left_x = packet->vertex[0].xy.parts.x;
-                edge_work |= uv_work;
-                packet->vertex[2].uv.pair = edge_work;
-                uv_work_2 = (u16)scratch->uv_v_extent;
-                right_u = scratch->uv_u_extent;
-                edge_work = packet->vertex[3].xy.parts.x;
-                uv_work_2 |= right_u;
-                edge_work = edge_work < left_x;
-                packet->vertex[3].uv.pair = uv_work_2;
-                if (edge_work != 0) {
-                    uv_work = packet->vertex[3].uv.bytes.u;
-                    edge_work = uv_work + 0xFF;
-                    packet->vertex[3].uv.bytes.u = edge_work;
-                    packet->vertex[1].uv.bytes.u = uv_work;
-                }
-            }
-            {
-                s32 bottom_y;
-                s32 top_y;
-                top_y = packet->vertex[0].xy.parts.y;
-                bottom_y = packet->vertex[3].xy.parts.y;
-                if (bottom_y < top_y) {
-                    top_y = packet->vertex[3].uv.bytes.v;
-                    bottom_y = top_y + 0xFF;
-                    packet->vertex[3].uv.bytes.v = bottom_y;
-                    packet->vertex[2].uv.bytes.v = top_y;
-                }
+                sprite->color.c.code = draw_code;
             }
 
-            {
-                s32 part_code = part->code;
-                s32 draw_code;
-                s32 draw_flags;
-                sprite->color.c.code = part_code;
-                draw_flags = scratch->sprite_flags;
-                draw_code = draw_flags & 8;
-                if (draw_code != 0) {
-                    draw_code = draw_flags & 4;
-                    if (draw_code == 0) {
-                        draw_code = part_code & 0xFD;
-                    } else {
-                        draw_code = part_code | 2;
-                    }
-                    sprite->color.c.code = draw_code;
-                }
-            }
+            color_code = sprite->color.word;
+            packet->color = color_code;
+            AddPrim(scratch->ordering_table, packet);
+            packet++;
 
-            {
-                s32 color_code;
-                color_code = sprite->color.word;
-                packet->color = color_code;
-                AddPrim(scratch->ordering_table, packet);
-                packet++;
-
-            }
         } else {
             callback = part->data.callback;
             if (callback != 0) {
@@ -951,13 +908,11 @@ void draw_transformed_sprite_parts(void *position, void *context, unsigned long 
             break;
         }
     } while (1);
-    {
-        s32 end_mode_bits = saved_mode << 16;
-        if (end_mode_bits != 0) {
-            SetPriority(packet, 0, 1);
-            AddPrim(scratch->ordering_table, packet);
-            packet = (SpritePartQuad *)((u8 *)packet + 12);
-        }
+    end_mode_bits = saved_mode << 16;
+    if (end_mode_bits != 0) {
+        SetPriority(packet, 0, 1);
+        AddPrim(scratch->ordering_table, packet);
+        packet = (SpritePartQuad *)((u8 *)packet + 12);
     }
     PopMatrix();
     (*global_slot)->packetCursor = packet;
@@ -967,6 +922,7 @@ void draw_transformed_sprite_parts(void *position, void *context, unsigned long 
 
 /* Updates a target marker's position, scale, color, and rotation. */
 void update_familiar_selection_marker(FamiliarMarkerWork *state, ObjectPosition *position_arg, SpriteFrameState *marker_arg) {
+    ActorRecord *tracked_target_2;
     ActorRecord *target;
     ObjectPosition *target_pos;
 
@@ -1009,38 +965,36 @@ void update_familiar_selection_marker(FamiliarMarkerWork *state, ObjectPosition 
         }
     }
 
-    {
-        ActorRecord *tracked_target = *state->target;
-        if (tracked_target == 0) {
-            marker_arg->color.word = 0x808080;
-        } else if (tracked_target == dungeon_actor_ring_anchor->unk_AC.address) {
-            marker_arg->color.word = 0x101080;
-        } else {
-            marker_arg->color.word = 0x801010;
-        }
+    tracked_target_2 = *state->target;
+    if (tracked_target_2 == 0) {
+        marker_arg->color.word = 0x808080;
+    } else if (tracked_target_2 == dungeon_actor_ring_anchor->unk_AC.address) {
+        marker_arg->color.word = 0x101080;
+    } else {
+        marker_arg->color.word = 0x801010;
     }
     target = screen_effect_target[0];
     target_pos = NODE_HEADER(target)->position;
     if (state->frames_left != 0) {
+        s16 frames_left_2;
+
         position_arg->x.v = position_arg->x.v + (target_pos->x.v
             - position_arg->x.v) / state->frames_left;
         position_arg->y.v = position_arg->y.v + (target_pos->y.v
             - position_arg->y.v) / state->frames_left;
         position_arg->z.v = position_arg->z.v + (((s32)(target->ground_height
             - position_arg->z.w.i)) << 16) / state->frames_left;
-        {
-            s16 frames_left = state->frames_left - 1;
-            state->frames_left = frames_left;
-            if (frames_left == 0) {
-                if (state->phase == 0) {
-                    position_arg->x.w.i = (u16)target_pos->x.w.i;
-                    position_arg->y.w.i = (u16)target_pos->y.w.i;
-                    position_arg->z.w.i = target->ground_height;
-                } else {
-                    NODE_HEADER(state)->flags = NODE_HEADER(state)->flags | 0x8000;
-                    g_dungeon_status.active_actor = 0;
-                    object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
-                }
+        frames_left_2 = state->frames_left - 1;
+        state->frames_left = frames_left_2;
+        if (frames_left_2 == 0) {
+            if (state->phase == 0) {
+                position_arg->x.w.i = (u16)target_pos->x.w.i;
+                position_arg->y.w.i = (u16)target_pos->y.w.i;
+                position_arg->z.w.i = target->ground_height;
+            } else {
+                NODE_HEADER(state)->flags = NODE_HEADER(state)->flags | 0x8000;
+                g_dungeon_status.active_actor = 0;
+                object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
             }
         }
     }
@@ -1058,6 +1012,9 @@ void *create_familiar_selection_marker(ActorRecord **entity_ref) {
 
     object = allocate_list_node(18, &scene_object_list_anchor.next);
     if (object != 0) {
+        u32 color;
+        u16 flags;
+
         owner_data = NODE_BODY(object);
         register_node(object, draw_linked_sprites_clipped);
         object->update_callback = update_familiar_selection_marker;
@@ -1069,24 +1026,19 @@ void *create_familiar_selection_marker(ActorRecord **entity_ref) {
         transform->z.w.i = (*entity_ref)->ground_height;
         select_record_entry_and_value(sprite, menu_effect_sprite_entries, 0);
 
-        {
-            u32 color;
-            u16 flags;
+        color = 0x2c808080;
+        sprite->scale_y = 256;
+        sprite->scale_x = 256;
+        sprite->tpage_abr = 32;
+        flags = sprite->flags;
+        sprite->color.word = color;
+        sprite->depth_bias = 4;
+        sprite->flags = flags | 0xC;
+        owner_data->frames_left = 4;
+        owner_data->target = entity_ref;
 
-            color = 0x2c808080;
-            sprite->scale_y = 256;
-            sprite->scale_x = 256;
-            sprite->tpage_abr = 32;
-            flags = sprite->flags;
-            sprite->color.word = color;
-            sprite->depth_bias = 4;
-            sprite->flags = flags | 0xC;
-            owner_data->frames_left = 4;
-            owner_data->target = entity_ref;
-
-            g_dungeon_status.active_actor = object;
-            select_nearby_target_and_initialize_slot(object, transform, 8, camera_depth_target[0]);
-        }
+        g_dungeon_status.active_actor = object;
+        select_nearby_target_and_initialize_slot(object, transform, 8, camera_depth_target[0]);
     }
 
     return object;
@@ -1101,6 +1053,8 @@ extern s32 rcos(s32, ...);
 /* Updates entity selection, interpolates its position, and animates the rendered output. */
 void update_item_target_marker(ItemTargetMarkerBody *work, ObjectPosition *out, SpriteFrameState *render_arg)
 {
+    ActorRecord **node;
+    ObjectPosition *target_pos_2;
     register SpriteFrameState *render;
     GameWork *controls;
     u8 *counter_base_2;
@@ -1113,56 +1067,52 @@ void update_item_target_marker(ItemTargetMarkerBody *work, ObjectPosition *out, 
     render = render_arg;
     controls = &g_game_work;
 
-    {
-        ActorRecord **node;
-        ObjectPosition *target_pos;
-        node = work->target;
-        target_pos = NODE_HEADER(*node)->position;
-        if (work->timer != 0) {
-            work->target_x.v += (target_pos->x.v - work->target_x.v) / work->timer;
-            work->target_y.v += (target_pos->y.v - work->target_y.v) / work->timer;
-            if ((work->mode) != 2) {
-                ActorRecord **height_base;
-                s32 current_height;
-                trig_value = rsin(work->timer << 8);
-                height_base = work->target;
-                current_height = work->height.v;
-                entity = (*height_base);
-                height_step = (target_pos->z.v - ((s32)entity_height_offsets[entity->species] << 16) - current_height) / work->timer;
-                height_step -= (trig_value * work->timer) << 6;
-                work->height.v += height_step;
-                if ((*work->target)->flags1C & 0x80000) {
-                    work->height.w.i -= 0x80;
-                }
-            } else {
-                work->height.v += (((s32)(*work->target)->ground_height << 16) - work->height.v) / work->timer;
+    node = work->target;
+    target_pos_2 = NODE_HEADER(*node)->position;
+    if (work->timer != 0) {
+        work->target_x.v += (target_pos_2->x.v - work->target_x.v) / work->timer;
+        work->target_y.v += (target_pos_2->y.v - work->target_y.v) / work->timer;
+        if ((work->mode) != 2) {
+            ActorRecord **height_base;
+            s32 current_height;
+            trig_value = rsin(work->timer << 8);
+            height_base = work->target;
+            current_height = work->height.v;
+            entity = (*height_base);
+            height_step = (target_pos_2->z.v - ((s32)entity_height_offsets[entity->species] << 16) - current_height) / work->timer;
+            height_step -= (trig_value * work->timer) << 6;
+            work->height.v += height_step;
+            if ((*work->target)->flags1C & 0x80000) {
+                work->height.w.i -= 0x80;
             }
+        } else {
+            work->height.v += (((s32)(*work->target)->ground_height << 16) - work->height.v) / work->timer;
         }
+    }
 
-        if (--work->timer <= 0) {
-            work->target_x.v = target_pos->x.v;
-            work->target_y.v = target_pos->y.v;
-            if (work->mode != 2) {
-                ActorRecord **height_base;
-                s32 target_height;
-                u8 species;
-                height_base = work->target;
-                entity = (*height_base);
-                species = entity->species;
-                target_height = entity->ground_height;
-                target_height -= entity_height_offsets[species];
-                if (entity->flags1C & 0x40000) {
-                    target_height -= 0x40;
-                }
-                work->height.w.i = target_height;
-                if ((*work->target)->flags1C & 0x80000) {
-                    work->height.w.i = target_height - 0x80;
-                }
-            } else {
-                work->height.w.i = (*work->target)->ground_height;
+    if (--work->timer <= 0) {
+        work->target_x.v = target_pos_2->x.v;
+        work->target_y.v = target_pos_2->y.v;
+        if (work->mode != 2) {
+            ActorRecord **height_base;
+            s32 target_height;
+            u8 species;
+            height_base = work->target;
+            entity = (*height_base);
+            species = entity->species;
+            target_height = entity->ground_height;
+            target_height -= entity_height_offsets[species];
+            if (entity->flags1C & 0x40000) {
+                target_height -= 0x40;
             }
-            work->timer = 0;
+            work->height.w.i = target_height;
+            if ((*work->target)->flags1C & 0x80000) {
+                work->height.w.i = target_height - 0x80;
+            }
+        } else {
+            work->height.w.i = (*work->target)->ground_height;
         }
+        work->timer = 0;
     }
 
     if (work->state == 0) {
@@ -1209,20 +1159,19 @@ void update_item_target_marker(ItemTargetMarkerBody *work, ObjectPosition *out, 
 
         input = ((u32)controls->pressed_buttons);
         if (input & 0x20) {
+            u8 *flags_page;
+            u16 work_flags;
+            u16 *node_flags;
+
             if (work->mode == 0) {
                 g_dungeon_status.activity_counts.parts.pending_action_count--;
             }
-            {
-                u8 *flags_page;
-                u16 work_flags;
-                u16 *node_flags;
-                node_flags = &NODE_HEADER(work)->flags;
-                work_flags = *node_flags;
-                /* BYTES: The shared flag word of the object flag block is reached through the page base; naming it as the flag block member changes the compiled unit. */
-                flags_page = (u8 *)0x80080000;
-                *node_flags = work_flags | NODE_REMOVE;
-                *(u32 *)(flags_page + 0x14A0) |= 0x8000;
-            }
+            node_flags = &NODE_HEADER(work)->flags;
+            work_flags = *node_flags;
+            /* BYTES: The shared flag word of the object flag block is reached through the page base; naming it as the flag block member changes the compiled unit. */
+            flags_page = (u8 *)0x80080000;
+            *node_flags = work_flags | NODE_REMOVE;
+            *(u32 *)(flags_page + 0x14A0) |= 0x8000;
             return;
         }
         if (input & 0x40) {
@@ -1250,6 +1199,10 @@ void update_item_target_marker(ItemTargetMarkerBody *work, ObjectPosition *out, 
             }
         }
     } else {
+        u8 *flags_page;
+        u16 work_flags;
+        u16 *node_flags;
+
         if (work->mode == 0) {
             ActorRecord **state_node;
             s32 count;
@@ -1268,17 +1221,12 @@ void update_item_target_marker(ItemTargetMarkerBody *work, ObjectPosition *out, 
             }
             g_dungeon_status.activity_counts.parts.pending_action_count--;
         }
-        {
-            u8 *flags_page;
-            u16 work_flags;
-            u16 *node_flags;
-            node_flags = &NODE_HEADER(work)->flags;
-            work_flags = *node_flags;
-            /* BYTES: The shared flag word of the object flag block is reached through the page base; naming it as the flag block member changes the compiled unit. */
-            flags_page = (u8 *)0x80080000;
-            *node_flags = work_flags | NODE_REMOVE;
-            *(u32 *)(flags_page + 0x14A0) |= 0x8000;
-        }
+        node_flags = &NODE_HEADER(work)->flags;
+        work_flags = *node_flags;
+        /* BYTES: The shared flag word of the object flag block is reached through the page base; naming it as the flag block member changes the compiled unit. */
+        flags_page = (u8 *)0x80080000;
+        *node_flags = work_flags | NODE_REMOVE;
+        *(u32 *)(flags_page + 0x14A0) |= 0x8000;
         return;
     }
 
@@ -1338,6 +1286,8 @@ void *create_item_target_selector(DungeonItemEntry *selection_data) {
     do {
         *object_slot = allocate_flagged_object_node(0x12);
         if (*object_slot != 0) {
+            ObjectNodeHeader *object_2;
+            ItemTargetMarkerBody *part_state;
             ObjectPosition *transform;
             SpriteFrameState *sprite;
 
@@ -1369,34 +1319,30 @@ void *create_item_target_selector(DungeonItemEntry *selection_data) {
                 select_record_entry_and_value(sprite, menu_effect_sprite_entries, 0);
                 sprite->flags |= 0xC;
             }
-            {
-                ObjectNodeHeader *object;
-                ItemTargetMarkerBody *part_state;
 
-                object = *object_slot;
-                part_state = NODE_BODY(object);
-                part_state->height.w.i = ((u16)layout->z.w.i) - entity_height_offsets[0];
-                part_state->target = &primary_actor_record;
-                part_state->mode = part_index;
-                part_state->target_x.w.i = transform->x.w.i;
-                part_state->target_y.w.i = transform->y.w.i;
-                if (part_index != 0) {
-                    part_state->leader = objects[0];
-                } else {
-                    part_state->selection_data = selection_data;
+            object_2 = *object_slot;
+            part_state = NODE_BODY(object_2);
+            part_state->height.w.i = ((u16)layout->z.w.i) - entity_height_offsets[0];
+            part_state->target = &primary_actor_record;
+            part_state->mode = part_index;
+            part_state->target_x.w.i = transform->x.w.i;
+            part_state->target_y.w.i = transform->y.w.i;
+            if (part_index != 0) {
+                part_state->leader = objects[0];
+            } else {
+                part_state->selection_data = selection_data;
+            }
+            if (is_selectable_menu_target(global_page->ring_anchor->unk_AC.address) != 0) {
+                part_state->timer = 8;
+                part_state->target = (ActorRecord **)&global_page->ring_anchor->unk_AC.address;
+                if (part_state->mode == last_part) {
+                    sprite->color.word = 0x101080;
                 }
-                if (is_selectable_menu_target(global_page->ring_anchor->unk_AC.address) != 0) {
-                    part_state->timer = 8;
-                    part_state->target = (ActorRecord **)&global_page->ring_anchor->unk_AC.address;
-                    if (part_state->mode == last_part) {
-                        sprite->color.word = 0x101080;
-                    }
-                } else if (is_selectable_menu_target(global_page->ring_anchor->unk_B0.address) != 0) {
-                    part_state->timer = 8;
-                    part_state->target = (ActorRecord **)&global_page->ring_anchor->unk_B0.address;
-                    if (part_state->mode == last_part) {
-                        sprite->color.word = 0x801010;
-                    }
+            } else if (is_selectable_menu_target(global_page->ring_anchor->unk_B0.address) != 0) {
+                part_state->timer = 8;
+                part_state->target = (ActorRecord **)&global_page->ring_anchor->unk_B0.address;
+                if (part_state->mode == last_part) {
+                    sprite->color.word = 0x801010;
                 }
             }
         }
@@ -1405,9 +1351,7 @@ void *create_item_target_selector(DungeonItemEntry *selection_data) {
         object_slot++;
     } while (part_index < 3);
 
-    {
-        g_dungeon_status.activity_counts.parts.pending_action_count += 1;
-    }
+    g_dungeon_status.activity_counts.parts.pending_action_count += 1;
     build_floating_number_widget(0, 0x27, 0x40, 0x209, 0, 0);
     build_owned_floating_number_widget(selection_data, 0x4C, 0x50, 0x200, 0, 2);
     return objects[0];
@@ -1812,6 +1756,7 @@ extern s16 func_80069EF8(void);
 
 /* Advances particle levels and emits colored effect primitives into the dungeon display list. */
 s32 draw_particle_effect_primitives(ActorLinkedParticleEffectBody *object, ObjectPosition *position) {
+    s32 result;
     GpuContext *root = g_game_work.draw_buffer;
     GameWork *root_slot = &g_game_work;
     void *packet_cursor = root->packetCursor;
@@ -1828,6 +1773,15 @@ s32 draw_particle_effect_primitives(ActorLinkedParticleEffectBody *object, Objec
     scratch_94 = &PACKED_SHADED_QUAD_SCRATCH->gte_flag;
     scratch->values[2] = (u16)position->z.w.i;
     do {
+        POLY_G4 *quad;
+        POLY_G4 *quad_3;
+        s16 intensity;
+        s8 particle_level;
+        POLY_G4 *quad_2;
+        DR_MODE *mode;
+        u8 drawn_count;
+        s32 particle_index;
+
         object->particle_values[particle] += 4;
         if ((s8)object->particle_values[particle] >= 48) {
             if (object->stop_recycling != 0) {
@@ -1836,79 +1790,64 @@ s32 draw_particle_effect_primitives(ActorLinkedParticleEffectBody *object, Objec
             }
             object->particle_values[particle] = 0;
         }
-        {
-            s32 particle_index = particle;
-            {
-                POLY_G4 *quad = packet_cursor;
-                *(s32 *)&quad->red0 = 0;
-                *(s32 *)&quad->red1 = 0;
-            }
-            scratch->x70 = scratch->values[0] +
-                ((rcos((particle_index + ((s16)object->rotation_tick << 6)) << 7) << 4) >> 11);
-            scratch->x78 = scratch->x70;
-            scratch->y72 = scratch->values[1] +
-                ((rsin((particle_index + ((s16)object->rotation_tick << 6)) << 7) << 4) >> 11);
-            scratch->y7A = scratch->y72;
-            scratch->z74 = scratch->values[2] -
-                (s8)object->particle_values[particle_index] * 2;
-            scratch->z7C = scratch->z74 + 64;
+        particle_index = particle;
+        quad = packet_cursor;
+        *(s32 *)&quad->red0 = 0;
+        *(s32 *)&quad->red1 = 0;
+        scratch->x70 = scratch->values[0] +
+            ((rcos((particle_index + ((s16)object->rotation_tick << 6)) << 7) << 4) >> 11);
+        scratch->x78 = scratch->x70;
+        scratch->y72 = scratch->values[1] +
+            ((rsin((particle_index + ((s16)object->rotation_tick << 6)) << 7) << 4) >> 11);
+        scratch->y7A = scratch->y72;
+        scratch->z74 = scratch->values[2] -
+            (s8)object->particle_values[particle_index] * 2;
+        scratch->z7C = scratch->z74 + 64;
 
-            {
-                s16 intensity = func_80069EF8();
-                s8 particle_level = (s8)object->particle_values[particle_index];
-                if (particle_level >= 33) {
-                    intensity = intensity / (particle_level - 32);
-                } else if (particle_level < 16) {
-                    intensity = intensity / (16 - particle_level);
-                }
-                {
-                    POLY_G4 *quad = packet_cursor;
-                    quad->red2 = (object->owner->flags14 & 1)
-                        ? intensity : 0;
-                    quad->red3 =
-                        quad->red2;
-                    quad->green2 = (object->owner->flags14 & 4)
-                        ? intensity : 0;
-                    quad->green3 =
-                        quad->green2;
-                    quad->blue2 = (object->owner->flags14 & 2)
-                        ? intensity : 0;
-                    quad->blue3 =
-                        quad->blue2;
-                }
-            }
-
-            {
-                POLY_G4 *quad = packet_cursor;
-                scratch->length = RotTransPers(&scratch->x70, &quad->x0, scratch_90, scratch_94);
-                *(s32 *)&quad->x1 = *(s32 *)&quad->x0;
-                quad->x1 += 4;
-                scratch->length += RotTransPers(&scratch->x78, &quad->x2, scratch_90, scratch_94);
-                *(s32 *)&quad->x3 = *(s32 *)&quad->x2;
-                quad->x3 += 2;
-                scratch->length >>= 1;
-                ((GpuLinkTag *)&quad->tag)->len = 8;
-                quad->code = 58;
-                AddPrim(&scratch->ordering_table[scratch->length], quad);
-                packet_cursor = quad + 1;
-            }
-            {
-                DR_MODE *mode = packet_cursor;
-                u8 drawn_count;
-
-                SetDrawMode(mode, 0, 0, 96, 0);
-                AddPrim(&scratch->ordering_table[scratch->length], mode);
-                drawn_count = object->drawn_count;
-                packet_cursor = mode + 1;
-                object->drawn_count = drawn_count + 1;
-            }
+        intensity = func_80069EF8();
+        particle_level = (s8)object->particle_values[particle_index];
+        if (particle_level >= 33) {
+            intensity = intensity / (particle_level - 32);
+        } else if (particle_level < 16) {
+            intensity = intensity / (16 - particle_level);
         }
+        quad_3 = packet_cursor;
+        quad_3->red2 = (object->owner->flags14 & 1)
+            ? intensity : 0;
+        quad_3->red3 =
+            quad_3->red2;
+        quad_3->green2 = (object->owner->flags14 & 4)
+            ? intensity : 0;
+        quad_3->green3 =
+            quad_3->green2;
+        quad_3->blue2 = (object->owner->flags14 & 2)
+            ? intensity : 0;
+        quad_3->blue3 =
+            quad_3->blue2;
+
+        quad_2 = packet_cursor;
+        scratch->length = RotTransPers(&scratch->x70, &quad_2->x0, scratch_90, scratch_94);
+        *(s32 *)&quad_2->x1 = *(s32 *)&quad_2->x0;
+        quad_2->x1 += 4;
+        scratch->length += RotTransPers(&scratch->x78, &quad_2->x2, scratch_90, scratch_94);
+        *(s32 *)&quad_2->x3 = *(s32 *)&quad_2->x2;
+        quad_2->x3 += 2;
+        scratch->length >>= 1;
+        ((GpuLinkTag *)&quad_2->tag)->len = 8;
+        quad_2->code = 58;
+        AddPrim(&scratch->ordering_table[scratch->length], quad_2);
+        packet_cursor = quad_2 + 1;
+        mode = packet_cursor;
+
+        SetDrawMode(mode, 0, 0, 96, 0);
+        AddPrim(&scratch->ordering_table[scratch->length], mode);
+        drawn_count = object->drawn_count;
+        packet_cursor = mode + 1;
+        object->drawn_count = drawn_count + 1;
     } while ((particle = particle + 1) < 32);
     root_slot->draw_buffer->packetCursor = packet_cursor;
-    {
-        s32 result = 0;
-        return result;
-    }
+    result = 0;
+    return result;
 }
 
 
@@ -2021,7 +1960,12 @@ S_800BB14C;
 /* Animates the target amount and selected channels, then marks the effect finished after fading. */
 void update_pulsing_color_fade(void *effect_data, register S_800BB14C *effect, SpriteFrameState *target)
 {
+    u16 phase_2;
+    s8 pulse_value;
+    u8 pulse_step;
     s16 state;
+    s16 fade_ticks;
+    s16 fade_ticks_2;
     effect = effect_data;
     state = effect->state;
     switch (state) {
@@ -2042,54 +1986,45 @@ void update_pulsing_color_fade(void *effect_data, register S_800BB14C *effect, S
         }
         break;
     case 2:
-    {
-        s16 fade_ticks = effect->count;
+        fade_ticks = effect->count;
         if (fade_ticks != 0) {
             u16 amount = target->scale_y;
             target->scale_y = amount - (((s32) amount) / fade_ticks);
         }
-    }
-        {
-            s16 fade_ticks = ((u16) effect->count) - 1;
-            effect->count = fade_ticks;
-            if (fade_ticks < 0) {
-                NODE_HEADER(effect)->flags |= NODE_REMOVE;
-                object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
-                return;
-            }
+        fade_ticks_2 = ((u16) effect->count) - 1;
+        effect->count = fade_ticks_2;
+        if (fade_ticks_2 < 0) {
+            NODE_HEADER(effect)->flags |= NODE_REMOVE;
+            object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
+            return;
         }
         break;
     }
-    {
-        u16 phase;
-        s8 pulse_value;
-        u8 pulse_step;
-        phase = effect->phase;
-        phase += 1;
-        pulse_value = (effect->field0D - 4) & 0xBF;
-        /* BYTES: reorg mostly_true_jump: LOOP_BEG before the join label decides a delay-slot fill (ledger/onetrip_loadbearing.jsonl: dungeon/func_800B59EC). */
-        do {
-            effect->phase = phase;
-        }
-        while (0);
-        effect->field0D = pulse_value;
-        pulse_step = effect->phase;
-        pulse_step &= 0x1F;
-        if ((phase & 0x20) != 0) {
-            pulse_value = 0x30 - pulse_step;
-        }
-        else {
-            pulse_value = pulse_step + 0x10;
-        }
-        if (effect->flags & 1) {
-            target->color.c.r = pulse_value;
-        }
-        if (effect->flags & 2) {
-            target->color.c.g = pulse_value;
-        }
-        if (effect->flags & 4) {
-            target->color.c.b = pulse_value;
-        }
+    phase_2 = effect->phase;
+    phase_2 += 1;
+    pulse_value = (effect->field0D - 4) & 0xBF;
+    /* BYTES: reorg mostly_true_jump: LOOP_BEG before the join label decides a delay-slot fill (ledger/onetrip_loadbearing.jsonl: dungeon/func_800B59EC). */
+    do {
+        effect->phase = phase_2;
+    }
+    while (0);
+    effect->field0D = pulse_value;
+    pulse_step = effect->phase;
+    pulse_step &= 0x1F;
+    if ((phase_2 & 0x20) != 0) {
+        pulse_value = 0x30 - pulse_step;
+    }
+    else {
+        pulse_value = pulse_step + 0x10;
+    }
+    if (effect->flags & 1) {
+        target->color.c.r = pulse_value;
+    }
+    if (effect->flags & 2) {
+        target->color.c.g = pulse_value;
+    }
+    if (effect->flags & 4) {
+        target->color.c.b = pulse_value;
     }
 
     return;
@@ -2596,31 +2531,28 @@ extern void MoveImage();
 
 // Updates the wrapped scroll offset and copies its source rectangle to two destinations.
 void update_wrapped_texture_scroll(WrappedTextureScrollBody *scroll_state) {
+    s32 destinationX;
+    s32 destinationY;
+    s32 offsetOrRectValue;
+    s32 scrollStepOrSourceY;
     s16 sourceRect[4];
 
-    {
-        s32 destinationX;
-        s32 destinationY;
-        s32 offsetOrRectValue;
-        s32 scrollStepOrSourceY;
-
-        destinationX = 0x270;
-        offsetOrRectValue = scroll_state->scroll_offset;
-        scrollStepOrSourceY = scroll_state->scroll_step;
-        destinationY = 0x100;
-        offsetOrRectValue = (offsetOrRectValue - scrollStepOrSourceY) & 0x1F;
-        scroll_state->scroll_offset = (u16)offsetOrRectValue;
-        offsetOrRectValue = destinationX;
-        sourceRect[0] = offsetOrRectValue;
-        scrollStepOrSourceY = scroll_state->scroll_offset;
-        offsetOrRectValue = 0x10;
-        sourceRect[2] = offsetOrRectValue;
-        offsetOrRectValue = 0x20;
-        sourceRect[3] = offsetOrRectValue;
-        scrollStepOrSourceY = scrollStepOrSourceY + 0x140;
-        sourceRect[1] = scrollStepOrSourceY;
-        MoveImage(sourceRect, destinationX, destinationY, scroll_state);
-    }
+    destinationX = 0x270;
+    offsetOrRectValue = scroll_state->scroll_offset;
+    scrollStepOrSourceY = scroll_state->scroll_step;
+    destinationY = 0x100;
+    offsetOrRectValue = (offsetOrRectValue - scrollStepOrSourceY) & 0x1F;
+    scroll_state->scroll_offset = (u16)offsetOrRectValue;
+    offsetOrRectValue = destinationX;
+    sourceRect[0] = offsetOrRectValue;
+    scrollStepOrSourceY = scroll_state->scroll_offset;
+    offsetOrRectValue = 0x10;
+    sourceRect[2] = offsetOrRectValue;
+    offsetOrRectValue = 0x20;
+    sourceRect[3] = offsetOrRectValue;
+    scrollStepOrSourceY = scrollStepOrSourceY + 0x140;
+    sourceRect[1] = scrollStepOrSourceY;
+    MoveImage(sourceRect, destinationX, destinationY, scroll_state);
     MoveImage(sourceRect, 0x270, 0x120);
 }
 

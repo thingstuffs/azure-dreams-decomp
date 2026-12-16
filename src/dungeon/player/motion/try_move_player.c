@@ -44,14 +44,14 @@ void try_move_player(ActorRecord *move_state, ObjectPosition *motion, SpriteFram
     move_result = classify_adjacent_tile_height(actor->facing, motion, sprite,
                                 actor->ground_height, 0x20);
     if (move_result > 0) {
+        u8 x;
+
         move_state->action_phase = 0;
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, 0x300);
         direction_index = ((u16)actor->facing >> 8) & 0xE;
-        {
-            u8 x = sprite->tile_x;
-            x = (u8)(x + dir_step_x[direction_index >> 1]);
-            sprite->tile_x = x;
-        }
+        x = sprite->tile_x;
+        x = (u8)(x + dir_step_x[direction_index >> 1]);
+        sprite->tile_x = x;
         sprite->tile_y =
             (u8)(sprite->tile_y + dir_step_y[direction_index >> 1]);
         cycle_map_cell_flags(sprite->tile_x, sprite->tile_y, 0x300);
@@ -96,6 +96,8 @@ void try_move_player(ActorRecord *move_state, ObjectPosition *motion, SpriteFram
             move_state->action_id = 0xF;
             D_80083464[0] = 8;
         } else {
+            register ActorRecord *flag_actor;
+
             move_state->action_state_flags |= 0xC;
             if (move_result < 4) {
                 move_state->unk_A0.parts.high |= 1;
@@ -116,17 +118,16 @@ void try_move_player(ActorRecord *move_state, ObjectPosition *motion, SpriteFram
                     0, 1);
             }
             move_state->action_id = 0x10;
-            {
-                register ActorRecord *flag_actor;
-                flag_actor = actor;
-                flag_actor->flags1C |= ACTOR_REFRESH_GROUND;
-            }
+            flag_actor = actor;
+            flag_actor->flags1C |= ACTOR_REFRESH_GROUND;
             append_packed_action_record(actor, 8, 0, 0);
             return;
         }
         append_packed_action_record(actor, 8, 0, 0);
         update_mask = 0x40000000;
     } else {
+        register SpriteFrameState *idle_sprite;
+
         if (move_result < 0) {
             if ((system_update_flags & 1) ||
                 (blocked_ticks = move_state->action_timer + 1,
@@ -141,16 +142,13 @@ void try_move_player(ActorRecord *move_state, ObjectPosition *motion, SpriteFram
             return;
         }
 
-        {
-            register SpriteFrameState *idle_sprite;
-            idle_sprite = sprite;
-            idle_sprite->frameTable = player_wait_frames;
-            set_sprite_animation_frame(
-                idle_sprite,
-                player_wait_frames[((s32)(dungeon_state->view.camera_rotation.parts.viewAngle +
-                                  actor->facing + 0x100) >> 9) & 7],
-                0, 1);
-        }
+        idle_sprite = sprite;
+        idle_sprite->frameTable = player_wait_frames;
+        set_sprite_animation_frame(
+            idle_sprite,
+            player_wait_frames[((s32)(dungeon_state->view.camera_rotation.parts.viewAngle +
+                              actor->facing + 0x100) >> 9) & 7],
+            0, 1);
         move_state->unk_8C.handler = handle_player_input;
         return;
     }
@@ -165,21 +163,20 @@ void try_move_player(ActorRecord *move_state, ObjectPosition *motion, SpriteFram
     }
 
     if (active_actor_command_code[0] == 0xF0) {
+        SpriteFrameState *turn_sprite;
+
         if (sprite->frameTable == player_move_frames) {
             flags_2->movement_frames_left = (s16)flags_2->movement_frames_left >> 1;
             return;
         }
-        {
-            SpriteFrameState *turn_sprite;
-            turn_sprite = sprite;
-            turn_sprite->frameTable = player_move_frames;
-            set_sprite_animation_frame(
-                turn_sprite,
-                *(player_move_frames +
-                        (((s32)(g_game_work.view.camera_rotation.parts.viewAngle +
-                                actor->facing + 0x100) >> 9) & 7)),
-                0, 1);
-        }
+        turn_sprite = sprite;
+        turn_sprite->frameTable = player_move_frames;
+        set_sprite_animation_frame(
+            turn_sprite,
+            *(player_move_frames +
+                    (((s32)(g_game_work.view.camera_rotation.parts.viewAngle +
+                            actor->facing + 0x100) >> 9) & 7)),
+            0, 1);
         flags_2->movement_frames_left = (s16)flags_2->movement_frames_left >> 1;
         return;
     }
@@ -219,6 +216,8 @@ void try_move_player(ActorRecord *move_state, ObjectPosition *motion, SpriteFram
     }
 
     if (active_actor_command_code[0] == 0xE0) {
+        u8 x;
+
         sprite->frameTable = player_put_down_frames;
         set_sprite_animation_frame(
             sprite,
@@ -227,11 +226,9 @@ void try_move_player(ActorRecord *move_state, ObjectPosition *motion, SpriteFram
             1, 1);
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, 0x300);
         direction_index = ((u16)actor->facing >> 8) & 0xE;
-        {
-            u8 x = sprite->tile_x;
-            x = (u8)(x - dir_step_x[direction_index >> 1]);
-            sprite->tile_x = x;
-        }
+        x = sprite->tile_x;
+        x = (u8)(x - dir_step_x[direction_index >> 1]);
+        sprite->tile_x = x;
         sprite->tile_y -= dir_step_y[direction_index >> 1];
         cycle_map_cell_flags(sprite->tile_x, sprite->tile_y, 0x300);
     }

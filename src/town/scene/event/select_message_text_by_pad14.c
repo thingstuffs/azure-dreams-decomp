@@ -42,16 +42,16 @@ char *select_message_text_by_pad14(void *unused_0, s32 unused_1, s32 dialogue_id
             return event_string_fallback;
         }
         if (get_script_flag_mask(F_sbs32_pad35) != 0) {
+            TownResidentPage *globals_base;
+
             clear_script_flag_bit(F_sbs32_pad35);
             set_script_flag_bit(F_sbs32_pad34);
-            {
-                TownResidentPage *globals_base = (TownResidentPage *)0x80010000;
-                globals_base->scene_root->services->callback_258(1);
-                if (globals_base->scene_root->position->y < 0x460) {
-                    return D_800224EE;
-                }
-                return D_8002242C;
+            globals_base = (TownResidentPage *)0x80010000;
+            globals_base->scene_root->services->callback_258(1);
+            if (globals_base->scene_root->position->y < 0x460) {
+                return D_800224EE;
             }
+            return D_8002242C;
         }
         return D_8002264A;
     case 40:

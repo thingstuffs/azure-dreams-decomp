@@ -34,6 +34,11 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
     s32 state;
     ActorRecord *target;
     SpriteFrameState *target_sprite;
+    s16 timer_2;
+    s16 particle_count;
+    u8 *particle_script;
+    s32 low_color;
+    s32 high_color;
 
     is_special = 0;
     state = body->action_phase;
@@ -81,6 +86,8 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
         }
 
         if (*item_slot != 0) {
+            u8 *animations;
+
             body->action_state_flags &= 0xFF7F;
             if (is_special != 0) {
                 target = primary_actor_record;
@@ -117,15 +124,10 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
                 return;
             }
             body->action_timer = 0x11;
-            {
-                u8 *animations;
-                s32 direction;
 
-                animations = barong_frame_set_3;
-                sprite->frameTable = animations;
-                direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
-                select_sprite_entry(sprite, animations[direction], 0);
-            }
+            animations = barong_frame_set_3;
+            sprite->frameTable = animations;
+            select_sprite_entry(sprite, animations[(((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)], 0);
             next_state = body->action_phase + 1;
             body->action_phase = next_state;
             sprite->flags |= 0x800;
@@ -155,125 +157,106 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
         play_sound_if_enabled(0x703);
 
     case 2:
-        {
-            s16 timer;
+        timer_2 = body->action_timer - 1;
+        body->action_timer = timer_2;
+        if (timer_2 <= 0 || (sprite->flags & 0xE000)) {
+            body->action_state_flags |= 0x80;
+            body->action_phase++;
+            sprite->flags |= 0x800;
+            body->action_timer = 0xF;
+        }
+        if (body->action_timer == 8) {
+            u8 *animations;
+            s32 direction;
 
-            timer = body->action_timer - 1;
-            body->action_timer = timer;
-            if (timer <= 0 || (sprite->flags & 0xE000)) {
-                body->action_state_flags |= 0x80;
-                body->action_phase++;
-                sprite->flags |= 0x800;
-                body->action_timer = 0xF;
-            }
-            if (body->action_timer == 8) {
-                u8 *animations;
-                s32 direction;
-
-                animations = barong_frame_set;
-                sprite->frameTable = animations;
-                sprite->flags &= 0xF7FF;
-                direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
-                select_sprite_entry(sprite, animations[direction], 0);
-            }
-            if (body->action_timer < 2) {
-                return;
-            }
+            animations = barong_frame_set;
+            sprite->frameTable = animations;
+            sprite->flags &= 0xF7FF;
+            direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
+            select_sprite_entry(sprite, animations[direction], 0);
+        }
+        if (body->action_timer < 2) {
+            return;
         }
 
-        {
-            s16 particle_count;
-            u8 *particle_script;
-            s32 low_color;
-            s32 high_color;
+        particle_count = 0;
+        particle_script = D_80171030;
+        low_color = 0x20;
+        high_color = 0xE0;
+        for (; particle_count < 1; particle_count++) {
+            s32 position_roll;
+            s32 position_base;
+            s32 position_roll_2;
+            s32 position_base_2;
+            s32 initial_color;
+            BarongScaleRampBody *ramp;
+            SpriteFrameState *particle_sprite;
+            ObjectPosition *particle_position;
+            s32 color_roll;
+            s16 color_choice;
+            ObjectNodeHeader *particle;
 
-            particle_count = 0;
-            particle_script = D_80171030;
-            low_color = 0x20;
-            high_color = 0xE0;
-            for (; particle_count < 1; particle_count++) {
-                ObjectNodeHeader *particle;
+            particle = allocate_flagged_object_node(0x212);
+            if (particle == 0) {
+                continue;
+            }
 
-                particle = allocate_flagged_object_node(0x212);
-                if (particle == 0) {
-                    continue;
-                }
-                {
-                    BarongScaleRampBody *ramp;
-                    SpriteFrameState *particle_sprite;
-                    ObjectPosition *particle_position;
-                    s32 color_roll;
-                    s16 color_choice;
+            ramp = NODE_BODY(particle);
+            ramp->count = 8;
+            particle->update_callback = particle_script;
+            register_node(particle, project_sprite_chain);
+            particle_sprite = particle->sprite;
+            particle_sprite->tpage_abr = low_color;
+            particle_sprite->flags |= 0xC;
 
-                    ramp = NODE_BODY(particle);
-                    ramp->count = 8;
-                    particle->update_callback = particle_script;
-                    register_node(particle, project_sprite_chain);
-                    particle_sprite = particle->sprite;
-                    particle_sprite->tpage_abr = low_color;
-                    particle_sprite->flags |= 0xC;
+            particle_position = particle->position;
 
-                    particle_position = particle->position;
-                    {
-                        s32 position_roll;
-                        s32 position_base;
+            position_roll = rand();
+            position_base = ((u16)motion->x.w.i);
+            position_base -= 0x20;
+            particle_position->x.w.i = position_base + (position_roll & 0x3F);
 
-                        position_roll = rand();
-                        position_base = ((u16)motion->x.w.i);
-                        position_base -= 0x20;
-                        particle_position->x.w.i = position_base + (position_roll & 0x3F);
-                    }
-                    {
-                        s32 position_roll;
-                        s32 position_base;
+            position_roll_2 = rand();
+            position_base_2 = ((u16)motion->y.w.i);
+            position_base_2 -= 0x20;
+            particle_position->y.w.i = position_base_2 + (position_roll_2 & 0x3F);
+            particle_position->z.w.i =
+                ((u16)motion->z.w.i) - (rand() & 0x1F) - 0x30;
 
-                        position_roll = rand();
-                        position_base = ((u16)motion->y.w.i);
-                        position_base -= 0x20;
-                        particle_position->y.w.i = position_base + (position_roll & 0x3F);
-                    }
-                    particle_position->z.w.i =
-                        ((u16)motion->z.w.i) - (rand() & 0x1F) - 0x30;
+            particle_sprite = particle->sprite;
 
-                    particle_sprite = particle->sprite;
-                    {
-                        s32 initial_color;
+            particle_sprite->scale_y = 0x200;
+            particle_sprite->scale_x = 0x200;
+            initial_color = 0x80;
+            particle_sprite->color.c.b = initial_color;
+            particle_sprite->color.c.g = initial_color;
+            particle_sprite->color.c.r = initial_color;
+            ramp->sprite_source = barong_item_use_particle_sprite_source;
+            particle_sprite->source = &ramp->sprite_source;
 
-                        particle_sprite->scale_y = 0x200;
-                        particle_sprite->scale_x = 0x200;
-                        initial_color = 0x80;
-                        particle_sprite->color.c.b = initial_color;
-                        particle_sprite->color.c.g = initial_color;
-                        particle_sprite->color.c.r = initial_color;
-                    }
-                    ramp->sprite_source = barong_item_use_particle_sprite_source;
-                    particle_sprite->source = &ramp->sprite_source;
-
-                    color_roll = rand() & 3;
-                    color_choice = color_roll;
-                    if (color_choice == 0) {
-                        continue;
-                    }
-                    particle_sprite->clut = color_roll + 0x7DC6;
-                    particle_sprite->flags |= 0x100;
-                    switch (color_choice) {
-                    case 1:
-                        particle_sprite->color.c.r = high_color;
-                        particle_sprite->color.c.b = low_color;
-                        particle_sprite->color.c.g = low_color;
-                        break;
-                    case 2:
-                        particle_sprite->color.c.b = high_color;
-                        particle_sprite->color.c.r = low_color;
-                        particle_sprite->color.c.g = low_color;
-                        break;
-                    case 3:
-                        particle_sprite->color.c.g = high_color;
-                        particle_sprite->color.c.b = low_color;
-                        particle_sprite->color.c.r = low_color;
-                        break;
-                    }
-                }
+            color_roll = rand() & 3;
+            color_choice = color_roll;
+            if (color_choice == 0) {
+                continue;
+            }
+            particle_sprite->clut = color_roll + 0x7DC6;
+            particle_sprite->flags |= 0x100;
+            switch (color_choice) {
+            case 1:
+                particle_sprite->color.c.r = high_color;
+                particle_sprite->color.c.b = low_color;
+                particle_sprite->color.c.g = low_color;
+                break;
+            case 2:
+                particle_sprite->color.c.b = high_color;
+                particle_sprite->color.c.r = low_color;
+                particle_sprite->color.c.g = low_color;
+                break;
+            case 3:
+                particle_sprite->color.c.g = high_color;
+                particle_sprite->color.c.b = low_color;
+                particle_sprite->color.c.r = low_color;
+                break;
             }
         }
         return;

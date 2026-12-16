@@ -7,6 +7,9 @@
 /* Compute voice pan and stereo volumes from channel gains and sound parameters. */
 void audio_compute_voice_stereo_volumes(SoundVoiceRecord *voice_arg, AudioChannelControl *sound_params)
 {
+    s32 volume_2;
+    SoundSequenceSlot *channel_gains;
+    SoundSequenceSlot *gain_entry;
     SoundVoiceRecord *voice = voice_arg;
     SoundBankSlot *banks = audio_bank_slots;
     SoundBankSlot *bank;
@@ -41,36 +44,30 @@ void audio_compute_voice_stereo_volumes(SoundVoiceRecord *voice_arg, AudioChanne
     product = (u32)product >> 0xE;
     product *= voice->program_volume;
     scale = product * voice->tone_volume;
-    {
-        s32 volume;
-        volume = scale >> 0xE;
-        if (pan_value >= 0x40) {
-            left_volume = volume;
-            right_volume = volume;
-            product = pan_value & 0x3F;
-            scale = 0x40 - product;
-            product = right_volume * 2;
-            left_volume = (scale * product) >> 7;
-        } else {
-            s32 doubled_volume;
-            left_volume = volume;
-            doubled_volume = left_volume * 2;
-            right_volume = (pan_value * doubled_volume) >> 7;
-        }
+    volume_2 = scale >> 0xE;
+    if (pan_value >= 0x40) {
+        left_volume = volume_2;
+        right_volume = volume_2;
+        product = pan_value & 0x3F;
+        scale = 0x40 - product;
+        product = right_volume * 2;
+        left_volume = (scale * product) >> 7;
+    } else {
+        s32 doubled_volume;
+        left_volume = volume_2;
+        doubled_volume = left_volume * 2;
+        right_volume = (pan_value * doubled_volume) >> 7;
     }
 
-    {
-        SoundSequenceSlot *channel_gains = audio_sequence_slots;
-        SoundSequenceSlot *gain_entry;
-        gain_entry = &channel_gains[((s32)(audio_current_bank_slot[0]))];
-        product = left_volume * (s16)gain_entry->left_gain;
-        scale = (s16)gain_entry->right_gain;
-        pan_value = right_volume * scale;
-        left_volume = product >> 7;
-        right_volume = pan_value >> 7;
-        voice->left_volume = (u16)((left_volume * (voice->velocity_flags & 0x7F)) >> 7);
-        voice->right_volume = (u16)((right_volume * (voice->velocity_flags & 0x7F)) >> 7);
-    }
+    channel_gains = audio_sequence_slots;
+    gain_entry = &channel_gains[((s32)(audio_current_bank_slot[0]))];
+    product = left_volume * (s16)gain_entry->left_gain;
+    scale = (s16)gain_entry->right_gain;
+    pan_value = right_volume * scale;
+    left_volume = product >> 7;
+    right_volume = pan_value >> 7;
+    voice->left_volume = (u16)((left_volume * (voice->velocity_flags & 0x7F)) >> 7);
+    voice->right_volume = (u16)((right_volume * (voice->velocity_flags & 0x7F)) >> 7);
 
     if (((u32)sound_params->unk_2C) >= 0x40) {
         voice->left_volume = (u16)((voice->left_volume * voice->left_volume) >> 14);

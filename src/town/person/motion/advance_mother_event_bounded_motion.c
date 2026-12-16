@@ -12,6 +12,8 @@ extern s16 query_lowered_transform_position();
 /* Advance motion, clamp it to the directional bound, and update velocity. */
 void advance_mother_event_bounded_motion(TownObjectRecord *entity, ObjectPosition *motion_state, SpriteFrameState *context)
 {
+    s32 pos_x;
+    s32 step_y;
     s32 quadrant;
     s32 angle;
     s32 speed;
@@ -24,21 +26,16 @@ void advance_mother_event_bounded_motion(TownObjectRecord *entity, ObjectPositio
         angle += 0x3ff;
     }
 
-    {
-        s32 pos_x;
-        s32 step_y;
-
-        pos_x = motion_state->x.v;
-        step_x = motion_state->velocity_x.v;
-        pos_y = motion_state->y.v;
-        step_y = motion_state->velocity_y.v;
-        pos_x += step_x;
-        pos_y += step_y;
-        motion_state->x.v = pos_x;
-        quadrant = (angle >> 10) & 3;
-        motion_state->y.v = pos_y;
-        motion_state->z.w.i = query_lowered_transform_position(motion_state, step_x, step_y, angle);
-    }
+    pos_x = motion_state->x.v;
+    step_x = motion_state->velocity_x.v;
+    pos_y = motion_state->y.v;
+    step_y = motion_state->velocity_y.v;
+    pos_x += step_x;
+    pos_y += step_y;
+    motion_state->x.v = pos_x;
+    quadrant = (angle >> 10) & 3;
+    motion_state->y.v = pos_y;
+    motion_state->z.w.i = query_lowered_transform_position(motion_state, step_x, step_y, angle);
 
     if (select_object_setup_path(entity, motion_state, context) != 0) {
         return;

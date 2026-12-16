@@ -34,11 +34,9 @@ void set_camera_targets(s16 *target_position, CameraRotationTarget *target_rotat
             current_angle = angle_bits & 0x7FF;
         }
         state->camera_rotation.parts.camera_rotation_x = current_angle;
-        {
-            current_angle_wide_m = (u32)current_angle << 16;
-            current_angle_wide_m >>= 16;
-            angle_delta = (target_rotation->x) - current_angle_wide_m;
-        }
+        current_angle_wide_m = (u32)current_angle << 16;
+        current_angle_wide_m >>= 16;
+        angle_delta = (target_rotation->x) - current_angle_wide_m;
         if (angle_delta < 0) {
             within_half_turn = (-angle_delta < 0x801);
         } else {
@@ -64,11 +62,9 @@ void set_camera_targets(s16 *target_position, CameraRotationTarget *target_rotat
             current_angle = angle_bits & 0x7FF;
         }
         state->camera_rotation.parts.camera_rotation_y = current_angle;
-        {
-            current_angle_wide_m = (u32)current_angle << 16;
-            current_angle_wide_m >>= 16;
-            angle_delta = (target_rotation->y) - current_angle_wide_m;
-        }
+        current_angle_wide_m = (u32)current_angle << 16;
+        current_angle_wide_m >>= 16;
+        angle_delta = (target_rotation->y) - current_angle_wide_m;
         if (angle_delta < 0) {
             within_half_turn = (-angle_delta < 0x801);
         } else {
@@ -94,11 +90,9 @@ void set_camera_targets(s16 *target_position, CameraRotationTarget *target_rotat
             current_angle = angle_bits & 0x7FF;
         }
         state->camera_rotation.parts.viewAngle = current_angle;
-        {
-            current_angle_wide_m = (u32)current_angle << 16;
-            current_angle_wide_m >>= 16;
-            angle_delta = (target_rotation->z) - current_angle_wide_m;
-        }
+        current_angle_wide_m = (u32)current_angle << 16;
+        current_angle_wide_m >>= 16;
+        angle_delta = (target_rotation->z) - current_angle_wide_m;
         if (angle_delta < 0) {
             within_half_turn = (-angle_delta < 0x801);
         } else {

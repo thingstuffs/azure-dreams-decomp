@@ -100,17 +100,18 @@ void settle_directional_motion_variant(ActorRecord *action, ObjectPosition *moti
     case 3:
         timer = (action->action_timer);
         if (timer != 0) {
-            {
-                s32 target_x = sprite->tile_x << 6;
-                s32 current_x = motion->x.w.i - 0x20;
-                motion->velocity_x.v = ((target_x - current_x) << 15) / timer;
-            }
-            {
-                s32 target_y = sprite->tile_y << 6;
-                s32 current_y = motion->y.w.i - 0x20;
-                motion->velocity_y.v =
-                    ((target_y - current_y) << 15) / action->action_timer;
-            }
+            s32 target_x;
+            s32 current_x;
+            s32 target_y;
+            s32 current_y;
+
+            target_x = sprite->tile_x << 6;
+            current_x = motion->x.w.i - 0x20;
+            motion->velocity_x.v = ((target_x - current_x) << 15) / timer;
+            target_y = sprite->tile_y << 6;
+            current_y = motion->y.w.i - 0x20;
+            motion->velocity_y.v =
+                ((target_y - current_y) << 15) / action->action_timer;
         }
 
         timer = action->action_timer - 1;

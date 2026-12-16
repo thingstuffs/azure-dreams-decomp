@@ -50,6 +50,8 @@ void run_warp_effect_sequence(EventState *event) {
     s32 setup[2];
     GameWork *colors;
     s32 state;
+    s16 wait_ticks;
+    s16 fade_ticks_2;
 
     colors = &g_game_work;
     state = event->spell.phase;
@@ -91,15 +93,11 @@ void run_warp_effect_sequence(EventState *event) {
         break;
 
     case 2:
-    {
-        s16 wait_ticks;
-
         wait_ticks = (s16)(event->timer1C - 1);
         event->timer1C = wait_ticks;
         if (wait_ticks >= 0) {
             break;
         }
-    }
         event->spell.phase++;
         break;
 
@@ -111,28 +109,22 @@ void run_warp_effect_sequence(EventState *event) {
         break;
 
     case 4:
-    {
-        s16 fade_ticks;
-
         colors->view.tint.parts.tint_r += (u8)((0x80 - colors->view.tint.parts.tint_r) / event->timer1A);
         colors->view.tint.parts.tint_b += (u8)((0x80 - colors->view.tint.parts.tint_b) / event->timer1A);
-        fade_ticks = (s16)(event->timer1A - 1);
-        event->timer1A = fade_ticks;
-        if (fade_ticks > 0) {
+        fade_ticks_2 = (s16)(event->timer1A - 1);
+        event->timer1A = fade_ticks_2;
+        if (fade_ticks_2 > 0) {
             break;
         }
         colors->view.tint.parts.tint_b = 0x80;
         colors->view.tint.parts.tint_r = 0x80;
-    }
         event->spell.phase++;
         break;
 
     case 5:
         if ((s16)warp_effect_counters[0] == 0) {
-            {
-                g_dungeon_status.active_actor = 0;
-                g_dungeon_status.activity_counts.parts.pending_action_count--;
-            }
+            g_dungeon_status.active_actor = 0;
+            g_dungeon_status.activity_counts.parts.pending_action_count--;
             NODE_HEADER(event)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
@@ -887,16 +879,14 @@ void *create_linked_sprite_pieces(s16 x, s16 y, s16 z, s16 heading) {
     x_offsets = dir_step_x;
     color_table = &reference_tile_object;
     do {
-        {
-            ObjectNodeHeader **list_head;
+        ObjectNodeHeader **list_head;
 
-            if (piece_index != 0) {
-                list_head = &objects[0]->next;
-            } else {
-                list_head = &scene_object_list_anchor.next;
-            }
-            objects[piece_index] = allocate_list_node(2, list_head);
+        if (piece_index != 0) {
+            list_head = &objects[0]->next;
+        } else {
+            list_head = &scene_object_list_anchor.next;
         }
+        objects[piece_index] = allocate_list_node(2, list_head);
         objects[piece_index]->update_callback = update_warp_camera_and_effects;
         register_node(objects[piece_index], draw_linked_model_chain);
 

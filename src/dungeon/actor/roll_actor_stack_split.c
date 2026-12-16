@@ -13,6 +13,11 @@
 /* Roll the actor's stack-split chance; on a hit decrement the stack and post the split message. */
 s32 roll_actor_stack_split(ActorRecord *actor, s32 chance)
 {
+    s32 work;
+    void *object;
+    s32 decremented;
+    s32 named;
+    void *msg;
     s32 mod;
     void *handle;
     s32 text;
@@ -23,26 +28,20 @@ s32 roll_actor_stack_split(ActorRecord *actor, s32 chance)
         return 0;
     }
 
-    {
-        signed_arg = generate_random_value() & 0xFFFF;
-        if (actor->luck != 0) {
-            mod = signed_arg % actor->luck;
-        } else {
-            mod = 0;
-        }
+    signed_arg = generate_random_value() & 0xFFFF;
+    if (actor->luck != 0) {
+        mod = signed_arg % actor->luck;
+    } else {
+        mod = 0;
     }
 
-    {
-        s32 work;
-
-        text = chance << 16;
-        signed_arg = text >> 16;
-        work = mod < signed_arg;
-        if (!work) {
-            work = 0xFF;
-            if (signed_arg != work) {
-                return 0;
-            }
+    text = chance << 16;
+    signed_arg = text >> 16;
+    work = mod < signed_arg;
+    if (!work) {
+        work = 0xFF;
+        if (signed_arg != work) {
+            return 0;
         }
     }
 
@@ -51,30 +50,23 @@ s32 roll_actor_stack_split(ActorRecord *actor, s32 chance)
         return 0;
     }
 
-    {
-        void *object;
-        s32 decremented;
-
-        object = actor;
-        decremented = count - 1;
-        actor->current_attack = decremented;
-        apply_entity_effects(object);
-    }
+    object = actor;
+    decremented = count - 1;
+    actor->current_attack = decremented;
+    apply_entity_effects(object);
     handle = get_unused_text_buffer();
     text = expand_text_control_codes(stack_split_opening_text, handle);
 
-    {
-        s32 named = actor->flags14 & 0x4000;
-        void *msg = actor;
-        if (named) {
-            text = append_entity_display_text(msg, text);
-            text = expand_text_control_codes(stack_split_named_text, text);
-        } else {
-            text = expand_text_control_codes(stack_split_unnamed_text, text);
-            text = append_entity_display_text(actor, text);
-            msg = stack_split_text;
-            text = expand_text_control_codes(msg, text);
-        }
+    named = actor->flags14 & 0x4000;
+    msg = actor;
+    if (named) {
+        text = append_entity_display_text(msg, text);
+        text = expand_text_control_codes(stack_split_named_text, text);
+    } else {
+        text = expand_text_control_codes(stack_split_unnamed_text, text);
+        text = append_entity_display_text(actor, text);
+        msg = stack_split_text;
+        text = expand_text_control_codes(msg, text);
     }
 
     clear_byte_and_advance(text);

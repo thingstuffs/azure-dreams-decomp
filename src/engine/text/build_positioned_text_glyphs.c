@@ -22,11 +22,11 @@ void *build_positioned_text_glyphs(u8 *glyph_buf, u8 *text, s32 style)
         do {
             char_code = text_byte & 0xFF;
             if (char_code == 0x20) {
+                s32 space_x;
+
                 text += 1;
-                {
-                    s32 space_x = x + 8;
-                    x = space_x + spacing;
-                }
+                space_x = x + 8;
+                x = space_x + spacing;
             }
             else if (char_code == 0xA) {
                 text += 1;

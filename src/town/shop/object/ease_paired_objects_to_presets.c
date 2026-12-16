@@ -32,16 +32,15 @@ void ease_paired_objects_to_presets(ItemMenuInputObject *pair_state)
     coord_offset = item_index;
     item_entry = (ObjectNodeHeader **)pair_state;
     do {
+        s32 loaded_coord;
+
         visual_holder = (ItemMenuDisplayLinks *)(*item_entry)->sprite;
         preset_index = (preset_table + (pair_state->preset * 2))[item_index];
         visual_data = visual_holder->display;
-        {
-            s32 loaded_coord;
-            loaded_coord = visual_data->depth;
-            current_coord = loaded_coord;
-            delta = (preset_index * 0x28) + 0x200;
-            delta -= loaded_coord;
-        }
+        loaded_coord = visual_data->depth;
+        current_coord = loaded_coord;
+        delta = (preset_index * 0x28) + 0x200;
+        delta -= loaded_coord;
         if (preset_index != 0) {
             delta++;
         }

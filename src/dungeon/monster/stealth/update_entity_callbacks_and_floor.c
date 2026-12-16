@@ -26,6 +26,14 @@ struct SpriteFrameState;
 /* Update entity callbacks, appearance, movement, and floor contact. */
 void update_entity_callbacks_and_floor(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite)
 {
+    void *call_state;
+    void *call_motion;
+    void *call_part;
+    void *call_context;
+    ActorActionHandler callback;
+    s16 old_mode;
+    s16 direction;
+    u8 direction_enabled;
     ActorRecord *state_alias = body;
     u16 part_flags;
     u16 fade_frame;
@@ -47,144 +55,130 @@ void update_entity_callbacks_and_floor(ActorRecord *body, ObjectPosition *motion
         return;
     }
 
-    {
-        ActorActionHandler callback;
-        s16 old_mode;
-        s16 direction;
-        u8 direction_enabled;
-
-        {
-            void *call_state;
-            void *call_motion;
-            void *call_part;
-            void *call_context;
-
-            call_state = body;
-            call_motion = motion;
-            call_part = sprite;
-            old_mode = body->pending_turn_updates;
-            call_context = body;
-            if (refresh_actor_facing_and_lifecycle(call_state, call_motion, call_part, call_context) != 0) {
-                return;
-            }
-        }
-
-        callback = body->unk_8C.handler;
-        if (callback != 0) {
-            callback(body, motion, sprite, body);
-        }
-        stealth_callbacks[body->action_id](body, motion, sprite, body);
-
-        if ((s16)old_mode != body->pending_turn_updates) {
-            try_move_actor_to_valid_position(body, motion, sprite, body);
-        }
-
-        if ((dungeon_floor_flags & 4) && (body->unk_A4.halves.low < 0)) {
-            if (body->unk_A4.halves.high != 0) {
-                body->unk_A4.halves.low = 0;
-                body->unk_A4.halves.high = 0;
-                sprite->color.word = 0;
-                register_node(NODE_HEADER(body), project_sprite_chain);
-            }
-        }
-
-        if (body->unk_A4.halves.low >= 0) {
-            sprite->color.word += 0x101010;
-            fade_frame = body->unk_A4.halves.low;
-            body->unk_A4.halves.low = fade_frame + 1;
-            if ((s16)fade_frame >= 9) {
-                sprite->color.word = 0x808080;
-                sprite->flags &= 0xFFF3;
-                sprite->clut += 0x80;
-                body->unk_A4.halves.low = -1;
-            }
-        }
-
-        part_flags = sprite->flags;
-        if (!(part_flags & 0x8000)) {
-            view_direction = (g_game_work.view.camera_rotation.parts.viewAngle + state_alias->facing + 0x100) >> 9;
-            direction = view_direction & 7;
-            if (body->sprite_direction != direction) {
-                direction_frames = sprite->frameTable;
-                if (direction_frames != 0) {
-                    select_indirect_table_entry(sprite, direction_frames[direction], sprite->frame_index);
-                }
-                body->sprite_direction = direction;
-            }
-
-            direction_enabled = dir_sprite_flag[direction];
-            if (direction_enabled != 0) {
-                sprite->flags |= 1;
-            } else {
-                sprite->flags &= 0xFFFE;
-            }
-
-            if (!(state_alias->flags1C & 0x20)) {
-                if (!(sprite->flags & 0x40)) {
-                    advance_sprite_animation_and_textures(sprite);
-                }
-            } else {
-                sprite->flags |= 0x7000;
-            }
-            apply_monster_koyaw_data(state_alias->flags1C, &sprite->color.word);
-        } else {
-            if (part_flags & 0x800) {
-                sprite->flags = part_flags & 0x8FFF;
-            } else {
-                sprite->flags = part_flags | 0x7000;
-            }
-        }
-
-        motion->x.v += motion->velocity_x.v;
-        motion->y.v += motion->velocity_y.v;
-
-        if (body->action_state_flags & 8) {
-            body->fall_ticks = 0;
-        } else {
-            motion->velocity_z.v += (body->fall_ticks) * 0x14000;
-            body->fall_ticks++;
-        }
-
-        body->height_offset.value += motion->velocity_z.v;
-        if (!(body->action_state_flags & 4)) {
-            sample_height = sample_terrain_surface_height((u16)motion->x.w.i, (u16)motion->y.w.i,
-                                          state_alias->ground_height - 0x20);
-            if ((s16)sample_height < 0x200) {
-                base_height = state_alias->ground_height;
-                if ((body->height_offset.parts.high + base_height) < (s16)sample_height) {
-                    state_alias->flags1C &= 0xF7FFFFFF;
-                } else {
-                    if ((s16)sample_height >= base_height) {
-                        body->height_offset.value = 0;
-                        motion->velocity_z.v = 0;
-                        state_alias->flags1C |= 0x08000000;
-                        body->fall_ticks = 0;
-                    } else {
-                        motion->velocity_z.v = 0;
-                        state_alias->flags1C |= 0x08000000;
-                        body->fall_ticks = 0;
-                        body->height_offset.parts.high = (s16)sample_height - state_alias->ground_height;
-                    }
-                }
-                state_flags = state_alias->flags1C;
-                if (state_flags & 0x40000000) {
-                    state_alias->flags1C = state_flags & 0xBFFFFFFF;
-                    sample_height = sample_terrain_surface_height((sprite->tile_x << 6) | 0x20,
-                                                 (sprite->tile_y << 6) | 0x20,
-                                                 state_alias->ground_height - 0x20);
-                    body->height_offset.parts.high += state_alias->ground_height - sample_height;
-                    state_alias->ground_height = sample_height;
-                }
-                motion->z.w.i = state_alias->ground_height + body->height_offset.parts.high;
-                sprite->flags |= 0x40;
-                return;
-            }
-        }
-        state_alias->flags1C &= 0xF7FFFFFF;
-
-        motion->z.w.i = state_alias->ground_height + body->height_offset.parts.high;
-        sprite->flags |= 0x40;
+    call_state = body;
+    call_motion = motion;
+    call_part = sprite;
+    old_mode = body->pending_turn_updates;
+    call_context = body;
+    if (refresh_actor_facing_and_lifecycle(call_state, call_motion, call_part, call_context) != 0) {
+        return;
     }
+
+    callback = body->unk_8C.handler;
+    if (callback != 0) {
+        callback(body, motion, sprite, body);
+    }
+    stealth_callbacks[body->action_id](body, motion, sprite, body);
+
+    if ((s16)old_mode != body->pending_turn_updates) {
+        try_move_actor_to_valid_position(body, motion, sprite, body);
+    }
+
+    if ((dungeon_floor_flags & 4) && (body->unk_A4.halves.low < 0)) {
+        if (body->unk_A4.halves.high != 0) {
+            body->unk_A4.halves.low = 0;
+            body->unk_A4.halves.high = 0;
+            sprite->color.word = 0;
+            register_node(NODE_HEADER(body), project_sprite_chain);
+        }
+    }
+
+    if (body->unk_A4.halves.low >= 0) {
+        sprite->color.word += 0x101010;
+        fade_frame = body->unk_A4.halves.low;
+        body->unk_A4.halves.low = fade_frame + 1;
+        if ((s16)fade_frame >= 9) {
+            sprite->color.word = 0x808080;
+            sprite->flags &= 0xFFF3;
+            sprite->clut += 0x80;
+            body->unk_A4.halves.low = -1;
+        }
+    }
+
+    part_flags = sprite->flags;
+    if (!(part_flags & 0x8000)) {
+        view_direction = (g_game_work.view.camera_rotation.parts.viewAngle + state_alias->facing + 0x100) >> 9;
+        direction = view_direction & 7;
+        if (body->sprite_direction != direction) {
+            direction_frames = sprite->frameTable;
+            if (direction_frames != 0) {
+                select_indirect_table_entry(sprite, direction_frames[direction], sprite->frame_index);
+            }
+            body->sprite_direction = direction;
+        }
+
+        direction_enabled = dir_sprite_flag[direction];
+        if (direction_enabled != 0) {
+            sprite->flags |= 1;
+        } else {
+            sprite->flags &= 0xFFFE;
+        }
+
+        if (!(state_alias->flags1C & 0x20)) {
+            if (!(sprite->flags & 0x40)) {
+                advance_sprite_animation_and_textures(sprite);
+            }
+        } else {
+            sprite->flags |= 0x7000;
+        }
+        apply_monster_koyaw_data(state_alias->flags1C, &sprite->color.word);
+    } else {
+        if (part_flags & 0x800) {
+            sprite->flags = part_flags & 0x8FFF;
+        } else {
+            sprite->flags = part_flags | 0x7000;
+        }
+    }
+
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
+
+    if (body->action_state_flags & 8) {
+        body->fall_ticks = 0;
+    } else {
+        motion->velocity_z.v += (body->fall_ticks) * 0x14000;
+        body->fall_ticks++;
+    }
+
+    body->height_offset.value += motion->velocity_z.v;
+    if (!(body->action_state_flags & 4)) {
+        sample_height = sample_terrain_surface_height((u16)motion->x.w.i, (u16)motion->y.w.i,
+                                      state_alias->ground_height - 0x20);
+        if ((s16)sample_height < 0x200) {
+            base_height = state_alias->ground_height;
+            if ((body->height_offset.parts.high + base_height) < (s16)sample_height) {
+                state_alias->flags1C &= 0xF7FFFFFF;
+            } else {
+                if ((s16)sample_height >= base_height) {
+                    body->height_offset.value = 0;
+                    motion->velocity_z.v = 0;
+                    state_alias->flags1C |= 0x08000000;
+                    body->fall_ticks = 0;
+                } else {
+                    motion->velocity_z.v = 0;
+                    state_alias->flags1C |= 0x08000000;
+                    body->fall_ticks = 0;
+                    body->height_offset.parts.high = (s16)sample_height - state_alias->ground_height;
+                }
+            }
+            state_flags = state_alias->flags1C;
+            if (state_flags & 0x40000000) {
+                state_alias->flags1C = state_flags & 0xBFFFFFFF;
+                sample_height = sample_terrain_surface_height((sprite->tile_x << 6) | 0x20,
+                                             (sprite->tile_y << 6) | 0x20,
+                                             state_alias->ground_height - 0x20);
+                body->height_offset.parts.high += state_alias->ground_height - sample_height;
+                state_alias->ground_height = sample_height;
+            }
+            motion->z.w.i = state_alias->ground_height + body->height_offset.parts.high;
+            sprite->flags |= 0x40;
+            return;
+        }
+    }
+    state_alias->flags1C &= 0xF7FFFFFF;
+
+    motion->z.w.i = state_alias->ground_height + body->height_offset.parts.high;
+    sprite->flags |= 0x40;
 
     return;
 }

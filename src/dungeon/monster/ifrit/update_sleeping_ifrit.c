@@ -93,18 +93,14 @@ void update_sleeping_ifrit(ActorRecord *in_action, ObjectPosition *in_context, S
             }
 
             if ((has_pending_actor_or_turn_action(actor) << 16) != 0) {
-                {
-                    ObjectNodeHeader *previous_node;
-                    void *previous_body;
-                    ActorRecord *previous_actor;
+                void *previous_body;
+                ActorRecord *previous_actor;
 
-                    previous_node = primary_actor_record->previous_actor_header;
-                    previous_body = NODE_BODY(previous_node);
-                    previous_actor = previous_body;
-                    if ((check_entity_relation(actor,
-                        previous_actor) << 16) != 0) {
-                        return;
-                    }
+                previous_body = NODE_BODY(primary_actor_record->previous_actor_header);
+                previous_actor = previous_body;
+                if ((check_entity_relation(actor,
+                    previous_actor) << 16) != 0) {
+                    return;
                 }
             }
 

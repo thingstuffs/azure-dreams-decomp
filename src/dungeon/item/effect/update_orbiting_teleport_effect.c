@@ -15,6 +15,7 @@ s32 rcos(s32);
 
 /* Updates an object's staged scale and position animation. */
 void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPosition *position, SpriteFrameState *transform) {
+    OrbitingTeleportEffectBody *tail_view;
     s16 exit_mode;
     s16 move_ticks;
     s16 rise_ticks;
@@ -48,6 +49,7 @@ void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPos
     state_or_mode = anim->phase;
     switch (state_or_mode) {
     case 0: {
+        SpriteFrameState *target_transform;
         OrbitingTeleportEffectBody *setup_state = anim;
         grow_ticks = setup_state->phase_ticks;
         if (grow_ticks != 0) {
@@ -75,11 +77,9 @@ void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPos
         transform->scale_y = 0x1000U;
         transform->scale_x = 0x1000U;
         transform->offset_x = 0x1000U;
-        {
-            SpriteFrameState *target_transform = setup_state->owner_sprite;
-            target_transform->scale_y = 0x800U;
-            target_transform->scale_x = 0x800U;
-        }
+        target_transform = setup_state->owner_sprite;
+        target_transform->scale_y = 0x800U;
+        target_transform->scale_x = 0x800U;
         setup_state->shade_offset = 0;
         setup_state->phase_ticks = 0x20;
         setup_state->phase++;
@@ -126,6 +126,8 @@ void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPos
         OrbitingTeleportEffectBody *move_state = anim;
         move_ticks = move_state->phase_ticks;
         if (move_ticks != 0) {
+            s32 y_work;
+            s32 y_step;
             s32 x_work;
             s32 x_step;
 
@@ -137,20 +139,16 @@ void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPos
             x_step -= x_work;
             x_step /= move_ticks;
             position->x.w.i = (s16) ((u16) position->x.w.i + x_step);
-            {
-                s32 y_work;
-                s32 y_step;
 
-                y_work = (s32) move_state->owner_sprite;
-                height_delta = move_state->phase_ticks;
-                y_step = ((SpriteFrameState *)((void *) y_work))->tile_y;
-                y_work = position->y.w.i;
-                y_step <<= 6;
-                y_work -= 0x20;
-                y_step -= y_work;
-                y_step /= height_delta;
-                position->y.w.i = (s16) ((u16) position->y.w.i + y_step);
-            }
+            y_work = (s32) move_state->owner_sprite;
+            height_delta = move_state->phase_ticks;
+            y_step = ((SpriteFrameState *)((void *) y_work))->tile_y;
+            y_work = position->y.w.i;
+            y_step <<= 6;
+            y_work -= 0x20;
+            y_step -= y_work;
+            y_step /= height_delta;
+            position->y.w.i = (s16) ((u16) position->y.w.i + y_step);
             position->z.w.i = (s16) ((u16) position->z.w.i
                 + ((s32) (anim->owner->ground_height
                 - position->z.w.i) / (s16) move_state->phase_ticks));
@@ -218,10 +216,8 @@ void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPos
         post_view->owner_position->y.w.i = (u16) position->y.w.i;
         post_view->owner_position->z.w.i = (u16) position->z.w.i;
     }
-    {
-        OrbitingTeleportEffectBody *tail_view = anim;
-        tail_view->orbit_offset_phase = (s16) ((u16) tail_view->orbit_offset_phase + 1);
-    }
+    tail_view = anim;
+    tail_view->orbit_offset_phase = (s16) ((u16) tail_view->orbit_offset_phase + 1);
     transform->angle_z = (u16) (transform->angle_z - 0x80);
     return;
 }

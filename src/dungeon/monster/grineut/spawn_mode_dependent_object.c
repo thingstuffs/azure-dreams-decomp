@@ -92,6 +92,7 @@ void *spawn_grineut(s16 kind_flags, s16 byte_24, s16 byte_25, s16 value_0a)
 /* Runs actor callbacks and updates facing, animation, movement, and ground contact. */
 void update_grineut_motion_and_facing(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *part)
 {
+    ActorActionHandler update_callback;
     ActorRecord *entity_base = entity;
     s16 old_state;
     s32 state_or_direction;
@@ -114,10 +115,8 @@ void update_grineut_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
     if (g_dungeon_status.flags & 0x2000) {
         callback = entity->unk_8C.handler;
         if (callback == dispatch_grineut_actions) {
-            {
-                call_self = entity;
-                callback(call_self, motion, part, call_self);
-            }
+            call_self = entity;
+            callback(call_self, motion, part, call_self);
             return;
         }
         entity->movement_queue_state &= 0x7F;
@@ -133,12 +132,9 @@ void update_grineut_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
         return;
     }
 
-    {
-        ActorActionHandler update_callback;
-        update_callback = entity->unk_8C.handler;
-        if (update_callback != 0) {
-            update_callback(entity, motion, part, entity);
-        }
+    update_callback = entity->unk_8C.handler;
+    if (update_callback != 0) {
+        update_callback(entity, motion, part, entity);
     }
     grineut_callbacks[entity->action_id](entity, motion, part, entity);
 
@@ -243,6 +239,13 @@ void update_grineut_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
 /* Selects movement, attacks, and spells from actor status and creates sprite effects during idle
  * animation. */
 void dispatch_grineut_actions(ActorRecord *record, ObjectPosition *entity, SpriteFrameState *object, ActorRecord *other_entity) {
+    ObjectNodeHeader *created;
+    ActorRecord *child;
+    SpriteFrameState *sub;
+    ObjectNodeHeader *effect_node;
+    s32 color;
+    SpriteSourceEntry *base;
+    void *base_word;
     u16 scratch;
     s16 offset[3];
     s8 result;
@@ -257,16 +260,15 @@ void dispatch_grineut_actions(ActorRecord *record, ObjectPosition *entity, Sprit
     }
 
     if (other_entity->mp == 0) {
+        void *next_state;
+
         advance_actor_pending_action(record, entity, object, other_entity);
         if (object->frameTable == grineut_alt_direction_frames) {
             return;
         }
-        {
-            void *next_state;
 
-            next_state = grineut_frame_set_2;
-            high_table = next_state;
-        }
+        next_state = grineut_frame_set_2;
+        high_table = next_state;
         object->frameTable = high_table;
         select_sprite_entry(object,
             high_table[((g_game_work.view.camera_rotation.parts.viewAngle + other_entity->facing + 0x100) >> 9) & 7],
@@ -457,45 +459,35 @@ void dispatch_grineut_actions(ActorRecord *record, ObjectPosition *entity, Sprit
         return;
     }
 
-    {
-        ObjectNodeHeader *created;
-        ActorRecord *child;
-        SpriteFrameState *sub;
-        ObjectNodeHeader *effect_node;
-        s32 color;
-        SpriteSourceEntry *base;
-        void *base_word;
-
-        created = allocate_list_node(0x112, &scene_object_list_anchor.next);
-        /* The null check reuses the sprite register. */
-        object = ((Rec_func_800A9E70_arg0 *)record)->unk_A0 = created;
-        effect_node = created;
-        if (object == 0) {
-            return;
-        }
-        register_node(effect_node, project_sprite_chain);
-        color = 0x00808080;
-        effect_node->update_callback = griffon_object_callback;
-        effect_node->position->x.w.i =
-            ((u16)entity->x.w.i) + offset[0];
-        effect_node->position->y.w.i =
-            ((u16)entity->y.w.i) + offset[1];
-        effect_node->position->z.w.i =
-            ((u16)entity->z.w.i) + offset[2];
-        sub = effect_node->sprite;
-        base = &secondary_sprite;
-        child = NODE_BODY(effect_node);
-        child->action_phase = 0;
-        sub->scale_y = 0xC00;
-        sub->scale_x = 0xC00;
-        sub->color.word = color;
-        sub->frame_entry = base;
-        sub->flags |= 0xC;
-        base_word = base->source;
-        sub->frame_index = 0;
-        sub->frame_ticks = 0;
-        sub->source = base_word;
+    created = allocate_list_node(0x112, &scene_object_list_anchor.next);
+    /* The null check reuses the sprite register. */
+    object = ((Rec_func_800A9E70_arg0 *)record)->unk_A0 = created;
+    effect_node = created;
+    if (object == 0) {
+        return;
     }
+    register_node(effect_node, project_sprite_chain);
+    color = 0x00808080;
+    effect_node->update_callback = griffon_object_callback;
+    effect_node->position->x.w.i =
+        ((u16)entity->x.w.i) + offset[0];
+    effect_node->position->y.w.i =
+        ((u16)entity->y.w.i) + offset[1];
+    effect_node->position->z.w.i =
+        ((u16)entity->z.w.i) + offset[2];
+    sub = effect_node->sprite;
+    base = &secondary_sprite;
+    child = NODE_BODY(effect_node);
+    child->action_phase = 0;
+    sub->scale_y = 0xC00;
+    sub->scale_x = 0xC00;
+    sub->color.word = color;
+    sub->frame_entry = base;
+    sub->flags |= 0xC;
+    base_word = base->source;
+    sub->frame_index = 0;
+    sub->frame_ticks = 0;
+    sub->source = base_word;
 }
 
 
@@ -634,16 +626,10 @@ void choose_grineut_move(ActorRecord *move_data, ObjectPosition *context, Sprite
                 s32 target_x;
                 s32 target_y;
                 u16 *turn_data;
-                {
-                    SpriteFrameState *target_position = &reference_tile_object;
-                    s32 target_facing = ((u16)primary_actor_record->facing);
-                    s32 offset_index =
-                        ((actor_data->approach_direction + ((s16)target_facing >> 9)) & 7) << 1;
-                    target_x = target_position->tile_x +
-                        (u16)dir_step_x[offset_index >> 1];
-                    target_y = target_position->tile_y +
-                        (u16)dir_step_y[offset_index >> 1];
-                }
+                target_x = reference_tile_object.tile_x +
+                    (u16)dir_step_x[(((actor_data->approach_direction + ((s16)((u16)primary_actor_record->facing) >> 9)) & 7) << 1) >> 1];
+                target_y = reference_tile_object.tile_y +
+                    (u16)dir_step_y[(((actor_data->approach_direction + ((s16)((u16)primary_actor_record->facing) >> 9)) & 7) << 1) >> 1];
 
                 if (position_data->tile_x == (u16)target_x &&
                     position_data->tile_y == (u16)target_y) {
@@ -716,6 +702,8 @@ void choose_grineut_move(ActorRecord *move_data, ObjectPosition *context, Sprite
         }
 
         if (((s16)check_movement_clearance_and_height((s16)(trial_angle), position_data, actor_data, 0x20)) > 0) {
+            short *x_step;
+
             if (turn_index >= 3) {
                 detour_check = limit_detour;
                 if (detour_check != 0) {
@@ -735,15 +723,11 @@ void choose_grineut_move(ActorRecord *move_data, ObjectPosition *context, Sprite
                 position_data->tile_x, position_data->tile_y,
                 (actor_data->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
 
-            {
-                short *x_step;
-
-                x_step = dir_step_x;
-                step_offset = (actor_data->facing >> 9) & 7;
-                x_step += step_offset;
-                position_data->tile_x += *x_step;
-                position_data->tile_y += dir_step_y[step_offset];
-            }
+            x_step = dir_step_x;
+            step_offset = (actor_data->facing >> 9) & 7;
+            x_step += step_offset;
+            position_data->tile_x += *x_step;
+            position_data->tile_y += dir_step_y[step_offset];
 
             cycle_map_cell_flags((s16)position_data->tile_x,(s16)position_data->tile_y,(u16)((actor_data->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000));
             break;
@@ -776,12 +760,10 @@ void choose_grineut_move(ActorRecord *move_data, ObjectPosition *context, Sprite
         return;
     }
 
-    {
-        actor_data->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-        move_data->route_room = position_data->room_index;
-        actor_data->pending_turn_updates--;
-        g_dungeon_status.activity_counts.parts.pending_movement_count++;
-    }
+    actor_data->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+    move_data->route_room = position_data->room_index;
+    actor_data->pending_turn_updates--;
+    g_dungeon_status.activity_counts.parts.pending_movement_count++;
     if (actor_data->pending_turn_updates == 0) {
         actor_data->movement_queue_state &= 0x7F;
         return;
@@ -1210,6 +1192,9 @@ void cast_grineut_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
     u8 *item;
     void *node;
     SpriteFrameState *state;
+    ActorRecord *active_entity;
+    s16 sound_timer;
+    u16 anim_timer;
 
     is_special = 0;
     state = (SpriteFrameState *)(body->action_phase);
@@ -1258,50 +1243,45 @@ void cast_grineut_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
             }
         }
         if (*item != 0) {
+            s32 use_existing;
+            u8 item_id;
+
 
             body->action_state_flags &= 0xFF7F;
-            {
-                s32 use_existing;
 
-                use_existing = is_special;
-                if (use_existing) {
-                    node = primary_actor_record;
-                    actor->target = node;
-                    goto copy_existing;
-                }
+            use_existing = is_special;
+            if (use_existing) {
+                node = primary_actor_record;
+                actor->target = node;
+                goto copy_existing;
             }
 
-            {
-                u8 item_id = *item;
-                if (item_action_definitions[item_id].kind == 2) {
-                    node = actor->target;
-                    if (node != 0) {
+            item_id = *item;
+            if (item_action_definitions[item_id].kind == 2) {
+                node = actor->target;
+                if (node != 0) {
 copy_existing:
-                        {
+                    state = NODE_HEADER(node)->sprite;
+                    actor->target_tile_x = state->tile_x;
+                    actor->target_tile_y = state->tile_y;
 
-                            state = NODE_HEADER(node)->sprite;
-                            actor->target_tile_x = state->tile_x;
-                            actor->target_tile_y = state->tile_y;
-                        }
-
-                    }
-                } else {
-                    s8 x;
-                    s8 y;
-
-                    actor->target = scan_actor_along_heading(
-                        actor,
-                        sprite->tile_x,
-                        sprite->tile_y,
-                        actor->facing,
-                        0x10);
-                    x = actor->target_tile_x;
-                    y = actor->target_tile_y;
-                    x = abs(x);
-                    y = abs(y);
-                    actor->target_tile_x = x;
-                    actor->target_tile_y = y;
                 }
+            } else {
+                s8 x;
+                s8 y;
+
+                actor->target = scan_actor_along_heading(
+                    actor,
+                    sprite->tile_x,
+                    sprite->tile_y,
+                    actor->facing,
+                    0x10);
+                x = actor->target_tile_x;
+                y = actor->target_tile_y;
+                x = abs(x);
+                y = abs(y);
+                actor->target_tile_x = x;
+                actor->target_tile_y = y;
             }
 
             pos[0] = ((u16)motion->x.w.i);
@@ -1322,10 +1302,8 @@ copy_existing:
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         g_dungeon_status.active_actor = 0;
-        {
-            ActorRecord *active_entity = primary_actor_record;
-            active_entity->unk_A4.halves.high--;
-        }
+        active_entity = primary_actor_record;
+        active_entity->unk_A4.halves.high--;
         advance_status_timers(actor);
         actor->pending_turn_updates = actor->pending_turn_updates - 1;
         body->unk_8C.handler = dispatch_grineut_actions;
@@ -1356,12 +1334,10 @@ copy_existing:
         return;
 
     case 3:
-        {
-            s16 sound_timer = body->unk_A8 - 1;
-            body->unk_A8 = sound_timer;
-            if (sound_timer == 0) {
-                play_sound_if_enabled(0x610);
-            }
+        sound_timer = body->unk_A8 - 1;
+        body->unk_A8 = sound_timer;
+        if (sound_timer == 0) {
+            play_sound_if_enabled(0x610);
         }
 
         if ((sprite->frame_index == 12 &&
@@ -1372,13 +1348,11 @@ copy_existing:
             body->action_state_flags |= 0x80;
         }
 
-        {
-            u16 anim_timer = body->action_timer - 1;
-            body->action_timer = anim_timer;
-            if ((s16)anim_timer <= 0) {
-                body->action_timer = 0;
-                sprite->flags &= 0xF7FF;
-            }
+        anim_timer = body->action_timer - 1;
+        body->action_timer = anim_timer;
+        if ((s16)anim_timer <= 0) {
+            body->action_timer = 0;
+            sprite->flags &= 0xF7FF;
         }
 
         if (!(sprite->flags & 0xE000)) {
@@ -1398,12 +1372,10 @@ copy_existing:
                 0);
         }
 
-        {
-            if ((g_dungeon_status.active_actor) != 0) {
-                return;
-            }
-            g_dungeon_status.activity_counts.parts.pending_action_count--;
+        if ((g_dungeon_status.active_actor) != 0) {
+            return;
         }
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
         sprite->flags &= 0xF7FF;
         body->unk_8C.handler = dispatch_grineut_actions;
         advance_status_timers(actor);
@@ -1508,17 +1480,18 @@ void settle_directional_motion_at_tile(ActorRecord *body, ObjectPosition *motion
     case 3:
         timer = (body->action_timer);
         if (timer != 0) {
-            {
-                s32 target_x = sprite->tile_x << 6;
-                s32 current_x = motion->x.w.i - 0x20;
-                motion->velocity_x.v = ((target_x - current_x) << 15) / timer;
-            }
-            {
-                s32 target_y = sprite->tile_y << 6;
-                s32 current_y = motion->y.w.i - 0x20;
-                motion->velocity_y.v =
-                    ((target_y - current_y) << 15) / body->action_timer;
-            }
+            s32 target_x;
+            s32 current_x;
+            s32 target_y;
+            s32 current_y;
+
+            target_x = sprite->tile_x << 6;
+            current_x = motion->x.w.i - 0x20;
+            motion->velocity_x.v = ((target_x - current_x) << 15) / timer;
+            target_y = sprite->tile_y << 6;
+            current_y = motion->y.w.i - 0x20;
+            motion->velocity_y.v =
+                ((target_y - current_y) << 15) / body->action_timer;
         }
 
         timer = body->action_timer - 1;
@@ -1580,6 +1553,8 @@ void update_sleeping_grineut(ActorRecord *controller, ObjectPosition *actor_inde
     DungeonGlobalStatus *dungeon_status;
     s32 actor_flags;
     s32 state;
+    DungeonGlobalStatus *dungeon_counters;
+    DungeonGlobalStatus *dungeon_counters_2;
 
     state = controller->action_phase;
     switch (state) {
@@ -1587,24 +1562,20 @@ void update_sleeping_grineut(ActorRecord *controller, ObjectPosition *actor_inde
         if (!(sprite->flags & 0xE000)) {
             return;
         }
-        {
-            sprite->frameTable = grineut_alt_direction_frames;
-            select_sprite_entry(
-                sprite,(u8)(grineut_alt_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle
-                             + actor->facing + 0x100)
-                            >> 9) & 7]),
-                0);
-        }
-        {
-            DungeonGlobalStatus *dungeon_counters;
-            dungeon_counters = &g_dungeon_status;
-            dungeon_counters->activity_counts.parts.pending_action_count--;
-        }
+        sprite->frameTable = grineut_alt_direction_frames;
+        select_sprite_entry(
+            sprite,(u8)(grineut_alt_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle
+                         + actor->facing + 0x100)
+                        >> 9) & 7]),
+            0);
+        dungeon_counters = &g_dungeon_status;
+        dungeon_counters->activity_counts.parts.pending_action_count--;
         controller->action_phase++;
         return;
 
     case 1:
         if (sprite->flags & 0xE000) {
+            u8 *facing_frames;
             void *anim_table;
             anim_table = sprite->frameTable;
             if (anim_table == grineut_frame_set_3) {
@@ -1612,14 +1583,12 @@ void update_sleeping_grineut(ActorRecord *controller, ObjectPosition *actor_inde
             } else if (anim_table == grineut_frame_set_2) {
                 sprite->frameTable = grineut_alt_direction_frames;
             }
-            {
-                u8 *facing_frames = sprite->frameTable;
-                select_sprite_entry(
-                    sprite, facing_frames[((g_game_work.view.camera_rotation.parts.viewAngle
-                           + actor->facing + 0x100)
-                          >> 9) & 7],
-                    0);
-            }
+            facing_frames = sprite->frameTable;
+            select_sprite_entry(
+                sprite, facing_frames[((g_game_work.view.camera_rotation.parts.viewAngle
+                       + actor->facing + 0x100)
+                      >> 9) & 7],
+                0);
         }
 
         if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) == 0) {
@@ -1716,11 +1685,8 @@ void update_sleeping_grineut(ActorRecord *controller, ObjectPosition *actor_inde
         if (!(sprite->flags & 0xE000)) {
             return;
         }
-        {
-            DungeonGlobalStatus *dungeon_counters;
-            dungeon_counters = &g_dungeon_status;
-            dungeon_counters->activity_counts.parts.pending_action_count--;
-        }
+        dungeon_counters_2 = &g_dungeon_status;
+        dungeon_counters_2->activity_counts.parts.pending_action_count--;
         actor->flags1C &= ~ACTOR_ASLEEP;
         sprite->frameTable = grineut_frame_set_2;
         select_sprite_entry(

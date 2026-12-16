@@ -42,17 +42,18 @@ u32 try_toggle_brainwash_status(ActorRecord *attacker, ActorRecord *target) {
                     clear_slots_of_type(target, STATUS_BRAINWASH);
                     status = 0;
                 } else {
+                    void *session;
+                    void *saved;
+
                     status = set_or_clear_actor_status_slot(target, STATUS_PLAYER_SIDE, 0x10);
                     if ((status << 0x10) < 0) {
                         goto block_error;
                     }
-                    {
-                        void *session = get_unused_text_buffer();
-                        void *saved = session;
-                        session = expand_text_control_codes(&brainwash_player_side_prefix_text, session);
-                        clear_byte_and_advance(expand_text_control_codes(&brainwash_period, append_entity_display_text(target, session)));
-                        display_text_with_fullwidth_adjustment(saved);
-                    }
+                    session = get_unused_text_buffer();
+                    saved = session;
+                    session = expand_text_control_codes(&brainwash_player_side_prefix_text, session);
+                    clear_byte_and_advance(expand_text_control_codes(&brainwash_period, append_entity_display_text(target, session)));
+                    display_text_with_fullwidth_adjustment(saved);
                 }
             }
         } else if (target->flags1C & ACTOR_PLAYER_SIDE) {

@@ -16,6 +16,7 @@ extern void func_80164BA4(void *);
 /* Set up the active object's handler and direction, then update its two linked entries. */
 void begin_multi_form_directional_script(void)
 {
+    u8 **direction_table;
     u16 unused_result;
     s32 slot;
     u16 direction;
@@ -53,13 +54,10 @@ void begin_multi_form_directional_script(void)
     object_state->facing = direction;
     direction >>= 7;
     beldo_script_timer = 0;
-    {
-        u8 **direction_table;
 
-        direction_table = beldo_directional_action_scripts;
-        direction &= 0x1C;
-        encounter_script_cursor = *(u8 **)((u8 *)direction_table + direction);
-    }
+    direction_table = beldo_directional_action_scripts;
+    direction &= 0x1C;
+    encounter_script_cursor = *(u8 **)((u8 *)direction_table + direction);
 
     do {
         entry = *(void **)(*(u8 **)(work_page + 0x3D7C) + slot * 4 + 0xAC);

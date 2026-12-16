@@ -25,13 +25,11 @@ void initialize_effect_and_adjust_value(TownPlayerRecord *object, ObjectPosition
 
     NODE_HEADER(object)->update_callback = rebuild_menu_node_list;
     initialize_actor_action_state(object, record, sprite);
-    {
-        delta = 0x10000;
-        height = record->z.v;
-        record->z.v =
-            (height + delta) - effect_init_height_offset[0];
-        register_node_if_unregistered(object, draw_entry_overlays);
-    }
+    delta = 0x10000;
+    height = record->z.v;
+    record->z.v =
+        (height + delta) - effect_init_height_offset[0];
+    register_node_if_unregistered(object, draw_entry_overlays);
 }
 
 /* Updates the record, invokes its handler, clamps values, and dispatches follow-up processing. */
@@ -61,6 +59,10 @@ void update_effect_record_and_dispatch(TownPlayerRecord *handler, ObjectPosition
 
 /* Turn the entity toward its target angle and update its directional sprite. */
 void turn_entity_toward_target(TownPlayerRecord *entity, struct ObjectPosition *transform, SpriteFrameState *sprite) {
+    void (*entity_type)();
+    s16 *flip_table;
+    u16 sprite_flags;
+    u8 *render_state;
     GameWork *input_state;
     s32 direction;
     s32 current_angle;
@@ -68,25 +70,22 @@ void turn_entity_toward_target(TownPlayerRecord *entity, struct ObjectPosition *
 
     input_state = &g_game_work;
     clear_blocked_motion(transform);
-    {
-        void (*entity_type)();
 
-        entity_type = entity->action_callback;
-        if (entity_type == update_actor_movement_and_actions && (input_state->buttons & 0x2000)) {
-            target_angle = entity->facing;
-            current_angle = entity->display_facing;
-            target_angle -= 0x200;
-            entity->display_facing = step_angle_toward(current_angle, target_angle, 0x200);
-        } else if (entity_type == update_actor_movement_and_actions && (input_state->buttons & 0x8000)) {
-            target_angle = entity->facing;
-            current_angle = entity->display_facing;
-            target_angle += 0x200;
-            entity->display_facing = step_angle_toward(current_angle, target_angle, 0x200);
-        } else {
-            current_angle = entity->display_facing;
-            target_angle = entity->facing;
-            entity->display_facing = step_angle_toward(current_angle, target_angle, 0x200);
-        }
+    entity_type = entity->action_callback;
+    if (entity_type == update_actor_movement_and_actions && (input_state->buttons & 0x2000)) {
+        target_angle = entity->facing;
+        current_angle = entity->display_facing;
+        target_angle -= 0x200;
+        entity->display_facing = step_angle_toward(current_angle, target_angle, 0x200);
+    } else if (entity_type == update_actor_movement_and_actions && (input_state->buttons & 0x8000)) {
+        target_angle = entity->facing;
+        current_angle = entity->display_facing;
+        target_angle += 0x200;
+        entity->display_facing = step_angle_toward(current_angle, target_angle, 0x200);
+    } else {
+        current_angle = entity->display_facing;
+        target_angle = entity->facing;
+        entity->display_facing = step_angle_toward(current_angle, target_angle, 0x200);
     }
     direction = view_relative_angle_sector(entity->display_facing);
     if (entity->facing_sector != direction) {
@@ -95,23 +94,18 @@ void turn_entity_toward_target(TownPlayerRecord *entity, struct ObjectPosition *
                       sprite->frame_index, 0);
         entity->facing_sector = direction;
     }
-    {
-        s16 *flip_table = town_scene_effect_flips;
-        u16 sprite_flags;
+    flip_table = town_scene_effect_flips;
 
-        if (flip_table[direction] != 0) {
-            sprite->flags |= 1;
-        } else {
-            sprite->flags &= 0xFFFE;
-        }
+    if (flip_table[direction] != 0) {
+        sprite->flags |= 1;
+    } else {
+        sprite->flags &= 0xFFFE;
     }
     step_actor_animation(sprite, 0);
-    {
-        u8 *render_state = town_position_reference_state;
+    render_state = town_position_reference_state;
 
-        copy_object_position_and_velocity(render_state, transform);
-        *(s32 *)(render_state + 8) = 0;
-    }
+    copy_object_position_and_velocity(render_state, transform);
+    *(s32 *)(render_state + 8) = 0;
 }
 
 /*
@@ -127,6 +121,8 @@ s32 compute_height_based_offset(ObjectPosition *state) {
 
 /* Updates the object and interpolates town angles before advancing the state. */
 void update_object_view_transition(TownPlayerRecord *state_arg, ObjectPosition *object) {
+    s32 shifted_ticks;
+    s32 ticks_left;
     s16 threshold;
     s32 pitch_step;
     s16 yaw;
@@ -169,21 +165,17 @@ void update_object_view_transition(TownPlayerRecord *state_arg, ObjectPosition *
     }
     ticks = state_arg->timer - 1;
     state_arg->timer = ticks;
-    {
-        s32 shifted_ticks;
-        s32 ticks_left;
-        shifted_ticks = (s32) ticks << 16;
-        ticks_left = shifted_ticks >> 16;
-        pitch_step = -0x2B0;
-        if (ticks_left <= 0) {
-            state_arg->timer = 0;
-        }
-        pitch = ticks_left > 0
-            ? (pitch_step -= town->view.camera_rotation.parts.camera_rotation_x, pitch_step /= ticks_left,
-               ((u16)town->view.camera_rotation.parts.camera_rotation_x) + pitch_step)
-        : -0x2B0;
-        town->view.camera_rotation.parts.camera_rotation_x = pitch;
+    shifted_ticks = (s32) ticks << 16;
+    ticks_left = shifted_ticks >> 16;
+    pitch_step = -0x2B0;
+    if (ticks_left <= 0) {
+        state_arg->timer = 0;
     }
+    pitch = ticks_left > 0
+        ? (pitch_step -= town->view.camera_rotation.parts.camera_rotation_x, pitch_step /= ticks_left,
+           ((u16)town->view.camera_rotation.parts.camera_rotation_x) + pitch_step)
+    : -0x2B0;
+    town->view.camera_rotation.parts.camera_rotation_x = pitch;
     if ((state_arg->timer == 0) && (town->view.camera_rotation.parts.viewAngle == target_yaw)) {
         state_arg->timer = 0;
         state_arg->action_callback = update_actor_movement_and_actions;
@@ -192,6 +184,7 @@ void update_object_view_transition(TownPlayerRecord *state_arg, ObjectPosition *
 
 /* Update actor movement, height, turning, and action state from input. */
 void update_actor_movement_and_actions(TownPlayerRecord *state, ObjectPosition *actor) {
+    s32 rounded_speed;
     GameWork *input;
     s32 speed;
     s16 height_limit;
@@ -240,17 +233,11 @@ void update_actor_movement_and_actions(TownPlayerRecord *state, ObjectPosition *
 
     speed = estimate_vector_length(actor->velocity_x.v, actor->velocity_y.v);
     if (town_movement_speed != 0) {
-        {
-            s32 speed_delta;
-            speed_delta = town_movement_speed - speed;
-            sound_period = (((speed_delta < 0 ? -speed_delta : speed_delta) * 7) / town_movement_speed) + 2;
-        }
-        {
-            u16 tick_count;
-            tick_count = input->frame_counter;
-            if ((tick_count % sound_period) == 0) {
-                SD_Call(0x60A);
-            }
+        s32 speed_delta;
+        speed_delta = town_movement_speed - speed;
+        sound_period = (((speed_delta < 0 ? -speed_delta : speed_delta) * 7) / town_movement_speed) + 2;
+        if ((input->frame_counter % sound_period) == 0) {
+            SD_Call(0x60A);
         }
     }
 
@@ -261,36 +248,29 @@ void update_actor_movement_and_actions(TownPlayerRecord *state, ObjectPosition *
             speed = (town_movement_speed * 3) / 2;
         }
     }
-    {
-        s32 rounded_speed;
-        rounded_speed = speed;
-        if (speed < 0) {
-            s32 rounding_bias;
-            rounding_bias = 0xFFFF;
-            rounded_speed = speed + rounding_bias;
-        }
-        speed = rounded_speed >> 16;
+    rounded_speed = speed;
+    if (speed < 0) {
+        s32 rounding_bias;
+        rounding_bias = 0xFFFF;
+        rounded_speed = speed + rounding_bias;
     }
+    speed = rounded_speed >> 16;
 
     if (input->buttons & 0x2000) {
-        {
-            s32 angle;
-            angle = ((u16)input->view.camera_rotation.parts.viewAngle);
-            angle = angle - 0x10;
-            angle = angle - speed;
-            input->view.camera_rotation.parts.viewAngle = angle;
-        }
+        s32 angle;
+        angle = ((u16)input->view.camera_rotation.parts.viewAngle);
+        angle = angle - 0x10;
+        angle = angle - speed;
+        input->view.camera_rotation.parts.viewAngle = angle;
         spawn_directional_effects(actor, (u16)scale_random_by_limit(1));
     }
 
     if (input->buttons & 0x8000) {
-        {
-            s32 angle;
-            angle = ((u16)input->view.camera_rotation.parts.viewAngle);
-            angle = angle + 0x10;
-            angle = angle + speed;
-            input->view.camera_rotation.parts.viewAngle = angle;
-        }
+        s32 angle;
+        angle = ((u16)input->view.camera_rotation.parts.viewAngle);
+        angle = angle + 0x10;
+        angle = angle + speed;
+        input->view.camera_rotation.parts.viewAngle = angle;
         spawn_directional_effects(actor, (u16)scale_random_by_limit(1));
     }
 
@@ -310,6 +290,8 @@ void update_actor_movement_and_actions(TownPlayerRecord *state, ObjectPosition *
 
 /* Updates the actor effect and eases scene values before advancing the state. */
 void update_actor_effect_transition(TownPlayerRecord *state, ObjectPosition *actor, struct SpriteFrameState *sprite) {
+    s32 shifted_ticks;
+    s32 ticks;
     s16 threshold;
     s32 offset_step;
     s16 angle;
@@ -344,21 +326,17 @@ void update_actor_effect_transition(TownPlayerRecord *state, ObjectPosition *act
     }
     ticks_left = state->timer - 1;
     state->timer = ticks_left;
-    {
-        s32 shifted_ticks;
-        s32 ticks;
-        shifted_ticks = (s32) ticks_left << 16;
-        ticks = shifted_ticks >> 16;
-        offset_step = -0x280;
-        if (ticks <= 0) {
-            state->timer = 0;
-        }
-        next_offset = ticks > 0
-            ? (offset_step -= scene_state->view.camera_rotation.parts.camera_rotation_x, offset_step /= ticks,
-               ((u16)scene_state->view.camera_rotation.parts.camera_rotation_x) + offset_step)
-        : -0x280;
-        scene_state->view.camera_rotation.parts.camera_rotation_x = next_offset;
+    shifted_ticks = (s32) ticks_left << 16;
+    ticks = shifted_ticks >> 16;
+    offset_step = -0x280;
+    if (ticks <= 0) {
+        state->timer = 0;
     }
+    next_offset = ticks > 0
+        ? (offset_step -= scene_state->view.camera_rotation.parts.camera_rotation_x, offset_step /= ticks,
+           ((u16)scene_state->view.camera_rotation.parts.camera_rotation_x) + offset_step)
+    : -0x280;
+    scene_state->view.camera_rotation.parts.camera_rotation_x = next_offset;
     if ((state->timer == 0) &&
         (scene_state->view.camera_rotation.parts.viewAngle == 0)) {
         if (state->state != 0) {

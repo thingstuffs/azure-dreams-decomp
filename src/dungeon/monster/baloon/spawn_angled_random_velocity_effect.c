@@ -60,19 +60,16 @@ void spawn_angled_random_velocity_effect(ObjectNodeHeader *source, u32 angle, s3
         velocity_x->velocity_x.v =
         (velocity_x->velocity_x.v +
             (direction->x * 0x1C0000));
-        {
-            s32 direction_y = direction->y;
 
-            velocity_y = effect->position;
-            velocity_y->velocity_y.v =
-            (velocity_y->velocity_y.v +
-                (direction_y * 0x1C0000));
-            base->angle = angle;
-            base->life = 0xC;
-            base->initial_life = 0xC;
-            register_node(effect, queue_projected_mesh_points_and_texture_packets);
-            base->source_color = effect_param;
-            base->displayed_color = effect_param;
-        }
+        velocity_y = effect->position;
+        velocity_y->velocity_y.v =
+        (velocity_y->velocity_y.v +
+            (direction->y * 0x1C0000));
+        base->angle = angle;
+        base->life = 0xC;
+        base->initial_life = 0xC;
+        register_node(effect, queue_projected_mesh_points_and_texture_packets);
+        base->source_color = effect_param;
+        base->displayed_color = effect_param;
     }
 }

@@ -48,19 +48,19 @@ void dispatch_blume_actions(ActorRecord *actor_in, ObjectPosition *actor_data_in
     }
 
     if (status_in->mp == 0) {
+        u8 *early_anim_table;
+
         advance_actor_pending_action(actor_in, actor_data_in, sprite_in, status_in);
         if (sprite_in->frameTable == blume_direction_frames_2) {
             return;
         }
-        {
-            u8 *early_anim_table = blume_wait_direction_frames;
-            (sprite_in->frameTable) = early_anim_table;
-            select_sprite_entry(
-                sprite_in,
-                early_anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + status_in->facing + 0x100) >> 9) & 7],
-                0);
-            return;
-        }
+        early_anim_table = blume_wait_direction_frames;
+        (sprite_in->frameTable) = early_anim_table;
+        select_sprite_entry(
+            sprite_in,
+            early_anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + status_in->facing + 0x100) >> 9) & 7],
+            0);
+        return;
     }
 
     if (status_in->flags1C & 0x200) {
@@ -77,26 +77,25 @@ void dispatch_blume_actions(ActorRecord *actor_in, ObjectPosition *actor_data_in
     }
 
     if ((g_dungeon_status.flags & 0x2000) == 0) {
+        u32 next_state;
+
         if (status_in->flags1C & 0x100) {
             begin_pushed_actor_move(actor_in, actor_data_in, sprite_in, status_in);
             return;
         }
 
-        {
-            u8 current_state = actor_in->action_id;
-            u32 next_state = 14;
+        next_state = 14;
 
-            if (current_state != next_state) {
-                anim_table = blume_direction_frames;
-                if (sprite_in->frameTable != anim_table) {
-                    (sprite_in->frameTable) = anim_table;
-                    select_sprite_entry(
-                        sprite_in,
-                        anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + status_in->facing + 0x100) >> 9) & 7],
-                        0);
-                }
-                actor_in->action_id = next_state;
+        if (actor_in->action_id != next_state) {
+            anim_table = blume_direction_frames;
+            if (sprite_in->frameTable != anim_table) {
+                (sprite_in->frameTable) = anim_table;
+                select_sprite_entry(
+                    sprite_in,
+                    anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + status_in->facing + 0x100) >> 9) & 7],
+                    0);
             }
+            actor_in->action_id = next_state;
         }
 
         actor_in->action_state_flags &= 0xFFF3;
@@ -133,18 +132,14 @@ void dispatch_blume_actions(ActorRecord *actor_in, ObjectPosition *actor_data_in
         action_flags = status_in->action_flags;
         if ((action_flags & 0x8000) == 0) {
             if (g_dungeon_status.flags & 0x2000) {
-                {
-                    ObjectNodeHeader *previous_node;
-                    void *previous_body;
-                    ActorRecord *previous_actor;
+                void *previous_body;
+                ActorRecord *previous_actor;
 
-                    previous_node = primary_actor_record->previous_actor_header;
-                    previous_body = NODE_BODY(previous_node);
-                    previous_actor = previous_body;
-                    if ((s16)check_entity_relation(
-                            status_in, previous_actor) != 0) {
-                        return;
-                    }
+                previous_body = NODE_BODY(primary_actor_record->previous_actor_header);
+                previous_actor = previous_body;
+                if ((s16)check_entity_relation(
+                        status_in, previous_actor) != 0) {
+                    return;
                 }
             }
             if ((s16)relink_hikewne_path(actor_in, actor_data_in, sprite_in, 0) == 0) {

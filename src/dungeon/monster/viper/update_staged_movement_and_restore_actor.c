@@ -123,6 +123,10 @@ void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition 
         } else {
             effect = allocate_list_node(1, &scene_object_list_anchor.next);
             if (effect != NULL) {
+                s32 texture_span;
+                s32 light_gray;
+                s32 base_gray;
+
                 effect->update_callback = &expire_node_when_counter_below_limit;
                 register_node(effect, &draw_fading_linked_quads);
                 effect_data = NODE_BODY(effect);
@@ -135,37 +139,32 @@ void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition 
                     body->unk_AC.halves.high = 0U;
                     body->unk_AC.halves.low = 0U;
                 }
-                {
-                    s32 texture_span;
-                    s32 light_gray;
-                    s32 base_gray;
 
-                    texture_span = 0x200020;
-                    light_gray = 0xC0C0C0;
-                    effect_coord = body->unk_AC.halves.low + ((u16)motion->x.w.i);
-                    body->unk_AC.halves.low = effect_coord;
-                    effect_data->x0 = effect_coord;
-                    effect_coord = body->unk_AC.halves.high + ((u16)motion->y.w.i);
-                    body->unk_AC.halves.high = effect_coord;
-                    effect_data->y0 = effect_coord;
-                    effect_coord = body->unk_B0.halves.low + ((u16)motion->z.w.i);
-                    body->unk_B0.halves.low = effect_coord;
-                    effect_data->z0 = effect_coord;
-                    effect_data->facing = actor->facing;
-                    effect_data->width = 0x10;
-                    effect_data->height = 0x10;
-                    effect_data->count = 0x10;
-                    /* BYTES: A copy through the byte field adds a temporary for the packed texture extents. */
-                    *(s32 *)&effect_data->du = texture_span;
-                    effect_data->color = light_gray;
-                    fade_steps = 6 - sprite->frame_index;
-                    base_gray = 0x141414;
-                    effect_data->color_step = (s32) ((fade_steps * 0x30303) + base_gray);
-                    effect_data->vertical = effect_vectors_a.item[sprite->frame_index - 3];
-                    effect_data->horizontal = effect_vectors_b.item[sprite->frame_index - 3];
-                    effect_data->tpage = GetTPage(0, 1, 0x2C0, 0x100);
-                    effect_data->clut = GetClut(0, 0x1F8);
-                }
+                texture_span = 0x200020;
+                light_gray = 0xC0C0C0;
+                effect_coord = body->unk_AC.halves.low + ((u16)motion->x.w.i);
+                body->unk_AC.halves.low = effect_coord;
+                effect_data->x0 = effect_coord;
+                effect_coord = body->unk_AC.halves.high + ((u16)motion->y.w.i);
+                body->unk_AC.halves.high = effect_coord;
+                effect_data->y0 = effect_coord;
+                effect_coord = body->unk_B0.halves.low + ((u16)motion->z.w.i);
+                body->unk_B0.halves.low = effect_coord;
+                effect_data->z0 = effect_coord;
+                effect_data->facing = actor->facing;
+                effect_data->width = 0x10;
+                effect_data->height = 0x10;
+                effect_data->count = 0x10;
+                /* BYTES: A copy through the byte field adds a temporary for the packed texture extents. */
+                *(s32 *)&effect_data->du = texture_span;
+                effect_data->color = light_gray;
+                fade_steps = 6 - sprite->frame_index;
+                base_gray = 0x141414;
+                effect_data->color_step = (s32) ((fade_steps * 0x30303) + base_gray);
+                effect_data->vertical = effect_vectors_a.item[sprite->frame_index - 3];
+                effect_data->horizontal = effect_vectors_b.item[sprite->frame_index - 3];
+                effect_data->tpage = GetTPage(0, 1, 0x2C0, 0x100);
+                effect_data->clut = GetClut(0, 0x1F8);
             }
         }
         ticks_left = body->action_timer - 1;

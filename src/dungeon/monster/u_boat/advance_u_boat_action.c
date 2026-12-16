@@ -85,20 +85,15 @@ void advance_u_boat_action(ActorRecord *action, ObjectPosition *context, SpriteF
             return;
         }
         if ((has_pending_actor_or_turn_action(entity) << 16) != 0) {
+            void *previous_body;
+            ActorRecord *previous_actor;
             ActorRecord *owner = primary_actor_record;
 
-            {
-                ObjectNodeHeader *previous_node;
-                void *previous_body;
-                ActorRecord *previous_actor;
-
-                previous_node = owner->previous_actor_header;
-                previous_body = NODE_BODY(previous_node);
-                previous_actor = previous_body;
-                if ((check_entity_relation(entity,
-                        previous_actor) << 16) != 0) {
-                    return;
-                }
+            previous_body = NODE_BODY(owner->previous_actor_header);
+            previous_actor = previous_body;
+            if ((check_entity_relation(entity,
+                    previous_actor) << 16) != 0) {
+                return;
             }
         }
         update_actor_status_and_mp(entity);

@@ -384,6 +384,7 @@ void create_actor_action_effect(ActorRecord *source_object, ObjectPosition *sour
         return;
     }
     if (actor->target_tile_x < 0) {
+        SpriteFrameState *source_data;
         s32 tile_x, tile_y;
         actor->target_tile_x = -actor->target_tile_x;
         if (actor->target_tile_y < 0) {
@@ -394,12 +395,10 @@ void create_actor_action_effect(ActorRecord *source_object, ObjectPosition *sour
         tile_y = actor->target_tile_y;
         effect_position->y.w.i = (tile_y << 6) + 0x20;
         effect_position->z.w.i = source_pos->z.w.i;
-        {
-            SpriteFrameState *source_data = NODE_HEADER(source_object)->sprite;
-            if (resolve_record_orientation_or_fallback(source_data->source, source_data, &pos_offset, 0) != 0) {
-                effect_position->z.w.i = effect_position->z.w.i + pos_offset.vz;
-                return;
-            }
+        source_data = NODE_HEADER(source_object)->sprite;
+        if (resolve_record_orientation_or_fallback(source_data->source, source_data, &pos_offset, 0) != 0) {
+            effect_position->z.w.i = effect_position->z.w.i + pos_offset.vz;
+            return;
         }
         effect_position->z.w.i = effect_position->z.w.i - 0x28;
     }

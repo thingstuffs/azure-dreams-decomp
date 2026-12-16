@@ -208,6 +208,18 @@ s32 queue_shaded_line_segments(RadialTargetSpellBody *unused_0, ObjectPosition *
   scratch->ordering_table = &initial_ctx->orderTag[GPU_ORDER_DEPTH_BASE];
   do
   {
+    s32 shade_scale;
+    s32 saved_shade_scale;
+    ObjectPosition *origin_bytes;
+    s32 point_component;
+    s32 coord_offset;
+    SVECTOR *start_vertex;
+    SVECTOR *end_vertex;
+    SpriteScratchScreenPoint *start_screen;
+    SpriteScratchScreenPoint *end_screen;
+    s32 *projection_aux;
+    s32 *projection_flags;
+    s32 depth_sum;
     s32 phase_offset = phase;
     s32 color_index = segment + phase_offset;
     s32 biased_index = color_index;
@@ -233,68 +245,57 @@ s32 queue_shaded_line_segments(RadialTargetSpellBody *unused_0, ObjectPosition *
     line_prim->code = line_code;
     phase_offset = (wide_product.word.hi - -(s32)globals_page) >> 7;
     globals_page = (u8 *)(phase_offset - color_phase);
+    shade_scale = (s32)globals_page;
+    saved_shade_scale = shade_scale;
+    globals_page = (u8 *)((s32)globals_page * shaded_line_color_scale_table[color_index % 16]);
+    phase_offset = (s32)globals_page >> 18;
+    globals_page = (u8 *)saved_shade_scale;
+    initial_z = color_index + 1;
+    biased_index_2 = initial_z;
+    line_prim->g0 = intensity;
+    line_prim->r0 = phase_offset;
+    line_prim->b0 = phase_offset;
+    if (initial_z < 0)
     {
-      s32 shade_scale = (s32)globals_page;
-      s32 saved_shade_scale = shade_scale;
-      globals_page = (u8 *)((s32)globals_page * shaded_line_color_scale_table[color_index % 16]);
-      phase_offset = (s32)globals_page >> 18;
-      globals_page = (u8 *)saved_shade_scale;
-      initial_z = color_index + 1;
-      biased_index_2 = initial_z;
-      line_prim->g0 = intensity;
-      line_prim->r0 = phase_offset;
-      line_prim->b0 = phase_offset;
-      if (initial_z < 0)
-      {
-        biased_index_2 = color_index + 16;
-      }
-      globals_page = (u8 *)((s32)globals_page * shaded_line_color_scale_table[initial_z - ((biased_index_2 >> 4) << 4)]);
-      line_prim->g1 = intensity;
-      phase_offset = (s32)globals_page >> 18;
-      line_prim->r1 = phase_offset;
-      line_prim->b1 = phase_offset;
+      biased_index_2 = color_index + 16;
     }
-    {
-      ObjectPosition *origin_bytes = origin;
-      s32 point_component;
-      s32 coord_offset;
-      point_component = point_base[segment];
-      coord_offset = point_component * (s16) point_scale;
-      coord_offset >>= 8;
-      scratch->vertices[0].vx = origin_bytes->x.w.i + coord_offset;
-      point_component = point_base[segment + 1];
-      coord_offset = point_component * (s16) point_scale;
-      coord_offset >>= 8;
-      scratch->vertices[1].vx = origin_bytes->x.w.i + coord_offset;
-      point_component = point_base[segment + 0x11];
-      coord_offset = point_component * (s16) point_scale;
-      coord_offset >>= 8;
-      scratch->vertices[0].vy = origin_bytes->y.w.i + coord_offset;
-      point_component = point_base[segment + 0x12];
-      coord_offset = point_component * (s16) point_scale;
-      coord_offset >>= 8;
-      scratch->vertices[1].vy = origin_bytes->y.w.i + coord_offset;
-    }
-    {
-      SVECTOR *start_vertex = &scratch->vertices[0];
-      SVECTOR *end_vertex = &scratch->vertices[1];
-      SpriteScratchScreenPoint *start_screen = &scratch->screen[0];
-      SpriteScratchScreenPoint *end_screen = &scratch->screen[1];
-      s32 *projection_aux = &scratch->depth_cue;
-      s32 *projection_flags = &scratch->gte_flag;
-      scratch->start_depth = RotTransPers(start_vertex, start_screen, projection_aux, projection_flags);
-      scratch->end_depth = RotTransPers(end_vertex, end_screen, projection_aux, projection_flags);
-    }
+    globals_page = (u8 *)((s32)globals_page * shaded_line_color_scale_table[initial_z - ((biased_index_2 >> 4) << 4)]);
+    line_prim->g1 = intensity;
+    phase_offset = (s32)globals_page >> 18;
+    line_prim->r1 = phase_offset;
+    line_prim->b1 = phase_offset;
+    origin_bytes = origin;
+    point_component = point_base[segment];
+    coord_offset = point_component * (s16) point_scale;
+    coord_offset >>= 8;
+    scratch->vertices[0].vx = origin_bytes->x.w.i + coord_offset;
+    point_component = point_base[segment + 1];
+    coord_offset = point_component * (s16) point_scale;
+    coord_offset >>= 8;
+    scratch->vertices[1].vx = origin_bytes->x.w.i + coord_offset;
+    point_component = point_base[segment + 0x11];
+    coord_offset = point_component * (s16) point_scale;
+    coord_offset >>= 8;
+    scratch->vertices[0].vy = origin_bytes->y.w.i + coord_offset;
+    point_component = point_base[segment + 0x12];
+    coord_offset = point_component * (s16) point_scale;
+    coord_offset >>= 8;
+    scratch->vertices[1].vy = origin_bytes->y.w.i + coord_offset;
+    start_vertex = &scratch->vertices[0];
+    end_vertex = &scratch->vertices[1];
+    start_screen = &scratch->screen[0];
+    end_screen = &scratch->screen[1];
+    projection_aux = &scratch->depth_cue;
+    projection_flags = &scratch->gte_flag;
+    scratch->start_depth = RotTransPers(start_vertex, start_screen, projection_aux, projection_flags);
+    scratch->end_depth = RotTransPers(end_vertex, end_screen, projection_aux, projection_flags);
     line_prim->x0 = scratch->screen[0].x;
     line_prim->y0 = scratch->screen[0].y;
     line_prim->x1 = scratch->screen[1].x;
     line_prim->y1 = scratch->screen[1].y;
-    {
-      s32 depth_sum;
-      depth_sum = scratch->start_depth;
-      depth_sum += scratch->end_depth;
-      depth = depth_sum / 2;
-    }
+    depth_sum = scratch->start_depth;
+    depth_sum += scratch->end_depth;
+    depth = depth_sum / 2;
     scratch->ot_index = depth;
     if (((u32) depth) < 0x1E0U)
     {
@@ -483,6 +484,7 @@ s32 dispatch_effect_state_handler(RadialTargetSpellBody *state_ptr, ObjectPositi
 /* Moves toward an actor or terrain target, brightens and fades linked radial effects, then removes them. */
 void update_radial_effect_toward_target(RadialTargetSpellBody *state_arg, ObjectPosition *motion_arg, SpriteFrameState *draw_info)
 {
+    s32 timer_value;
     ovl_18d0850_818B1664_WorkFrame work;
     u16 saved_y;
     SpriteFrameState *draw = draw_info;
@@ -493,6 +495,7 @@ void update_radial_effect_toward_target(RadialTargetSpellBody *state_arg, Object
     s32 color;
     u16 source_z;
     SpriteFrameState *target_info;
+    SpriteFrameState *tile_info;
     /* Position and direction entries occupy this register at different times. */
     void *binding;
     ObjectPosition *source_position;
@@ -533,29 +536,24 @@ void update_radial_effect_toward_target(RadialTargetSpellBody *state_arg, Object
     angle_update = (s16 *)state_arg + 7;
     entity = state_arg->spell.caster;
 loop_0:
-    {
-        angle_raw = angle_update[RING_HEIGHT_OFFSET] + (u16)state_arg->angleStep;
-        angle_signed = (s16)angle_raw;
-        angle_adjusted = angle_signed;
-        angle_update[RING_HEIGHT_OFFSET] = angle_raw;
-        angle_raw = angle_signed - (((angle_adjusted / 128)) << 7);
-        angle_update[RING_HEIGHT_OFFSET] = angle_raw;
-        index--;
-        angle_update--;
-    }
+    angle_raw = angle_update[RING_HEIGHT_OFFSET] + (u16)state_arg->angleStep;
+    angle_signed = (s16)angle_raw;
+    angle_adjusted = angle_signed;
+    angle_update[RING_HEIGHT_OFFSET] = angle_raw;
+    angle_raw = angle_signed - (((angle_adjusted / 128)) << 7);
+    angle_update[RING_HEIGHT_OFFSET] = angle_raw;
+    index--;
+    angle_update--;
     if (index >= 0)
         goto loop_0;
-    {
-        s32 timer_value;
 
-        timer_value = (u16)state_arg->timer;
-        timer_value++;
-        state_arg->timer = timer_value;
-        timer_value = (u16)state_arg->timer2;
-        dispatch_state = state_arg->spell.phase;
-        timer_value++;
-        state_arg->timer2 = timer_value;
-    }
+    timer_value = (u16)state_arg->timer;
+    timer_value++;
+    state_arg->timer = timer_value;
+    timer_value = (u16)state_arg->timer2;
+    dispatch_state = state_arg->spell.phase;
+    timer_value++;
+    state_arg->timer2 = timer_value;
 
     switch (dispatch_state) {
     case 0:
@@ -661,13 +659,9 @@ loop_0:
             goto reset_state;
         }
 
-        {
-            SpriteFrameState *tile_info;
-
-            tile_info = header->sprite;
-            tile_x = tile_info->tile_x;
-            tile_y = tile_info->tile_y;
-        }
+        tile_info = header->sprite;
+        tile_x = tile_info->tile_x;
+        tile_y = tile_info->tile_y;
         final_x = tile_x;
         saved_y = tile_y;
 
@@ -777,14 +771,12 @@ loop_0:
         effect_create = (ObjectNodeHeader **)((u8 *)state_arg + 36);
         effect_angle = (s32)0xFF1F0000;
 create_loop:
-        {
-            effect_create[11] =
-                create_radial_height_offset_effect(state_arg, motion_arg, effect_angle >> 16, index);
-            effect_create--;
-            effect_step = 0x190000;
-            effect_angle += effect_step;
-            index--;
-        }
+        effect_create[11] =
+            create_radial_height_offset_effect(state_arg, motion_arg, effect_angle >> 16, index);
+        effect_create--;
+        effect_step = 0x190000;
+        effect_angle += effect_step;
+        index--;
         if (index >= 0)
             goto create_loop;
         state_arg->child_updates = 0;

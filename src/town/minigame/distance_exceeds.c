@@ -19,6 +19,7 @@ static s32 state;
 
 /* Updates the object state, position, and timed target adjustments. */
 void update_proximity_triggered_object(ObjectStatePositionObject *self, ObjectPosition *position, LitMeshSprite *target) {
+    s32 countdown_2;
     register s32 phase;
     ObjectStatePositionObject *object = self;
     s32 y_limit;
@@ -26,15 +27,11 @@ void update_proximity_triggered_object(ObjectStatePositionObject *self, ObjectPo
     s32 next_value_2;
     s32 base_y;
 
-    {
-        s32 countdown;
-
-        countdown = (u16)object->countdown;
-        base_y = position->y.v;
-        phase = object->phase;
-        countdown--;
-        object->countdown = countdown;
-    }
+    countdown_2 = (u16)object->countdown;
+    base_y = position->y.v;
+    phase = object->phase;
+    countdown_2--;
+    object->countdown = countdown_2;
     next_value_2 = 0x800000;
     y_limit = base_y + next_value_2;
     switch (phase) {

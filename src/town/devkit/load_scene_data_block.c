@@ -27,16 +27,15 @@ void load_scene_data_block(s32 scene, s32 mode)
     first = rows->tag;
     sentinel = 0x80;
     if (first != sentinel) {
+        TownSceneListRow *row;
+        s32 *table;
         s32 terminator = 0x80;
         u8 *tag = &rows->tag;
 loop_0:
-        {
-            TownSceneListRow *row = (TownSceneListRow *)(tag - 1);
-            s32 index = row->key;
-            s32 *table = devkit_block_row_index_lookup;
-            row->key = table[index];
-            tag += sizeof(*row);
-        }
+        row = (TownSceneListRow *)(tag - 1);
+        table = devkit_block_row_index_lookup;
+        row->key = table[row->key];
+        tag += sizeof(*row);
         if (*tag != terminator)
             goto loop_0;
     }

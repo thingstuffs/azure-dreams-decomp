@@ -276,6 +276,12 @@ void apply_spu_voice_attributes(SpuVoiceAttr_ *attr)
 /* Read volume, pitch, addresses, and envelope settings for the first selected voice. */
 void SpuGetVoiceAttr(SpuVoiceAttr_ *voice_attr)
 {
+    u32 sign_bias;
+    u32 volume_bits;
+    u32 sign_bias_2;
+    u32 volume_bits_2;
+    u16 adsr_low;
+    u16 adsr_high;
     s32 voice_index;
     s32 voice_bit;
     S_8005FA34_ent *voice_regs;
@@ -391,16 +397,12 @@ void SpuGetVoiceAttr(SpuVoiceAttr_ *voice_attr)
 
         right_volume &= 0xFFF;
     }
-    {
-        u32 sign_bias = 0x8000;
-        u32 volume_bits = (u16) volume_or_note;
-        voice_attr->volume.left = (volume_bits < 0x4000U) ? volume_or_note : (volume_bits - sign_bias);
-    }
-    {
-        u32 sign_bias = 0x8000;
-        u32 volume_bits = (u16) right_volume;
-        voice_attr->volume.right = (volume_bits < 0x4000U) ? right_volume : (volume_bits - sign_bias);
-    }
+    sign_bias = 0x8000;
+    volume_bits = (u16) volume_or_note;
+    voice_attr->volume.left = (volume_bits < 0x4000U) ? volume_or_note : (volume_bits - sign_bias);
+    sign_bias_2 = 0x8000;
+    volume_bits_2 = (u16) right_volume;
+    voice_attr->volume.right = (volume_bits_2 < 0x4000U) ? right_volume : (volume_bits_2 - sign_bias_2);
     voice_attr->volmode.right = right_mode;
     pitch_regs = (u16 *) spu_registers;
     voice_attr->volmode.left = left_mode;
@@ -422,42 +424,38 @@ void SpuGetVoiceAttr(SpuVoiceAttr_ *voice_attr)
     voice_attr->envx = envelope_regs[voice_word + 6];
     voice_attr->addr = ((s32) envelope_regs[voice_word + 3]) << address_shift;
     voice_attr->loop_addr = ((s32) envelope_regs[voice_word + 7]) << address_shift;
-    {
-        u16 adsr_low;
-        u16 adsr_high;
 
-        adsr_low = envelope_regs[voice_word + 4];
-        adsr_high = envelope_regs[voice_word + 5];
-        if (adsr_low & 0x8000) {
-            voice_attr->a_mode = 5;
-        }
-        else {
-            voice_attr->a_mode = 1;
-        }
-        if ((adsr_high & 0xE000) == 0xC000) {
-            voice_attr->s_mode = 7;
-        }
-        else if ((adsr_high & 0xE000) == 0x8000) {
-            voice_attr->s_mode = 5;
-        }
-        else if ((adsr_high & 0xE000) == 0x4000) {
-            voice_attr->s_mode = 3;
-        }
-        else {
-            voice_attr->s_mode = 1;
-        }
-        if (adsr_high & 0x20) {
-            voice_attr->r_mode = 7;
-        }
-        else {
-            voice_attr->r_mode = 3;
-        }
-        voice_attr->ar = (s16) ((adsr_low >> 8) & 0x3F);
-        voice_attr->dr = (s16) ((adsr_low & 0xF0) >> 4);
-        voice_attr->sr = (s16) ((adsr_high >> 6) & 0x7F);
-        voice_attr->rr = (s16) (adsr_high & 0x1F);
-        voice_attr->sl = (s16) (adsr_low & 0xF);
-        voice_attr->adsr1 = adsr_low;
-        voice_attr->adsr2 = adsr_high;
+    adsr_low = envelope_regs[voice_word + 4];
+    adsr_high = envelope_regs[voice_word + 5];
+    if (adsr_low & 0x8000) {
+        voice_attr->a_mode = 5;
     }
+    else {
+        voice_attr->a_mode = 1;
+    }
+    if ((adsr_high & 0xE000) == 0xC000) {
+        voice_attr->s_mode = 7;
+    }
+    else if ((adsr_high & 0xE000) == 0x8000) {
+        voice_attr->s_mode = 5;
+    }
+    else if ((adsr_high & 0xE000) == 0x4000) {
+        voice_attr->s_mode = 3;
+    }
+    else {
+        voice_attr->s_mode = 1;
+    }
+    if (adsr_high & 0x20) {
+        voice_attr->r_mode = 7;
+    }
+    else {
+        voice_attr->r_mode = 3;
+    }
+    voice_attr->ar = (s16) ((adsr_low >> 8) & 0x3F);
+    voice_attr->dr = (s16) ((adsr_low & 0xF0) >> 4);
+    voice_attr->sr = (s16) ((adsr_high >> 6) & 0x7F);
+    voice_attr->rr = (s16) (adsr_high & 0x1F);
+    voice_attr->sl = (s16) (adsr_low & 0xF);
+    voice_attr->adsr1 = adsr_low;
+    voice_attr->adsr2 = adsr_high;
 }

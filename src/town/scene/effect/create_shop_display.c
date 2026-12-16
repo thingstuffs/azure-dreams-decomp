@@ -21,6 +21,7 @@ extern u8 menu_cursor_object_template[];
 /* Build the shop display: the root object plus three item panels and their sprites. */
 s32 create_shop_display(void)
 {
+    u8 *copy_ptr;
     RootPair roots[2];
     TownScoreCounterView *base;
     ObjectNodeHeader *obj;
@@ -102,25 +103,22 @@ s32 create_shop_display(void)
     } while (i >= 0);
 
     i = 1;
-    {
-        u8 *copy_ptr;
 
-        copy_ptr = copy_src + 1;
-        do {
-            char *dst_first;
-            char *dst_second;
+    copy_ptr = copy_src + 1;
+    do {
+        char *dst_first;
+        char *dst_second;
 
-            value = *copy_ptr;
-            copy_ptr--;
-            dst_first = roots[1].entries[0];
-            dst_second = roots[1].entries[1];
-            dst_first += i;
-            dst_second += i;
-            i--;
-            *dst_second = value;
-            *dst_first = value;
-        } while (i >= 0);
-    }
+        value = *copy_ptr;
+        copy_ptr--;
+        dst_first = roots[1].entries[0];
+        dst_second = roots[1].entries[1];
+        dst_first += i;
+        dst_second += i;
+        i--;
+        *dst_second = value;
+        *dst_first = value;
+    } while (i >= 0);
 
     i = 1;
     label_y = 0x2C;

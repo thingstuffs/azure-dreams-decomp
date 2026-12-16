@@ -135,9 +135,7 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
         if (initial_exp >= (u32) exp_limits[entity->level]) {
             level_limits = exp_limits;
             do {
-                {
-                    raise_entity_level(actor, 0);
-                }
+                raise_entity_level(actor, 0);
             } while (!((u32) level_limits[actor->level] > (u32) actor->experience));
         }
     }

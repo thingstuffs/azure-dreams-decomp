@@ -190,6 +190,7 @@ void spawn_jittered_point_child(ObjectNodeHeader *parent, s32 direction, s32 col
 
 /* Update effect motion, collisions, sprite fading and growth, and expiration. */
 void advance_colliding_particle_sprite(RandomizedPalettedSpriteBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
+    s32 accel_z;
     s32 height;
     s16 life_left;
     s32 brightness;
@@ -221,10 +222,8 @@ void advance_colliding_particle_sprite(RandomizedPalettedSpriteBody *effect, Obj
         effect->accel_y = 0;
     }
     position->z.v = (s32) (position->z.v + effect->velocity_z);
-    {
-        s32 accel_z = effect->accel_z;
-        effect->velocity_z += accel_z;
-    }
+    accel_z = effect->accel_z;
+    effect->velocity_z += accel_z;
     effect->velocity_x = (s32) ((effect->velocity_x * 0x60) / 100);
     effect->velocity_y = (s32) ((effect->velocity_y * 0x60) / 100);
     height = position->z.w.i;
@@ -842,6 +841,10 @@ void advance_particle_emitting_projectile(StagedParticleEffectBody *object, Obje
 
    /* Move the effect with collision checks, shrink its sprite, and expire it when finished. */
 void shrink_particle_emitting_projectile(StagedParticleEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
+    u16 check_x;
+    u16 check_y;
+    s32 check_z;
+    s32 height;
     u16 age;
     u16 reduced_scale_x;
     u16 reduced_scale_y;
@@ -851,20 +854,15 @@ void shrink_particle_emitting_projectile(StagedParticleEffectBody *effect, Objec
 
     position->x.v += effect->velocity_x;
     effect->velocity_x += effect->accel_x;
-    {
-        u16 check_x;
-        u16 check_y;
-        s32 check_z;
 
-        check_x = position->x.w.i;
-        check_y = position->y.w.i;
-        check_z = position->z.w.i;
-        particle_activity = 1;
-        if ((check_left_tile_and_center_height(check_x, check_y, check_z) << 0x10) != 0) {
-            position->x.v -= effect->velocity_x;
-            effect->velocity_x = 0;
-            effect->accel_x = 0;
-        }
+    check_x = position->x.w.i;
+    check_y = position->y.w.i;
+    check_z = position->z.w.i;
+    particle_activity = 1;
+    if ((check_left_tile_and_center_height(check_x, check_y, check_z) << 0x10) != 0) {
+        position->x.v -= effect->velocity_x;
+        effect->velocity_x = 0;
+        effect->accel_x = 0;
     }
     position->y.v += effect->velocity_y;
     effect->velocity_y += effect->accel_y;
@@ -876,21 +874,18 @@ void shrink_particle_emitting_projectile(StagedParticleEffectBody *effect, Objec
     }
     position->z.v += effect->velocity_z;
     effect->velocity_z += effect->accel_z;
-    {
-        s32 height;
 
-        height = position->z.w.i;
-        if (((s16)sample_terrain_surface_height((u16)position->x.w.i, (u16)position->y.w.i,
-            position->z.w.i - 4) - 0x10) < height) {
-            effect->velocity_z = 0;
-            effect->velocity_y = 0;
-            effect->velocity_x = 0;
-            position->z.w.i = (s16)sample_terrain_surface_height((u16)position->x.w.i,
-                (u16)position->y.w.i, position->z.w.i - 4)
-            - 0x11;
-            position->z.w.frac = 0;
-            effect->ticks_left = 0;
-        }
+    height = position->z.w.i;
+    if (((s16)sample_terrain_surface_height((u16)position->x.w.i, (u16)position->y.w.i,
+        position->z.w.i - 4) - 0x10) < height) {
+        effect->velocity_z = 0;
+        effect->velocity_y = 0;
+        effect->velocity_x = 0;
+        position->z.w.i = (s16)sample_terrain_surface_height((u16)position->x.w.i,
+            (u16)position->y.w.i, position->z.w.i - 4)
+        - 0x11;
+        position->z.w.frac = 0;
+        effect->ticks_left = 0;
     }
     age = effect->elapsed_ticks;
     effect->elapsed_ticks = age + 1;

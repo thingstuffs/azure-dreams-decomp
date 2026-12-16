@@ -39,18 +39,16 @@ s32 create_copied_render_object(ActorRecord *owner, ObjectPosition *source_state
         primitive->tpage_abr |= 0x20;
         select_sprite_entry(primitive, 0x38, 0);
 
-        {
-            state = object->position;
-            *state = *source_state;
-            offsets.distance[2] = 0;
-            offsets.distance[1] = 0;
-            offsets.distance[0] = 0;
-            if (resolve_record_orientation_or_fallback(render_data->source, render_data,
-                              &offsets.orientation, 0) != 0) {
-                state->x.w.i += offsets.distance[0];
-                state->y.w.i += offsets.distance[1];
-                state->z.w.i += offsets.distance[2];
-            }
+        state = object->position;
+        *state = *source_state;
+        offsets.distance[2] = 0;
+        offsets.distance[1] = 0;
+        offsets.distance[0] = 0;
+        if (resolve_record_orientation_or_fallback(render_data->source, render_data,
+                          &offsets.orientation, 0) != 0) {
+            state->x.w.i += offsets.distance[0];
+            state->y.w.i += offsets.distance[1];
+            state->z.w.i += offsets.distance[2];
         }
         return (s32)object;
     }

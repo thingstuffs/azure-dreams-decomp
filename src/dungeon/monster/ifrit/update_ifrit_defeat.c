@@ -53,6 +53,10 @@ void update_ifrit_defeat(ActorRecord *body, MovingPosition *position, SpriteFram
     u32 frames_left;
     u16 projectile_y;
     u16 projectile_z;
+    void *center_object;
+    Rect *rect_ptr;
+    SignedPair16 *center_ptr;
+    s16 center_y;
 
     rect = ifrit_texture_rects;
 
@@ -64,6 +68,13 @@ void update_ifrit_defeat(ActorRecord *body, MovingPosition *position, SpriteFram
         do {
             spawned_object = allocate_list_node(0x112, &scene_object_list_anchor.next);
             if (spawned_object != 0) {
+                u32 owner;
+                u16 source_z;
+                s32 draw_command;
+                s32 draw_zero;
+                u32 particle_color;
+                s32 draw_param;
+
                 register_node(spawned_object, project_sprite_chain);
                 spawned_object->update_callback = particle_callback;
 
@@ -76,41 +87,33 @@ void update_ifrit_defeat(ActorRecord *body, MovingPosition *position, SpriteFram
                     position->y + (random_offset & 0x3F) - 0x20;
 
                 random_offset = rand();
-                {
-                    u32 owner;
-                    u16 source_z;
-                    s32 draw_command;
-                    s32 draw_zero;
-                    u32 particle_color;
-                    s32 draw_param;
 
-                    random_offset %= body->unk_A8 + 0x60;
-                    particle_render = 0x00040404;
-                    particle_color = 0x00500000;
-                    source_z = position->z;
-                    particle_color |= 0x5050;
-                    spawned_object->position->z.w.i =
-                        source_z - random_offset - 0x10;
+                random_offset %= body->unk_A8 + 0x60;
+                particle_render = 0x00040404;
+                particle_color = 0x00500000;
+                source_z = position->z;
+                particle_color |= 0x5050;
+                spawned_object->position->z.w.i =
+                    source_z - random_offset - 0x10;
 
-                    particle_state = NODE_BODY(spawned_object);
-                    particle_state->color_step = particle_render;
-                    particle_state->lifetime = 6;
+                particle_state = NODE_BODY(spawned_object);
+                particle_state->color_step = particle_render;
+                particle_state->lifetime = 6;
 
-                    particle_render = spawned_object->sprite;
-                    owner = sprite->animation_resource;
-                    draw_command = 0x2E;
-                    particle_render->animation_resource = owner;
-                    particle_render->scale_y = 0x1000;
-                    particle_render->scale_x = 0x1000;
-                    draw_zero = 0;
-                    particle_render->flags = sprite->flags;
-                    draw_param = sprite->clut;
-                    particle_render->tpage_abr = 0x20;
-                    particle_render->color.word = particle_color;
-                    particle_render->flags |= 0xC;
-                    particle_render->clut = draw_param;
-                    select_sprite_entry(particle_render, draw_command, draw_zero);
-                }
+                particle_render = spawned_object->sprite;
+                owner = sprite->animation_resource;
+                draw_command = 0x2E;
+                particle_render->animation_resource = owner;
+                particle_render->scale_y = 0x1000;
+                particle_render->scale_x = 0x1000;
+                draw_zero = 0;
+                particle_render->flags = sprite->flags;
+                draw_param = sprite->clut;
+                particle_render->tpage_abr = 0x20;
+                particle_render->color.word = particle_color;
+                particle_render->flags |= 0xC;
+                particle_render->clut = draw_param;
+                select_sprite_entry(particle_render, draw_command, draw_zero);
             }
             particles_left--;
         } while (particles_left >= 0);
@@ -133,20 +136,14 @@ void update_ifrit_defeat(ActorRecord *body, MovingPosition *position, SpriteFram
             break;
         }
         body->unk_A8 = 0;
-        {
-            void *center_object;
-            Rect *rect_ptr;
-            SignedPair16 *center_ptr;
-            s16 center_y;
 
-            center_object = body;
-            rect_ptr = &rect;
-            center_ptr = &center;
-            center.x = rect.x + ((s16)rect.w >> 1);
-            center_y = rect.y + ((s16)rect.h >> 1);
-            center.y = center_y;
-            draw_transformed_sprite_with_clip_rect(center_object, rect_ptr, center_ptr, 1, 0);
-        }
+        center_object = body;
+        rect_ptr = &rect;
+        center_ptr = &center;
+        center.x = rect.x + ((s16)rect.w >> 1);
+        center_y = rect.y + ((s16)rect.h >> 1);
+        center.y = center_y;
+        draw_transformed_sprite_with_clip_rect(center_object, rect_ptr, center_ptr, 1, 0);
 
         entity->flags1C |= 0x10000000;
         sprite->tpage_abr = 0x60;

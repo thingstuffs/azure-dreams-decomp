@@ -30,6 +30,20 @@ void update_throw_carried_object(ActorRecord *actor, ObjectPosition *motion, Spr
     u32 mask_or_base;
     void *object_or_base;
     SpriteFrameState *init_anim;
+    s32 init_entry;
+    u8 init_frame;
+    u32 set_mask;
+    u32 linked_flags;
+    ActorRecord *linked_object;
+    ActorRecord *linked_result;
+    SpriteFrameState *active_anim;
+    u8 *active_table;
+    s32 entity_angle;
+    s32 active_entry;
+    s32 effect_duration;
+    u32 entity_flags;
+    DungeonObjectFlagPage *page;
+    PlayerRecord *player;
 
     state = actor->action_phase;
     switch (state) {
@@ -37,16 +51,12 @@ void update_throw_carried_object(ActorRecord *actor, ObjectPosition *motion, Spr
         init_anim = animation;
         motion->velocity_z.v = 0xFFEA0000;
         init_anim->frameTable = player_throw_frame_set;
-        {
-            s32 init_entry;
-            u8 init_frame;
 
-            init_entry = ((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7;
-            init_frame = player_throw_frame_set[init_entry];
-            /* MATCH: Keep the zero argument in the shared-call jump delay slot. */
-            set_sprite_animation_frame(init_anim, init_frame, 0, 1);
-            actor->action_phase++;
-        }
+        init_entry = ((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7;
+        init_frame = player_throw_frame_set[init_entry];
+        /* MATCH: Keep the zero argument in the shared-call jump delay slot. */
+        set_sprite_animation_frame(init_anim, init_frame, 0, 1);
+        actor->action_phase++;
         return;
 
     case 1:
@@ -61,63 +71,51 @@ void update_throw_carried_object(ActorRecord *actor, ObjectPosition *motion, Spr
             actor->action_phase++;
             return;
         }
-        {
-            u32 set_mask;
-            u32 linked_flags;
-            ActorRecord *linked_object;
-            ActorRecord *linked_result;
-            SpriteFrameState *active_anim;
-            u8 *active_table;
-            s32 entity_angle;
-            s32 active_entry;
-            s32 effect_duration;
-            u32 entity_flags;
-            DungeonObjectFlagPage *page;
-            PlayerRecord *player = (PlayerRecord *)actor;
+        player = (PlayerRecord *)actor;
 
-            mask_or_base = 0xFFEF0000;
-            linked_object = player->unk_124;
-            set_mask = 0x200000;
-            linked_flags = linked_object->flags1C;
-            mask_or_base |= 0xFFFF;
-            linked_flags |= set_mask;
-            linked_object->flags1C = linked_flags;
-            linked_result = player->unk_124;
-            active_anim = animation;
-            linked_result->unk_8A = action_result;
-            effect_duration = 0x78;
-            object_or_base = player->unk_124;
-            ((ActorRecord *)object_or_base)->accuracy = effect_duration;
-            object_or_base = player->unk_124;
-            ((ActorRecord *)object_or_base)->attack_bonus = 2;
-            entity_flags = entity->flags1C;
-            entity_flags &= mask_or_base;
-            /* BYTES: The held item word is reached through the page base; naming it as the held item record changes the compiled unit. */
-            mask_or_base = 0x80080000;
-            page = (DungeonObjectFlagPage *)((u8 *)mask_or_base);
-            saved_value = *(s32 *)&page->held_item;
-            object_or_base = &g_dungeon_status;
-            *(s32 *)&page->held_item = 0;
-            active_table = player_jump_frame_set;
-            entity->flags1C = entity_flags;
-            countdown = ((DungeonGlobalStatus *)object_or_base)->activity_counts.parts.pending_action_count;
-            countdown++;
-            ((DungeonGlobalStatus *)object_or_base)->activity_counts.parts.pending_action_count = countdown;
-            active_anim->frameTable = active_table;
-            active_entry = g_game_work.view.camera_rotation.parts.viewAngle;
-            entity_angle = entity->facing;
-            saved_held_item_word = saved_value;
-            active_entry += entity_angle;
-            active_entry += 0x100;
-            active_entry >>= 9;
-            active_entry &= 7;
-            set_sprite_animation_frame(active_anim, active_table[active_entry], 5, 1);
-            actor->action_phase++;
-        }
+        mask_or_base = 0xFFEF0000;
+        linked_object = player->unk_124;
+        set_mask = 0x200000;
+        linked_flags = linked_object->flags1C;
+        mask_or_base |= 0xFFFF;
+        linked_flags |= set_mask;
+        linked_object->flags1C = linked_flags;
+        linked_result = player->unk_124;
+        active_anim = animation;
+        linked_result->unk_8A = action_result;
+        effect_duration = 0x78;
+        object_or_base = player->unk_124;
+        ((ActorRecord *)object_or_base)->accuracy = effect_duration;
+        object_or_base = player->unk_124;
+        ((ActorRecord *)object_or_base)->attack_bonus = 2;
+        entity_flags = entity->flags1C;
+        entity_flags &= mask_or_base;
+        /* BYTES: The held item word is reached through the page base; naming it as the held item record changes the compiled unit. */
+        mask_or_base = 0x80080000;
+        page = (DungeonObjectFlagPage *)((u8 *)mask_or_base);
+        saved_value = *(s32 *)&page->held_item;
+        object_or_base = &g_dungeon_status;
+        *(s32 *)&page->held_item = 0;
+        active_table = player_jump_frame_set;
+        entity->flags1C = entity_flags;
+        countdown = ((DungeonGlobalStatus *)object_or_base)->activity_counts.parts.pending_action_count;
+        countdown++;
+        ((DungeonGlobalStatus *)object_or_base)->activity_counts.parts.pending_action_count = countdown;
+        active_anim->frameTable = active_table;
+        active_entry = g_game_work.view.camera_rotation.parts.viewAngle;
+        entity_angle = entity->facing;
+        saved_held_item_word = saved_value;
+        active_entry += entity_angle;
+        active_entry += 0x100;
+        active_entry >>= 9;
+        active_entry &= 7;
+        set_sprite_animation_frame(active_anim, active_table[active_entry], 5, 1);
+        actor->action_phase++;
         return;
 
     case 2:
         {
+            s32 next_entry;
             SpriteFrameState *next_anim;
 
             if (!(actor->unk_A0.parts.high & 0x10)) {
@@ -130,13 +128,10 @@ void update_throw_carried_object(ActorRecord *actor, ObjectPosition *motion, Spr
             return;
             }
             next_anim->frameTable = player_throw_followup_frames;
-            {
-                s32 next_entry;
 
-                next_entry = ((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7;
-                set_sprite_animation_frame(next_anim, player_throw_followup_frames[next_entry], 0, 1);
-                actor->action_phase++;
-            }
+            next_entry = ((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7;
+            set_sprite_animation_frame(next_anim, player_throw_followup_frames[next_entry], 0, 1);
+            actor->action_phase++;
             return;
         }
 

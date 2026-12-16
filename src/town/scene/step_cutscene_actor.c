@@ -61,15 +61,15 @@ void step_cutscene_actor(SnowballTargetBody *obj, ObjectPosition *motion, Sprite
             obj->mode = 0x20;
         }
         if (sequence->state == 0xA) {
+            s32 next_state;
+
             if (func_80071494() & 1) {
                 flag = (s32)D_80289030;
             } else {
                 flag = (s32)D_80289058;
             }
-            {
-                s32 next_state = 0x100;
-                obj->mode = (s16)next_state;
-            }
+            next_state = 0x100;
+            obj->mode = (s16)next_state;
         }
         break;
     case 0x20:

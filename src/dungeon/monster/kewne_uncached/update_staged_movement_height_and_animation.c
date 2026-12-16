@@ -22,6 +22,9 @@
 void update_staged_movement_height_and_animation(ActorRecord *motion, ObjectPosition *velocity, SpriteFrameState *sprite, ActorRecord *actor)
 {
     u8 state;
+    u32 direction_offset;
+    u16 height;
+    u16 frame_2;
 
     state = motion->action_phase;
     switch (state) {
@@ -41,13 +44,11 @@ void update_staged_movement_height_and_animation(ActorRecord *motion, ObjectPosi
         }
 
         sprite->frame_ticks -= 2;
-        {
-            u32 direction_offset = (actor->facing >> 8) & 0xE;
-            velocity->velocity_x.v -=
-                (s32)dir_step_x[direction_offset >> 1] << 16;
-            velocity->velocity_y.v -=
-                (s32)dir_step_y[direction_offset >> 1] << 16;
-        }
+        direction_offset = (actor->facing >> 8) & 0xE;
+        velocity->velocity_x.v -=
+            (s32)dir_step_x[direction_offset >> 1] << 16;
+        velocity->velocity_y.v -=
+            (s32)dir_step_y[direction_offset >> 1] << 16;
         if (sprite->flags & 0x6000) {
             sprite->frameTable = kewne_uncached_ellipse_attack_rise_direction_frames;
             select_sprite_entry(
@@ -58,8 +59,7 @@ void update_staged_movement_height_and_animation(ActorRecord *motion, ObjectPosi
         }
 
     case 2:
-    {
-        u16 height = motion->unk_A0.parts.high + 0x10;
+        height = motion->unk_A0.parts.high + 0x10;
 
         motion->unk_A0.parts.high = height;
         if ((s16)height >= 0x31) {
@@ -67,7 +67,6 @@ void update_staged_movement_height_and_animation(ActorRecord *motion, ObjectPosi
             velocity->velocity_y.v = 0;
             velocity->velocity_x.v = 0;
         }
-    }
         if (!(sprite->flags & 0x6000)) {
             return;
         }
@@ -77,13 +76,10 @@ void update_staged_movement_height_and_animation(ActorRecord *motion, ObjectPosi
         if (motion->unk_A0.parts.high < 0x30) {
             return;
         }
-        {
-            s32 current_state = motion->action_phase;
 
-            motion->action_timer = 0;
-            if (current_state == 0) {
-                return;
-            }
+        motion->action_timer = 0;
+        if (motion->action_phase == 0) {
+            return;
         }
         play_sound_if_enabled(0x808);
         motion->action_phase++;
@@ -136,14 +132,12 @@ void update_staged_movement_height_and_animation(ActorRecord *motion, ObjectPosi
             rsin((motion->action_timer) * 146) * 160 + 0x100000;
 
     case 5:
-    {
-        u16 frame = motion->action_timer + 1;
+        frame_2 = motion->action_timer + 1;
 
-        motion->action_timer = frame;
-        if ((s16)frame < 7 && !(sprite->flags & 0x8000)) {
+        motion->action_timer = frame_2;
+        if ((s16)frame_2 < 7 && !(sprite->flags & 0x8000)) {
             return;
         }
-    }
         velocity->velocity_z.v = 0;
         velocity->velocity_y.v = 0;
         velocity->velocity_x.v = 0;

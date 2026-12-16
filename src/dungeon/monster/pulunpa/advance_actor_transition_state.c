@@ -28,6 +28,13 @@ void advance_actor_transition_state(ActorRecord *owner, ObjectPosition *unused, 
     register s32 state = owner->action_phase;
     register ActorRecord *actor = work->target;
     s16 type_check;
+    ActorRecord *saved_actor;
+    ActorRecord *actor_map;
+    u16 saved_index;
+    u8 actor_index;
+    ObjectPosition *primary_table;
+    SpriteFrameState *secondary_table;
+    register SpriteFrameState *entry;
 
     switch (state) {
     case 0:
@@ -45,34 +52,26 @@ void advance_actor_transition_state(ActorRecord *owner, ObjectPosition *unused, 
         }
 
     case 1:
-        {
-            ActorRecord *saved_actor;
-            ActorRecord *actor_map;
-            u16 saved_index;
-            u8 actor_index;
-            ObjectPosition *primary_table;
-            SpriteFrameState *secondary_table;
-
-            saved_index = dungeon_actor_ring_anchor->unk_8A;
-            saved_actor = dungeon_actor_ring_anchor->target;
-            actor_index = find_linked_object_slot_index(actor);
-            primary_table = &view_reference_entity;
-            secondary_table = &reference_tile_object;
-            actor_map = dungeon_actor_ring_anchor;
-            ((u8 *)&owner->unk_A8)[1] = actor_index;
-            actor_map->unk_8A = actor_index;
-            dungeon_actor_ring_anchor->target = actor;
-            store_recalled_familiar(dungeon_actor_ring_anchor, primary_table, secondary_table, dungeon_actor_ring_anchor);
-            dungeon_actor_ring_anchor->target = saved_actor;
-            dungeon_actor_ring_anchor->unk_8A = saved_index;
-            g_dungeon_status.activity_counts.parts.pending_action_count--;
-        }
+        saved_index = dungeon_actor_ring_anchor->unk_8A;
+        saved_actor = dungeon_actor_ring_anchor->target;
+        actor_index = find_linked_object_slot_index(actor);
+        primary_table = &view_reference_entity;
+        secondary_table = &reference_tile_object;
+        actor_map = dungeon_actor_ring_anchor;
+        ((u8 *)&owner->unk_A8)[1] = actor_index;
+        actor_map->unk_8A = actor_index;
+        dungeon_actor_ring_anchor->target = actor;
+        store_recalled_familiar(dungeon_actor_ring_anchor, primary_table, secondary_table, dungeon_actor_ring_anchor);
+        dungeon_actor_ring_anchor->target = saved_actor;
+        dungeon_actor_ring_anchor->unk_8A = saved_index;
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
 
         owner->action_phase++;
         return;
 
     case 2:
         {
+            u8 *actor_slot;
             u8 *map;
             SpriteFrameState *tile;
             u8 x;
@@ -95,32 +94,27 @@ void advance_actor_transition_state(ActorRecord *owner, ObjectPosition *unused, 
             unlink_entity_node(actor);
             NODE_HEADER(actor)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
-            {
-                u8 *actor_slot;
 
-                actor_slot = ((PlayerRecord *)dungeon_actor_ring_anchor)->familiar_slot_state;
-                actor_slot[((u8 *)&owner->unk_A8)[1]] = state;
-            }
+            actor_slot = ((PlayerRecord *)dungeon_actor_ring_anchor)->familiar_slot_state;
+            actor_slot[((u8 *)&owner->unk_A8)[1]] = state;
             *(u8 *)&owner->unk_A8 = ((u8 *)&owner->unk_A8)[1] + 1;
             owner->action_phase++;
             return;
         }
 
     case 3:
-        {
-            register SpriteFrameState *entry = entry_data;
+        entry = entry_data;
 
-            spend_actor_mp(work, 0x800);
-            work->flags1C |= ACTOR_PLAYER_SIDE;
-            update_map_cell_flags_with_item_limit(entry->tile_x, entry->tile_y, 0x3000);
-            cycle_map_cell_flags(entry->tile_x, entry->tile_y, 0x300);
-            work->ai_mode = state;
-            display_record_name_message(work->target);
-            work->action_flags &= 0x7FFF;
-            owner->unk_8C.address = pulunpa_variant_action_address;
-            advance_status_timers(work);
-            work->pending_turn_updates--;
-        }
+        spend_actor_mp(work, 0x800);
+        work->flags1C |= ACTOR_PLAYER_SIDE;
+        update_map_cell_flags_with_item_limit(entry->tile_x, entry->tile_y, 0x3000);
+        cycle_map_cell_flags(entry->tile_x, entry->tile_y, 0x300);
+        work->ai_mode = state;
+        display_record_name_message(work->target);
+        work->action_flags &= 0x7FFF;
+        owner->unk_8C.address = pulunpa_variant_action_address;
+        advance_status_timers(work);
+        work->pending_turn_updates--;
 
         return;
     }

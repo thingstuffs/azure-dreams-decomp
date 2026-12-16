@@ -44,6 +44,9 @@ void advance_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, struct Ob
     elapsed_frames = trap_state->ticks_remaining + 1;
     trap_state->ticks_remaining = elapsed_frames;
     if ((elapsed_frames >= 0x41) || ((animation_in = (void *)(u32)(animation->flags & 0x8000), (u32)animation_in) != 0)) {
+        s32 global_flags_2;
+        u16 removal_flags;
+
         if (actor == dungeon_actor_ring_anchor) {
             DungeonFloorGenerationState *trap_counts;
             u8 transition_id;
@@ -69,49 +72,35 @@ void advance_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, struct Ob
                 mark_sprite_resources_for_purge();
             }
         } else {
-            {
-                s32 tile_x;
-                s32 tile_y;
-                s32 actor_flags;
+            s32 tile_x;
+            s32 tile_y;
+            DungeonObjectFlagPage *status_page;
+            u16 actor_count;
 
-                actor_flags = actor->flags1C;
-                tile_x = actor_data->tile_x;
-                tile_y = actor_data->tile_y;
-                tile_mask = 0x3000;
-                if (actor_flags & 0x2000) {
-                    tile_mask = 0x300;
-                }
-                update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);
+            tile_x = actor_data->tile_x;
+            tile_y = actor_data->tile_y;
+            tile_mask = 0x3000;
+            if (actor->flags1C & 0x2000) {
+                tile_mask = 0x300;
             }
+            update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);
             detach_record_and_update_slot_state(actor);
             unlink_entity_node(actor);
-            {
-                DungeonObjectFlagPage *status_page;
-                DungeonGlobalStatus *actor_counts;
-                s32 global_flags;
-                u16 actor_count;
 
-                /* BYTES: Keep the page base for the object flag word. */
-                status_page = (DungeonObjectFlagPage *)0x80080000;
-                actor_counts = &g_dungeon_status;
-                NODE_HEADER(actor)->flags |= NODE_REMOVE;
-                global_flags = status_page->objects.flags | 0x8000;
-                actor_count = actor_counts->activity_counts.parts.pending_action_count;
-                actor_count--;
-                status_page->objects.flags = global_flags;
-                actor_counts->activity_counts.parts.pending_action_count = actor_count;
-            }
+            /* BYTES: Keep the page base for the object flag word. */
+            status_page = (DungeonObjectFlagPage *)0x80080000;
+            NODE_HEADER(actor)->flags |= NODE_REMOVE;
+            actor_count = g_dungeon_status.activity_counts.parts.pending_action_count;
+            actor_count--;
+            status_page->objects.flags = (status_page->objects.flags | 0x8000);
+            g_dungeon_status.activity_counts.parts.pending_action_count = actor_count;
         }
-        {
-            s32 global_flags;
-            u16 removal_flags;
 
-            removal_flags = NODE_HEADER(trap_state)->flags;
-            NODE_HEADER(trap_state)->flags = removal_flags | 0x8000;
-            global_flags = object_flag_block.flags;
-            global_flags |= 0x8000;
-            object_flag_block.flags = global_flags;
-        }
+        removal_flags = NODE_HEADER(trap_state)->flags;
+        NODE_HEADER(trap_state)->flags = removal_flags | 0x8000;
+        global_flags_2 = object_flag_block.flags;
+        global_flags_2 |= 0x8000;
+        object_flag_block.flags = global_flags_2;
     }
 }
 /* The incoming animation parameter is reused for the masked condition value.

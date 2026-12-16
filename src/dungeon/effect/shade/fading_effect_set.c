@@ -111,6 +111,10 @@ void animate_spiral_grayscale_effect(CoordinateSpriteObjectBody *effect, ObjectP
     u16 angular_speed;
     LinkedPathEffectBody *effect_data;
     s16 state;
+    s32 next_state;
+    s32 next_state_3;
+    s32 next_state_2;
+    ObjectFlagBlock *global_flags;
 
     effect_data = effect->owner;
     effect_data->active++;
@@ -124,13 +128,10 @@ void animate_spiral_grayscale_effect(CoordinateSpriteObjectBody *effect, ObjectP
         if (effect->phase_ticks < 8) {
             return;
         }
-        {
-            s32 next_state;
-            next_state = effect->phase + 1;
-            effect->phase_ticks = 0;
+        next_state = effect->phase + 1;
+        effect->phase_ticks = 0;
 
-            effect->phase = next_state;
-        }
+        effect->phase = next_state;
         return;
     case 1:
         grow_point = 0;
@@ -160,13 +161,10 @@ void animate_spiral_grayscale_effect(CoordinateSpriteObjectBody *effect, ObjectP
         if (effect->phase_ticks < 0x20) {
             return;
         }
-        {
-            s32 next_state;
-            next_state = effect->phase + 1;
-            effect->phase_ticks = 0;
+        next_state_3 = effect->phase + 1;
+        effect->phase_ticks = 0;
 
-            effect->phase = next_state;
-        }
+        effect->phase = next_state_3;
         return;
     case 2:
         grow_point = 0;
@@ -195,23 +193,17 @@ void animate_spiral_grayscale_effect(CoordinateSpriteObjectBody *effect, ObjectP
         if (effect->phase_ticks < 8) {
             return;
         }
-        {
-            s32 next_state;
-            next_state = effect->phase + 1;
-            effect->phase_ticks = 0;
+        next_state_2 = effect->phase + 1;
+        effect->phase_ticks = 0;
 
-            effect->phase = next_state;
-        }
+        effect->phase = next_state_2;
         return;
     case 3:
 
         effect->owner->ready = 1;
         NODE_HEADER(effect)->flags |= 0x8000;
-        {
-            ObjectFlagBlock *global_flags;
-            global_flags = &object_flag_block;
-            global_flags->flags |= 0x8000;
-        }
+        global_flags = &object_flag_block;
+        global_flags->flags |= 0x8000;
         return;
     default:
         effect->phase = 3;
@@ -337,6 +329,23 @@ s32 interpolate_shade_and_queue_line(LinkedPathEffectBody *line_data, SpriteFram
     s32 result;
     u32 *ordering_table;
     GpuContext *render_ctx = g_game_work.draw_buffer;
+    s32 x0;
+    s32 mask;
+    s32 y0;
+    s32 z0;
+    s32 step_x;
+    s32 step_y;
+    s32 end_z_3;
+    s32 level;
+    s32 x0_2;
+    s32 mask_2;
+    s32 y0_2;
+    s32 z0_2;
+    s32 step_x_2;
+    s32 step_y_2;
+    s32 end_z_2;
+    s32 k;
+    s32 k23;
 
     scratch->ordering_table = &render_ctx->orderTag[GPU_ORDER_DEPTH_BASE];
     packet = render_ctx->packetCursor;
@@ -363,15 +372,6 @@ s32 interpolate_shade_and_queue_line(LinkedPathEffectBody *line_data, SpriteFram
     case 5:
     case 6:
 
-    {
-        s32 x0;
-        s32 mask;
-        s32 y0;
-        s32 z0;
-        s32 step_x;
-        s32 step_y;
-        s32 end_z;
-
         coord_delta.v = first_delta_s32_s32(scratch->end_x,
             (x0 = scratch->start_x)) << 16;
         coord_delta.v >>= 3;
@@ -386,37 +386,33 @@ s32 interpolate_shade_and_queue_line(LinkedPathEffectBody *line_data, SpriteFram
         coord_delta.v >>= 3;
         coord_delta.v *= line->timer + 1;
 
-        end_z = scratch->end_z;
+        end_z_3 = scratch->end_z;
         z0 = scratch->start_z;
         step_y = coord_delta.w.i;
-        coord_delta.w.i = end_z - z0;
+        coord_delta.w.i = end_z_3 - z0;
         coord_delta.v &= mask;
         scratch->end_y = y0 + step_y;
         coord_delta.v >>= 3;
         coord_delta.v *= line->timer + 1;
         z0 += coord_delta.w.i;
         scratch->end_z = z0;
-    }
-        {
-            s32 level;
 
-            bit_mask = line->timer;
-            multiplier = 15;
-            level = bit_mask + 1;
-            line_red = (level * multiplier);
-            multiplier = 23;
-            coord_y = level * multiplier;
-            level = 0x40;
-            packet->r0 = level;
-            packet->g0 = level;
-            packet->b0 = level;
-            level -= (7 - bit_mask) * 8;
-            multiplier = line_red + 0x40;
-            packet->g1 = level;
-            packet->r1 = multiplier;
-            multiplier = coord_y + 0x40;
-            packet->b1 = multiplier;
-        }
+        bit_mask = line->timer;
+        multiplier = 15;
+        level = bit_mask + 1;
+        line_red = (level * multiplier);
+        multiplier = 23;
+        coord_y = level * multiplier;
+        level = 0x40;
+        packet->r0 = level;
+        packet->g0 = level;
+        packet->b0 = level;
+        level -= (7 - bit_mask) * 8;
+        multiplier = line_red + 0x40;
+        packet->g1 = level;
+        packet->r1 = multiplier;
+        multiplier = coord_y + 0x40;
+        packet->b1 = multiplier;
         break;
     case 7:
 
@@ -435,61 +431,47 @@ s32 interpolate_shade_and_queue_line(LinkedPathEffectBody *line_data, SpriteFram
     case 13:
     case 14:
 
-    {
-        s32 x0;
-        s32 mask;
-        s32 y0;
-        s32 z0;
-        s32 step_x;
-        s32 step_y;
-        s32 end_z;
-
         coord_delta.v = first_delta_s32_s32(scratch->end_x,
-            (x0 = scratch->start_x)) << 16;
+            (x0_2 = scratch->start_x)) << 16;
         coord_delta.v >>= 3;
         coord_delta.v *= line->timer - 7;
 
-        y0 = scratch->start_y;
-        mask = 0xFFFF0000;
-        step_x = (coord_delta.v & mask) >> 16;
-        coord_delta.w.i = scratch->end_y - y0;
-        coord_delta.v &= mask;
-        scratch->start_x = x0 + step_x;
+        y0_2 = scratch->start_y;
+        mask_2 = 0xFFFF0000;
+        step_x_2 = (coord_delta.v & mask_2) >> 16;
+        coord_delta.w.i = scratch->end_y - y0_2;
+        coord_delta.v &= mask_2;
+        scratch->start_x = x0_2 + step_x_2;
         coord_delta.v >>= 3;
         coord_delta.v *= line->timer - 7;
 
-        end_z = scratch->end_z;
-        z0 = scratch->start_z;
-        step_y = coord_delta.w.i;
-        coord_delta.w.i = end_z - z0;
-        coord_delta.v &= mask;
-        scratch->start_y = y0 + step_y;
+        end_z_2 = scratch->end_z;
+        z0_2 = scratch->start_z;
+        step_y_2 = coord_delta.w.i;
+        coord_delta.w.i = end_z_2 - z0_2;
+        coord_delta.v &= mask_2;
+        scratch->start_y = y0_2 + step_y_2;
         coord_delta.v >>= 3;
         coord_delta.v *= line->timer - 7;
-        z0 += coord_delta.w.i;
-        scratch->start_z = z0;
-    }
-        {
-            s32 k;
-            s32 k23;
+        z0_2 += coord_delta.w.i;
+        scratch->start_z = z0_2;
 
-            coord_y = line->timer;
-            k = 15;
-            bit_mask = coord_y - 7;
-            line_red = (bit_mask * k);
-            k23 = 23;
-            bit_mask *= k23;
-            packet->g1 = 0;
-            packet->g0 = (k - coord_y) * 8;
-            multiplier = 0x7F;
-            packet->r1 = multiplier;
-            multiplier = 0xFF;
-            packet->b1 = multiplier;
-            multiplier = line_red + 0x40;
-            packet->r0 = multiplier;
-            multiplier = bit_mask + 0x40;
-            packet->b0 = multiplier;
-        }
+        coord_y = line->timer;
+        k = 15;
+        bit_mask = coord_y - 7;
+        line_red = (bit_mask * k);
+        k23 = 23;
+        bit_mask *= k23;
+        packet->g1 = 0;
+        packet->g0 = (k - coord_y) * 8;
+        multiplier = 0x7F;
+        packet->r1 = multiplier;
+        multiplier = 0xFF;
+        packet->b1 = multiplier;
+        multiplier = line_red + 0x40;
+        packet->r0 = multiplier;
+        multiplier = bit_mask + 0x40;
+        packet->b0 = multiplier;
         break;
     }
 
@@ -535,6 +517,7 @@ void move_linked_effect_along_path(LinkedPathEffectBody *input_ctrl, ObjectPosit
 {
     ActorRecord *root;
     ObjectNodeHeader *root_prefix;
+    Fixed1616 *target_2;
     /* The target sprite and direction step share one temporary. */
     void *lookup;
     SpriteFrameState *target_sprite;
@@ -639,6 +622,13 @@ void move_linked_effect_along_path(LinkedPathEffectBody *input_ctrl, ObjectPosit
         end_y = cell_y;
 
         do {
+            s16 *step_x;
+            s16 *step_y;
+            s32 height;
+            s32 direction;
+            u16 root_z;
+            s32 direction_2;
+
             if ((s16)check_layer_offset_height(((s16)cell_x << 6) & 0xFFC0,
                 ((s16)cell_y << 6) & 0xFFC0,
                 root->ground_height,
@@ -646,23 +636,15 @@ void move_linked_effect_along_path(LinkedPathEffectBody *input_ctrl, ObjectPosit
                 break;
             }
 
-            {
-                s16 *step_x;
-                s16 *step_y;
-                s32 height;
-                s32 direction;
-                u16 root_z;
-
-                direction = (s16)input_ctrl->angle;
-                root_z = root->ground_height;
-                lookup = &dir_step_x[direction];
-                step_x = lookup;
-                height = (s16)(root_z - 32);
-                step_y = &dir_step_y[direction];
-                floor_height = sample_terrain_surface_height((((s16)cell_x + *step_x) << 6) + 32 & 0xFFE0,
-                    (((s16)cell_y + *step_y) << 6) + 32 & 0xFFE0,
-                    height);
-            }
+            direction = (s16)input_ctrl->angle;
+            root_z = root->ground_height;
+            lookup = &dir_step_x[direction];
+            step_x = lookup;
+            height = (s16)(root_z - 32);
+            step_y = &dir_step_y[direction];
+            floor_height = sample_terrain_surface_height((((s16)cell_x + *step_x) << 6) + 32 & 0xFFE0,
+                (((s16)cell_y + *step_y) << 6) + 32 & 0xFFE0,
+                height);
             if ((s16)floor_height >= 513) {
                 break;
             }
@@ -670,34 +652,26 @@ void move_linked_effect_along_path(LinkedPathEffectBody *input_ctrl, ObjectPosit
                 break;
             }
 
-            {
-                s32 direction;
-
-                direction = (s16)input_ctrl->angle;
-                steps++;
-                cell_x += dir_step_x[direction];
-                cell_y += dir_step_y[direction];
-                end_x = cell_x;
-                end_y = cell_y;
-            }
+            direction_2 = (s16)input_ctrl->angle;
+            steps++;
+            cell_x += dir_step_x[direction_2];
+            cell_y += dir_step_y[direction_2];
+            end_x = cell_x;
+            end_y = cell_y;
         } while (steps < 8);
 
-        {
-            Fixed1616 *target;
-
-            destination = input_ctrl->target;
-            target = destination;
-            target[2].v = 0;
-            target[1].v = 0;
-            input_ctrl->target[0].v = 0;
-            target[0].w.i = ((end_x << 16) >> 10) + 32;
-            target[1].w.i = ((end_y << 16) >> 10) + 32;
-            target[2].w.i = -1024;
-            target[2].w.i = sample_terrain_surface_height((u16)target[0].w.i,
-                (u16)target[1].w.i, -1024);
-            if ((s16)target[2].w.i >= 513) {
-                target[2].w.i = input_motion->z.w.i + 32;
-            }
+        destination = input_ctrl->target;
+        target_2 = destination;
+        target_2[2].v = 0;
+        target_2[1].v = 0;
+        input_ctrl->target[0].v = 0;
+        target_2[0].w.i = ((end_x << 16) >> 10) + 32;
+        target_2[1].w.i = ((end_y << 16) >> 10) + 32;
+        target_2[2].w.i = -1024;
+        target_2[2].w.i = sample_terrain_surface_height((u16)target_2[0].w.i,
+            (u16)target_2[1].w.i, -1024);
+        if ((s16)target_2[2].w.i >= 513) {
+            target_2[2].w.i = input_motion->z.w.i + 32;
         }
 
         input_motion->velocity_x.v = (input_ctrl->target[0].v - input_motion->x.v) / 15;

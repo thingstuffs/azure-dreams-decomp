@@ -29,6 +29,10 @@ void update_picket_jump_attack(ActorRecord *body, ObjectPosition *motion, Sprite
     s32 direction_x;
     s32 direction_y;
     u16 frames_left;
+    s32 target_x;
+    s32 current_x;
+    s32 target_y;
+    s32 current_y;
 
     direction_offset = (actor->facing >> 8) & 0xE;
     direction_x = dir_step_x[direction_offset >> 1];
@@ -85,18 +89,14 @@ void update_picket_jump_attack(ActorRecord *body, ObjectPosition *motion, Sprite
         body->action_state_flags &= 0xFFF7;
         return;
     case 0xFF:
-    {
-        s32 target_x = sprite->tile_x << 6;
-        s32 current_x = motion->x.w.i - 0x20;
+        target_x = sprite->tile_x << 6;
+        current_x = motion->x.w.i - 0x20;
 
         motion->velocity_x.v = (target_x - current_x) << 14;
-    }
-        {
-            s32 target_y = sprite->tile_y << 6;
-            s32 current_y = motion->y.w.i - 0x20;
+        target_y = sprite->tile_y << 6;
+        current_y = motion->y.w.i - 0x20;
 
-            motion->velocity_y.v = (target_y - current_y) << 14;
-        }
+        motion->velocity_y.v = (target_y - current_y) << 14;
         if (!(sprite->flags & 0xE000)) {
             return;
         }

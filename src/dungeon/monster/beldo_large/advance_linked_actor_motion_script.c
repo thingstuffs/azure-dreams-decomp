@@ -142,6 +142,17 @@ void advance_linked_actor_motion_script(ActorRecord *state_in, ObjectPosition *m
     S_80171D74_20 *tile_s;
     S_80171D74_21 *tile_se;
     s32 angle_tmp;
+    s32 pos_x;
+    s32 vel_x;
+    s32 pos_y;
+    s32 vel_y;
+    s32 pos_x_2;
+    s32 vel_x_2;
+    s32 pos_y_2;
+    s32 vel_y_2;
+    s32 height_offset_2;
+    u16 next_frame;
+    u16 next_frame_2;
 
     offset_table = *((&beldo_direction_steps));
     direction_table = *((&beldo_script_velocity_steps));
@@ -292,14 +303,12 @@ void advance_linked_actor_motion_script(ActorRecord *state_in, ObjectPosition *m
         }
         break;
     case 11:
-        {
-            s32 pos_x = motion_in->x.v;
-            s32 vel_x = motion_in->velocity_x.v;
-            s32 pos_y = motion_in->y.v;
-            s32 vel_y = motion_in->velocity_y.v;
-            motion_in->x.v = pos_x + vel_x;
-            motion_in->y.v = pos_y + vel_y;
-        }
+        pos_x = motion_in->x.v;
+        vel_x = motion_in->velocity_x.v;
+        pos_y = motion_in->y.v;
+        vel_y = motion_in->velocity_y.v;
+        motion_in->x.v = pos_x + vel_x;
+        motion_in->y.v = pos_y + vel_y;
         travel_frame = state_in->action_timer + 1;
         state_in->action_timer = travel_frame;
         if ((s16) travel_frame >= 0x14) {
@@ -358,25 +367,19 @@ void advance_linked_actor_motion_script(ActorRecord *state_in, ObjectPosition *m
         update_phase_driven_motion_offset(state_in, motion_in, sprite_in);
         break;
     case 17:
-        {
-            s32 pos_x = motion_in->x.v;
-            s32 vel_x = motion_in->velocity_x.v;
-            s32 pos_y = motion_in->y.v;
-            s32 vel_y = motion_in->velocity_y.v;
-            motion_in->x.v = pos_x + vel_x;
-            motion_in->y.v = pos_y + vel_y;
-        }
-        {
-            s32 height_offset;
-            u16 next_frame;
-            height_offset = (u16)state_in->height_offset.parts.high;
-            next_frame = state_in->action_timer;
-            height_offset = height_offset - 2;
-            next_frame = next_frame + 1;
-            arc_frame = next_frame;
-            state_in->action_timer = arc_frame;
-            state_in->height_offset.parts.high = height_offset;
-        }
+        pos_x_2 = motion_in->x.v;
+        vel_x_2 = motion_in->velocity_x.v;
+        pos_y_2 = motion_in->y.v;
+        vel_y_2 = motion_in->velocity_y.v;
+        motion_in->x.v = pos_x_2 + vel_x_2;
+        motion_in->y.v = pos_y_2 + vel_y_2;
+        height_offset_2 = (u16)state_in->height_offset.parts.high;
+        next_frame = state_in->action_timer;
+        height_offset_2 = height_offset_2 - 2;
+        next_frame = next_frame + 1;
+        arc_frame = next_frame;
+        state_in->action_timer = arc_frame;
+        state_in->height_offset.parts.high = height_offset_2;
         if ((s16) arc_frame >= 0x28) {
             state_in->action_timer = 0U;
             state_in->action_id = (u8) (state_in->action_id + 1);
@@ -444,23 +447,20 @@ void advance_linked_actor_motion_script(ActorRecord *state_in, ObjectPosition *m
         }
         break;
     case 22:
-        {
-            u16 next_frame;
-            if (sprite_in->frame_index == 0) {
-                sprite_in->flags = (u16) (sprite_in->flags | 0x800);
-                bounce_frame = state_in->action_timer;
-                next_frame = bounce_frame + 1;
-            } else {
-                bounce_frame = state_in->action_timer;
-                next_frame = bounce_frame + 1;
-            }
-            state_in->action_timer = next_frame;
-            if ((u32) (bounce_frame - 0xA) < 8U) {
-                state_in->unk_A0.value = (s32) (rsin(((s32) (next_frame << 0x10) >> 8) - 0xA00)
-                    << 8);
-                motion_in->z.w.i = (u16) (owner_state->ground_height
-                    - state_in->unk_A0.parts.high);
-            }
+        if (sprite_in->frame_index == 0) {
+            sprite_in->flags = (u16) (sprite_in->flags | 0x800);
+            bounce_frame = state_in->action_timer;
+            next_frame_2 = bounce_frame + 1;
+        } else {
+            bounce_frame = state_in->action_timer;
+            next_frame_2 = bounce_frame + 1;
+        }
+        state_in->action_timer = next_frame_2;
+        if ((u32) (bounce_frame - 0xA) < 8U) {
+            state_in->unk_A0.value = (s32) (rsin(((s32) (next_frame_2 << 0x10) >> 8) - 0xA00)
+                << 8);
+            motion_in->z.w.i = (u16) (owner_state->ground_height
+                - state_in->unk_A0.parts.high);
         }
         spin_frame = state_in->action_timer;
         if ((spin_frame == 0x19) || (spin_frame == 0x1E) || (spin_frame == 0x23) || (spin_frame == 0x28)) {
@@ -598,6 +598,8 @@ void advance_linked_actor_motion_script(ActorRecord *state_in, ObjectPosition *m
         frame_or_height = state_in->action_timer + 1;
         state_in->action_timer = frame_or_height;
         if ((s16) frame_or_height >= 0xA) {
+            u8 *frame_table;
+
             state_in->action_timer = 0U;
             state_in->action_id = (u8) (state_in->action_id + 1);
             frame_or_height = ((u16) motion_in->z.w.i);
@@ -615,16 +617,18 @@ void advance_linked_actor_motion_script(ActorRecord *state_in, ObjectPosition *m
                 facing_angle = quarter_turn - 0x1000;
             }
             owner_state->facing = (u16) facing_angle;
-            {
-                u8 *frame_table = sprite_in->frameTable;
+            frame_table = sprite_in->frameTable;
 
-                select_sprite_entry(sprite_in, frame_table[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + facing_angle + 0x100)
-                        >> 9) & 7], 0);
-            }
+            select_sprite_entry(sprite_in, frame_table[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + facing_angle + 0x100)
+                    >> 9) & 7], 0);
         }
         break;
     case 34:
         {
+            s16 direction_y;
+            Resource10DirectionOffset *direction_base;
+            s32 direction_x;
+
             spiral_frame = state_in->action_timer + 1;
             state_in->action_timer = spiral_frame;
             if ((spiral_frame & 3) == 3) {
@@ -638,25 +642,19 @@ void advance_linked_actor_motion_script(ActorRecord *state_in, ObjectPosition *m
                 owner_state->facing = angle_input_m;
             }
             speed = ((0x61 - state_in->action_timer) * 0x60000) / 97;
-            {
-                Resource10DirectionOffset *direction_base = (Resource10DirectionOffset *)&direction_table;
-                s32 direction_x = script_direction_at(direction_base, owner_state->facing)->x;
-                motion_in->velocity_x.v = speed * direction_x;
-                angle_tmp = (s32)&direction_table;
-                {
-                    s16 direction_y = (s16) script_direction_at((Resource10DirectionOffset *)angle_tmp, owner_state->facing)->y;
-                    motion_in->velocity_y.v = speed * direction_y;
-                }
-                motion_in->x.v += motion_in->velocity_x.v;
-                motion_in->y.v += motion_in->velocity_y.v;
-            }
+            direction_base = (Resource10DirectionOffset *)&direction_table;
+            direction_x = script_direction_at(direction_base, owner_state->facing)->x;
+            motion_in->velocity_x.v = speed * direction_x;
+            angle_tmp = (s32)&direction_table;
+            direction_y = (s16) script_direction_at((Resource10DirectionOffset *)angle_tmp, owner_state->facing)->y;
+            motion_in->velocity_y.v = speed * direction_y;
+            motion_in->x.v += motion_in->velocity_x.v;
+            motion_in->y.v += motion_in->velocity_y.v;
             if (state_in->action_timer >= 0x58) {
                 state_in->action_timer = 0U;
                 state_in->action_id = (u8) (state_in->action_id + 1);
-                {
-                    motion_in->x.w.i = ((u16)view_reference_entity.x.w.i);
-                    motion_in->y.w.i = ((u16)view_reference_entity.y.w.i);
-                }
+                motion_in->x.w.i = ((u16)view_reference_entity.x.w.i);
+                motion_in->y.w.i = ((u16)view_reference_entity.y.w.i);
             }
         }
     case 5:
@@ -724,6 +722,8 @@ shared_tail:
             break;
     }
     if (beldo_script_node != 0) {
+        u16 sprite_flags;
+
         sprite_dir = ((s32) (g_game_work.view.camera_rotation.parts.viewAngle
             + owner_state->facing + 0x100) >> 9) & 7;
         if (state_in->sprite_direction != sprite_dir) {
@@ -733,15 +733,12 @@ shared_tail:
                 sprite_in->frame_index);
             state_in->sprite_direction = sprite_dir;
         }
-        {
-            u16 sprite_flags;
-            if ((*(dir_sprite_flag + sprite_dir)) != 0) {
-                sprite_flags = sprite_in->flags | 1;
-            } else {
-                sprite_flags = sprite_in->flags & 0xFFFE;
-            }
-            sprite_in->flags = sprite_flags;
+        if ((*(dir_sprite_flag + sprite_dir)) != 0) {
+            sprite_flags = sprite_in->flags | 1;
+        } else {
+            sprite_flags = sprite_in->flags & 0xFFFE;
         }
+        sprite_in->flags = sprite_flags;
     }
     return;
 

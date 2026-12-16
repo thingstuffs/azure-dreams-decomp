@@ -50,19 +50,20 @@ void jump_tyrant_to_tile(ActorRecord *jump, ObjectPosition *motion, SpriteFrameS
         frames_left = jump->action_timer;
         jump->height_offset.value -= jump->unk_A0.value;
         if (frames_left != 0) {
-            {
-                s32 target_x = sprite->tile_x << 6;
-                s32 current_x = motion->x.w.i - 0x20;
+            s32 target_x;
+            s32 current_x;
+            s32 target_y;
+            s32 current_y;
 
-                motion->velocity_x.v = ((target_x - current_x) << 16) / frames_left;
-            }
-            {
-                s32 target_y = sprite->tile_y << 6;
-                s32 current_y = motion->y.w.i - 0x20;
+            target_x = sprite->tile_x << 6;
+            current_x = motion->x.w.i - 0x20;
 
-                motion->velocity_y.v = ((target_y - current_y) << 16) /
-                    (jump->action_timer);
-            }
+            motion->velocity_x.v = ((target_x - current_x) << 16) / frames_left;
+            target_y = sprite->tile_y << 6;
+            current_y = motion->y.w.i - 0x20;
+
+            motion->velocity_y.v = ((target_y - current_y) << 16) /
+                (jump->action_timer);
             jump->unk_A0.value += motion->velocity_z.v;
             motion->velocity_z.v += 0x60000;
         }
@@ -101,11 +102,9 @@ void jump_tyrant_to_tile(ActorRecord *jump, ObjectPosition *motion, SpriteFrameS
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, 4);
         advance_status_timers(actor);
-        {
 
-            if (g_dungeon_status.activity_counts.parts.pending_movement_count != 0) {
-                g_dungeon_status.activity_counts.parts.pending_movement_count--;
-            }
+        if (g_dungeon_status.activity_counts.parts.pending_movement_count != 0) {
+            g_dungeon_status.activity_counts.parts.pending_movement_count--;
         }
 
         actor_flags = actor->flags1C;

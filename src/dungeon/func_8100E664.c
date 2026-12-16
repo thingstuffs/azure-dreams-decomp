@@ -105,6 +105,15 @@ void restore_bank_actor_callback(PairAction *actor, ObjectPosition *motion, Spri
     SpriteFrameState *partner_sprite;
     ActorRecord *partner;
     PartnerAction *partner_actor;
+    s16 angle_or_duration;
+    s32 return_step_offset;
+    u32 restore_flags;
+    u32 restore_mask;
+    u32 restore_x;
+    u32 restore_y;
+    u32 restore_flags_2;
+    u32 restore_x_2;
+    u32 restore_y_2;
 
     partner = actor->partner;
     state = actor->phase;
@@ -211,11 +220,9 @@ void restore_bank_actor_callback(PairAction *actor, ObjectPosition *motion, Spri
         motion->velocity_x.v = 0;
         motion->velocity_z.v = -0x40000;
         play_sound_if_enabled(0x802);
-        {
-            fall_anim = 0x10;
-            anim_table1 = paired_move_fall_rise_direction_frames;
-            actor->ticks = fall_anim;
-        }
+        fall_anim = 0x10;
+        anim_table1 = paired_move_fall_rise_direction_frames;
+        actor->ticks = fall_anim;
         angle_or_count = &g_game_work.view.camera_rotation.parts.viewAngle;
         sprite->frameTable = anim_table1;
         fall_anim = ((s32) (*angle_or_count + entity->facing + 0x100) >> 9) & 7;
@@ -332,23 +339,19 @@ commit_tile_positions:
         }
         entity->flags1C = (entity->flags1C | 0x40000000);
         partner->flags1C = (partner->flags1C | 0x40000000);
-        {
-            s16 angle_or_duration;
-            s32 return_step_offset;
 
-            angle_or_duration = (u16)entity->facing;
-            motion->velocity_z.v = 0;
-            actor->ticks = 8;
-            direction = angle_or_duration >> 8;
-            return_step_offset = direction & 0xE;
-            angle_or_duration = 8;
-            motion->velocity_x.v = -(((DirectionStep *)((u8 *)dir_step_x + return_step_offset))->step << 0x16) / angle_or_duration;
-            motion->velocity_y.v = -(((DirectionStep *)((u8 *)dir_step_y + return_step_offset))->step << 0x16) / actor->ticks;
-            partner_motion->velocity_z.v = 0;
-            motion->velocity_z.v = 0;
-            actor->phase = actor->phase + 1;
-            return;
-        }
+        angle_or_duration = (u16)entity->facing;
+        motion->velocity_z.v = 0;
+        actor->ticks = 8;
+        direction = angle_or_duration >> 8;
+        return_step_offset = direction & 0xE;
+        angle_or_duration = 8;
+        motion->velocity_x.v = -(((DirectionStep *)((u8 *)dir_step_x + return_step_offset))->step << 0x16) / angle_or_duration;
+        motion->velocity_y.v = -(((DirectionStep *)((u8 *)dir_step_y + return_step_offset))->step << 0x16) / actor->ticks;
+        partner_motion->velocity_z.v = 0;
+        motion->velocity_z.v = 0;
+        actor->phase = actor->phase + 1;
+        return;
     case 4:
         return_ticks = (u16) actor->ticks - 1;
         actor->ticks = return_ticks;
@@ -378,40 +381,28 @@ commit_tile_positions:
         advance_status_timers(finish_entity);
         actor->flags = (u16) (actor->flags & 0xFFF3);
 
-        {
-            u32 restore_flags;
-            u32 restore_mask;
-            u32 restore_x;
-            u32 restore_y;
-
-            restore_flags = entity->flags1C;
-            restore_mask = 0x40000;
-            restore_flags |= restore_mask;
-            entity->flags1C = restore_flags;
-            restore_flags &= 0x2000;
-            restore_x = sprite->tile_x;
-            restore_y = sprite->tile_y;
-            restore_tile_mask = 0x3000;
-            if (restore_flags) {
-                restore_tile_mask = 0x300;
-            }
-            cycle_map_cell_flags(restore_x, restore_y, restore_tile_mask);
+        restore_flags = entity->flags1C;
+        restore_mask = 0x40000;
+        restore_flags |= restore_mask;
+        entity->flags1C = restore_flags;
+        restore_flags &= 0x2000;
+        restore_x = sprite->tile_x;
+        restore_y = sprite->tile_y;
+        restore_tile_mask = 0x3000;
+        if (restore_flags) {
+            restore_tile_mask = 0x300;
         }
-        {
-            u32 restore_flags;
-            u32 restore_x;
-            u32 restore_y;
+        cycle_map_cell_flags(restore_x, restore_y, restore_tile_mask);
 
-            restore_flags = partner->flags1C;
-            restore_x = partner_sprite->tile_x;
-            restore_y = partner_sprite->tile_y;
-            restore_flags &= 0x2000;
-            restore_partner_mask = 0x3000;
-            if (restore_flags) {
-                restore_partner_mask = 0x300;
-            }
-            cycle_map_cell_flags(restore_x, restore_y, restore_partner_mask);
+        restore_flags_2 = partner->flags1C;
+        restore_x_2 = partner_sprite->tile_x;
+        restore_y_2 = partner_sprite->tile_y;
+        restore_flags_2 &= 0x2000;
+        restore_partner_mask = 0x3000;
+        if (restore_flags_2) {
+            restore_partner_mask = 0x300;
         }
+        cycle_map_cell_flags(restore_x_2, restore_y_2, restore_partner_mask);
         anim_table3 = paired_move_idle_direction_frames;
         angle_or_count = &g_game_work.view.camera_rotation.parts.viewAngle;
         sprite->frameTable = anim_table3;

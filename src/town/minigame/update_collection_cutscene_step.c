@@ -40,6 +40,9 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
     u16 value;
     u16 flags;
     s32 i;
+    s32 lim;
+    s32 m1;
+    ObjectPosition *motion_2;
 
     switch (mode) {
     case 0:
@@ -67,6 +70,8 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
 
     case 1:
     {
+        s32 n2;
+        s32 d2;
         ObjectPosition *motion;
 
         global->facing = (((u16)global->facing) + 0x200) & 0xFFF;
@@ -81,13 +86,11 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         motion->velocity_x.v =
             ((0x420 - scene->saved_x) << 16) /
             scene->timer_or_angle;
-        {
-            s32 n2 = (0x460 - scene->saved_y) << 16;
-            s32 d2 = scene->timer_or_angle;
+        n2 = (0x460 - scene->saved_y) << 16;
+        d2 = scene->timer_or_angle;
 
-            motion->velocity_z.v = 0xFFF40000;
-            motion->velocity_y.v = n2 / d2;
-        }
+        motion->velocity_z.v = 0xFFF40000;
+        motion->velocity_y.v = n2 / d2;
         break;
     }
 
@@ -116,26 +119,22 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
     }
 
     case 3:
-    {
-        s32 lim = 0x044FFFFF;
-        s32 m1;
-        ObjectPosition *motion;
+        lim = 0x044FFFFF;
 
         work = &view_reference_entity;
-        motion = work;
-        if (motion->y.v <= lim) {
-            motion->y.v += (0x04500000 - motion->y.v) >> 1;
+        motion_2 = work;
+        if (motion_2->y.v <= lim) {
+            motion_2->y.v += (0x04500000 - motion_2->y.v) >> 1;
         }
-        m1 = motion->y.v;
+        m1 = motion_2->y.v;
         if (m1 > 0x04700000) {
-            motion->y.v = m1 + ((0x04700000 - m1) >> 1);
+            motion_2->y.v = m1 + ((0x04700000 - m1) >> 1);
         }
         global->facing = (((u16)global->facing) + 0x200) & 0xFFF;
         i = query_lowered_transform_position(work);
-        if (motion->z.w.i < i) {
+        if (motion_2->z.w.i < i) {
             break;
         }
-    }
         if (global->facing != 0x800) {
             break;
         }
@@ -181,6 +180,7 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
 
     case 6:
     {
+        s32 t;
         s32 magnitude;
         u16 old_flags;
         u16 selected_flags;
@@ -209,13 +209,11 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         pos[0].y = scene->saved_y;
         pos[1].x = scene->saved_x +
                   rsin(scene->angle) / 24;
-        {
-            s32 t = rcos(scene->angle);
+        t = rcos(scene->angle);
 
-            color[1] = 0x202020;
-            color[0] = 0x202020;
-            pos[1].y = scene->saved_y - t / 24;
-        }
+        color[1] = 0x202020;
+        color[0] = 0x202020;
+        pos[1].y = scene->saved_y - t / 24;
         if (part->state == 9) {
             stop_scene_player_and_defer_action_setup();
             apply_global_scene_value(movement_action_handler_table);

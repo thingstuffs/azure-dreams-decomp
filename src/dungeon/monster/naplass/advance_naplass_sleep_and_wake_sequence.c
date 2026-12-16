@@ -170,17 +170,13 @@ void advance_naplass_sleep_and_wake_sequence(ActorRecord *body, ObjectPosition *
                 body->unk_8C.address = naplass_action_continuation_address;
                 return;
             }
-            {
-                actor_flags = g_dungeon_status.activity_counts.parts.pending_action_count + 1;
-                g_dungeon_status.activity_counts.parts.pending_action_count = actor_flags;
-            }
+            actor_flags = g_dungeon_status.activity_counts.parts.pending_action_count + 1;
+            g_dungeon_status.activity_counts.parts.pending_action_count = actor_flags;
             body->action_phase = (u8)(body->action_phase + 1);
             return;
         }
-        {
-            actor_flags = g_dungeon_status.activity_counts.parts.pending_action_count;
-            g_dungeon_status.activity_counts.parts.pending_action_count = (u16)(actor_flags + 1);
-        }
+        actor_flags = g_dungeon_status.activity_counts.parts.pending_action_count;
+        g_dungeon_status.activity_counts.parts.pending_action_count = (u16)(actor_flags + 1);
         body->action_phase = (u8)(body->action_phase + 1);
         return;
     case 2:

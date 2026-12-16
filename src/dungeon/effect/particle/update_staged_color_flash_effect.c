@@ -41,11 +41,11 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
     SpriteSourceEntry *sprite_page;
     s16 state;
     s16 state_2;
+    u16 timer_reset;
+    u16 effect_count;
 
     owner = effect->spell.caster;
-    {
-        owner_start = NODE_HEADER(owner);
-    }
+    owner_start = NODE_HEADER(owner);
     state = effect->spell.phase;
     owner_sprite = NODE_HEADER(owner)->sprite;
     if (state != 0) {
@@ -55,6 +55,9 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
             do {
                 spawned = allocate_list_node(0x312, &scene_object_list_anchor.next);
                 if (spawned != 0) {
+                    void *texture_page;
+                    u16 flags;
+
                     particle_data = NODE_BODY(spawned);
                     sprite = spawned->sprite;
                     spawned->update_callback = fade_effect_sprite_to_black;
@@ -65,21 +68,17 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
                     spawned->position->z.v =
                         motion->z.v + (((rand() & 0x1FF) - 255) << 10);
 
-                    {
-                        u16 flags = sprite->flags;
-                        sprite->scale_y = 0x1000;
-                        sprite->scale_x = 0x1000;
-                        sprite->tpage_abr = 0x40;
-                        sprite->frame_entry = sprite_page;
-                        sprite->flags = flags | 0xC;
-                        {
-                            void *texture_page = sprite_page->source;
-                            sprite->frame_index = 0;
-                            sprite->frame_ticks = 0;
-                            sprite->color.word = 0x00404040;
-                            sprite->source = texture_page;
-                        }
-                    }
+                    flags = sprite->flags;
+                    sprite->scale_y = 0x1000;
+                    sprite->scale_x = 0x1000;
+                    sprite->tpage_abr = 0x40;
+                    sprite->frame_entry = sprite_page;
+                    sprite->flags = flags | 0xC;
+                    texture_page = sprite_page->source;
+                    sprite->frame_index = 0;
+                    sprite->frame_ticks = 0;
+                    sprite->color.word = 0x00404040;
+                    sprite->source = texture_page;
                     particle_data->owner = effect;
                     particle_data->timer = rand() & 3;
                     particle_data->brightness_step = 8;
@@ -92,6 +91,7 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
     switch (effect->spell.phase) {
     case 0:
     {
+        s32 target_x;
         ActorRecord *target;
         if ((*effect->spell.context & 0x80) == 0) {
             return;
@@ -125,50 +125,37 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
             owner->target_tile_x = sprite->tile_x;
             owner->target_tile_y = sprite->tile_y;
         }
-        {
-            if (resolve_record_orientation_or_fallback(
-                owner_start->sprite->source,
-                owner_start->sprite, &delta, 0) == 0) {
-                delta.z = 0;
-                delta.y = 0;
-                delta.x = 0;
-            }
-            {
-                s32 target_x;
-                motion->x.w.i =
-                    owner_start->position->x.w.i + delta.x;
-                motion->y.w.i =
-                    owner_start->position->y.w.i + delta.y;
-                motion->z.w.i =
-                    owner_start->position->z.w.i + delta.z;
-                effect->wait_ticks = 8;
-                {
-                    target_x = owner->target_tile_x;
-                    {
-                        motion->velocity_x.w.i =
-                            delta_axis(target_x, motion->x.w.i);
-                    }
-                }
-                motion->velocity_x.v /= (s16)effect->wait_ticks;
-                {
-                    target_x = owner->target_tile_y;
-                    {
-                        motion->velocity_y.w.i =
-                            delta_axis(target_x, motion->y.w.i);
-                    }
-                }
-                motion->velocity_y.v /= (s16)effect->wait_ticks;
-                motion->velocity_z.w.i = (s16)sample_terrain_surface_height(
-                    (u16)motion->x.w.i,
-                    (u16)motion->y.w.i,
-                    owner_start->position->z.w.i - 48) -
-                    ((u16)motion->z.w.i + 176);
-            }
-            motion->velocity_z.v /= (s16)effect->wait_ticks;
-            play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-            effect->spell.phase++;
-            return;
+        if (resolve_record_orientation_or_fallback(
+            owner_start->sprite->source,
+            owner_start->sprite, &delta, 0) == 0) {
+            delta.z = 0;
+            delta.y = 0;
+            delta.x = 0;
         }
+        motion->x.w.i =
+            owner_start->position->x.w.i + delta.x;
+        motion->y.w.i =
+            owner_start->position->y.w.i + delta.y;
+        motion->z.w.i =
+            owner_start->position->z.w.i + delta.z;
+        effect->wait_ticks = 8;
+        target_x = owner->target_tile_x;
+        motion->velocity_x.w.i =
+            delta_axis(target_x, motion->x.w.i);
+        motion->velocity_x.v /= (s16)effect->wait_ticks;
+        target_x = owner->target_tile_y;
+        motion->velocity_y.w.i =
+            delta_axis(target_x, motion->y.w.i);
+        motion->velocity_y.v /= (s16)effect->wait_ticks;
+        motion->velocity_z.w.i = (s16)sample_terrain_surface_height(
+            (u16)motion->x.w.i,
+            (u16)motion->y.w.i,
+            owner_start->position->z.w.i - 48) -
+            ((u16)motion->z.w.i + 176);
+        motion->velocity_z.v /= (s16)effect->wait_ticks;
+        play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
+        effect->spell.phase++;
+        return;
     }
 
     case 1:
@@ -180,13 +167,11 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
         if ((state << 16) > 0) {
             return;
         }
-        {
-            target_timer = 12;
-            state = effect->spell.phase;
-            effect->wait_ticks = target_timer;
-            effect->spell.phase = state + 1;
-            return;
-        }
+        target_timer = 12;
+        state = effect->spell.phase;
+        effect->wait_ticks = target_timer;
+        effect->spell.phase = state + 1;
+        return;
 
     case 2:
     {
@@ -238,6 +223,9 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
         do {
             spawned = allocate_list_node(0x312, &scene_object_list_anchor.next);
             if (spawned != 0) {
+                void *texture_page;
+                u16 flags;
+
                 particle_data = NODE_BODY(spawned);
                 sprite = spawned->sprite;
                 spawned->update_callback = fade_effect_sprite_to_black;
@@ -251,21 +239,17 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
                 spawned->position->velocity_x.w.i = (rand() & 0xF) - 8;
                 spawned->position->velocity_y.w.i = (rand() & 0xF) - 8;
                 spawned->position->velocity_z.w.i = -(rand() & 7);
-                {
-                    u16 flags = sprite->flags;
-                    sprite->scale_y = 0x1000;
-                    sprite->scale_x = 0x1000;
-                    sprite->tpage_abr = 0x60;
-                    sprite->frame_entry = fading_sprite_entries;
-                    sprite->flags = flags | 0xC;
-                    {
-                        void *texture_page = fading_sprite_entries->source;
-                        sprite->frame_index = 0;
-                        sprite->frame_ticks = 0;
-                        sprite->color.word = 0x00404040;
-                        sprite->source = texture_page;
-                    }
-                }
+                flags = sprite->flags;
+                sprite->scale_y = 0x1000;
+                sprite->scale_x = 0x1000;
+                sprite->tpage_abr = 0x60;
+                sprite->frame_entry = fading_sprite_entries;
+                sprite->flags = flags | 0xC;
+                texture_page = fading_sprite_entries->source;
+                sprite->frame_index = 0;
+                sprite->frame_ticks = 0;
+                sprite->color.word = 0x00404040;
+                sprite->source = texture_page;
                 particle_data->owner = effect;
                 particle_data->timer = rand() & 3;
                 particle_data->brightness_step = 16;
@@ -278,13 +262,11 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
         if ((state << 16) > 0) {
             return;
         }
-        {
-            u16 timer_reset = 8;
-            state_2 = effect->spell.phase;
-            effect->wait_ticks = timer_reset;
-            effect->spell.phase = state_2 + 1;
-            return;
-        }
+        timer_reset = 8;
+        state_2 = effect->spell.phase;
+        effect->wait_ticks = timer_reset;
+        effect->spell.phase = state_2 + 1;
+        return;
 
     case 4:
         state = effect->wait_ticks - 1;
@@ -296,8 +278,6 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
         return;
 
     case 5:
-    {
-        u16 effect_count;
         if (((s16)effect->flags & 0x8000) != 0) {
             effect_count = effect->flags & 0x7FFF;
             effect->flags = effect_count;
@@ -306,7 +286,6 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
         g_dungeon_status.active_actor = 0;
         NODE_HEADER(effect)->flags |= 0x8000;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
-    }
 
         return;
     }
@@ -420,6 +399,8 @@ s32 draw_layered_vertical_sprite_chain(StagedColorFlashBody *first_node)
     uv_choices[3] = 0x20;
 
     do {
+        u32 ot_tag_2;
+
         effect_node = node;
         world_pos = node->position;
         index_or_jitter = 0;
@@ -435,6 +416,8 @@ s32 draw_layered_vertical_sprite_chain(StagedColorFlashBody *first_node)
         scratch_or_height = (ProjectedXY *)(projection.endpoints[0].y - projection.endpoints[1].y);
 
         if ((u32)depth_bucket < 0x1E0) {
+            u32 ot_tag;
+
             alloc_ctx = render_state->draw_buffer;
             prim = alloc_ctx->packetCursor;
             alloc_ctx->packetCursor = (u8 *)prim + 0x34;
@@ -477,15 +460,12 @@ s32 draw_layered_vertical_sprite_chain(StagedColorFlashBody *first_node)
             prim->v2 = tex_value;
             prim->v1 = tex_value + 0x1F;
             prim->v0 = tex_value + 0x1F;
-            {
-                u32 ot_tag;
-                tag_mask = 0xFF000000;
-                setaddr(prim, getaddr(&render_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth_bucket]));
-                ot_entry = (GpuContext *)((unsigned long)ot_entry + (long)render_state->draw_buffer);
-                ot_tag = ot_entry->orderTag[GPU_ORDER_DEPTH_BASE];
-                ot_tag &= tag_mask;
-                ot_entry->orderTag[GPU_ORDER_DEPTH_BASE] = ot_tag | ((u32)prim & 0xFFFFFF);
-            }
+            tag_mask = 0xFF000000;
+            setaddr(prim, getaddr(&render_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth_bucket]));
+            ot_entry = (GpuContext *)((unsigned long)ot_entry + (long)render_state->draw_buffer);
+            ot_tag = ot_entry->orderTag[GPU_ORDER_DEPTH_BASE];
+            ot_tag &= tag_mask;
+            ot_entry->orderTag[GPU_ORDER_DEPTH_BASE] = ot_tag | ((u32)prim & 0xFFFFFF);
         }
 
         alloc_ctx_2 = render_state->draw_buffer;
@@ -532,15 +512,12 @@ s32 draw_layered_vertical_sprite_chain(StagedColorFlashBody *first_node)
         prim->y3 = tip_y;
         prim->y1 = tip_y;
 
-        {
-            u32 ot_tag;
-            tag_mask = 0xFF000000;
-            setaddr(prim, getaddr(&render_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth_bucket]));
-            ot_entry = (GpuContext *)((unsigned long)ot_entry + (long)render_state->draw_buffer);
-            ot_tag = ot_entry->orderTag[GPU_ORDER_DEPTH_BASE];
-            ot_tag &= tag_mask;
-            ot_entry->orderTag[GPU_ORDER_DEPTH_BASE] = ot_tag | ((u32)prim & 0xFFFFFF);
-        }
+        tag_mask = 0xFF000000;
+        setaddr(prim, getaddr(&render_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth_bucket]));
+        ot_entry = (GpuContext *)((unsigned long)ot_entry + (long)render_state->draw_buffer);
+        ot_tag_2 = ot_entry->orderTag[GPU_ORDER_DEPTH_BASE];
+        ot_tag_2 &= tag_mask;
+        ot_entry->orderTag[GPU_ORDER_DEPTH_BASE] = ot_tag_2 | ((u32)prim & 0xFFFFFF);
 
     } while (((next_link = NODE_HEADER(node)->chain_next) != 0) && ((node = NODE_BODY(next_link)), 1));
 
@@ -554,6 +531,7 @@ void fade_effect_sprite_to_black(FadingProjectileEffectBody *effect, ObjectPosit
     s32 z_velocity;
     s16 state;
     u16 timer;
+    u8 brightness;
 
     owner->flags |= 0x8000;
 
@@ -589,12 +567,10 @@ void fade_effect_sprite_to_black(FadingProjectileEffectBody *effect, ObjectPosit
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             return;
         }
-        {
-            u8 brightness = sprite->color.c.b - effect->brightness_step;
-            sprite->color.c.b = brightness;
-            sprite->color.c.g = brightness;
-            sprite->color.c.r = brightness;
-        }
+        brightness = sprite->color.c.b - effect->brightness_step;
+        sprite->color.c.b = brightness;
+        sprite->color.c.g = brightness;
+        sprite->color.c.r = brightness;
         break;
     }
 }

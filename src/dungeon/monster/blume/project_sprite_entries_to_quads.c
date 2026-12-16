@@ -199,25 +199,22 @@ void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPositi
                 corner3_visible = y_bound < 0x121U;
             }
             if ((first_three_visible | corner3_visible) != 0) {
+                u32 texel_count;
+                u32 texel_count_2;
+
                 packet->unk_03 = 9;
                 sprite->flags = (u16)(sprite->flags & 0x7FFF);
-                {
-                    u32 texel_count = scratch_page->uv_u_extent;
-                    u32 texel_base = scratch_page->uv_u_start;
-                    texel_count -= 1;
-                    uv_right = texel_count + texel_base;
-                }
+                texel_count = scratch_page->uv_u_extent;
+                texel_count -= 1;
+                uv_right = texel_count + scratch_page->uv_u_start;
                 scratch_page->uv_u_extent = uv_right;
                 if (uv_right & 0x100) {
                     blend_code = uv_right - 1;
                     scratch_page->uv_u_extent = blend_code;
                 }
-                {
-                    u32 texel_count = scratch_page->uv_v_extent;
-                    u32 texel_base = scratch_page->uv_v_start;
-                    texel_count -= 1;
-                    uv_right = texel_count + texel_base;
-                }
+                texel_count_2 = scratch_page->uv_v_extent;
+                texel_count_2 -= 1;
+                uv_right = texel_count_2 + scratch_page->uv_v_start;
                 scratch_page->uv_v_extent = uv_right;
                 if (uv_right & 0x100) {
                     blend_code = uv_right - 1;

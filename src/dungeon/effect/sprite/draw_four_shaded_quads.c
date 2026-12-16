@@ -55,6 +55,11 @@ s32 draw_four_shaded_quads(OffsetColorEffectBody *effect, ObjectPosition *positi
     quad_index = 0;
 
     do {
+        void *vertex0;
+        void *vertex1;
+        void *vertex2;
+        void *vertex3;
+
         render_ctx = render_state->draw_buffer;
         packet = render_ctx->packetCursor;
         render_ctx->packetCursor = packet + 1;
@@ -173,17 +178,15 @@ s32 draw_four_shaded_quads(OffsetColorEffectBody *effect, ObjectPosition *positi
             break;
         }
 
-        {
-            void *vertex0 = &scratch->vertices[0];
-            void *vertex1 = &scratch->vertices[1];
-            void *vertex2 = &scratch->vertices[2];
-            void *vertex3 = &scratch->vertices[3];
+        vertex0 = &scratch->vertices[0];
+        vertex1 = &scratch->vertices[1];
+        vertex2 = &scratch->vertices[2];
+        vertex3 = &scratch->vertices[3];
 
-            depth = RotAverage4(vertex0, vertex1, vertex2, vertex3,
-                              (s32 *)&scratch->screen[0].x, (s32 *)&scratch->screen[1].x,
-                              (s32 *)&scratch->screen[2].x, (s32 *)&scratch->screen[3].x,
-                              &scratch->depth_cue, &scratch->gte_flag);
-        }
+        depth = RotAverage4(vertex0, vertex1, vertex2, vertex3,
+                          (s32 *)&scratch->screen[0].x, (s32 *)&scratch->screen[1].x,
+                          (s32 *)&scratch->screen[2].x, (s32 *)&scratch->screen[3].x,
+                          &scratch->depth_cue, &scratch->gte_flag);
         scratch->ot_index = depth;
         packet->x0 = scratch->screen[0].x;
         packet->y0 = scratch->screen[0].y;

@@ -5,36 +5,35 @@
 
 /* Initializes fourteen objects from the source table and overrides the last two value pairs. */
 void initialize_catalog_slot_records(void) {
-    {
-        CatalogFrameEntry *source_entry;
-        ItemMenuPart **address_base;
-        ItemMenuPart **object_slot;
-        s32 entry_index = 0;
-        s16 default_first = 0x10;
-        s16 default_second = 0xE0;
+    CatalogFrameEntry *source_entry;
+    ItemMenuPart **address_base;
+    ItemMenuPart **object_slot;
+    s32 entry_index;
+    s16 default_first;
+    s16 default_second;
+    CatalogFrameEntry *source_table;
+    ItemMenuPart **object_table;
 
-        address_base = catalog_display_node_slots;
-        object_slot = address_base + 14;
-        source_entry = catalog_frame_layout;
-        do {
-            object_slot[entry_index]->handler = 0;
-            object_slot[entry_index]->position->x = source_entry[entry_index].x;
-            object_slot[entry_index]->position->y = source_entry[entry_index].y;
-            object_slot[entry_index]->vector->position.offset_x = default_first;
-            object_slot[entry_index]->vector->position.offset_y = default_second;
-            entry_index++;
-        } while (entry_index < 0xE);
-    }
+    entry_index = 0;
+    default_first = 0x10;
+    default_second = 0xE0;
 
-    {
-        CatalogFrameEntry *source_table;
-        ItemMenuPart **object_table;
+    address_base = catalog_display_node_slots;
+    object_slot = address_base + 14;
+    source_entry = catalog_frame_layout;
+    do {
+        object_slot[entry_index]->handler = 0;
+        object_slot[entry_index]->position->x = source_entry[entry_index].x;
+        object_slot[entry_index]->position->y = source_entry[entry_index].y;
+        object_slot[entry_index]->vector->position.offset_x = default_first;
+        object_slot[entry_index]->vector->position.offset_y = default_second;
+        entry_index++;
+    } while (entry_index < 0xE);
 
-        object_table = catalog_display_node_slots;
-        source_table = catalog_frame_layout;
-        object_table[26]->vector->position.offset_x = source_table[12].x;
-        object_table[26]->vector->position.offset_y = source_table[12].y;
-        object_table[27]->vector->position.offset_x = source_table[13].x;
-        object_table[27]->vector->position.offset_y = source_table[13].y;
-    }
+    object_table = catalog_display_node_slots;
+    source_table = catalog_frame_layout;
+    object_table[26]->vector->position.offset_x = source_table[12].x;
+    object_table[26]->vector->position.offset_y = source_table[12].y;
+    object_table[27]->vector->position.offset_x = source_table[13].x;
+    object_table[27]->vector->position.offset_y = source_table[13].y;
 }

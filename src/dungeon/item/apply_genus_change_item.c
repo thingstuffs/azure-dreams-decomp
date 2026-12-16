@@ -39,6 +39,11 @@ s32 apply_genus_change_item(ActorRecord *target, DungeonItemEntry *event, s16 mo
         return 0;
     }
     if ((u32)target <= 0x9FFFFFFF) {
+        ObjectNodeHeader *effect_target;
+        s32 color_mask;
+        s32 effect_code;
+        s32 event_type;
+
         display_item_status_message(target, event, mode);
         if (feed_actor_restore_mp(target, (entity_action_selectors[target->species] >> 6) & 3, 0) == 0) {
             place_actor_item(target, event);
@@ -46,36 +51,30 @@ s32 apply_genus_change_item(ActorRecord *target, DungeonItemEntry *event, s16 mo
         }
         target->flags14 &= ~ACTOR_ELEMENT_MASK;
         target->flags1C &= ~ACTOR_ELEMENT_MASK;
-        {
-            ObjectNodeHeader *effect_target;
-            s32 color_mask;
-            s32 effect_code;
-            s32 event_type;
-            event_type = event->subtype;
-            if (event_type == ITEM_LIGHT_SEED) {
-                message = genus_change_fire_text;
-                effect_target = NODE_HEADER(target);
-                color_mask = 0xF0;
-                effect_code = 0x81C;
-                target->flags14 |= ACTOR_ELEMENT_FIRE;
-                target->flags1C |= ACTOR_ELEMENT_FIRE;
-            } else if (event_type == ITEM_SEA_SEED) {
-                message = genus_change_water_text;
-                effect_target = NODE_HEADER(target);
-                color_mask = 0xF00000;
-                effect_code = 0x81C;
-                target->flags14 |= ACTOR_ELEMENT_WATER;
-                target->flags1C |= ACTOR_ELEMENT_WATER;
-            } else {
-                message = genus_change_text;
-                effect_target = NODE_HEADER(target);
-                color_mask = 0xF000;
-                effect_code = 0x81C;
-                target->flags14 |= ACTOR_ELEMENT_WIND;
-                target->flags1C |= ACTOR_ELEMENT_WIND;
-            }
-            create_colored_effect_with_sound(effect_target, color_mask, effect_code);
+        event_type = event->subtype;
+        if (event_type == ITEM_LIGHT_SEED) {
+            message = genus_change_fire_text;
+            effect_target = NODE_HEADER(target);
+            color_mask = 0xF0;
+            effect_code = 0x81C;
+            target->flags14 |= ACTOR_ELEMENT_FIRE;
+            target->flags1C |= ACTOR_ELEMENT_FIRE;
+        } else if (event_type == ITEM_SEA_SEED) {
+            message = genus_change_water_text;
+            effect_target = NODE_HEADER(target);
+            color_mask = 0xF00000;
+            effect_code = 0x81C;
+            target->flags14 |= ACTOR_ELEMENT_WATER;
+            target->flags1C |= ACTOR_ELEMENT_WATER;
+        } else {
+            message = genus_change_text;
+            effect_target = NODE_HEADER(target);
+            color_mask = 0xF000;
+            effect_code = 0x81C;
+            target->flags14 |= ACTOR_ELEMENT_WIND;
+            target->flags1C |= ACTOR_ELEMENT_WIND;
         }
+        create_colored_effect_with_sound(effect_target, color_mask, effect_code);
         update_owner_class_bits(target);
 
         slot = target->abilities;

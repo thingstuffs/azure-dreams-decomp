@@ -24,6 +24,7 @@
 /* Update the actor action state, directional animation, and entity flags. */
 void wait_cyclone_mp_and_animate(ActorRecord *actor, ObjectPosition *action_ctx, SpriteFrameState *anim, ActorRecord *entity) {
     s32 action_state;
+    u32 entity_flags;
 
     action_state = actor->action_phase;
     switch (action_state) {
@@ -46,9 +47,6 @@ void wait_cyclone_mp_and_animate(ActorRecord *actor, ObjectPosition *action_ctx,
     }
 
     case 1:
-    {
-        u32 entity_flags;
-
         if (entity->mp != 0) {
 
             (anim->frameTable) = cyclone_frame_set_1;
@@ -99,18 +97,14 @@ void wait_cyclone_mp_and_animate(ActorRecord *actor, ObjectPosition *action_ctx,
             return;
         }
         if ((has_pending_actor_or_turn_action(entity) << 16) != 0) {
-            {
-                ObjectNodeHeader *previous_node;
-                void *previous_body;
-                ActorRecord *previous_actor;
+            void *previous_body;
+            ActorRecord *previous_actor;
 
-                previous_node = primary_actor_record->previous_actor_header;
-                previous_body = NODE_BODY(previous_node);
-                previous_actor = previous_body;
-                if ((check_entity_relation(entity,
-                        previous_actor) << 16) != 0) {
-                    return;
-                }
+            previous_body = NODE_BODY(primary_actor_record->previous_actor_header);
+            previous_actor = previous_body;
+            if ((check_entity_relation(entity,
+                    previous_actor) << 16) != 0) {
+                return;
             }
         }
 
@@ -126,7 +120,6 @@ void wait_cyclone_mp_and_animate(ActorRecord *actor, ObjectPosition *action_ctx,
             0);
         entity->flags1C |= 0x40000;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
-    }
 
         actor->action_phase++;
         return;

@@ -222,12 +222,8 @@ void update_race_track_selection_menu(KeimaSelectionMenu *menu)
         entity->state = (u16)entity->state + 1;
         return;
     case 0x101:
-    {
-        ObjectFlagBlock *global_flags = &object_flag_block;
-
         NODE_HEADER(entity)->flags |= 0x8000;
-        global_flags->flags |= 0x8000;
-    }
+        object_flag_block.flags |= 0x8000;
         return;
     case 0x200:
         if (test_resident_bit(0x592) == 0) {

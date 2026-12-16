@@ -497,154 +497,139 @@ s32 draw_fading_radial_effect_grid(RadialGridEffectBody *effect_data) {
     s32 grid_last = 15;
 
     do {
+        s32 shade_2;
+        s32 upper_channels;
+        s32 seed_index;
+        u32 *seed_color;
+        s32 row;
+        s32 age_2;
+        s32 first_cell;
+        s32 row_2;
+        s32 row_limit;
+        GpuContext *packet_pool_2;
+        DR_MODE *draw_mode;
+        s32 texture_page;
+
         effect = effect_data;
 
-        {
-            s32 seed_index = 7;
-            u32 *seed_color;
-            seed_color = &shades[7];
-            seed_loop: {
-                s32 phase;
+        seed_index = 7;
+        seed_color = &shades[7];
+        seed_loop:
+        shade_2 = rsin((seed_index + effect->age) * 1200);
+        shade_2 = (shade_2 >> 7) + 32;
+        upper_channels = (shade_2 << 8) + (shade_2 << 16);
+        shade_2 += upper_channels;
+        *seed_color = shade_2;
+        seed_color--;
+         if (--seed_index >= 0) goto seed_loop;
+
+        for (row = 0; row < 16; row++) {
+            s32 row_offset;
+            s32 column;
+            column = 0;
+            row_offset = row << 6;
+            do {
+                u8 *color_column;
+                s32 dx_square;
+                s32 dy_square;
+                s32 distance;
                 s32 shade;
-                s32 upper_channels;
-                phase = seed_index + effect->age;
-                shade = rsin(phase * 1200);
+                s32 faded_shade;
+                s32 column_offset = column << 6;
+
+                vertex.vx = effect->origin_x + column_offset;
+                vertex.vy = effect->origin_y + row_offset;
+                vertex.vz = effect->origin_z;
+                RotTransPers(&vertex, &screen_grid[column][row],
+                    &depth_cue, &projection_flags);
+
+                vertex.vx -= effect->center_x;
+                dx_square = vertex.vx * vertex.vx;
+                vertex.vy -= effect->center_y;
+                dy_square = vertex.vy * vertex.vy;
+                distance = SquareRoot0(dx_square + dy_square);
+                shade = rsin(
+                    100 * (distance >> 2) -
+                    (effect->age << 8));
                 shade = (shade >> 7) + 32;
-                upper_channels = (shade << 8) + (shade << 16);
-                shade += upper_channels;
-                *seed_color = shade;
-                seed_color--;
-            } if (--seed_index >= 0) goto seed_loop;
+                faded_shade = shade * (32 - effect->age);
+                depth_cue = shade;
+                if (faded_shade < 0) {
+                    faded_shade += 31;
+                }
+                color_column = (u8 *)(column << 2);
+                column++;
+                faded_shade >>= 5;
+                color_column = (u8 *)((u32)color_column + (u32)scratch);
+                depth_cue = faded_shade;
+                *(u32 *)(row_offset + (unsigned long)color_column) =
+                    faded_shade + (faded_shade << 8) + (faded_shade << 16);
+            } while (column < 16);
         }
 
-        {
-            s32 row;
-            for (row = 0; row < 16; row++) {
-                s32 row_offset;
+        age_2 = effect->age;
+
+        if (age_2 < 7) {
+            first_cell = 7 - age_2;
+        } else {
+            first_cell = 0;
+        }
+        row_2 = first_cell;
+        row_limit = grid_last - row_2;
+
+        if (row_2 < row_limit) {
+            s32 saved_row_limit = row_limit;
+            s32 draw_row = 1;
+            do {
                 s32 column;
-                column = 0;
-                row_offset = row << 6;
-                do {
-                    s32 dx_square;
-                    s32 dy_square;
-                    s32 distance;
-                    s32 shade;
-                    s32 faded_shade;
-                    s32 column_offset = column << 6;
+                column = first_cell;
+                if (draw_row) {
+                    s32 row_offset = row_2 << 6;
+                    s32 column_limit;
+                    u32 *color_column;
 
-                    vertex.vx = effect->origin_x + column_offset;
-                    vertex.vy = effect->origin_y + row_offset;
-                    vertex.vz = effect->origin_z;
-                    RotTransPers(&vertex, &screen_grid[column][row],
-                        &depth_cue, &projection_flags);
+                    do {
+                        GpuContext *packet_pool;
+                        s32 last_vertex;
+                        POLY_G4 *quad;
+                        u32 *vertex_colors;
+                        color_column = &shades[column];
 
-                    vertex.vx -= effect->center_x;
-                    dx_square = vertex.vx * vertex.vx;
-                    vertex.vy -= effect->center_y;
-                    dy_square = vertex.vy * vertex.vy;
-                    distance = SquareRoot0(dx_square + dy_square);
-                    shade = rsin(
-                        100 * (distance >> 2) -
-                        (effect->age << 8));
-                    shade = (shade >> 7) + 32;
-                    faded_shade = shade * (32 - effect->age);
-                    depth_cue = shade;
-                    if (faded_shade < 0) {
-                        faded_shade += 31;
-                    }
-                    {
-                        u8 *color_column;
-                        color_column = (u8 *)(column << 2);
+                        packet_pool = gw->draw_buffer;
+                        quad = packet_pool->packetCursor;
+                        packet_pool->packetCursor = quad + 1;
+
+                        vertex_colors = (u32 *)(row_offset + (unsigned long)color_column);
+                        /* Each color and each projected point occupies one command word. */
+                        *(u32 *)&quad->red0 = vertex_colors[0];
+                        *(u32 *)&quad->red1 = vertex_colors[16];
+                        *(u32 *)&quad->red2 = vertex_colors[1];
+                        *(u32 *)&quad->red3 = vertex_colors[17];
+                        SetPolyG4(quad);
+                        SetSemiTrans(quad, 1);
+
+                        *(u32 *)&quad->x0 = screen_grid[column][row_2];
+                        *(u32 *)&quad->x1 = screen_grid[column][row_2 + 1];
+                        *(u32 *)&quad->x2 = screen_grid[column + 1][row_2];
+                        *(u32 *)&quad->x3 = screen_grid[column + 1][row_2 + 1];
                         column++;
-                        faded_shade >>= 5;
-                        color_column = (u8 *)((u32)color_column + (u32)scratch);
-                        depth_cue = faded_shade;
-                        *(u32 *)(row_offset + (unsigned long)color_column) =
-                            faded_shade + (faded_shade << 8) + (faded_shade << 16);
-                    }
-                } while (column < 16);
-            }
+                        last_vertex = 15;
+                        column_limit = last_vertex - first_cell;
+
+                        addPrim(&gw->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE], quad);
+                    } while (column < column_limit);
+                }
+                row_2++;
+            } while (row_2 < saved_row_limit);
         }
 
-        {
-            s32 age = effect->age;
-            s32 first_cell;
-            s32 row;
-            s32 row_limit;
+        packet_pool_2 = gw->draw_buffer;
+        draw_mode = packet_pool_2->packetCursor;
+        packet_pool_2->packetCursor = draw_mode + 1;
+        texture_page = func_80066460(0, 2, 0, 0);
+        SetDrawMode(draw_mode, 0, 0, texture_page & 0xffff, 0);
 
-            if (age < 7) {
-                first_cell = 7 - age;
-            } else {
-                first_cell = 0;
-            }
-            row = first_cell;
-            row_limit = grid_last - row;
-
-            if (row < row_limit) {
-                s32 saved_row_limit = row_limit;
-                s32 draw_row = 1;
-                do {
-                    s32 column;
-                    column = first_cell;
-                    if (draw_row) {
-                        s32 row_offset = row << 6;
-                        s32 column_limit;
-                        u32 *color_column;
-
-                        do {
-                            POLY_G4 *quad;
-                            u32 *vertex_colors;
-                            color_column = &shades[column];
-
-                            {
-                                GpuContext *packet_pool;
-                                packet_pool = gw->draw_buffer;
-                                quad = packet_pool->packetCursor;
-                                packet_pool->packetCursor = quad + 1;
-                            }
-
-                            vertex_colors = (u32 *)(row_offset + (unsigned long)color_column);
-                            /* Each color and each projected point occupies one command word. */
-                            *(u32 *)&quad->red0 = vertex_colors[0];
-                            *(u32 *)&quad->red1 = vertex_colors[16];
-                            *(u32 *)&quad->red2 = vertex_colors[1];
-                            *(u32 *)&quad->red3 = vertex_colors[17];
-                            SetPolyG4(quad);
-                            SetSemiTrans(quad, 1);
-
-                            *(u32 *)&quad->x0 = screen_grid[column][row];
-                            *(u32 *)&quad->x1 = screen_grid[column][row + 1];
-                            *(u32 *)&quad->x2 = screen_grid[column + 1][row];
-                            *(u32 *)&quad->x3 = screen_grid[column + 1][row + 1];
-                            column++;
-                            {
-                                s32 last_vertex = 15;
-                                column_limit = last_vertex - first_cell;
-                            }
-
-                            addPrim(&gw->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE], quad);
-                        } while (column < column_limit);
-                    }
-                    row++;
-                } while (row < saved_row_limit);
-            }
-        }
-
-        {
-            DR_MODE *draw_mode;
-            s32 texture_page;
-
-            {
-                GpuContext *packet_pool;
-                packet_pool = gw->draw_buffer;
-                draw_mode = packet_pool->packetCursor;
-                packet_pool->packetCursor = draw_mode + 1;
-            }
-            texture_page = func_80066460(0, 2, 0, 0);
-            SetDrawMode(draw_mode, 0, 0, texture_page & 0xffff, 0);
-
-            addPrim(&gw->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE], draw_mode);
-        }
+        addPrim(&gw->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE], draw_mode);
 
         next_node = NODE_HEADER(effect_data)->chain_next;
         if (next_node == 0) break;

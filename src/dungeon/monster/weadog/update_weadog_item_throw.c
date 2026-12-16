@@ -33,26 +33,33 @@ void update_weadog_item_throw(WeadogFlightBody *motion, ObjectPosition *position
     __builtin_memcpy(directions, source_steps, sizeof(directions));
 
     for (;;) {
-        if (motion->phase == 1) {
-            if (motion->phase_timer == 0) {
-                motion->phase_timer = (s16)((u16)motion->phase_timer + 1);
-                {
-                    s32 abs_x;
-                    s32 abs_y;
-                    s32 map_y;
+        s32 coord;
+        s32 rounded;
+        GridPoint *step;
 
-                    abs_x = position->velocity_x.w.i;
-                    abs_y = motion->spawner_tile_x;
-                    map_y = motion->spawner_tile_y;
-                    abs_x -= abs_y;
-                    abs_y = position->velocity_y.w.i;
-                    if (abs_x < 0)
-                        abs_x = -abs_x;
-                    abs_y -= map_y;
-                    if (abs_y < 0)
-                        abs_y = -abs_y;
-                    distance = abs_x + abs_y;
-                }
+        if (motion->phase == 1) {
+            u32 countdown_raw;
+            s32 countdown;
+            s32 shifted_countdown;
+
+            if (motion->phase_timer == 0) {
+                s32 abs_x;
+                s32 abs_y;
+                s32 map_y;
+
+                motion->phase_timer = (s16)((u16)motion->phase_timer + 1);
+
+                abs_x = position->velocity_x.w.i;
+                abs_y = motion->spawner_tile_x;
+                map_y = motion->spawner_tile_y;
+                abs_x -= abs_y;
+                abs_y = position->velocity_y.w.i;
+                if (abs_x < 0)
+                    abs_x = -abs_x;
+                abs_y -= map_y;
+                if (abs_y < 0)
+                    abs_y = -abs_y;
+                distance = abs_x + abs_y;
                 switch (distance) {
                 case 0:
                     duration = 4;
@@ -73,47 +80,42 @@ void update_weadog_item_throw(WeadogFlightBody *motion, ObjectPosition *position
                 }
                 motion->travel_frames = duration;
             }
-            {
-                u32 countdown_raw;
-                s32 countdown;
-                s32 shifted_countdown;
 
-                countdown_raw = (u16)motion->travel_frames - 1;
-                motion->travel_frames = countdown_raw;
-                countdown_raw <<= 16;
-                shifted_countdown = (s32)countdown_raw;
-                countdown = shifted_countdown >> 16;
-                if (countdown != 0) {
-                    s32 interp_current;
+            countdown_raw = (u16)motion->travel_frames - 1;
+            motion->travel_frames = countdown_raw;
+            countdown_raw <<= 16;
+            shifted_countdown = (s32)countdown_raw;
+            countdown = shifted_countdown >> 16;
+            if (countdown != 0) {
+                s32 interp_current;
 
-                    interp_goal = position->velocity_x.w.i;
-                    interp_current = position->x.w.i;
-                    interp_goal *= 64;
-                    interp_current -= 32;
-                    interp_goal -= interp_current;
-                    interp_goal /= countdown;
-                    interp_current = ((u16)position->x.w.i);
-                    interp_current += interp_goal;
-                    position->x.w.i = interp_current;
+                interp_goal = position->velocity_x.w.i;
+                interp_current = position->x.w.i;
+                interp_goal *= 64;
+                interp_current -= 32;
+                interp_goal -= interp_current;
+                interp_goal /= countdown;
+                interp_current = ((u16)position->x.w.i);
+                interp_current += interp_goal;
+                position->x.w.i = interp_current;
 
-                    interp_goal = position->velocity_y.w.i;
-                    interp_current = position->y.w.i;
-                    countdown = motion->travel_frames;
-                    interp_goal = interp_goal * 64;
-                    interp_current -= 32;
-                    interp_goal -= interp_current;
-                    interp_goal /= countdown;
+                interp_goal = position->velocity_y.w.i;
+                interp_current = position->y.w.i;
+                countdown = motion->travel_frames;
+                interp_goal = interp_goal * 64;
+                interp_current -= 32;
+                interp_goal -= interp_current;
+                interp_goal /= countdown;
 
-                    interp_current = ((u16)position->y.w.i);
-                    countdown = position->z.w.i;
-                    interp_current += interp_goal;
+                interp_current = ((u16)position->y.w.i);
+                countdown = position->z.w.i;
+                interp_current += interp_goal;
 
-                    interp_goal = position->velocity_z.w.i;
-                    position->y.w.i = interp_current;
-                    interp_goal -= countdown;
-                    interp_goal /= (s16)motion->travel_frames;
-                    position->z.w.i += interp_goal;
-                }
+                interp_goal = position->velocity_z.w.i;
+                position->y.w.i = interp_current;
+                interp_goal -= countdown;
+                interp_goal /= (s16)motion->travel_frames;
+                position->z.w.i += interp_goal;
             }
             if ((s16)motion->travel_frames <= 0) {
                 command[0] = 6;
@@ -162,54 +164,49 @@ move:
         position->x.v += motion->velocity_x;
         motion->velocity_x += motion->acceleration_x;
         position->y.v += motion->velocity_y;
-        {
-            s32 coord;
-            s32 rounded;
-            GridPoint *step;
 
-            coord = motion->velocity_y;
-            interp_goal = motion->direction;
-            interp_goal <<= 2;
-            rounded = motion->acceleration_y;
-            step = (GridPoint *)((u8 *)direction_base + interp_goal);
-            interp_goal = motion->spawner_tile_x;
-            coord += rounded;
-            motion->velocity_y = coord;
+        coord = motion->velocity_y;
+        interp_goal = motion->direction;
+        interp_goal <<= 2;
+        rounded = motion->acceleration_y;
+        step = (GridPoint *)((u8 *)direction_base + interp_goal);
+        interp_goal = motion->spawner_tile_x;
+        coord += rounded;
+        motion->velocity_y = coord;
 
-            coord = step->x;
-            rounded = position->x.w.i;
+        coord = step->x;
+        rounded = position->x.w.i;
+        interp_goal += coord;
+        if (rounded < 0)
+            rounded += 0x3F;
+        coord = rounded >> 6;
+        if (interp_goal == coord) {
+            coord = (u16)step->y;
+            rounded = position->y.w.i;
+            interp_goal = motion->spawner_tile_y;
+            coord = (s16)coord;
             interp_goal += coord;
             if (rounded < 0)
                 rounded += 0x3F;
             coord = rounded >> 6;
             if (interp_goal == coord) {
-                coord = (u16)step->y;
-                rounded = position->y.w.i;
-                interp_goal = motion->spawner_tile_y;
-                coord = (s16)coord;
-                interp_goal += coord;
-                if (rounded < 0)
-                    rounded += 0x3F;
-                coord = rounded >> 6;
-                if (interp_goal == coord) {
-                    if ((check_left_tile_and_center_height(((u16)position->x.w.i), ((u16)position->y.w.i),
-                        position->z.w.i) << 16) != 0 ||
-                        (s16)sample_terrain_surface_height(((u16)position->x.w.i), ((u16)position->y.w.i),
-                                          position->z.w.i) >= 0x200) {
-                        position->x.v -= motion->velocity_x;
-                        motion->velocity_x = 0;
-                        motion->acceleration_x = 0;
-                        position->y.v -= motion->velocity_y;
-                        motion->velocity_y = 0;
-                        motion->acceleration_y = 0;
-                    } else {
-                        motion->spawner_tile_x +=
-                            *(u8 *)&((GridPoint *)((u8 *)direction_base + (motion->direction << 2)))->x;
-                        motion->spawner_tile_y +=
-                            *(u8 *)&((GridPoint *)((u8 *)direction_base + (motion->direction << 2)))->y;
-                    }
-                    animation->depth_bias = 0;
+                if ((check_left_tile_and_center_height(((u16)position->x.w.i), ((u16)position->y.w.i),
+                    position->z.w.i) << 16) != 0 ||
+                    (s16)sample_terrain_surface_height(((u16)position->x.w.i), ((u16)position->y.w.i),
+                                      position->z.w.i) >= 0x200) {
+                    position->x.v -= motion->velocity_x;
+                    motion->velocity_x = 0;
+                    motion->acceleration_x = 0;
+                    position->y.v -= motion->velocity_y;
+                    motion->velocity_y = 0;
+                    motion->acceleration_y = 0;
+                } else {
+                    motion->spawner_tile_x +=
+                        *(u8 *)&((GridPoint *)((u8 *)direction_base + (motion->direction << 2)))->x;
+                    motion->spawner_tile_y +=
+                        *(u8 *)&((GridPoint *)((u8 *)direction_base + (motion->direction << 2)))->y;
                 }
+                animation->depth_bias = 0;
             }
         }
         position->z.v += motion->velocity_z;

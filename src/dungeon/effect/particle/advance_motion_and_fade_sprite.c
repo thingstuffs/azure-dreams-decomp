@@ -156,99 +156,91 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
     s32 t7_reserve;
     s32 t8_reserve;
     s32 t9_reserve;
+    s32 velocity;
+    s32 position_3;
+    s32 quotient;
+    s32 velocity_2;
+    s16 position_2;
+    s32 quotient_2;
+    s32 point_offset;
+    S_func_81856800_11 *dst_point;
     object = action->spell.caster;
     state = action->spell.phase;
     owner = NODE_HEADER(object)->sprite;
     object_base = NODE_HEADER(object);
 
     if (state != 0 && state != 5) {
-        {
-            s32 frame_index;
-            u16 flags;
+        s32 frame_index;
+        u16 flags;
 
-            index = 7;
-            do {
-                effect = allocate_list_node(0x312, &scene_object_list_anchor.next);
-                if (effect != 0) {
-                    particle_data = NODE_BODY(effect);
-                    part = (S_func_81856800_6 *)effect->sprite;
-                    {
-                        void *effect_type = advance_motion_and_fade_sprite;
+        index = 7;
+        do {
+            effect = allocate_list_node(0x312, &scene_object_list_anchor.next);
+            if (effect != 0) {
+                void *effect_type;
+                S_func_81856800_8 *texture_data;
 
-                        effect->update_callback = effect_type;
-                    }
-                    effect->position->x.v =
-                        motion_arg->x.v +
-                        (((rand() & 0x1FF) - 255) << 13);
-                    effect->position->y.v =
-                        motion_arg->y.v +
-                        (((rand() & 0x1FF) - 255) << 13);
-                    effect->position->z.v =
-                        motion_arg->z.v -
-                        (((rand() & 0x1FF) - 255) << 14) +
-                        (s32)0xFFE00000;
-                    flags = part->unk_14;
-                    part->unk_1E = 2048;
-                    part->unk_1C = 2048;
-                    flags |= 0xC;
-                    part->unk_14 = flags;
-                    if (index & 1) {
-                        void *texture;
+                particle_data = NODE_BODY(effect);
+                part = (S_func_81856800_6 *)effect->sprite;
+                effect_type = advance_motion_and_fade_sprite;
 
-                        {
+                effect->update_callback = effect_type;
+                effect->position->x.v =
+                    motion_arg->x.v +
+                    (((rand() & 0x1FF) - 255) << 13);
+                effect->position->y.v =
+                    motion_arg->y.v +
+                    (((rand() & 0x1FF) - 255) << 13);
+                effect->position->z.v =
+                    motion_arg->z.v -
+                    (((rand() & 0x1FF) - 255) << 14) +
+                    (s32)0xFFE00000;
+                flags = part->unk_14;
+                part->unk_1E = 2048;
+                part->unk_1C = 2048;
+                flags |= 0xC;
+                part->unk_14 = flags;
+                if (index & 1) {
+                    void *texture;
 
-                            part->unk_10 = 32;
-                            texture = shared_sprite_entries;
-                            part->unk_0C = 0x00404040;
-                        }
-                        part->unk_00 = texture;
-                        particle_data->fade_step = 16;
-                    } else {
+                    part->unk_10 = 32;
+                    texture = shared_sprite_entries;
+                    part->unk_0C = 0x00404040;
+                    part->unk_00 = texture;
+                    particle_data->fade_step = 16;
+                } else {
+                    s32 size;
+                    void *texture;
 
-                        {
-                            s32 size;
 
-                            size = 96;
-                            part->unk_10 = size;
-                        }
-                        {
-                            void *texture;
+                    size = 96;
+                    part->unk_10 = size;
 
-                            texture = rotating_particle_sprite_entries;
-                            part->unk_00 = texture;
-                        }
-                        part->unk_0C = 0x00282828;
-                        particle_data->fade_step = 8;
-                    }
-                    {
-                        S_func_81856800_8 *texture_data;
-
-                        texture_data = part->unk_00;
-                        texture_data = texture_data->unk_04;
-                        part->unk_04.u8_04 = 0;
-                        part->unk_04.u8_05.unk_05 = 0;
-                        part->unk_08.ptr_08 = texture_data;
-                    }
-                    particle_data->owner = action;
-                    frame_index = rand() & 3;
-                    particle_data->timer = frame_index;
-                    particle_data->state = 0;
+                    texture = rotating_particle_sprite_entries;
+                    part->unk_00 = texture;
+                    part->unk_0C = 0x00282828;
+                    particle_data->fade_step = 8;
                 }
-                index--;
-            } while (index >= 0);
-        }
+
+                texture_data = part->unk_00;
+                texture_data = texture_data->unk_04;
+                part->unk_04.u8_04 = 0;
+                part->unk_04.u8_05.unk_05 = 0;
+                part->unk_08.ptr_08 = texture_data;
+                particle_data->owner = action;
+                frame_index = rand() & 3;
+                particle_data->timer = frame_index;
+                particle_data->state = 0;
+            }
+            index--;
+        } while (index >= 0);
         state = action->spell.phase;
     }
     switch (state) {
     case 0:
-    {
-        u16 *control;
-
-        control = action->spell.context;
-        if ((control[0] & 0x80) == 0) {
+        if ((action->spell.context[0] & 0x80) == 0) {
             return;
         }
-    }
         if (object->target == 0) {
             object->target_tile_x = owner->tile_x;
             object->target_tile_y = owner->tile_y;
@@ -271,39 +263,25 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
         motion_arg->z.w.i = object_base->position->z.w.i
             + coord_offset[2];
         action->wait_ticks = 8;
-        {
-            s32 velocity;
-            s32 position;
 
-            velocity = object->target_tile_x;
-            velocity <<= 6;
-            position = (u16)motion_arg->x.w.i;
-            position -= 32;
-            velocity -= position;
-            motion_arg->velocity_x.w.i = velocity;
-        }
-        {
-            s32 quotient;
+        velocity = object->target_tile_x;
+        velocity <<= 6;
+        position_3 = (u16)motion_arg->x.w.i;
+        position_3 -= 32;
+        velocity -= position_3;
+        motion_arg->velocity_x.w.i = velocity;
 
-            quotient = motion_arg->velocity_x.v / (s16)action->wait_ticks;
-            motion_arg->velocity_x.v = quotient;
-        }
-        {
-            s32 velocity;
-            s16 position;
+        quotient = motion_arg->velocity_x.v / (s16)action->wait_ticks;
+        motion_arg->velocity_x.v = quotient;
 
-            velocity = object->target_tile_y;
-            velocity <<= 6;
-            position = motion_arg->y.w.i;
-            position -= 32;
-            motion_arg->velocity_y.w.i = (s16)velocity - position;
-        }
-        {
-            s32 quotient;
+        velocity_2 = object->target_tile_y;
+        velocity_2 <<= 6;
+        position_2 = motion_arg->y.w.i;
+        position_2 -= 32;
+        motion_arg->velocity_y.w.i = (s16)velocity_2 - position_2;
 
-            quotient = motion_arg->velocity_y.v / (s16)action->wait_ticks;
-            motion_arg->velocity_y.v = quotient;
-        }
+        quotient_2 = motion_arg->velocity_y.v / (s16)action->wait_ticks;
+        motion_arg->velocity_y.v = quotient_2;
         height_limit = (s16)(object_base->position->z.w.i - 48);
         target_height = sample_terrain_surface_height((u16)motion_arg->x.w.i, (u16)motion_arg->y.w.i, height_limit);
         motion_arg->velocity_z.w.i = target_height - motion_arg->z.w.i;
@@ -376,10 +354,6 @@ case2_spawn_loop:
     }
 
     case 3:
-    {
-        s32 point_offset;
-        S_func_81856800_11 *dst_point;
-
         if ((s16)action->wait_ticks < 6) {
             effect = allocate_list_node(0x201, &scene_object_list_anchor.next);
             if (effect != 0) {
@@ -408,43 +382,40 @@ case2_spawn_loop:
                 page_or_magic = 0x19C2D14F;
                 point_offset = 0;
                 do {
+                    SignedProduct product;
+                    s32 mod_value;
+                    s32 mod_sign;
+                    s32 mod_quotient;
+                    SignedProduct product_2;
+                    s32 mod_value_2;
+                    s32 mod_sign_2;
+                    s32 mod_quotient_2;
+
                     dst_point = (S_func_81856800_11 *)((u8 *)part + index * 8);
                     src_point = (S_func_81856800_11 *)((u8 *)part + (index - 1) * 8);
-                    {
-                        SignedProduct product;
-                        s32 mod_value;
-                        s32 mod_sign;
-                        s32 mod_quotient;
 
-                        mod_value = rand();
-                        product.value = (long long)mod_value * page_or_magic;
-                        mod_quotient = (product.words.hi >> 4) - ((s32)(mod_value >> 31));
-                        mod_sign = (mod_quotient << 2) + mod_quotient;
-                        mod_sign = (mod_sign << 5) - mod_quotient;
-                        mod_quotient = src_point->unk_04;
-                        mod_value -= mod_sign;
-                        mod_quotient += mod_value;
-                        mod_quotient -= 80;
-                        dst_point->unk_04 = mod_quotient;
-                    }
-                    {
-                        SignedProduct product;
-                        s32 mod_value;
-                        s32 mod_sign;
-                        s32 mod_quotient;
+                    mod_value = rand();
+                    product.value = (long long)mod_value * page_or_magic;
+                    mod_quotient = (product.words.hi >> 4) - ((s32)(mod_value >> 31));
+                    mod_sign = (mod_quotient << 2) + mod_quotient;
+                    mod_sign = (mod_sign << 5) - mod_quotient;
+                    mod_quotient = src_point->unk_04;
+                    mod_value -= mod_sign;
+                    mod_quotient += mod_value;
+                    mod_quotient -= 80;
+                    dst_point->unk_04 = mod_quotient;
 
-                        mod_value = rand();
-                        product.value = (long long)mod_value * page_or_magic;
+                    mod_value_2 = rand();
+                    product_2.value = (long long)mod_value_2 * page_or_magic;
 
-                        mod_quotient = (product.words.hi >> 4) - ((s32)(mod_value >> 31));
-                        mod_sign = (mod_quotient << 2) + mod_quotient;
-                        mod_sign = (mod_sign << 5) - mod_quotient;
-                        mod_quotient = src_point->unk_06;
-                        mod_value -= mod_sign;
-                        mod_quotient += mod_value;
-                        mod_quotient -= 80;
-                        dst_point->unk_06 = mod_quotient;
-                    }
+                    mod_quotient_2 = (product_2.words.hi >> 4) - ((s32)(mod_value_2 >> 31));
+                    mod_sign_2 = (mod_quotient_2 << 2) + mod_quotient_2;
+                    mod_sign_2 = (mod_sign_2 << 5) - mod_quotient_2;
+                    mod_quotient_2 = src_point->unk_06;
+                    mod_value_2 -= mod_sign_2;
+                    mod_quotient_2 += mod_value_2;
+                    mod_quotient_2 -= 80;
+                    dst_point->unk_06 = mod_quotient_2;
                     dst_point->unk_08 =
                         src_point->unk_08 - ((rand() & 0x1F) + 20);
                     index++;
@@ -453,7 +424,6 @@ case2_spawn_loop:
                 part->unk_4A = 0;
             }
         }
-    }
         timer = action->wait_ticks - 1;
         action->wait_ticks = timer;
         if ((s16)timer > 0) {
@@ -475,6 +445,8 @@ case2_spawn_loop:
     {
         effect = allocate_list_node(0x312, &scene_object_list_anchor.next);
         if (effect != 0) {
+            S_func_81856800_8 *texture_data;
+
             particle_data = NODE_BODY(effect);
             part = (S_func_81856800_6 *)effect->sprite;
             effect->update_callback = advance_motion_and_fade_sprite;
@@ -494,15 +466,12 @@ case2_spawn_loop:
             part->unk_0C = 0x00808080;
             part->unk_14 |= 0xC;
             particle_data->fade_step = 8;
-            {
-                S_func_81856800_8 *texture_data;
 
-                texture_data = part->unk_00;
-                texture_data = texture_data->unk_04;
-                part->unk_04.u8_04 = 0;
-                part->unk_04.u8_05.unk_05 = 0;
-                part->unk_08.ptr_08 = texture_data;
-            }
+            texture_data = part->unk_00;
+            texture_data = texture_data->unk_04;
+            part->unk_04.u8_04 = 0;
+            part->unk_04.u8_05.unk_05 = 0;
+            part->unk_08.ptr_08 = texture_data;
             ((EffectRecord *)NODE_BODY(effect))->owner = action;
             particle_data->timer = rand() & 3;
             particle_data->state = 0;
@@ -646,72 +615,70 @@ s32 project_linked_shape_quads(void *shape_data)
 
         if ((u32)depth_or_tag_mask < 0x1E0) {
             point_index = 0;
-            {
-                do {
-                    GpuContext *draw_state = draw_state_p->draw_buffer;
-                    POLY_FT4 *primitive = draw_state->packetCursor;
-                    s32 next_index;
-                    u16 *current_point;
-                    register u16 *next_point;
-                    u16 texture_attr;
-                    u16 start_x;
-                    u16 width_u16;
-                    u16 start_y;
-                    u16 end_y;
-                    u8 tex_coord;
-                    u8 tex_coord2;
-                    u8 tex_coord3;
-                    u8 tex_span;
+            do {
+                GpuContext *draw_state = draw_state_p->draw_buffer;
+                POLY_FT4 *primitive = draw_state->packetCursor;
+                s32 next_index;
+                u16 *current_point;
+                register u16 *next_point;
+                u16 texture_attr;
+                u16 start_x;
+                u16 width_u16;
+                u16 start_y;
+                u16 end_y;
+                u8 tex_coord;
+                u8 tex_coord2;
+                u8 tex_coord3;
+                u8 tex_span;
 
-                    draw_state->packetCursor = primitive + 1;
-                    /* BYTES: Copy the complete color word before setting the primitive header. */
-                    *(u32 *)&primitive->r0 = shape->color;
-                    SetPolyFT4(primitive);
-                    SetSemiTrans(primitive, 1);
+                draw_state->packetCursor = primitive + 1;
+                /* BYTES: Copy the complete color word before setting the primitive header. */
+                *(u32 *)&primitive->r0 = shape->color;
+                SetPolyFT4(primitive);
+                SetSemiTrans(primitive, 1);
 
-                    current_point = points[point_index];
-                    texture_attr = shape->tpage;
-                    next_index = point_index + 1;
-                    primitive->tpage = texture_attr;
-                    texture_attr = shape->clut;
-                    primitive->clut = texture_attr;
+                current_point = points[point_index];
+                texture_attr = shape->tpage;
+                next_index = point_index + 1;
+                primitive->tpage = texture_attr;
+                texture_attr = shape->clut;
+                primitive->clut = texture_attr;
 
-                    start_x = current_point[0];
-                    width_u16 = (u16)half_width;
-                    next_point = points[next_index];
-                    primitive->x0 = start_x - width_u16;
-                    primitive->x1 = next_point[0] - width_u16;
-                    primitive->x2 = current_point[0] + width_u16;
-                    primitive->x3 = next_point[0] + width_u16;
+                start_x = current_point[0];
+                width_u16 = (u16)half_width;
+                next_point = points[next_index];
+                primitive->x0 = start_x - width_u16;
+                primitive->x1 = next_point[0] - width_u16;
+                primitive->x2 = current_point[0] + width_u16;
+                primitive->x3 = next_point[0] + width_u16;
 
-                    start_y = current_point[1];
-                    primitive->y2 = start_y;
-                    primitive->y0 = start_y;
-                    end_y = next_point[1];
-                    primitive->y3 = end_y;
-                    primitive->y1 = end_y;
+                start_y = current_point[1];
+                primitive->y2 = start_y;
+                primitive->y0 = start_y;
+                end_y = next_point[1];
+                primitive->y3 = end_y;
+                primitive->y1 = end_y;
 
-                    tex_coord = shape->u0;
-                    primitive->u2 = tex_coord;
-                    primitive->u0 = tex_coord;
-                    tex_span = shape->u_span;
-                    tex_coord2 = tex_coord + tex_span;
-                    primitive->u3 = tex_coord2;
-                    primitive->u1 = tex_coord2;
+                tex_coord = shape->u0;
+                primitive->u2 = tex_coord;
+                primitive->u0 = tex_coord;
+                tex_span = shape->u_span;
+                tex_coord2 = tex_coord + tex_span;
+                primitive->u3 = tex_coord2;
+                primitive->u1 = tex_coord2;
 
-                    tex_coord2 = shape->v0;
-                    primitive->v3 = tex_coord2;
-                    primitive->v2 = tex_coord2;
-                    tex_span = shape->v_span;
-                    tex_coord3 = tex_coord2 + tex_span;
-                    primitive->v1 = tex_coord3;
-                    primitive->v0 = tex_coord3;
+                tex_coord2 = shape->v0;
+                primitive->v3 = tex_coord2;
+                primitive->v2 = tex_coord2;
+                tex_span = shape->v_span;
+                tex_coord3 = tex_coord2 + tex_span;
+                primitive->v1 = tex_coord3;
+                primitive->v0 = tex_coord3;
 
-                    addPrim(&draw_state_p->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth_or_tag_mask], primitive);
+                addPrim(&draw_state_p->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth_or_tag_mask], primitive);
 
-                    point_index = next_index;
-                } while (point_index < 4);
-            }
+                point_index = next_index;
+            } while (point_index < 4);
         }
         scaled_depth = *(s32 *)((u8 *)shape_data - 8);
         if (scaled_depth == 0) {
@@ -731,6 +698,8 @@ void animate_jittering_five_point_effect(JitteringFivePointEffect *effect)
     s16 state;
     s32 jitter_coord;
     s16 random_value;
+    ObjectNodeHeader *entity_base;
+    s32 update_value;
 
     effect->owner->flags |= 0x8000;
     state = effect->state4A;
@@ -740,30 +709,25 @@ void animate_jittering_five_point_effect(JitteringFivePointEffect *effect)
         if ((s16)effect->timer48 > 0) {
             return;
         }
-        {
-            ObjectNodeHeader *entity_base;
-            entity_base = NODE_HEADER(effect);
-            register_node(entity_base, project_linked_shape_quads);
-        }
+        entity_base = NODE_HEADER(effect);
+        register_node(entity_base, project_linked_shape_quads);
         effect->value34 = 0x00C0C0C0;
         effect->tpage = GetTPage(0, 1, 0x2C0, 0x100);
         random_value = GetClut(0xA0, 0x1F7);
         point_index = 1;
-        {
-            effect->clut = random_value;
-            effect->tex_height = 0x1F;
-            effect->tex_width = 0x1F;
-            effect->tex_u = 0x80;
-            effect->timer48 = 0;
-            effect->tex_v = 0;
-            effect->delta44 = -0x1C;
-            do {
-                effect->points[point_index].x = effect->points[0].x;
-                effect->points[point_index].y = effect->points[0].y;
-                effect->points[point_index].z = effect->points[0].z + effect->delta44 * point_index;
-                point_index++;
-            } while (point_index < 5);
-        }
+        effect->clut = random_value;
+        effect->tex_height = 0x1F;
+        effect->tex_width = 0x1F;
+        effect->tex_u = 0x80;
+        effect->timer48 = 0;
+        effect->tex_v = 0;
+        effect->delta44 = -0x1C;
+        do {
+            effect->points[point_index].x = effect->points[0].x;
+            effect->points[point_index].y = effect->points[0].y;
+            effect->points[point_index].z = effect->points[0].z + effect->delta44 * point_index;
+            point_index++;
+        } while (point_index < 5);
         state = (u16)effect->state4A + 1;
         effect->state4A = state;
         return;
@@ -788,34 +752,27 @@ void animate_jittering_five_point_effect(JitteringFivePointEffect *effect)
             effect->points[point_index].z = effect->points[0].z + effect->delta44 * point_index;
             point_index++;
         } while (point_index < 5);
-        {
-            s32 update_value;
-            s32 timer_bits;
-            jitter_coord = effect->timer48;
-            update_value = (u16)effect->delta44;
-            jitter_coord++;
-            effect->timer48 = jitter_coord;
-            jitter_coord <<= 1;
-            timer_bits = effect->timer48;
-            update_value -= jitter_coord;
-            effect->delta44 = update_value;
-            effect->tex_u = ((timer_bits & 3) << 5) + 0x80;
-            effect->tex_v = ((s16)effect->timer48 >> 2) << 5;
-            if ((s16)effect->timer48 >= 8) {
-                effect->value34 = 0;
-                state = (u16)effect->state4A + 1;
-                effect->state4A = state;
-                return;
-            }
-            update_value = 0xFFEFEFF0;
-            effect->value34 += update_value;
+        jitter_coord = effect->timer48;
+        update_value = (u16)effect->delta44;
+        jitter_coord++;
+        effect->timer48 = jitter_coord;
+        jitter_coord <<= 1;
+        update_value -= jitter_coord;
+        effect->delta44 = update_value;
+        effect->tex_u = ((effect->timer48 & 3) << 5) + 0x80;
+        effect->tex_v = ((s16)effect->timer48 >> 2) << 5;
+        if ((s16)effect->timer48 >= 8) {
+            effect->value34 = 0;
+            state = (u16)effect->state4A + 1;
+            effect->state4A = state;
             return;
         }
+        update_value = 0xFFEFEFF0;
+        effect->value34 += update_value;
+        return;
     case 2:
-    {
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
-    }
         return;
     }
 }

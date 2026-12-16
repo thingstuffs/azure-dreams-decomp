@@ -52,10 +52,6 @@ void select_record_by_four_flags(void)
         } while (home_flag_pattern_records[ri].next != 0);
     }
 
-    {
-        TownPositionState *owner = town_scene_root->position;
-
-        ((S_8001C7A0_1 *)owner)->unk_10 = D_80018748;
-    }
+    ((S_8001C7A0_1 *)town_scene_root->position)->unk_10 = D_80018748;
 }
 

@@ -62,6 +62,12 @@ void spawn_floor_monster_from_table(s32 spawn_mode) {
     fixed_entry_offset = (mode - 2) * 2;
 
     for (; attempt < 0x10; ++attempt) {
+        u8 **spawn_table_addr;
+        s32 signed_entry_offset;
+        u8 *spawn_table;
+        s16 entry_offset;
+        FloorMonsterSpawn *spawn_entry;
+
         select_dungeon_spawn_tile(&tile_x, &tile_y);
         if ((s16)find_active_rect_containing_point(tile_x, tile_y) < 0) {
             continue;
@@ -76,23 +82,16 @@ void spawn_floor_monster_from_table(s32 spawn_mode) {
             continue;
         }
 
-        {
-            s16 entry_offset;
-            FloorMonsterSpawn *spawn_entry;
-
-            entry_offset = (mode < 2) ?
-                             ((generate_random_value() & 0xF) * 2) : fixed_entry_offset;
-            {
-                u8 **spawn_table_addr = &g_dungeon_status.monster_spawn_table;
-                s32 signed_entry_offset = entry_offset;
-                u8 *spawn_table = *spawn_table_addr;
-                spawn_entry = (FloorMonsterSpawn *)(signed_entry_offset + (unsigned long)spawn_table);
-            }
-            raw_variant = spawn_entry->level;
-            spawn_level = raw_variant;
-            entity_spawn_variant_code = raw_variant;
-            monster_type = spawn_entry->species;
-        }
+        entry_offset = (mode < 2) ?
+                         ((generate_random_value() & 0xF) * 2) : fixed_entry_offset;
+        spawn_table_addr = &g_dungeon_status.monster_spawn_table;
+        signed_entry_offset = entry_offset;
+        spawn_table = *spawn_table_addr;
+        spawn_entry = (FloorMonsterSpawn *)(signed_entry_offset + (unsigned long)spawn_table);
+        raw_variant = spawn_entry->level;
+        spawn_level = raw_variant;
+        entity_spawn_variant_code = raw_variant;
+        monster_type = spawn_entry->species;
 
         if (monster_type == 0) {
             return;

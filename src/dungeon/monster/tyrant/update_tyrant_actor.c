@@ -7,6 +7,7 @@
 /* Updates entity callbacks, directional animation, movement, and ground contact. */
 void update_tyrant_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite)
 {
+    ActorActionHandler update_callback;
     ActorRecord *entity = body;
     s16 state_direction;
     s32 direction_index;
@@ -50,12 +51,9 @@ void update_tyrant_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         return;
     }
 
-    {
-        ActorActionHandler update_callback;
-        update_callback = body->unk_8C.handler;
-        if (update_callback != 0) {
-            update_callback(body, motion, sprite, body);
-        }
+    update_callback = body->unk_8C.handler;
+    if (update_callback != 0) {
+        update_callback(body, motion, sprite, body);
     }
     tyrant_callbacks[body->action_id](body, motion, sprite, body);
 

@@ -39,6 +39,8 @@ void script_set_actor_motion(MessageWindow *window)
             object = ms_mot_accpt_ow(entry_index);
         } while (0);
         if (object != 0) {
+            TownObjectRecord *person;
+
             object_header = NODE_HEADER(object);
             value_ptr = window->cursor;
             entry->motion_id = *value_ptr;
@@ -56,11 +58,9 @@ void script_set_actor_motion(MessageWindow *window)
                 return;
             }
 
-            {
-                TownObjectRecord *person = object;
-                person->target_x = controller->variables[1];
-                person->target_y = controller->variables[2];
-            }
+            person = object;
+            person->target_x = controller->variables[1];
+            person->target_y = controller->variables[2];
         } else {
             window->message_handler = wait_message_motion_accept;
             window->entry_index = index_byte;

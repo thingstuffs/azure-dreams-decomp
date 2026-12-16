@@ -119,18 +119,14 @@ void update_killer_behavior(ActorRecord *actor, ObjectPosition *context, SpriteF
         }
         if (!(entity->action_flags & ACTOR_ACTION_PENDING)) {
             if (g_dungeon_status.flags & 0x2000) {
-                {
-                    ObjectNodeHeader *previous_node;
-                    void *previous_body;
-                    ActorRecord *previous_actor;
+                void *previous_body;
+                ActorRecord *previous_actor;
 
-                    previous_node = primary_actor_record->previous_actor_header;
-                    previous_body = NODE_BODY(previous_node);
-                    previous_actor = previous_body;
-                    if ((s16)check_entity_relation(entity,
-                            previous_actor) != 0) {
-                        return;
-                    }
+                previous_body = NODE_BODY(primary_actor_record->previous_actor_header);
+                previous_actor = previous_body;
+                if ((s16)check_entity_relation(entity,
+                        previous_actor) != 0) {
+                    return;
                 }
             }
             if ((s16)relink_hikewne_path(actor, context, sprite, 0) == 0) {

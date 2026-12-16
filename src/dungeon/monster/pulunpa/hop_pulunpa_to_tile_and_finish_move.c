@@ -19,6 +19,8 @@
 /* Updates the actor's movement animation and finishes the timed action. */
 void hop_pulunpa_to_tile_and_finish_move(ActorRecord *body, ObjectPosition *motion_arg, SpriteFrameState *sprite, ActorRecord *actor)
 {
+    s16 action_ticks;
+    u32 actor_flags;
     u16 direction_aux;
     u8 move_state;
 
@@ -104,44 +106,39 @@ void hop_pulunpa_to_tile_and_finish_move(ActorRecord *body, ObjectPosition *moti
         break;
     }
 
-    {
-        s16 action_ticks;
-        u32 actor_flags;
+    action_ticks = body->action_timer - 1;
+    body->action_timer = action_ticks;
+    if (action_ticks > 0) {
+        return;
+    }
 
-        action_ticks = body->action_timer - 1;
-        body->action_timer = action_ticks;
-        if (action_ticks > 0) {
-            return;
+    motion_arg->velocity_z.v = 0;
+    motion_arg->velocity_y.v = 0;
+    motion_arg->velocity_x.v = 0;
+    set_record_integer_tile_center(motion_arg,
+        sprite->tile_x, sprite->tile_y);
+    spend_actor_mp(actor, 4);
+    advance_status_timers(actor);
+
+    if (g_dungeon_status.activity_counts.parts.pending_movement_count != 0) {
+        g_dungeon_status.activity_counts.parts.pending_movement_count--;
+    }
+
+    actor_flags = (actor->flags1C);
+    if (actor_flags & 0x2000) {
+        if (actor->action_flags & ACTOR_ACTION_PENDING) {
+            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }
-
-        motion_arg->velocity_z.v = 0;
-        motion_arg->velocity_y.v = 0;
-        motion_arg->velocity_x.v = 0;
-        set_record_integer_tile_center(motion_arg,
-            sprite->tile_x, sprite->tile_y);
-        spend_actor_mp(actor, 4);
-        advance_status_timers(actor);
-
-        if (g_dungeon_status.activity_counts.parts.pending_movement_count != 0) {
-            g_dungeon_status.activity_counts.parts.pending_movement_count--;
+    } else if (!(actor_flags & 0x410)) {
+        if (actor_flags & 0x20000) {
+            actor->facing = get_rounded_facing_and_rounding_flag(
+                sprite->tile_x, sprite->tile_y,
+                reference_tile_object.tile_x, reference_tile_object.tile_y, &direction_aux);
         }
+    }
 
-        actor_flags = (actor->flags1C);
-        if (actor_flags & 0x2000) {
-            if (actor->action_flags & ACTOR_ACTION_PENDING) {
-                actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-            }
-        } else if (!(actor_flags & 0x410)) {
-            if (actor_flags & 0x20000) {
-                actor->facing = get_rounded_facing_and_rounding_flag(
-                    sprite->tile_x, sprite->tile_y,
-                    reference_tile_object.tile_x, reference_tile_object.tile_y, &direction_aux);
-            }
-        }
-
-        if ((check_actor_floor_trap(sprite, actor) << 16) > 0) {
-            body->unk_8C.address = pulunpa_variant_action_address;
-            on_actor_status_updated(actor);
-        }
+    if ((check_actor_floor_trap(sprite, actor) << 16) > 0) {
+        body->unk_8C.address = pulunpa_variant_action_address;
+        on_actor_status_updated(actor);
     }
 }

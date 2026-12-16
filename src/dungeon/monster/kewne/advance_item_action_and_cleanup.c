@@ -46,6 +46,7 @@ void advance_item_action_and_cleanup(ActorRecord *body, ObjectPosition *motion, 
     s32 audio_index;
     void *resource;
     ActorRecord *target;
+    u8 *facing_frames;
 
     state = body->action_phase;
     item_or_audio_base = 0;
@@ -114,10 +115,8 @@ void advance_item_action_and_cleanup(ActorRecord *body, ObjectPosition *motion, 
         actor->species |= 0x80;
     }
     direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
-    {
-        u8 *facing_frames = sprite->frameTable;
-        select_sprite_entry(sprite, facing_frames[direction], 2);
-    }
+    facing_frames = sprite->frameTable;
+    select_sprite_entry(sprite, facing_frames[direction], 2);
     sprite->flags |= 0x800;
     if (item_or_audio_base != 0 && !(actor->species & 0x80)) {
         create_linked_source_object(actor);
@@ -131,16 +130,15 @@ void advance_item_action_and_cleanup(ActorRecord *body, ObjectPosition *motion, 
     }
     case 1:
     if (kewne_item_action_choice & 0x80) {
+        s32 slot;
+
         if (get_cd_command_queue_depth() != 0) {
             return;
         }
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-        {
-            s32 slot;
 
-            slot = (s16)resolve_alternate_spell_id(kewne_item_action_choice & 0x7F);
-            body->action_timer = kewne_spell_duration_table[slot] - 0x10;
-        }
+        slot = (s16)resolve_alternate_spell_id(kewne_item_action_choice & 0x7F);
+        body->action_timer = kewne_spell_duration_table[slot] - 0x10;
         body->action_phase++;
         return;
     }
@@ -200,12 +198,10 @@ void advance_item_action_and_cleanup(ActorRecord *body, ObjectPosition *motion, 
         direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
         select_sprite_entry(sprite, kewne_direction_frames[direction], 0);
     }
-    {
-        if ((g_dungeon_status.active_actor) != 0) {
-            return;
-        }
-        g_dungeon_status.activity_counts.parts.pending_action_count--;
+    if ((g_dungeon_status.active_actor) != 0) {
+        return;
     }
+    g_dungeon_status.activity_counts.parts.pending_action_count--;
     body->unk_8C.address = kewne_action_resume_address;
     advance_status_timers(actor);
     actor->pending_turn_updates--;

@@ -20,6 +20,7 @@
 
 /* Advances the actor along its queued path and updates movement timing. */
 void advance_actor_along_queued_path(ActorRecord *motion, ObjectPosition *unused, SpriteFrameState *actor, ActorRecord *move_state) {
+    s32 step_count;
     u8 *anim_table;
     s32 old_x;
     s32 old_y;
@@ -87,10 +88,8 @@ void advance_actor_along_queued_path(ActorRecord *motion, ObjectPosition *unused
     }
 
     motion->action_timer = 8;
-    {
-        s32 step_count = move_state->movement_queue_state;
-        if (step_count > 0) {
-            motion->action_timer = 8 / step_count;
-        }
+    step_count = move_state->movement_queue_state;
+    if (step_count > 0) {
+        motion->action_timer = 8 / step_count;
     }
 }

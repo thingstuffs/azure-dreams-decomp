@@ -19,6 +19,8 @@ void spawn_directional_random_velocity_effect(ObjectNodeHeader *source, s32 angl
 
     node = allocate_flagged_object_node(0x212);
     if (node != 0) {
+        SpriteFrameState *part;
+
         node->update_callback = advance_damped_fading_effect;
 
         node->position->x.w.i =
@@ -51,20 +53,18 @@ void spawn_directional_random_velocity_effect(ObjectNodeHeader *source, s32 angl
         sprite->lifetime_divisor = 0xC;
         register_node(node, project_sprite_chain);
 
-        {
-            SpriteFrameState *part = node->sprite;
+        part = node->sprite;
 
-            part->flags |= 0xC;
-            part->tpage_abr = 0x60;
-            part->flags |= 2;
-            part->scale_x = 0x800;
-            part->scale_y = 0x800;
-            part->color.c.b = 0x80;
-            part->color.c.g = 0x80;
-            part->color.c.r = 0x80;
-            part->flags |= 0x100;
-            part->clut = 0x7DCF;
-            select_record_entry_and_value(part, effect_sprite_sources, 0);
-        }
+        part->flags |= 0xC;
+        part->tpage_abr = 0x60;
+        part->flags |= 2;
+        part->scale_x = 0x800;
+        part->scale_y = 0x800;
+        part->color.c.b = 0x80;
+        part->color.c.g = 0x80;
+        part->color.c.r = 0x80;
+        part->flags |= 0x100;
+        part->clut = 0x7DCF;
+        select_record_entry_and_value(part, effect_sprite_sources, 0);
     }
 }

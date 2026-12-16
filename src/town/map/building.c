@@ -10,6 +10,7 @@ s32 CheckBuildBuildingLandNo(record_key, slots_out)
 u8 record_key;
 s8 *slots_out;
 {
+    TownBuildingRecord *records_2;
     s8 *slots_start;
     TownBuildingRecord *record;
     u8 slot_count;
@@ -25,10 +26,8 @@ s8 *slots_out;
     TownBuildingRecord *match_records;
 
     slot_count = 0;
-    {
-        TownBuildingRecord *records = town_building_records;
-        record = records + (record_key & 0xFF);
-    }
+    records_2 = town_building_records;
+    record = records_2 + (record_key & 0xFF);
     slots_start = slots_out;
     if (test_resident_bitmap_bit(record->availability_bit) == 0) {
         return 0;

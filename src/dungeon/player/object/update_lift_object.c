@@ -33,6 +33,8 @@ extern u8 player_carry_frames[8];
 
 /* Updates the timed effect state, entity flags, and directional animation. */
 void update_lift_object(PlayerRecord *effect_state, void *saved_effect_id, SpriteFrameState *animation_arg, PlayerRecord *owner) {
+    void *effect_id;
+    ActorRecord *message_actor;
     SpriteFrameState *animation = animation_arg;
     u8 *effect_result;
     u16 ticks_left;
@@ -76,6 +78,11 @@ void update_lift_object(PlayerRecord *effect_state, void *saved_effect_id, Sprit
         }
 
         if (state == 1) {
+            ActorRecord *entity;
+            s32 saved_global;
+            u32 entity_mask;
+            u32 owner_mask;
+
             lift_jitter_offsets[0] = (rand() & 0xF) - 8;
             lift_jitter_offsets[1] = (rand() & 0xF) - 8;
             ticks_left = effect_state->actor.action_timer - 1;
@@ -85,32 +92,21 @@ void update_lift_object(PlayerRecord *effect_state, void *saved_effect_id, Sprit
             }
             play_sound_if_enabled(0x510);
             adjust_source_value_and_finalize(effect_state->unk_124, dungeon_lift_object_dislike_tail_message);
-            {
-                ActorRecord *entity;
-                s32 saved_global;
-                u32 entity_mask;
-                u32 owner_mask;
-                s32 flags;
 
-                entity_mask = 0xFFF7FFFF;
-                owner_mask = 0xFFEF0000;
-                entity = effect_state->unk_124;
-                saved_global = *(s32 *)&held_item_record;
-                flags = entity->flags1C;
-                owner_mask |= 0xFFFF;
-                *(s32 *)&held_item_record = 0;
-                entity->flags1C = flags & entity_mask;
-                saved_held_item_word = saved_global;
-                owner->actor.flags1C = owner->actor.flags1C & owner_mask;
-            }
+            entity_mask = 0xFFF7FFFF;
+            owner_mask = 0xFFEF0000;
+            entity = effect_state->unk_124;
+            saved_global = *(s32 *)&held_item_record;
+            owner_mask |= 0xFFFF;
+            *(s32 *)&held_item_record = 0;
+            entity->flags1C = entity->flags1C & entity_mask;
+            saved_held_item_word = saved_global;
+            owner->actor.flags1C = owner->actor.flags1C & owner_mask;
             effect_state->actor.action_phase = effect_state->actor.action_phase + 1;
             return;
         }
 
-        {
-
-            g_dungeon_status.flags |= 0x412;
-        }
+        g_dungeon_status.flags |= 0x412;
         process_unflagged_linked_entries_alt(owner->actor.next_actor_header);
         process_unflagged_linked_entries(owner->actor.next_actor_header);
         target = animation;
@@ -140,22 +136,18 @@ void update_lift_object(PlayerRecord *effect_state, void *saved_effect_id, Sprit
     }
     animation->flags &= 0xF7FF;
     play_sound_if_enabled(0x506);
-    {
-        void *effect_id;
-        ActorRecord *message_actor;
 
-        effect_result = get_unused_text_buffer();
-        message_actor = effect_state->message_actor;
-        effect_id = effect_result;
-        effect_result = append_entity_display_text(message_actor, effect_id);
-        saved_effect_id = effect_id;
-        clear_byte_and_advance(expand_text_control_codes(dungeon_lift_object_too_heavy_tail_message, effect_result));
-        display_text_with_fullwidth_adjustment(saved_effect_id);
-        target = animation;
-        effect_state->actor.unk_8C.handler = handle_player_input;
-        target->frameTable = player_wait_frames;
-        set_sprite_animation_frame(target,
-            player_wait_frames[((g_game_work.view.camera_rotation.parts.viewAngle + owner->actor.facing + 0x100) >> 9) & 7],
-            0, 1);
-    }
+    effect_result = get_unused_text_buffer();
+    message_actor = effect_state->message_actor;
+    effect_id = effect_result;
+    effect_result = append_entity_display_text(message_actor, effect_id);
+    saved_effect_id = effect_id;
+    clear_byte_and_advance(expand_text_control_codes(dungeon_lift_object_too_heavy_tail_message, effect_result));
+    display_text_with_fullwidth_adjustment(saved_effect_id);
+    target = animation;
+    effect_state->actor.unk_8C.handler = handle_player_input;
+    target->frameTable = player_wait_frames;
+    set_sprite_animation_frame(target,
+        player_wait_frames[((g_game_work.view.camera_rotation.parts.viewAngle + owner->actor.facing + 0x100) >> 9) & 7],
+        0, 1);
 }

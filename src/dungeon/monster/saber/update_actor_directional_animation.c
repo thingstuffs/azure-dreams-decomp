@@ -33,12 +33,8 @@ void update_actor_directional_animation(ActorRecord *actor_in, ObjectPosition *p
     if (!(target->flags & 0xE000)) {
         return;
     }
-    {
-        DungeonGlobalStatus *shared_counter;
 
-        shared_counter = &g_dungeon_status;
-        shared_counter->activity_counts.parts.pending_action_count--;
-    }
+    g_dungeon_status.activity_counts.parts.pending_action_count--;
     target->frameTable = saber_direction_frames_2;
     direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
     select_sprite_entry(target, saber_direction_frames_2[direction & 7], 0);
@@ -83,18 +79,14 @@ void update_actor_directional_animation(ActorRecord *actor_in, ObjectPosition *p
             return;
         }
         if ((has_pending_actor_or_turn_action(entity) << 16) != 0) {
-            {
-                ObjectNodeHeader *previous_node;
-                void *previous_body;
-                ActorRecord *previous_actor;
+            void *previous_body;
+            ActorRecord *previous_actor;
 
-                previous_node = primary_actor_record->previous_actor_header;
-                previous_body = NODE_BODY(previous_node);
-                previous_actor = previous_body;
-                if ((check_entity_relation(entity,
-                        previous_actor) << 16) != 0) {
-                    return;
-                }
+            previous_body = NODE_BODY(primary_actor_record->previous_actor_header);
+            previous_actor = previous_body;
+            if ((check_entity_relation(entity,
+                    previous_actor) << 16) != 0) {
+                return;
             }
             update_actor_status_and_mp(entity);
         } else {
@@ -116,12 +108,8 @@ void update_actor_directional_animation(ActorRecord *actor_in, ObjectPosition *p
     if (!(target->flags & 0xE000)) {
         return;
     }
-    {
-        DungeonGlobalStatus *shared_counter;
 
-        shared_counter = &g_dungeon_status;
-        shared_counter->activity_counts.parts.pending_action_count--;
-    }
+    g_dungeon_status.activity_counts.parts.pending_action_count--;
     actor_in->unk_8C.address = &saber_behavior_entry;
 
     return;

@@ -59,27 +59,23 @@ void update_actor_animation_and_dispatch(ActorRecord *actor, ObjectPosition *con
         return;
     }
     if (status->flags1C & ACTOR_ASLEEP) {
-        {
-            ActorRecord *action_actor = actor;
-            if (sprite->frameTable == &kraken_frame_set_2) {
-                {
-                    ActorRecord *reset_actor = actor;
-                    ActorRecord *reset_status = status;
-                    s32 clear_mask = (s32)0xFFFB0000;
-                    s32 flags;
-                    reset_actor->action_id = 0xDU;
-                    reset_actor->action_phase = 1;
-                    reset_actor->unk_8C.word = 0;
-                    flags = reset_status->flags1C;
-                    clear_mask |= 0xFFFF;
-                    flags &= clear_mask;
-                    reset_status->flags1C = flags;
-                    return;
-                }
-            }
-            if (reset_actor_action_state(action_actor, context, sprite, &kraken_frame_set_6) != 0) {
-                return;
-            }
+        ActorRecord *action_actor = actor;
+        if (sprite->frameTable == &kraken_frame_set_2) {
+            ActorRecord *reset_actor = actor;
+            ActorRecord *reset_status = status;
+            s32 clear_mask = (s32)0xFFFB0000;
+            s32 flags;
+            reset_actor->action_id = 0xDU;
+            reset_actor->action_phase = 1;
+            reset_actor->unk_8C.word = 0;
+            flags = reset_status->flags1C;
+            clear_mask |= 0xFFFF;
+            flags &= clear_mask;
+            reset_status->flags1C = flags;
+            return;
+        }
+        if (reset_actor_action_state(action_actor, context, sprite, &kraken_frame_set_6) != 0) {
+            return;
         }
     }
     if (!(g_dungeon_status.flags & 0x2000)) {

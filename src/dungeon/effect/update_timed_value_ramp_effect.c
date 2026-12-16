@@ -32,31 +32,26 @@ void update_timed_value_ramp_effect(OrbChildEffect *effect)
         value_index++;
     }
 
-    {
-        s32 state;
-
-        state = effect->frame;
-        switch (state) {
-        case 0:
-        case 1:
-        case 2:
-        case 4:
-        case 5:
-        case 6:
-            effect->frame++;
-            effect->parts[0].u0 += 0x10;
-            break;
-        case 3:
-            effect->frame++;
-            effect->parts[0].u0 -= 0x30;
-            effect->parts[0].v0 += 0x20;
-            break;
-        case 7:
-            effect->parts[0].u0 -= 0x30;
-            effect->parts[0].v0 -= 0x20;
-            effect->frame = 0;
-            break;
-        }
+    switch (effect->frame) {
+    case 0:
+    case 1:
+    case 2:
+    case 4:
+    case 5:
+    case 6:
+        effect->frame++;
+        effect->parts[0].u0 += 0x10;
+        break;
+    case 3:
+        effect->frame++;
+        effect->parts[0].u0 -= 0x30;
+        effect->parts[0].v0 += 0x20;
+        break;
+    case 7:
+        effect->parts[0].u0 -= 0x30;
+        effect->parts[0].v0 -= 0x20;
+        effect->frame = 0;
+        break;
     }
 
     if (effect->ticks <= 0) {

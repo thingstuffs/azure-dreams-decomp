@@ -10,6 +10,10 @@
 
 /* Initializes object state and its directional display, then dispatches an action. */
 void begin_familiar_deployment_change(ActorRecord *obj, ObjectPosition *unused_position, SpriteFrameState *sprite, s32 mode, s16 variant) {
+    s32 action_kind;
+    register ActorRecord *action_obj;
+    s32 field_value;
+    register s32 action_arg;
     u8 *direction_table = familiar_summon_frames;
     s32 lookup_result;
     u16 saved_mode;
@@ -28,25 +32,19 @@ void begin_familiar_deployment_change(ActorRecord *obj, ObjectPosition *unused_p
     obj->target_tile_x = saved_mode;
     obj->target_tile_y = variant;
 
-    {
-        s32 action_kind;
-        register ActorRecord *action_obj;
-        s32 field_value;
-        register s32 action_arg;
 
-        if (selected_item_record_alias.item != NULL) {
-            lookup_result = get_item_slot_number(selected_item_record_alias.item);
-            action_obj = obj;
-            action_kind = 0x68;
-            field_value = obj->unk_8A;
-            action_arg = (s16)lookup_result;
-        } else {
-            action_kind = 0x88;
-            action_obj = obj;
-            field_value = action_obj->unk_8A;
-            action_arg = 0;
-        }
-        append_packed_action_record(action_obj, action_kind, field_value, action_arg);
+    if (selected_item_record_alias.item != NULL) {
+        lookup_result = get_item_slot_number(selected_item_record_alias.item);
+        action_obj = obj;
+        action_kind = 0x68;
+        field_value = obj->unk_8A;
+        action_arg = (s16)lookup_result;
+    } else {
+        action_kind = 0x88;
+        action_obj = obj;
+        field_value = action_obj->unk_8A;
+        action_arg = 0;
     }
+    append_packed_action_record(action_obj, action_kind, field_value, action_arg);
 }
 

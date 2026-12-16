@@ -76,18 +76,19 @@ void update_ifrit_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
 
     case 2:
         if (body->action_timer != 0) {
-            {
-                s32 target_x = sprite->tile_x << 6;
-                s32 current_x = motion->x.w.i - 0x20;
+            s32 target_x;
+            s32 current_x;
+            s32 target_y;
+            s32 current_y;
 
-                motion->velocity_x.v = ((target_x - current_x) << 15) >> 1;
-            }
-            {
-                s32 target_y = sprite->tile_y << 6;
-                s32 current_y = motion->y.w.i - 0x20;
+            target_x = sprite->tile_x << 6;
+            current_x = motion->x.w.i - 0x20;
 
-                motion->velocity_y.v = ((target_y - current_y) << 15) >> 1;
-            }
+            motion->velocity_x.v = ((target_x - current_x) << 15) >> 1;
+            target_y = sprite->tile_y << 6;
+            current_y = motion->y.w.i - 0x20;
+
+            motion->velocity_y.v = ((target_y - current_y) << 15) >> 1;
         }
         timer = body->action_timer - 1;
         body->action_timer = timer;

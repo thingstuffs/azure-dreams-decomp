@@ -96,16 +96,10 @@ void advance_actor_turn_path(ActorRecord *move_data_in, ObjectPosition *context,
                 s32 target_x;
                 s32 target_y;
                 u16 *turn_data;
-                {
-                    SpriteFrameState *origin = &reference_tile_object;
-                    s32 direction = ((u16)primary_actor_record->facing);
-                    s32 table_index =
-                        ((actor_in->approach_direction + ((s16)direction >> 9)) & 7) << 1;
-                    target_x = origin->tile_x +
-                        (u16)dir_step_x[table_index >> 1];
-                    target_y = origin->tile_y +
-                        (u16)dir_step_y[table_index >> 1];
-                }
+                target_x = reference_tile_object.tile_x +
+                    (u16)dir_step_x[(((actor_in->approach_direction + ((s16)((u16)primary_actor_record->facing) >> 9)) & 7) << 1) >> 1];
+                target_y = reference_tile_object.tile_y +
+                    (u16)dir_step_y[(((actor_in->approach_direction + ((s16)((u16)primary_actor_record->facing) >> 9)) & 7) << 1) >> 1];
 
                 if (tile_in->tile_x == (u16)target_x &&
                     tile_in->tile_y == (u16)target_y) {
@@ -189,6 +183,8 @@ void advance_actor_turn_path(ActorRecord *move_data_in, ObjectPosition *context,
         }
 
         if (check_movement_clearance_and_height(trial_angle, tile_in, actor_in, 0x20) > 0) {
+            short *x_step;
+
             if (turn_or_height >= 3) {
                 stop_turn = stop_on_wide_turn;
                 if (stop_turn != 0) {
@@ -208,15 +204,11 @@ void advance_actor_turn_path(ActorRecord *move_data_in, ObjectPosition *context,
                 tile_in->tile_x, tile_in->tile_y,
                 (actor_in->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
 
-            {
-                short *x_step;
-
-                x_step = dir_step_x;
-                direction_offset = (actor_in->facing >> 9) & 7;
-                x_step += direction_offset;
-                tile_in->tile_x += *x_step;
-                tile_in->tile_y += dir_step_y[direction_offset];
-            }
+            x_step = dir_step_x;
+            direction_offset = (actor_in->facing >> 9) & 7;
+            x_step += direction_offset;
+            tile_in->tile_x += *x_step;
+            tile_in->tile_y += dir_step_y[direction_offset];
 
             cycle_map_cell_flags(
                 tile_in->tile_x, tile_in->tile_y,
@@ -226,18 +218,14 @@ void advance_actor_turn_path(ActorRecord *move_data_in, ObjectPosition *context,
 
         if (turn_or_height == 0 &&
             (reference_tile_object.tile_x != tile_in->tile_x || reference_tile_object.tile_y != tile_in->tile_y)) {
-            {
-                ObjectNodeHeader *previous_node;
-                void *previous_body;
-                ActorRecord *previous_actor;
+            void *previous_body;
+            ActorRecord *previous_actor;
 
-                previous_node = primary_actor_record->previous_actor_header;
-                previous_body = NODE_BODY(previous_node);
-                previous_actor = previous_body;
-                if (check_entity_relation(actor_in,
-                        previous_actor) != 0) {
-                    return;
-                }
+            previous_body = NODE_BODY(primary_actor_record->previous_actor_header);
+            previous_actor = previous_body;
+            if (check_entity_relation(actor_in,
+                    previous_actor) != 0) {
+                return;
             }
         }
 
@@ -253,12 +241,10 @@ void advance_actor_turn_path(ActorRecord *move_data_in, ObjectPosition *context,
         return;
     }
 
-    {
-        actor_in->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-        move_data_in->route_room = tile_in->room_index;
-        actor_in->pending_turn_updates--;
-        g_dungeon_status.activity_counts.parts.pending_movement_count++;
-    }
+    actor_in->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+    move_data_in->route_room = tile_in->room_index;
+    actor_in->pending_turn_updates--;
+    g_dungeon_status.activity_counts.parts.pending_movement_count++;
     if (actor_in->pending_turn_updates == 0) {
         actor_in->movement_queue_state &= 0x7F;
         return;

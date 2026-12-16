@@ -34,6 +34,8 @@ s32 emit_linked_segment_chain(MenuAnimationPhaseObject *state, ObjectPosition *p
 /* Emits segments in both angular directions and updates the town output pointer. */
 s32 emit_bidirectional_angular_segments(MenuAnimationPhaseObject *object, ObjectPosition *position, SpriteFrameState *sprite)
 {
+    s32 shifted_3;
+    s32 shifted_2;
 
     TownStripScratch *scratch;
     s16 coord_y;
@@ -83,11 +85,9 @@ s32 emit_bidirectional_angular_segments(MenuAnimationPhaseObject *object, Object
 forward_segment:
     scratch->data80 = coord_y;
     scratch->data70 = coord_y;
-    {
-        s32 shifted = coord_x << 16;
+    shifted_3 = coord_x << 16;
 
-        angle_or_coord = shifted >> 16;
-    }
+    angle_or_coord = shifted_3 >> 16;
     if (object->state != 0) {
         coord_value = angle_or_coord -
             (rsin(((s32)(forward_angle << 16) >> 14) +
@@ -127,15 +127,15 @@ forward_segment:
     scratch->data7A = result;
     next_output = project_visible_textured_strips(object, sprite, scratch, output, 0);
     if (next_output != 0) {
+        s32 shifted;
+
         output = next_output;
 
         scratch->data80 = coord_y;
         scratch->data70 = coord_y;
-        {
-            s32 shifted = coord_x << 16;
+        shifted = coord_x << 16;
 
-            angle_or_coord = shifted >> 16;
-        }
+        angle_or_coord = shifted >> 16;
         if (object->state != 0) {
             coord_value = angle_or_coord -
                 (rsin(((s32)(forward_angle << 16) >> 14) +
@@ -190,11 +190,9 @@ forward_segment:
 reverse_segment:
     scratch->data88 = coord_y;
     scratch->data78 = coord_y;
-    {
-        s32 shifted = coord_x << 16;
+    shifted_2 = coord_x << 16;
 
-        angle_or_coord = shifted >> 16;
-    }
+    angle_or_coord = shifted_2 >> 16;
     if (object->state != 0) {
         coord_value = angle_or_coord -
             (rsin(((s32)(reverse_angle << 16) >> 14) +
@@ -234,15 +232,15 @@ reverse_segment:
     scratch->data72 = result;
     next_output = project_visible_textured_strips(object, sprite, scratch, output, 1);
     if (next_output != 0) {
+        s32 shifted;
+
         output = next_output;
 
         scratch->data88 = coord_y;
         scratch->data78 = coord_y;
-        {
-            s32 shifted = coord_x << 16;
+        shifted = coord_x << 16;
 
-            angle_or_coord = shifted >> 16;
-        }
+        angle_or_coord = shifted >> 16;
         if (object->state != 0) {
             coord_value = angle_or_coord -
                 (rsin(((s32)(reverse_angle << 16) >> 14) +
@@ -381,30 +379,31 @@ void *project_visible_textured_strips(MenuAnimationPhaseObject *origin, SpriteFr
                 corner_visible = screen_y < 0x121U;
             }
             if ((first_three_visible | corner_visible) != 0) {
+                S_800A41D8_2 *left_view;
+                S_800A41D8_2 *shade_view;
+
                 right_quad = prim_buffer + 0x28;
-                {
-                    S_800A41D8_2 *left_view = (S_800A41D8_2 *)prim_buffer;
-                    left_view->unk_08 = draw_state->unk_F0.at00u.v;
-                    left_view->unk_18 = draw_state->unk_F8.at00u.v;
-                    left_view->unk_38 = draw_state->unk_F4.at00u.v;
-                    left_view->unk_48 = draw_state->unk_FC.at00u.v;
-                    coord_value = (s32) ((s16) draw_state->unk_F0.at00.v
-                        + (s16) draw_state->unk_F4.at00.v) >> 1;
-                    right_quad->x0 = (s16) coord_value;
-                    left_view->unk_10 = (s16) coord_value;
-                    bottom_x = (s32) ((s16) draw_state->unk_F8.at00.v
-                        + (s16) draw_state->unk_FC.at00.v) >> 1;
-                    right_quad->x2 = (s16) bottom_x;
-                    left_view->unk_20 = (s16) bottom_x;
-                    top_y = (s32) ((s16) draw_state->unk_F0.at02.v
-                        + (s16) draw_state->unk_F4.at02.v) >> 1;
-                    right_quad->y0 = (s16) top_y;
-                    left_view->unk_12 = (s16) top_y;
-                    bottom_y = (s32) ((s16) draw_state->unk_F8.at02.v
-                        + (s16) draw_state->unk_FC.at02.v) >> 1;
-                    right_quad->y2 = (s16) bottom_y;
-                    left_view->unk_22 = (s16) bottom_y;
-                }
+                left_view = (S_800A41D8_2 *)prim_buffer;
+                left_view->unk_08 = draw_state->unk_F0.at00u.v;
+                left_view->unk_18 = draw_state->unk_F8.at00u.v;
+                left_view->unk_38 = draw_state->unk_F4.at00u.v;
+                left_view->unk_48 = draw_state->unk_FC.at00u.v;
+                coord_value = (s32) ((s16) draw_state->unk_F0.at00.v
+                    + (s16) draw_state->unk_F4.at00.v) >> 1;
+                right_quad->x0 = (s16) coord_value;
+                left_view->unk_10 = (s16) coord_value;
+                bottom_x = (s32) ((s16) draw_state->unk_F8.at00.v
+                    + (s16) draw_state->unk_FC.at00.v) >> 1;
+                right_quad->x2 = (s16) bottom_x;
+                left_view->unk_20 = (s16) bottom_x;
+                top_y = (s32) ((s16) draw_state->unk_F0.at02.v
+                    + (s16) draw_state->unk_F4.at02.v) >> 1;
+                right_quad->y0 = (s16) top_y;
+                left_view->unk_12 = (s16) top_y;
+                bottom_y = (s32) ((s16) draw_state->unk_F8.at02.v
+                    + (s16) draw_state->unk_FC.at02.v) >> 1;
+                right_quad->y2 = (s16) bottom_y;
+                left_view->unk_22 = (s16) bottom_y;
                 strip_offset = (s16) draw_state->vertex0_z % 3584;
                 draw_state->unk_90 = (s32) strip_offset;
                 coord_value = (strip_offset / 256);
@@ -419,15 +418,13 @@ void *project_visible_textured_strips(MenuAnimationPhaseObject *origin, SpriteFr
                 }
                 half_index = 0;
                 right_colors = prim_buffer + 0x28;
-                {
-                    S_800A41D8_2 *shade_view = (S_800A41D8_2 *)prim_buffer;
-                    shade_view->unk_06 = (s8) shade;
-                    right_colors->b0 = (s8) shade;
-                    shade_view->unk_05 = (s8) shade;
-                    right_colors->g0 = (s8) shade;
-                    shade_view->unk_04 = (s8) shade;
-                    shade_view->unk_2C = (s8) shade;
-                }
+                shade_view = (S_800A41D8_2 *)prim_buffer;
+                shade_view->unk_06 = (s8) shade;
+                right_colors->b0 = (s8) shade;
+                shade_view->unk_05 = (s8) shade;
+                right_colors->g0 = (s8) shade;
+                shade_view->unk_04 = (s8) shade;
+                shade_view->unk_2C = (s8) shade;
                 texture_entry = draw_state->texture_table + ((((strip_index & 1) * 2) + ((s32) (texture_id
                     << 0x10) >> 0xE)) * 0xC);
                 do {

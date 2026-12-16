@@ -8,6 +8,10 @@
 /* Initialize town object data, grid positions, and display dimensions. */
 void layout_catalog_entry_grid(void)
 {
+    ItemMenuPart **object_base;
+    ItemMenuPart **object_base_4;
+    ItemMenuPart **object_base_3;
+    ItemMenuPart **object_base_2;
     s32 object_index;
     TownInitialPosition *initial_pos;
     CatalogGridPacket *group_data;
@@ -31,11 +35,8 @@ void layout_catalog_entry_grid(void)
     object_index = 0x1C;
     initialize_catalog_entry_packets();
     initial_index = 0;
-    {
-        ItemMenuPart **object_base;
-        object_base = catalog_display_node_slots;
-        initial_slot = &object_base[0x1C];
-    }
+    object_base = catalog_display_node_slots;
+    initial_slot = &object_base[0x1C];
     initial_pos = catalog_grid_layout;
 initial_loop:
     (*initial_slot)->handler = initial_pos->data;
@@ -54,11 +55,8 @@ initial_loop:
 
     initial_index = 0;
     group_data = catalog_grid_packets;
-    {
-        ItemMenuPart **object_base;
-        object_base = catalog_display_node_slots;
-        group_slot = &object_base[object_index];
-    }
+    object_base_4 = catalog_display_node_slots;
+    group_slot = &object_base_4[object_index];
     do {
         object = *group_slot;
         column_offset = initial_index >> 3;
@@ -84,11 +82,8 @@ initial_loop:
     } while (initial_index < 0x10);
 
     initial_index = 0;
-    {
-        ItemMenuPart **object_base;
-        object_base = catalog_display_node_slots;
-        entry_slot = &object_base[object_index];
-    }
+    object_base_3 = catalog_display_node_slots;
+    entry_slot = &object_base_3[object_index];
     entry_data = catalog_grid_packets;
     do {
         column = initial_index >> 3;
@@ -104,12 +99,9 @@ initial_loop:
     initial_index = 0;
     final_width = 0x10;
     final_x = 0xE0;
-    {
-        ItemMenuPart **object_base;
-        object_base = catalog_display_node_slots;
-        display_slot = &object_base[0x1C];
-        object_base[0x61]->handler = catalog_cursor_commands;
-    }
+    object_base_2 = catalog_display_node_slots;
+    display_slot = &object_base_2[0x1C];
+    object_base_2[0x61]->handler = catalog_cursor_commands;
     do {
         (*display_slot)->vector->position.offset_x = final_width;
         object = *display_slot;

@@ -56,6 +56,14 @@ void update_floor_exit_transition(PlayerRecord *state, ObjectPosition *unused,
     DungeonMenuAction *menu_action;
     ObjectNodeHeader *created_object;
     s16 *type_values;
+    UnalignedCopy3 *copy_src;
+    UnalignedCopy3 *copy_dst;
+    s32 command;
+    s32 zero_arg_1;
+    s32 zero_arg_2;
+    u32 zero_arg_3;
+    S_800930F0_9 *flags_base;
+    u16 flags_2;
 
     phase = state->actor.action_phase;
     switch (phase) {
@@ -92,19 +100,15 @@ void update_floor_exit_transition(PlayerRecord *state, ObjectPosition *unused,
         }
         snapshot_inventory_and_familiars(state);
         snapshot_inventory_familiar_records();
-        {
-            UnalignedCopy3 *copy_src;
-            UnalignedCopy3 *copy_dst;
 
-            copy_src = (UnalignedCopy3 *)&GAME_STATE->log.head;
-            copy_dst = (UnalignedCopy3 *)&GAME_STATE->saved_log_header;
-            *copy_dst = *copy_src;
-            GAME_STATE->log.head.flags = 0;
-            GAME_STATE->log.head.length = 0;
-            GAME_STATE->log.head.repeat = 0;
-            GAME_STATE->log.head.cursor = 0;
-            check_action_boundary_and_set_flag();
-        }
+        copy_src = (UnalignedCopy3 *)&GAME_STATE->log.head;
+        copy_dst = (UnalignedCopy3 *)&GAME_STATE->saved_log_header;
+        *copy_dst = *copy_src;
+        GAME_STATE->log.head.flags = 0;
+        GAME_STATE->log.head.length = 0;
+        GAME_STATE->log.head.repeat = 0;
+        GAME_STATE->log.head.cursor = 0;
+        check_action_boundary_and_set_flag();
         if (GAME_STATE->dungeon_mode_state != 0) {
             if (GAME_STATE->dungeon_mode_state == 1) {
                 GAME_STATE->dungeon_floor = GAME_STATE->dungeon_floor + 1;
@@ -160,23 +164,15 @@ void update_floor_exit_transition(PlayerRecord *state, ObjectPosition *unused,
         }
         snapshot_inventory_and_familiars(state);
         snapshot_inventory_familiar_records();
-        {
-            s32 command;
-            s32 zero_arg_1;
-            s32 zero_arg_2;
-            u32 zero_arg_3;
-            S_800930F0_9 *flags_base;
-            u16 flags;
 
-            command = 6;
-            zero_arg_1 = 0;
-            zero_arg_2 = zero_arg_1;
-            zero_arg_3 = zero_arg_1;
-            flags_base = (S_800930F0_9 *)resident_globals_page;
-            flags = 0x8000;
-            flags_base->unk_2E76 = flags;
-            request_scene_state_with_parameters(command, zero_arg_1, zero_arg_2, zero_arg_3, 0x8000);
-        }
+        command = 6;
+        zero_arg_1 = 0;
+        zero_arg_2 = zero_arg_1;
+        zero_arg_3 = zero_arg_1;
+        flags_base = (S_800930F0_9 *)resident_globals_page;
+        flags_2 = 0x8000;
+        flags_base->unk_2E76 = flags_2;
+        request_scene_state_with_parameters(command, zero_arg_1, zero_arg_2, zero_arg_3, 0x8000);
         state->actor.action_phase = (u8) (state->actor.action_phase + 1);
     case 17:
     default:

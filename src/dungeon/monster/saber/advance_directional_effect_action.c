@@ -95,15 +95,15 @@ void advance_directional_effect_action(ActorRecord *action, ObjectPosition *moti
             set_record_integer_tile_center(motion,
                 sprite->tile_x, sprite->tile_y);
             if (sprite->frameTable != saber_direction_frames) {
+                u8 *facing_frames;
+
                 sprite->frameTable = saber_direction_frames;
                 sprite->flags &= 0xF7FF;
-                {
-                    u8 *facing_frames = sprite->frameTable;
-                    select_sprite_entry(sprite,
-                        facing_frames[((g_game_work.view.camera_rotation.parts.viewAngle +
-                            actor->facing + 0x100) >> 9) & 7],
-                        0);
-                }
+                facing_frames = sprite->frameTable;
+                select_sprite_entry(sprite,
+                    facing_frames[((g_game_work.view.camera_rotation.parts.viewAngle +
+                        actor->facing + 0x100) >> 9) & 7],
+                    0);
                 action->action_phase++;
             }
         }

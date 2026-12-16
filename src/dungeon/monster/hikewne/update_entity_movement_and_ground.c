@@ -81,6 +81,9 @@ void update_entity_movement_and_ground(ActorRecord *entity, ObjectPosition *moti
     sprite_flags = sprite->flags;
 
     if (!(sprite_flags & 0x8000)) {
+        u32 flip_flags;
+        u32 airborne_flags;
+
         sprite_direction = ((g_game_work.view.camera_rotation.parts.viewAngle + entity_state->facing + 0x100) >> 9) & 7;
         anim_direction = sprite_direction;
         if (entity->sprite_direction != anim_direction) {
@@ -90,15 +93,12 @@ void update_entity_movement_and_ground(ActorRecord *entity, ObjectPosition *moti
                 sprite->frame_index);
             entity->sprite_direction = sprite_direction;
         }
-        {
-            u32 flip_flags;
-            if (dir_sprite_flag[anim_direction] != 0) {
-                flip_flags = sprite->flags | 1;
-            } else {
-                flip_flags = sprite->flags & 0xFFFE;
-            }
-            sprite->flags = flip_flags;
+        if (dir_sprite_flag[anim_direction] != 0) {
+            flip_flags = sprite->flags | 1;
+        } else {
+            flip_flags = sprite->flags & 0xFFFE;
         }
+        sprite->flags = flip_flags;
         apply_monster_koyaw_data(entity_state->flags1C, &sprite->color.c.r);
         if (!(entity_state->flags1C & 0x20)) {
             if (!(sprite->flags & 0x40)) {
@@ -109,69 +109,66 @@ void update_entity_movement_and_ground(ActorRecord *entity, ObjectPosition *moti
             entity_state->flags1C &= 0xFFFBFFFF;
         }
 
-        {
-            u32 airborne_flags;
-            airborne_flags = entity_state->flags1C & 0xF7FFFFFF;
-            entity_state->flags1C = airborne_flags;
-            airborne_flags &= 0x40000;
-            if (!airborne_flags) {
-                s32 offset = entity->unk_A0.value;
-                entity->unk_9E = 0;
-                entity->unk_A0.value = 0;
-                entity->height_offset.value -= offset;
-                if (!(entity->action_state_flags & 8)) {
-                    ground_height = sample_terrain_surface_height(((u16) motion->x.w.i),
-                        ((u16) motion->y.w.i),
-                        entity_state->ground_height - 0x20);
-                    ground_delta = ground_height - entity_state->ground_height;
-                    if (ground_delta < entity->height_offset.parts.high) {
-                        entity->height_offset.parts.high = ground_delta;
-                        entity->fall_ticks = 0;
-                        motion->velocity_z.v = 0;
-                        entity_state->flags1C |= 0x08000000;
+        airborne_flags = entity_state->flags1C & 0xF7FFFFFF;
+        entity_state->flags1C = airborne_flags;
+        airborne_flags &= 0x40000;
+        if (!airborne_flags) {
+            s32 offset = entity->unk_A0.value;
+            entity->unk_9E = 0;
+            entity->unk_A0.value = 0;
+            entity->height_offset.value -= offset;
+            if (!(entity->action_state_flags & 8)) {
+                ground_height = sample_terrain_surface_height(((u16) motion->x.w.i),
+                    ((u16) motion->y.w.i),
+                    entity_state->ground_height - 0x20);
+                ground_delta = ground_height - entity_state->ground_height;
+                if (ground_delta < entity->height_offset.parts.high) {
+                    entity->height_offset.parts.high = ground_delta;
+                    entity->fall_ticks = 0;
+                    motion->velocity_z.v = 0;
+                    entity_state->flags1C |= 0x08000000;
+                }
+            }
+        } else {
+            if (!(sprite->flags & 0x40)) {
+                if (sprite->frameTable == hikewne_direction_frames) {
+                    if (SPRITE_FRAME_PAIR(sprite) == 0x100) {
+                        entity->unk_9E = 0;
+                    }
+                    bob_tick = entity->unk_9E++;
+                    signed_tick = (s32)((u32)bob_tick << 16) >> 16;
+                    bob_angle = signed_tick * 0xE3;
+                    entity->unk_A0.value = rsin(bob_angle) << 7;
+                    if (SPRITE_FRAME_PAIR(sprite) == 0x103) {
+                        (sprite->frameTable) = hikewne_alt_direction_frames;
+                        select_sprite_entry(sprite, hikewne_alt_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle
+                            + entity_state->facing + 0x100) >> 9) & 7], 0);
+                    }
+                } else if (sprite->frameTable == hikewne_alt_direction_frames) {
+                    bob_tick = entity->unk_9E++;
+                    signed_tick = (s32)((u32)bob_tick << 16) >> 16;
+                    bob_angle = signed_tick * 0xE3;
+                    entity->unk_A0.value = rsin(bob_angle) << 7;
+                    if (SPRITE_FRAME_PAIR(sprite) == 0x103) {
+                        (sprite->frameTable) = hikewne_direction_frames;
+                        select_sprite_entry(sprite, hikewne_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle
+                            + entity_state->facing + 0x100) >> 9) & 7], 0);
                     }
                 }
-            } else {
-                if (!(sprite->flags & 0x40)) {
-                    if (sprite->frameTable == hikewne_direction_frames) {
-                        if (SPRITE_FRAME_PAIR(sprite) == 0x100) {
-                            entity->unk_9E = 0;
-                        }
-                        bob_tick = entity->unk_9E++;
-                        signed_tick = (s32)((u32)bob_tick << 16) >> 16;
-                        bob_angle = signed_tick * 0xE3;
-                        entity->unk_A0.value = rsin(bob_angle) << 7;
-                        if (SPRITE_FRAME_PAIR(sprite) == 0x103) {
-                            (sprite->frameTable) = hikewne_alt_direction_frames;
-                            select_sprite_entry(sprite, hikewne_alt_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle
-                                + entity_state->facing + 0x100) >> 9) & 7], 0);
-                        }
-                    } else if (sprite->frameTable == hikewne_alt_direction_frames) {
-                        bob_tick = entity->unk_9E++;
-                        signed_tick = (s32)((u32)bob_tick << 16) >> 16;
-                        bob_angle = signed_tick * 0xE3;
-                        entity->unk_A0.value = rsin(bob_angle) << 7;
-                        if (SPRITE_FRAME_PAIR(sprite) == 0x103) {
-                            (sprite->frameTable) = hikewne_direction_frames;
-                            select_sprite_entry(sprite, hikewne_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle
-                                + entity_state->facing + 0x100) >> 9) & 7], 0);
-                        }
-                    }
-                }
+            }
 
-                if (!(entity->action_state_flags & 8)) {
-                    s32 height_adjust = -0x20;
-                    height_offset = entity->height_offset.parts.high;
-                    entity_flags = (u16)entity->height_offset.parts.high;
-                    if (height_adjust < height_offset) {
-                        height_adjust = entity_flags - 8;
+            if (!(entity->action_state_flags & 8)) {
+                s32 height_adjust = -0x20;
+                height_offset = entity->height_offset.parts.high;
+                entity_flags = (u16)entity->height_offset.parts.high;
+                if (height_adjust < height_offset) {
+                    height_adjust = entity_flags - 8;
+                    entity->height_offset.parts.high = height_adjust;
+                } else {
+                    height_adjust = height_offset < -0x28;
+                    if (height_adjust) {
+                        height_adjust = entity_flags + 8;
                         entity->height_offset.parts.high = height_adjust;
-                    } else {
-                        height_adjust = height_offset < -0x28;
-                        if (height_adjust) {
-                            height_adjust = entity_flags + 8;
-                            entity->height_offset.parts.high = height_adjust;
-                        }
                     }
                 }
             }

@@ -43,56 +43,48 @@ void *spawn_kid(s32 kind, s32 part_x, s32 part_y, s32 init_value)
     kind_copy = saved_kind;
     root = allocated;
     if (allocated != 0) {
+        ObjectNodeHeader *init_root;
+        void *setup;
+        void *part_callback;
+        s32 flags_14;
+        s32 flags_1c;
 
-        {
-            ObjectNodeHeader *init_root;
-            void *setup;
 
-            object = NODE_BODY(allocated);
-            init_root = allocated;
-            setup = project_sprite_chain;
-            init_root->update_callback = D_8014CBF8;
-            object->species = MONSTER_KID;
-            register_node(init_root, setup);
-        }
+        object = NODE_BODY(allocated);
+        init_root = allocated;
+        setup = project_sprite_chain;
+        init_root->update_callback = D_8014CBF8;
+        object->species = MONSTER_KID;
+        register_node(init_root, setup);
 
-        {
-            void *part_callback;
-
-            part_callback = kid_slot_a_direction_frames;
-            copy = root->position;
-            copy->z.w.i = height_or_entry;
-            stable_object = object;
-            part = root->sprite;
-            part->frameTable = part_callback;
-        }
+        part_callback = kid_slot_a_direction_frames;
+        copy = root->position;
+        copy->z.w.i = height_or_entry;
+        stable_object = object;
+        part = root->sprite;
+        part->frameTable = part_callback;
         part->tile_x = saved_part_x;
         part->tile_y = saved_part_y;
 
-        {
-            s32 flags_14;
-            s32 flags_1c;
-
-            if ((saved_kind & 3) == 1) {
-                flags_14 = object->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
-                flags_1c = object->flags1C | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
-                object->flags14 = flags_14;
-                object->flags1C = flags_1c;
-            } else if ((saved_kind & 3) >= 2) {
-                flags_14 = object->flags14 | ACTOR_CLASS_ENABLED;
-                flags_1c = object->flags1C | ACTOR_PLAYER_SIDE;
-                object->flags14 = flags_14;
-                object->flags1C = flags_1c;
-            } else {
-                flags_14 = saved_kind & ~3;
-                if ((s16)flags_14 == 0) {
-                    if ((object->flags14 & ACTOR_RESIST_SLEEP) == 0) {
-                        if (generate_random_value() & 1) {
-                            object->flags1C |= ACTOR_ASLEEP;
-                            set_or_clear_actor_status_slot(object, STATUS_SLEEP,
-                                (generate_random_value() & 0x3F) | 0x20);
-                            part->frameTable = kid_slot_a_sleep_direction_frames;
-                        }
+        if ((saved_kind & 3) == 1) {
+            flags_14 = object->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
+            flags_1c = object->flags1C | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
+            object->flags14 = flags_14;
+            object->flags1C = flags_1c;
+        } else if ((saved_kind & 3) >= 2) {
+            flags_14 = object->flags14 | ACTOR_CLASS_ENABLED;
+            flags_1c = object->flags1C | ACTOR_PLAYER_SIDE;
+            object->flags14 = flags_14;
+            object->flags1C = flags_1c;
+        } else {
+            flags_14 = saved_kind & ~3;
+            if ((s16)flags_14 == 0) {
+                if ((object->flags14 & ACTOR_RESIST_SLEEP) == 0) {
+                    if (generate_random_value() & 1) {
+                        object->flags1C |= ACTOR_ASLEEP;
+                        set_or_clear_actor_status_slot(object, STATUS_SLEEP,
+                            (generate_random_value() & 0x3F) | 0x20);
+                        part->frameTable = kid_slot_a_sleep_direction_frames;
                     }
                 }
             }
@@ -158,14 +150,10 @@ void *spawn_kid(s32 kind, s32 part_x, s32 part_y, s32 init_value)
                 } while (more_items);
             }
             slot_base = (ActorRecord *)((u8 *)slot_base + 4);
-            {
-                s32 child_count;
 
-                child_count = stable_object->unk_9E;
-                outer_index++;
-                if (outer_index >= child_count) {
-                    break;
-                }
+            outer_index++;
+            if (outer_index >= stable_object->unk_9E) {
+                break;
             }
         } while (1);
 

@@ -187,8 +187,5 @@ void draw_lit_mesh(void *unused, ObjectPosition *position_arg, SpriteFrameState 
     }
 
     PopMatrix();
-    {
-        GpuContext *current_context = render_globals->draw_buffer;
-        current_context->packetCursor = prim;
-    }
+    render_globals->draw_buffer->packetCursor = prim;
 }

@@ -5,6 +5,7 @@
 /* Build a cumulative cubic table with a quadratic correction after index 20, then store a fixed constant. */
 void build_cubic_cumulative_table(void)
 {
+    s32 fixed_value;
     s32 cube_base;
     s32 bonus_base;
     s32 index;
@@ -20,8 +21,6 @@ void build_cubic_cumulative_table(void)
         }
     }
 
-    {
-        s32 fixed_value = 0xFA56EA00;
-        entity_cubic_table_constant[0] = fixed_value;
-    }
+    fixed_value = 0xFA56EA00;
+    entity_cubic_table_constant[0] = fixed_value;
 }

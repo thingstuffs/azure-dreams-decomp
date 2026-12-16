@@ -11,6 +11,7 @@
 /* Projects waving sprite strips, queues visible textured quads, and invokes custom part callbacks. */
 void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position, SpriteFrameState *state, s32 depth_offset)
 {
+    s32 init_flags;
     SpriteQuadScratch *layout;
     SpritePartTexture *part;
     POLY_FT4 *packet;
@@ -67,16 +68,15 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
     SetTransMatrix(&layout->matrix_50);
     SetRotMatrix(&layout->matrix_50);
     edge_cache = &projection;
-    {
-        s32 init_flags;
-        part = state->source;
-        init_flags = state->flags;
-        invalid_coord = 0x7D00;
-        layout->sprite_flags = init_flags;
-    }
+    part = state->source;
+    init_flags = state->flags;
+    invalid_coord = 0x7D00;
+    layout->sprite_flags = init_flags;
 
     /* BYTES: Read offset bytes unsigned before applying signed offsets. */
     do {
+        s32 part_flags_2;
+
         half = 0;
         if (!(part->flags & 0x20)) {
             SpritePartTexture *first_part;
@@ -100,23 +100,32 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
             } while (++half < 2);
 
             do {
+                s32 angle_step_2;
+
                 half = 0;
                 column_or_x = column;
                 texture_u = (s32)(s16)column_or_x;
                 do {
+                    s32 left_z;
+                    s32 angle_step_4;
+                    s32 right_z;
+                    s32 angle_step_3;
+                    s32 edge_x;
+                    u16 part_flags;
+                    s16 edge_y;
+
                     part = state->source;
                     if (half == 0) {
+                        s32 half_height;
                         s32 texture_v;
                         layout->uv_u_start = texture_u;
                         texture_v = part->v0;
                         layout->uv_u_extent = 1;
                         layout->uv_v_start = texture_v;
-                        {
-                            s32 half_height;
-                            half_height = (u32)part->height >> 1;
-                            layout->uv_v_extent = half_height;
-                        }
+                        half_height = (u32)part->height >> 1;
+                        layout->uv_v_extent = half_height;
                     } else {
+                        s32 half_height;
                         s32 texture_v;
                         layout->uv_u_start = texture_u;
                         texture_v = part->v0;
@@ -125,112 +134,90 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
                         state_flags = (u32)state_flags >> 1;
                         texture_v = texture_v + state_flags;
                         layout->uv_v_start = texture_v;
-                        {
-                            s32 half_height;
-                            half_height = (u32)part->height >> 1;
-                            layout->uv_v_extent = half_height;
-                        }
+                        half_height = (u32)part->height >> 1;
+                        layout->uv_v_extent = half_height;
                     }
-                    {
-                        s32 left_z;
-                        left_z = (rsin(angle) * geometry->amplitude) >> 0x10;
-                        layout->vertices[2].vz = (s16)left_z;
-                        layout->vertices[0].vz = (s16)left_z;
-                    }
-                    {
-                        s32 angle_step;
-                        angle_step = geometry->angle_step;
-                        angle += angle_step;
-                    }
+                    left_z = (rsin(angle) * geometry->amplitude) >> 0x10;
+                    layout->vertices[2].vz = (s16)left_z;
+                    layout->vertices[0].vz = (s16)left_z;
+                    angle_step_4 = geometry->angle_step;
+                    angle += angle_step_4;
                     if (angle >= 0x1001) {
                         angle -= 0x1000;
                     }
-                    {
-                        s32 right_z;
-                        right_z = (rsin(angle) * geometry->amplitude) >> 0x10;
-                        layout->vertices[3].vz = (s16)right_z;
-                        layout->vertices[1].vz = (s16)right_z;
-                    }
-                    {
-                        s32 angle_step;
-                        angle_step = geometry->angle_step;
-                        angle -= angle_step;
-                    }
+                    right_z = (rsin(angle) * geometry->amplitude) >> 0x10;
+                    layout->vertices[3].vz = (s16)right_z;
+                    layout->vertices[1].vz = (s16)right_z;
+                    angle_step_3 = geometry->angle_step;
+                    angle -= angle_step_3;
                     if (angle < 0) {
                         angle += 0x1000;
                     }
-                    {
-                        s32 edge_x;
-                        if ((part->flags ^ layout->sprite_flags) & 1) {
-                            s32 left_x, width;
-                            left_x = -strip_x;
-                            width = (u16)layout->uv_u_extent;
-                            layout->vertices[2].vx = (s16)left_x;
-                            layout->vertices[0].vx = (s16)left_x;
+                    if ((part->flags ^ layout->sprite_flags) & 1) {
+                        s32 left_x, width;
+                        left_x = -strip_x;
+                        width = (u16)layout->uv_u_extent;
+                        layout->vertices[2].vx = (s16)left_x;
+                        layout->vertices[0].vx = (s16)left_x;
 
-                            edge_x = left_x - width;
-                        } else {
-                            s32 width;
-                            width = (u16)layout->uv_u_extent;
-                            layout->vertices[2].vx = (s16)strip_x;
-                            layout->vertices[0].vx = (s16)strip_x;
-                            edge_x = strip_x + width;
-                        }
-                        layout->vertices[3].vx = (s16)edge_x;
-                        layout->vertices[1].vx = (s16)edge_x;
+                        edge_x = left_x - width;
+                    } else {
+                        s32 width;
+                        width = (u16)layout->uv_u_extent;
+                        layout->vertices[2].vx = (s16)strip_x;
+                        layout->vertices[0].vx = (s16)strip_x;
+                        edge_x = strip_x + width;
                     }
-                    {
-                        u16 part_flags;
-                        s16 edge_y;
-                        part_flags = part->flags;
-                        part_flags = layout->sprite_flags ^ part_flags;
-                        if (part_flags & 2) {
-                            if (half == 0) {
-                                edge_y = (u8)part->offset_y;
-                                packed_uv = (u16)layout->uv_v_extent;
-                                edge_y = -(s32)(s8)edge_y;
-                                layout->vertices[1].vy = (s16)edge_y;
-                                layout->vertices[0].vy = (s16)edge_y;
-                                edge_y = edge_y - packed_uv;
-                                layout->vertices[3].vy = (s16)edge_y;
-                                layout->vertices[2].vy = (s16)edge_y;
-                            } else {
-                                s16 offset_y;
-                                edge_y = (u8)part->offset_y;
-                                edge_y = (s8)edge_y;
-                                packed_uv = (u16)layout->uv_v_extent;
-                                position_z = -edge_y;
-                                texture_value = packed_uv;
-                                offset_y = position_z;
-                                offset_y = offset_y - packed_uv;
-                                layout->vertices[1].vy = (s16)offset_y;
-                                layout->vertices[0].vy = (s16)offset_y;
-                                offset_y = offset_y - texture_value;
-                                layout->vertices[3].vy = (s16)offset_y;
-                                layout->vertices[2].vy = (s16)offset_y;
-                            }
+                    layout->vertices[3].vx = (s16)edge_x;
+                    layout->vertices[1].vx = (s16)edge_x;
+                    part_flags = part->flags;
+                    part_flags = layout->sprite_flags ^ part_flags;
+                    if (part_flags & 2) {
+                        if (half == 0) {
+                            edge_y = (u8)part->offset_y;
+                            packed_uv = (u16)layout->uv_v_extent;
+                            edge_y = -(s32)(s8)edge_y;
+                            layout->vertices[1].vy = (s16)edge_y;
+                            layout->vertices[0].vy = (s16)edge_y;
+                            edge_y = edge_y - packed_uv;
+                            layout->vertices[3].vy = (s16)edge_y;
+                            layout->vertices[2].vy = (s16)edge_y;
                         } else {
-                            if (half == 0) {
-                                edge_y = (u8)part->offset_y;
-                                packed_uv = (u16)layout->uv_v_extent;
-                                edge_y = (s8)edge_y;
-                                layout->vertices[1].vy = (s16)edge_y;
-                                layout->vertices[0].vy = (s16)edge_y;
-                                edge_y = edge_y + packed_uv;
-                                layout->vertices[3].vy = (s16)edge_y;
-                                layout->vertices[2].vy = (s16)edge_y;
-                            } else {
-                                edge_y = (u8)part->offset_y;
-                                packed_uv = (u16)layout->uv_v_extent;
-                                edge_y = (s8)edge_y;
-                                texture_value = packed_uv;
-                                edge_y = edge_y + packed_uv;
-                                layout->vertices[1].vy = (s16)edge_y;
-                                layout->vertices[0].vy = (s16)edge_y;
-                                edge_y = edge_y + texture_value;
-                                layout->vertices[3].vy = (s16)edge_y;
-                                layout->vertices[2].vy = (s16)edge_y;
-                            }
+                            s16 offset_y;
+                            edge_y = (u8)part->offset_y;
+                            edge_y = (s8)edge_y;
+                            packed_uv = (u16)layout->uv_v_extent;
+                            position_z = -edge_y;
+                            texture_value = packed_uv;
+                            offset_y = position_z;
+                            offset_y = offset_y - packed_uv;
+                            layout->vertices[1].vy = (s16)offset_y;
+                            layout->vertices[0].vy = (s16)offset_y;
+                            offset_y = offset_y - texture_value;
+                            layout->vertices[3].vy = (s16)offset_y;
+                            layout->vertices[2].vy = (s16)offset_y;
+                        }
+                    } else {
+                        if (half == 0) {
+                            edge_y = (u8)part->offset_y;
+                            packed_uv = (u16)layout->uv_v_extent;
+                            edge_y = (s8)edge_y;
+                            layout->vertices[1].vy = (s16)edge_y;
+                            layout->vertices[0].vy = (s16)edge_y;
+                            edge_y = edge_y + packed_uv;
+                            layout->vertices[3].vy = (s16)edge_y;
+                            layout->vertices[2].vy = (s16)edge_y;
+                        } else {
+                            edge_y = (u8)part->offset_y;
+                            packed_uv = (u16)layout->uv_v_extent;
+                            edge_y = (s8)edge_y;
+                            texture_value = packed_uv;
+                            edge_y = edge_y + packed_uv;
+                            layout->vertices[1].vy = (s16)edge_y;
+                            layout->vertices[0].vy = (s16)edge_y;
+                            edge_y = edge_y + texture_value;
+                            layout->vertices[3].vy = (s16)edge_y;
+                            layout->vertices[2].vy = (s16)edge_y;
                         }
                     }
                     /* BYTES: Projection returns the four coordinates as packed words. */
@@ -278,6 +265,11 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
                             visible3 = (u32)screen_y < 0x121U;
                         }
                         if ((three_visible | visible3) != 0) {
+                            s32 top_y;
+                            s32 render_flags;
+                            u32 ot_tag;
+                            u32 packet_tag;
+
                             /* Only the packet length byte changes here. */
                             setlen(packet, 9);
                             state->flags = (u16)(state->flags & 0x7FFF);
@@ -344,43 +336,35 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
                                 packet->u1 = edge_uv;
                                 packet->u3 = corner_uv;
                             }
-                            {
-                                s32 top_y;
-                                top_y = packet->y0;
-                                if ((s32)packet->y3 < top_y) {
-                                    u8 edge_uv, corner_uv;
-                                    edge_uv = packet->v2;
-                                    corner_uv = packet->v3;
-                                    edge_uv = (u8)(edge_uv - 1);
-                                    corner_uv = (u8)(corner_uv - 1);
-                                    packet->v2 = edge_uv;
-                                    packet->v3 = corner_uv;
-                                }
+                            top_y = packet->y0;
+                            if ((s32)packet->y3 < top_y) {
+                                u8 edge_uv, corner_uv;
+                                edge_uv = packet->v2;
+                                corner_uv = packet->v3;
+                                edge_uv = (u8)(edge_uv - 1);
+                                corner_uv = (u8)(corner_uv - 1);
+                                packet->v2 = edge_uv;
+                                packet->v3 = corner_uv;
                             }
                             texture_value = part->code;
                             state->color.c.code = (u8)texture_value;
-                            {
-                                s32 render_flags;
-                                render_flags = layout->sprite_flags;
-                                if (render_flags & 8) {
-                                    if (render_flags & 4) {
-                                        s32 blend_command;
-                                        blend_command = texture_value | 2;
-                                        state->color.c.code = (u8)blend_command;
-                                    } else {
-                                        s32 opaque_command;
-                                        opaque_command = texture_value & 0xFD;
-                                        state->color.c.code = (u8)opaque_command;
-                                    }
+                            render_flags = layout->sprite_flags;
+                            if (render_flags & 8) {
+                                if (render_flags & 4) {
+                                    s32 blend_command;
+                                    blend_command = texture_value | 2;
+                                    state->color.c.code = (u8)blend_command;
+                                } else {
+                                    s32 opaque_command;
+                                    opaque_command = texture_value & 0xFD;
+                                    state->color.c.code = (u8)opaque_command;
                                 }
                             }
                             /* BYTES: The sprite color supplies the RGB and command bytes together. */
                             *(s32 *)&packet->r0 = state->color.word;
-                            {
-                                u32 ot_tag = layout->ordering_table[layout->sort_depth];
-                                u32 packet_tag = packet->tag & 0xFF000000;
-                                packet->tag = packet_tag | (ot_tag & 0xFFFFFF);
-                            }
+                            ot_tag = layout->ordering_table[layout->sort_depth];
+                            packet_tag = packet->tag & 0xFF000000;
+                            packet->tag = packet_tag | (ot_tag & 0xFFFFFF);
                             layout->ordering_table[layout->sort_depth] =
                                 (layout->ordering_table[layout->sort_depth] & 0xFF000000)
                             | ((unsigned long)packet & 0xFFFFFF);
@@ -389,11 +373,8 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
                     }
                     half += 1;
                 } while (half < 2);
-                {
-                    s32 angle_step;
-                    angle_step = geometry->angle_step;
-                    angle += angle_step;
-                }
+                angle_step_2 = geometry->angle_step;
+                angle += angle_step_2;
                 if (angle >= 0x1001) {
                     angle -= 0x1000;
                 }
@@ -408,13 +389,10 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
                 callback(geometry, position, state, part);
             }
         }
-        {
-            s32 part_flags;
-            part_flags = (s8)part->flags;
-            part++;
-            if (part_flags < 0) {
-                break;
-            }
+        part_flags_2 = (s8)part->flags;
+        part++;
+        if (part_flags_2 < 0) {
+            break;
         }
     } while (1);
     PopMatrix();

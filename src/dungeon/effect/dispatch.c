@@ -80,6 +80,7 @@ static __inline__ s32 narrow_depth(s32 value)
 /* Transform mesh triangles, shade visible vertices, and append draw packets to the ordering table. */
 void transform_mesh_and_append_draw_packets(OrbitingTeleportEffectBody *body, ObjectPosition *record_arg, SpriteFrameState *sprite, s32 depth_offset)
 {
+    s32 translation_coord;
     ObjectPosition *record = record_arg;
     u8 saved_matrix[0x20];
     s16 depth_bias = depth_offset;
@@ -121,28 +122,20 @@ void transform_mesh_and_append_draw_packets(OrbitingTeleportEffectBody *body, Ob
     scratch = (S_800C55F4_1 *)0x1F800000;
 
     scratch->unk_30 = sprite->scale_x;
-    {
-        u32 translation_y;
 
-        translation_y = sprite->scale_y;
-        screen_arg = (u8 *)((u32)screen_arg | 0xF0);
-        scratch->unk_34 = translation_y;
-    }
+    screen_arg = (u8 *)((u32)screen_arg | 0xF0);
+    scratch->unk_34 = sprite->scale_y;
     scratch->unk_38 = sprite->offset_x;
 
-    {
-        s32 translation_coord;
-
-        translation_coord = record->x.w.i;
-        scratch->local_matrix.t[0] = translation_coord;
-        scratch->unk_28 = translation_coord;
-        translation_coord = record->y.w.i;
-        scratch->local_matrix.t[1] = translation_coord;
-        scratch->unk_2A = translation_coord;
-        translation_coord = record->z.w.i;
-        scratch->local_matrix.t[2] = translation_coord;
-        scratch->unk_2C = translation_coord;
-    }
+    translation_coord = record->x.w.i;
+    scratch->local_matrix.t[0] = translation_coord;
+    scratch->unk_28 = translation_coord;
+    translation_coord = record->y.w.i;
+    scratch->local_matrix.t[1] = translation_coord;
+    scratch->unk_2A = translation_coord;
+    translation_coord = record->z.w.i;
+    scratch->local_matrix.t[2] = translation_coord;
+    scratch->unk_2C = translation_coord;
 
     result = RotTransPers(vector_arg, screen_arg,
                            &PACKED_SHADED_QUAD_SCRATCH->depth_cue, &PACKED_SHADED_QUAD_SCRATCH->gte_flag);
@@ -162,6 +155,8 @@ void transform_mesh_and_append_draw_packets(OrbitingTeleportEffectBody *body, Ob
     sprite->flags |= 0x8000;
 
     for (;;) {
+        s32 depth;
+
         vertex_index = face->v0;
         scratch->vertices[0].xy = vertices[vertex_index].xy;
         vertex_index = face->v1;
@@ -177,23 +172,19 @@ void transform_mesh_and_append_draw_packets(OrbitingTeleportEffectBody *body, Ob
         flags_arg = flags_out;
         scratch->vertices[2].z = vertices[vertex_index].z;
 
-        {
-            s32 depth;
-
-            depth = RotTransPers(&scratch->vertices[0].xy, prim + 8,
-                                        perspective_arg, flags_arg);
-            perspective_arg = perspective_out;
-            flags_arg = flags_out;
-            scratch->unk_C0 = depth;
-            depth = RotTransPers(&scratch->vertices[1].xy, prim + 0x10,
-                                        perspective_arg, flags_arg);
-            perspective_arg = perspective_out;
-            flags_arg = flags_out;
-            scratch->unk_C4 = depth;
-            depth = RotTransPers(&scratch->vertices[2].xy, prim + 0x18,
-                                        perspective_arg, flags_arg);
-            scratch->unk_C8 = depth;
-        }
+        depth = RotTransPers(&scratch->vertices[0].xy, prim + 8,
+                                    perspective_arg, flags_arg);
+        perspective_arg = perspective_out;
+        flags_arg = flags_out;
+        scratch->unk_C0 = depth;
+        depth = RotTransPers(&scratch->vertices[1].xy, prim + 0x10,
+                                    perspective_arg, flags_arg);
+        perspective_arg = perspective_out;
+        flags_arg = flags_out;
+        scratch->unk_C4 = depth;
+        depth = RotTransPers(&scratch->vertices[2].xy, prim + 0x18,
+                                    perspective_arg, flags_arg);
+        scratch->unk_C8 = depth;
 
         result = NormalClip((*(s32 *)(packet_code + 1)),
                                (*(s32 *)(packet_code + 9)),
@@ -209,74 +200,60 @@ void transform_mesh_and_append_draw_packets(OrbitingTeleportEffectBody *body, Ob
             vertex_depth = scratch->unk_C0;
             scratch->unk_C8 = third_depth - depth_bias;
             if (vertex_depth < 0x1E0) {
+                s32 second_delta;
+                s32 third_delta;
                 /* BYTES: A single typed receiver local changes the mesh draw schedule. */
                 s32 shade;
-                {
-                    shade = 0x100;
-                    vector_arg = (u8 *)(body->shade_offset);
-                    shade -= (s32)vector_arg;
-                    shade -=
-                        (scratch->unk_CC - vertex_depth) << 5;
-                    if (shade < 0x20) {
-                        shade = 0x20;
-                    } else if (shade >= 0x100) {
-                        shade = 0xFF;
-                    }
-                    {
-                        shade_arg = (u32)shade << 16;
-                        shade_arg >>= 16;
-                        convert_hsv_to_rgb(body->hue,
-                                      shade_arg, 0xFF, prim + 4);
-                    }
+                shade = 0x100;
+                vector_arg = (u8 *)(body->shade_offset);
+                shade -= (s32)vector_arg;
+                shade -=
+                    (scratch->unk_CC - vertex_depth) << 5;
+                if (shade < 0x20) {
+                    shade = 0x20;
+                } else if (shade >= 0x100) {
+                    shade = 0xFF;
                 }
+                shade_arg = (u32)shade << 16;
+                shade_arg >>= 16;
+                convert_hsv_to_rgb(body->hue,
+                              shade_arg, 0xFF, prim + 4);
 
-                {
-                    s32 second_delta;
-
-                    vector_arg = (u8 *)0x100;
-                    shade_arg = body->shade_offset;
-                    second_delta = scratch->unk_CC;
-                    shade = scratch->unk_C4;
-                    vector_arg -= shade_arg;
-                    second_delta -= shade;
-                    second_delta <<= 5;
-                    shade = (s32)vector_arg - second_delta;
-                    if (shade < 0x20) {
-                        shade = 0x20;
-                    } else if (shade >= 0x100) {
-                        shade = 0xFF;
-                    }
-                    {
-                        shade_arg = (s32)(s16)shade;
-                        convert_hsv_to_rgb(body->hue,
-                                      shade_arg, 0xFF,
-                                      prim + 0xC);
-                    }
+                vector_arg = (u8 *)0x100;
+                shade_arg = body->shade_offset;
+                second_delta = scratch->unk_CC;
+                shade = scratch->unk_C4;
+                vector_arg -= shade_arg;
+                second_delta -= shade;
+                second_delta <<= 5;
+                shade = (s32)vector_arg - second_delta;
+                if (shade < 0x20) {
+                    shade = 0x20;
+                } else if (shade >= 0x100) {
+                    shade = 0xFF;
                 }
+                shade_arg = (s32)(s16)shade;
+                convert_hsv_to_rgb(body->hue,
+                              shade_arg, 0xFF,
+                              prim + 0xC);
 
-                {
-                    s32 third_delta;
-
-                    vector_arg = (u8 *)0x100;
-                    shade_arg = body->shade_offset;
-                    third_delta = scratch->unk_CC;
-                    shade = scratch->unk_C8;
-                    vector_arg -= shade_arg;
-                    third_delta -= shade;
-                    third_delta <<= 5;
-                    shade = (s32)vector_arg - third_delta;
-                    if (shade < 0x20) {
-                        shade = 0x20;
-                    } else if (shade >= 0x100) {
-                        shade = 0xFF;
-                    }
-                    {
-                        shade_arg = (s32)(s16)shade;
-                        convert_hsv_to_rgb(body->hue,
-                                      shade_arg, 0xFF,
-                                      prim + 0x14);
-                    }
+                vector_arg = (u8 *)0x100;
+                shade_arg = body->shade_offset;
+                third_delta = scratch->unk_CC;
+                shade = scratch->unk_C8;
+                vector_arg -= shade_arg;
+                third_delta -= shade;
+                third_delta <<= 5;
+                shade = (s32)vector_arg - third_delta;
+                if (shade < 0x20) {
+                    shade = 0x20;
+                } else if (shade >= 0x100) {
+                    shade = 0xFF;
                 }
+                shade_arg = (s32)(s16)shade;
+                convert_hsv_to_rgb(body->hue,
+                              shade_arg, 0xFF,
+                              prim + 0x14);
 
                 SetPolyG3(prim);
                 packet = prim;
@@ -462,6 +439,9 @@ void spawn_vertical_particle_burst(s16 x, s16 y, s16 z, s32 sprite_id, s16 play_
             effect = allocate_flagged_object_node(object_type);
         }
         if (effect != 0) {
+            s32 color;
+            s32 scale;
+
             effect->update_callback = advance_effect_motion_and_fade;
             register_node(effect, draw_linked_sprites_clipped);
             transform = effect->position;
@@ -472,17 +452,11 @@ void spawn_vertical_particle_burst(s16 x, s16 y, s16 z, s32 sprite_id, s16 play_
             sprite = effect->sprite;
             select_record_entry_and_value(sprite, sprite_id, 0);
             sprite_flags = sprite->flags;
-            {
-                s32 color;
-                color = 0x808080;
-                sprite->color.word = color;
-            }
-            {
-                s32 scale;
-                scale = 0x1000;
-                sprite->scale_y = scale;
-                sprite->scale_x = scale;
-            }
+            color = 0x808080;
+            sprite->color.word = color;
+            scale = 0x1000;
+            sprite->scale_y = scale;
+            sprite->scale_x = scale;
             effect_state = NODE_BODY(effect);
             sprite->tpage_abr = size;
             sprite_flags |= 0xC;
@@ -529,6 +503,7 @@ typedef struct FloorCollapseWork {
 
 /* Displays timed messages, clears and lowers a selected room, and handles the player's floor transition. */
 void dispatch_action_callback_by_opcode(FloorCollapseWork *w) {
+    u8 code;
     GameWork *ctx;
     TerrainMapCell *cells;
     MapGrid *fld;
@@ -741,6 +716,8 @@ L_zero:
             ep = NODE_HEADER(e)->sprite;
             if (phase == (s16)find_padded_rectangle(ep->tile_x, ep->tile_y)) {
                 if (e->species == 0) {
+                    ActorRecord *p2;
+
                     dungeon_floor_flags |= 0x2000;
                     create_orbiting_teleport_effect(e, tbl[get_entity_class(e)], 0, 0);
                     p = dungeon_actor_ring_anchor;
@@ -748,10 +725,8 @@ L_zero:
                     if (q != 0) {
                         create_orbiting_teleport_effect(q, tbl[get_entity_class(q)], 0, 0);
                     }
-                    {
-                        ActorRecord *p2 = dungeon_actor_ring_anchor;
-                        q = p2->unk_B0.address;
-                    }
+                    p2 = dungeon_actor_ring_anchor;
+                    q = p2->unk_B0.address;
                     if (q != 0) {
                         create_orbiting_teleport_effect(q, tbl[get_entity_class(q)], 1, 0);
                     }
@@ -874,15 +849,12 @@ L_zero:
     snapshot_inventory_and_familiars((dungeon_actor_ring_anchor));
     snapshot_inventory_familiar_records();
     check_action_boundary_and_set_flag();
-    {
-        u8 code;
 
-        ch = *(u32 *)(o + 0x234);
-        code = scene_mode_code;
-        ch++;
-        *(u32 *)(o + 0x234) = ch;
-        ch = code;
-    }
+    ch = *(u32 *)(o + 0x234);
+    code = scene_mode_code;
+    ch++;
+    *(u32 *)(o + 0x234) = ch;
+    ch = code;
     current_dungeon_floor = *(u16 *)(o + 0x234);
     request_scene_dispatch_state(ch);
     mark_sprite_resources_for_purge();
@@ -1560,10 +1532,12 @@ void process_nearby_object_midpoint(u8 *start_obj, u8 *end_obj, s16 start_height
 void blend_entity_toward_target_state(DungeonOpeningCameraWork *camera) {
     GameView *blend = &g_game_work.view;
     s32 state = camera->phase;
+    s16 *table_2;
 
     switch (state) {
     case 0:
         if (camera->remaining_ticks > 0) {
+            s16 ticks_left;
             s16 half_ticks;
             s16 *table = camera_pitch_presets;
             camera->depth_offset -= camera->depth_offset >> 2;
@@ -1576,18 +1550,14 @@ void blend_entity_toward_target_state(DungeonOpeningCameraWork *camera) {
             if (half_ticks != 0) {
                 blend->camera_position.camera_position_z = (u16)blend->camera_position.camera_position_z + (camera->target_position->z.w.i - blend->camera_position.camera_position_z) / half_ticks;
             }
-            {
-                s16 ticks_left = (u16)camera->remaining_ticks - 1;
-                camera->remaining_ticks = ticks_left;
-                if (ticks_left > 0) {
-                    return;
-                }
+            ticks_left = (u16)camera->remaining_ticks - 1;
+            camera->remaining_ticks = ticks_left;
+            if (ticks_left > 0) {
+                return;
             }
         }
-        {
-            s16 *table = camera_pitch_presets;
-            blend->camera_rotation.parts.camera_rotation_x = (u16)table[camera_pitch_index];
-        }
+        table_2 = camera_pitch_presets;
+        blend->camera_rotation.parts.camera_rotation_x = (u16)table_2[camera_pitch_index];
         blend->camera_rotation.parts.viewAngle = 0;
         blend->view_offset.parts.view_offset_z = camera->target_depth;
         camera->phase += 1;

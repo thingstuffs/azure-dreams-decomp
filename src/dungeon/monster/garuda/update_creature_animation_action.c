@@ -127,17 +127,13 @@ void update_creature_animation_action(ActorRecord *actor, ObjectPosition *contex
         }
         if (!(creature->action_flags & 0x8000)) {
             if (g_dungeon_status.flags & 0x2000) {
-                {
-                    ObjectNodeHeader *previous_node;
-                    void *previous_body;
-                    ActorRecord *previous_actor;
+                void *previous_body;
+                ActorRecord *previous_actor;
 
-                    previous_node = primary_actor_record->previous_actor_header;
-                    previous_body = NODE_BODY(previous_node);
-                    previous_actor = previous_body;
-                    if ((check_entity_relation(creature, previous_actor) << 16) != 0) {
-                        return;
-                    }
+                previous_body = NODE_BODY(primary_actor_record->previous_actor_header);
+                previous_actor = previous_body;
+                if ((check_entity_relation(creature, previous_actor) << 16) != 0) {
+                    return;
                 }
             }
             if ((relink_hikewne_path(actor, context, sprite, 0) << 16) == 0) {

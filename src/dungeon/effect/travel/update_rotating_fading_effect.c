@@ -141,6 +141,8 @@ ObjectNodeHeader *create_randomized_target_effect(TargetTravelStatusBody *source
 
     obj = allocate_flagged_object_node(0x212);
     if (obj != NULL) {
+        s32 trig_x_2;
+
         data = NODE_BODY(obj);
         obj->update_callback = update_rotating_fading_effect;
         data->owner = source;
@@ -184,12 +186,9 @@ ObjectNodeHeader *create_randomized_target_effect(TargetTravelStatusBody *source
                 (trig_x * trig_y * amplitude);
         }
 
-        {
-            s32 trig_x;
-            trig_x = rcos(angle_x);
-            data->target_z = center->z.v +
-                (((trig_x >> 4) * amplitude) << 8);
-        }
+        trig_x_2 = rcos(angle_x);
+        data->target_z = center->z.v +
+            (((trig_x_2 >> 4) * amplitude) << 8);
 
         data->offset_x = data->target_x - start->x.v;
         data->offset_y = data->target_y - start->y.v;

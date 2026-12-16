@@ -166,27 +166,25 @@ void update_gym_minigame(GymState *state_obj) {
                 table_cursor = table_base + 1;
                 display_y = 0xB0;
 loop_0:
-                {
-                    obj = allocate_list_node(1, &scene_object_list_anchor.next);
-                    if (obj != NULL) {
+                obj = allocate_list_node(1, &scene_object_list_anchor.next);
+                if (obj != NULL) {
 
-                        sprite = NODE_BODY(obj);
+                    sprite = NODE_BODY(obj);
 
-                        obj->update_callback = loop_asset;
-                        register_node(obj, text_sprite_builder_address);
-                        sprite->x = 0xCC;
-                        sprite->blend_mode = 3;
-                        sprite->y = display_y;
-                        sprite->clut = 0x7C80;
-                        sprite->color = 0x808080;
-                        sprite->controller = state_obj;
-                        sprite->value = count ? &state_obj->score : &GAME_STATE->gym_high_score;
-                        sprite->text = *table_cursor;
-                    }
-                    table_cursor--;
-                    count--;
-                    display_y -= 0xC;
+                    obj->update_callback = loop_asset;
+                    register_node(obj, text_sprite_builder_address);
+                    sprite->x = 0xCC;
+                    sprite->blend_mode = 3;
+                    sprite->y = display_y;
+                    sprite->clut = 0x7C80;
+                    sprite->color = 0x808080;
+                    sprite->controller = state_obj;
+                    sprite->value = count ? &state_obj->score : &GAME_STATE->gym_high_score;
+                    sprite->text = *table_cursor;
                 }
+                table_cursor--;
+                count--;
+                display_y -= 0xC;
                 if (count >= 0)
                     goto loop_0;
 

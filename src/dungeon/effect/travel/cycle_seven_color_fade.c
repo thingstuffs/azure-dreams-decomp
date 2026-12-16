@@ -364,6 +364,13 @@ s32 draw_indexed_shaded_quad(s32 texture_index, SpriteFrameState *color_source_a
 
 /* Builds and draws two eight-segment radial bands around the effect center. */
 s32 draw_two_radial_effect_bands(RadialBandBody *effect, ObjectPosition *center, SpriteFrameState *draw_arg) {
+    s32 wave_x_3;
+    s32 scaled_x;
+    s32 outer_x;
+    s32 outer_y;
+    s32 wave_x_2;
+    s32 inner_x;
+    s32 inner_y;
     RadialBandQuadScratch *scratch;
     s32 first_outer_x;
     s32 first_outer_y;
@@ -388,50 +395,45 @@ s32 draw_two_radial_effect_bands(RadialBandBody *effect, ObjectPosition *center,
 
     scratch = RADIAL_BAND_SCRATCH;
     if (effect->frame < 8) {
+        s32 phase_scale;
+        s32 inner_scale;
+        s32 outer_scale;
         s32 growing_z;
         growing_z = center->z.v - (effect->frame * 0x180000);
         scratch->positions[1].vz = growing_z;
         scratch->positions[0].vz = growing_z;
-        {
-            s32 phase_scale = effect->frame;
-            s32 inner_scale;
-            s32 outer_scale;
-            inner_scale = phase_scale * 2;
-            outer_scale = (inner_scale + phase_scale) * 2;
-            outer_radius = outer_scale;
-            inner_radius = inner_scale;
-        }
+        phase_scale = effect->frame;
+        inner_scale = phase_scale * 2;
+        outer_scale = (inner_scale + phase_scale) * 2;
+        outer_radius = outer_scale;
+        inner_radius = inner_scale;
         tip_radius = effect->frame / 2;
         jitter_count = tip_radius + 1;
     } else if (effect->frame < 40) {
-        {
-            s32 plateau_z = center->z.v - (8 * 0x180000);
-            scratch->positions[1].vz = plateau_z;
-            scratch->positions[0].vz = plateau_z;
-        }
+        s32 plateau_z = center->z.v - (8 * 0x180000);
+        scratch->positions[1].vz = plateau_z;
+        scratch->positions[0].vz = plateau_z;
         outer_radius = 8 * 6;
         inner_radius = 8 * 2;
         tip_radius = 8 / 2;
         jitter_count = tip_radius + 1;
     } else if (effect->frame < 48) {
+        s32 inner_scale;
+        s32 tip_value;
         s32 fading_z;
         jitter_count = 48;
         fading_z = center->z.v - ((jitter_count - effect->frame) * 0x180000);
         scratch->positions[1].vz = fading_z;
         scratch->positions[0].vz = fading_z;
-        {
-            s32 inner_scale;
-            s32 tip_value;
-            jitter_count -= effect->frame;
-            inner_scale = jitter_count * 2;
-            jitter_count = inner_scale - -jitter_count;
-            jitter_count *= 2;
-            inner_radius = inner_scale;
-            tip_value = (47 - effect->frame) / 2;
-            outer_radius = jitter_count;
-            tip_radius = tip_value;
-            jitter_count = tip_value + 1;
-        }
+        jitter_count -= effect->frame;
+        inner_scale = jitter_count * 2;
+        jitter_count = inner_scale - -jitter_count;
+        jitter_count *= 2;
+        inner_radius = inner_scale;
+        tip_value = (47 - effect->frame) / 2;
+        outer_radius = jitter_count;
+        tip_radius = tip_value;
+        jitter_count = tip_value + 1;
     } else {
         jitter_count = 0;
         tip_radius = 0;
@@ -443,23 +445,22 @@ s32 draw_two_radial_effect_bands(RadialBandBody *effect, ObjectPosition *center,
     jitter_limit = (s16)jitter_count;
     scratch->positions[2].vz = scratch->positions[3].vz = center->z.v;
     do {
+        s32 wave_x;
+        s32 wave_x_4;
+
         angle_step = segment * 512;
         radial_offset = rand() % jitter_limit;
-        {
-            s32 wave_x = rsin(effect->scroll_u + angle_step);
-            radial_offset = (s16)radial_offset;
-            jittered_outer = (s16)outer_radius + radial_offset;
-            scratch->positions[1].vx = center->x.v +
-                (((wave_x >> 4) * jittered_outer) << 8);
-        }
+        wave_x = rsin(effect->scroll_u + angle_step);
+        radial_offset = (s16)radial_offset;
+        jittered_outer = (s16)outer_radius + radial_offset;
+        scratch->positions[1].vx = center->x.v +
+            (((wave_x >> 4) * jittered_outer) << 8);
         scratch->positions[1].vy = center->y.v +
             (((rcos(effect->scroll_u + angle_step) >> 4) * jittered_outer) << 8);
-        {
-            s32 wave_x = rsin(effect->scroll_u + angle_step);
-            jittered_inner = (s16)inner_radius + radial_offset;
-            scratch->positions[2].vx = center->x.v +
-                (((wave_x >> 4) * jittered_inner) << 8);
-        }
+        wave_x_4 = rsin(effect->scroll_u + angle_step);
+        jittered_inner = (s16)inner_radius + radial_offset;
+        scratch->positions[2].vx = center->x.v +
+            (((wave_x_4 >> 4) * jittered_inner) << 8);
         scratch->positions[2].vy = center->y.v +
             (((rcos(effect->scroll_u + angle_step) >> 4) * jittered_inner) << 8);
         next_segment = segment + 1;
@@ -488,38 +489,25 @@ s32 draw_two_radial_effect_bands(RadialBandBody *effect, ObjectPosition *center,
         quotient = (wide_product.half.hi >> 1) - (outer_offset >> 31);
         outer_offset = outer_offset - quotient * 5;
     }
-    {
-        s32 wave_x;
-        s32 scaled_x;
-        s32 outer_x;
-        wave_x = rsin(effect->scroll_v);
-        outer_x = center->x.v +
-            (((wave_x >> 4) * ((s16)outer_radius + (s16)outer_offset)) << 8);
-        outer_offset = (s16)outer_radius + (s16)outer_offset;
-        scratch->positions[0].vx = outer_x;
-        first_outer_x = outer_x;
-    }
-    {
-        s32 outer_y;
-        outer_y = center->y.v +
-            (((rcos(effect->scroll_v) >> 4) * outer_offset) << 8);
-        scratch->positions[0].vy = outer_y;
-        first_outer_y = outer_y;
-    }
-    {
-        s32 wave_x = rsin(effect->scroll_v + 512);
-        s32 inner_x;
-        inner_x = center->x.v +
-            (((wave_x >> 4) * (s16)inner_radius) << 8);
-        scratch->positions[3].vx = inner_x;
-        first_inner_x = inner_x;
-    }
-    {
-        s32 inner_y = center->y.v +
-            (((rcos(effect->scroll_v + 512) >> 4) * (s16)inner_radius) << 8);
-        scratch->positions[3].vy = inner_y;
-        first_inner_y = inner_y;
-    }
+    wave_x_3 = rsin(effect->scroll_v);
+    outer_x = center->x.v +
+        (((wave_x_3 >> 4) * ((s16)outer_radius + (s16)outer_offset)) << 8);
+    outer_offset = (s16)outer_radius + (s16)outer_offset;
+    scratch->positions[0].vx = outer_x;
+    first_outer_x = outer_x;
+    outer_y = center->y.v +
+        (((rcos(effect->scroll_v) >> 4) * outer_offset) << 8);
+    scratch->positions[0].vy = outer_y;
+    first_outer_y = outer_y;
+    wave_x_2 = rsin(effect->scroll_v + 512);
+    inner_x = center->x.v +
+        (((wave_x_2 >> 4) * (s16)inner_radius) << 8);
+    scratch->positions[3].vx = inner_x;
+    first_inner_x = inner_x;
+    inner_y = center->y.v +
+        (((rcos(effect->scroll_v + 512) >> 4) * (s16)inner_radius) << 8);
+    scratch->positions[3].vy = inner_y;
+    first_inner_y = inner_y;
     angle_step = 512;
     do {
         scratch->positions[1].vx = scratch->positions[0].vx;
@@ -547,12 +535,10 @@ s32 draw_two_radial_effect_bands(RadialBandBody *effect, ObjectPosition *center,
                 quotient = (wide_product.half.hi >> 1) - (arm_offset >> 31);
                 arm_offset = arm_offset - quotient * 5;
             }
-            {
-                scaled = rsin(effect->scroll_v + (segment * 512)) >> 4;
-                arm_radius = (s16)outer_radius + (s16)arm_offset;
-                scratch->positions[0].vx = center->x.v +
-                    ((scaled * arm_radius) << 8);
-            }
+            scaled = rsin(effect->scroll_v + (segment * 512)) >> 4;
+            arm_radius = (s16)outer_radius + (s16)arm_offset;
+            scratch->positions[0].vx = center->x.v +
+                ((scaled * arm_radius) << 8);
             scaled = rcos(effect->scroll_v + (segment * 512)) >> 4;
             scratch->positions[0].vy = center->y.v +
                 ((scaled * arm_radius) << 8);

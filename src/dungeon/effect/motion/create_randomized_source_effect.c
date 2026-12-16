@@ -171,6 +171,8 @@ void * create_scaled_rotating_effect(TargetLiftSpellBody *parent, ObjectPosition
 
     object = allocate_flagged_object_node(0x212);
     if (object != NULL) {
+        ObjectPosition *transform;
+
         state = NODE_BODY(object);
         object->update_callback = &D_80024288;
         state->parent = parent;
@@ -199,17 +201,14 @@ void * create_scaled_rotating_effect(TargetLiftSpellBody *parent, ObjectPosition
         render->scale_y = size_fixed;
         render->scale_x = size_fixed;
         register_node(object, &clipped_sprite_renderer_address);
-        {
-            ObjectPosition *transform;
 
-            transform = object->position;
-            *transform = *parent_position;
-            depth_scale = state->move_frames;
-            adjusted_depth = ((transform->velocity_z.v * depth_scale) -
-                              (parent->timer << 0x13)) / depth_scale;
-            transform->velocity_z.v = adjusted_depth;
-            return object;
-        }
+        transform = object->position;
+        *transform = *parent_position;
+        depth_scale = state->move_frames;
+        adjusted_depth = ((transform->velocity_z.v * depth_scale) -
+                          (parent->timer << 0x13)) / depth_scale;
+        transform->velocity_z.v = adjusted_depth;
+        return object;
     }
     return 0;
 }
@@ -218,6 +217,16 @@ void * create_scaled_rotating_effect(TargetLiftSpellBody *parent, ObjectPosition
 void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *position, SpriteFrameState *render)
 {
     register ActorRecord *actor;
+    u16 next_z;
+    ActorRecord *owner;
+    s32 flags_2;
+    u8 *height_base;
+    ObjectPosition *target_pos;
+    u8 *height_entry;
+    u16 max_height;
+    ActorRecord *owner_2;
+    s32 effect_size;
+    s32 saved_height;
     enum { DELTA_OFFSET = sizeof(ObjectPosition) / sizeof(s16) };
     ObjectNodeHeader *actor_node;
     ObjectPosition *destination;
@@ -269,25 +278,21 @@ void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *p
         position->y.w.i = origin_pos->y.w.i;
         copied_z = origin_pos->z.w.i;
         position->z.w.i = copied_z;
-        {
-            u16 next_z;
 
-            if ((actor_node->sprite->flags & 0x8000) == 0) {
-                position->x.w.i = position->x.w.i + scratch.movement_delta[0];
-                position->y.w.i = position->y.w.i + scratch.movement_delta[1];
-                {
-                    u16 position_z;
-                    s32 offset_z;
+        if ((actor_node->sprite->flags & 0x8000) == 0) {
+            u16 position_z;
+            s32 offset_z;
 
-                    position_z = position->z.w.i;
-                    offset_z = (u16)scratch.movement_delta[2];
-                    next_z = (u16)(position_z + offset_z);
-                }
-                position->z.w.i = next_z;
-            } else {
-                next_z = (u16)(copied_z - 64);
-                position->z.w.i = next_z;
-            }
+            position->x.w.i = position->x.w.i + scratch.movement_delta[0];
+            position->y.w.i = position->y.w.i + scratch.movement_delta[1];
+
+            position_z = position->z.w.i;
+            offset_z = (u16)scratch.movement_delta[2];
+            next_z = (u16)(position_z + offset_z);
+            position->z.w.i = next_z;
+        } else {
+            next_z = (u16)(copied_z - 64);
+            position->z.w.i = next_z;
         }
         if ((*effect->spell.context & 0x80) == 0) {
             break;
@@ -295,6 +300,11 @@ void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *p
         target = actor->target;
         index = 1;
         if (target != 0) {
+            s32 distance_y;
+            s32 position_y;
+            s32 distance_z;
+            s32 position_z;
+
             destination = NODE_HEADER(actor->target)->position;
             effect->target_position = destination;
             effect->target = actor->target;
@@ -305,27 +315,19 @@ void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *p
 
             abs_delta_x = abs(destination->x.w.i - position->x.w.i);
             scratch.movement_delta[0] = (s16)abs_delta_x;
-            {
-                s32 distance_y;
-                s32 position_y;
-                distance_y = destination->y.w.i;
-                position_y = position->y.w.i;
-                distance_y -= position_y;
-                distance_y = abs(distance_y);
-                scratch.movement_delta[1] = (s16)distance_y;
-            }
-            {
-                s32 distance_z;
-                s32 position_z;
-                position_z = position->z.w.i;
-                distance_z = actor->target->ground_height;
+            distance_y = destination->y.w.i;
+            position_y = position->y.w.i;
+            distance_y -= position_y;
+            distance_y = abs(distance_y);
+            scratch.movement_delta[1] = (s16)distance_y;
+            position_z = position->z.w.i;
+            distance_z = actor->target->ground_height;
 
-                /* The scan loads Y and Z with a full position record as the displacement. */
-                delta_cursor = (s16 *)&scratch + 1;
-                distance_z -= position_z;
-                distance_z = abs(distance_z);
-                scratch.movement_delta[2] = (s16)distance_z;
-            }
+            /* The scan loads Y and Z with a full position record as the displacement. */
+            delta_cursor = (s16 *)&scratch + 1;
+            distance_z -= position_z;
+            distance_z = abs(distance_z);
+            scratch.movement_delta[2] = (s16)distance_z;
             effect->unk_12 = scratch.movement_delta[0];
             index = 1;
             do {
@@ -349,101 +351,99 @@ void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *p
                  position->z.v) / effect->unk_12;
             effect->spell.phase++;
         } else {
+            s32 widened_y;
+            s32 position_y;
+            s16 *delta_scan;
+            u16 tile_x;
+            s32 tile_y;
+            u16 last_tile_x;
+            u16 tile_y_bits;
+            s32 floor_x;
+            s32 floor_limit;
+            s32 floor_y;
+            s32 signed_tile_x;
+            s32 signed_tile_y;
+            s32 x_adjust;
+            s32 y_adjust;
+
             index = 0;
             map_data = actor_node->sprite;
             page_base = 0x80070000;
-            {
-                u16 tile_x;
-                s32 tile_y;
-                u16 last_tile_x;
-                u16 tile_y_bits;
-                s32 floor_x;
-                s32 floor_limit;
-                s32 floor_y;
-                s32 signed_tile_x;
-                s32 signed_tile_y;
-                s32 x_adjust;
-                s32 y_adjust;
 
-                tile_y = map_data->tile_y;
-                tile_x = map_data->tile_x;
-                last_tile_y = (u16)tile_y;
-                last_tile_x = tile_x;
-                do {
-                    signed_tile_x = (s16)tile_x;
-                    signed_tile_y = (s16)tile_y;
-                    if ((check_layer_offset_height((signed_tile_x << 6) & 0xFFC0, (signed_tile_y << 6) & 0xFFC0,
-                                       actor->ground_height,
-                                       (s16)(effect->direction << 9)) << 16) == 0) {
-                        s16 floor = sample_terrain_surface_height(
-                            ((signed_tile_x + dir_step_x[(s16)effect->direction]) << 6) + 0x20 & 0xFFE0,
-                            ((signed_tile_y + dir_step_y[(s16)effect->direction]) << 6) + 0x20 & 0xFFE0,
-                            actor->ground_height - 0x20);
-                        if ((floor < 513) && ((s16)(floor - actor->ground_height) >= -63)) {
-                            u16 next_tile_x;
-                            s32 next_tile_y;
+            tile_y = map_data->tile_y;
+            tile_x = map_data->tile_x;
+            last_tile_y = (u16)tile_y;
+            last_tile_x = tile_x;
+            do {
+                signed_tile_x = (s16)tile_x;
+                signed_tile_y = (s16)tile_y;
+                if ((check_layer_offset_height((signed_tile_x << 6) & 0xFFC0, (signed_tile_y << 6) & 0xFFC0,
+                                   actor->ground_height,
+                                   (s16)(effect->direction << 9)) << 16) == 0) {
+                    s16 floor = sample_terrain_surface_height(
+                        ((signed_tile_x + dir_step_x[(s16)effect->direction]) << 6) + 0x20 & 0xFFE0,
+                        ((signed_tile_y + dir_step_y[(s16)effect->direction]) << 6) + 0x20 & 0xFFE0,
+                        actor->ground_height - 0x20);
+                    if ((floor < 513) && ((s16)(floor - actor->ground_height) >= -63)) {
+                        u16 next_tile_x;
+                        s32 next_tile_y;
 
-                            index++;
-                            next_tile_x = tile_x + (u16)dir_step_x[(s16)effect->direction];
-                            tile_x = next_tile_x;
-                            next_tile_y = tile_y + (u16)dir_step_y[(s16)effect->direction];
-                            last_tile_y = (u16)next_tile_y;
-                            tile_y = next_tile_y;
-                            last_tile_x = next_tile_x;
-                            if (index < 8) {
-                                continue;
-                            }
+                        index++;
+                        next_tile_x = tile_x + (u16)dir_step_x[(s16)effect->direction];
+                        tile_x = next_tile_x;
+                        next_tile_y = tile_y + (u16)dir_step_y[(s16)effect->direction];
+                        last_tile_y = (u16)next_tile_y;
+                        tile_y = next_tile_y;
+                        last_tile_x = next_tile_x;
+                        if (index < 8) {
+                            continue;
                         }
                     }
-                    break;
-                } while (index < 8);
-
-                destination = &scratch.destination;
-                x_base = (last_tile_x << 16) >> 10;
-                floor_x = (x_base + 0x20);
-                floor_x &= 0xFFE0;
-                floor_limit = -0x400;
-
-                tile_y_bits = last_tile_y;
-                y_base = (s32)tile_y_bits << 16;
-                y_base >>= 10;
-                floor_y = y_base + 0x20;
-                x_adjust = dir_step_x[(s16)effect->direction];
-                destination->x.w.i = (u16)(x_base + ((x_adjust + 1) << 5));
-                y_adjust = dir_step_y[(s16)effect->direction];
-                floor_y &= 0xFFE0;
-                destination->y.w.i = (u16)(y_base + ((y_adjust + 1) << 5));
-                final_floor = sample_terrain_surface_height(floor_x, floor_y, floor_limit);
-                index = 1;
-                {
-                    s32 widened_y;
-                    s32 position_y;
-                    s16 *delta_scan = (s16 *)&scratch + 1;
-
-                    destination->z.w.i = final_floor;
-                    expanded_floor = (s32)final_floor << 16;
-                    abs_delta_x_2 = abs(destination->x.w.i - position->x.w.i);
-                    scratch.movement_delta[0] = (s16)abs_delta_x_2;
-                    widened_y = (u16)destination->y.w.i;
-                    position_y = position->y.w.i;
-                    widened_y <<= 16;
-                    widened_y >>= 16;
-                    widened_y -= position_y;
-                    widened_y = abs(widened_y);
-                    scratch.movement_delta[1] = (s16)widened_y;
-                    expanded_floor >>= 16;
-                    expanded_floor -= position->z.w.i;
-                    scratch.movement_delta[2] = (s16)(abs(expanded_floor));
-                    effect->unk_12 = scratch.movement_delta[0];
-                    do {
-                        if (delta_scan[DELTA_OFFSET] > effect->unk_12) {
-                            effect->unk_12 = delta_scan[DELTA_OFFSET];
-                        }
-                        index++;
-                        delta_scan++;
-                    } while (index < 3);
                 }
-            }
+                break;
+            } while (index < 8);
+
+            destination = &scratch.destination;
+            x_base = (last_tile_x << 16) >> 10;
+            floor_x = (x_base + 0x20);
+            floor_x &= 0xFFE0;
+            floor_limit = -0x400;
+
+            tile_y_bits = last_tile_y;
+            y_base = (s32)tile_y_bits << 16;
+            y_base >>= 10;
+            floor_y = y_base + 0x20;
+            x_adjust = dir_step_x[(s16)effect->direction];
+            destination->x.w.i = (u16)(x_base + ((x_adjust + 1) << 5));
+            y_adjust = dir_step_y[(s16)effect->direction];
+            floor_y &= 0xFFE0;
+            destination->y.w.i = (u16)(y_base + ((y_adjust + 1) << 5));
+            final_floor = sample_terrain_surface_height(floor_x, floor_y, floor_limit);
+            index = 1;
+            delta_scan = (s16 *)&scratch + 1;
+
+            destination->z.w.i = final_floor;
+            expanded_floor = (s32)final_floor << 16;
+            abs_delta_x_2 = abs(destination->x.w.i - position->x.w.i);
+            scratch.movement_delta[0] = (s16)abs_delta_x_2;
+            widened_y = (u16)destination->y.w.i;
+            position_y = position->y.w.i;
+            widened_y <<= 16;
+            widened_y >>= 16;
+            widened_y -= position_y;
+            widened_y = abs(widened_y);
+            scratch.movement_delta[1] = (s16)widened_y;
+            expanded_floor >>= 16;
+            expanded_floor -= position->z.w.i;
+            scratch.movement_delta[2] = (s16)(abs(expanded_floor));
+            effect->unk_12 = scratch.movement_delta[0];
+            do {
+                if (delta_scan[DELTA_OFFSET] > effect->unk_12) {
+                    effect->unk_12 = delta_scan[DELTA_OFFSET];
+                }
+                index++;
+                delta_scan++;
+            } while (index < 3);
             travel_frames = (s16)(((u16)effect->unk_12 << 16) >> 20);
             effect->unk_12 = travel_frames;
             if (travel_frames == 0) {
@@ -472,16 +472,13 @@ void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *p
         }
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         drain_audio_commands_and_service_channels();
-        {
-            ActorRecord *owner = effect->target;
-            s32 flags;
+        owner = effect->target;
 
-            effect->added_property_flag = 0;
-            flags = owner->flags14;
-            if ((flags & 0x100000) == 0) {
-                owner->flags14 = flags | 0x100000;
-                effect->added_property_flag = 1;
-            }
+        effect->added_property_flag = 0;
+        flags_2 = owner->flags14;
+        if ((flags_2 & 0x100000) == 0) {
+            owner->flags14 = flags_2 | 0x100000;
+            effect->added_property_flag = 1;
         }
         effect->spell.phase++;
         effect->timer = 0;
@@ -517,35 +514,27 @@ void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *p
             (u16)(effect->target_position->z.w.i + effect->timer * 4);
         effect->target->facing =
             (u16)(effect->target->facing + 0x200);
-        {
-            u8 *height_base;
-            ObjectPosition *target_pos;
-            u8 *height_entry;
-            u16 max_height;
-            ActorRecord *owner;
-            s32 effect_size;
 
-            height_base = entity_height_offsets;
-            owner = effect->target;
-            target_pos = effect->target_position;
-            height_entry = height_base + owner->species;
-            effect_size = 16;
-            if (target_pos->z.w.i >=
-                (s16)effect->target_ground_height - *height_entry) {
-                delta_x = 8;
-                max_height = effect->target_ground_height;
-                target_pos->z.w.i =
-                    (u16)(max_height - *height_entry);
-                initialize_timed_motion_step(delta_x, effect_size);
-                index = 0;
-                do {
-                    create_randomized_source_effect(effect);
-                    index++;
-                } while (index < 8);
-                effect->spell.phase++;
-                effect->timer = 0;
-                break;
-            }
+        height_base = entity_height_offsets;
+        owner_2 = effect->target;
+        target_pos = effect->target_position;
+        height_entry = height_base + owner_2->species;
+        effect_size = 16;
+        if (target_pos->z.w.i >=
+            (s16)effect->target_ground_height - *height_entry) {
+            delta_x = 8;
+            max_height = effect->target_ground_height;
+            target_pos->z.w.i =
+                (u16)(max_height - *height_entry);
+            initialize_timed_motion_step(delta_x, effect_size);
+            index = 0;
+            do {
+                create_randomized_source_effect(effect);
+                index++;
+            } while (index < 8);
+            effect->spell.phase++;
+            effect->timer = 0;
+            break;
         }
         break;
 
@@ -597,13 +586,11 @@ void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *p
         if (effect->timer < 15) {
             break;
         }
-        {
-            s32 saved_height = effect->target_position->z.v;
+        saved_height = effect->target_position->z.v;
 
-            effect->spell.phase++;
-            effect->timer = 0;
-            effect->saved_z = saved_height;
-        }
+        effect->spell.phase++;
+        effect->timer = 0;
+        effect->saved_z = saved_height;
         break;
 
     case 12:

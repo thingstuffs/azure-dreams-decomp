@@ -232,10 +232,7 @@ void transform_shade_and_queue_model_quads(void *parent_matrix, ObjectPosition *
     }
 
     PopMatrix();
-    {
-        GpuContext *output = work->draw_buffer;
-        output->packetCursor = packet;
-    }
+    work->draw_buffer->packetCursor = packet;
 }
 #include "m2c_compat.h"
 

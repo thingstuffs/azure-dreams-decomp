@@ -29,6 +29,8 @@ void create_scripted_ghosh_actor(void) {
 
     object = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (object != 0) {
+        u8 *facing_frames;
+
         object_state = NODE_BODY(object);
         object_state->species = MONSTER_U_BOAT;
         object_state->action_id = 0;
@@ -44,10 +46,8 @@ void create_scripted_ghosh_actor(void) {
         initialize_actor_sprite_and_animation(object, model, sprite, 0);
         object_state->unk_B4.parts.unk_B6 = 1;
         object_state->facing = 0x800;
-        {
-            u8 *facing_frames = sprite->frameTable;
-            select_sprite_entry(sprite, facing_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + 0x900) >> 9) & 7], 0);
-        }
+        facing_frames = sprite->frameTable;
+        select_sprite_entry(sprite, facing_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + 0x900) >> 9) & 7], 0);
         sprite->scale_y = 0x1000;
         sprite->scale_x = 0x1000;
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,

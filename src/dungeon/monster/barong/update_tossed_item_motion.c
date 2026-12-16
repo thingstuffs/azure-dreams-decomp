@@ -71,22 +71,19 @@ settle:
         frames_left = motion->settle_frames - 1;
         motion->settle_frames = frames_left;
         if (frames_left != 0) {
-            {
-                s32 step_x;
-                s32 offset_x;
-                step_x = position->velocity_x.w.i << 6;
-                offset_x = position->x.w.i - 0x20;
-                position->x.w.i = (u16)position->x.w.i + (step_x
-                    - offset_x) / frames_left;
-            }
-            {
-                s32 step_y;
-                s32 offset_y;
-                step_y = position->velocity_y.w.i << 6;
-                offset_y = position->y.w.i - 0x20;
-                position->y.w.i = (u16)position->y.w.i + (step_y
-                    - offset_y) / motion->settle_frames;
-            }
+            s32 step_x;
+            s32 offset_x;
+            s32 step_y;
+            s32 offset_y;
+
+            step_x = position->velocity_x.w.i << 6;
+            offset_x = position->x.w.i - 0x20;
+            position->x.w.i = (u16)position->x.w.i + (step_x
+                - offset_x) / frames_left;
+            step_y = position->velocity_y.w.i << 6;
+            offset_y = position->y.w.i - 0x20;
+            position->y.w.i = (u16)position->y.w.i + (step_y
+                - offset_y) / motion->settle_frames;
             position->z.w.i = (u16)position->z.w.i +
                 ((position->velocity_z.w.i
                     - position->z.w.i) / motion->settle_frames);
@@ -108,30 +105,29 @@ settle:
     }
 fall:
     if (motion->phase == 2) {
+        s32 fall_cell_x;
+        s32 fall_cell_y;
+
         position->z.v += motion->velocity_z;
         motion->velocity_z += motion->acceleration_z;
         next_scale = object->scale_y - 0xC8;
         object->scale_y = next_scale;
         object->scale_x = next_scale;
-        {
-            s32 fall_cell_x;
-            s32 fall_cell_y;
-            fall_cell_x = motion->cell_x;
-            fall_cell_y = motion->cell_y;
-            height = (u16)position->z.w.i;
-            fall_height = position->z.w.i;
-            if (((s16)sample_terrain_surface_height((fall_cell_x << 6) & 0xFFC0,
-                               (fall_cell_y << 6) & 0xFFC0,
-                               height - 0x20) - 7) < fall_height) {
-                position->z.w.i = (s16)sample_terrain_surface_height(
-                    (motion->cell_x << 6) & 0xFFC0,
-                    (motion->cell_y << 6) & 0xFFC0,
-                    (u16)position->z.w.i - 0x20);
-                position->z.w.frac = 0;
-                NODE_HEADER(motion)->flags |= 0x8000;
-                object_flag_block.flags |= OBJECT_REMOVE_PENDING;
-                return;
-            }
+        fall_cell_x = motion->cell_x;
+        fall_cell_y = motion->cell_y;
+        height = (u16)position->z.w.i;
+        fall_height = position->z.w.i;
+        if (((s16)sample_terrain_surface_height((fall_cell_x << 6) & 0xFFC0,
+                           (fall_cell_y << 6) & 0xFFC0,
+                           height - 0x20) - 7) < fall_height) {
+            position->z.w.i = (s16)sample_terrain_surface_height(
+                (motion->cell_x << 6) & 0xFFC0,
+                (motion->cell_y << 6) & 0xFFC0,
+                (u16)position->z.w.i - 0x20);
+            position->z.w.frac = 0;
+            NODE_HEADER(motion)->flags |= 0x8000;
+            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            return;
         }
         if (object->flags & 0x8000) {
             goto fall;
@@ -139,21 +135,20 @@ fall:
     }
 
     do {
+        s32 velocity_y_2;
+        s32 accel_y;
+
         if (motion->phase != 0) {
             return;
         }
         position->x.v += motion->velocity_x;
         motion->velocity_x += motion->acceleration_x;
         position->y.v += motion->velocity_y;
-        {
-            s32 velocity_y;
-            s32 accel_y;
-            velocity_y = motion->velocity_y;
-            accel_y = motion->acceleration_y;
-            velocity_y += accel_y;
-            directions = barong_direction_vectors;
-            motion->velocity_y = velocity_y;
-        }
+        velocity_y_2 = motion->velocity_y;
+        accel_y = motion->acceleration_y;
+        velocity_y_2 += accel_y;
+        directions = barong_direction_vectors;
+        motion->velocity_y = velocity_y_2;
         direction = &directions[motion->direction];
         next_cell_x = motion->cell_x + direction->x;
         x = position->x.w.i;

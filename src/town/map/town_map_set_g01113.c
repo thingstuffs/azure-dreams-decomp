@@ -94,6 +94,7 @@ s32 clear_town_map_status(void) {
 /* Initializes a town object and its state for the selected type. */
 void initialize_town_map_object_state(s32 type_id, TownMapBody *parent, ObjectNodeHeader *object, WindowModel *context)
 {
+    s32 context_mode;
     const WindowParameters *type_data;
     WindowModel *parent_model;
     TownMapBody *state;
@@ -113,13 +114,10 @@ void initialize_town_map_object_state(s32 type_id, TownMapBody *parent, ObjectNo
         parent_model = parent->context;
     }
     init_unit_scale_record(context, parent_model);
-    {
-        s32 context_mode;
-        context_mode = 2;
-        type_table = D_800CFB74;
-        state->context = context;
-        context->ordering_depth = context_mode;
-    }
+    context_mode = 2;
+    type_table = D_800CFB74;
+    state->context = context;
+    context->ordering_depth = context_mode;
     state->unk_04 = 0;
     state->type_id = type_id;
     type_entry = type_table - (-type_id);

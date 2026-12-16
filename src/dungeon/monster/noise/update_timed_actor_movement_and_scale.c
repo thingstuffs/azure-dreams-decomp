@@ -9,6 +9,7 @@
 
 /* Updates timed actor movement and sprite scaling, then handles completion. */
 void update_timed_actor_movement_and_scale(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+    u16 next_timer;
     s16 direction_scratch;
     s32 current_state;
 
@@ -106,42 +107,38 @@ void update_timed_actor_movement_and_scale(ActorRecord *state, ObjectPosition *m
         break;
     }
 
-    {
-        u16 next_timer;
+    next_timer = state->action_timer - 1;
+    state->action_timer = next_timer;
+    if ((next_timer << 16) <= 0) {
+        s32 actor_flags;
 
-        next_timer = state->action_timer - 1;
-        state->action_timer = next_timer;
-        if ((next_timer << 16) <= 0) {
-            s32 actor_flags;
-
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
-            set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-            sprite->scale_x = 0x1000;
-            sprite->scale_y = 0x1000;
-            spend_actor_mp(actor, 4);
-            advance_status_timers(actor);
-            if (g_dungeon_status.activity_counts.parts.pending_movement_count != 0)
-                g_dungeon_status.activity_counts.parts.pending_movement_count = (u16)g_dungeon_status.activity_counts.parts.pending_movement_count - 1;
-            actor_flags = actor->flags1C;
-            if (actor_flags & 0x2000) {
-                if (actor->action_flags & 0x8000) {
-                    actor->action_flags &= 0x7fff;
-                }
-            } else {
-                if (!(actor_flags & 0x410)) {
-                    if (actor_flags & 0x20000) {
-                        actor->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
-                                                        reference_tile_object.tile_x, reference_tile_object.tile_y,
-                                                        &direction_scratch);
-                    }
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
+        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+        sprite->scale_x = 0x1000;
+        sprite->scale_y = 0x1000;
+        spend_actor_mp(actor, 4);
+        advance_status_timers(actor);
+        if (g_dungeon_status.activity_counts.parts.pending_movement_count != 0)
+            g_dungeon_status.activity_counts.parts.pending_movement_count = (u16)g_dungeon_status.activity_counts.parts.pending_movement_count - 1;
+        actor_flags = actor->flags1C;
+        if (actor_flags & 0x2000) {
+            if (actor->action_flags & 0x8000) {
+                actor->action_flags &= 0x7fff;
+            }
+        } else {
+            if (!(actor_flags & 0x410)) {
+                if (actor_flags & 0x20000) {
+                    actor->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
+                                                    reference_tile_object.tile_x, reference_tile_object.tile_y,
+                                                    &direction_scratch);
                 }
             }
-            if ((check_actor_floor_trap(sprite, actor) << 16) > 0) {
-                state->unk_8C.address = update_noise_behavior;
-                on_actor_status_updated(actor);
-            }
+        }
+        if ((check_actor_floor_trap(sprite, actor) << 16) > 0) {
+            state->unk_8C.address = update_noise_behavior;
+            on_actor_status_updated(actor);
         }
     }
 }

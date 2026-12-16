@@ -5,6 +5,8 @@
 
 /* Opcode 0x36: Load word: v[var] = LE32(addr32 + 4 * u8). */
 void script_load_table_word_a(MessageWindow *window) {
+    ScriptController *controller;
+    u8 *src_bytes;
     u8 *operand_ptr;
     u8 *address_bytes;
     u8 dst_index;
@@ -24,14 +26,11 @@ void script_load_table_word_a(MessageWindow *window) {
     base_address = (u32)operand_ptr[1] + ((u32)address_bytes[1] << 8)
     + ((u32)address_bytes[2] << 16) + ((u32)address_bytes[3] << 24);
     window->cursor = operand_ptr + 5;
-    {
-        ScriptController *controller = window->controller;
-        u8 *src_bytes;
+    controller = window->controller;
 
-        controller->variables[dst_index] = *(u8 *)(base_address + src_offset);
-        src_bytes = (u8 *)(base_address + src_offset);
-        controller->variables[dst_index] += (u32)src_bytes[1] << 8;
-        controller->variables[dst_index] += (u32)src_bytes[2] << 16;
-        controller->variables[dst_index] += (u32)src_bytes[3] << 24;
-    }
+    controller->variables[dst_index] = *(u8 *)(base_address + src_offset);
+    src_bytes = (u8 *)(base_address + src_offset);
+    controller->variables[dst_index] += (u32)src_bytes[1] << 8;
+    controller->variables[dst_index] += (u32)src_bytes[2] << 16;
+    controller->variables[dst_index] += (u32)src_bytes[3] << 24;
 }

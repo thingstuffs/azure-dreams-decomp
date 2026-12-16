@@ -76,19 +76,20 @@ void update_viper_dash_motion(ActorRecord *action, ObjectPosition *motion, Sprit
     case 2:
         timer = (action->action_timer);
         if (timer != 0) {
-            {
-                s32 target_x = tile->tile_x << 6;
-                s32 current_x = motion->x.w.i - 0x20;
-                motion->velocity_x.v =
-                    ((target_x - current_x) << 15) / timer;
-            }
-            {
-                s32 target_y = tile->tile_y << 6;
-                s32 current_y = motion->y.w.i - 0x20;
-                motion->velocity_y.v =
-                    ((target_y - current_y) << 15) /
-                    action->action_timer;
-            }
+            s32 target_x;
+            s32 current_x;
+            s32 target_y;
+            s32 current_y;
+
+            target_x = tile->tile_x << 6;
+            current_x = motion->x.w.i - 0x20;
+            motion->velocity_x.v =
+                ((target_x - current_x) << 15) / timer;
+            target_y = tile->tile_y << 6;
+            current_y = motion->y.w.i - 0x20;
+            motion->velocity_y.v =
+                ((target_y - current_y) << 15) /
+                action->action_timer;
         }
         timer = action->action_timer - 1;
         action->action_timer = timer;

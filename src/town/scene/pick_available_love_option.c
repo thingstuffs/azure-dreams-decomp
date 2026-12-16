@@ -36,15 +36,14 @@ s32 pick_available_love_option(void)
     }
 
     if (choice != 0) {
+        s32 *available_flags;
         u32 root_page = 0x80010000;
 
-        {
-            s32 *available_flags = available;
+        available_flags = available;
 
-            do {
-                choice = (*(Rec_D_80016000 **)(root_page + 0x6000))->services->rand_sn(4);
-            } while (available_flags[choice] == 0);
-        }
+        do {
+            choice = (*(Rec_D_80016000 **)(root_page + 0x6000))->services->rand_sn(4);
+        } while (available_flags[choice] == 0);
         set_script_flag_bit(choice + 0x9B7);
     } else {
         choice = -1;

@@ -158,17 +158,15 @@ void process_resolved_item_value(ResolvedItemEffect *effect_state, ObjectPositio
             effect_state->frame = 0U;
             effect_state->phase = (s16) ((u16) effect_state->phase + 1);
             if ((owner->target) != 0) {
-                {
-                    u8 *message_end;
-                    u8 *message_start;
+                u8 *message_end;
+                u8 *message_start;
 
-                    message_end = get_unused_text_buffer();
-                    message_start = message_end;
-                    message_end = append_entity_display_text((owner->target), message_end);
-                    message_end = expand_text_control_codes(((u32)D_80024024), message_end);
-                    clear_byte_and_advance(message_end);
-                    display_text_with_fullwidth_adjustment((s8 *)message_start);
-                }
+                message_end = get_unused_text_buffer();
+                message_start = message_end;
+                message_end = append_entity_display_text((owner->target), message_end);
+                message_end = expand_text_control_codes(((u32)D_80024024), message_end);
+                clear_byte_and_advance(message_end);
+                display_text_with_fullwidth_adjustment((s8 *)message_start);
                 return;
             }
         }

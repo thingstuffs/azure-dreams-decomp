@@ -33,19 +33,20 @@ void complete_actor_arc_movement(ActorRecord *action, ObjectPosition *motion, Sp
         frames_left = action->action_timer;
         action->height_offset.value -= action->unk_A0.value;
         if (frames_left != 0) {
-            {
-                s32 target_x = destination->tile_x << 6;
-                s32 current_x = motion->x.w.i - 0x20;
+            s32 target_x;
+            s32 current_x;
+            s32 target_y;
+            s32 current_y;
 
-                motion->velocity_x.v = ((target_x - current_x) << 16) / frames_left;
-            }
-            {
-                s32 target_y = destination->tile_y << 6;
-                s32 current_y = motion->y.w.i - 0x20;
+            target_x = destination->tile_x << 6;
+            current_x = motion->x.w.i - 0x20;
 
-                motion->velocity_y.v =
-                    ((target_y - current_y) << 16) / action->action_timer;
-            }
+            motion->velocity_x.v = ((target_x - current_x) << 16) / frames_left;
+            target_y = destination->tile_y << 6;
+            current_y = motion->y.w.i - 0x20;
+
+            motion->velocity_y.v =
+                ((target_y - current_y) << 16) / action->action_timer;
             action->unk_A0.value += motion->velocity_z.v;
             motion->velocity_z.v += 0x40000;
         }

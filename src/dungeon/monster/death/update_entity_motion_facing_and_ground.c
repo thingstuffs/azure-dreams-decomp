@@ -25,6 +25,7 @@ struct SpriteFrameState;
  * ground contact. */
 void update_entity_motion_facing_and_ground(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite)
 {
+    ActorActionHandler update_callback;
     ActorRecord *entity_base = entity;
     s16 old_state;
     ActorRecord *call_entity;
@@ -61,25 +62,21 @@ void update_entity_motion_facing_and_ground(ActorRecord *entity, ObjectPosition 
         return;
     }
 
-    {
-        ActorActionHandler update_callback = entity->unk_8C.handler;
+    update_callback = entity->unk_8C.handler;
 
-        if (update_callback != 0) {
-            update_callback(entity, motion, sprite, entity);
-        }
+    if (update_callback != 0) {
+        update_callback(entity, motion, sprite, entity);
     }
     death_slot_d_callbacks[entity->action_id](entity, motion, sprite, entity);
-    {
-        state_check = (u32)(u16)old_state << 16;
-        state_check >>= 16;
-        if (state_check != entity->pending_turn_updates) {
-            try_move_actor_to_valid_position(entity, motion, sprite, entity);
-            motion->x.v += motion->velocity_x.v;
-            motion->y.v += motion->velocity_y.v;
-        } else {
-            motion->x.v += motion->velocity_x.v;
-            motion->y.v += motion->velocity_y.v;
-        }
+    state_check = (u32)(u16)old_state << 16;
+    state_check >>= 16;
+    if (state_check != entity->pending_turn_updates) {
+        try_move_actor_to_valid_position(entity, motion, sprite, entity);
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
+    } else {
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
     }
 
     if (!(entity->flags1C & 0x40000) &&

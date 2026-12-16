@@ -74,6 +74,15 @@ void update_active_nodes_and_render_frame(void) {
 
 /* Queue draw settings and horizontal strips for both ordering tables. */
 void queue_framebuffer_strip_quads(void) {
+    POLY_F4 *quad;
+    s32 cmd_value;
+    POLY_F4 *quad_6;
+    POLY_F4 *quad_5;
+    POLY_F4 *quad_4;
+    s32 cmd_value_2;
+    POLY_F4 *quad_3;
+    s32 strip_top;
+    POLY_F4 *quad_2;
     s32 draw_area[2];
     u8 alternate_buffer;
     s16 saved_alternate;
@@ -93,68 +102,53 @@ void queue_framebuffer_strip_quads(void) {
     SetPriority(packet, 0, 0);
     AddPrim(&g_game_work.draw_buffer->orderTag[496], packet);
     packet += 0xC;
-    {
-        POLY_F4 *quad = packet;
-        s32 cmd_value;
-        cmd_value = 0x2A000000;
-        *(u32 *)&quad->red = cmd_value;
-        cmd_value = 1;
-        quad->x2 = cmd_value;
-        quad->x0 = cmd_value;
-        cmd_value = 0x100;
-        quad->x3 = cmd_value;
-        quad->x1 = cmd_value;
-    }
+    quad = packet;
+    cmd_value = 0x2A000000;
+    *(u32 *)&quad->red = cmd_value;
+    cmd_value = 1;
+    quad->x2 = cmd_value;
+    quad->x0 = cmd_value;
+    cmd_value = 0x100;
+    quad->x3 = cmd_value;
+    quad->x1 = cmd_value;
     context_slot = (S_80089588_2 *)(&g_game_work.draw_buffer);
     saved_alternate = alternate_buffer != 0;
-    {
-        POLY_F4 *quad = packet;
-        if (saved_alternate != 0) {
-            quad->y1 = 0xE0;
-        } else {
-            quad->y1 = 0x1C0;
-        }
+    quad_6 = packet;
+    if (saved_alternate != 0) {
+        quad_6->y1 = 0xE0;
+    } else {
+        quad_6->y1 = 0x1C0;
     }
-    {
-        POLY_F4 *quad = packet;
-        strip_y = quad->y1;
-        setlen(quad, 5);
-        quad->y0 = strip_y;
-        quad->y3 = strip_y + 0xE;
-        quad->y2 = strip_y + 0xE;
-    }
+    quad_5 = packet;
+    strip_y = quad_5->y1;
+    setlen(quad_5, 5);
+    quad_5->y0 = strip_y;
+    quad_5->y3 = strip_y + 0xE;
+    quad_5->y2 = strip_y + 0xE;
     AddPrim(context_slot->unk_00 + 0x830, packet);
     packet += sizeof(POLY_F4);
-    {
-        POLY_F4 *quad = packet;
-        s32 cmd_value;
-        cmd_value = 0x2A000000;
-        *(u32 *)&quad->red = cmd_value;
-        cmd_value = 1;
-        quad->x2 = cmd_value;
-        quad->x0 = cmd_value;
-        cmd_value = 0x100;
-        quad->x3 = cmd_value;
-        quad->x1 = cmd_value;
+    quad_4 = packet;
+    cmd_value_2 = 0x2A000000;
+    *(u32 *)&quad_4->red = cmd_value_2;
+    cmd_value_2 = 1;
+    quad_4->x2 = cmd_value_2;
+    quad_4->x0 = cmd_value_2;
+    cmd_value_2 = 0x100;
+    quad_4->x3 = cmd_value_2;
+    quad_4->x1 = cmd_value_2;
+    quad_3 = packet;
+    strip_top = saved_alternate;
+    if (strip_top != 0) {
+        quad_3->y1 = 0xE0;
+    } else {
+        quad_3->y1 = 0x1C0;
     }
-    {
-        POLY_F4 *quad = packet;
-        s32 strip_top;
-        strip_top = saved_alternate;
-        if (strip_top != 0) {
-            quad->y1 = 0xE0;
-        } else {
-            quad->y1 = 0x1C0;
-        }
-    }
-    {
-        POLY_F4 *quad = packet;
-        other_strip_y = quad->y1;
-        setlen(quad, 5);
-        quad->y0 = other_strip_y;
-        quad->y3 = other_strip_y + 0xE;
-        quad->y2 = other_strip_y + 0xE;
-    }
+    quad_2 = packet;
+    other_strip_y = quad_2->y1;
+    setlen(quad_2, 5);
+    quad_2->y0 = other_strip_y;
+    quad_2->y3 = other_strip_y + 0xE;
+    quad_2->y2 = other_strip_y + 0xE;
     AddPrim(context_slot->unk_00 + 0x7B0, packet);
     packet += sizeof(POLY_F4);
     SetPriority(packet, 0, 1);
@@ -180,6 +174,11 @@ void queue_framebuffer_strip_quads(void) {
 /* Dispatch eligible entry_m callbacks according to the current mode. */
 void dispatch_object_renderers(void)
 {
+    Callback *callback_slot_2;
+    register ObjectNodeHeader **entry_slot_2;
+    s32 slot_index;
+    u8 *render_page;
+    s32 stop_dispatch;
     ObjectNodeHeader *entry_m;
     Callback callback;
     if (dungeon_floor_flags & 0x02000000) {
@@ -267,38 +266,29 @@ first_scan:
         return;
     }
 
-    {
-        Callback *callback_slot;
-
-        register ObjectNodeHeader **entry_slot;
-        s32 slot_index;
-        u8 *render_page;
-        s32 stop_dispatch;
-
-        slot_index = 0;
-        callback_slot = (Callback *)registered_draw_callbacks;
-        entry_slot = registered_draw_objects;
+    slot_index = 0;
+    callback_slot_2 = (Callback *)registered_draw_callbacks;
+    entry_slot_2 = registered_draw_objects;
 loop_third:
-        callback = *callback_slot;
-        if (callback != 0) {
-            entry_m = *entry_slot;
-            if (entry_m != 0) {
-                if (!(entry_m->flags & 0x800)) {
-                    callback(entry_m + 1, entry_m->position, entry_m->sprite);
-                    stop_dispatch = is_frame_packet_arena_overflowed(
-                        g_game_work.draw_buffer->packetCursor);
-                    if (stop_dispatch != 0) {
-                        return;
-                    }
+    callback = *callback_slot_2;
+    if (callback != 0) {
+        entry_m = *entry_slot_2;
+        if (entry_m != 0) {
+            if (!(entry_m->flags & 0x800)) {
+                callback(entry_m + 1, entry_m->position, entry_m->sprite);
+                stop_dispatch = is_frame_packet_arena_overflowed(
+                    g_game_work.draw_buffer->packetCursor);
+                if (stop_dispatch != 0) {
+                    return;
                 }
-            } else {
-                *callback_slot = 0;
             }
+        } else {
+            *callback_slot_2 = 0;
         }
-        callback_slot++;
-        entry_slot++;
-        if (++slot_index < 0x20) {
-            goto loop_third;
-        }
+    }
+    callback_slot_2++;
+    entry_slot_2++;
+    if (++slot_index < 0x20) {
+        goto loop_third;
     }
 }

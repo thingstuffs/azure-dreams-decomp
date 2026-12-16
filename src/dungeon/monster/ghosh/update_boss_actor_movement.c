@@ -26,6 +26,7 @@ extern void ghosh_motion_resume_address(ActorRecord *actor, ObjectPosition *cont
 /* Updates actor callbacks, facing, movement, and floor contact. */
 void update_boss_actor_movement(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite)
 {
+    ActorActionHandler update_callback;
     ActorRecord *actor = entity;
     s16 old_direction;
     s16 direction_copy;
@@ -80,11 +81,9 @@ void update_boss_actor_movement(ActorRecord *entity, ObjectPosition *motion, Spr
         return;
     }
 
-    {
-        ActorActionHandler update_callback = entity->unk_8C.handler;
-        if (update_callback != 0) {
-            update_callback(entity, motion, sprite, actor);
-        }
+    update_callback = entity->unk_8C.handler;
+    if (update_callback != 0) {
+        update_callback(entity, motion, sprite, actor);
     }
     ghosh_action_handlers[entity->action_id](entity, motion, sprite, actor);
 

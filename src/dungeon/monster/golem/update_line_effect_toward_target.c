@@ -23,6 +23,7 @@ typedef struct LocalWork {
  */
 void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, ObjectPosition *trajectory, SpriteFrameState *context)
 {
+    SpriteFrameState *sprite_2;
     LocalWork work;
 #define base work.base
 #define delta work.delta
@@ -33,21 +34,19 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Object
 
     base = *motion->owner_position;
     delta[0] = delta[1] = delta[2] = 0;
-    {
-        SpriteFrameState *sprite = motion->owner_sprite;
-        if ((sprite->flags & 0x9FFF) == 0 &&
-            resolve_record_orientation_or_fallback(sprite->source, sprite, delta, 3) != 0) {
-            base.x.w.i += delta[0];
-            base.y.w.i += delta[1];
-            base.z.w.i += delta[2];
-            motion->attach_offset_x = delta[0];
-            motion->attach_offset_y = delta[1];
-            motion->attach_offset_z = delta[2];
-        } else {
-            base.x.w.i += motion->attach_offset_x;
-            base.y.w.i += motion->attach_offset_y;
-            base.z.w.i += motion->attach_offset_z;
-        }
+    sprite_2 = motion->owner_sprite;
+    if ((sprite_2->flags & 0x9FFF) == 0 &&
+        resolve_record_orientation_or_fallback(sprite_2->source, sprite_2, delta, 3) != 0) {
+        base.x.w.i += delta[0];
+        base.y.w.i += delta[1];
+        base.z.w.i += delta[2];
+        motion->attach_offset_x = delta[0];
+        motion->attach_offset_y = delta[1];
+        motion->attach_offset_z = delta[2];
+    } else {
+        base.x.w.i += motion->attach_offset_x;
+        base.y.w.i += motion->attach_offset_y;
+        base.z.w.i += motion->attach_offset_z;
     }
 
     state = (u32)motion->phase;
@@ -163,6 +162,8 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Object
 
     case 1:
     {
+        ActorRecord *actor;
+
         trajectory->velocity_x.v /= 2;
         trajectory->velocity_y.v /= 2;
         trajectory->velocity_z.v /= 2;
@@ -178,20 +179,18 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Object
         trajectory->y.v = motion->unk_2C.v;
         trajectory->z.v = motion->unk_30.v;
         motion->phase_ticks = 0;
-        {
-            ActorRecord *actor = motion->owner;
-            if (actor->unk_AC.parts.effect_state != 2) {
-                s32 return_dz;
+        actor = motion->owner;
+        if (actor->unk_AC.parts.effect_state != 2) {
+            s32 return_dz;
 
-                trajectory->velocity_x.v = (base.x.v - trajectory->x.v) >> (motion->travel_steps + 1);
-                trajectory->velocity_y.v = (base.y.v - trajectory->y.v) >> (motion->travel_steps + 1);
-                return_dz = (base.z.v - trajectory->z.v) >> (motion->travel_steps + 1);
+            trajectory->velocity_x.v = (base.x.v - trajectory->x.v) >> (motion->travel_steps + 1);
+            trajectory->velocity_y.v = (base.y.v - trajectory->y.v) >> (motion->travel_steps + 1);
+            return_dz = (base.z.v - trajectory->z.v) >> (motion->travel_steps + 1);
 
-                trajectory->velocity_z.v = return_dz;
-                motion->phase = 3;
-            } else {
-                motion->phase++;
-            }
+            trajectory->velocity_z.v = return_dz;
+            motion->phase = 3;
+        } else {
+            motion->phase++;
         }
         draw_randomized_shaded_polylines(&base, trajectory);
         break;
@@ -199,36 +198,38 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Object
 
     case 2:
     {
+        s32 random_angle;
+        s32 biased_angle;
+        s32 base_angle;
+        s32 quotient;
+        s32 remainder;
+        s32 random_angle_2;
+        s32 biased_angle_2;
+        s32 base_angle_2;
+        s32 quotient_2;
+        s32 remainder_2;
         s32 elevation_factor;
         s32 azimuth_factor;
-        {
-            s32 random_angle = rand();
-            s32 biased_angle = random_angle;
-            s32 base_angle = (u16)motion->elevation_angle + 0x400;
-            s32 quotient;
-            s32 remainder;
+        random_angle = rand();
+        biased_angle = random_angle;
+        base_angle = (u16)motion->elevation_angle + 0x400;
 
-            if (random_angle < 0) {
-                biased_angle = random_angle + 0x7FF;
-            }
-            quotient = biased_angle >> 11;
-            remainder = random_angle - (quotient << 11);
-            motion->elevation_angle = base_angle + remainder;
+        if (random_angle < 0) {
+            biased_angle = random_angle + 0x7FF;
         }
-        {
-            s32 random_angle = rand();
-            s32 biased_angle = random_angle;
-            s32 base_angle = (u16)motion->azimuth_angle + 0x400;
-            s32 quotient;
-            s32 remainder;
+        quotient = biased_angle >> 11;
+        remainder = random_angle - (quotient << 11);
+        motion->elevation_angle = base_angle + remainder;
+        random_angle_2 = rand();
+        biased_angle_2 = random_angle_2;
+        base_angle_2 = (u16)motion->azimuth_angle + 0x400;
 
-            if (random_angle < 0) {
-                biased_angle = random_angle + 0x7FF;
-            }
-            quotient = biased_angle >> 11;
-            remainder = random_angle - (quotient << 11);
-            motion->azimuth_angle = base_angle + remainder;
+        if (random_angle_2 < 0) {
+            biased_angle_2 = random_angle_2 + 0x7FF;
         }
+        quotient_2 = biased_angle_2 >> 11;
+        remainder_2 = random_angle_2 - (quotient_2 << 11);
+        motion->azimuth_angle = base_angle_2 + remainder_2;
 
         trajectory->x.v = motion->unk_28.v + (((rsin(motion->elevation_angle) >> 4) *
             (rsin(motion->azimuth_angle) >> 4)) << 5);
@@ -237,13 +238,11 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Object
         trajectory->z.v = motion->unk_30.v + ((rcos(motion->elevation_angle) >> 4) << 13);
 
         if (motion->phase_ticks >= 8) {
-            {
-                ActorRecord *actor = motion->owner;
-                if (actor->unk_AC.parts.effect_state == 2) {
-                    ActorRecord *source = motion->source_actor;
-                    resolve_attack_damage_and_effects(source, motion->owner_sprite,
-                                  source->facing, actor->unk_AC.halves.low);
-                }
+            ActorRecord *actor = motion->owner;
+            if (actor->unk_AC.parts.effect_state == 2) {
+                ActorRecord *source = motion->source_actor;
+                resolve_attack_damage_and_effects(source, motion->owner_sprite,
+                              source->facing, actor->unk_AC.halves.low);
             }
             trajectory->velocity_x.v = (base.x.v - trajectory->x.v) >> (motion->travel_steps + 1);
             trajectory->velocity_y.v = (base.y.v - trajectory->y.v) >> (motion->travel_steps + 1);
@@ -258,6 +257,9 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Object
 
     case 3:
     {
+        SpriteFrameState *sprite;
+        u16 flags;
+
         if (motion->phase_ticks < motion->travel_steps) {
             trajectory->velocity_x.v *= 2;
             trajectory->velocity_y.v *= 2;
@@ -271,14 +273,12 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Object
         trajectory->x.v = base.x.v;
         trajectory->y.v = base.y.v;
         trajectory->z.v = base.z.v;
-        {
-            SpriteFrameState *sprite = motion->owner_sprite;
-            u16 flags = sprite->flags;
-            if (!(flags & 0x800)) {
-                break;
-            }
-            sprite->flags = flags & 0xF7FF;
+        sprite = motion->owner_sprite;
+        flags = sprite->flags;
+        if (!(flags & 0x800)) {
+            break;
         }
+        sprite->flags = flags & 0xF7FF;
         motion->phase++;
         motion->phase_ticks = 0;
     }

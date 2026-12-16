@@ -114,19 +114,15 @@ void update_entity_animation_and_color_fade(ActorRecord *controller, ObjectPosit
             return;
         }
         if ((has_pending_actor_or_turn_action(entity) << 16) != 0) {
-            {
-                ObjectNodeHeader *previous_node;
-                void *previous_body;
-                ActorRecord *previous_actor;
+            void *previous_body;
+            ActorRecord *previous_actor;
 
-                previous_node = primary_actor_record->previous_actor_header;
-                previous_body = NODE_BODY(previous_node);
-                previous_actor = previous_body;
-                if ((check_entity_relation(
-                         entity,
-                         previous_actor) << 16) != 0) {
-                    return;
-                }
+            previous_body = NODE_BODY(primary_actor_record->previous_actor_header);
+            previous_actor = previous_body;
+            if ((check_entity_relation(
+                     entity,
+                     previous_actor) << 16) != 0) {
+                return;
             }
         }
         update_actor_status_and_mp(entity);
@@ -157,12 +153,8 @@ void update_entity_animation_and_color_fade(ActorRecord *controller, ObjectPosit
             controller->unk_8C.address = maximum_action_continuation_address;
             return;
         }
-        {
-            DungeonGlobalStatus *counter;
 
-            counter = &g_dungeon_status;
-            counter->activity_counts.parts.pending_action_count++;
-        }
+        g_dungeon_status.activity_counts.parts.pending_action_count++;
 
         controller->action_phase++;
         return;

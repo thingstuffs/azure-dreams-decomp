@@ -30,6 +30,10 @@ s32 use_return_magic(ActorRecord *entity, DungeonItemEntry *item, s16 action_typ
         return 0;
     }
     if (entity->flags14 & 0x4000) {
+        void *original_value;
+        void *current_value;
+        void *adjusted_value;
+
         if ((u32)(entity->species - 3) < 0x2B) {
             if (GAME_STATE->dungeon_mode_state == 0 && current_dungeon_floor == 0x28 && test_resident_bit(0xA2) == 0) {
                 DungeonGlobalStatus *counter;
@@ -48,18 +52,13 @@ s32 use_return_magic(ActorRecord *entity, DungeonItemEntry *item, s16 action_typ
             }
             return 0;
         }
-        {
-            void *original_value;
-            void *current_value;
-            void *adjusted_value;
 
-            adjusted_value = append_entity_display_text(entity, current_value = get_unused_text_buffer());
-            original_value = current_value;
-            current_value = adjusted_value;
-            clear_byte_and_advance(expand_text_control_codes(return_magic_refused_period, append_item_name_with_value(item, expand_text_control_codes(return_magic_refused_lead_text, current_value))));
-            display_text_with_fullwidth_adjustment(original_value);
-            place_actor_item(entity, item);
-        }
+        adjusted_value = append_entity_display_text(entity, current_value = get_unused_text_buffer());
+        original_value = current_value;
+        current_value = adjusted_value;
+        clear_byte_and_advance(expand_text_control_codes(return_magic_refused_period, append_item_name_with_value(item, expand_text_control_codes(return_magic_refused_lead_text, current_value))));
+        display_text_with_fullwidth_adjustment(original_value);
+        place_actor_item(entity, item);
         return 1;
     }
     if ((u32)(entity->species - 3) < 0x2B) {

@@ -44,12 +44,10 @@ void card_boot_format_empty_slot_guidance(CardFileListPanel *context)
             decode_fullwidth_text(context->text_buffers[2], table[2], 1);
             node_count = 3;
         } else {
-            {
-                u8 **table;
-                table = card_available_space_guidance_lines;
-                entry_index = mode_one;
-                decode_fullwidth_text(first_buffer, table[entry_index], 1);
-            }
+            u8 **table;
+            table = card_available_space_guidance_lines;
+            entry_index = mode_one;
+            decode_fullwidth_text(first_buffer, table[entry_index], 1);
             format_fullwidth_decimal(state / 3, (u8 *)number_buf);
             strcpy(text_buf, number_buf);
             strcat(text_buf, card_available_slots_suffix_text);

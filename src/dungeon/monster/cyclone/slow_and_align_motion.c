@@ -107,12 +107,10 @@ void slow_and_align_motion(ActorRecord *motion_state, ObjectPosition *motion, Sp
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, tile->tile_x,
             tile->tile_y);
-        {
 
-            velocity_or_entity = ((s32)g_dungeon_status.pending_display_owner);
-            if (velocity_or_entity == (s32)NODE_HEADER(entity)) {
-                g_dungeon_status.pending_display_owner = velocity_or_entity & 0x7FFFFFFF;
-            }
+        velocity_or_entity = ((s32)g_dungeon_status.pending_display_owner);
+        if (velocity_or_entity == (s32)NODE_HEADER(entity)) {
+            g_dungeon_status.pending_display_owner = velocity_or_entity & 0x7FFFFFFF;
         }
         motion_state->unk_8C.handler = dispatch_cyclone_actions;
     default:

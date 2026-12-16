@@ -26,6 +26,7 @@ void update_settings_menu_animation(SettingsMenuBody *obj, ObjectPosition *posit
     u16 next_state;
     ObjectNodeHeader *child;
     GameWork *input = &g_game_work;
+    u16 flags_2;
 
     frames_left = obj->counter - 1;
     obj->counter = frames_left;
@@ -141,11 +142,9 @@ void update_settings_menu_animation(SettingsMenuBody *obj, ObjectPosition *posit
         if ((s16) frames_left > 0) {
             return;
         }
-        {
-            u16 flags = obj->flags;
-            animation_tick_scale[0] = 2;
-            obj->flags = flags | 1;
-        }
+        flags_2 = obj->flags;
+        animation_tick_scale[0] = 2;
+        obj->flags = flags_2 | 1;
         switch (obj->selected_item) {
         case 0:
             child = allocate_flagged_object_node(256);
@@ -192,6 +191,8 @@ void update_settings_menu_animation(SettingsMenuBody *obj, ObjectPosition *posit
 
     case 254:
     {
+        u8 next_demo;
+        u16 flags;
         u8 demo_index;
         animation_tick_scale[0] = 2;
         demo_index = attract_scene_index[0];
@@ -217,15 +218,13 @@ void update_settings_menu_animation(SettingsMenuBody *obj, ObjectPosition *posit
             request_scene_dispatch_state(21);
             break;
         }
-        {
-            u8 next_demo = attract_scene_index[0];
-            u16 flags = obj->flags;
-            obj->state = 255;
-            next_demo = (next_demo + 1) & 7;
-            flags |= 1;
-            attract_scene_index[0] = next_demo;
-            obj->flags = flags;
-        }
+        next_demo = attract_scene_index[0];
+        flags = obj->flags;
+        obj->state = 255;
+        next_demo = (next_demo + 1) & 7;
+        flags |= 1;
+        attract_scene_index[0] = next_demo;
+        obj->flags = flags;
         return;
     }
 

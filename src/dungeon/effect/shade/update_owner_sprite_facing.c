@@ -15,6 +15,7 @@ extern u8 uboat_aura_cancel_frames[];
 /* Updates entity appearance, position, and facing from its owner and effect state. */
 void update_owner_sprite_facing(OwnerFacingEffectBody *owner_data, ObjectPosition *position_data, SpriteFrameState *entity)
 {
+    u8 sector_check;
     ObjectNodeHeader *record;
     ActorRecord *effect;
     SpriteFrameState *appearance;
@@ -58,18 +59,15 @@ void update_owner_sprite_facing(OwnerFacingEffectBody *owner_data, ObjectPositio
     angle_table = &g_game_work;
     angle_sector =
         (angle_table->view.camera_rotation.parts.viewAngle + owner_data->facing + 0x100) >> 9;
-    {
-        u8 sector_check;
-        direction_index = angle_sector & 7;
-        sector_check = direction_index;
+    direction_index = angle_sector & 7;
+    sector_check = direction_index;
 
-        angle_sector = owner_data->view_sector;
-        if (angle_sector != sector_check) {
-            u8 *frame_table = entity->frameTable;
+    angle_sector = owner_data->view_sector;
+    if (angle_sector != sector_check) {
+        u8 *frame_table = entity->frameTable;
 
-            select_sprite_entry(entity, frame_table[sector_check], 0);
-            owner_data->view_sector = direction_index;
-        }
+        select_sprite_entry(entity, frame_table[sector_check], 0);
+        owner_data->view_sector = direction_index;
     }
 
     entity->flags = appearance->flags;

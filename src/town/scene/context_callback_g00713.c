@@ -17,10 +17,10 @@ void run_entry_callback_or_default(s32 value0, s32 value1)
 }
 
 void install_entry_tables_and_next_step(s32 unused_a, s32 unused_b) {
+    Rec_D_80016000 *context;
+
     birth_step_data_slot.record._0 = &D_80017720[0];
-    {
-        Rec_D_80016000 *context = town_scene_root;
-        context->position->default_script = &D_80017B88[0];
-        ((CallbackEntry *)context->event_data)[context->entry_index].callback = install_floor_event_counter_context;
-    }
+    context = town_scene_root;
+    context->position->default_script = &D_80017B88[0];
+    ((CallbackEntry *)context->event_data)[context->entry_index].callback = install_floor_event_counter_context;
 }

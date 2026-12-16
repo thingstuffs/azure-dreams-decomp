@@ -51,6 +51,20 @@ void update_following_color_blend_effect(FollowingColorEffect *state, ObjectPosi
         if (node == 0) {
             phase = state->chase_phase;
             if (phase == 0) {
+                u16 value;
+                u16 value_6;
+                u16 value_5;
+                u16 value_4;
+                u16 value_3;
+                u16 value_2;
+                s32 currentValue;
+                s32 isClose;
+                s32 currentValue_2;
+                s32 isClose_3;
+                s32 rawValue;
+                s32 newValue;
+                s32 isClose_2;
+
                 compute_direction_angles_between_points(
                     pos->x.w.i,
                     pos->y.w.i,
@@ -60,90 +74,54 @@ void update_following_color_blend_effect(FollowingColorEffect *state, ObjectPosi
                     state->target_z,
                     &color.x);
 
-                {
-                    u16 value;
-                    raw = state->angles[0];
-                    value = (raw & 0x800) ? (raw | 0xF800) : (raw & 0x7FF);
-                    state->angles[0] = value;
-                }
-                {
-                    u16 value;
-                    raw = state->angles[1];
-                    value = (raw & 0x800) ? (raw | 0xF800) : (raw & 0x7FF);
-                    state->angles[1] = value;
-                }
-                {
-                    u16 value;
-                    raw = state->angles[2];
-                    value = (raw & 0x800) ? (raw | 0xF800) : (raw & 0x7FF);
-                    state->angles[2] = value;
-                }
-                {
-                    u16 value;
-                    raw = (u16)color.x;
-                    value = (raw & 0x800) ? (raw | 0xF800) : (raw & 0x7FF);
-                    color.x = value;
-                }
-                {
-                    u16 value;
-                    raw = (u16)color.y;
-                    value = (raw & 0x800) ? (raw | 0xF800) : (raw & 0x7FF);
-                    color.y = value;
-                }
-                {
-                    u16 value;
-                    raw = (u16)color.z;
-                    value = (raw & 0x800) ? (raw | 0xF800) : (raw & 0x7FF);
-                    color.z = value;
+                raw = state->angles[0];
+                value = (raw & 0x800) ? (raw | 0xF800) : (raw & 0x7FF);
+                state->angles[0] = value;
+                raw = state->angles[1];
+                value_6 = (raw & 0x800) ? (raw | 0xF800) : (raw & 0x7FF);
+                state->angles[1] = value_6;
+                raw = state->angles[2];
+                value_5 = (raw & 0x800) ? (raw | 0xF800) : (raw & 0x7FF);
+                state->angles[2] = value_5;
+                raw = (u16)color.x;
+                value_4 = (raw & 0x800) ? (raw | 0xF800) : (raw & 0x7FF);
+                color.x = value_4;
+                raw = (u16)color.y;
+                value_3 = (raw & 0x800) ? (raw | 0xF800) : (raw & 0x7FF);
+                color.y = value_3;
+                raw = (u16)color.z;
+                value_2 = (raw & 0x800) ? (raw | 0xF800) : (raw & 0x7FF);
+                color.z = value_2;
+
+                diff = color.x;
+                currentValue = (s16)state->angles[0];
+                diff = diff - currentValue;
+                diff = abs(diff);
+                isClose = diff < 0x801;
+                currentValue = (u16)color.x;
+                if (!isClose) {
+                    color.x = (state->angles[0] & 0xF000) | (currentValue & 0xFFF);
                 }
 
-                {
-                    s32 currentValue;
-                    s32 isClose;
-
-                    diff = color.x;
-                    currentValue = (s16)state->angles[0];
-                    diff = diff - currentValue;
-                    diff = abs(diff);
-                    isClose = diff < 0x801;
-                    currentValue = (u16)color.x;
-                    if (!isClose) {
-                        color.x = (state->angles[0] & 0xF000) | (currentValue & 0xFFF);
-                    }
+                diff = color.y;
+                currentValue_2 = (s16)state->angles[1];
+                diff = diff - currentValue_2;
+                diff = abs(diff);
+                isClose_3 = diff < 0x801;
+                currentValue_2 = (u16)color.y;
+                if (!isClose_3) {
+                    color.y = (state->angles[1] & 0xF000) | (currentValue_2 & 0xFFF);
                 }
 
-                {
-                    s32 currentValue;
-                    s32 isClose;
+                diff = color.z - (s16)state->angles[2];
+                diff = abs(diff);
+                isClose_2 = diff < 0x801;
 
-                    diff = color.y;
-                    currentValue = (s16)state->angles[1];
-                    diff = diff - currentValue;
-                    diff = abs(diff);
-                    isClose = diff < 0x801;
-                    currentValue = (u16)color.y;
-                    if (!isClose) {
-                        color.y = (state->angles[1] & 0xF000) | (currentValue & 0xFFF);
-                    }
-                }
-
-                {
-                    s32 isClose;
-
-                    diff = color.z - (s16)state->angles[2];
-                    diff = abs(diff);
-                    isClose = diff < 0x801;
-                    {
-                        s32 rawValue;
-                        s32 newValue;
-
-                        rawValue = (u16)state->angles[2];
-                        if (!isClose) {
-                            newValue = rawValue & 0xF000;
-                            newValue |= ((u16)color.z & 0xFFF);
-                            color.z = newValue;
-                        }
-                    }
+                rawValue = (u16)state->angles[2];
+                if (!isClose_2) {
+                    newValue = rawValue & 0xF000;
+                    newValue |= ((u16)color.z & 0xFFF);
+                    color.z = newValue;
                 }
 
                 state->angles[0] += (color.x - (s16)state->angles[0]) >> 2;
@@ -179,12 +157,8 @@ void update_following_color_blend_effect(FollowingColorEffect *state, ObjectPosi
                     state->chase_phase = 1;
                     state->steps = 8;
                 }
-                {
-                    u32 shade;
-                    shade = tint->color.c.r;
-                    if (shade < 0x80) {
-                        tint->color.word += 0x00080808;
-                    }
+                if (tint->color.c.r < 0x80) {
+                    tint->color.word += 0x00080808;
                 }
             } else if (phase == 1) {
                 steps = state->steps;

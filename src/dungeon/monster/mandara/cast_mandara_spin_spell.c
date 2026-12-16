@@ -60,6 +60,7 @@ void cast_mandara_spin_spell(ActorRecord *effect, ObjectPosition *motion, Sprite
     void *result;
     s32 height;
     s32 ticks_left;
+    void *actor_to_reset;
 
     state = effect->action_phase;
     switch (state) {
@@ -131,6 +132,10 @@ void cast_mandara_spin_spell(ActorRecord *effect, ObjectPosition *motion, Sprite
                 (rotating_object->facing + 0x200) & 0x3FFF;
             effect_alloc = allocate_list_node(0x312, &scene_object_list_anchor.next);
             if (effect_alloc != 0) {
+                s32 tile_x;
+                s32 tile_y;
+                s32 height_random;
+                void *texture_word;
                 MandaraParticleBody *particle;
 
                 register_node(effect_alloc, project_sprite_chain);
@@ -139,25 +144,19 @@ void cast_mandara_spin_spell(ActorRecord *effect, ObjectPosition *motion, Sprite
                 effect_alloc->update_callback = retire_finished_sprite_effect;
 
                 random = rand();
-                {
-                    s32 tile_x = actor->target_tile_x;
-                    effect_alloc->position->x.w.i =
-                        (tile_x << 6) + (random % 64);
-                }
+                tile_x = actor->target_tile_x;
+                effect_alloc->position->x.w.i =
+                    (tile_x << 6) + (random % 64);
                 random = rand();
-                {
-                    s32 tile_y = actor->target_tile_y;
-                    effect_alloc->position->y.w.i =
-                        (tile_y << 6) + (random % 64);
-                }
+                tile_y = actor->target_tile_y;
+                effect_alloc->position->y.w.i =
+                    (tile_y << 6) + (random % 64);
                 particle_pos = effect_alloc->position;
                 height = sample_terrain_surface_height(((u16)(particle_pos->x.w.i)),
                     ((u16)(particle_pos->y.w.i)), -0x400);
-                {
-                    s32 height_random = rand();
-                    height -= height_random % 95;
-                    height -= 0x20;
-                }
+                height_random = rand();
+                height -= height_random % 95;
+                height -= 0x20;
                 effect_alloc->position->z.w.i = height;
 
                 tile->scale_y = 0xC04;
@@ -165,13 +164,11 @@ void cast_mandara_spin_spell(ActorRecord *effect, ObjectPosition *motion, Sprite
                 tile->tpage_abr = 0x60;
                 tile->frame_entry = rotating_particle_sprite_entries;
                 tile->flags |= 0x0C;
-                {
-                    void *texture_word = rotating_particle_sprite_entries[0].source;
-                    tile->frame_index = 0;
-                    tile->frame_ticks = 0;
-                    tile->color.word = 0x00208020;
-                    tile->source = texture_word;
-                }
+                texture_word = rotating_particle_sprite_entries[0].source;
+                tile->frame_index = 0;
+                tile->frame_ticks = 0;
+                tile->color.word = 0x00208020;
+                tile->source = texture_word;
                 particle = effect_body;
                 particle->unk_9A = 0;
             }
@@ -191,13 +188,10 @@ void cast_mandara_spin_spell(ActorRecord *effect, ObjectPosition *motion, Sprite
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;
         spend_actor_mp(actor, 0x800);
-        {
-            void *actor_to_reset;
-            actor_to_reset = actor;
-            effect->unk_8C.address = update_mandara_behavior;
-            g_dungeon_status.active_actor = 0;
-            advance_status_timers(actor_to_reset);
-        }
+        actor_to_reset = actor;
+        effect->unk_8C.address = update_mandara_behavior;
+        g_dungeon_status.active_actor = 0;
+        advance_status_timers(actor_to_reset);
         if (actor->pending_turn_updates == 0) {
             actor->action_flags &= 0x7FFF;
         } else {

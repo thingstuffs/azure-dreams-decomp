@@ -133,132 +133,124 @@ void resolve_collision_axis_order(ObjectPosition *position) {
             }
         }
     }
-    {
-        ObjectPosition *neg_x_motion;
-        neg_x_motion = &town_collision_motion;
-        if (neg_x_motion->velocity_x.v < 0) {
-            if (neg_x_motion->velocity_y.v > 0) {
-                s32 y_test;
-                s32 hit_a;
-                probe.position.x = position->x.v - neg_x_motion->velocity_x.v;
-                probe.position.y = position->y.v;
-                probe.position.z = position->z.v;
-                neg_x_boundary = call_callee_8008_c_570_global_800_d_0414_parameter(&probe.position, 0);
-                neg_x_pos_y_x = position->x.v;
-                probe.position.x = neg_x_pos_y_x;
-                hit_a = (neg_x_boundary << 0x10) >= neg_x_pos_y_x;
-                probe.position.y = position->y.v - neg_x_motion->velocity_y.v;
-                probe.position.z = position->z.v;
-                y_test = call_callee_8008_c_610_global_800_d_0418_parameter(&probe.position, 1);
-                probe_coord = position->y.v;
-                y_test <<= 0x10;
-                probe_coord = probe_coord < y_test;
-                y_test = probe_coord ^ 1;
-                if (hit_a == 0) {
-                    neg_x_pos_y_motion = /* BYTES: the page pointer is built once and shared across the branches. */ (ObjectPosition *)0x80100000;
-                    if (y_test == 0) {
-                        s32 y_offset;
-                        s32 absolute_x = abs(position->x.w.i);
-                        y_offset = ((u16)position->y.w.i);
-                        absolute_x &= 0x3F;
-                        y_offset &= 0x3F;
-                        if (absolute_x < y_offset) {
-                            clamp_x_then_correct_boundaries(position);
-                            return;
-                        }
-                        correct_boundaries_then_clamp_x(position);
-                        return;
-                    }
-                } else {
-                    neg_x_pos_y_motion = /* BYTES: the page pointer is built once and shared across the branches. */ (ObjectPosition *)0x80100000;
-                }
-                neg_x_pos_y_motion -= 0x1A40 / sizeof(ObjectPosition);
-                probe.position.x = position->x.v - neg_x_pos_y_motion->velocity_x.v;
-                pos_x_neg_y_y = position->y.v;
-                probe_coord = neg_x_pos_y_motion->velocity_y.v;
-
-                y_step_or_side = 0;
-                probe.position.y = pos_x_neg_y_y - probe_coord;
-                probe.position.z = position->z.v - probe_coord;
-                axis_test = (call_callee_8008_c_570_global_800_d_0414_parameter(&probe.position, y_step_or_side) << 0x10) < position->x.v;
-                axis_test ^= 1;
-                if (axis_test != 0) {
-                    clamp_x_then_correct_boundaries(position);
-                    return;
-                }
-                correct_boundaries_then_clamp_x(position);
-                return;
-            }
-            if (neg_x_motion->velocity_y.v < 0) {
-                s32 hit_b;
-                probe.position.x = position->x.v - neg_x_motion->velocity_x.v;
-                probe.position.y = position->y.v;
-                probe.position.z = position->z.v;
-                neg_xy_boundary = call_callee_8008_c_570_global_800_d_0414_parameter(&probe.position, 1);
-                neg_xy_x = position->x.v;
-                probe.position.x = neg_xy_x;
-                hit_b = (neg_xy_boundary << 0x10) >= neg_xy_x;
-                probe.position.y = position->y.v - neg_x_motion->velocity_y.v;
-                probe.position.z = position->z.v;
-                axis_test = call_callee_8008_c_6_b_8_global_800_d_041_c_parameter(&probe.position, 1);
-                probe_coord = position->y.v;
-                axis_test <<= 0x10;
-                axis_test = axis_test < probe_coord;
-                axis_test ^= 1;
-                if (hit_b == 0) {
-                    neg_xy_motion = /* BYTES: the page pointer is built once and shared across the branches. */ (ObjectPosition *)0x80100000;
-                    if (axis_test == 0) {
-                        s32 y_offset;
-                        s32 absolute_x = abs(position->x.w.i);
-                        y_offset = (s16)position->y.w.i;
-                        absolute_x &= 0x3F;
-                        y_offset = abs(y_offset);
-                        y_offset &= 0x3F;
-                        if (absolute_x < y_offset) {
-                            correct_boundaries_then_clamp_x(position);
-                            return;
-                        }
+    if (town_collision_motion.velocity_x.v < 0) {
+        if (town_collision_motion.velocity_y.v > 0) {
+            s32 y_test;
+            s32 hit_a;
+            probe.position.x = position->x.v - town_collision_motion.velocity_x.v;
+            probe.position.y = position->y.v;
+            probe.position.z = position->z.v;
+            neg_x_boundary = call_callee_8008_c_570_global_800_d_0414_parameter(&probe.position, 0);
+            neg_x_pos_y_x = position->x.v;
+            probe.position.x = neg_x_pos_y_x;
+            hit_a = (neg_x_boundary << 0x10) >= neg_x_pos_y_x;
+            probe.position.y = position->y.v - town_collision_motion.velocity_y.v;
+            probe.position.z = position->z.v;
+            y_test = call_callee_8008_c_610_global_800_d_0418_parameter(&probe.position, 1);
+            probe_coord = position->y.v;
+            y_test <<= 0x10;
+            probe_coord = probe_coord < y_test;
+            y_test = probe_coord ^ 1;
+            if (hit_a == 0) {
+                neg_x_pos_y_motion = /* BYTES: the page pointer is built once and shared across the branches. */ (ObjectPosition *)0x80100000;
+                if (y_test == 0) {
+                    s32 y_offset;
+                    s32 absolute_x = abs(position->x.w.i);
+                    y_offset = ((u16)position->y.w.i);
+                    absolute_x &= 0x3F;
+                    y_offset &= 0x3F;
+                    if (absolute_x < y_offset) {
                         clamp_x_then_correct_boundaries(position);
                         return;
                     }
-                } else {
-                    neg_xy_motion = /* BYTES: the page pointer is built once and shared across the branches. */ (ObjectPosition *)0x80100000;
+                    correct_boundaries_then_clamp_x(position);
+                    return;
                 }
-                neg_xy_motion -= 0x1A40 / sizeof(ObjectPosition);
-                probe.position.x = position->x.v - neg_xy_motion->velocity_x.v;
-                pos_x_neg_y_y = position->y.v;
-                probe_coord = neg_xy_motion->velocity_y.v;
+            } else {
+                neg_x_pos_y_motion = /* BYTES: the page pointer is built once and shared across the branches. */ (ObjectPosition *)0x80100000;
+            }
+            neg_x_pos_y_motion -= 0x1A40 / sizeof(ObjectPosition);
+            probe.position.x = position->x.v - neg_x_pos_y_motion->velocity_x.v;
+            pos_x_neg_y_y = position->y.v;
+            probe_coord = neg_x_pos_y_motion->velocity_y.v;
 
-                y_step_or_side = 1;
-                probe.position.y = pos_x_neg_y_y - probe_coord;
-                probe.position.z = position->z.v - probe_coord;
-                axis_test = call_callee_8008_c_570_global_800_d_0414_parameter(&probe.position, y_step_or_side);
-                axis_test <<= 16;
-                axis_test = axis_test < position->x.v;
-                axis_test ^= 1;
-                if (axis_test != 0) {
+            y_step_or_side = 0;
+            probe.position.y = pos_x_neg_y_y - probe_coord;
+            probe.position.z = position->z.v - probe_coord;
+            axis_test = (call_callee_8008_c_570_global_800_d_0414_parameter(&probe.position, y_step_or_side) << 0x10) < position->x.v;
+            axis_test ^= 1;
+            if (axis_test != 0) {
+                clamp_x_then_correct_boundaries(position);
+                return;
+            }
+            correct_boundaries_then_clamp_x(position);
+            return;
+        }
+        if (town_collision_motion.velocity_y.v < 0) {
+            s32 hit_b;
+            probe.position.x = position->x.v - town_collision_motion.velocity_x.v;
+            probe.position.y = position->y.v;
+            probe.position.z = position->z.v;
+            neg_xy_boundary = call_callee_8008_c_570_global_800_d_0414_parameter(&probe.position, 1);
+            neg_xy_x = position->x.v;
+            probe.position.x = neg_xy_x;
+            hit_b = (neg_xy_boundary << 0x10) >= neg_xy_x;
+            probe.position.y = position->y.v - town_collision_motion.velocity_y.v;
+            probe.position.z = position->z.v;
+            axis_test = call_callee_8008_c_6_b_8_global_800_d_041_c_parameter(&probe.position, 1);
+            probe_coord = position->y.v;
+            axis_test <<= 0x10;
+            axis_test = axis_test < probe_coord;
+            axis_test ^= 1;
+            if (hit_b == 0) {
+                neg_xy_motion = /* BYTES: the page pointer is built once and shared across the branches. */ (ObjectPosition *)0x80100000;
+                if (axis_test == 0) {
+                    s32 y_offset;
+                    s32 absolute_x = abs(position->x.w.i);
+                    y_offset = (s16)position->y.w.i;
+                    absolute_x &= 0x3F;
+                    y_offset = abs(y_offset);
+                    y_offset &= 0x3F;
+                    if (absolute_x < y_offset) {
+                        correct_boundaries_then_clamp_x(position);
+                        return;
+                    }
                     clamp_x_then_correct_boundaries(position);
                     return;
                 }
-                correct_boundaries_then_clamp_x(position);
-                return;
+            } else {
+                neg_xy_motion = /* BYTES: the page pointer is built once and shared across the branches. */ (ObjectPosition *)0x80100000;
             }
-        }
-    }
-    {
-        ObjectPosition *axis_motion;
-        axis_motion = &town_collision_motion;
-        if (axis_motion->velocity_x.v != 0) {
-            if (axis_motion->velocity_y.v != 0) {
-                return;
-            }
-            clamp_x_then_correct_boundaries(position);
-            return;
-        }
-        if (axis_motion->velocity_y.v == 0) {
-            return;
-        }
+            neg_xy_motion -= 0x1A40 / sizeof(ObjectPosition);
+            probe.position.x = position->x.v - neg_xy_motion->velocity_x.v;
+            pos_x_neg_y_y = position->y.v;
+            probe_coord = neg_xy_motion->velocity_y.v;
 
-        correct_boundaries_then_clamp_x(position);
+            y_step_or_side = 1;
+            probe.position.y = pos_x_neg_y_y - probe_coord;
+            probe.position.z = position->z.v - probe_coord;
+            axis_test = call_callee_8008_c_570_global_800_d_0414_parameter(&probe.position, y_step_or_side);
+            axis_test <<= 16;
+            axis_test = axis_test < position->x.v;
+            axis_test ^= 1;
+            if (axis_test != 0) {
+                clamp_x_then_correct_boundaries(position);
+                return;
+            }
+            correct_boundaries_then_clamp_x(position);
+            return;
+        }
     }
+    if (town_collision_motion.velocity_x.v != 0) {
+        if (town_collision_motion.velocity_y.v != 0) {
+            return;
+        }
+        clamp_x_then_correct_boundaries(position);
+        return;
+    }
+    if (town_collision_motion.velocity_y.v == 0) {
+        return;
+    }
+
+    correct_boundaries_then_clamp_x(position);
 }

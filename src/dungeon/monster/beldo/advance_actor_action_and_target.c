@@ -88,42 +88,42 @@ void advance_actor_action_and_target(ActorRecord *action, ObjectPosition *motion
             }
         }
         if (*action_entry != 0) {
-            action->action_state_flags &= 0xFF7F;
-            {
-                u8 use_player_target = is_special;
+            u8 use_player_target;
 
-                if (use_player_target) {
-                    target_link = primary_actor_record;
-                    actor->target = target_link;
+            action->action_state_flags &= 0xFF7F;
+            use_player_target = is_special;
+
+            if (use_player_target) {
+                target_link = primary_actor_record;
+                actor->target = target_link;
+                target_sprite = NODE_HEADER(target_link)->sprite;
+
+                actor->target_tile_x = target_sprite->tile_x;
+                actor->target_tile_y = target_sprite->tile_y;
+            } else if (item_action_definitions[*action_entry].kind == 2) {
+                target_link = actor->target;
+                if (target_link != 0) {
                     target_sprite = NODE_HEADER(target_link)->sprite;
 
                     actor->target_tile_x = target_sprite->tile_x;
                     actor->target_tile_y = target_sprite->tile_y;
-                } else if (item_action_definitions[*action_entry].kind == 2) {
-                    target_link = actor->target;
-                    if (target_link != 0) {
-                        target_sprite = NODE_HEADER(target_link)->sprite;
-
-                        actor->target_tile_x = target_sprite->tile_x;
-                        actor->target_tile_y = target_sprite->tile_y;
-                    }
-                } else {
-                    s32 x;
-                    s32 abs_x;
-                    s32 abs_y;
-                    s32 y;
-
-                    actor->target = scan_actor_along_heading(
-                        actor,
-                        sprite->tile_x,
-                        sprite->tile_y,
-                        actor->facing,
-                        0x10);
-                    abs_x = abs(actor->target_tile_x);
-                    abs_y = abs(actor->target_tile_y);
-                    actor->target_tile_x = abs_x;
-                    actor->target_tile_y = abs_y;
                 }
+            } else {
+                s32 x;
+                s32 abs_x;
+                s32 abs_y;
+                s32 y;
+
+                actor->target = scan_actor_along_heading(
+                    actor,
+                    sprite->tile_x,
+                    sprite->tile_y,
+                    actor->facing,
+                    0x10);
+                abs_x = abs(actor->target_tile_x);
+                abs_y = abs(actor->target_tile_y);
+                actor->target_tile_x = abs_x;
+                actor->target_tile_y = abs_y;
             }
             if (create_actor_spell_effect(actor, action_entry, is_special, &action->action_state_flags) == 0) {
                 return;
@@ -244,20 +244,17 @@ void advance_actor_action_and_target(ActorRecord *action, ObjectPosition *motion
         return;
 
     case 8:
-        {
-
-            if ((g_dungeon_status.active_actor) != 0) {
-                return;
-            }
-            g_dungeon_status.activity_counts.parts.pending_action_count--;
-            action->unk_8C.handler = &update_beldo_turn_action;
-            advance_status_timers(actor);
-            actor->pending_turn_updates--;
-            actor->target_tile_y = 0;
-            actor->target_tile_x = 0;
-            actor->action_flags &= 0x7FFF;
-            play_sound_if_enabled(AUDIO_FADE_CD_FAST);
+        if ((g_dungeon_status.active_actor) != 0) {
+            return;
         }
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
+        action->unk_8C.handler = &update_beldo_turn_action;
+        advance_status_timers(actor);
+        actor->pending_turn_updates--;
+        actor->target_tile_y = 0;
+        actor->target_tile_x = 0;
+        actor->action_flags &= 0x7FFF;
+        play_sound_if_enabled(AUDIO_FADE_CD_FAST);
         return;
     default:
         return;

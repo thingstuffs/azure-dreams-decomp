@@ -137,12 +137,10 @@ void update_actor_knockback(ActorRecord *script, ObjectPosition *motion, SpriteF
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, tile->tile_x,
             tile->tile_y);
-        {
 
-            value = ((s32)g_dungeon_status.pending_display_owner);
-            if (value == (s32)NODE_HEADER(actor)) {
-                g_dungeon_status.pending_display_owner = value & 0x7FFFFFFF;
-            }
+        value = ((s32)g_dungeon_status.pending_display_owner);
+        if (value == (s32)NODE_HEADER(actor)) {
+            g_dungeon_status.pending_display_owner = value & 0x7FFFFFFF;
         }
         script->unk_8C.address = manoeva_action_resume_address;
     }

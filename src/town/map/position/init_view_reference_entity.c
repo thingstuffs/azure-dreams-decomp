@@ -27,6 +27,7 @@ struct S_8003FE78;
 
 /* Initializes the town object and sets its position from the current position entry. */
 void init_view_reference_entity(void) {
+    TownRectangle *position_entry;
     ProjectileObject *object;
 
     town_scene_init_callback = 0;
@@ -38,15 +39,10 @@ void init_view_reference_entity(void) {
     init_scene_list_node(&town_actor_control.collider, &view_reference_entity, &view_reference_bounds);
     init_town_motion_list();
     init_secondary_list_record(&town_motion_list, &view_reference_entity, &view_reference_bounds);
-    {
-        MapRuntimeState *position_data;
-        TownRectangle *position_entry;
 
-        position_data = &map_runtime_state;
-        position_entry = position_data->position;
-        view_reference_entity.x.w.i = (s16) (position_data->x_offset + position_entry->origin_x);
-        view_reference_entity.y.w.i = (s16) (position_data->y_offset + position_entry->origin_y);
-        view_reference_entity.z.w.i = query_lowered_transform_position(&view_reference_entity);
-    }
+    position_entry = map_runtime_state.position;
+    view_reference_entity.x.w.i = (s16) (map_runtime_state.x_offset + position_entry->origin_x);
+    view_reference_entity.y.w.i = (s16) (map_runtime_state.y_offset + position_entry->origin_y);
+    view_reference_entity.z.w.i = query_lowered_transform_position(&view_reference_entity);
     sync_collision_motion_xyz(&view_reference_entity);
 }

@@ -68,28 +68,25 @@ void update_saber_behavior(ActorRecord *actor_in, ObjectPosition *context_in, Sp
     }
 
     if (!(g_dungeon_status.flags & 0x2000)) {
+        u32 next_state;
+
         if ((creature_in->flags1C) & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(actor_in, context_in, sprite, creature_in);
             return;
         }
 
-        {
-            u32 current_state = actor_in->action_id;
-            u32 next_state;
-
-            next_state = 0xE;
-            if (current_state != next_state) {
-                anim_table = saber_direction_frames;
-                if (sprite->frameTable != anim_table) {
-                    (sprite->frameTable) = anim_table;
-                    select_sprite_entry(sprite,
-                        anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + creature_in->facing + 0x100) >> 9) & 7],
-                        0);
-                }
-                actor_in->unk_9E = 0;
-                actor_in->unk_A0.parts.low = 0x14;
-                actor_in->action_id = next_state;
+        next_state = 0xE;
+        if (actor_in->action_id != next_state) {
+            anim_table = saber_direction_frames;
+            if (sprite->frameTable != anim_table) {
+                (sprite->frameTable) = anim_table;
+                select_sprite_entry(sprite,
+                    anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + creature_in->facing + 0x100) >> 9) & 7],
+                    0);
             }
+            actor_in->unk_9E = 0;
+            actor_in->unk_A0.parts.low = 0x14;
+            actor_in->action_id = next_state;
         }
 
         actor_in->action_state_flags &= 0xFFF3;
@@ -129,18 +126,14 @@ void update_saber_behavior(ActorRecord *actor_in, ObjectPosition *context_in, Sp
         }
         if (!(creature_in->action_flags & ACTOR_ACTION_PENDING)) {
             if (g_dungeon_status.flags & 0x2000) {
-                {
-                    ObjectNodeHeader *previous_node;
-                    void *previous_body;
-                    ActorRecord *previous_actor;
+                void *previous_body;
+                ActorRecord *previous_actor;
 
-                    previous_node = primary_actor_record->previous_actor_header;
-                    previous_body = NODE_BODY(previous_node);
-                    previous_actor = previous_body;
-                    if ((check_entity_relation(creature_in,
-                        previous_actor) << 16) != 0) {
-                        return;
-                    }
+                previous_body = NODE_BODY(primary_actor_record->previous_actor_header);
+                previous_actor = previous_body;
+                if ((check_entity_relation(creature_in,
+                    previous_actor) << 16) != 0) {
+                    return;
                 }
             }
             if ((relink_hikewne_path(actor_in, context_in, sprite, 0) << 16) == 0) {

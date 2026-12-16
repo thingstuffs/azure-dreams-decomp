@@ -16,17 +16,17 @@ s32 init_sequence_playback(void)
     u32 timing_divisor;
     u32 playback_rate;
     u32 scaled_rate;
+    s32 header_offset;
+    PackedSequenceHeader *header;
 
     D_800737D4[0] = 0;
     switch (audio_sequence_format[0]) {
     case 1:
-    {
-        s32 header_offset = find_sequence_magic_after_offset(0);
+        header_offset = find_sequence_magic_after_offset(0);
         slot->position = header_offset;
         if (header_offset == -1) {
             return 0;
         }
-    }
         sequence_header_word[0] = read_big_endian_word(slot);
         audio_sequence_multitrack_mode[0] = read_sequence_halfword(slot) & 0xFFFF;
         audio_sequence_track_count[0] = read_sequence_halfword(slot) & 0xFFFF;
@@ -80,12 +80,10 @@ s32 init_sequence_playback(void)
         break;
     case 2:
         audio_sequence_multitrack_mode[0] = 1;
-        {
-            PackedSequenceHeader *header = (PackedSequenceHeader *)audio_sequence_data_base[0];
-            audio_sequence_timing_division[0] = header->timing_division;
-            audio_sequence_track_count[0] = header->track_count;
-            audio_sequence_stream_limit[0] = header->stream_limit;
-        }
+        header = (PackedSequenceHeader *)audio_sequence_data_base[0];
+        audio_sequence_timing_division[0] = header->timing_division;
+        audio_sequence_track_count[0] = header->track_count;
+        audio_sequence_stream_limit[0] = header->stream_limit;
         break;
     }
     if ((u32)audio_sequence_timing_division[0] >= 0x60) {

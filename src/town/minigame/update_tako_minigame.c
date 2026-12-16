@@ -25,6 +25,9 @@ void update_tako_minigame(TakoMinigameState *state)
     s32 phase;
     s32 loop_index;
     s32 particle_x;
+    u16 flags_2;
+    TakoChildNode **object_slot_2;
+    s32 object_state;
 
     scene_data = &g_game_work;
     if (((u32)scene_data->pressed_buttons) & 0x40) {
@@ -64,20 +67,18 @@ void update_tako_minigame(TakoMinigameState *state)
 
     case 2:
         D_800834C8[0] = 0x400;
-        {
-            u16 flags = state->flags;
+        flags_2 = state->flags;
 
-            if (flags & 1) {
-                state->flags = flags & ~1;
-                state->table_x++;
-                if (state->table_x >= 10) {
-                    state->state = 3;
-                    state->timer = 30;
-                    return;
-                }
-                state->timer = tako_target_timing_table[state->table_y][state->table_x].delay;
+        if (flags_2 & 1) {
+            state->flags = flags_2 & ~1;
+            state->table_x++;
+            if (state->table_x >= 10) {
+                state->state = 3;
+                state->timer = 30;
                 return;
             }
+            state->timer = tako_target_timing_table[state->table_y][state->table_x].delay;
+            return;
         }
 
         state->timer--;
@@ -109,22 +110,18 @@ case 3:
         break;
     }
     SD_Call(0xB1);
-    {
-        TakoChildNode **object_slot;
-        s32 object_state;
 
-        loop_index = 2;
-        object_state = loop_index;
-        object_slot = &state->objects[2];
-        do {
-            TakoChildBody *target = &(*object_slot)->body;
+    loop_index = 2;
+    object_state = loop_index;
+    object_slot_2 = &state->objects[2];
+    do {
+        TakoChildBody *target = &(*object_slot_2)->body;
 
-            object_slot--;
-            loop_index--;
-            target->timer = 0;
-            target->state = object_state;
-        } while (loop_index >= 0);
-    }
+        object_slot_2--;
+        loop_index--;
+        target->timer = 0;
+        target->state = object_state;
+    } while (loop_index >= 0);
     initialize_player_object_data();
     initialize_global_player_object();
     state->timer = 25;

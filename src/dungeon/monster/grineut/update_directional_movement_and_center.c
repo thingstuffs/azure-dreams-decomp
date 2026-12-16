@@ -99,17 +99,18 @@ void update_directional_movement_and_center(ActorRecord *action, ObjectPosition 
     case 3:
         timer = (action->action_timer);
         if (timer != 0) {
-            {
-                s32 tile_x = actor->tile_x << 6;
-                s32 offset_x = motion->x.w.i - 0x20;
-                motion->velocity_x.v = ((tile_x - offset_x) << 15) / timer;
-            }
-            {
-                s32 tile_y = actor->tile_y << 6;
-                s32 offset_y = motion->y.w.i - 0x20;
-                motion->velocity_y.v =
-                    ((tile_y - offset_y) << 15) / action->action_timer;
-            }
+            s32 tile_x;
+            s32 offset_x;
+            s32 tile_y;
+            s32 offset_y;
+
+            tile_x = actor->tile_x << 6;
+            offset_x = motion->x.w.i - 0x20;
+            motion->velocity_x.v = ((tile_x - offset_x) << 15) / timer;
+            tile_y = actor->tile_y << 6;
+            offset_y = motion->y.w.i - 0x20;
+            motion->velocity_y.v =
+                ((tile_y - offset_y) << 15) / action->action_timer;
         }
 
         timer = action->action_timer - 1;

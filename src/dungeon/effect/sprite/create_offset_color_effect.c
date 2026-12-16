@@ -16,23 +16,24 @@ s32 create_offset_color_effect(ColorCyclingShrinkEffect *source_effect, ObjectPo
 
     obj = allocate_flagged_object_node(0x212);
     if (obj != 0) {
+        OffsetColorEffectBody *init_state;
+        s32 init_value;
+        s32 object_addr;
+        s32 component;
+        s32 component_offset;
+
         obj->update_callback = D_80024088;
         register_node(obj, D_800241CC);
 
-        {
-            OffsetColorEffectBody *init_state;
-            s32 init_value;
-
-            init_value = 0x7DCF;
-            init_state = NODE_BODY(obj);
-            init_state->owner = source_effect->owner;
-            init_state->elapsed_ticks = 0;
-            init_state->unk_06 = 0;
-            init_state->extent = 0;
-            init_state->max_extent = offset;
-            init_state->clut = init_value;
-            init_state->brightness = 0;
-        }
+        init_value = 0x7DCF;
+        init_state = NODE_BODY(obj);
+        init_state->owner = source_effect->owner;
+        init_state->elapsed_ticks = 0;
+        init_state->unk_06 = 0;
+        init_state->extent = 0;
+        init_state->max_extent = offset;
+        init_state->clut = init_value;
+        init_state->brightness = 0;
 
         scale_state = obj->sprite;
         scale_state->scale_y = 0x1000;
@@ -45,18 +46,13 @@ s32 create_offset_color_effect(ColorCyclingShrinkEffect *source_effect, ObjectPo
         if (offset_numerator < 0) {
             offset_numerator += 3;
         }
-        {
-            s32 object_addr;
-            s32 component;
-            s32 component_offset;
 
-            object_addr = (s32)obj;
-            component = (u16)object_data->z.w.i;
-            component_offset = offset_numerator >> 2;
-            component += component_offset;
-            object_data->z.w.i = component;
-            return object_addr;
-        }
+        object_addr = (s32)obj;
+        component = (u16)object_data->z.w.i;
+        component_offset = offset_numerator >> 2;
+        component += component_offset;
+        object_data->z.w.i = component;
+        return object_addr;
     }
     return 0;
 }

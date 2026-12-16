@@ -110,12 +110,10 @@ void update_hikewne_recoil(ActorRecord *motion_state, ObjectPosition *motion, Sp
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, tile_state->tile_x,
             tile_state->tile_y);
-        {
 
-            x_speed_or_entity = ((s32)g_dungeon_status.pending_display_owner);
-            if (x_speed_or_entity == (s32)NODE_HEADER(entity)) {
-                g_dungeon_status.pending_display_owner = x_speed_or_entity & 0x7FFFFFFF;
-            }
+        x_speed_or_entity = ((s32)g_dungeon_status.pending_display_owner);
+        if (x_speed_or_entity == (s32)NODE_HEADER(entity)) {
+            g_dungeon_status.pending_display_owner = x_speed_or_entity & 0x7FFFFFFF;
         }
         motion_state->unk_8C.address = update_hikewne_actor_behavior;
         return;

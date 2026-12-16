@@ -29,6 +29,7 @@ extern s16 get_tile_chebyshev_distance(void *, void *);
 void advance_actor_action_controller(ActorRecord *controller, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
     s32 state;
+    s32 actor_flags;
 
     state = controller->action_phase;
     switch (state) {
@@ -48,12 +49,7 @@ void advance_actor_action_controller(ActorRecord *controller, ObjectPosition *po
         }
         return;
     case 1:
-    {
-        s32 actor_flags;
-        DungeonGlobalStatus *system_base;
-
-        system_base = &g_dungeon_status;
-        if (system_base->flags & 0x1000) {
+        if (g_dungeon_status.flags & 0x1000) {
             return;
         }
 
@@ -63,7 +59,7 @@ void advance_actor_action_controller(ActorRecord *controller, ObjectPosition *po
         }
 
         if (actor->mp == 0) {
-            if (system_base->flags & 0x2008) {
+            if (g_dungeon_status.flags & 0x2008) {
                 return;
             }
             advance_actor_pending_action(controller, position, sprite, actor);
@@ -125,7 +121,6 @@ void advance_actor_action_controller(ActorRecord *controller, ObjectPosition *po
         } else {
             return;
         }
-    }
 
         if (!(sprite->flags & 0x8000)) {
             DungeonGlobalStatus *system_base = &g_dungeon_status;

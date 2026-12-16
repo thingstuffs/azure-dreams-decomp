@@ -55,6 +55,10 @@ void decrement_flagged_item_parameters(TintedSpriteCopySpell *action, ObjectPosi
         (*(u8 *)&shared_data->unk_A8) = action->effect.spell_id;
         effect = allocate_list_node(0x312, &scene_object_list_anchor.next);
         if (effect != 0) {
+            ObjectPosition *owner_position;
+            ObjectPosition *effect_position;
+            u16 coord_integer;
+
             offset_part = owner->sprite;
             if (resolve_record_orientation_or_fallback((struct SpriteAttachmentEntry *)offset_part->source, offset_part, &offsets, 0) == 0) {
                 offsets.vz = 0;
@@ -87,26 +91,21 @@ void decrement_flagged_item_parameters(TintedSpriteCopySpell *action, ObjectPosi
             effect_work->y.v = (position->y.v) + (offsets.vy << 16);
             position = owner->position;
             effect_work->z.v = (position->z.v) + (offsets.vz << 16);
-            {
-                ObjectPosition *owner_position;
-                ObjectPosition *effect_position;
-                u16 coord_integer;
-                owner_position = owner->position;
-                effect_position = effect->position;
-                coord_integer = ((u16)(owner_position->x.w.i));
-                effect_work->origin_x = coord_integer;
-                effect_position->x.w.i = coord_integer;
-                owner_position = owner->position;
-                effect_position = effect->position;
-                coord_integer = ((u16)(owner_position->y.w.i));
-                effect_work->origin_y = coord_integer;
-                effect_position->y.w.i = coord_integer;
-                owner_position = owner->position;
-                effect_position = effect->position;
-                coord_integer = ((u16)(owner_position->z.w.i));
-                effect_work->origin_z = coord_integer;
-                effect_position->z.w.i = coord_integer;
-            }
+            owner_position = owner->position;
+            effect_position = effect->position;
+            coord_integer = ((u16)(owner_position->x.w.i));
+            effect_work->origin_x = coord_integer;
+            effect_position->x.w.i = coord_integer;
+            owner_position = owner->position;
+            effect_position = effect->position;
+            coord_integer = ((u16)(owner_position->y.w.i));
+            effect_work->origin_y = coord_integer;
+            effect_position->y.w.i = coord_integer;
+            owner_position = owner->position;
+            effect_position = effect->position;
+            coord_integer = ((u16)(owner_position->z.w.i));
+            effect_work->origin_z = coord_integer;
+            effect_position->z.w.i = coord_integer;
             if (read_sound_mode_blocking_status(4) != 2) {
                 event_code = 0x300;
             }

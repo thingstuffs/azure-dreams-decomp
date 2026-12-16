@@ -8,6 +8,8 @@
 #include "town/scene/entry_requests.h"
 
 s32 snap_player_beside_actor(void) {
+    Rec_D_80016000 *object;
+    TownServiceTable *methods;
     Rec_D_80016000 **object_slot;
     TownPositionState *initial_state;
     TownPositionState *updated_state;
@@ -17,19 +19,14 @@ s32 snap_player_beside_actor(void) {
     object_slot = &town_scene_root;
     (*object_slot)->services->callback_258(15);
 
-    {
-        Rec_D_80016000 *object;
-        TownServiceTable *methods;
-
-        object = *object_slot;
-        /* BYTES: sched1/sched2 region barrier or tie: unwrap reorders independent insns (no memory dependence) (ledger/onetrip_loadbearing.jsonl: town/func_8051F898). */
-        do {
-            methods = object->services;
-        } while (0);
-        initial_state = object->position;
-        saved_value = initial_state->x;
-        methods->callback_248(1, initial_state);
-    }
+    object = *object_slot;
+    /* BYTES: sched1/sched2 region barrier or tie: unwrap reorders independent insns (no memory dependence) (ledger/onetrip_loadbearing.jsonl: town/func_8051F898). */
+    do {
+        methods = object->services;
+    } while (0);
+    initial_state = object->position;
+    saved_value = initial_state->x;
+    methods->callback_248(1, initial_state);
 
     (*object_slot)->services->callback_244(1);
 

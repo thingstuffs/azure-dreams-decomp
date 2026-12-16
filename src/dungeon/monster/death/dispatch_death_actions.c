@@ -28,6 +28,8 @@
 /* Dispatches Death's movement, attacks, spells, and turn processing, resetting its vertical animation
  * offsets on return to idle. */
 void dispatch_death_actions(ActorRecord *motion_in, ObjectPosition *context_in, SpriteFrameState *entity_in, ActorRecord *actor_in) {
+    u8 *anim_table_2;
+    s32 motion_value_2;
     u16 direction_aux;
     s8 room_id;
     u16 action_state;
@@ -66,42 +68,37 @@ void dispatch_death_actions(ActorRecord *motion_in, ObjectPosition *context_in, 
     }
 
     if (!(g_dungeon_status.flags & 0x2000)) {
+        u32 next_state;
+        void *current_anim;
+        u8 *anim_table;
+        s32 motion_value_3;
+
         if (actor_in->flags1C & 0x100) {
             begin_pushed_actor_move(motion_in, context_in, entity_in, actor_in);
             return;
         }
 
-        {
-            s32 current_state;
-            u32 next_state;
-            void *current_anim;
-            u8 *anim_table;
-            s32 motion_value;
-
-            current_state = motion_in->action_id;
-
-            next_state = 0xE;
-            if (current_state != next_state) {
-                current_anim = entity_in->frameTable;
-                anim_table = death_direction_frames;
-                if (current_anim != anim_table) {
-                    (entity_in->frameTable) = anim_table;
-                    select_sprite_entry(entity_in,
-                        anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor_in->facing + 0x100)
-                            >> 9) & 7],
-                        1);
-                    entity_in->frame_ticks = 1;
-                    motion_value = motion_in->unk_A4.value;
-                    motion_in->unk_A4.halves.high = 0;
-                    /* BYTES: this action handler clears or keeps its +0xB8 action scratch as one halfword (sh/lhu) over the two bytes ActorRecord declares there (kewne uses them as two bytes) */
-                    *(u16 *)&motion_in->unk_B8 = 0;
-                    motion_in->unk_AC.value = 0;
-                    motion_in->unk_B0.value = 0;
-                    /* BYTES: this action handler saves the +0xA4 scratch word in the +0xA8..+0xAB action scratch as one word (sw) over the halfword ActorRecord declares there */
-                    *(s32 *)&motion_in->unk_A8 = motion_value;
-                }
-                motion_in->action_id = next_state;
+        next_state = 0xE;
+        if (motion_in->action_id != next_state) {
+            current_anim = entity_in->frameTable;
+            anim_table = death_direction_frames;
+            if (current_anim != anim_table) {
+                (entity_in->frameTable) = anim_table;
+                select_sprite_entry(entity_in,
+                    anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor_in->facing + 0x100)
+                        >> 9) & 7],
+                    1);
+                entity_in->frame_ticks = 1;
+                motion_value_3 = motion_in->unk_A4.value;
+                motion_in->unk_A4.halves.high = 0;
+                /* BYTES: this action handler clears or keeps its +0xB8 action scratch as one halfword (sh/lhu) over the two bytes ActorRecord declares there (kewne uses them as two bytes) */
+                *(u16 *)&motion_in->unk_B8 = 0;
+                motion_in->unk_AC.value = 0;
+                motion_in->unk_B0.value = 0;
+                /* BYTES: this action handler saves the +0xA4 scratch word in the +0xA8..+0xAB action scratch as one word (sw) over the halfword ActorRecord declares there */
+                *(s32 *)&motion_in->unk_A8 = motion_value_3;
             }
+            motion_in->action_id = next_state;
         }
 
         motion_in->action_state_flags &= 0xFFF3;
@@ -153,18 +150,14 @@ void dispatch_death_actions(ActorRecord *motion_in, ObjectPosition *context_in, 
         }
         if (!(actor_in->action_flags & 0x8000)) {
             if (g_dungeon_status.flags & 0x2000) {
-                {
-                    ObjectNodeHeader *previous_node;
-                    void *previous_body;
-                    ActorRecord *previous_actor;
+                void *previous_body;
+                ActorRecord *previous_actor;
 
-                    previous_node = primary_actor_record->previous_actor_header;
-                    previous_body = NODE_BODY(previous_node);
-                    previous_actor = previous_body;
-                    if ((check_entity_relation(actor_in,
-                            previous_actor) << 16) != 0) {
-                        return;
-                    }
+                previous_body = NODE_BODY(primary_actor_record->previous_actor_header);
+                previous_actor = previous_body;
+                if ((check_entity_relation(actor_in,
+                        previous_actor) << 16) != 0) {
+                    return;
                 }
             }
             if ((relink_hikewne_path(motion_in, context_in, entity_in, 0) << 16) == 0) {
@@ -252,24 +245,21 @@ void dispatch_death_actions(ActorRecord *motion_in, ObjectPosition *context_in, 
     if (entity_in->flags & 0x40) {
         return;
     }
-    {
-        u8 *anim_table = death_direction_frames;
-        s32 motion_value;
+    anim_table_2 = death_direction_frames;
 
-        if (entity_in->frameTable != anim_table) {
-            (entity_in->frameTable) = anim_table;
-            select_sprite_entry(entity_in,
-                anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor_in->facing + 0x100) >> 9) & 7],
-                1);
-            entity_in->frame_ticks = 1;
-            motion_value = motion_in->unk_A4.value;
-            motion_in->unk_A4.halves.high = 0;
-            /* BYTES: this action handler clears or keeps its +0xB8 action scratch as one halfword (sh/lhu) over the two bytes ActorRecord declares there (kewne uses them as two bytes) */
-            *(u16 *)&motion_in->unk_B8 = 0;
-            motion_in->unk_AC.value = 0;
-            motion_in->unk_B0.value = 0;
-            /* BYTES: this action handler saves the +0xA4 scratch word in the +0xA8..+0xAB action scratch as one word (sw) over the halfword ActorRecord declares there */
-            *(s32 *)&motion_in->unk_A8 = motion_value;
-        }
+    if (entity_in->frameTable != anim_table_2) {
+        (entity_in->frameTable) = anim_table_2;
+        select_sprite_entry(entity_in,
+            anim_table_2[((g_game_work.view.camera_rotation.parts.viewAngle + actor_in->facing + 0x100) >> 9) & 7],
+            1);
+        entity_in->frame_ticks = 1;
+        motion_value_2 = motion_in->unk_A4.value;
+        motion_in->unk_A4.halves.high = 0;
+        /* BYTES: this action handler clears or keeps its +0xB8 action scratch as one halfword (sh/lhu) over the two bytes ActorRecord declares there (kewne uses them as two bytes) */
+        *(u16 *)&motion_in->unk_B8 = 0;
+        motion_in->unk_AC.value = 0;
+        motion_in->unk_B0.value = 0;
+        /* BYTES: this action handler saves the +0xA4 scratch word in the +0xA8..+0xAB action scratch as one word (sw) over the halfword ActorRecord declares there */
+        *(s32 *)&motion_in->unk_A8 = motion_value_2;
     }
 }

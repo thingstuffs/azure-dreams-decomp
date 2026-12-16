@@ -14,6 +14,10 @@
 /* Queues a randomly colored line between two projected points with draw mode commands. */
 void draw_random_colored_line(s32 end_point, void *start_point)
 {
+    u32 *ot_entry;
+    s32 ot_index;
+    s32 ot_index_2;
+    u32 *ot_entry_2;
     s32 end_pos = end_point;
     s32 start_pos = (s32)start_point;
     MenuLineScratch *scratch = (MenuLineScratch *)0x1F800000;
@@ -49,14 +53,10 @@ void draw_random_colored_line(s32 end_point, void *start_point)
     RotTransPers(
         &scratch->vertices[1], &scratch->screen.words[1], &scratch->interp, &scratch->flag);
 
-    {
-        u16 start_x;
-        depth_or_tpage_2 = scratch->depth;
-        start_x = scratch->screen.halves[0][0];
-        depth_or_tpage_2 -= 0x30;
-        scratch->depth = depth_or_tpage_2;
-        line->vertices[0].x = start_x;
-    }
+    depth_or_tpage_2 = scratch->depth;
+    depth_or_tpage_2 -= 0x30;
+    scratch->depth = depth_or_tpage_2;
+    line->vertices[0].x = scratch->screen.halves[0][0];
     line->vertices[0].y = scratch->screen.halves[0][1];
     line->vertices[1].x = scratch->screen.halves[1][0];
     line->vertices[1].y = scratch->screen.halves[1][1];
@@ -77,30 +77,17 @@ void draw_random_colored_line(s32 end_point, void *start_point)
     texture_depth = 0;
     length_mask = 0xFF000000;
     texture_y = 0;
-    {
-        u32 *ot_entry;
-        ot_entry = (u32 *)(((u32)scratch->depth << 2) +
-            (u32)scratch->ordering_table);
-        draw_mode[0] = (draw_mode[0] & length_mask) | (*ot_entry & low_mask);
-    }
-    {
-        s32 ot_index = scratch->depth;
-        u32 ot_tag = scratch->ordering_table[ot_index];
-        scratch->ordering_table[ot_index] =
-            (ot_tag & length_mask) | ((u32)draw_mode & low_mask);
-    }
+    ot_entry = (u32 *)(((u32)scratch->depth << 2) +
+        (u32)scratch->ordering_table);
+    draw_mode[0] = (draw_mode[0] & length_mask) | (*ot_entry & low_mask);
+    ot_index = scratch->depth;
+    scratch->ordering_table[ot_index] =
+        (scratch->ordering_table[ot_index] & length_mask) | ((u32)draw_mode & low_mask);
 
-    {
-        u32 ot_tag;
-        ot_tag = scratch->ordering_table[scratch->depth];
-        line->tag = (line->tag & length_mask) | (ot_tag & low_mask);
-    }
-    {
-        s32 ot_index = scratch->depth;
-        u32 ot_tag = scratch->ordering_table[ot_index];
-        scratch->ordering_table[ot_index] =
-            (ot_tag & length_mask) | ((u32)line & low_mask);
-    }
+    line->tag = (line->tag & length_mask) | (scratch->ordering_table[scratch->depth] & low_mask);
+    ot_index_2 = scratch->depth;
+    scratch->ordering_table[ot_index_2] =
+        (scratch->ordering_table[ot_index_2] & length_mask) | ((u32)line & low_mask);
 
     draw_ctx = g_game_work.draw_buffer;
     draw_mode = draw_ctx->packetCursor;
@@ -108,15 +95,10 @@ void draw_random_colored_line(s32 end_point, void *start_point)
     depth_or_tpage = GetTPage(texture_depth, 1, 0x140, texture_y);
     SetDrawMode(draw_mode, 1, 0, (u16)depth_or_tpage, 0);
 
-    {
-        u32 *ot_entry =
-            (u32 *)(((u32)scratch->depth << 2) +
-                    (u32)scratch->ordering_table);
-        draw_mode[0] = (draw_mode[0] & length_mask) | (*ot_entry & low_mask);
-    }
-    {
-        u32 ot_tag = scratch->ordering_table[scratch->depth];
-        scratch->ordering_table[scratch->depth] =
-            (ot_tag & length_mask) | ((u32)draw_mode & low_mask);
-    }
+    ot_entry_2 =
+        (u32 *)(((u32)scratch->depth << 2) +
+                (u32)scratch->ordering_table);
+    draw_mode[0] = (draw_mode[0] & length_mask) | (*ot_entry_2 & low_mask);
+    scratch->ordering_table[scratch->depth] =
+        (scratch->ordering_table[scratch->depth] & length_mask) | ((u32)draw_mode & low_mask);
 }

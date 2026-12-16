@@ -60,6 +60,9 @@ s32 apply_equipped_item_upgrade(ActorRecord *target_addr, DungeonItemEntry *item
 
     linked_item = actor->shield.item;
     if (linked_item != 0) {
+        u8 *text_end;
+        u8 *message_end;
+
         if (!(item->flags & 0x20)) {
             u8 item_flags;
             register s32 result;
@@ -72,33 +75,28 @@ s32 apply_equipped_item_upgrade(ActorRecord *target_addr, DungeonItemEntry *item
             return result;
         }
 
-        {
-            u8 *text_end;
-            u8 *message_end;
+        if (!(linked_item->flags & 0x40)) {
+            u8 *next_cursor;
 
-            if (!(linked_item->flags & 0x40)) {
-                u8 *next_cursor;
-
-                text_start = get_unused_text_buffer();
-                text_cursor = append_item_name_with_affixes(linked_item, text_start);
-                if (linked_item->amount < 0x63) {
-                    linked_item->amount = (u8)linked_item->amount + 1;
-                }
-                text_cursor = append_value_seven_suffix(expand_text_control_codes(equipment_upgrade_lead_text, text_cursor));
-                next_cursor = expand_text_control_codes(equipment_upgrade_space_text, text_cursor);
-                text_target = text_cursor - 2;
-                text_cursor = next_cursor;
-                next_cursor = append_item_name_with_value(linked_item, text_cursor);
-                message_end = text_cursor;
-                text_cursor = next_cursor;
-                copy_fullwidth_vowel_bytes(text_target, message_end);
-                clear_byte_and_advance(expand_text_control_codes(equipment_upgrade_period, text_cursor));
-            } else {
-                text_start = get_unused_text_buffer();
-
-                text_end = append_item_name_with_value(linked_item, text_start);
-                clear_byte_and_advance(expand_text_control_codes(equipment_upgrade_cursed_item_message, text_end));
+            text_start = get_unused_text_buffer();
+            text_cursor = append_item_name_with_affixes(linked_item, text_start);
+            if (linked_item->amount < 0x63) {
+                linked_item->amount = (u8)linked_item->amount + 1;
             }
+            text_cursor = append_value_seven_suffix(expand_text_control_codes(equipment_upgrade_lead_text, text_cursor));
+            next_cursor = expand_text_control_codes(equipment_upgrade_space_text, text_cursor);
+            text_target = text_cursor - 2;
+            text_cursor = next_cursor;
+            next_cursor = append_item_name_with_value(linked_item, text_cursor);
+            message_end = text_cursor;
+            text_cursor = next_cursor;
+            copy_fullwidth_vowel_bytes(text_target, message_end);
+            clear_byte_and_advance(expand_text_control_codes(equipment_upgrade_period, text_cursor));
+        } else {
+            text_start = get_unused_text_buffer();
+
+            text_end = append_item_name_with_value(linked_item, text_start);
+            clear_byte_and_advance(expand_text_control_codes(equipment_upgrade_cursed_item_message, text_end));
         }
         display_text_with_fullwidth_adjustment(text_start);
     } else {

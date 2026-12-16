@@ -40,6 +40,8 @@ void wait_ghosh_status_and_animate(ActorRecord *actor, ObjectPosition *actor_id,
     s32 entity_flags;
     s32 action_flag;
     s8 room_id;
+    u8 *dir_table;
+    u8 *dir_table_2;
 
     state = actor->action_phase;
     switch (state) {
@@ -47,15 +49,13 @@ void wait_ghosh_status_and_animate(ActorRecord *actor, ObjectPosition *actor_id,
         if (!(sprite->flags & 0xE000)) {
             return;
         }
-        {
-            u8 *dir_table = ghosh_frame_set_12;
-            sprite->frameTable = dir_table;
-            select_sprite_entry(
-                sprite,
-                dir_table[((g_game_work.view.camera_rotation.parts.viewAngle +
-                            entity->facing + 0x100) >> 9) & 7],
-                0);
-        }
+        dir_table = ghosh_frame_set_12;
+        sprite->frameTable = dir_table;
+        select_sprite_entry(
+            sprite,
+            dir_table[((g_game_work.view.camera_rotation.parts.viewAngle +
+                        entity->facing + 0x100) >> 9) & 7],
+            0);
         counter_base = &g_dungeon_status;
         counter_base->activity_counts.parts.pending_action_count--;
         actor->action_phase++;
@@ -119,15 +119,13 @@ void wait_ghosh_status_and_animate(ActorRecord *actor, ObjectPosition *actor_id,
                 return;
             }
         }
-        {
-            u8 *dir_table = ghosh_wake_direction_frames;
-            sprite->frameTable = dir_table;
-            select_sprite_entry(
-                sprite,
-                dir_table[((g_game_work.view.camera_rotation.parts.viewAngle +
-                            entity->facing + 0x100) >> 9) & 7],
-                0);
-        }
+        dir_table_2 = ghosh_wake_direction_frames;
+        sprite->frameTable = dir_table_2;
+        select_sprite_entry(
+            sprite,
+            dir_table_2[((g_game_work.view.camera_rotation.parts.viewAngle +
+                        entity->facing + 0x100) >> 9) & 7],
+            0);
         if (sprite->flags & 0x8000) {
             actor->unk_8C.address = ghosh_action_resume_address;
             return;

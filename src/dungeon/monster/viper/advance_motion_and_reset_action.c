@@ -40,6 +40,7 @@ void advance_motion_and_reset_action(ActorRecord *state, ObjectPosition *transfo
     s32 wait_ticks;
     DungeonGlobalStatus *action_state;
     SpriteFrameState *target_sprite;
+    u8 *direction_frames;
 
     use_player = 0;
     switch (state->action_phase) {
@@ -166,15 +167,13 @@ void advance_motion_and_reset_action(ActorRecord *state, ObjectPosition *transfo
         transform->velocity_y.v = 0;
         transform->velocity_x.v = 0;
         set_record_integer_tile_center(transform, sprite->tile_x, sprite->tile_y);
-        {
-            u8 *direction_frames = viper_frame_set_2;
+        direction_frames = viper_frame_set_2;
 
-            if (sprite->frameTable != direction_frames) {
-                (sprite->frameTable) = direction_frames;
-                select_sprite_entry(sprite,
-                    direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
-                    0);
-            }
+        if (sprite->frameTable != direction_frames) {
+            (sprite->frameTable) = direction_frames;
+            select_sprite_entry(sprite,
+                direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                0);
         }
         action_state = &g_dungeon_status;
         if (action_state->active_actor != 0) {

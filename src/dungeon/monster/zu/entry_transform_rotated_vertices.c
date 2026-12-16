@@ -141,6 +141,8 @@ loop_1:
     side--;
     if (side >= 0) goto loop_1;
     if (depth < 0x1E0U) {
+        GpuContext *entry;
+
         half_width = (u32) max_xy << 16;
         half_width >>= 16;
         half_width += (s16) min_xy;
@@ -206,10 +208,8 @@ loop_1:
         link = GPU_TAG_LINK(((GpuContext *)(mode_ot_offset + (long)gw->draw_buffer))->orderTag[16], address_mask);
         GPU_SET_TAG_LINK(*draw_mode, link, address_mask);
         ot_entry_address = mode_ot_offset + (s32)gw->draw_buffer;
-        {
-            GpuContext *entry = (GpuContext *)ot_entry_address;
-            GPU_SET_TAG_LINK(entry->orderTag[16], (unsigned long)draw_mode, address_mask);
-        }
+        entry = (GpuContext *)ot_entry_address;
+        GPU_SET_TAG_LINK(entry->orderTag[16], (unsigned long)draw_mode, address_mask);
     }
     next_node = NODE_HEADER(object)->chain_next;
     if (next_node != 0) {

@@ -10,6 +10,7 @@
 /* Update effect brightness, size and position, then decrement its lifetime. */
 void update_effect_visuals_and_lifetime(TimedActorVisualEffectBody *state_arg, ObjectPosition *position, SpriteFrameState *effect_arg)
 {
+    SpritePartCommand *effect_params;
     TimedActorVisualEffectBody *state = state_arg;
     DepthProjectionWork coord_work;
     ObjectPosition *effect_coords;
@@ -56,13 +57,9 @@ void update_effect_visuals_and_lifetime(TimedActorVisualEffectBody *state_arg, O
         effect->scale_x = effect_size;
     }
 
-    {
-        SpritePartCommand *effect_params;
-
-        effect_params = effect->source;
-        scaled_offset = (effect_params->data.texture.height + effect_params->offset_y) *
-                  effect->scale_y;
-    }
+    effect_params = effect->source;
+    scaled_offset = (effect_params->data.texture.height + effect_params->offset_y) *
+              effect->scale_y;
     if (scaled_offset < 0) {
         scaled_offset += 0xFFF;
     }

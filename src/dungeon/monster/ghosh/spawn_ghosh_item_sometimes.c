@@ -28,10 +28,8 @@ void spawn_ghosh_item_sometimes(void) {
     void *source;
 
     source = ghosh_actor_node;
-    {
-        low_byte = GAME_STATE->ghosh_counter_low;
-        high_byte = GAME_STATE->ghosh_counter_high;
-    }
+    low_byte = GAME_STATE->ghosh_counter_low;
+    high_byte = GAME_STATE->ghosh_counter_high;
     count = low_byte | (high_byte << 8);
     source_pos = ghosh_actor_node->position;
     source_state = NODE_BODY(source);

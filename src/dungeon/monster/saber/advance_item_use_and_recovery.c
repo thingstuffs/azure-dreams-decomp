@@ -41,6 +41,7 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
     s32 next_state;
     u8 state;
     ActorRecord *item_target;
+    s16 timer_2;
 
     special_or_effect = 0;
     action_object = NODE_HEADER(body);
@@ -157,66 +158,62 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
         play_sound_if_enabled(0x703);
 
     case 2:
-        {
-            s16 timer;
+        timer_2 = body->action_timer - 1;
+        body->action_timer = timer_2;
+        if (timer_2 == 0xB || (sprite->flags & 0xE000)) {
+            effect_handle = allocate_list_node(0x112, &scene_object_list_anchor.next);
+            if (effect_handle != 0) {
+                SpriteFrameState *actor_model;
+                SpriteFrameState *item_sprite;
+                ObjectPosition *item_position;
+                u8 animation_id;
 
-            timer = body->action_timer - 1;
-            body->action_timer = timer;
-            if (timer == 0xB || (sprite->flags & 0xE000)) {
-                effect_handle = allocate_list_node(0x112, &scene_object_list_anchor.next);
-                if (effect_handle != 0) {
-                    SpriteFrameState *actor_model;
-                    SpriteFrameState *item_sprite;
-                    ObjectPosition *item_position;
-                    u8 animation_id;
+                effect_state = NODE_BODY(effect_handle);
+                effect_state->ticks_remaining = 9;
+                effect_handle->update_callback = D_80171020;
+                effect_state->reference_position = motion;
+                effect_state->facing = actor->facing;
+                item_sprite = effect_handle->sprite;
+                *item_sprite = *sprite;
+                item_sprite->scale_y = 0x1000;
+                item_sprite->scale_x = 0x1000;
+                item_sprite->color.c.b = 0x80;
+                item_sprite->color.c.g = 0x80;
+                item_sprite->color.c.r = 0x80;
+                register_node(effect_handle, project_sprite_chain);
+                animation_id = saber_item_effect_frames[0];
+                item_sprite->frameTable = saber_item_effect_frames;
+                select_sprite_entry(item_sprite, animation_id, 0);
+                item_sprite->tpage_abr = 0x20;
+                item_sprite->clut = 0xFF80;
+                item_sprite->flags |= 0x0C;
 
-                    effect_state = NODE_BODY(effect_handle);
-                    effect_state->ticks_remaining = 9;
-                    effect_handle->update_callback = D_80171020;
-                    effect_state->reference_position = motion;
-                    effect_state->facing = actor->facing;
-                    item_sprite = effect_handle->sprite;
-                    *item_sprite = *sprite;
-                    item_sprite->scale_y = 0x1000;
-                    item_sprite->scale_x = 0x1000;
-                    item_sprite->color.c.b = 0x80;
-                    item_sprite->color.c.g = 0x80;
-                    item_sprite->color.c.r = 0x80;
-                    register_node(effect_handle, project_sprite_chain);
-                    animation_id = saber_item_effect_frames[0];
-                    item_sprite->frameTable = saber_item_effect_frames;
-                    select_sprite_entry(item_sprite, animation_id, 0);
-                    item_sprite->tpage_abr = 0x20;
-                    item_sprite->clut = 0xFF80;
-                    item_sprite->flags |= 0x0C;
-
-                    actor_model = action_object->sprite;
-                    item_position = effect_handle->position;
-                    if (resolve_record_orientation_or_fallback(
-                            actor_model->source, actor_model, &effect_offset.orientation, 1) != 0) {
-                        item_position->x.w.i = ((u16)motion->x.w.i);
-                        item_position->y.w.i = ((u16)motion->y.w.i);
-                        item_position->z.w.i = ((u16)motion->z.w.i);
-                        item_position->x.w.i += effect_offset.distance[0];
-                        item_position->y.w.i += effect_offset.distance[1];
-                        item_position->z.w.i += effect_offset.distance[2];
-                    }
+                actor_model = action_object->sprite;
+                item_position = effect_handle->position;
+                if (resolve_record_orientation_or_fallback(
+                        actor_model->source, actor_model, &effect_offset.orientation, 1) != 0) {
+                    item_position->x.w.i = ((u16)motion->x.w.i);
+                    item_position->y.w.i = ((u16)motion->y.w.i);
+                    item_position->z.w.i = ((u16)motion->z.w.i);
+                    item_position->x.w.i += effect_offset.distance[0];
+                    item_position->y.w.i += effect_offset.distance[1];
+                    item_position->z.w.i += effect_offset.distance[2];
                 }
             }
+        }
 
-            if (body->action_timer == 0xB ||
-                (sprite->flags & 0xE000)) {
-                sprite->flags |= 0x800;
-            }
-            if (body->action_timer == 0 ||
-                (sprite->flags & 0xE000)) {
-                sprite->flags &= 0xF7FF;
-            }
-            if (body->action_timer <= 0 ||
-                (sprite->flags & 0xE000)) {
-                next_state = body->action_phase + 1;
-                body->action_phase = next_state;
-            }
+        if (body->action_timer == 0xB ||
+            (sprite->flags & 0xE000)) {
+            sprite->flags |= 0x800;
+        }
+        if (body->action_timer == 0 ||
+            (sprite->flags & 0xE000)) {
+            sprite->flags &= 0xF7FF;
+        }
+        if (body->action_timer <= 0 ||
+            (sprite->flags & 0xE000)) {
+            next_state = body->action_phase + 1;
+            body->action_phase = next_state;
         }
         return;
 

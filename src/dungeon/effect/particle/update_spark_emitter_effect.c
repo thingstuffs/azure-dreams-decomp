@@ -51,6 +51,13 @@ void update_spark_emitter_effect(DirectionalParticleChainBody *effect, ObjectPos
         }
         particle = allocate_flagged_object_node(0x212);
         if (particle != NULL) {
+            s32 random_offset;
+            s32 coordinate;
+            s32 random_offset_3;
+            s32 coordinate_3;
+            s32 random_offset_2;
+            s32 coordinate_2;
+
             spark = NODE_BODY(particle);
             spark->remaining_ticks = 9;
             particle->update_callback = &spark_particle_update_address;
@@ -58,33 +65,24 @@ void update_spark_emitter_effect(DirectionalParticleChainBody *effect, ObjectPos
             sprite = particle->sprite;
             sprite->flags = (u16) (sprite->flags | 0xC);
             debris = particle->position;
-            {
-                s32 random_offset = rand() & 0x1F;
-                s32 coordinate;
-                coordinate = ((u16) position->x.w.i);
+            random_offset = rand() & 0x1F;
+            coordinate = ((u16) position->x.w.i);
 
-                coordinate -= 0x10;
-                coordinate += random_offset;
-                debris->x.w.i = (s16) coordinate;
-            }
-            {
-                s32 random_offset = rand() & 0x1F;
-                s32 coordinate;
-                coordinate = ((u16) position->y.w.i);
+            coordinate -= 0x10;
+            coordinate += random_offset;
+            debris->x.w.i = (s16) coordinate;
+            random_offset_3 = rand() & 0x1F;
+            coordinate_3 = ((u16) position->y.w.i);
 
-                coordinate -= 0x10;
-                coordinate += random_offset;
-                debris->y.w.i = (s16) coordinate;
-            }
-            {
-                s32 random_offset = rand() & 7;
-                s32 coordinate;
-                coordinate = ((u16) position->z.w.i);
+            coordinate_3 -= 0x10;
+            coordinate_3 += random_offset_3;
+            debris->y.w.i = (s16) coordinate_3;
+            random_offset_2 = rand() & 7;
+            coordinate_2 = ((u16) position->z.w.i);
 
-                coordinate -= 4;
-                coordinate += random_offset;
-                debris->z.w.i = (s16) coordinate;
-            }
+            coordinate_2 -= 4;
+            coordinate_2 += random_offset_2;
+            debris->z.w.i = (s16) coordinate_2;
             sprite = particle->sprite;
             sprite->scale_x = 0x2000;
             sprite->scale_y = 0x1000;
@@ -222,24 +220,19 @@ loop_effects:
                 effect->state = 1;
             }
         }
-        {
 
-            if ((check_adjacent_tile_height_clearance(((u16) position->x.w.i), ((u16) position->y.w.i),
-                (s16) ((u16) position->z.w.i), effect->target) << 0x10) == 0) {
-                {
-                    s32 velocity = effect->velocity_x;
-                    position->x.v = (s32) (position->x.v
-                        + velocity);
-                }
-                position->y.v = (s32) (position->y.v
-                    + effect->velocity_y);
-                position->z.v = (s32) (position->z.v
-                    + effect->velocity_z);
-            } else {
-                NODE_HEADER(effect)->flags = (u16) (NODE_HEADER(effect)->flags | 0x8000);
-                object_flag_block.flags |= OBJECT_REMOVE_PENDING;
-                return;
-            }
+        if ((check_adjacent_tile_height_clearance(((u16) position->x.w.i), ((u16) position->y.w.i),
+            (s16) ((u16) position->z.w.i), effect->target) << 0x10) == 0) {
+            position->x.v = (s32) (position->x.v
+                + effect->velocity_x);
+            position->y.v = (s32) (position->y.v
+                + effect->velocity_y);
+            position->z.v = (s32) (position->z.v
+                + effect->velocity_z);
+        } else {
+            NODE_HEADER(effect)->flags = (u16) (NODE_HEADER(effect)->flags | 0x8000);
+            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            return;
         }
     }
     state = effect->state;

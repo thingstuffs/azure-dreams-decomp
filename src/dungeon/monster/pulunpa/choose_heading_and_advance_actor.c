@@ -64,6 +64,8 @@ void choose_heading_and_advance_actor(ActorRecord *body, ObjectPosition *positio
     flags = movement->flags1C;
     if (flags & 0x410) {
         if (flags & 0x400) {
+            s32 turn_flags;
+
             target = find_adjacent_actor(movement, sprite->tile_x, sprite->tile_y);
             if (target != 0) {
                 SpriteFrameState *target_pos = NODE_HEADER(target)->sprite;
@@ -73,13 +75,11 @@ void choose_heading_and_advance_actor(ActorRecord *body, ObjectPosition *positio
                 movement->movement_queue_state &= 0x7F;
                 return;
             }
-            {
-                s32 turn_flags = movement->flags14;
-                if (!(turn_flags & 0x80000000)) {
-                    turn_flags |= 0x80000000;
-                    movement->flags14 = turn_flags;
-                    movement->facing += (generate_random_value() & 7) << 9;
-                }
+            turn_flags = movement->flags14;
+            if (!(turn_flags & 0x80000000)) {
+                turn_flags |= 0x80000000;
+                movement->flags14 = turn_flags;
+                movement->facing += (generate_random_value() & 7) << 9;
             }
         } else if (probe_directional_neighbor(movement, sprite->tile_x, sprite->tile_y,
             movement->facing) != 0) {
@@ -91,26 +91,25 @@ void choose_heading_and_advance_actor(ActorRecord *body, ObjectPosition *positio
             if (!(flags & 0x20000)) {
                 select_actor_route_target(sprite, body->route_room, movement, &body->action_state_flags);
             } else {
-                {
-                    s32 dir;
-                    dir = (movement->approach_direction + (primary_actor_record->facing >> 9)) & 7;
-                    heading = reference_tile_object.tile_x + dir_step_x[dir];
-                    target_y = reference_tile_object.tile_y + dir_step_y[dir];
-                    if (sprite->tile_x == (u16)heading && sprite->tile_y == (u16)target_y) {
-                        movement->movement_queue_state &= 0x7F;
-                        return;
-                    }
+                s32 dir;
+                void *path_state;
+                u16 target_heading;
+
+                dir = (movement->approach_direction + (primary_actor_record->facing >> 9)) & 7;
+                heading = reference_tile_object.tile_x + dir_step_x[dir];
+                target_y = reference_tile_object.tile_y + dir_step_y[dir];
+                if (sprite->tile_x == (u16)heading && sprite->tile_y == (u16)target_y) {
+                    movement->movement_queue_state &= 0x7F;
+                    return;
                 }
-                {
-                    void *path_state = &body->action_state_flags;
-                    u16 target_heading = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, (s16)heading,
-                        (s16)target_y, path_state);
-                    movement->facing = target_heading;
-                    if (check_movement_clearance_and_height((s16)target_heading, sprite, movement, 0x20) <= 0) {
-                        u8 *leader_pos = (u8 *)&reference_tile_position_alias - 0x24;
-                        movement->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
-                                                            leader_pos[0x24], leader_pos[0x25], path_state);
-                    }
+                path_state = &body->action_state_flags;
+                target_heading = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, (s16)heading,
+                    (s16)target_y, path_state);
+                movement->facing = target_heading;
+                if (check_movement_clearance_and_height((s16)target_heading, sprite, movement, 0x20) <= 0) {
+                    u8 *leader_pos = (u8 *)&reference_tile_position_alias - 0x24;
+                    movement->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
+                                                        leader_pos[0x24], leader_pos[0x25], path_state);
                 }
             }
         }
@@ -138,32 +137,27 @@ void choose_heading_and_advance_actor(ActorRecord *body, ObjectPosition *positio
                 body->unk_A4.bytes[2] = 0;
                 first_master = primary_actor_record->unk_AC.address;
                 if (first_master == 0 || (second_master = primary_actor_record->unk_B0.address) == 0) {
-                    {
-                        SpriteFrameState *leader_pos = &reference_tile_object;
-                        s32 angle_delta;
-                        s32 relative_angle;
-                        angle_delta = calculate_planar_heading(leader_pos->tile_x, leader_pos->tile_y,
-                                              sprite->tile_x, sprite->tile_y);
-                        relative_angle = (((u16)primary_actor_record->facing) + angle_delta) & 0xFFF;
-                        if (relative_angle > 0x400 && relative_angle < 0xC00) {
-                            movement->approach_direction = 3;
-                        } else if (relative_angle == 0x400 || relative_angle == 0xC00) {
-                            movement->approach_direction = 1;
-                        } else {
-                            movement->approach_direction = 2;
-                        }
+                    s32 dir;
+                    s32 angle_delta;
+                    s32 relative_angle;
+                    angle_delta = calculate_planar_heading(reference_tile_object.tile_x, reference_tile_object.tile_y,
+                                          sprite->tile_x, sprite->tile_y);
+                    relative_angle = (((u16)primary_actor_record->facing) + angle_delta) & 0xFFF;
+                    if (relative_angle > 0x400 && relative_angle < 0xC00) {
+                        movement->approach_direction = 3;
+                    } else if (relative_angle == 0x400 || relative_angle == 0xC00) {
+                        movement->approach_direction = 1;
+                    } else {
+                        movement->approach_direction = 2;
                     }
-                    {
-                        s32 dir;
-                        dir = (movement->approach_direction + (primary_actor_record->facing >> 9)) & 7;
-                        heading = reference_tile_object.tile_x + dir_step_x[dir];
-                        target_y = reference_tile_object.tile_y + dir_step_y[dir];
-                        movement->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
-                                                            heading, target_y, &body->action_state_flags);
-                        if (sprite->tile_x == (u16)heading && sprite->tile_y == (u16)target_y) {
-                            movement->movement_queue_state &= 0x7F;
-                            return;
-                        }
+                    dir = (movement->approach_direction + (primary_actor_record->facing >> 9)) & 7;
+                    heading = reference_tile_object.tile_x + dir_step_x[dir];
+                    target_y = reference_tile_object.tile_y + dir_step_y[dir];
+                    movement->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
+                                                        heading, target_y, &body->action_state_flags);
+                    if (sprite->tile_x == (u16)heading && sprite->tile_y == (u16)target_y) {
+                        movement->movement_queue_state &= 0x7F;
+                        return;
                     }
                 } else {
                     SpriteFrameState *first_pos = NODE_HEADER(first_master)->sprite;
@@ -199,59 +193,56 @@ void choose_heading_and_advance_actor(ActorRecord *body, ObjectPosition *positio
             }
         }
     }
-    {
-        for (move_index = 0; move_index < 8; move_index++) {
-            if (body->unk_A4.bytes[2] != 0) {
-                s32 base_heading = body->unk_A4.halves.low;
-                if (body->action_state_flags & 2) {
-                    y_offset = actor_turn_angle_offsets[move_index];
-                    heading = base_heading - y_offset;
-                } else {
-                    y_offset = actor_turn_angle_offsets[move_index];
-                    heading = base_heading + y_offset;
-                }
+    for (move_index = 0; move_index < 8; move_index++) {
+        if (body->unk_A4.bytes[2] != 0) {
+            s32 base_heading = body->unk_A4.halves.low;
+            if (body->action_state_flags & 2) {
+                y_offset = actor_turn_angle_offsets[move_index];
+                heading = base_heading - y_offset;
             } else {
-                target = ((u8 *)(movement->facing));
-                if (body->action_state_flags & 2) {
-                    y_offset = actor_turn_angle_offsets[move_index];
-                    heading = (s32)(u8 *)target - y_offset;
-                } else {
-                    y_offset = actor_turn_angle_offsets[move_index];
-                    heading = (s32)(u8 *)target + y_offset;
-                }
+                y_offset = actor_turn_angle_offsets[move_index];
+                heading = base_heading + y_offset;
             }
-            if (check_movement_clearance_and_height(heading, sprite, movement, 0x20) > 0) {
-                if (move_index >= 3) {
-                    if ((stop_fallback != 0) || (body->unk_A4.bytes[2] != 0)) {
-                        movement->movement_queue_state &= 0x7F;
-                        return;
-                    }
-                }
-                movement->facing = heading;
-                movement->path_x[movement->movement_queue_state & 0x7F] =
-                    sprite->tile_x;
-                movement->path_y[movement->movement_queue_state & 0x7F] =
-                    sprite->tile_y;
-                movement->movement_queue_state = movement->movement_queue_state + 1;
-                update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
-                              (movement->flags1C & 0x2000) ? 0x300 : 0x3000);
-                {
-                    s32 step_offset;
-                    short *x_steps;
-                    step_offset = (movement->facing >> 9) & 7;
-                    x_steps = dir_step_x;
-                    x_steps += step_offset;
-                    sprite->tile_x = sprite->tile_x + *x_steps;
-                    sprite->tile_y = sprite->tile_y + dir_step_y[step_offset];
-                }
-                cycle_map_cell_flags(sprite->tile_x, sprite->tile_y,
-                              (movement->flags1C & 0x2000) ? 0x300 : 0x3000);
-                break;
+        } else {
+            target = ((u8 *)(movement->facing));
+            if (body->action_state_flags & 2) {
+                y_offset = actor_turn_angle_offsets[move_index];
+                heading = (s32)(u8 *)target - y_offset;
+            } else {
+                y_offset = actor_turn_angle_offsets[move_index];
+                heading = (s32)(u8 *)target + y_offset;
             }
-            if (move_index == 0 && reference_tile_position_alias != SPRITE_TILE_PAIR(sprite)) {
-                if (check_entity_relation(movement, NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
+        }
+        if (check_movement_clearance_and_height(heading, sprite, movement, 0x20) > 0) {
+            s32 step_offset;
+            short *x_steps;
+
+            if (move_index >= 3) {
+                if ((stop_fallback != 0) || (body->unk_A4.bytes[2] != 0)) {
+                    movement->movement_queue_state &= 0x7F;
                     return;
                 }
+            }
+            movement->facing = heading;
+            movement->path_x[movement->movement_queue_state & 0x7F] =
+                sprite->tile_x;
+            movement->path_y[movement->movement_queue_state & 0x7F] =
+                sprite->tile_y;
+            movement->movement_queue_state = movement->movement_queue_state + 1;
+            update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
+                          (movement->flags1C & 0x2000) ? 0x300 : 0x3000);
+            step_offset = (movement->facing >> 9) & 7;
+            x_steps = dir_step_x;
+            x_steps += step_offset;
+            sprite->tile_x = sprite->tile_x + *x_steps;
+            sprite->tile_y = sprite->tile_y + dir_step_y[step_offset];
+            cycle_map_cell_flags(sprite->tile_x, sprite->tile_y,
+                          (movement->flags1C & 0x2000) ? 0x300 : 0x3000);
+            break;
+        }
+        if (move_index == 0 && reference_tile_position_alias != SPRITE_TILE_PAIR(sprite)) {
+            if (check_entity_relation(movement, NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
+                return;
             }
         }
     }
@@ -262,12 +253,10 @@ void choose_heading_and_advance_actor(ActorRecord *body, ObjectPosition *positio
         update_actor_status_and_mp(movement);
         return;
     }
-    {
-        movement->action_flags &= 0x7FFF;
-        body->route_room = sprite->room_index;
-        movement->pending_turn_updates = movement->pending_turn_updates - 1;
-        g_dungeon_status.activity_counts.parts.pending_movement_count = ((u16)g_dungeon_status.activity_counts.parts.pending_movement_count) + 1;
-    }
+    movement->action_flags &= 0x7FFF;
+    body->route_room = sprite->room_index;
+    movement->pending_turn_updates = movement->pending_turn_updates - 1;
+    g_dungeon_status.activity_counts.parts.pending_movement_count = ((u16)g_dungeon_status.activity_counts.parts.pending_movement_count) + 1;
     if (movement->pending_turn_updates == 0) {
         movement->movement_queue_state &= 0x7F;
         return;

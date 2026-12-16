@@ -37,24 +37,22 @@ void *spawn_glacier_actor(s16 flags, s16 kind_id, s16 variant, s32 spawn_value)
     result = 0;
     object = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (object != 0) {
+        void *handler;
+
         result = object;
         result = (ActorRecord *)((u8 *)result + 0x20);
         object->update_callback = update_glacier_actor;
         result->species = MONSTER_GLACIER;
         register_node(object, project_sprite_chain);
 
-        {
-            void *handler;
-
-            part0 = object->position;
-            handler = glacier_direction_frames;
-            part0->z.w.i = spawn_value;
-            part1 = object->sprite;
-            kind = flags & 3;
-            part1->tile_y = variant;
-            result_copy = result;
-            part1->frameTable = handler;
-        }
+        part0 = object->position;
+        handler = glacier_direction_frames;
+        part0->z.w.i = spawn_value;
+        part1 = object->sprite;
+        kind = flags & 3;
+        part1->tile_y = variant;
+        result_copy = result;
+        part1->frameTable = handler;
         part1->tile_x = kind_id;
 
         if (kind == 1) {

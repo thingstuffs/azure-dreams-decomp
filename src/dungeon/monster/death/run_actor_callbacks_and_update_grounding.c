@@ -27,6 +27,8 @@ struct SpriteFrameState;
  * ground contact. */
 void run_actor_callbacks_and_update_grounding(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite)
 {
+    ActorActionHandler update_callback;
+    s32 state_compare;
     ActorRecord *entity_base = body;
     s16 old_state;
     u8 old_state_byte;
@@ -61,27 +63,22 @@ void run_actor_callbacks_and_update_grounding(ActorRecord *body, ObjectPosition 
         return;
     }
 
-    {
-        ActorActionHandler update_callback = body->unk_8C.handler;
+    update_callback = body->unk_8C.handler;
 
-        if (update_callback != 0) {
-            update_callback(body, motion, sprite, body);
-        }
+    if (update_callback != 0) {
+        update_callback(body, motion, sprite, body);
     }
     death_slot_f_callbacks[body->action_id](body, motion, sprite, body);
-    {
-        s32 state_compare;
 
-        state_compare = (u32)(u16)old_state << 16;
-        state_compare >>= 16;
-        if (state_compare != body->pending_turn_updates) {
-            try_move_actor_to_valid_position(body, motion, sprite, body);
-            motion->x.v += motion->velocity_x.v;
-            motion->y.v += motion->velocity_y.v;
-        } else {
-            motion->x.v += motion->velocity_x.v;
-            motion->y.v += motion->velocity_y.v;
-        }
+    state_compare = (u32)(u16)old_state << 16;
+    state_compare >>= 16;
+    if (state_compare != body->pending_turn_updates) {
+        try_move_actor_to_valid_position(body, motion, sprite, body);
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
+    } else {
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
     }
 
     if (!(body->flags1C & 0x40000) &&
@@ -95,6 +92,8 @@ void run_actor_callbacks_and_update_grounding(ActorRecord *body, ObjectPosition 
     initial_flags = sprite->flags;
 
     if (!(initial_flags & 0x8000)) {
+        u32 facing_flags;
+
         direction = ((g_game_work.view.camera_rotation.parts.viewAngle + entity_base->facing + 0x100) >> 9) & 7;
         if (body->sprite_direction != direction) {
             u8 *facing_frames = sprite->frameTable;
@@ -103,16 +102,13 @@ void run_actor_callbacks_and_update_grounding(ActorRecord *body, ObjectPosition 
                 sprite->frame_index);
             body->sprite_direction = direction;
         }
-        {
-            u32 facing_flags;
 
-            if (dir_sprite_flag[direction] != 0) {
-                facing_flags = sprite->flags | 1;
-            } else {
-                facing_flags = sprite->flags & 0xFFFE;
-            }
-            sprite->flags = facing_flags;
+        if (dir_sprite_flag[direction] != 0) {
+            facing_flags = sprite->flags | 1;
+        } else {
+            facing_flags = sprite->flags & 0xFFFE;
         }
+        sprite->flags = facing_flags;
         apply_monster_koyaw_data(entity_base->flags1C, &sprite->color.c.r);
         if (!(entity_base->flags1C & 0x20)) {
             if (!(sprite->flags & 0x40)) {

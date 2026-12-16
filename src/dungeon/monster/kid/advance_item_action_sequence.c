@@ -30,6 +30,7 @@
 /* Starts a targeted spell and source effect, animates a backward step, then returns to its tile and
  * restores idle. */
 void advance_item_action_sequence(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+    u32 direction_index;
     ObjectNodeHeader *owner;
     BlockSpriteBody *child;
     SpriteFrameState *owner_sprite;
@@ -41,17 +42,22 @@ void advance_item_action_sequence(ActorRecord *action, ObjectPosition *motion, S
     s32 step_z;
     s32 next_state;
     u8 state_value;
+    ActorRecord *player;
+    s32 target_x;
+    s32 current_x;
+    s32 target_z;
+    s32 current_z;
+    u8 *animation;
+    u8 *next_animation;
 
     special_item = 0;
-    {
-        u32 direction_index = (actor->facing >> 8) & 0xE;
+    direction_index = (actor->facing >> 8) & 0xE;
 
-        owner = action->unk_A4.address;
-        child = NODE_BODY(owner);
-        step_x = dir_step_x[direction_index >> 1];
-        step_z = dir_step_y[direction_index >> 1];
-        owner_sprite = child->entries;
-    }
+    owner = action->unk_A4.address;
+    child = NODE_BODY(owner);
+    step_x = dir_step_x[direction_index >> 1];
+    step_z = dir_step_y[direction_index >> 1];
+    owner_sprite = child->entries;
     action->action_timer--;
     switch (action->action_phase) {
     case 0:
@@ -95,36 +101,35 @@ void advance_item_action_sequence(ActorRecord *action, ObjectPosition *motion, S
             }
         }
         if (*item_slot != 0) {
+            s16 special_test;
+
             action->action_state_flags &= 0xFF7F;
-            {
-                s16 special_test;
 
-                special_test = special_item;
-                if (special_test != 0) {
-                    entity = primary_actor_record;
-                    actor->target = entity;
-                    position = NODE_HEADER(entity)->sprite;
-                    actor->target_tile_x = position->tile_x;
-                    actor->target_tile_y = position->tile_y;
-                } else {
-                    u8 item_id = *item_slot;
+            special_test = special_item;
+            if (special_test != 0) {
+                entity = primary_actor_record;
+                actor->target = entity;
+                position = NODE_HEADER(entity)->sprite;
+                actor->target_tile_x = position->tile_x;
+                actor->target_tile_y = position->tile_y;
+            } else {
+                u8 item_id = *item_slot;
 
-                    if (item_action_definitions[item_id].kind == 2) {
-                        entity = actor->target;
+                if (item_action_definitions[item_id].kind == 2) {
+                    entity = actor->target;
 
-                        if (entity != 0) {
-                            position = NODE_HEADER(entity)->sprite;
-                            actor->target_tile_x = position->tile_x;
-                            actor->target_tile_y = position->tile_y;
-                        }
-                    } else {
-                        entity = scan_actor_along_heading(actor,
-                            sprite->tile_x, sprite->tile_y,
-                            actor->facing, 0x10);
-                        actor->target = entity;
-                        actor->target_tile_x = abs(actor->target_tile_x);
-                        actor->target_tile_y = abs(actor->target_tile_y);
+                    if (entity != 0) {
+                        position = NODE_HEADER(entity)->sprite;
+                        actor->target_tile_x = position->tile_x;
+                        actor->target_tile_y = position->tile_y;
                     }
+                } else {
+                    entity = scan_actor_along_heading(actor,
+                        sprite->tile_x, sprite->tile_y,
+                        actor->facing, 0x10);
+                    actor->target = entity;
+                    actor->target_tile_x = abs(actor->target_tile_x);
+                    actor->target_tile_y = abs(actor->target_tile_y);
                 }
             }
 
@@ -148,12 +153,10 @@ void advance_item_action_sequence(ActorRecord *action, ObjectPosition *motion, S
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        {
-            ActorRecord *player = primary_actor_record;
+        player = primary_actor_record;
 
-            g_dungeon_status.active_actor = 0;
-            player->unk_A4.halves.high--;
-        }
+        g_dungeon_status.active_actor = 0;
+        player->unk_A4.halves.high--;
         advance_status_timers(actor);
         actor->pending_turn_updates--;
         action->unk_8C.handler = update_kid_behavior;
@@ -200,18 +203,14 @@ void advance_item_action_sequence(ActorRecord *action, ObjectPosition *motion, S
         return;
 
     case 16:
-    {
-        s32 target_x = sprite->tile_x << 6;
-        s32 current_x = motion->x.w.i - 0x20;
+        target_x = sprite->tile_x << 6;
+        current_x = motion->x.w.i - 0x20;
 
         motion->velocity_x.v = (target_x - current_x) << 14;
-    }
-        {
-            s32 target_z = sprite->tile_y << 6;
-            s32 current_z = motion->y.w.i - 0x20;
+        target_z = sprite->tile_y << 6;
+        current_z = motion->y.w.i - 0x20;
 
-            motion->velocity_y.v = (target_z - current_z) << 14;
-        }
+        motion->velocity_y.v = (target_z - current_z) << 14;
         if (!(owner_sprite->flags & 0x8000) &&
             action->action_timer > 0) {
             return;
@@ -220,33 +219,29 @@ void advance_item_action_sequence(ActorRecord *action, ObjectPosition *motion, S
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        {
-            u8 *animation = sprite->frameTable;
-            u8 *next_animation = kid_direction_frames;
+        animation = sprite->frameTable;
+        next_animation = kid_direction_frames;
 
-            if (animation != kid_direction_frames) {
-                u8 *alternate_animation = kid_alt_direction_frames;
+        if (animation != kid_direction_frames) {
+            u8 *alternate_animation = kid_alt_direction_frames;
 
-                if (animation != alternate_animation && (sprite->flags & 0x6000)) {
-                    child->flags |= 0x8000;
-                    action->unk_A8 = 0;
-                    if (sprite->frameTable == kid_frame_set_1) {
-                        next_animation = alternate_animation;
-                    }
-                    (sprite->frameTable) = next_animation;
-                    select_sprite_entry(sprite,
-                        next_animation[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
-                        0);
+            if (animation != alternate_animation && (sprite->flags & 0x6000)) {
+                child->flags |= 0x8000;
+                action->unk_A8 = 0;
+                if (sprite->frameTable == kid_frame_set_1) {
+                    next_animation = alternate_animation;
                 }
+                (sprite->frameTable) = next_animation;
+                select_sprite_entry(sprite,
+                    next_animation[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                    0);
             }
         }
-        {
 
-            if ((g_dungeon_status.active_actor) != 0) {
-                return;
-            }
-            g_dungeon_status.activity_counts.parts.pending_action_count--;
+        if ((g_dungeon_status.active_actor) != 0) {
+            return;
         }
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
         sprite->flags &= 0xF7FF;
         action->unk_8C.handler = update_kid_behavior;
         advance_status_timers(actor);

@@ -27,6 +27,9 @@ s8 *select_next_dialogue_line(void) {
     }
 
     if (get_script_flag_mask(initial) == 0 && get_town_state_count() != 0) {
+        Rec_D_80016000 *root;
+        TownEventState *state;
+
         if (get_town_state_count() >= 5) {
             if (get_script_flag_mask(Ftt_fkoya_isaku_scene00_first) == 0) {
                 if (get_script_flag_mask(F_ie_huusya_no_sasoi_once) == 0) {
@@ -55,14 +58,10 @@ s8 *select_next_dialogue_line(void) {
             }
         }
 
-        {
-            Rec_D_80016000 *root;
-
-            root = town_scene_root;
-            if ((u32)((s32)(root->town_state->unk_2D68)) >= 20000U) {
-                if ((root->services->callback_2D4)(0) == 0) {
-                    return D_8001688A;
-                }
+        root = town_scene_root;
+        if ((u32)((s32)(root->town_state->unk_2D68)) >= 20000U) {
+            if ((root->services->callback_2D4)(0) == 0) {
+                return D_8001688A;
             }
         }
 
@@ -77,47 +76,22 @@ s8 *select_next_dialogue_line(void) {
             }
         }
 
-        {
-            TownEventState *state;
+        state = town_event_state;
+        state_zero = state->event_phase;
+        if (state_zero == 2) {
+            state_five = state->selection_mode;
+            if (state_five == state_zero) {
+                state_one = state->dispatchState;
+                if (state_one == 1) {
+                    if (town_scene_root->services->callback_2D4(0) == state_five) {
+                        if (count_listed_enabled_records() >= 3) {
+                            return D_80016D77;
+                        }
+                        if (count_listed_enabled_records() == state_one) {
+                            TownEventState *phase;
 
-            state = town_event_state;
-            state_zero = state->event_phase;
-            if (state_zero == 2) {
-                state_five = state->selection_mode;
-                if (state_five == state_zero) {
-                    state_one = state->dispatchState;
-                    if (state_one == 1) {
-                        if (town_scene_root->services->callback_2D4(0) == state_five) {
-                            if (count_listed_enabled_records() >= 3) {
-                                return D_80016D77;
-                            }
-                            if (count_listed_enabled_records() == state_one) {
-                                {
-                                    TownEventState *phase;
-
-                                    phase = town_event_state;
-                                    value = phase->selected_entry;
-                                }
-                                if (value == state_one) {
-                                    return D_80016BCF;
-                                }
-                                if (value == state_five) {
-                                    return D_80016C77;
-                                }
-                                if (value == 3) {
-                                    return D_80016C24;
-                                }
-                                if (value == 6) {
-                                    return D_80016CCE;
-                                }
-                            }
-                        } else {
-                            {
-                                TownEventState *phase;
-
-                                phase = town_event_state;
-                                value = phase->selected_entry;
-                            }
+                            phase = town_event_state;
+                            value = phase->selected_entry;
                             if (value == state_one) {
                                 return D_80016BCF;
                             }
@@ -130,6 +104,23 @@ s8 *select_next_dialogue_line(void) {
                             if (value == 6) {
                                 return D_80016CCE;
                             }
+                        }
+                    } else {
+                        TownEventState *phase;
+
+                        phase = town_event_state;
+                        value = phase->selected_entry;
+                        if (value == state_one) {
+                            return D_80016BCF;
+                        }
+                        if (value == state_five) {
+                            return D_80016C77;
+                        }
+                        if (value == 3) {
+                            return D_80016C24;
+                        }
+                        if (value == 6) {
+                            return D_80016CCE;
                         }
                     }
                 }

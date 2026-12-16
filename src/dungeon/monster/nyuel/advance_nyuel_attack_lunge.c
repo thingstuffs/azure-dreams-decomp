@@ -67,11 +67,11 @@ void advance_nyuel_attack_lunge(ActorRecord *action, ObjectPosition *motion, Spr
     case 3:
         if (sprite->frame_index == 2) {
             if (sprite->flags & 0x1000) {
+                u16 move_duration;
+
                 resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
-                {
-                    u16 move_duration = 6;
-                    action->action_timer = move_duration;
-                }
+                move_duration = 6;
+                action->action_timer = move_duration;
                 action->action_phase++;
                 return;
             }
@@ -90,16 +90,17 @@ void advance_nyuel_attack_lunge(ActorRecord *action, ObjectPosition *motion, Spr
         move_ticks = action->action_timer - 1;
         action->action_timer = move_ticks;
         if ((s16) move_ticks > 0) {
-            {
-                s32 target_coord = sprite->tile_x << 6;
-                s32 current_coord = motion->x.w.i - 0x20;
-                motion->velocity_x.v = ((target_coord - current_coord) << 0x10) / (s16) move_ticks;
-            }
-            {
-                s32 target_coord = sprite->tile_y << 6;
-                s32 current_coord = motion->y.w.i - 0x20;
-                motion->velocity_y.v = ((target_coord - current_coord) << 0x10) / action->action_timer;
-            }
+            s32 target_coord;
+            s32 current_coord;
+            s32 target_coord_3;
+            s32 current_coord_3;
+
+            target_coord = sprite->tile_x << 6;
+            current_coord = motion->x.w.i - 0x20;
+            motion->velocity_x.v = ((target_coord - current_coord) << 0x10) / (s16) move_ticks;
+            target_coord_3 = sprite->tile_y << 6;
+            current_coord_3 = motion->y.w.i - 0x20;
+            motion->velocity_y.v = ((target_coord_3 - current_coord_3) << 0x10) / action->action_timer;
         } else {
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
@@ -117,16 +118,17 @@ void advance_nyuel_attack_lunge(ActorRecord *action, ObjectPosition *motion, Spr
         settle_ticks = action->action_timer - 1;
         action->action_timer = settle_ticks;
         if ((s16) settle_ticks > 0) {
-            {
-                s32 target_coord = sprite->tile_x << 6;
-                s32 current_coord = motion->x.w.i - 0x20;
-                motion->velocity_x.v = ((target_coord - current_coord) << 0x10) / (s16) settle_ticks;
-            }
-            {
-                s32 target_coord = sprite->tile_y << 6;
-                s32 current_coord = motion->y.w.i - 0x20;
-                motion->velocity_y.v = ((target_coord - current_coord) << 0x10) / action->action_timer;
-            }
+            s32 target_coord;
+            s32 current_coord;
+            s32 target_coord_2;
+            s32 current_coord_2;
+
+            target_coord = sprite->tile_x << 6;
+            current_coord = motion->x.w.i - 0x20;
+            motion->velocity_x.v = ((target_coord - current_coord) << 0x10) / (s16) settle_ticks;
+            target_coord_2 = sprite->tile_y << 6;
+            current_coord_2 = motion->y.w.i - 0x20;
+            motion->velocity_y.v = ((target_coord_2 - current_coord_2) << 0x10) / action->action_timer;
         } else {
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;

@@ -43,6 +43,7 @@ extern s32 SetTile(void *, s32);                  /* extern */
 
 /* Draw a full-screen fade and mark the effect complete when its countdown ends. */
 void draw_fullscreen_fade(void *effect, ObjectPosition *unused, SpriteFrameState *fade) {
+    DR_MODE *mode;
     s32 intensity;
     s16 color_value;
     s8 frames_left;
@@ -72,17 +73,14 @@ void draw_fullscreen_fade(void *effect, ObjectPosition *unused, SpriteFrameState
     tile = packet;
     tile->code = (u8) (tile->code | 2);
     AddPrim(&render_context->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE], tile);
-    {
-        DR_MODE *mode;
 
-        packet = render_context->draw_buffer->packetCursor;
-        mode = packet;
-        render_context->draw_buffer->packetCursor = mode + 1;
-        /* Preserve the ordering link while setting the command count. */
-        ((GpuLinkTag *)&mode->tag)->len = 1;
-        mode->code[0] = 0xE1000020;
-        AddPrim(&render_context->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE], mode);
-    }
+    packet = render_context->draw_buffer->packetCursor;
+    mode = packet;
+    render_context->draw_buffer->packetCursor = mode + 1;
+    /* Preserve the ordering link while setting the command count. */
+    ((GpuLinkTag *)&mode->tag)->len = 1;
+    mode->code[0] = 0xE1000020;
+    AddPrim(&render_context->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE], mode);
     frames_left = fade->frame_ticks - 1;
     fade->frame_ticks = frames_left;
     if ((frames_left << 0x18) == 0) {
@@ -168,6 +166,11 @@ extern u8 D_800E0000[];
 
 /* Resolve an attack against the linked target and display its damage and effects. */
 void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState *sprite, s16 direction, s16 distance) {
+    s16 defense;
+    u16 defense_raw;
+    s32 attack_value;
+    u16 attack_raw;
+    void *bonus_actor;
     s16 tile_result;
     s16 height_diff;
     s32 damage;
@@ -285,12 +288,10 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
     if ((get_entity_effect_value(target, STATUS_FROG) << 0x10) != 0) {
         target->defense_power = (u16) ((s32) ((u16)target->defense_power << 0x10) >> 0x11);
     }
-    {
-        s16 defense = target->defense_power;
-        u16 defense_raw = target->defense_power;
-        if (defense == 0) {
-            target->defense_power = (u16) (defense_raw + 1);
-        }
+    defense = target->defense_power;
+    defense_raw = target->defense_power;
+    if (defense == 0) {
+        target->defense_power = (u16) (defense_raw + 1);
     }
     attack_elements = get_masked_record_flags(attacker, 7, 1);
     target_elements = get_masked_record_flags(target, 7, 0);
@@ -352,18 +353,13 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
         }
     }
     scaled_modifier = modifier << 0x10;
-    {
-        s32 attack_value;
-        u16 attack_raw;
-        void *bonus_actor;
-        attack_value = (s16)attacker->attack_power;
-        element_product = attack_value * (scaled_modifier >> 0x10);
-        bonus_actor = attacker;
-        attack_raw = (u16)attacker->attack_power;
-        attack_value = element_product >> 3;
-        attacker->attack_power = (u16)(attack_raw + attack_value);
-        attack_bonus = count_occupied_entity_slots(bonus_actor);
-    }
+    attack_value = (s16)attacker->attack_power;
+    element_product = attack_value * (scaled_modifier >> 0x10);
+    bonus_actor = attacker;
+    attack_raw = (u16)attacker->attack_power;
+    attack_value = element_product >> 3;
+    attacker->attack_power = (u16)(attack_raw + attack_value);
+    attack_bonus = count_occupied_entity_slots(bonus_actor);
     if (attack_bonus != 0) {
         u16 bonus_base;
         bonus_base = (u16)attacker->attack_power;
@@ -385,24 +381,21 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
     signed_value = message_state;
     signed_value <<= 0x10;
     if (signed_value == 0) {
+        s32 display_damage;
+
         message_cursor = append_entity_display_text(target, message_cursor);
-        {
-            if (attacker->flags14 & 0x2000) {
-                message_cursor = expand_text_control_codes(D_800E0000 + 0xDD0, message_cursor);
-            } else {
-                message_cursor = expand_text_control_codes(dungeon_battle_suffered_infix_message, message_cursor);
-            }
+        if (attacker->flags14 & 0x2000) {
+            message_cursor = expand_text_control_codes(D_800E0000 + 0xDD0, message_cursor);
+        } else {
+            message_cursor = expand_text_control_codes(dungeon_battle_suffered_infix_message, message_cursor);
         }
-        {
-            s32 display_damage;
-            if ((modifier << 0x10) != 0) {
-                display_damage = 0;
-                message_cursor = format_fullwidth_decimal(display_damage, message_cursor);
-            } else {
-                display_damage = target->hp_delta;
-                display_damage = 0 - display_damage;
-                message_cursor = format_fullwidth_decimal(display_damage, message_cursor);
-            }
+        if ((modifier << 0x10) != 0) {
+            display_damage = 0;
+            message_cursor = format_fullwidth_decimal(display_damage, message_cursor);
+        } else {
+            display_damage = target->hp_delta;
+            display_damage = 0 - display_damage;
+            message_cursor = format_fullwidth_decimal(display_damage, message_cursor);
         }
         message_cursor = expand_text_control_codes(dungeon_battle_damage_tail_message, message_cursor);
         signed_value = message_state << 0x10;
@@ -473,6 +466,12 @@ extern void *find_eligible_actor_at_tile_and_height(ActorRecord *actor, s32 x, s
 
 /* Finds a directional attack target, updates facing and hit flags, and rolls attack and evasion values. */
 ActorRecord *prepare_directional_attack(ActorRecord *a, SpriteFrameState *b, u32 coordArg, s32 mult, ActorRecord *ent2) {
+    s32 r;
+    u8 dance;
+    s32 low_bit;
+    s32 masked;
+    s32 flag;
+    s32 sum_2;
     s32 zero = 0;
     u16 coord;
     s32 savedMult;
@@ -535,25 +534,19 @@ ActorRecord *prepare_directional_attack(ActorRecord *a, SpriteFrameState *b, u32
     a->flags14 |= 0x4000000;
     ent2->flags14 = (ent2->flags14 | 0x20000) & ~0x1000000;
 
-    {
-        u8 dance;
+    dance = a->accuracy;
+    value = dance;
+    r = generate_random_value() & 0xFFFF;
 
-        dance = a->accuracy;
-        value = dance;
-        {
-            s32 r = generate_random_value() & 0xFFFF;
-
-            step = (s16)value;
-            if (a->luck != 0) {
-                r %= a->luck;
-                r <<= 2;
-                value = step + r;
-            } else {
-                value = step;
-            }
-        }
-
+    step = (s16)value;
+    if (a->luck != 0) {
+        r %= a->luck;
+        r <<= 2;
+        value = step + r;
+    } else {
+        value = step;
     }
+
     if (ent2->species == 0) {
         u8 *p = ent2->shield.address;
 
@@ -565,15 +558,13 @@ ActorRecord *prepare_directional_attack(ActorRecord *a, SpriteFrameState *b, u32
         return ent2;
     }
     value = generate_random_value();
-    {
 
-        s32 low_bit = value & 1;
-        s32 masked = value & 2;
-        s32 flag = masked != 0;
-        s32 sum = low_bit + flag;
+    low_bit = value & 1;
+    masked = value & 2;
+    flag = masked != 0;
+    sum_2 = low_bit + flag;
         
-        step = sum + (a->current_attack + (s16)get_clamped_adjusted_value(a)) * 2;
-    }
+    step = sum_2 + (a->current_attack + (s16)get_clamped_adjusted_value(a)) * 2;
     a->attack_power = step;
     if (a->flags1C & ACTOR_ANGRY) {
         value = a->luck >> 1;
@@ -592,6 +583,7 @@ ActorRecord *prepare_directional_attack(ActorRecord *a, SpriteFrameState *b, u32
      * (adrando.com/guide/bugs.html).
      */
     if ((ent2->flags1C & (ACTOR_MP_EMPTY | ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_ASLEEP)) != 0) {
+        s32 sum;
         u8 d;
         s32 rnd;
 
@@ -603,11 +595,9 @@ ActorRecord *prepare_directional_attack(ActorRecord *a, SpriteFrameState *b, u32
         } else {
             value = 0;
         }
-        {
-            s32 sum = value + ent2->unk_70;
-            if (((s16)sum >> 7) > 0) {
-                return ent2;
-            }
+        sum = value + ent2->unk_70;
+        if (((s16)sum >> 7) > 0) {
+            return ent2;
         }
     }
     a->flags14 &= ~0x4000000;
@@ -717,15 +707,14 @@ void apply_attack_power_and_element_effects(ActorRecord *target, s16 base_power,
     affinity = 0;
     if ((target != 0) && (try_trigger_target_record_effect(target, (u16) element_mask, source) == 0)) {
         if (requested_bonus == 0xFF) {
+            s32 scaled_base_shift;
+
             bonus = dungeon_actor_ring_anchor->level * 4;
             if (bonus >= 0x64) {
                 bonus = 0x63;
             }
-            {
-                s32 scaled_base_shift;
-                scaled_base_shift = base << 0x10;
-                base_shift = scaled_base_shift;
-            }
+            scaled_base_shift = base << 0x10;
+            base_shift = scaled_base_shift;
         } else {
             s32 fixed_base_shift;
             fixed_base_shift = base << 0x10;
@@ -862,23 +851,21 @@ s32 try_trigger_target_record_effect(ActorRecord *entity_in, s32 flags, void *re
             create_owner_linked_pulsing_effect(NODE_HEADER(entity)->position, entity, record);
             return 1;
         }
-        {
-            if (record != NULL) {
-                value_ptr = entity->shield.address;
-                if (value_ptr != NULL) {
-                    if ((*value_ptr == 3) && (record->unk_13 >= 0) && (generate_random_value() & 3)) {
-                                                /* Duplicate return node #22. Try simplifying control flow for better match */
-                        create_owner_linked_pulsing_effect(NODE_HEADER(entity)->position, entity, record);
-                        return 1;
-                    }
-                                        /* Duplicate return node #25. Try simplifying control flow for better match */
-                    return 0;
+        if (record != NULL) {
+            value_ptr = entity->shield.address;
+            if (value_ptr != NULL) {
+                if ((*value_ptr == 3) && (record->unk_13 >= 0) && (generate_random_value() & 3)) {
+                                            /* Duplicate return node #22. Try simplifying control flow for better match */
+                    create_owner_linked_pulsing_effect(NODE_HEADER(entity)->position, entity, record);
+                    return 1;
                 }
+                                    /* Duplicate return node #25. Try simplifying control flow for better match */
                 return 0;
             }
-                        /* Duplicate return node #25. Try simplifying control flow for better match */
             return 0;
         }
+                    /* Duplicate return node #25. Try simplifying control flow for better match */
+        return 0;
     }
     return 0;
 }
@@ -1115,74 +1102,73 @@ void pack_and_submit_cell_height_levels(void) {
         one = 1;
         cells = generation_cells;
         do {
+            s32 first_width_shift;
+            u16 stride_shift;
+            s32 row_index;
+
             column = 0;
-            {
-                s32 first_width_shift = config->shiftX;
-                u16 stride_shift;
-                s32 row_index;
-                stride_shift = config->shiftX;
-                if (zero < (one << first_width_shift)) {
-                    row_index = row;
-                    row_index = (s16)row_index;
-                    row_offset = row_index << stride_shift;
-                    while (1) {
-                        row_offset += (s16) column;
-                        cell = (DungeonGenerationCell *)((long)(row_offset * 6) + (unsigned long)cells);
-                        cell_type = cell->kind;
-                        if ((cell_type != 0) && (cell_type != 3)) {
-                            s16 raw_level;
+            first_width_shift = config->shiftX;
+            stride_shift = config->shiftX;
+            if (zero < (one << first_width_shift)) {
+                row_index = row;
+                row_index = (s16)row_index;
+                row_offset = row_index << stride_shift;
+                while (1) {
+                    s32 odd_column_2;
 
-                            value = (s16) (cell->value + 0x200) / 64;
-                            stride_shift = value;
-                            raw_level = value;
-                            if (raw_level >= 0x10) {
-                                stride_shift = 15;
-                            } else if (raw_level <= 0) {
-                                stride_shift = 1;
-                            }
-                            value = (u32) stride_shift << 16;
-                            level = value >> 16;
-                            packed_levels = *write_ptr;
-                            if ((s32) column & 1) {
-                                value = packed_levels | (level << 4);
-                                *write_ptr = value;
-                            } else {
-                                value = packed_levels | level;
-                                *write_ptr = value;
-                            }
+                    row_offset += (s16) column;
+                    cell = (DungeonGenerationCell *)((long)(row_offset * 6) + (unsigned long)cells);
+                    cell_type = cell->kind;
+                    if ((cell_type != 0) && (cell_type != 3)) {
+                        s16 raw_level;
+
+                        value = (s16) (cell->value + 0x200) / 64;
+                        stride_shift = value;
+                        raw_level = value;
+                        if (raw_level >= 0x10) {
+                            stride_shift = 15;
+                        } else if (raw_level <= 0) {
+                            stride_shift = 1;
+                        }
+                        value = (u32) stride_shift << 16;
+                        level = value >> 16;
+                        packed_levels = *write_ptr;
+                        if ((s32) column & 1) {
+                            value = packed_levels | (level << 4);
+                            *write_ptr = value;
                         } else {
-                            register s32 odd_column;
-
-                            packed_empty = *write_ptr;
-                            odd_column = column & 1;
-                            if (odd_column) {
-                                value = packed_empty & 0xF;
-                            } else {
-                                value = packed_empty & 0xF0;
-                            }
+                            value = packed_levels | level;
                             *write_ptr = value;
                         }
-                        {
-                            s32 odd_column;
-                            odd_column = column & 1;
-                            if (odd_column) {
-                                write_ptr += 1;
-                                value_2 = column + 1;
-                            } else {
-                                value_2 = column + 1;
-                            }
+                    } else {
+                        register s32 odd_column;
+
+                        packed_empty = *write_ptr;
+                        odd_column = column & 1;
+                        if (odd_column) {
+                            value = packed_empty & 0xF;
+                        } else {
+                            value = packed_empty & 0xF0;
                         }
-                        column = value_2;
-                        value_2 = (u32)value_2 << 16;
-                        value_2 >>= 16;
-                        width_shift = config->shiftX;
-                        stride_shift = config->shiftX;
-                        width_shift = one << width_shift;
-                        if (value_2 >= width_shift) {
-                            break;
-                        }
-                        row_offset = row_index << stride_shift;
+                        *write_ptr = value;
                     }
+                    odd_column_2 = column & 1;
+                    if (odd_column_2) {
+                        write_ptr += 1;
+                        value_2 = column + 1;
+                    } else {
+                        value_2 = column + 1;
+                    }
+                    column = value_2;
+                    value_2 = (u32)value_2 << 16;
+                    value_2 >>= 16;
+                    width_shift = config->shiftX;
+                    stride_shift = config->shiftX;
+                    width_shift = one << width_shift;
+                    if (value_2 >= width_shift) {
+                        break;
+                    }
+                    row_offset = row_index << stride_shift;
                 }
             }
             next_row = row + 1;

@@ -27,6 +27,7 @@ void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *object, Obje
     s32 reward_amount;
     s32 reward_units;
     u32 collision_addr;
+    s32 sprite_flags;
 
     reward_values = bouncing_pickup_after_hit_reward_units;
 
@@ -99,21 +100,19 @@ void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *object, Obje
             return;
         }
         SD_Call(0x516);
+        reward_units = reward_values.values[object->denomination];
+
         {
-            reward_units = reward_values.values[object->denomination];
-
-            {
-                s32 reward_total, collected_total;
-                reward_amount = reward_units * 100;
-                reward_total = GAME_STATE->town_money;
-                collected_total = pickup_reward_total[0];
-                GAME_STATE->town_money = reward_total + reward_amount;
-                pickup_reward_total[0] = collected_total + reward_amount;
-            }
-            object->state = 255;
-            return;
-
+            s32 reward_total, collected_total;
+            reward_amount = reward_units * 100;
+            reward_total = GAME_STATE->town_money;
+            collected_total = pickup_reward_total[0];
+            GAME_STATE->town_money = reward_total + reward_amount;
+            pickup_reward_total[0] = collected_total + reward_amount;
         }
+        object->state = 255;
+        return;
+
 
     case 3:
         object->timer--;
@@ -145,15 +144,12 @@ void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *object, Obje
             pickup_reward_total[0] += reward_amount;
             object->state = 255;
         }
-        {
-            s32 sprite_flags;
-            if ((object->timer >> 2) & 1) {
-                sprite_flags = sprite->flags | 0x80;
-            } else {
-                sprite_flags = sprite->flags & 0xFF7F;
-            }
-            sprite->flags = sprite_flags;
+        if ((object->timer >> 2) & 1) {
+            sprite_flags = sprite->flags | 0x80;
+        } else {
+            sprite_flags = sprite->flags & 0xFF7F;
         }
+        sprite->flags = sprite_flags;
         object->timer--;
         if (object->timer > 0) {
             return;

@@ -17,6 +17,7 @@ s32 audio_read_compact_sequence_event(SequenceTrack *entity)
     s32 value;
     s16 saved_command;
     s32 command_index;
+    s32 next_byte_2;
 
     command = read_sequence_byte(ent);
     saved_command = command;
@@ -49,16 +50,15 @@ s32 audio_read_compact_sequence_event(SequenceTrack *entity)
     return 1;
     case 1:
     {
+        u32 slot_index;
         s32 next_byte = read_sequence_byte(ent);
         u32 slot_count;
         operand = next_byte;
         slot_count = audio_sequence_track_count[0];
-        {
-            u32 slot_index = 0;
-            while (slot_index < slot_count) {
-                audio_sequence_tracks[slot_index].tick_step = ((next_byte & 0x7F) << 1) + 2;
-                slot_index++;
-            }
+        slot_index = 0;
+        while (slot_index < slot_count) {
+            audio_sequence_tracks[slot_index].tick_step = ((next_byte & 0x7F) << 1) + 2;
+            slot_index++;
         }
         return 0 < (operand & 0x80);
     }
@@ -89,12 +89,10 @@ s32 audio_read_compact_sequence_event(SequenceTrack *entity)
     break;
     default:
     default_command:
-    {
-        s32 next_byte = read_sequence_byte(ent);
-        operand = next_byte;
-        audio_dispatch_midi_event(ent, (ent->channel + 0xB0) & 0xFF,
-                      saved_command & 0x7F, next_byte & 0x7F);
-    }
+    next_byte_2 = read_sequence_byte(ent);
+    operand = next_byte_2;
+    audio_dispatch_midi_event(ent, (ent->channel + 0xB0) & 0xFF,
+                  saved_command & 0x7F, next_byte_2 & 0x7F);
     }
 
     return 0 < (operand & 0x80);

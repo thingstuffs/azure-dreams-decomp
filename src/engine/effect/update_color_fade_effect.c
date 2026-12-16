@@ -15,6 +15,9 @@ void update_color_fade_effect(CdCueEffectBody *effect, ObjectPosition *unused_1,
     int next_timer;
     int state = effect->state;
     u16 state_bits = effect->state;
+    u8 intensity;
+    u16 next_state;
+    u8 intensity_2;
 
     next_timer = timer + 1;
     effect->timer = next_timer;
@@ -29,12 +32,10 @@ void update_color_fade_effect(CdCueEffectBody *effect, ObjectPosition *unused_1,
         effect->state = advance_state + 1;
         return;
     case 1:
-    {
-        u8 intensity = color->color.c.b + 2;
+        intensity = color->color.c.b + 2;
         color->color.c.b = intensity;
         color->color.c.g = intensity;
         color->color.c.r = intensity;
-    }
         if (effect->timer < 0x40) {
             return;
         }
@@ -46,19 +47,15 @@ void update_color_fade_effect(CdCueEffectBody *effect, ObjectPosition *unused_1,
         if ((s16)next_timer < 0x100) {
             return;
         }
-        {
-            u16 next_state = state_bits + 1;
-            effect->state = next_state;
-        }
+        next_state = state_bits + 1;
+        effect->state = next_state;
         effect->timer = 0;
         return;
     case 3:
-    {
-        u8 intensity = color->color.c.b - 2;
-        color->color.c.b = intensity;
-        color->color.c.g = intensity;
-        color->color.c.r = intensity;
-    }
+        intensity_2 = color->color.c.b - 2;
+        color->color.c.b = intensity_2;
+        color->color.c.g = intensity_2;
+        color->color.c.r = intensity_2;
         if (effect->timer < 0x40) {
             return;
         }

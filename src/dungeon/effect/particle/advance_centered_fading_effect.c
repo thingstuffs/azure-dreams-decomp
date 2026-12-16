@@ -20,33 +20,23 @@ void advance_centered_fading_effect(FadingMotionParticleBody *effect, ObjectPosi
     if ((s16) next_angle >= 0x1001) {
         effect->angle = (u16) (angle - 0xF38);
     }
-    {
-        product = effect->radius * func_7006DD28((s16)effect->angle);
-        arithmetic = effect->origin_x;
-        arithmetic += product >> 12;
-        position->x.w.i = arithmetic;
-    }
-    {
-        product = effect->radius * func_7006DC5C((s16)effect->angle);
-        arithmetic = effect->origin_y;
-        arithmetic += product >> 12;
-        position->y.w.i = arithmetic;
-    }
-    {
-        product = effect->color.c.r * effect->remaining_ticks;
-        arithmetic = effect->initial_ticks;
-        sprite->color.c.r = product / arithmetic;
-    }
-    {
-        product = effect->color.c.g * effect->remaining_ticks;
-        arithmetic = effect->initial_ticks;
-        sprite->color.c.g = product / arithmetic;
-    }
-    {
-        product = effect->color.c.b * effect->remaining_ticks;
-        arithmetic = effect->initial_ticks;
-        sprite->color.c.b = product / arithmetic;
-    }
+    product = effect->radius * func_7006DD28((s16)effect->angle);
+    arithmetic = effect->origin_x;
+    arithmetic += product >> 12;
+    position->x.w.i = arithmetic;
+    product = effect->radius * func_7006DC5C((s16)effect->angle);
+    arithmetic = effect->origin_y;
+    arithmetic += product >> 12;
+    position->y.w.i = arithmetic;
+    product = effect->color.c.r * effect->remaining_ticks;
+    arithmetic = effect->initial_ticks;
+    sprite->color.c.r = product / arithmetic;
+    product = effect->color.c.g * effect->remaining_ticks;
+    arithmetic = effect->initial_ticks;
+    sprite->color.c.g = product / arithmetic;
+    product = effect->color.c.b * effect->remaining_ticks;
+    arithmetic = effect->initial_ticks;
+    sprite->color.c.b = product / arithmetic;
     life_left = (u16)effect->remaining_ticks - 1;
     effect->remaining_ticks = life_left;
     if ((life_left << 0x10) <= 0) {

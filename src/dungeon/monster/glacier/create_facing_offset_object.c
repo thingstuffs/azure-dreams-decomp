@@ -29,6 +29,8 @@ void create_facing_offset_object(ActorRecord *owner, ObjectPosition *position, S
 
     allocated = allocate_flagged_object_node(0x212);
     if (allocated != 0) {
+        GlacierDirectionOffset *direction_offset;
+
         block = NODE_BODY(allocated);
         block->owner = owner;
         block->secondary = 0;
@@ -39,12 +41,8 @@ void create_facing_offset_object(ActorRecord *owner, ObjectPosition *position, S
         child->tpage_abr = 0x20;
         child->flags |= 0xc;
         block->tile_x = (s8)(sprite->tile_x + glacier_direction_offsets[(owner->facing >> 9) & 7].x);
-        {
-            u8 origin_y = sprite->tile_y;
-            u16 angle = owner->facing;
-            GlacierDirectionOffset *direction_offset = glacier_direction_offsets + ((angle >> 9) & 7);
-            block->tile_y = (s8)(origin_y + direction_offset->y);
-        }
+        direction_offset = glacier_direction_offsets + ((owner->facing >> 9) & 7);
+        block->tile_y = (s8)(sprite->tile_y + direction_offset->y);
         child->depth_bias = 6;
         payload = allocated->position;
         payload->x.v = (((block->tile_x << 6) + 0x20) << 0x10);

@@ -31,6 +31,7 @@ void run_cd_image_commands(u32 *stream_ref, u8 *state, s32 execute)
     u8 *buffer_base;
     void *tile_src;
     u32 *input;
+    CdImageCopyCommand *copy;
 
     input = stream_ref;
     if (execute == 0) {
@@ -151,10 +152,8 @@ void run_cd_image_commands(u32 *stream_ref, u8 *state, s32 execute)
         continue;
 
         case 3:
-        {
-            CdImageCopyCommand *copy = (CdImageCopyCommand *)header;
-            memcpy(copy->destination, base + header->source, copy->size);
-        }
+        copy = (CdImageCopyCommand *)header;
+        memcpy(copy->destination, base + header->source, copy->size);
         if (cmd->header.next == 0) {
             return;
         }

@@ -23,6 +23,7 @@ extern u8 actor_motion_resume_address;
 /* Updates object callbacks, motion, sprite direction, and height. */
 void update_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *part)
 {
+    s32 object_flags;
     u32 update_flags = g_dungeon_status.flags;
     ActorRecord *secondary = body;
     ActorActionHandler callback;
@@ -150,20 +151,17 @@ void update_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *motion
         part->flags = adjusted_flags;
     }
 
-    {
-        s32 object_flags;
-        object_flags = secondary->flags1C;
-        if (object_flags & 0x40000000) {
-            adjusted_flags = object_flags & 0xBFFFFFFF;
-            secondary->flags1C = adjusted_flags;
-            target_height = sample_terrain_surface_height(
-                (part->tile_x << 6) | 0x20,
-                (part->tile_y << 6) | 0x20,
-                secondary->ground_height - 0x20);
-            if (target_height < 0x200) {
-                body->height_offset.parts.high += secondary->ground_height - target_height;
-                secondary->ground_height = target_height;
-            }
+    object_flags = secondary->flags1C;
+    if (object_flags & 0x40000000) {
+        adjusted_flags = object_flags & 0xBFFFFFFF;
+        secondary->flags1C = adjusted_flags;
+        target_height = sample_terrain_surface_height(
+            (part->tile_x << 6) | 0x20,
+            (part->tile_y << 6) | 0x20,
+            secondary->ground_height - 0x20);
+        if (target_height < 0x200) {
+            body->height_offset.parts.high += secondary->ground_height - target_height;
+            secondary->ground_height = target_height;
         }
     }
 

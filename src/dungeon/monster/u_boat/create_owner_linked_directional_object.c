@@ -17,6 +17,9 @@ void create_owner_linked_directional_object(ActorRecord *owner_data, ObjectPosit
     object = allocate_list_node(0x112, &scene_object_list_anchor.next);
     object_data = NODE_BODY(object);
     if (object != 0) {
+        u16 sprite_field_1c;
+        u16 sprite_field_1e;
+
         object_data->unk_96 = 0x78;
         object->update_callback = D_800D5594;
         object_data->owner = NODE_HEADER(owner_data);
@@ -37,18 +40,14 @@ void create_owner_linked_directional_object(ActorRecord *owner_data, ObjectPosit
         position->x.w.i = source_position->x.w.i;
         position->y.w.i = source_position->y.w.i;
         position->z.w.i = source_position->z.w.i;
-        {
-            u16 sprite_field_1c;
-            u16 sprite_field_1e;
 
-            sprite_field_1c = source_sprite->scale_x;
-            sprite->scale_x = sprite_field_1c;
-            sprite_field_1e = source_sprite->scale_y;
-            sprite->color.c.b = 0x80;
-            sprite->color.c.g = 0x80;
-            sprite->color.c.r = 0x80;
-            sprite->scale_y = sprite_field_1e;
-        }
+        sprite_field_1c = source_sprite->scale_x;
+        sprite->scale_x = sprite_field_1c;
+        sprite_field_1e = source_sprite->scale_y;
+        sprite->color.c.b = 0x80;
+        sprite->color.c.g = 0x80;
+        sprite->color.c.r = 0x80;
+        sprite->scale_y = sprite_field_1e;
         sprite->depth_bias =
             view_direction_depth_biases[((g_game_work.view.camera_rotation.parts.viewAngle +
                 owner_data->facing + 0x100) >> 9) & 7] * 4;

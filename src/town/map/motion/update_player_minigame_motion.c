@@ -31,6 +31,8 @@ extern u8 dir_sprite_flag[];
 
 /* Updates movement, jumping, course progress, and sprite orientation from player input. */
 void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite) {
+    s32 view_mask;
+    s32 sprite_angle;
     ObjectPosition ground_probe;
     struct InputRecord event_params;
     s32 prev_stage;
@@ -162,11 +164,8 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
         }
     }
     controls->view.camera_rotation.parts.viewAngle = view_angle;
-    {
-    s32 view_mask;
     view_mask = (u16)controls->view.camera_rotation.parts.viewAngle;
     controls->view.camera_rotation.parts.viewAngle = (s16) ((view_mask + 0x1000) & 0xFFF);
-    }
     turn_size = abs(angle_delta);
     if (turn_size >= 0xA0) {
         if (ground_height <= (motion->z.w.i + 2)) {
@@ -256,13 +255,10 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
         change_map(&event_params);
         actor->state = (s16) ((u16) actor->state + 1);
     }
-    {
-        s32 sprite_angle;
-        angle_base = (s32) actor->facing - 0x1500;
-        angle_value = controls->view.camera_rotation.parts.viewAngle;
-        sprite_angle = angle_value - angle_base;
-        angle_delta = (sprite_angle & 0xFFF) >> 9;
-    }
+    angle_base = (s32) actor->facing - 0x1500;
+    angle_value = controls->view.camera_rotation.parts.viewAngle;
+    sprite_angle = angle_value - angle_base;
+    angle_delta = (sprite_angle & 0xFFF) >> 9;
     actor->facing = (actor->facing + 0x2000) & 0xFFF;
     if (actor->facing_sector != angle_delta) {
         if (sprite->frameTable != 0) {

@@ -80,22 +80,19 @@ repeat_settling:
     ticks_left = motion->phase_timer - 1;
     motion->phase_timer = ticks_left;
     if ((s16) ticks_left != 0) {
-        {
-            s32 interp_target;
-            s32 interp_current;
-            interp_target = position->velocity_x.w.i << 6;
-            interp_current = position->x.w.i - 0x20;
-            position->x.w.i = (s16) ((u16) position->x.w.i
-                + (interp_target - interp_current) / (s16) ticks_left);
-        }
-        {
-            s32 interp_target;
-            s32 interp_current;
-            interp_target = position->velocity_y.w.i << 6;
-            interp_current = position->y.w.i - 0x20;
-            position->y.w.i = (s16) ((u16) position->y.w.i
-                + (interp_target - interp_current) / (s16) motion->phase_timer);
-        }
+        s32 interp_target;
+        s32 interp_current;
+        s32 interp_target_2;
+        s32 interp_current_2;
+
+        interp_target = position->velocity_x.w.i << 6;
+        interp_current = position->x.w.i - 0x20;
+        position->x.w.i = (s16) ((u16) position->x.w.i
+            + (interp_target - interp_current) / (s16) ticks_left);
+        interp_target_2 = position->velocity_y.w.i << 6;
+        interp_current_2 = position->y.w.i - 0x20;
+        position->y.w.i = (s16) ((u16) position->y.w.i
+            + (interp_target_2 - interp_current_2) / (s16) motion->phase_timer);
         position->z.w.i = (s16) ((u16) position->z.w.i
             + ((s32) (position->velocity_z.w.i
             - position->z.w.i) / (s16) motion->phase_timer));

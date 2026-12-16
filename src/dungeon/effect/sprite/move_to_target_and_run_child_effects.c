@@ -30,6 +30,9 @@ void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPo
     long index;
     void *destination;
     s32 diff;
+    ObjectNodeHeader **next_child_slot;
+    u32 displaced_child_address;
+    u8 *global_page;
     register void (*child_update)(void);
     s32 origin_coord;
     s32 floor_height;
@@ -112,6 +115,8 @@ void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPo
             motion->velocity_y.v = (ctrl->target[1].v - motion->y.v) / 15;
             motion->velocity_z.v = (ctrl->target[2].v - motion->z.v) / 15;
         } else {
+            Fixed1616 *target_2;
+
             index = 0;
             root_sprite = root_node->sprite;
             cell_x = root_sprite->tile_x;
@@ -120,6 +125,10 @@ void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPo
             target_cell_y[0] = cell_y;
 
             do {
+                s16 *x_step;
+                s32 direction;
+                s32 direction_2;
+
                 if ((s16)check_layer_offset_height(((s16)cell_x << 6) & 0xFFC0,
                                        ((s16)cell_y << 6) & 0xFFC0,
                                        root->ground_height,
@@ -127,20 +136,11 @@ void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPo
                     break;
                 }
 
-                {
-                    s16 *x_step;
-                    s32 height;
-                    s32 direction;
-                    u16 root_z;
-
-                    direction = (s16)ctrl->angle;
-                    root_z = (u16)root->ground_height;
-                    x_step = &dir_step_x[direction];
-                    height = (s16)(root_z - 32);
-                    floor_height = sample_terrain_surface_height((((s16)cell_x + *x_step) << 6) + 32 & 0xFFE0,
-                                                 (((s16)cell_y + dir_step_y[direction]) << 6) + 32 & 0xFFE0,
-                                                 height);
-                }
+                direction = (s16)ctrl->angle;
+                x_step = &dir_step_x[direction];
+                floor_height = sample_terrain_surface_height((((s16)cell_x + *x_step) << 6) + 32 & 0xFFE0,
+                                             (((s16)cell_y + dir_step_y[direction]) << 6) + 32 & 0xFFE0,
+                                             ((s16)(((u16)root->ground_height) - 32)));
                 if ((s16)floor_height >= 513) {
                     break;
                 }
@@ -148,34 +148,26 @@ void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPo
                     break;
                 }
 
-                {
-                    s32 direction;
-
-                    direction = (s16)ctrl->angle;
-                    index++;
-                    cell_x += dir_step_x[direction];
-                    cell_y += dir_step_y[direction];
-                    target_cell_x = cell_x;
-                    target_cell_y[0] = cell_y;
-                }
+                direction_2 = (s16)ctrl->angle;
+                index++;
+                cell_x += dir_step_x[direction_2];
+                cell_y += dir_step_y[direction_2];
+                target_cell_x = cell_x;
+                target_cell_y[0] = cell_y;
             } while (index < 8);
 
-            {
-                Fixed1616 *target;
-
-                destination = ctrl->target;
-                target = destination;
-                target[2].v = 0;
-                target[1].v = 0;
-                ctrl->target[0].v = 0;
-                target[0].w.i = ((target_cell_x << 16) >> 10) + 32;
-                target[1].w.i = ((target_cell_y[0] << 16) >> 10) + 32;
-                target[2].w.i = -1024;
-                target[2].w.i = sample_terrain_surface_height((u16)target[0].w.i,
-                                               (u16)target[1].w.i, -1024);
-                if ((s16)target[2].w.i >= 513) {
-                    target[2].w.i = motion->z.w.i + 32;
-                }
+            destination = ctrl->target;
+            target_2 = destination;
+            target_2[2].v = 0;
+            target_2[1].v = 0;
+            ctrl->target[0].v = 0;
+            target_2[0].w.i = ((target_cell_x << 16) >> 10) + 32;
+            target_2[1].w.i = ((target_cell_y[0] << 16) >> 10) + 32;
+            target_2[2].w.i = -1024;
+            target_2[2].w.i = sample_terrain_surface_height((u16)target_2[0].w.i,
+                                           (u16)target_2[1].w.i, -1024);
+            if ((s16)target_2[2].w.i >= 513) {
+                target_2[2].w.i = motion->z.w.i + 32;
             }
 
             motion->velocity_x.v = (ctrl->target[0].v - motion->x.v) / 15;
@@ -198,13 +190,11 @@ void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPo
         }
         ctrl->timer = 0;
         ctrl->spell.phase++;
-        {
-            index = 7;
-            do {
-                ctrl->children[index] = create_expanding_spiral_effect(ctrl, motion, (s16)index);
-                index--;
-            } while (index >= 0);
-        }
+        index = 7;
+        do {
+            ctrl->children[index] = create_expanding_spiral_effect(ctrl, motion, (s16)index);
+            index--;
+        } while (index >= 0);
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         break;
 
@@ -216,14 +206,12 @@ void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPo
         child_update = advance_expanding_spiral;
         ctrl->timer = 0;
         ctrl->spell.phase++;
-        {
-            do {
-                if (ctrl->children[index] != 0) {
-                    ctrl->children[index]->update_callback = child_update;
-                }
-                index--;
-            } while (index >= 0);
-        }
+        do {
+            if (ctrl->children[index] != 0) {
+                ctrl->children[index]->update_callback = child_update;
+            }
+            index--;
+        } while (index >= 0);
         break;
 
     case 4:
@@ -233,40 +221,32 @@ void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPo
         func_80024060(ctrl->cell_x, ctrl->cell_y, root, ctrl->spell.variant);
         ctrl->timer = 0;
         ctrl->spell.phase++;
-        {
-            u32 displaced_child_address;
-            u8 *global_page;
 
-            index = 7;
-            /* BYTES: The shared flag word of the object flag block is reached through the page base; naming it as the flag block member changes the compiled unit. */
-            global_page = (u8 *)0x80080000;
-            /* BYTES: Indexing the removal loop changes the slot load and tail branch. */
-            /* Step the biased address as an integer and convert only actual child slot addresses. */
-            displaced_child_address = (u32)&ctrl->children[1];
+        index = 7;
+        /* BYTES: The shared flag word of the object flag block is reached through the page base; naming it as the flag block member changes the compiled unit. */
+        global_page = (u8 *)0x80080000;
+        /* BYTES: Indexing the removal loop changes the slot load and tail branch. */
+        /* Step the biased address as an integer and convert only actual child slot addresses. */
+        displaced_child_address = (u32)&ctrl->children[1];
 loop_3:
-            {
-                ObjectNodeHeader **next_child_slot;
+        next_child_slot = (ObjectNodeHeader **)(displaced_child_address + 6 * sizeof(ObjectNodeHeader *));
+        child = *next_child_slot;
+        if (child != 0) {
+            s32 child_flags;
+            s32 global_flags;
 
-                next_child_slot = (ObjectNodeHeader **)(displaced_child_address + 6 * sizeof(ObjectNodeHeader *));
-                child = *next_child_slot;
-                if (child != 0) {
-                    s32 child_flags;
-                    s32 global_flags;
-
-                    child_flags = child->flags;
-                    global_flags = *(u32 *)(global_page + 0x14A0);
-                    child_flags |= 0x8000;
-                    global_flags |= 0x8000;
-                    child->flags = child_flags;
-                    *(u32 *)(global_page + 0x14A0) = global_flags;
-                    *next_child_slot = 0;
-                }
-                index--;
-                displaced_child_address -= sizeof(ObjectNodeHeader *);
-            }
-            if (index >= 0)
-                goto loop_3;
+            child_flags = child->flags;
+            global_flags = *(u32 *)(global_page + 0x14A0);
+            child_flags |= 0x8000;
+            global_flags |= 0x8000;
+            child->flags = child_flags;
+            *(u32 *)(global_page + 0x14A0) = global_flags;
+            *next_child_slot = 0;
         }
+        index--;
+        displaced_child_address -= sizeof(ObjectNodeHeader *);
+        if (index >= 0)
+            goto loop_3;
         break;
 
     case 5:

@@ -9,6 +9,9 @@
 /* Award the first unearned 5/10/20 milestone for one of the three counters and return its reward. */
 void *award_next_unearned_milestone(s32 counter_id)
 {
+    s32 row_offset;
+    s32 *fresh_base;
+    s32 reward;
     s32 index;
     s32 count;
     s32 less;
@@ -68,20 +71,12 @@ void *award_next_unearned_milestone(s32 counter_id)
         }
     }
 
-    {
-        s32 row_offset;
-        s32 *fresh_base;
-        s32 reward;
-        s32 *reward_addr;
-
-        reward_base = milestone_response_table;
-        row_offset = index * sizeof(MilestoneResponses);
-        fresh_base = (s32 *)((u8 *)milestone_flag_ids + 0x708);
-        reward_addr = &fresh_base[index];
-        reward = *reward_addr;
-        result_base = (MilestoneResponses *)((u8 *)reward_base + row_offset);
-        return result_base->rewards[reward - 1];
-    }
+    reward_base = milestone_response_table;
+    row_offset = index * sizeof(MilestoneResponses);
+    fresh_base = (s32 *)((u8 *)milestone_flag_ids + 0x708);
+    reward = fresh_base[index];
+    result_base = (MilestoneResponses *)((u8 *)reward_base + row_offset);
+    return result_base->rewards[reward - 1];
 }
 
 /* MECHANISM: The true-space function uses local CFG joins, not phantom calls.

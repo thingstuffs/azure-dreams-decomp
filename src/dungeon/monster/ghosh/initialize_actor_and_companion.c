@@ -25,6 +25,9 @@ struct ObjectNodeHeader;
  */
 void *initialize_actor_and_companion(s16 mode_flags, s32 config_24, s32 config_25, s32 config_0a)
 {
+    s32 spawn_mode;
+    s32 spawn_config_24;
+    s32 spawn_config_25;
     ActorRecord *work_copy;
     u16 spawn_config_0a;
     s32 saved_config_24;
@@ -69,36 +72,28 @@ void *initialize_actor_and_companion(s16 mode_flags, s32 config_24, s32 config_2
         }
 
         initialize_actor_sprite_and_animation(object, part_a, part_b, (s16)mode_flags);
-        {
 
-            work_copy->action_id = 0xFF;
-            work_copy->route_room = -1;
-            work_copy->unk_8C.byte_ptr = ghosh_action_resume_address;
-            work_copy->unk_AC.halves.high = 0;
-            /* Reset the low bytes of the callback scratch words. */
-            work_copy->unk_B4.parts.mode = 0;
-            work_copy->unk_B0.parts.state = 0;
-            part_b->flags |= 0x80;
-            try_move_actor_to_valid_position(work_copy, part_a, part_b, work);
-        }
+        work_copy->action_id = 0xFF;
+        work_copy->route_room = -1;
+        work_copy->unk_8C.byte_ptr = ghosh_action_resume_address;
+        work_copy->unk_AC.halves.high = 0;
+        /* Reset the low bytes of the callback scratch words. */
+        work_copy->unk_B4.parts.mode = 0;
+        work_copy->unk_B0.parts.state = 0;
+        part_b->flags |= 0x80;
+        try_move_actor_to_valid_position(work_copy, part_a, part_b, work);
         work->carried_item.kind = 0xE;
         work->carried_item.subtype = 3;
         work->carried_item.amount = random_dungeon_range_16(0x10, 0x18);
         work->carried_item.flags = 1;
     }
 
-    {
-        s32 spawn_mode;
-        s32 spawn_config_24;
-        s32 spawn_config_25;
-
-        spawn_mode = (s16)mode_flags;
-        spawn_config_24 = (s16)(saved_config_24 + 1);
-        config_25 = (s32)((u32)saved_config_25 << 16);
-        spawn_config_0a = saved_config_0a;
-        spawn_config_25 = config_25 >> 16;
-        spawned = allocate_boss_actor(spawn_mode, spawn_config_24, spawn_config_25, (s16)spawn_config_0a);
-    }
+    spawn_mode = (s16)mode_flags;
+    spawn_config_24 = (s16)(saved_config_24 + 1);
+    config_25 = (s32)((u32)saved_config_25 << 16);
+    spawn_config_0a = saved_config_0a;
+    spawn_config_25 = config_25 >> 16;
+    spawned = allocate_boss_actor(spawn_mode, spawn_config_24, spawn_config_25, (s16)spawn_config_0a);
     retain_spawn_resource(spawned->species, 1);
     func_80042640(spawned, spawned->species);
     spawned->town_monster_slot = 0xFF;

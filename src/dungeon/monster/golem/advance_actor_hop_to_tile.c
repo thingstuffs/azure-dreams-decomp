@@ -34,20 +34,21 @@ void advance_actor_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
     case 1:
         body->height_offset.value -= body->unk_A0.value;
         if (body->unk_A4.halves.low != 0) {
-            {
-                s32 target_x = sprite->tile_x << 6;
-                s32 current_x = position->x.w.i - 32;
+            s32 target_x;
+            s32 current_x;
+            s32 target_y;
+            s32 current_y;
 
-                position->velocity_x.v =
-                    ((target_x - current_x) << 16) / body->unk_A4.halves.low;
-            }
-            {
-                s32 target_y = sprite->tile_y << 6;
-                s32 current_y = position->y.w.i - 32;
+            target_x = sprite->tile_x << 6;
+            current_x = position->x.w.i - 32;
 
-                position->velocity_y.v =
-                    ((target_y - current_y) << 16) / body->unk_A4.halves.low;
-            }
+            position->velocity_x.v =
+                ((target_x - current_x) << 16) / body->unk_A4.halves.low;
+            target_y = sprite->tile_y << 6;
+            current_y = position->y.w.i - 32;
+
+            position->velocity_y.v =
+                ((target_y - current_y) << 16) / body->unk_A4.halves.low;
             body->unk_A0.value =
                 (-rsin(body->unk_A4.halves.low * 292)) << 9;
         }
@@ -88,11 +89,8 @@ void advance_actor_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
     spend_actor_mp(actor, 5);
     advance_status_timers(actor);
 
-    {
-
-        if (g_dungeon_status.activity_counts.parts.pending_movement_count != 0) {
-            g_dungeon_status.activity_counts.parts.pending_movement_count--;
-        }
+    if (g_dungeon_status.activity_counts.parts.pending_movement_count != 0) {
+        g_dungeon_status.activity_counts.parts.pending_movement_count--;
     }
 
     actor_flags = (actor->flags1C);

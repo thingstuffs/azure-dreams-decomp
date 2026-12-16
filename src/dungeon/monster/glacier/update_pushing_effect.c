@@ -328,16 +328,14 @@ secondary_object:
             }
             world_coord = tile_x << 6;
         }
-        {
-            coord_base = world_coord + 0x20;
-            floor_x = coord_base & 0xFFE0;
-            world_coord = effect->tile_y << 6;
-            world_coord += 0x20;
-            floor_y = world_coord & 0xFFE0;
-            floor_height = (s16)sample_terrain_surface_height(floor_x, floor_y, motion->z.w.i);
-            if (motion->z.w.i < floor_height) {
-                motion->z.w.i += 0x10;
-            }
+        coord_base = world_coord + 0x20;
+        floor_x = coord_base & 0xFFE0;
+        world_coord = effect->tile_y << 6;
+        world_coord += 0x20;
+        floor_y = world_coord & 0xFFE0;
+        floor_height = (s16)sample_terrain_surface_height(floor_x, floor_y, motion->z.w.i);
+        if (motion->z.w.i < floor_height) {
+            motion->z.w.i += 0x10;
         }
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;

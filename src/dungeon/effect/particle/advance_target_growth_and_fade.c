@@ -40,6 +40,8 @@ void run_growing_target_effect(GrowingTargetSpellBody *effect_state, ObjectPosit
 {
     ActorRecord *actor;
     SpriteFrameState *actor_data;
+    ActorRecord *target_actor;
+    s16 height;
     void (*update)(Unk818DAD38Owner *, ObjectPosition *, SpriteFrameState *);
     void *resource_base;
     s32 actor_or_corner;
@@ -64,24 +66,20 @@ void run_growing_target_effect(GrowingTargetSpellBody *effect_state, ObjectPosit
     if ((effect_state->spell.context[0] & 0x80) == 0) {
         break;
     }
-    {
-        ActorRecord *target_actor;
-        s16 height;
 
-        height = (s16)get_spell_range(0x22);
-        target_actor = scan_actor_along_heading(actor,
-            actor_data->tile_x,
-            actor_data->tile_y,
-            actor->facing, height);
-        actor->target = target_actor;
-        if (target_actor == 0) {
-            actor->target_tile_x = actor_data->tile_x;
-            actor->target_tile_y = actor_data->tile_y;
-        } else {
-            prim = NODE_HEADER(target_actor)->sprite;
-            actor->target_tile_x = prim->tile_x;
-            actor->target_tile_y = prim->tile_y;
-        }
+    height = (s16)get_spell_range(0x22);
+    target_actor = scan_actor_along_heading(actor,
+        actor_data->tile_x,
+        actor_data->tile_y,
+        actor->facing, height);
+    actor->target = target_actor;
+    if (target_actor == 0) {
+        actor->target_tile_x = actor_data->tile_x;
+        actor->target_tile_y = actor_data->tile_y;
+    } else {
+        prim = NODE_HEADER(target_actor)->sprite;
+        actor->target_tile_x = prim->tile_x;
+        actor->target_tile_y = prim->tile_y;
     }
 
     motion->x.w.i = actor_header->position->x.w.i;
@@ -114,70 +112,67 @@ void run_growing_target_effect(GrowingTargetSpellBody *effect_state, ObjectPosit
     if (effect_state->ticks_left > 0) {
         break;
     }
-    {
-        actor_or_corner = 3;
-        update = advance_target_growth_and_fade;
-        resource_base = ribbon_sprite_entries;
-        do {
-            ObjectNodeHeader *burst_obj;
-            SpriteSourceEntry *entry;
-            s32 center_coord;
-            s32 corner_coord;
-            ObjectPosition *burst_position;
-            s32 prim_color;
+    actor_or_corner = 3;
+    update = advance_target_growth_and_fade;
+    resource_base = ribbon_sprite_entries;
+    do {
+        ObjectNodeHeader *burst_obj;
+        SpriteSourceEntry *entry;
+        s32 center_coord;
+        s32 corner_coord;
+        ObjectPosition *burst_position;
+        s32 prim_color;
 
-            burst_obj = allocate_list_node(0x312, &scene_object_list_anchor.next);
-            if (burst_obj != 0) {
-                register_node(burst_obj, project_sprite_chain);
-                prim = burst_obj->sprite;
-                burst_position = burst_obj->position;
-                burst_obj->update_callback = update;
-                center_coord = motion->x.w.i;
-                body = NODE_BODY(burst_obj);
-                if (actor_or_corner >> 1) {
-                    corner_coord = center_coord - 16;
-                } else {
-                    corner_coord = center_coord + 16;
-                }
-                burst_position->x.w.i = corner_coord;
-                burst_position = burst_obj->position;
-                center_coord = motion->y.w.i;
-                if ((actor_or_corner & 1) == 0) {
-                    burst_position->y.w.i = center_coord + 16;
-                    prim_color = 0xC00000;
-                } else {
-                    burst_position->y.w.i = center_coord - 16;
-                    prim_color = 0xC00000;
-                }
-                burst_obj->position->z.v =
-                    motion->z.v - 0x100000;
-                prim->scale_y = 0xC00;
-                prim->tpage_abr = 0x60;
-                {
-                    u16 prim_flags;
+        burst_obj = allocate_list_node(0x312, &scene_object_list_anchor.next);
+        if (burst_obj != 0) {
+            u16 prim_flags;
 
-                    prim_flags = prim->flags;
-                    prim_color |= 0xC000;
-                    prim_color |= 0xC0;
-                    prim->frame_entry = resource_base;
-                    prim->scale_x = 0;
-                    prim->color.word = prim_color;
-                    prim_flags |= 0xC;
-                    prim->flags = prim_flags;
-                }
-                entry = prim->frame_entry;
-                prim->source = entry->source;
-                prim->frame_index = 0;
-                prim->frame_ticks = 0;
-                child_state = body;
-                child_state->parent_effect = effect_state;
-                child_state->timer =
-                    actor->target ? 0x20 : 0xA;
-                child_state->state = 0;
+            register_node(burst_obj, project_sprite_chain);
+            prim = burst_obj->sprite;
+            burst_position = burst_obj->position;
+            burst_obj->update_callback = update;
+            center_coord = motion->x.w.i;
+            body = NODE_BODY(burst_obj);
+            if (actor_or_corner >> 1) {
+                corner_coord = center_coord - 16;
+            } else {
+                corner_coord = center_coord + 16;
             }
-            actor_or_corner--;
-        } while (actor_or_corner >= 0);
-    }
+            burst_position->x.w.i = corner_coord;
+            burst_position = burst_obj->position;
+            center_coord = motion->y.w.i;
+            if ((actor_or_corner & 1) == 0) {
+                burst_position->y.w.i = center_coord + 16;
+                prim_color = 0xC00000;
+            } else {
+                burst_position->y.w.i = center_coord - 16;
+                prim_color = 0xC00000;
+            }
+            burst_obj->position->z.v =
+                motion->z.v - 0x100000;
+            prim->scale_y = 0xC00;
+            prim->tpage_abr = 0x60;
+
+            prim_flags = prim->flags;
+            prim_color |= 0xC000;
+            prim_color |= 0xC0;
+            prim->frame_entry = resource_base;
+            prim->scale_x = 0;
+            prim->color.word = prim_color;
+            prim_flags |= 0xC;
+            prim->flags = prim_flags;
+            entry = prim->frame_entry;
+            prim->source = entry->source;
+            prim->frame_index = 0;
+            prim->frame_ticks = 0;
+            child_state = body;
+            child_state->parent_effect = effect_state;
+            child_state->timer =
+                actor->target ? 0x20 : 0xA;
+            child_state->state = 0;
+        }
+        actor_or_corner--;
+    } while (actor_or_corner >= 0);
     if (actor->target != 0) {
         ObjectNodeHeader *impact_obj;
         impact_obj = allocate_list_node(0x201, &scene_object_list_anchor.next);

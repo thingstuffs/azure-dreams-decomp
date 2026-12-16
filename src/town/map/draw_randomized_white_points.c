@@ -37,6 +37,8 @@ s32 draw_randomized_white_points(TownObjectRecord *object, ObjectPosition *coord
     while (1) {
         point_index = 0;
         do {
+            s32 base_radius;
+
             arena = render_state->draw_buffer;
             packet = arena->packetCursor;
             arena->packetCursor = packet + 1;
@@ -50,12 +52,10 @@ s32 draw_randomized_white_points(TownObjectRecord *object, ObjectPosition *coord
             angle = (s16)(random_value % 0x1000);
 
             x_scale = rsin(angle) >> 4;
-            {
-                s32 base_radius = object->work_97;
-                radius_offset = (point_index / 8) % 12 + 0x48;
-                scratch->position.vx =
-                    coords->x.w.i + ((x_scale * (base_radius + radius_offset)) >> 8);
-            }
+            base_radius = object->work_97;
+            radius_offset = (point_index / 8) % 12 + 0x48;
+            scratch->position.vx =
+                coords->x.w.i + ((x_scale * (base_radius + radius_offset)) >> 8);
 
             scratch->position.vy =
                 coords->y.w.i +

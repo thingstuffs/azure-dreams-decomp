@@ -109,17 +109,13 @@ void update_beldo_large_action_state(ActorRecord *obj_arg, ObjectPosition *conte
                 return;
             }
             if ((has_pending_actor_or_turn_action(actor_arg) << 0x10) != 0) {
-                {
-                    ObjectNodeHeader *previous_node;
-                    void *previous_body;
-                    ActorRecord *previous_actor;
+                void *previous_body;
+                ActorRecord *previous_actor;
 
-                    previous_node = primary_actor_record->previous_actor_header;
-                    previous_body = NODE_BODY(previous_node);
-                    previous_actor = previous_body;
-                    if ((check_entity_relation(actor_arg, previous_actor) << 0x10) != 0) {
-                        return;
-                    }
+                previous_body = NODE_BODY(primary_actor_record->previous_actor_header);
+                previous_actor = previous_body;
+                if ((check_entity_relation(actor_arg, previous_actor) << 0x10) != 0) {
+                    return;
                 }
             }
             update_actor_status_and_mp(actor_arg);

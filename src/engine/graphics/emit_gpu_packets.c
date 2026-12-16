@@ -28,17 +28,16 @@ void *emit_gpu_packets(u32 *ot, SpriteFrameState *source, DisplayCommand **ancho
         /* Keep empty_count live so the stop count is copied from it, not reloaded as a fresh constant. */
         stop_count = empty_count;
         do {
+            s32 next_count;
+            u8 payload_words;
+
             *(u32 *)entry = (*(u32 *)entry & length_mask) | (*ot & address_mask);
             *ot = (*ot & length_mask) | ((u32)entry & address_mask);
-            {
-                s32 next_count;
-                u8 payload_words;
-                next_count = packets_left;
-                payload_words = entry[3];
-                next_count = next_count - 1;
-                entry = entry + (payload_words << 2) + 4;
-                packets_left = next_count;
-            }
+            next_count = packets_left;
+            payload_words = entry[3];
+            next_count = next_count - 1;
+            entry = entry + (payload_words << 2) + 4;
+            packets_left = next_count;
         } while (packets_left != stop_count);
     }
 

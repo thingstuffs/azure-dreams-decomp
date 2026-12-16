@@ -195,16 +195,12 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
     case 2:
         launch_particle = 0;
         for (; launch_particle < 4; launch_particle++) {
-            {
-                s32 particle_direction;
-                s32 particle_color;
-                s32 random_value;
-                random_value = rand();
-                particle_color = 0x2020E0;
-                particle_size = (random_value & 0xFF) | 0x80;
-                particle_direction = effect->direction;
-                spawn_jittered_child_effect(NODE_HEADER(effect), particle_direction, particle_color, particle_size, 0, 0, 0);
-            }
+            s32 particle_color;
+            s32 random_value;
+            random_value = rand();
+            particle_color = 0x2020E0;
+            particle_size = (random_value & 0xFF) | 0x80;
+            spawn_jittered_child_effect(NODE_HEADER(effect), effect->direction, particle_color, particle_size, 0, 0, 0);
         }
         old_flight_angle = sprite->angle_z;
         flight_angle = old_flight_angle + 0x190;
@@ -464,16 +460,12 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
         impact_particle = 0;
         effect->timer = (u16) (effect->timer + 1);
         for (; impact_particle < 3; impact_particle++) {
-            {
-                s32 particle_direction;
-                s32 particle_color;
-                s32 random_value;
-                random_value = rand();
-                particle_color = 0x2020E0;
-                particle_size = (random_value & 0xFF) | 0x80;
-                particle_direction = effect->direction;
-                spawn_jittered_child_effect(NODE_HEADER(effect), particle_direction, particle_color, particle_size, 0, 0, 0);
-            }
+            s32 particle_color;
+            s32 random_value;
+            random_value = rand();
+            particle_color = 0x2020E0;
+            particle_size = (random_value & 0xFF) | 0x80;
+            spawn_jittered_child_effect(NODE_HEADER(effect), effect->direction, particle_color, particle_size, 0, 0, 0);
         }
         old_impact_angle = sprite->angle_z;
         impact_angle = old_impact_angle + 0x190;

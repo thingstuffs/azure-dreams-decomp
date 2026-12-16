@@ -38,6 +38,14 @@ void advance_item_use_and_cleanup(ActorRecord *action, ObjectPosition *motion, S
     u8 state;
     ActorRecord *target;
     SpriteFrameState *linked;
+    s16 timer_8;
+    s16 timer_7;
+    s16 timer_6;
+    u8 *model;
+    s16 timer_5;
+    s16 timer_4;
+    s16 timer_3;
+    s16 timer_2;
 
     is_special = 0;
     state = action->action_phase;
@@ -88,41 +96,40 @@ void advance_item_use_and_cleanup(ActorRecord *action, ObjectPosition *motion, S
         }
 
         if (*effect_slot != 0) {
+            s32 special_target;
+
             action->action_state_flags &= 0xFF7F;
-            {
-                s32 special_target;
 
-                special_target = is_special;
-                if (special_target != 0) {
-                    target = primary_actor_record;
-                    item->target = target;
-                    linked = NODE_HEADER(target)->sprite;
-                    item->target_tile_x = linked->tile_x;
-                    item->target_tile_y = linked->tile_y;
-                } else {
-                    u8 effect_id;
+            special_target = is_special;
+            if (special_target != 0) {
+                target = primary_actor_record;
+                item->target = target;
+                linked = NODE_HEADER(target)->sprite;
+                item->target_tile_x = linked->tile_x;
+                item->target_tile_y = linked->tile_y;
+            } else {
+                u8 effect_id;
 
-                    effect_id = *effect_slot;
-                    if (item_action_definitions[effect_id].kind == 2) {
-                        target = item->target;
-                        if (target != 0) {
-                            linked = NODE_HEADER(target)->sprite;
-                            item->target_tile_x = linked->tile_x;
-                            item->target_tile_y = linked->tile_y;
-                        }
-                    } else {
-                        s32 dx;
-                        s32 dy;
-
-                        target = scan_actor_along_heading(
-                            item, actor->tile_x, actor->tile_y,
-                            item->facing, 0x10);
-                        item->target = target;
-                        dx = abs(item->target_tile_x);
-                        dy = abs(item->target_tile_y);
-                        item->target_tile_x = dx;
-                        item->target_tile_y = dy;
+                effect_id = *effect_slot;
+                if (item_action_definitions[effect_id].kind == 2) {
+                    target = item->target;
+                    if (target != 0) {
+                        linked = NODE_HEADER(target)->sprite;
+                        item->target_tile_x = linked->tile_x;
+                        item->target_tile_y = linked->tile_y;
                     }
+                } else {
+                    s32 dx;
+                    s32 dy;
+
+                    target = scan_actor_along_heading(
+                        item, actor->tile_x, actor->tile_y,
+                        item->facing, 0x10);
+                    item->target = target;
+                    dx = abs(item->target_tile_x);
+                    dy = abs(item->target_tile_y);
+                    item->target_tile_x = dx;
+                    item->target_tile_y = dy;
                 }
             }
 
@@ -168,17 +175,13 @@ void advance_item_use_and_cleanup(ActorRecord *action, ObjectPosition *motion, S
         action->action_phase++;
 
     case 2:
-    {
-        s16 timer;
-
-        timer = action->action_timer;
-        action->action_timer = timer + 1;
-        if ((s16)timer < 8) {
+        timer_8 = action->action_timer;
+        action->action_timer = timer_8 + 1;
+        if ((s16)timer_8 < 8) {
             if (!(actor->flags & 0x8000)) {
                 return;
             }
         }
-    }
         next_state = action->action_phase;
         action->action_timer = 0;
         next_state++;
@@ -208,15 +211,12 @@ void advance_item_use_and_cleanup(ActorRecord *action, ObjectPosition *motion, S
 
     case 4:
         create_tracking_fade_sprite(action, motion, actor, item);
-        {
-            s16 timer;
 
-            timer = action->action_timer;
-            action->action_timer = timer + 1;
-            if ((s16)timer < 3) {
-                if (!(actor->flags & 0xE000)) {
-                    return;
-                }
+        timer_7 = action->action_timer;
+        action->action_timer = timer_7 + 1;
+        if ((s16)timer_7 < 3) {
+            if (!(actor->flags & 0xE000)) {
+                return;
             }
         }
         actor->flags |= 0x800;
@@ -225,15 +225,12 @@ void advance_item_use_and_cleanup(ActorRecord *action, ObjectPosition *motion, S
 
     case 5:
         actor->flags |= 0x800;
-        {
-            s16 timer;
 
-            timer = action->action_timer;
-            action->action_timer = timer + 1;
-            if ((s16)timer < 10) {
-                if (!(actor->flags & 0x8000)) {
-                    return;
-                }
+        timer_6 = action->action_timer;
+        action->action_timer = timer_6 + 1;
+        if ((s16)timer_6 < 10) {
+            if (!(actor->flags & 0x8000)) {
+                return;
             }
         }
         action->action_timer = 0;
@@ -259,21 +256,17 @@ void advance_item_use_and_cleanup(ActorRecord *action, ObjectPosition *motion, S
         if (actor->frameTable == hikewne_direction_frames) {
             return;
         }
-        {
-            u8 *model = hikewne_direction_frames;
+        model = hikewne_direction_frames;
 
-            (actor->frameTable) = model;
-            select_sprite_entry(actor,
-                model[((g_game_work.view.camera_rotation.parts.viewAngle + item->facing + 0x100) >> 9) & 7],
-                0);
-        }
+        (actor->frameTable) = model;
+        select_sprite_entry(actor,
+            model[((g_game_work.view.camera_rotation.parts.viewAngle + item->facing + 0x100) >> 9) & 7],
+            0);
         action->unk_9E = 0;
         action->height_offset.parts.high = -0x20;
         return;
 
     case 8:
-    {
-
         if ((g_dungeon_status.active_actor) != 0) {
             return;
         }
@@ -285,7 +278,6 @@ void advance_item_use_and_cleanup(ActorRecord *action, ObjectPosition *motion, S
         (*((u8 *)item + 0x6D))--;
         item->action_flags &= 0x7FFF;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
-    }
         return;
 
     case 16:
@@ -297,16 +289,12 @@ void advance_item_use_and_cleanup(ActorRecord *action, ObjectPosition *motion, S
         action->action_phase++;
 
     case 17:
-    {
-        s16 timer;
-
-        timer = action->action_timer;
-        action->action_timer = timer + 1;
-        if ((s16)timer < 8 &&
+        timer_5 = action->action_timer;
+        action->action_timer = timer_5 + 1;
+        if ((s16)timer_5 < 8 &&
             !(actor->flags & 0x8000)) {
             return;
         }
-    }
         next_state = action->action_phase;
         action->action_timer = 0;
         next_state++;
@@ -337,15 +325,12 @@ void advance_item_use_and_cleanup(ActorRecord *action, ObjectPosition *motion, S
 
     case 19:
         create_tracking_fade_sprite(action, motion, actor, item);
-        {
-            s16 timer;
 
-            timer = action->action_timer;
-            action->action_timer = timer + 1;
-            if ((s16)timer < 2 &&
-                !(actor->flags & 0xE000)) {
-                return;
-            }
+        timer_4 = action->action_timer;
+        action->action_timer = timer_4 + 1;
+        if ((s16)timer_4 < 2 &&
+            !(actor->flags & 0xE000)) {
+            return;
         }
         actor->flags |= 0x800;
         next_state = action->action_phase;
@@ -358,15 +343,12 @@ void advance_item_use_and_cleanup(ActorRecord *action, ObjectPosition *motion, S
         if ((action->action_timer) < 5) {
             create_tracking_fade_sprite(action, motion, actor, item);
         }
-        {
-            s16 timer;
 
-            timer = action->action_timer;
-            action->action_timer = timer + 1;
-            if ((s16)timer < 10 &&
-                !(actor->flags & 0x8000)) {
-                return;
-            }
+        timer_3 = action->action_timer;
+        action->action_timer = timer_3 + 1;
+        if ((s16)timer_3 < 10 &&
+            !(actor->flags & 0x8000)) {
+            return;
         }
         action->action_timer = 0;
         action->action_phase++;
@@ -380,26 +362,20 @@ void advance_item_use_and_cleanup(ActorRecord *action, ObjectPosition *motion, S
         }
         action->action_timer = 0;
         action->action_phase++;
-        {
 
-            (actor->frameTable) = hikewne_frame_set_17;
-            select_sprite_entry(actor,
-                *((u8 *)((((g_game_work.view.camera_rotation.parts.viewAngle + item->facing + 0x100) >> 9) & 7)
-                    + (u32)hikewne_frame_set_17)),
-                0);
-        }
+        (actor->frameTable) = hikewne_frame_set_17;
+        select_sprite_entry(actor,
+            *((u8 *)((((g_game_work.view.camera_rotation.parts.viewAngle + item->facing + 0x100) >> 9) & 7)
+                + (u32)hikewne_frame_set_17)),
+            0);
         return;
 
     case 22:
-    {
-        s16 timer;
-
-        timer = action->action_timer;
-        action->action_timer = timer + 1;
-        if ((s16)timer < 5) {
+        timer_2 = action->action_timer;
+        action->action_timer = timer_2 + 1;
+        if ((s16)timer_2 < 5) {
             return;
         }
-    }
         next_state = action->action_phase;
         action->action_timer = 0;
         next_state++;

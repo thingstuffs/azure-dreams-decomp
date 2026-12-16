@@ -13,6 +13,11 @@ extern void *familiar_record_slots[];
 
 /* Copy the indexed record into storage, clear its owner slot, and trigger an effect. */
 void store_recalled_familiar(s32 slot_table, ObjectPosition *unused_arg1, void *unused_arg2, ActorRecord *owner) {
+    s32 cleared_flags;
+    u8 flags_index;
+    DungeonItemEntry *slot_entry;
+    void **source_table;
+    u8 index_byte;
     s32 effect_mask;
     u8 effect_x;
     u8 effect_y;
@@ -30,25 +35,17 @@ void store_recalled_familiar(s32 slot_table, ObjectPosition *unused_arg1, void *
     void *unused_ptr2;
     void *unused_ptr3;
 
-    {
-        s32 cleared_flags;
-        u8 flags_index;
-        DungeonItemEntry *slot_entry;
-        void **source_table;
-        u8 index_byte;
-
-        slot_entry = ((FamiliarItemSlotView *)(((owner->unk_8A * 4) + slot_table)))->item;
-        flags_index = slot_entry->flags;
-        cleared_flags = flags_index & 0xDF;
-        flags_index &= 0x1F;
-        index_byte = (u8)flags_index;
-        saved_index = index_byte;
-        record_index = saved_index;
-        source_table = familiar_record_slots;
-        slot_entry->flags = (u8) cleared_flags;
-        record_slot = source_table + record_index;
-        source_record = *record_slot;
-    }
+    slot_entry = ((FamiliarItemSlotView *)(((owner->unk_8A * 4) + slot_table)))->item;
+    flags_index = slot_entry->flags;
+    cleared_flags = flags_index & 0xDF;
+    flags_index &= 0x1F;
+    index_byte = (u8)flags_index;
+    saved_index = index_byte;
+    record_index = saved_index;
+    source_table = familiar_record_slots;
+    slot_entry->flags = (u8) cleared_flags;
+    record_slot = source_table + record_index;
+    source_record = *record_slot;
     if ((get_entity_effect_value(source_record, STATUS_FROG) << 0x10) != 0) {
         source_record->species = (source_record->unk_A8);
     }

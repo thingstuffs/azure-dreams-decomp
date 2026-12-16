@@ -49,6 +49,9 @@ s32 apply_monster_equipment_item(ActorRecord *entity, DungeonItemEntry *target, 
     }
     compare_ptr = (u8 *) 0x9FFFFFFF;
     if ((u32) entity <= (u32) compare_ptr) {
+        u8 *node_offset;
+        u8 *result;
+
         if (entity->species != MONSTER_TROLL) {
             display_actor_item_status_message(entity, target);
             if (feed_actor_restore_mp(entity, (entity_action_selectors[entity->species] >> 4) & 3, 0) == 0) {
@@ -70,50 +73,39 @@ s32 apply_monster_equipment_item(ActorRecord *entity, DungeonItemEntry *target, 
         script = get_unused_text_buffer();
         entity_value = append_entity_display_text(entity, script);
         event_value = expand_text_control_codes(monster_equipment_lead_text, entity_value);
-        {
-            u8 *node_offset;
-            u8 *result;
 
-            external_entity_value = append_value_seven_suffix(event_value);
-            result = expand_text_control_codes(monster_equipment_space_text, external_entity_value);
-            node_offset = external_entity_value - 2;
-            external_entity_value = result;
-            result = append_item_name_with_value(target, external_entity_value);
-            {
+        external_entity_value = append_value_seven_suffix(event_value);
+        result = expand_text_control_codes(monster_equipment_space_text, external_entity_value);
+        node_offset = external_entity_value - 2;
+        external_entity_value = result;
+        result = append_item_name_with_value(target, external_entity_value);
 
-                entity_value = external_entity_value;
-                external_entity_value = result;
-                copy_fullwidth_vowel_bytes(node_offset, entity_value);
-            }
-            clear_byte_and_advance(expand_text_control_codes(monster_equipment_period, external_entity_value));
-        }
+        entity_value = external_entity_value;
+        external_entity_value = result;
+        copy_fullwidth_vowel_bytes(node_offset, entity_value);
+        clear_byte_and_advance(expand_text_control_codes(monster_equipment_period, external_entity_value));
         display_text_with_fullwidth_adjustment(script);
         clear_item_slot(target);
     } else {
+        u8 *node_offset;
+        u8 *result;
+
         script = get_unused_text_buffer();
         external_entity_value = append_entity_display_text(entity, script);
         external_event_value = expand_text_control_codes(monster_equipment_other_target_lead_text, external_entity_value);
-        {
-            u8 *node_offset;
-            u8 *result;
 
-            external_entity_value = append_value_seven_suffix(external_event_value);
-            result = expand_text_control_codes(monster_equipment_space_text, external_entity_value);
-            node_offset = external_entity_value - 2;
-            external_entity_value = result;
-            result = append_item_name_with_value(target, external_entity_value);
-            {
+        external_entity_value = append_value_seven_suffix(external_event_value);
+        result = expand_text_control_codes(monster_equipment_space_text, external_entity_value);
+        node_offset = external_entity_value - 2;
+        external_entity_value = result;
+        result = append_item_name_with_value(target, external_entity_value);
 
-                entity_value = external_entity_value;
-                external_entity_value = result;
-                copy_fullwidth_vowel_bytes(node_offset, entity_value);
-            }
-            clear_byte_and_advance(expand_text_control_codes(monster_equipment_period, external_entity_value));
-        }
+        entity_value = external_entity_value;
+        external_entity_value = result;
+        copy_fullwidth_vowel_bytes(node_offset, entity_value);
+        clear_byte_and_advance(expand_text_control_codes(monster_equipment_period, external_entity_value));
         display_text_with_fullwidth_adjustment(script);
     }
-    {
-        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
-    }
+    g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
     return 1;
 }

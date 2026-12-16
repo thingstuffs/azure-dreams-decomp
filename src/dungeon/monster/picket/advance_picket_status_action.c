@@ -38,6 +38,9 @@ void advance_picket_status_action(ActorRecord *in_action, ObjectPosition *in_con
     ActorRecord *actor = in_actor;
     DungeonGlobalStatus *input_state;
     s32 state;
+    s32 actor_flags;
+    u8 *anim_table_2;
+    u16 state_count;
 
     state = in_action->action_phase;
     switch (state) {
@@ -69,15 +72,13 @@ void advance_picket_status_action(ActorRecord *in_action, ObjectPosition *in_con
         }
 
         if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) == 0) {
-            {
-                u8 *anim_table;
+            u8 *anim_table;
 
-                anim_table = picket_status_action_frames;
-                (in_sprite->frameTable) = anim_table;
-                select_sprite_entry(in_sprite,
-                    anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
-                    0);
-            }
+            anim_table = picket_status_action_frames;
+            (in_sprite->frameTable) = anim_table;
+            select_sprite_entry(in_sprite,
+                anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                0);
 
             if (in_sprite->flags & 0x8000) {
                 break;
@@ -88,108 +89,91 @@ void advance_picket_status_action(ActorRecord *in_action, ObjectPosition *in_con
             return;
         }
 
-        {
-            s32 actor_flags;
+        input_state = &g_dungeon_status;
+        if (input_state->flags & 0x1000) {
+            return;
+        }
 
-            input_state = &g_dungeon_status;
-            if (input_state->flags & 0x1000) {
-                return;
-            }
-
-            if (actor->hp_delta != 0) {
-                if (begin_ready_actor_directional_action(in_action, context, in_sprite, 0) != 0) {
-                    return;
-                }
-            }
-
-            if (actor->mp == 0) {
-                if (input_state->flags & 0x2008) {
-                    return;
-                }
-                advance_actor_pending_action(in_action, context, in_sprite, actor);
-                return;
-            }
-
-            if ((has_pending_actor_or_turn_action(actor) << 16) != 0) {
-                return;
-            }
-
-            actor_flags = actor->flags1C;
-            if (actor_flags & 0x100) {
-                begin_pushed_actor_move(in_action, context, in_sprite, actor);
-                return;
-            }
-
-            if (actor_flags & 0x80000) {
-                begin_actor_move_to_target_facing(in_action, context, in_sprite, actor);
-                func_80174060(in_action, context, in_sprite, actor);
-                return;
-            }
-
-            if (actor->pending_turn_updates == 0) {
-                return;
-            }
-
-            if ((has_pending_actor_or_turn_action(actor) << 16) != 0) {
-                {
-                    ObjectNodeHeader *previous_node;
-                    void *previous_body;
-                    ActorRecord *previous_actor;
-
-                    previous_node = primary_actor_record->previous_actor_header;
-                    previous_body = NODE_BODY(previous_node);
-                    previous_actor = previous_body;
-                    if ((check_entity_relation(actor,
-                            previous_actor) << 16) != 0) {
-                        return;
-                    }
-                }
-            }
-
-            update_actor_status_and_mp(actor);
-            on_actor_status_updated(actor);
-
-            if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) != 0) {
-                SpriteFrameState *origin;
-                s8 coordinate;
-
-                origin = &reference_tile_object;
-                coordinate = ((in_sprite->room_index));
-                if ((((coordinate == origin->room_index) &&
-                            (coordinate >= 0)) ||
-                     (get_tile_chebyshev_distance(origin, in_sprite) < 2)) &&
-                    ((generate_random_value() & 7) == 0)) {
-                    clear_slots_of_type(actor, STATUS_SLEEP);
-                }
-            }
-
-            if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) != 0) {
+        if (actor->hp_delta != 0) {
+            if (begin_ready_actor_directional_action(in_action, context, in_sprite, 0) != 0) {
                 return;
             }
         }
 
-        {
-            u8 *anim_table;
-
-            anim_table = picket_status_action_frames;
-            (in_sprite->frameTable) = anim_table;
-            select_sprite_entry(in_sprite,
-                anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
-                0);
+        if (actor->mp == 0) {
+            if (input_state->flags & 0x2008) {
+                return;
+            }
+            advance_actor_pending_action(in_action, context, in_sprite, actor);
+            return;
         }
+
+        if ((has_pending_actor_or_turn_action(actor) << 16) != 0) {
+            return;
+        }
+
+        actor_flags = actor->flags1C;
+        if (actor_flags & 0x100) {
+            begin_pushed_actor_move(in_action, context, in_sprite, actor);
+            return;
+        }
+
+        if (actor_flags & 0x80000) {
+            begin_actor_move_to_target_facing(in_action, context, in_sprite, actor);
+            func_80174060(in_action, context, in_sprite, actor);
+            return;
+        }
+
+        if (actor->pending_turn_updates == 0) {
+            return;
+        }
+
+        if ((has_pending_actor_or_turn_action(actor) << 16) != 0) {
+            void *previous_body;
+            ActorRecord *previous_actor;
+
+            previous_body = NODE_BODY(primary_actor_record->previous_actor_header);
+            previous_actor = previous_body;
+            if ((check_entity_relation(actor,
+                    previous_actor) << 16) != 0) {
+                return;
+            }
+        }
+
+        update_actor_status_and_mp(actor);
+        on_actor_status_updated(actor);
+
+        if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) != 0) {
+            SpriteFrameState *origin;
+            s8 coordinate;
+
+            origin = &reference_tile_object;
+            coordinate = ((in_sprite->room_index));
+            if ((((coordinate == origin->room_index) &&
+                        (coordinate >= 0)) ||
+                 (get_tile_chebyshev_distance(origin, in_sprite) < 2)) &&
+                ((generate_random_value() & 7) == 0)) {
+                clear_slots_of_type(actor, STATUS_SLEEP);
+            }
+        }
+
+        if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) != 0) {
+            return;
+        }
+
+        anim_table_2 = picket_status_action_frames;
+        (in_sprite->frameTable) = anim_table_2;
+        select_sprite_entry(in_sprite,
+            anim_table_2[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            0);
 
         if (in_sprite->flags & 0x8000) {
             break;
         }
 
-        {
-            DungeonGlobalStatus *system_state = &g_dungeon_status;
-            u16 state_count;
-
-            state_count = system_state->activity_counts.parts.pending_action_count;
-            state_count++;
-            system_state->activity_counts.parts.pending_action_count = state_count;
-        }
+        state_count = g_dungeon_status.activity_counts.parts.pending_action_count;
+        state_count++;
+        g_dungeon_status.activity_counts.parts.pending_action_count = state_count;
         in_action->action_phase++;
         return;
     case 2:
@@ -209,12 +193,8 @@ void advance_picket_status_action(ActorRecord *in_action, ObjectPosition *in_con
         if (!(in_sprite->flags & 0xE000)) {
             return;
         }
-        {
-            DungeonGlobalStatus *system_state;
 
-            system_state = &g_dungeon_status;
-            system_state->activity_counts.parts.pending_action_count--;
-        }
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
         break;
     default:
         return;

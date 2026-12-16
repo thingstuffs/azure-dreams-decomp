@@ -17,6 +17,7 @@
 /* Draw the current frame, swap draw buffers, and wait for optional vertical synchronization. */
 void render_object_scene_frame(void)
 {
+    GpuContext *frame;
     GpuContext *next_buffer;
 
     PutDispEnv(&g_game_work.draw_buffer->disp);
@@ -33,10 +34,8 @@ void render_object_scene_frame(void)
     }
     g_game_work.draw_buffer = next_buffer;
     ClearOTagR(next_buffer->orderTag, 0x218);
-    {
-        GpuContext *frame = g_game_work.draw_buffer;
-        frame->packetCursor = frame->packets;
-    }
+    frame = g_game_work.draw_buffer;
+    frame->packetCursor = frame->packets;
     tick_screen_fade_slots();
     update_active_nodes();
     flush_sprite_resource_slots();

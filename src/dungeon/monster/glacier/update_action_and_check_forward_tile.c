@@ -53,6 +53,8 @@ void update_action_and_check_forward_tile(ActorRecord *actor, ObjectPosition *mo
     SpriteFrameState *owner;
     GlacierDirectionOffset *directions;
     s32 spin_angle;
+    s16 spin_timer;
+    s16 spin_timer_2;
 
 #define motion motion
 
@@ -201,15 +203,15 @@ void update_action_and_check_forward_tile(ActorRecord *actor, ObjectPosition *mo
         set_record_integer_tile_center(motion, animation->tile_x, animation->tile_y);
 
         if (animation->frameTable != glacier_direction_frames) {
+            u8 *facing_frames;
+
             (animation->frameTable) = glacier_direction_frames;
             animation->flags &= 0xF7FF;
-            {
-                u8 *facing_frames = animation->frameTable;
-                select_sprite_entry(animation,
-                    facing_frames
-                        [((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
-                    0);
-            }
+            facing_frames = animation->frameTable;
+            select_sprite_entry(animation,
+                facing_frames
+                    [((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+                0);
         }
         actor->action_timer = 0;
         if (actor->unk_AC.parts.action_marker == 0) {
@@ -220,8 +222,7 @@ void update_action_and_check_forward_tile(ActorRecord *actor, ObjectPosition *mo
         return;
 
     case 3:
-    {
-        s16 spin_timer = actor->action_timer + 1;
+        spin_timer = actor->action_timer + 1;
 
         actor->action_timer = spin_timer;
         if ((spin_timer & 3) == 0) {
@@ -234,7 +235,6 @@ void update_action_and_check_forward_tile(ActorRecord *actor, ObjectPosition *mo
             }
             entity->facing = spin_angle;
         }
-    }
         if (actor->action_timer != 0x13) {
             return;
         }
@@ -278,11 +278,10 @@ void update_action_and_check_forward_tile(ActorRecord *actor, ObjectPosition *mo
         return;
 
     case 7:
-    {
-        s16 spin_timer = actor->action_timer + 1;
+        spin_timer_2 = actor->action_timer + 1;
 
-        actor->action_timer = spin_timer;
-        if ((spin_timer & 3) == 0) {
+        actor->action_timer = spin_timer_2;
+        if ((spin_timer_2 & 3) == 0) {
 
             spin_angle = entity->facing;
             spin_angle += 0x200;
@@ -292,7 +291,6 @@ void update_action_and_check_forward_tile(ActorRecord *actor, ObjectPosition *mo
             }
             entity->facing = spin_angle;
         }
-    }
         if (actor->action_timer != 0x13) {
             return;
         }

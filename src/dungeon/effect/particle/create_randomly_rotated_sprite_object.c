@@ -178,6 +178,7 @@ void expire_counted_child_effect(TimedTransformCopyEffectBody *counter_state) {
 /* Draw a red ring around the effect center using eight projected polylines. */
 s32 draw_red_triangle_fan(TimedTransformCopyEffectBody *effect, ObjectPosition *center)
 {
+    s32 result;
     ProjectedQuadScratch *scratch = PROJECTED_QUAD_SCRATCH;
     GpuContext *initial_context;
     s32 base_height;
@@ -190,6 +191,8 @@ s32 draw_red_triangle_fan(TimedTransformCopyEffectBody *effect, ObjectPosition *
     initial_context = ot_ctx->draw_buffer;
     scratch->ordering_table = &initial_context->orderTag[GPU_ORDER_DEPTH_BASE];
     for (;;) {
+        ObjectNodeHeader *next_effect;
+
         base_height = effect->frame;
         scratch->vertices[0].vz = scratch->vertices[1].vz =
             scratch->vertices[2].vz = center->z.w.i;
@@ -198,6 +201,10 @@ s32 draw_red_triangle_fan(TimedTransformCopyEffectBody *effect, ObjectPosition *
         angle_step = 0x100;
 
         for (segment = 0; segment < 8; segment++) {
+            SVECTOR *start_vertex;
+            SVECTOR *mid_vertex;
+            SVECTOR *end_vertex;
+            SpriteScratchScreenPoint *screen_start;
             GpuContext *render_context;
             s32 end_y_scaled;
             ThreePointLinePacket *polyline;
@@ -240,22 +247,18 @@ s32 draw_red_triangle_fan(TimedTransformCopyEffectBody *effect, ObjectPosition *
                 (((rcos(start_angle) >> 4) * radius) >> 8));
             scratch->vertices[1].vy = (s16)(center->y.w.i +
                 (((rcos(mid_angle) >> 4) * radius) >> 8));
-            {
 
-                end_y_scaled = (rcos(end_angle) >> 4) * radius;
-                base_height = end_y_scaled >> 8;
-                scratch->vertices[2].vy = (s16)(center->y.w.i + base_height);
-            }
+            end_y_scaled = (rcos(end_angle) >> 4) * radius;
+            base_height = end_y_scaled >> 8;
+            scratch->vertices[2].vy = (s16)(center->y.w.i + base_height);
 
-            {
-                SVECTOR *start_vertex = &scratch->vertices[0];
-                SVECTOR *mid_vertex = &scratch->vertices[1];
-                SVECTOR *end_vertex = &scratch->vertices[2];
-                SpriteScratchScreenPoint *screen_start = &scratch->screen[0];
-                scratch->ot_index = func_80065530(
-                    start_vertex, mid_vertex, end_vertex, screen_start, &scratch->screen[1], &scratch->screen[2],
-                    &scratch->depth_cue, &scratch->gte_flag);
-            }
+            start_vertex = &scratch->vertices[0];
+            mid_vertex = &scratch->vertices[1];
+            end_vertex = &scratch->vertices[2];
+            screen_start = &scratch->screen[0];
+            scratch->ot_index = func_80065530(
+                start_vertex, mid_vertex, end_vertex, screen_start, &scratch->screen[1], &scratch->screen[2],
+                &scratch->depth_cue, &scratch->gte_flag);
 
             polyline->x0 = scratch->screen[0].x;
             polyline->y0 = scratch->screen[0].y;
@@ -264,42 +267,31 @@ s32 draw_red_triangle_fan(TimedTransformCopyEffectBody *effect, ObjectPosition *
             polyline->x2 = scratch->screen[2].x;
             polyline->y2 = scratch->screen[2].y;
 
-            {
-                u32 otz = scratch->ot_index;
+            if (scratch->ot_index < 0x1E0) {
+                GpuContext *draw_context;
+                DR_MODE *tpage;
 
-                if (otz < 0x1E0) {
-                    DR_MODE *tpage;
+                addPrim(scratch->ordering_table + scratch->ot_index, polyline);
 
-                    addPrim(scratch->ordering_table + scratch->ot_index, polyline);
+                draw_context = ot_ctx->draw_buffer;
+                tpage = draw_context->packetCursor;
+                draw_context->packetCursor = tpage + 1;
+                SetDrawMode(tpage, 0, 0, GetTPage(0, 1, 0, 0) & 0xFFFF, 0);
 
-                    {
-                        GpuContext *draw_context;
-
-                        draw_context = ot_ctx->draw_buffer;
-                        tpage = draw_context->packetCursor;
-                        draw_context->packetCursor = tpage + 1;
-                    }
-                    SetDrawMode(tpage, 0, 0, GetTPage(0, 1, 0, 0) & 0xFFFF, 0);
-
-                    addPrim(scratch->ordering_table + scratch->ot_index, tpage);
-                }
+                addPrim(scratch->ordering_table + scratch->ot_index, tpage);
             }
 
         }
 
-        {
-            ObjectNodeHeader *next_effect = NODE_HEADER(effect)->chain_next;
-            if (next_effect == 0) {
-                break;
-            }
-            effect = NODE_BODY(next_effect);
-            center = next_effect->position;
+        next_effect = NODE_HEADER(effect)->chain_next;
+        if (next_effect == 0) {
+            break;
         }
+        effect = NODE_BODY(next_effect);
+        center = next_effect->position;
     }
-    {
-        s32 result = 0;
-        return result;
-    }
+    result = 0;
+    return result;
 }
 
 /* Creates an object with copied data, an adjusted field, and initialized arguments. */
@@ -443,6 +435,13 @@ void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state
     s32 adjusted_z;
     EffectTargetPosition *target_pos;
     ActorRecord *spawned_effect;
+    SpriteFrameState *node;
+    u32 offset;
+    ActorRecord *height_node;
+    s32 tile_coord;
+    s32 delta_x;
+    s32 delta_y;
+    s32 delta_z;
 
     state = effect_state;
     motion = effect_motion;
@@ -453,15 +452,13 @@ void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state
     switch (state_id) {
     case 0:
         origin = &reference_tile_object;
-        {
-            SpriteFrameState *node = NODE_HEADER(owner)->sprite;
-            u32 offset = (primary_actor_record->facing >> 8) & 0xE;
+        node = NODE_HEADER(owner)->sprite;
+        offset = (primary_actor_record->facing >> 8) & 0xE;
 
-            owner->facing = get_rounded_facing_and_rounding_flag(
-                node->tile_x, node->tile_y,
-                origin->tile_x + dir_step_x[offset >> 1],
-                origin->tile_y + dir_step_y[offset >> 1], &scratch.result);
-        }
+        owner->facing = get_rounded_facing_and_rounding_flag(
+            node->tile_x, node->tile_y,
+            origin->tile_x + dir_step_x[offset >> 1],
+            origin->tile_y + dir_step_y[offset >> 1], &scratch.result);
         state->timer = 0;
         state->spell.phase++;
         state->direction = (owner->facing >> 9) & 7;
@@ -494,36 +491,30 @@ void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state
         target_pos = &scratch.work;
                         /* This expression is intentionally kept in its retail form. */
         if ((owner_data->flags | 0x2000) != 0) {
+            short *x_table;
+            short *y_table;
             SpriteFrameState *position_base = &reference_tile_object;
             ActorRecord *direction_node = primary_actor_record;
 
-            {
-                short *x_table = dir_step_x;
-                direction_bits = (u16)direction_node->facing;
-                state->x = position_base->tile_x +
-                    x_table[((u32)direction_bits >> 9) & 7];
-            }
-            {
-                short *y_table = dir_step_y;
-                direction_bits = (u16)direction_node->facing;
-                state->y = position_base->tile_y +
-                    y_table[((u32)direction_bits >> 9) & 7];
-            }
+            x_table = dir_step_x;
+            direction_bits = (u16)direction_node->facing;
+            state->x = position_base->tile_x +
+                x_table[((u32)direction_bits >> 9) & 7];
+            y_table = dir_step_y;
+            direction_bits = (u16)direction_node->facing;
+            state->y = position_base->tile_y +
+                y_table[((u32)direction_bits >> 9) & 7];
         } else {
             state->x = reference_tile_object.tile_x + dir_step_x[state->direction];
             state->y = reference_tile_object.tile_y + dir_step_y[state->direction];
         }
-        {
-            ActorRecord *height_node;
-            s32 tile_coord;
 
-            tile_coord = state->x;
-            target_pos->x.w.i = tile_coord * 64 + 0x20;
-            tile_coord = state->y;
-            height_node = primary_actor_record;
-            target_pos->y.w.i = tile_coord * 64 + 0x20;
-            target_pos->z.w.i = height_node->ground_height - 0x20;
-        }
+        tile_coord = state->x;
+        target_pos->x.w.i = tile_coord * 64 + 0x20;
+        tile_coord = state->y;
+        height_node = primary_actor_record;
+        target_pos->y.w.i = tile_coord * 64 + 0x20;
+        target_pos->z.w.i = height_node->ground_height - 0x20;
         target_pos->z.w.i = get_surface_height_at_record(target_pos);
         state->z = target_pos->z.w.i;
         get_offset_map_cell_value_and_flags(state->x - 1, state->y, 0, &scratch.map_flags);
@@ -540,27 +531,18 @@ void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state
             }
             state->spell.phase++;
         }
-        {
-            s32 delta_x;
-            s32 delta_y;
-            s32 delta_z;
 
-            delta_x = target_pos->x.w.i - motion->x.w.i;
-            delta_x = abs(delta_x);
-            scratch.probe.vx = delta_x;
-            delta_y = target_pos->y.w.i - motion->y.w.i;
-            delta_y = abs(delta_y);
-            scratch.probe.vy = delta_y;
-            {
-                s32 motion_z;
+        delta_x = target_pos->x.w.i - motion->x.w.i;
+        delta_x = abs(delta_x);
+        scratch.probe.vx = delta_x;
+        delta_y = target_pos->y.w.i - motion->y.w.i;
+        delta_y = abs(delta_y);
+        scratch.probe.vy = delta_y;
 
-                delta_z = target_pos->z.w.i;
-                motion_z = motion->z.w.i;
-                delta_z -= motion_z;
-            }
-            delta_z = abs(delta_z);
-            scratch.probe.vz = delta_z;
-        }
+        delta_z = target_pos->z.w.i;
+        delta_z -= motion->z.w.i;
+        delta_z = abs(delta_z);
+        scratch.probe.vz = delta_z;
         state->duration = 12;
         motion->velocity_x.v = (target_pos->x.v - motion->x.v) / state->duration;
         motion->velocity_y.v = (target_pos->y.v - motion->y.v) / state->duration;

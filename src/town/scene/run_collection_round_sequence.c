@@ -267,32 +267,30 @@ void run_collection_round_sequence(TownCollectionSequence *sequence) {
             item = sequence->targets[height_or_index];
             target = NODE_BODY(item);
             item_flags = target->flags;
-            {
-                /* Reusing this word for Y and the sound ID preserves the ordering of the position loads. */
-                coord_or_sound = (s32) item->position;
-                if (!(item_flags & 3)) {
-                    s32 distance_x;
-                    s32 delta_x;
+            /* Reusing this word for Y and the sound ID preserves the ordering of the position loads. */
+            coord_or_sound = (s32) item->position;
+            if (!(item_flags & 3)) {
+                s32 distance_x;
+                s32 delta_x;
 
-                    delta_x = ((ObjectPosition *)coord_or_sound)->x.w.i;
-                    coord_delta = position->x.w.i;
-                    delta_x -= coord_delta;
-                    coord_delta = ((ObjectPosition *)coord_or_sound)->y.w.i;
-                    coord_or_sound = position->y.w.i;
-                    distance_x = __builtin_abs(delta_x);
-                    coord_delta -= coord_or_sound;
-                    if (coord_delta < 0) {
-                        coord_delta = -coord_delta;
+                delta_x = ((ObjectPosition *)coord_or_sound)->x.w.i;
+                coord_delta = position->x.w.i;
+                delta_x -= coord_delta;
+                coord_delta = ((ObjectPosition *)coord_or_sound)->y.w.i;
+                coord_or_sound = position->y.w.i;
+                distance_x = __builtin_abs(delta_x);
+                coord_delta -= coord_or_sound;
+                if (coord_delta < 0) {
+                    coord_delta = -coord_delta;
+                }
+                if ((distance_x + coord_delta) < 0x20) {
+                    target->flags = (u16) (item_flags | 1);
+                    round_counts[sequence->round_index]++;
+                    coord_or_sound = 0x703;
+                    if (round_counts[sequence->round_index] < 7) {
+                        coord_or_sound = 0x702;
                     }
-                    if ((distance_x + coord_delta) < 0x20) {
-                        target->flags = (u16) (item_flags | 1);
-                        round_counts[sequence->round_index]++;
-                        coord_or_sound = 0x703;
-                        if (round_counts[sequence->round_index] < 7) {
-                            coord_or_sound = 0x702;
-                        }
-                        func_80058F88(coord_or_sound, item, item_flags);
-                    }
+                    func_80058F88(coord_or_sound, item, item_flags);
                 }
             }
         }

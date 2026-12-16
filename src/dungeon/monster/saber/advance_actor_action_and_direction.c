@@ -42,13 +42,9 @@ void advance_actor_action_and_direction(ActorRecord *action, ObjectPosition *con
         select_sprite_entry(sprite_in,
             saber_direction_frames_2[((g_game_work.view.camera_rotation.parts.viewAngle + actor_in->facing + 0x100) >> 9) & 7],
             0);
-        {
-            DungeonGlobalStatus *counter_base;
 
-            counter_base = &g_dungeon_status;
-            counter_base->activity_counts.parts.pending_action_count =
-                counter_base->activity_counts.parts.pending_action_count - 1;
-        }
+        g_dungeon_status.activity_counts.parts.pending_action_count =
+            g_dungeon_status.activity_counts.parts.pending_action_count - 1;
         action->action_phase++;
         return;
 
@@ -87,18 +83,14 @@ void advance_actor_action_and_direction(ActorRecord *action, ObjectPosition *con
                 return;
             }
             if ((has_pending_actor_or_turn_action(actor_in) << 16) != 0) {
-                {
-                    ObjectNodeHeader *previous_node;
-                    void *previous_body;
-                    ActorRecord *previous_actor;
+                void *previous_body;
+                ActorRecord *previous_actor;
 
-                    previous_node = primary_actor_record->previous_actor_header;
-                    previous_body = NODE_BODY(previous_node);
-                    previous_actor = previous_body;
-                    if ((check_entity_relation(actor_in,
-                            previous_actor) << 16) != 0) {
-                        return;
-                    }
+                previous_body = NODE_BODY(primary_actor_record->previous_actor_header);
+                previous_actor = previous_body;
+                if ((check_entity_relation(actor_in,
+                        previous_actor) << 16) != 0) {
+                    return;
                 }
             }
             update_actor_status_and_mp(actor_in);

@@ -6,6 +6,7 @@
 /* Select a random eligible dungeon item and initialize its parameters. */
 s32 select_random_replacement_item(DungeonItemEntry *selection, ActorRecord *actor)
 {
+    ItemRecord *records_3;
     ItemCategory *item_category_table;
     ItemCategory *candidate_category;
     s32 retries_left;
@@ -18,13 +19,13 @@ s32 select_random_replacement_item(DungeonItemEntry *selection, ActorRecord *act
 
     accepted = 0;
     retries_left = 15;
-    {
-        ItemRecord *records = item_category_groups[selection->kind].records;
-        original_class = records[selection->subtype].flags & 0x3000;
-    }
+    records_3 = item_category_groups[selection->kind].records;
+    original_class = records_3[selection->subtype].flags & 0x3000;
     item_category_table = item_category_groups;
 
     for (; retries_left >= 0; retries_left--) {
+        ItemRecord *records_2;
+
         category_index = random_dungeon_range_16(1, 19);
         candidate_category = (ItemCategory *)((u32)((u8)category_index * sizeof(ItemCategory))
             + (unsigned long)item_category_table);
@@ -34,11 +35,9 @@ s32 select_random_replacement_item(DungeonItemEntry *selection, ActorRecord *act
         }
 
         item_index = random_dungeon_range_16(1, (u16)(candidate_category->count - 1));
-        {
-            ItemRecord *records = candidate_category->records;
-            if (records[(u8)item_index].flags & 0x10) {
-                continue;
-            }
+        records_2 = candidate_category->records;
+        if (records_2[(u8)item_index].flags & 0x10) {
+            continue;
         }
 
         /*

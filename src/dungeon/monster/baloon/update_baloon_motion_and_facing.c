@@ -25,6 +25,7 @@ struct SpriteFrameState;
  * action state 24. */
 void update_baloon_motion_and_facing(ActorRecord *object_arg, ObjectPosition *motion_arg, SpriteFrameState *part_arg)
 {
+    s16 old_state;
     ActorRecord *base = object_arg;
     ActorActionHandler first_callback;
     ActorActionHandler dispatch_callback;
@@ -38,31 +39,27 @@ void update_baloon_motion_and_facing(ActorRecord *object_arg, ObjectPosition *mo
     if (g_dungeon_status.flags & 0x2000) {
         first_callback = object_arg->unk_8C.handler;
         if (first_callback == (ActorActionHandler)baloon_action_resume_address) {
-            {
-                void *entry_obj = object_arg;
+            void *entry_obj = object_arg;
 
-                first_callback(entry_obj, motion_arg, part_arg, entry_obj);
-            }
+            first_callback(entry_obj, motion_arg, part_arg, entry_obj);
             return;
         }
         object_arg->movement_queue_state &= 0x7F;
         return;
     }
 
-    {
-        s16 old_state = object_arg->pending_turn_updates;
+    old_state = object_arg->pending_turn_updates;
 
-        if (refresh_actor_facing_and_lifecycle(object_arg, motion_arg, part_arg, object_arg) != 0) {
-            return;
-        }
-        dispatch_callback = object_arg->unk_8C.handler;
-        if (dispatch_callback != 0) {
-            dispatch_callback(object_arg, motion_arg, part_arg, object_arg);
-        }
-        baloon_callbacks[object_arg->action_id](object_arg, motion_arg, part_arg, object_arg);
-        if (old_state != object_arg->pending_turn_updates) {
-            try_move_actor_to_valid_position(object_arg, motion_arg, part_arg, object_arg);
-        }
+    if (refresh_actor_facing_and_lifecycle(object_arg, motion_arg, part_arg, object_arg) != 0) {
+        return;
+    }
+    dispatch_callback = object_arg->unk_8C.handler;
+    if (dispatch_callback != 0) {
+        dispatch_callback(object_arg, motion_arg, part_arg, object_arg);
+    }
+    baloon_callbacks[object_arg->action_id](object_arg, motion_arg, part_arg, object_arg);
+    if (old_state != object_arg->pending_turn_updates) {
+        try_move_actor_to_valid_position(object_arg, motion_arg, part_arg, object_arg);
     }
 
     motion_arg->x.v += motion_arg->velocity_x.v;
@@ -139,15 +136,15 @@ void update_baloon_motion_and_facing(ActorRecord *object_arg, ObjectPosition *mo
 
             if (!(part_arg->flags & 0x40) &&
                 part_arg->frameTable == baloon_default_frames) {
+                u16 bob_frame;
+
                 if (SPRITE_FRAME_PAIR(part_arg) == 0x400) {
                     object_arg->unk_9E = 0;
                 }
-                {
-                    u16 bob_frame = object_arg->unk_9E;
+                bob_frame = object_arg->unk_9E;
 
-                    object_arg->unk_9E = bob_frame + 1;
-                    object_arg->unk_A0.value = -rsin((s16)bob_frame * 0xC3) << 7;
-                }
+                object_arg->unk_9E = bob_frame + 1;
+                object_arg->unk_A0.value = -rsin((s16)bob_frame * 0xC3) << 7;
             }
             if (!(object_arg->action_state_flags & 8)) {
                 height_adjust = -0x20;
@@ -195,15 +192,15 @@ void update_baloon_motion_and_facing(ActorRecord *object_arg, ObjectPosition *mo
         } else {
             if (!(part_arg->flags & 0x40) &&
                 part_arg->frameTable == baloon_default_frames) {
+                u16 bob_frame;
+
                 if (SPRITE_FRAME_PAIR(part_arg) == 0x400) {
                     object_arg->unk_9E = 0;
                 }
-                {
-                    u16 bob_frame = object_arg->unk_9E;
+                bob_frame = object_arg->unk_9E;
 
-                    object_arg->unk_9E = bob_frame + 1;
-                    object_arg->unk_A0.value = -rsin((s16)bob_frame * 0xC3) << 7;
-                }
+                object_arg->unk_9E = bob_frame + 1;
+                object_arg->unk_A0.value = -rsin((s16)bob_frame * 0xC3) << 7;
             }
             if (!(object_arg->action_state_flags & 8)) {
                 height_adjust = -0x20;

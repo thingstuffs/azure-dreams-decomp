@@ -241,6 +241,7 @@ void build_and_enqueue_five_translucent_quads_between_interpolated_points(FivePo
 
     scratch->ordering_table = &gfx->orderTag[GPU_ORDER_DEPTH_BASE];
     do {
+        u16 start_x;
         GpuContext **gfx_pool = &gfx_slot->draw_buffer;
         POLY_G4 *packet;
         DR_MODE *mode_packet;
@@ -267,12 +268,10 @@ void build_and_enqueue_five_translucent_quads_between_interpolated_points(FivePo
         packet->green3 = shape->green;
         packet->blue3 = shape->blue;
 
-        {
-            u16 start_x = (u16)shape->x[edge].w.i;
+        start_x = (u16)shape->x[edge].w.i;
 
-            scratch->vertices[2].vx = start_x;
-            scratch->vertices[0].vx = start_x;
-        }
+        scratch->vertices[2].vx = start_x;
+        scratch->vertices[0].vx = start_x;
 
         coord_delta = shape->x[(edge + 2) % 5].v - shape->x[edge].v;
         scratch->step_x = coord_delta;
@@ -326,6 +325,7 @@ void build_and_enqueue_five_translucent_quads_between_interpolated_points(FivePo
 
         depth = scratch->ot_index;
         if (depth < 0x1E0) {
+            u32 packet_depth;
             u32 addr_mask = 0x00FFFFFF;
             u32 length_mask = 0xFF000000;
 
@@ -342,14 +342,12 @@ void build_and_enqueue_five_translucent_quads_between_interpolated_points(FivePo
 
             mode_packet->tag = (mode_packet->tag & length_mask) |
                 (scratch->ordering_table[scratch->ot_index] & addr_mask);
-            {
-                u32 packet_depth = scratch->ot_index;
+            packet_depth = scratch->ot_index;
 
-                mode_packet = (DR_MODE *)((u32)mode_packet & addr_mask);
-                scratch->ordering_table[packet_depth] =
-                    (scratch->ordering_table[packet_depth] & length_mask) |
-                    (u32)mode_packet;
-            }
+            mode_packet = (DR_MODE *)((u32)mode_packet & addr_mask);
+            scratch->ordering_table[packet_depth] =
+                (scratch->ordering_table[packet_depth] & length_mask) |
+                (u32)mode_packet;
         }
 
         edge++;
@@ -436,11 +434,8 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect_in, ObjectPositio
         radial_y = origin->y.v +
             ((row_off * effect->scale) << 8);
         target_y = radial_y;
-        {
-            GpuContext **pool = &context_slot->draw_buffer;
-            quad = (*pool)->packetCursor;
-            (*pool)->packetCursor = quad + 1;
-        }
+        quad = context_slot->draw_buffer->packetCursor;
+        context_slot->draw_buffer->packetCursor = quad + 1;
         setlen(quad, 8);
         quad->code = 0x3A;
         quad->red0 = effect->red;
@@ -507,6 +502,8 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect_in, ObjectPositio
         quad->y3 = scratch->screen[3].y;
         link = (u32 *)scratch->ot_index;
         if ((u32)link < 0x1E0U) {
+            GpuContext *ctx;
+
             ot_slot = (u32)link << 2;
             angle_x_or_mask = (s32)0xFF000000;
             ot_slot += (unsigned long)scratch->ordering_table;
@@ -515,11 +512,9 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect_in, ObjectPositio
             link = (u32 *)((u32)link << 2);
             link = (u32 *)((u8 *)link + (unsigned long)scratch->ordering_table);
             *link = (*link & (u32)angle_x_or_mask) | ((u32)quad & 0xFFFFFF);
-            {
-                GpuContext *ctx = context_slot->draw_buffer;
-                mode = ctx->packetCursor;
-                ctx->packetCursor = mode + 1;
-            }
+            ctx = context_slot->draw_buffer;
+            mode = ctx->packetCursor;
+            ctx->packetCursor = mode + 1;
             SetDrawMode(mode, 0, 0,
                           GetTPage(0, effect->blend_mode, 0, 0) & 0xFFFF,
                           0);
@@ -529,11 +524,8 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect_in, ObjectPositio
             link = (u32 *)((u8 *)link + (unsigned long)scratch->ordering_table);
             *link = (*link & (u32)angle_x_or_mask) | ((u32)mode & 0xFFFFFF);
         }
-        {
-            GpuContext **pool = &context_slot->draw_buffer;
-            quad = (*pool)->packetCursor;
-            (*pool)->packetCursor = quad + 1;
-        }
+        quad = context_slot->draw_buffer->packetCursor;
+        context_slot->draw_buffer->packetCursor = quad + 1;
         setlen(quad, 8);
         quad->code = 0x3A;
         quad->red0 = effect->red;
@@ -591,6 +583,8 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect_in, ObjectPositio
         quad->y3 = scratch->screen[3].y;
         link = (u32 *)scratch->ot_index;
         if ((u32)link < 0x1E0U) {
+            GpuContext *ctx;
+
             ot_slot2 = (u32)link << 2;
             angle_x_or_mask = (s32)0xFF000000;
             ot_slot2 += (unsigned long)scratch->ordering_table;
@@ -599,11 +593,9 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect_in, ObjectPositio
             link = (u32 *)((u32)link << 2);
             link = (u32 *)((u8 *)link + (unsigned long)scratch->ordering_table);
             *link = (*link & (u32)angle_x_or_mask) | ((u32)quad & 0xFFFFFF);
-            {
-                GpuContext *ctx = context_slot->draw_buffer;
-                mode = ctx->packetCursor;
-                ctx->packetCursor = mode + 1;
-            }
+            ctx = context_slot->draw_buffer;
+            mode = ctx->packetCursor;
+            ctx->packetCursor = mode + 1;
             SetDrawMode(mode, 0, 0,
                           GetTPage(0, effect->blend_mode, 0, 0) & 0xFFFF,
                           0);
@@ -968,11 +960,9 @@ void update_approaching_impact_effect(ApproachingImpactSpellBody *state, ObjectP
                     != 0) {
                     goto grid_hit;
                 }
-                {
-                    direction = (s16) state->direction;
-                    height = (u16) owner->ground_height;
-                    entity = (void *)&dir_step_x[direction];
-                }
+                direction = (s16) state->direction;
+                height = (u16) owner->ground_height;
+                entity = (void *)&dir_step_x[direction];
                 height = (s16) (height - 0x20);
                 y_lookup_first = &dir_step_y[direction];
                 floor_height = sample_terrain_surface_height(((((s16) tile_x + *((s16 *)entity)) << 6) + 0x20) & 0xFFE0,

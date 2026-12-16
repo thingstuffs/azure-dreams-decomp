@@ -33,6 +33,9 @@ void *create_owner_tinted_effect(FacingTravelSpell *owner, ObjectPosition *initi
 
     object = allocate_flagged_object_node(0x212);
     if (object != NULL) {
+        void *call_obj;
+        s32 scale;
+
         state = NODE_BODY(object);
         object->update_callback = &D_800254E0;
         state->owner = owner;
@@ -47,17 +50,13 @@ void *create_owner_tinted_effect(FacingTravelSpell *owner, ObjectPosition *initi
         render->flags |= 0xC;
         render->tpage_abr |= 0x20;
         render->flags |= 0x100;
-        {
-            void *call_obj;
-            s32 scale;
 
-            render->angle_z = (s16)(rand() % 0x1000);
-            call_obj = object;
-            scale = 0x400;
-            render->scale_y = scale;
-            render->scale_x = scale;
-            register_node(call_obj, project_sprite_chain);
-        }
+        render->angle_z = (s16)(rand() % 0x1000);
+        call_obj = object;
+        scale = 0x400;
+        render->scale_y = scale;
+        render->scale_x = scale;
+        register_node(call_obj, project_sprite_chain);
         object_data = object->position;
         *object_data = *initial_data;
         return object;

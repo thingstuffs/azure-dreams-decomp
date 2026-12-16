@@ -94,23 +94,19 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
             initial_duration = (u16)actor->duration;
             actor_type = actor->hole;
             actor->ticks = initial_duration;
-            {
-                duration_roll = -0x400000 / actor->ticks;
-            }
-            {
-                if ((actor_type & 1)) {
-                    s32 x_speed;
-                    if ((s16)actor_type == 1) {
-                        x_speed = duration_roll;
-                    } else {
-                        x_speed = -duration_roll;
-                    }
-                    motion->velocity_x.v = x_speed;
-                    motion->velocity_y.v = 0;
+            duration_roll = -0x400000 / actor->ticks;
+            if ((actor_type & 1)) {
+                s32 x_speed;
+                if ((s16)actor_type == 1) {
+                    x_speed = duration_roll;
                 } else {
-                    motion->velocity_x.v = 0;
-                    motion->velocity_y.v = duration_roll;
+                    x_speed = -duration_roll;
                 }
+                motion->velocity_x.v = x_speed;
+                motion->velocity_y.v = 0;
+            } else {
+                motion->velocity_x.v = 0;
+                motion->velocity_y.v = duration_roll;
             }
             actor->phase = 3;
         }
@@ -182,6 +178,8 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
 
     case 7:
         if (actor->ticks <= 0) {
+            u16 actor_type;
+
             if (actor->hole & 1) {
                 select_record_entry_and_value(anim, mogura_horizontal_frames, 0);
             } else {
@@ -191,22 +189,20 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
             actor->flags &= ~2;
             owner->flags &= ~4;
             actor->ticks = 8;
-            {
-                u16 actor_type = actor->hole;
-                duration_roll = -0x80000;
-                if (actor_type & 1) {
-                    s32 x_speed;
-                    if ((s16)actor_type != 1) {
-                        x_speed = 0x80000;
-                    } else {
-                        x_speed = duration_roll;
-                    }
-                    motion->velocity_x.v = x_speed;
-                    motion->velocity_y.v = 0;
+            actor_type = actor->hole;
+            duration_roll = -0x80000;
+            if (actor_type & 1) {
+                s32 x_speed;
+                if ((s16)actor_type != 1) {
+                    x_speed = 0x80000;
                 } else {
-                    motion->velocity_x.v = 0;
-                    motion->velocity_y.v = duration_roll;
+                    x_speed = duration_roll;
                 }
+                motion->velocity_x.v = x_speed;
+                motion->velocity_y.v = 0;
+            } else {
+                motion->velocity_x.v = 0;
+                motion->velocity_y.v = duration_roll;
             }
             actor->phase = 8;
         }

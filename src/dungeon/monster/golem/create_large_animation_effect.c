@@ -35,18 +35,16 @@ void * create_large_animation_effect(ActorRecord *unused, ObjectPosition *positi
         prim->tpage_abr |= 0x20;
         select_sprite_entry(prim, 0x39, 0);
 
-        {
-            dst_state = obj->position;
-            *dst_state = *position;
-            offsets.distance[2] = 0;
-            offsets.distance[1] = 0;
-            offsets.distance[0] = 0;
-            if (resolve_record_orientation_or_fallback(source->source, source,
-                              &offsets.orientation, 0) != 0) {
-                dst_state->x.w.i += offsets.distance[0];
-                dst_state->y.w.i += offsets.distance[1];
-                dst_state->z.w.i += offsets.distance[2];
-            }
+        dst_state = obj->position;
+        *dst_state = *position;
+        offsets.distance[2] = 0;
+        offsets.distance[1] = 0;
+        offsets.distance[0] = 0;
+        if (resolve_record_orientation_or_fallback(source->source, source,
+                          &offsets.orientation, 0) != 0) {
+            dst_state->x.w.i += offsets.distance[0];
+            dst_state->y.w.i += offsets.distance[1];
+            dst_state->z.w.i += offsets.distance[2];
         }
         return obj;
     }

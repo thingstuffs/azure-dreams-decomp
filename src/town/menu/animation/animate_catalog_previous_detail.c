@@ -28,34 +28,34 @@ void animate_catalog_previous_detail(CatalogDisplay *context)
     S_801260E8_4 *object_data;
     void *data_word;
     u16 object_word;
+    s32 clear_index;
+    ItemMenuPart **clear_base;
+    ItemMenuPart **clear_cursor;
+    ItemMenuPart *clear_entry;
+    s32 clear_index_2;
+    ItemMenuPart **clear_base_2;
+    ItemMenuPart **clear_cursor_2;
+    ItemMenuPart *clear_entry_2;
 
     action_index = (s16)(context->transition_frame - 1);
     switch (action_index) {
     case 0:
-    {
         context->parts.nodes[28]->handler = 0;
-    }
         initialize_linked_value_records();
         refresh_catalog_secondary_detail(context);
         store_cached_value_at_pointer();
         refresh_catalog_primary_detail(context);
         swap_catalog_paired_entries(context);
         backup_and_clear_linked_values(context);
-        {
-            s32 clear_index;
-            ItemMenuPart **clear_base;
-            ItemMenuPart **clear_cursor;
-            ItemMenuPart *clear_entry;
 
-            clear_index = 14;
-            clear_base = catalog_display_node_slots;
-            clear_cursor = &clear_base[14];
-            do {
-                clear_entry = *clear_cursor++;
-                clear_index += 1;
-                clear_entry->handler = 0;
-            } while (clear_index < 16);
-        }
+        clear_index = 14;
+        clear_base = catalog_display_node_slots;
+        clear_cursor = &clear_base[14];
+        do {
+            clear_entry = *clear_cursor++;
+            clear_index += 1;
+            clear_entry->handler = 0;
+        } while (clear_index < 16);
         return;
     case 7:
         object_index = 14;
@@ -95,21 +95,15 @@ void animate_catalog_previous_detail(CatalogDisplay *context)
         break;
     case 16:
         swap_catalog_paired_entries(context);
-        {
-            s32 clear_index;
-            ItemMenuPart **clear_base;
-            ItemMenuPart **clear_cursor;
-            ItemMenuPart *clear_entry;
 
-            clear_index = 14;
-            clear_base = catalog_display_node_slots;
-            clear_cursor = &clear_base[14];
-            do {
-                clear_entry = *clear_cursor++;
-                clear_index += 1;
-                clear_entry->handler = 0;
-            } while (clear_index < 28);
-        }
+        clear_index_2 = 14;
+        clear_base_2 = catalog_display_node_slots;
+        clear_cursor_2 = &clear_base_2[14];
+        do {
+            clear_entry_2 = *clear_cursor_2++;
+            clear_index_2 += 1;
+            clear_entry_2->handler = 0;
+        } while (clear_index_2 < 28);
     case 19:
     default:
         break;

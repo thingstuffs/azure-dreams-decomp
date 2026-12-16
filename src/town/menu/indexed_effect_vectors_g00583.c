@@ -26,20 +26,19 @@ void create_item_category_effect(s32 index, s32 kind) {
     object = create_town_effect_object(0, 0, &D_800A8248, 0);
     state = NODE_BODY(object);
     if (object != NULL) {
+        void *dispatch_result;
+
         position = object->position;
         data = object->sprite;
         state->item_subtype = index;
         state->item_kind = saved_kind;
-        {
-            void *dispatch_result;
 
-            if ((saved_kind & 0xFF) == 0x12) {
-                dispatch_result = &item_effect_descriptor;
-            } else {
-                dispatch_result = lookup_item_category_mapped_value(state->item_kind, state->item_subtype);
-            }
-            data->source = dispatch_result;
+        if ((saved_kind & 0xFF) == 0x12) {
+            dispatch_result = &item_effect_descriptor;
+        } else {
+            dispatch_result = lookup_item_category_mapped_value(state->item_kind, state->item_subtype);
         }
+        data->source = dispatch_result;
         register_node_if_unregistered(state, project_sprite_chain);
         follow_view_reference_or_retire(state, position, data);
     }

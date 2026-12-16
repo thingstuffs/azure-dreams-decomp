@@ -44,17 +44,14 @@ void update_barong_turn_action(ActorRecord *body, ObjectPosition *position, Spri
     }
 
     if (actor->mp == 0) {
+        void *current_anim;
+
         advance_actor_pending_action(body, position, sprite, actor);
-        {
-        void *current_anim = sprite->frameTable;
+        current_anim = sprite->frameTable;
         sprite->frameTable = current_anim;
         if (current_anim != barong_frame_set_2) {
             (sprite->frameTable) = barong_frame_set_5;
-            {
-                s32 direction_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
-                select_sprite_entry(sprite, barong_frame_set_5[direction_index], 0);
-            }
-        }
+            select_sprite_entry(sprite, barong_frame_set_5[(((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)], 0);
         }
         return;
     }
@@ -139,18 +136,14 @@ void update_barong_turn_action(ActorRecord *body, ObjectPosition *position, Spri
         }
         if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
             if (g_dungeon_status.flags & 0x2000) {
-                {
-                    ObjectNodeHeader *previous_node;
-                    void *previous_body;
-                    ActorRecord *previous_actor;
+                void *previous_body;
+                ActorRecord *previous_actor;
 
-                    previous_node = primary_actor_record->previous_actor_header;
-                    previous_body = NODE_BODY(previous_node);
-                    previous_actor = previous_body;
-                    if ((check_entity_relation(actor,
-                            previous_actor) << 16) != 0) {
-                        return;
-                    }
+                previous_body = NODE_BODY(primary_actor_record->previous_actor_header);
+                previous_actor = previous_body;
+                if ((check_entity_relation(actor,
+                        previous_actor) << 16) != 0) {
+                    return;
                 }
             }
             if ((relink_hikewne_path(body, position, sprite, 0) << 16) == 0) {
@@ -240,8 +233,5 @@ void update_barong_turn_action(ActorRecord *body, ObjectPosition *position, Spri
         return;
     }
     (sprite->frameTable) = anim_table;
-    {
-        s32 direction_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
-        select_sprite_entry(sprite, anim_table[direction_index], 0);
-    }
+    select_sprite_entry(sprite, anim_table[(((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)], 0);
 }

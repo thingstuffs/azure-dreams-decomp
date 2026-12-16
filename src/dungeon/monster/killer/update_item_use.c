@@ -122,50 +122,51 @@ void update_item_use(S_func_80FDD1A0_1 *actor, ObjectPosition *motion, SpriteFra
         }
 
         if (*item_slot != 0) {
+            s16 player_target;
+            u8 *animations;
+            s32 direction;
+            SentinelSpriteNode *effect_node;
+
             actor->unk_98 &= 0xFF7F;
-            {
-                s16 player_target;
 
-                player_target = use_player;
-                if (player_target != 0) {
-                    target = primary_actor_record;
-                    actor_data->target = target;
-                    {
-                        SpriteFrameState *item_id;
+            player_target = use_player;
+            if (player_target != 0) {
+                SpriteFrameState *item_id;
 
+                target = primary_actor_record;
+                actor_data->target = target;
+
+                item_id = NODE_HEADER(target)->sprite;
+                actor_data->target_tile_x = item_id->tile_x;
+                actor_data->target_tile_y = item_id->tile_y;
+            } else {
+                S_func_80FDD1A0_2 *item_id;
+
+                item_id = (S_func_80FDD1A0_2 *)(*item_slot);
+                if (item_action_definitions[((u8)item_id)].kind == 2) {
+                    target = actor_data->target;
+                    if (target != 0) {
                         item_id = NODE_HEADER(target)->sprite;
-                        actor_data->target_tile_x = item_id->tile_x;
-                        actor_data->target_tile_y = item_id->tile_y;
+                        actor_data->target_tile_x = item_id->unk_24;
+                        actor_data->target_tile_y = item_id->unk_25;
                     }
                 } else {
-                    S_func_80FDD1A0_2 *item_id;
+                    s32 target_x;
+                    s32 abs_x;
+                    s32 abs_y;
+                    s32 target_y;
 
-                    item_id = (S_func_80FDD1A0_2 *)(*item_slot);
-                    if (item_action_definitions[((u8)item_id)].kind == 2) {
-                        target = actor_data->target;
-                        if (target != 0) {
-                            item_id = NODE_HEADER(target)->sprite;
-                            actor_data->target_tile_x = item_id->unk_24;
-                            actor_data->target_tile_y = item_id->unk_25;
-                        }
-                    } else {
-                        s32 target_x;
-                        s32 abs_x;
-                        s32 abs_y;
-                        s32 target_y;
-
-                        target = scan_actor_along_heading(
-                            actor_data,
-                            sprite->tile_x,
-                            sprite->tile_y,
-                            actor_data->facing,
-                            0x10);
-                        actor_data->target = target;
-                        abs_x = abs(actor_data->target_tile_x);
-                        abs_y = abs(actor_data->target_tile_y);
-                        actor_data->target_tile_x = abs_x;
-                        actor_data->target_tile_y = abs_y;
-                    }
+                    target = scan_actor_along_heading(
+                        actor_data,
+                        sprite->tile_x,
+                        sprite->tile_y,
+                        actor_data->facing,
+                        0x10);
+                    actor_data->target = target;
+                    abs_x = abs(actor_data->target_tile_x);
+                    abs_y = abs(actor_data->target_tile_y);
+                    actor_data->target_tile_x = abs_x;
+                    actor_data->target_tile_y = abs_y;
                 }
             }
 
@@ -180,6 +181,8 @@ void update_item_use(S_func_80FDD1A0_1 *actor, ObjectPosition *motion, SpriteFra
                 actor->unk_A8 = new_effect;
                 effect = new_effect;
                 if (effect != 0) {
+                    s32 sprite_link;
+                    s32 sprite_flags;
                     ObjectPosition *effect_motion;
 
                     register_node(&effect->header, project_sprite_chain);
@@ -188,37 +191,27 @@ void update_item_use(S_func_80FDD1A0_1 *actor, ObjectPosition *motion, SpriteFra
                     *effect_motion = *motion;
                     effect->body.removal_sentinel = 0;
                     effect->body.facing = actor_data->facing;
-                    {
-                        s32 sprite_flags = sprite->animation_resource;
-                        effect_sprite = effect->header.sprite;
+                    sprite_flags = sprite->animation_resource;
+                    effect_sprite = effect->header.sprite;
 
-                        effect_sprite->scale_y = 0x1000;
-                        effect_sprite->scale_x = 0x1000;
-                        effect_sprite->animation_resource = sprite_flags;
-                        effect_sprite->flags = sprite->flags;
-                        effect_sprite->clut = sprite->clut;
-                        {
-                            s32 sprite_link = sprite->color.word;
+                    effect_sprite->scale_y = 0x1000;
+                    effect_sprite->scale_x = 0x1000;
+                    effect_sprite->animation_resource = sprite_flags;
+                    effect_sprite->flags = sprite->flags;
+                    effect_sprite->clut = sprite->clut;
+                    sprite_link = sprite->color.word;
 
-                            effect_sprite->frameTable = killer_item_use_direction_frames;
-                            effect_sprite->color.word = sprite_link;
-                        }
-                    }
+                    effect_sprite->frameTable = killer_item_use_direction_frames;
+                    effect_sprite->color.word = sprite_link;
                 }
                 actor->unk_98 |= 0x2000;
             }
 
-            {
-                u8 *animations;
-                s32 direction;
-                SentinelSpriteNode *effect_node;
-
-                effect_node = actor->unk_A8;
-                effect_sprite = effect_node->header.sprite;
-                animations = effect_sprite->frameTable;
-                direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor_data->facing + 0x100) >> 9) & 7;
-                select_sprite_entry(effect_sprite, animations[direction], 0);
-            }
+            effect_node = actor->unk_A8;
+            effect_sprite = effect_node->header.sprite;
+            animations = effect_sprite->frameTable;
+            direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor_data->facing + 0x100) >> 9) & 7;
+            select_sprite_entry(effect_sprite, animations[direction], 0);
             if (create_actor_spell_effect(actor_data, item_slot, use_player,
                               &actor->unk_98) == 0) {
                 return;

@@ -79,6 +79,8 @@ void update_wake_nearby_monsters(ActorRecord *controller, ObjectPosition *motion
 
         found_match = 0;
         if (!((GAME_STATE->log.head.flags) & 8)) {
+            void *message;
+
             node = NODE_BODY(entry->next_actor_header);
             do {
                 if ((reference_tile_object.room_index ==
@@ -91,15 +93,12 @@ void update_wake_nearby_monsters(ActorRecord *controller, ObjectPosition *motion
             } while (node != entry);
 
             match_result = found_match;
-            {
-                void *message;
-                if (match_result != 0) {
-                    message = &dungeon_wake_nearby_monsters_message;
-                } else {
-                    message = &dungeon_wake_nearby_monsters_no_effect_message;
-                }
-                display_formatted_context_message(message);
+            if (match_result != 0) {
+                message = &dungeon_wake_nearby_monsters_message;
+            } else {
+                message = &dungeon_wake_nearby_monsters_no_effect_message;
             }
+            display_formatted_context_message(message);
         }
 
         motion->velocity_z.v = 0;

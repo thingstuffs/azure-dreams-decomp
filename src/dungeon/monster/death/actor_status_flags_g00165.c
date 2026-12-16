@@ -17,24 +17,20 @@ void wait_death_status_and_animate(ActorRecord *body, ObjectPosition *position, 
 
     DungeonGlobalStatus *world_state;
     u16 counter_value;
+    u8 *direction_anims_2;
 
     state = body->action_phase;
     switch (state) {
     case 0:
-    {
-        DungeonGlobalStatus *world_counters;
-        u8 *direction_anims;
         if (!(sprite->flags & 0xE000)) {
             return;
         }
-        direction_anims = death_frame_set_2;
-        (sprite->frameTable) = direction_anims;
+        direction_anims_2 = death_frame_set_2;
+        (sprite->frameTable) = direction_anims_2;
         select_sprite_entry(sprite,
-            direction_anims[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            direction_anims_2[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
-        world_counters = &g_dungeon_status;
-        world_counters->activity_counts.parts.pending_action_count--;
-    }
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
         body->action_phase++;
         return;
     case 1:
@@ -43,6 +39,8 @@ void wait_death_status_and_animate(ActorRecord *body, ObjectPosition *position, 
         u32 actor_flags;
 
         if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) != 0) {
+            u8 *direction_anims;
+
             world_page = 0x80080000;
             world_state = &g_dungeon_status;
             if (world_state->flags & 0x1000) {
@@ -98,18 +96,14 @@ void wait_death_status_and_animate(ActorRecord *body, ObjectPosition *position, 
                 return;
             }
             if ((has_pending_actor_or_turn_action(actor) << 16) != 0) {
-                {
-                    ObjectNodeHeader *previous_node;
-                    void *previous_body;
-                    ActorRecord *previous_actor;
+                void *previous_body;
+                ActorRecord *previous_actor;
 
-                    previous_node = primary_actor_record->previous_actor_header;
-                    previous_body = NODE_BODY(previous_node);
-                    previous_actor = previous_body;
-                    if ((check_entity_relation(actor,
-                            previous_actor) << 16) != 0) {
-                        return;
-                    }
+                previous_body = NODE_BODY(primary_actor_record->previous_actor_header);
+                previous_actor = previous_body;
+                if ((check_entity_relation(actor,
+                        previous_actor) << 16) != 0) {
+                    return;
                 }
             }
 
@@ -132,49 +126,40 @@ void wait_death_status_and_animate(ActorRecord *body, ObjectPosition *position, 
             if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) != 0) {
                 return;
             }
-            {
-                u8 *direction_anims;
 
-                direction_anims = death_frame_set_3;
-                (sprite->frameTable) = direction_anims;
-                select_sprite_entry(sprite,
-                    direction_anims[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
-                    0);
-                actor->flags1C |= 0x40000;
-                if (sprite->flags & 0x8000) {
-                    body->unk_8C.address = &death_action_resume_address;
-                    return;
-                }
-
-                {
-                    counter_value = g_dungeon_status.activity_counts.parts.pending_action_count;
-                    counter_value++;
-                    g_dungeon_status.activity_counts.parts.pending_action_count = counter_value;
-                }
+            direction_anims = death_frame_set_3;
+            (sprite->frameTable) = direction_anims;
+            select_sprite_entry(sprite,
+                direction_anims[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                0);
+            actor->flags1C |= 0x40000;
+            if (sprite->flags & 0x8000) {
+                body->unk_8C.address = &death_action_resume_address;
+                return;
             }
+
+            counter_value = g_dungeon_status.activity_counts.parts.pending_action_count;
+            counter_value++;
+            g_dungeon_status.activity_counts.parts.pending_action_count = counter_value;
             body->action_phase++;
             return;
         } else {
-            {
-                u8 *direction_anims;
+            u8 *direction_anims;
 
-                direction_anims = death_frame_set_3;
-                (sprite ->frameTable) = direction_anims;
-                select_sprite_entry(sprite,
-                    direction_anims[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
-                    0);
-                actor->flags1C |= 0x40000;
-                if (sprite->flags & 0x8000) {
-                    body->unk_8C.address = &death_action_resume_address;
-                    return;
-                }
-
-                {
-                    counter_value = g_dungeon_status.activity_counts.parts.pending_action_count;
-                    counter_value++;
-                    g_dungeon_status.activity_counts.parts.pending_action_count = counter_value;
-                }
+            direction_anims = death_frame_set_3;
+            (sprite ->frameTable) = direction_anims;
+            select_sprite_entry(sprite,
+                direction_anims[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                0);
+            actor->flags1C |= 0x40000;
+            if (sprite->flags & 0x8000) {
+                body->unk_8C.address = &death_action_resume_address;
+                return;
             }
+
+            counter_value = g_dungeon_status.activity_counts.parts.pending_action_count;
+            counter_value++;
+            g_dungeon_status.activity_counts.parts.pending_action_count = counter_value;
             body->action_phase++;
             return;
         }
@@ -195,6 +180,7 @@ void wait_death_status_and_animate(ActorRecord *body, ObjectPosition *position, 
 /* Advance actor states and directional animations while handling entity flags. */
 void wait_death_mp_and_animate(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *animation, ActorRecord *entity) {
     s32 state;
+    u32 entity_flags;
 
     state = actor->action_phase;
     switch (state) {
@@ -218,10 +204,6 @@ void wait_death_mp_and_animate(ActorRecord *actor, ObjectPosition *context, Spri
         return;
     }
     case 1:
-    {
-        DungeonGlobalStatus *dungeon_state;
-        u32 entity_flags;
-
         if (entity->mp != 0) {
             DungeonGlobalStatus *status_page;
 
@@ -236,8 +218,7 @@ void wait_death_mp_and_animate(ActorRecord *actor, ObjectPosition *context, Spri
             return;
         }
 
-        dungeon_state = &g_dungeon_status;
-        if (dungeon_state->flags & 0x1000) {
+        if (g_dungeon_status.flags & 0x1000) {
             return;
         }
 
@@ -282,18 +263,14 @@ void wait_death_mp_and_animate(ActorRecord *actor, ObjectPosition *context, Spri
             return;
         }
         if ((has_pending_actor_or_turn_action(entity) << 16) != 0) {
-            {
-                ObjectNodeHeader *previous_node;
-                void *previous_body;
-                ActorRecord *previous_actor;
+            void *previous_body;
+            ActorRecord *previous_actor;
 
-                previous_node = primary_actor_record->previous_actor_header;
-                previous_body = NODE_BODY(previous_node);
-                previous_actor = previous_body;
-                if ((check_entity_relation(entity,
-                        previous_actor) << 16) != 0) {
-                    return;
-                }
+            previous_body = NODE_BODY(primary_actor_record->previous_actor_header);
+            previous_actor = previous_body;
+            if ((check_entity_relation(entity,
+                    previous_actor) << 16) != 0) {
+                return;
             }
         }
 
@@ -308,8 +285,7 @@ void wait_death_mp_and_animate(ActorRecord *actor, ObjectPosition *context, Spri
             death_frame_set_3[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
             0);
         entity->flags1C = ((entity->flags1C) | (0x40000));
-        dungeon_state->activity_counts.parts.pending_action_count++;
-    }
+        g_dungeon_status.activity_counts.parts.pending_action_count++;
         actor->action_phase++;
         return;
     case 2:

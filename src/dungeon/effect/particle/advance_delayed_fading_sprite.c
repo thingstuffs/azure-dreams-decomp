@@ -107,17 +107,9 @@ void run_delayed_sprite_projectile(DelayedTargetEffect *self, ObjectPosition *mo
         motion->y.w.i = owner_object->position->y.w.i + origin_offset.vy;
         motion->z.w.i = owner_object->position->z.w.i + origin_offset.vz;
         self->timer = 8;
-        {
-            s32 target_x = owner->target_tile_x * 64;
-            s32 origin_x = (u16)motion->x.w.i - 32;
-            motion->velocity_x.w.i = target_x - origin_x;
-        }
+        motion->velocity_x.w.i = (owner->target_tile_x * 64) - ((u16)motion->x.w.i - 32);
         motion->velocity_x.v /= self->timer;
-        {
-            s32 target_y = owner->target_tile_y * 64;
-            s32 origin_y = (u16)motion->y.w.i - 32;
-            motion->velocity_y.w.i = target_y - origin_y;
-        }
+        motion->velocity_y.w.i = (owner->target_tile_y * 64) - ((u16)motion->y.w.i - 32);
         motion->velocity_y.v /= self->timer;
         motion->velocity_z.w.i = sample_terrain_surface_height(
             (u16)motion->x.w.i, (u16)motion->y.w.i,
@@ -344,11 +336,8 @@ void brighten_accelerate_and_fade_effect(DelayParticle *effect, ObjectPosition *
                     particle->position->x.v = (s32) motion->x.v;
                     particle->position->y.v = (s32) motion->y.v;
                     random = rand();
-                    {
-                        ObjectPosition *particle_motion = particle->position;
-                        particle_motion->z.v = (s32) (motion->z.v + ((random & 0x1F) << 0x10));
-                        random = rand();
-                    }
+                    particle->position->z.v = (s32) (motion->z.v + ((random & 0x1F) << 0x10));
+                    random = rand();
                     particle->position->velocity_x.v =
                         (((random & 0xFFF) - 0x7FF) << 8);
                     random = rand();

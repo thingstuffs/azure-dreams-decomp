@@ -20,6 +20,9 @@ extern s32 check_movement_clearance_and_height(u32, void *, void *, s16);
 
 /* Advance the entity along its stored path and update movement timing. */
 void advance_entity_along_stored_path(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+    s32 next_x;
+    s32 next_y;
+    s32 step_count;
     ActorRecord *path_actor = body;
     ActorRecord *state = actor;
     s32 move_flags;
@@ -73,15 +76,13 @@ void advance_entity_along_stored_path(ActorRecord *body, ObjectPosition *motion,
         state->path_y[state->unk_8A];
     state->unk_8A++;
 
-    {
-        s32 next_x = sprite->tile_x;
-        s32 next_y = sprite->tile_y;
+    next_x = sprite->tile_x;
+    next_y = sprite->tile_y;
 
-        if (state->flags1C & 0x2000) {
-            move_flags = 0x300;
-        }
-        cycle_map_cell_flags(next_x, next_y, move_flags);
+    if (state->flags1C & 0x2000) {
+        move_flags = 0x300;
     }
+    cycle_map_cell_flags(next_x, next_y, move_flags);
 
     state->facing = heading;
     if (move_result == 3) {
@@ -103,10 +104,8 @@ void advance_entity_along_stored_path(ActorRecord *body, ObjectPosition *motion,
     }
 
     body->action_timer = 8;
-    {
-        s32 step_count = state->movement_queue_state;
-        if (step_count > 0) {
-            body->action_timer = 8 / step_count;
-        }
+    step_count = state->movement_queue_state;
+    if (step_count > 0) {
+        body->action_timer = 8 / step_count;
     }
 }

@@ -57,19 +57,18 @@ void update_beldo_attached_part(AttachedSpriteWithOffsetBody *root_data, ObjectP
     command->code &= 0xFE;
 
     if (root_data->offset_id == 1) {
-        phase = source_pos->frame_index;
-        {
-            s32 intensity;
+        s32 intensity;
 
-            if (phase < 8) {
-                intensity = (phase * 14) + 0x20;
-            } else {
-                intensity = ((15 - phase) * 14) + 0x20;
-            }
-            render_part->color.c.b = intensity;
-            render_part->color.c.g = intensity;
-            render_part->color.c.r = intensity;
+        phase = source_pos->frame_index;
+
+        if (phase < 8) {
+            intensity = (phase * 14) + 0x20;
+        } else {
+            intensity = ((15 - phase) * 14) + 0x20;
         }
+        render_part->color.c.b = intensity;
+        render_part->color.c.g = intensity;
+        render_part->color.c.r = intensity;
         if (!(source_pos->flags & 0x8000) &&
             source_pos->frame_index == 0xC && source_pos->frame_ticks == 1) {
             play_sound_if_enabled(0x709);
@@ -77,19 +76,18 @@ void update_beldo_attached_part(AttachedSpriteWithOffsetBody *root_data, ObjectP
     }
 
     if (root_data->offset_id == 2) {
-        phase = source_pos->frame_index;
-        {
-            s32 intensity;
+        s32 intensity;
 
-            if (phase < 8) {
-                intensity = ((7 - phase) * 14) + 0x20;
-            } else {
-                intensity = ((phase - 8) * 14) + 0x20;
-            }
-            render_part->color.c.b = intensity;
-            render_part->color.c.g = intensity;
-            render_part->color.c.r = intensity;
+        phase = source_pos->frame_index;
+
+        if (phase < 8) {
+            intensity = ((7 - phase) * 14) + 0x20;
+        } else {
+            intensity = ((phase - 8) * 14) + 0x20;
         }
+        render_part->color.c.b = intensity;
+        render_part->color.c.g = intensity;
+        render_part->color.c.r = intensity;
         if (!(source_pos->flags & 0x8000) &&
             source_pos->frame_index == 0x4 && source_pos->frame_ticks == 1) {
             play_sound_if_enabled(0x709);

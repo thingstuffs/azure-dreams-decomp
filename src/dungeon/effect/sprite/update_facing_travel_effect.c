@@ -96,6 +96,8 @@ void update_facing_travel_effect(FacingTravelSpell *state, ObjectPosition *motio
 
     index = 1;
     if (owner->target != 0) {
+        s32 y_delta;
+
         state->target = owner->target;
         target_pos = NODE_HEADER(owner->target)->position;
 
@@ -104,13 +106,10 @@ void update_facing_travel_effect(FacingTravelSpell *state, ObjectPosition *motio
         x_distance = abs(x_distance);
         work.probe_delta[0] = x_distance;
 
-        {
-            s32 y_delta = target_pos->y.w.i;
-            s32 motion_y = motion->y.w.i;
-            y_delta -= motion_y;
-            y_delta = abs(y_delta);
-            work.probe_delta[1] = y_delta;
-        }
+        y_delta = target_pos->y.w.i;
+        y_delta -= motion->y.w.i;
+        y_delta = abs(y_delta);
+        work.probe_delta[1] = y_delta;
 
         z_distance = target_pos->z.w.i -
                 entity_height_offsets[state->target->species] - motion->z.w.i;
@@ -136,13 +135,12 @@ void update_facing_travel_effect(FacingTravelSpell *state, ObjectPosition *motio
         create_random_spin_effect(state, motion);
         next_state = (u16)state->spell.phase + 1;
     } else {
+        SpriteFrameState *tile_node;
+
         index = 0;
-        {
-            SpriteFrameState *tile_node;
-            tile_node = owner_meta->sprite;
-            tile_x = tile_node->tile_x;
-            tile_y = tile_node->tile_y;
-        }
+        tile_node = owner_meta->sprite;
+        tile_x = tile_node->tile_x;
+        tile_y = tile_node->tile_y;
         end_tile_x = tile_x;
         end_tile_y = tile_y;
 

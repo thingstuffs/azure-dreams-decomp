@@ -38,6 +38,7 @@ void update_directional_actor_effect(TargetTintWork *state_data)
     s32 result;
     ActorRecord *entry;
     SpriteFrameState *child;
+    ActorRecord *manager;
 
     state->elapsed++;
     phase = state->spell.phase;
@@ -54,14 +55,12 @@ void update_directional_actor_effect(TargetTintWork *state_data)
         if ((*state->spell.context & 0x80) == 0) {
             break;
         }
-        {
-            ActorRecord *manager =
-                *(void **)(resident_globals_page + 0x14A8);
+        manager =
+            *(void **)(resident_globals_page + 0x14A8);
 
-            state->timer = 0x12;
-            result = (unsigned short)manager->unk_A4.halves.high - 1;
-            manager->unk_A4.halves.high = result;
-        }
+        state->timer = 0x12;
+        result = (unsigned short)manager->unk_A4.halves.high - 1;
+        manager->unk_A4.halves.high = result;
         result = read_sound_mode_blocking_status(4);
         if (result != 2) {
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);

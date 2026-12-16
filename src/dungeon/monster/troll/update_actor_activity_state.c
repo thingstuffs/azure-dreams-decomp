@@ -202,6 +202,8 @@ void update_actor_action_animation_state(ActorRecord *controller, ObjectPosition
 {
     unsigned long frame_index;
     u8 *frame;
+    u8 *dir_table;
+    void *current_table;
 
     switch (controller->action_phase) {
     case 0:
@@ -209,45 +211,39 @@ void update_actor_action_animation_state(ActorRecord *controller, ObjectPosition
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        {
 
-            switch (actor->carried_item.subtype) {
-            default:
-                break;
-            case 13:
-                (animation->frameTable) = troll_kind13_direction_frames;
-                frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
-                frame = frame_index + troll_kind13_direction_frames;
-                select_sprite_entry(animation,
-                    *frame,
-                    0);
-                break;
-            case 14:
-                (animation->frameTable) = troll_kind14_direction_frames;
-                frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
-                frame = frame_index + troll_kind14_direction_frames;
-                select_sprite_entry(animation,
-                    *frame,
-                    0);
-                break;
-            case 15:
-                (animation->frameTable) = troll_kind15_direction_frames;
-                frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
-                frame = frame_index + troll_kind15_direction_frames;
-                select_sprite_entry(animation,
-                    *frame,
-                    0);
-                break;
-            }
+        switch (actor->carried_item.subtype) {
+        default:
+            break;
+        case 13:
+            (animation->frameTable) = troll_kind13_direction_frames;
+            frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
+            frame = frame_index + troll_kind13_direction_frames;
+            select_sprite_entry(animation,
+                *frame,
+                0);
+            break;
+        case 14:
+            (animation->frameTable) = troll_kind14_direction_frames;
+            frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
+            frame = frame_index + troll_kind14_direction_frames;
+            select_sprite_entry(animation,
+                *frame,
+                0);
+            break;
+        case 15:
+            (animation->frameTable) = troll_kind15_direction_frames;
+            frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
+            frame = frame_index + troll_kind15_direction_frames;
+            select_sprite_entry(animation,
+                *frame,
+                0);
+            break;
         }
         controller->action_phase++;
         return;
 
     case 1:
-    {
-        u8 *dir_table;
-        void *current_table;
-
         switch (actor->carried_item.subtype) {
         default:
             break;
@@ -288,7 +284,6 @@ void update_actor_action_animation_state(ActorRecord *controller, ObjectPosition
             }
             break;
         }
-    }
 
         if (actor->mp != 0) {
             switch (actor->carried_item.subtype) {
@@ -318,6 +313,8 @@ void update_actor_action_animation_state(ActorRecord *controller, ObjectPosition
                 break;
             }
         } else {
+            s32 actor_flags;
+
             if (g_dungeon_status.flags & 0x1000) {
                 return;
             }
@@ -329,18 +326,16 @@ void update_actor_action_animation_state(ActorRecord *controller, ObjectPosition
             if ((has_pending_actor_or_turn_action(actor) << 16) != 0) {
                 return;
             }
-            {
-                s32 actor_flags = actor->flags1C;
+            actor_flags = actor->flags1C;
 
-                if (actor_flags & 0x100) {
-                    begin_pushed_actor_move(controller, context, animation, actor);
-                    return;
-                }
-                if (actor_flags & 0x80000) {
-                    begin_actor_move_to_target_facing(controller, context, animation, actor);
-                    update_directional_action_display(controller, context, animation, actor);
-                    return;
-                }
+            if (actor_flags & 0x100) {
+                begin_pushed_actor_move(controller, context, animation, actor);
+                return;
+            }
+            if (actor_flags & 0x80000) {
+                begin_actor_move_to_target_facing(controller, context, animation, actor);
+                update_directional_action_display(controller, context, animation, actor);
+                return;
             }
             if (actor->pending_turn_updates == 0) {
                 return;

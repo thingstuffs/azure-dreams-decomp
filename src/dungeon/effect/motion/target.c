@@ -159,6 +159,8 @@ s32 render_linked_jittered_effect_strips(DirectionalActorEffectBody *node_data) 
         for (corner_index = 3; corner_index >= 0; corner_index--) {
             depth_bucket = ((s32)depths[4] + depths[corner_index]) >> 3;
             if ((u32)depth_bucket < 0x1E0U) {
+                s32 row_offset;
+                s32 screen_offset;
                 ScreenPoint16 *segment_end;
 
                 step = ((s32)corner->vy - screen_points[4].vy) >> 2;
@@ -168,105 +170,96 @@ s32 render_linked_jittered_effect_strips(DirectionalActorEffectBody *node_data) 
                 segment_index = 4;
                 jitter_corner = corner;
                 jitter_point = &strip_base[4];
-                {
-                    s32 row_offset = step << 2;
+                row_offset = step << 2;
 
-                    do {
-                        s32 x_jitter;
-                        u32 half_step;
-                        s16 corner_x;
+                do {
+                    s32 x_jitter;
+                    u32 half_step;
+                    s16 corner_x;
 
-                        jitter_point->vy = (s16)((u16)screen_points[4].vy +
-                                                row_offset);
-                        x_jitter = rand() % step;
-                        segment_index--;
-                        row_offset -= step;
-                        half_step = jitter_corner->vx;
-                        corner_x = half_step;
-                        half_step = step >> 1;
-                        jitter_point->vx = (s16)(corner_x +
-                                                x_jitter - half_step);
-                        jitter_point--;
-                    } while (segment_index > 0);
-                }
+                    jitter_point->vy = (s16)((u16)screen_points[4].vy +
+                                            row_offset);
+                    x_jitter = rand() % step;
+                    segment_index--;
+                    row_offset -= step;
+                    half_step = jitter_corner->vx;
+                    corner_x = half_step;
+                    half_step = step >> 1;
+                    jitter_point->vx = (s16)(corner_x +
+                                            x_jitter - half_step);
+                    jitter_point--;
+                } while (segment_index > 0);
 
                 segment_index = 3;
                 segment_start = &strip_base[3];
-                {
-                    s32 screen_offset = corner_offset;
-                    for (; segment_index >= 0; segment_index--) {
-                        s16 vertex_y;
-                        s16 tex_coord;
-                        s32 next_index;
-                        POLY_FT4 *primitive;
-                        u32 primitive_color;
+                screen_offset = corner_offset;
+                for (; segment_index >= 0; segment_index--) {
+                    GpuContext *context;
+                    GpuContext *context_2;
+                    s16 vertex_y;
+                    s16 tex_coord;
+                    s32 next_index;
+                    POLY_FT4 *primitive;
+                    u32 primitive_color;
 
-                        {
-                            GpuContext *context = global_base->draw_buffer;
-                            primitive = context->packetCursor;
-                            /* Each 0x28-byte FT4 occupies a 0x34-byte reservation here. */
-                            context->packetCursor = (u8 *)primitive + 0x34;
-                        }
-                        primitive_color = 0x00808080;
-                        *(u32 *)&primitive->r0 = primitive_color;
-                        SetPolyFT4(primitive);
-                        SetSemiTrans(primitive, 1);
-                        primitive->tpage =
-                            GetTPage(0, 1, 0x2C0, 0x100);
-                        primitive->clut = GetClut(0xA0, 0x1F7);
+                    context = global_base->draw_buffer;
+                    primitive = context->packetCursor;
+                    /* Each 0x28-byte FT4 occupies a 0x34-byte reservation here. */
+                    context->packetCursor = (u8 *)primitive + 0x34;
+                    primitive_color = 0x00808080;
+                    *(u32 *)&primitive->r0 = primitive_color;
+                    SetPolyFT4(primitive);
+                    SetSemiTrans(primitive, 1);
+                    primitive->tpage =
+                        GetTPage(0, 1, 0x2C0, 0x100);
+                    primitive->clut = GetClut(0xA0, 0x1F7);
 
-                        vertex_y = segment_start->vy;
-                        primitive->y2 = (u16)vertex_y;
-                        primitive->y0 = (u16)vertex_y;
-                        next_index = segment_index + 1;
-                        segment_end = &strip_base[next_index];
-                        vertex_y = segment_end->vy;
-                        primitive->y3 = (u16)vertex_y;
-                        primitive->y1 = (u16)vertex_y;
+                    vertex_y = segment_start->vy;
+                    primitive->y2 = (u16)vertex_y;
+                    primitive->y0 = (u16)vertex_y;
+                    next_index = segment_index + 1;
+                    segment_end = &strip_base[next_index];
+                    vertex_y = segment_end->vy;
+                    primitive->y3 = (u16)vertex_y;
+                    primitive->y1 = (u16)vertex_y;
 
-                        step = ((s32)((ScreenPoint16 *)((u8 *)screen_base + screen_offset))->vy -
-                                      (s32)screen_points[4].vy) >> 4;
-                        if (step == 0) {
-                            step = 1;
-                        }
-                        primitive->x0 =
-                            (u16)(segment_start->vx - step);
-                        primitive->x1 =
-                            (u16)(segment_end->vx - step);
-                        primitive->x2 =
-                            (s16)(primitive->x0 + step);
-                        primitive->x3 =
-                            (s16)(primitive->x1 + step);
-
-                        tex_coord = (u8)node->texture_u;
-                        primitive->u2 = (u8)tex_coord;
-                        primitive->u0 = (u8)tex_coord;
-                        tex_coord = (s16)(tex_coord + (u8)node->texture_u_step);
-                        primitive->u3 = (s8)tex_coord;
-                        primitive->u1 = (s8)tex_coord;
-                        tex_coord = (u8)node->texture_v;
-                        primitive->v1 = (u8)tex_coord;
-                        primitive->v0 = (u8)tex_coord;
-                        tex_coord = (s16)(tex_coord + (u8)node->texture_v_step);
-                        primitive->v3 = (s8)tex_coord;
-                        primitive->v2 = (s8)tex_coord;
-
-                        {
-                            GpuContext *context = global_base->draw_buffer;
-                            primitive->tag =
-                                (primitive->tag & 0xFF000000) |
-                                ((context->orderTag + depth_bucket)[GPU_ORDER_DEPTH_BASE] &
-                                 address_mask);
-                        }
-                        segment_start--;
-                        {
-                            GpuContext *context = global_base->draw_buffer;
-                            (context->orderTag + depth_bucket)[GPU_ORDER_DEPTH_BASE] = (u32)(
-                                ((context->orderTag + depth_bucket)[GPU_ORDER_DEPTH_BASE] &
-                                 0xFF000000) |
-                                ((u32)primitive & address_mask));
-                        }
+                    step = ((s32)((ScreenPoint16 *)((u8 *)screen_base + screen_offset))->vy -
+                                  (s32)screen_points[4].vy) >> 4;
+                    if (step == 0) {
+                        step = 1;
                     }
+                    primitive->x0 =
+                        (u16)(segment_start->vx - step);
+                    primitive->x1 =
+                        (u16)(segment_end->vx - step);
+                    primitive->x2 =
+                        (s16)(primitive->x0 + step);
+                    primitive->x3 =
+                        (s16)(primitive->x1 + step);
+
+                    tex_coord = (u8)node->texture_u;
+                    primitive->u2 = (u8)tex_coord;
+                    primitive->u0 = (u8)tex_coord;
+                    tex_coord = (s16)(tex_coord + (u8)node->texture_u_step);
+                    primitive->u3 = (s8)tex_coord;
+                    primitive->u1 = (s8)tex_coord;
+                    tex_coord = (u8)node->texture_v;
+                    primitive->v1 = (u8)tex_coord;
+                    primitive->v0 = (u8)tex_coord;
+                    tex_coord = (s16)(tex_coord + (u8)node->texture_v_step);
+                    primitive->v3 = (s8)tex_coord;
+                    primitive->v2 = (s8)tex_coord;
+
+                    primitive->tag =
+                        (primitive->tag & 0xFF000000) |
+                        ((global_base->draw_buffer->orderTag + depth_bucket)[GPU_ORDER_DEPTH_BASE] &
+                         address_mask);
+                    segment_start--;
+                    context_2 = global_base->draw_buffer;
+                    (context_2->orderTag + depth_bucket)[GPU_ORDER_DEPTH_BASE] = (u32)(
+                        ((context_2->orderTag + depth_bucket)[GPU_ORDER_DEPTH_BASE] &
+                         0xFF000000) |
+                        ((u32)primitive & address_mask));
                 }
             }
             corner--;

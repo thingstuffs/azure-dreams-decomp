@@ -5,6 +5,8 @@
 /* Draw three stacked rotating square outlines with complementary grayscale colors. */
 void draw_rotating_collection_frame(TownCollectionSequence *object)
 {
+    u16 *origin;
+    u16 *origin_2;
     CollectionLineVector edge[2];
     CollectionLineVector corner[4];
     CollectionLineVector center;
@@ -14,26 +16,21 @@ void draw_rotating_collection_frame(TownCollectionSequence *object)
 
     color[0] = 0x00808080;
     color[1] = 0x00FFFFFF;
-    {
-        u16 *origin;
-        for (index = 3, origin = D_80132AEA; index >= 0; index--) {
-            s32 angle_offset = index << 10;
-            s32 x;
-            s32 y;
+    for (index = 3, origin = D_80132AEA; index >= 0; index--) {
+        s32 angle_offset = index << 10;
+        s32 x;
+        s32 y;
 
-            x = func_8006A3A4(object->timer_or_angle + angle_offset);
-            corner[index].x = (x = (x >> 6) + origin[0]);
-            y = func_8006A470(object->timer_or_angle + angle_offset);
-            corner[index].y = (y = (y >> 6) + origin[2]);
-            corner[index].z = origin[4] - 0xA0;
-        }
+        x = func_8006A3A4(object->timer_or_angle + angle_offset);
+        corner[index].x = (x = (x >> 6) + origin[0]);
+        y = func_8006A470(object->timer_or_angle + angle_offset);
+        corner[index].y = (y = (y >> 6) + origin[2]);
+        corner[index].z = origin[4] - 0xA0;
     }
-    {
-        u16 *origin = D_80132AEA;
-        center.x = origin[0];
-        center.y = origin[2];
-        center.z = origin[4] - 0x60;
-    }
+    origin_2 = D_80132AEA;
+    center.x = origin_2[0];
+    center.y = origin_2[2];
+    center.z = origin_2[4] - 0x60;
     index = (object->angle_step >> 1) + 0x80;
     if (index < 0)
         index = 0;

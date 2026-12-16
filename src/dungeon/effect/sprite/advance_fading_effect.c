@@ -235,6 +235,23 @@ s32 project_and_queue_shaded_line(LinkedTargetEffectBody *line, SpriteFrameState
     s32 depth_sum;
     u32 *ordering_table;
     GpuContext *render_ctx = g_game_work.draw_buffer;
+    s32 x0;
+    s32 mask;
+    s32 y0;
+    s32 z0;
+    s32 step_x;
+    s32 step_y;
+    s32 end_z_3;
+    s32 level;
+    s32 x0_2;
+    s32 mask_2;
+    s32 y0_2;
+    s32 z0_2;
+    s32 step_x_2;
+    s32 step_y_2;
+    s32 end_z_2;
+    s32 k;
+    s32 k23;
 
     scratch->ordering_table = &render_ctx->orderTag[GPU_ORDER_DEPTH_BASE];
     packet = render_ctx->packetCursor;
@@ -260,15 +277,6 @@ s32 project_and_queue_shaded_line(LinkedTargetEffectBody *line, SpriteFrameState
     case 4:
     case 5:
     case 6:
-    {
-        s32 x0;
-        s32 mask;
-        s32 y0;
-        s32 z0;
-        s32 step_x;
-        s32 step_y;
-        s32 end_z;
-
         delta.v = first_delta_s32_s32(scratch->end_x, (x0 = scratch->start_x))
         << 16;
         delta.v >>= 3;
@@ -283,37 +291,33 @@ s32 project_and_queue_shaded_line(LinkedTargetEffectBody *line, SpriteFrameState
         delta.v >>= 3;
         delta.v *= line_or_red->timer + 1;
 
-        end_z = scratch->end_z;
+        end_z_3 = scratch->end_z;
         z0 = scratch->start_z;
         step_y = delta.w.i;
-        delta.w.i = end_z - z0;
+        delta.w.i = end_z_3 - z0;
         delta.v &= mask;
         scratch->end_y = y0 + step_y;
         delta.v >>= 3;
         delta.v *= line_or_red->timer + 1;
         z0 += delta.w.i;
         scratch->end_z = z0;
-    }
-        {
-            s32 level;
 
-            mask_or_phase = line_or_red->timer;
-            multiplier = 15;
-            level = mask_or_phase + 1;
-            line_red = (level * multiplier);
-            multiplier = 23;
-            y = level * multiplier;
-            level = 0x40;
-            packet->r0 = level;
-            packet->g0 = level;
-            packet->b0 = level;
-            level -= (7 - mask_or_phase) * 8;
-            multiplier = line_red + 0x40;
-            packet->g1 = level;
-            packet->r1 = multiplier;
-            multiplier = y + 0x40;
-            packet->b1 = multiplier;
-        }
+        mask_or_phase = line_or_red->timer;
+        multiplier = 15;
+        level = mask_or_phase + 1;
+        line_red = (level * multiplier);
+        multiplier = 23;
+        y = level * multiplier;
+        level = 0x40;
+        packet->r0 = level;
+        packet->g0 = level;
+        packet->b0 = level;
+        level -= (7 - mask_or_phase) * 8;
+        multiplier = line_red + 0x40;
+        packet->g1 = level;
+        packet->r1 = multiplier;
+        multiplier = y + 0x40;
+        packet->b1 = multiplier;
         break;
     case 7:
         packet->r0 = 0x40;
@@ -330,61 +334,47 @@ s32 project_and_queue_shaded_line(LinkedTargetEffectBody *line, SpriteFrameState
     case 12:
     case 13:
     case 14:
-    {
-        s32 x0;
-        s32 mask;
-        s32 y0;
-        s32 z0;
-        s32 step_x;
-        s32 step_y;
-        s32 end_z;
-
-        delta.v = first_delta_s32_s32(scratch->end_x, (x0 = scratch->start_x))
+        delta.v = first_delta_s32_s32(scratch->end_x, (x0_2 = scratch->start_x))
         << 16;
         delta.v >>= 3;
         delta.v *= line_or_red->timer - 7;
 
-        y0 = scratch->start_y;
-        mask = 0xFFFF0000;
-        step_x = (delta.v & mask) >> 16;
-        delta.w.i = scratch->end_y - y0;
-        delta.v &= mask;
-        scratch->start_x = x0 + step_x;
+        y0_2 = scratch->start_y;
+        mask_2 = 0xFFFF0000;
+        step_x_2 = (delta.v & mask_2) >> 16;
+        delta.w.i = scratch->end_y - y0_2;
+        delta.v &= mask_2;
+        scratch->start_x = x0_2 + step_x_2;
         delta.v >>= 3;
         delta.v *= line_or_red->timer - 7;
 
-        end_z = scratch->end_z;
-        z0 = scratch->start_z;
-        step_y = delta.w.i;
-        delta.w.i = end_z - z0;
-        delta.v &= mask;
-        scratch->start_y = y0 + step_y;
+        end_z_2 = scratch->end_z;
+        z0_2 = scratch->start_z;
+        step_y_2 = delta.w.i;
+        delta.w.i = end_z_2 - z0_2;
+        delta.v &= mask_2;
+        scratch->start_y = y0_2 + step_y_2;
         delta.v >>= 3;
         delta.v *= line_or_red->timer - 7;
-        z0 += delta.w.i;
-        scratch->start_z = z0;
-    }
-        {
-            s32 k;
-            s32 k23;
+        z0_2 += delta.w.i;
+        scratch->start_z = z0_2;
 
-            y = line_or_red->timer;
-            k = 15;
-            mask_or_phase = y - 7;
-            line_red = (mask_or_phase * k);
-            k23 = 23;
-            mask_or_phase *= k23;
-            packet->g1 = 0;
-            packet->g0 = (k - y) * 8;
-            multiplier = 0x7F;
-            packet->r1 = multiplier;
-            multiplier = 0xFF;
-            packet->b1 = multiplier;
-            multiplier = line_red + 0x40;
-            packet->r0 = multiplier;
-            multiplier = mask_or_phase + 0x40;
-            packet->b0 = multiplier;
-        }
+        y = line_or_red->timer;
+        k = 15;
+        mask_or_phase = y - 7;
+        line_red = (mask_or_phase * k);
+        k23 = 23;
+        mask_or_phase *= k23;
+        packet->g1 = 0;
+        packet->g0 = (k - y) * 8;
+        multiplier = 0x7F;
+        packet->r1 = multiplier;
+        multiplier = 0xFF;
+        packet->b1 = multiplier;
+        multiplier = line_red + 0x40;
+        packet->r0 = multiplier;
+        multiplier = mask_or_phase + 0x40;
+        packet->b0 = multiplier;
         break;
     }
 
@@ -432,6 +422,7 @@ s32 project_and_queue_shaded_line(LinkedTargetEffectBody *line, SpriteFrameState
 void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion, SpriteFrameState *render_data)
 {
     ActorRecord *root;
+    u32 effect_tick;
     /* Caster header, then either the linked position or the forward target coordinates. */
     void *source;
     SpriteFrameState *lookup;
@@ -530,6 +521,8 @@ void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion,
             motion->velocity_y.v = (ctrl->target[1].v - motion->y.v) / 15;
             motion->velocity_z.v = (ctrl->target[2].v - motion->z.v) / 15;
         } else {
+            Fixed1616 *target_2;
+
             step = 0;
             lookup_2 = ((ObjectNodeHeader *)source)->sprite;
             cell_x = lookup_2->tile_x;
@@ -538,6 +531,13 @@ void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion,
             final_y = cell_y;
 
             do {
+                s16 *x_step;
+                s16 *y_step;
+                s32 probe_z;
+                s32 direction;
+                u16 root_z;
+                s32 direction_2;
+
                 if ((s16)check_layer_offset_height(((s16)cell_x << 6) & 0xFFC0,
                                        ((s16)cell_y << 6) & 0xFFC0,
                                        root->ground_height,
@@ -545,23 +545,15 @@ void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion,
                     break;
                 }
 
-                {
-                    s16 *x_step;
-                    s16 *y_step;
-                    s32 probe_z;
-                    s32 direction;
-                    u16 root_z;
-
-                    direction = (s16)ctrl->angle;
-                    root_z = (u16)root->ground_height;
-                    lookup = &dir_step_x[direction];
-                    x_step = lookup;
-                    probe_z = (s16)(root_z - 32);
-                    y_step = &dir_step_y[direction];
-                    floor_height = sample_terrain_surface_height((((s16)cell_x + *x_step) << 6) + 32 & 0xFFE0,
-                                                 (((s16)cell_y + *y_step) << 6) + 32 & 0xFFE0,
-                                                 probe_z);
-                }
+                direction = (s16)ctrl->angle;
+                root_z = (u16)root->ground_height;
+                lookup = &dir_step_x[direction];
+                x_step = lookup;
+                probe_z = (s16)(root_z - 32);
+                y_step = &dir_step_y[direction];
+                floor_height = sample_terrain_surface_height((((s16)cell_x + *x_step) << 6) + 32 & 0xFFE0,
+                                             (((s16)cell_y + *y_step) << 6) + 32 & 0xFFE0,
+                                             probe_z);
                 if ((s16)floor_height >= 513) {
                     break;
                 }
@@ -569,35 +561,27 @@ void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion,
                     break;
                 }
 
-                {
-                    s32 direction;
-
-                    direction = (s16)ctrl->angle;
-                    step++;
-                    cell_x += dir_step_x[direction];
-                    cell_y += dir_step_y[direction];
-                    final_x = cell_x;
-                    final_y = cell_y;
-                }
+                direction_2 = (s16)ctrl->angle;
+                step++;
+                cell_x += dir_step_x[direction_2];
+                cell_y += dir_step_y[direction_2];
+                final_x = cell_x;
+                final_y = cell_y;
             } while (step < 8);
 
-            {
-                Fixed1616 *target;
+            source = ctrl->target;
+            target_2 = source;
 
-                source = ctrl->target;
-                target = source;
-
-                target[2].v = 0;
-                target[1].v = 0;
-                target[0].v = 0;
-                target[0].w.i = ((final_x << 16) >> 10) + 32;
-                target[1].w.i = ((final_y << 16) >> 10) + 32;
-                target[2].w.i = -1024;
-                target[2].w.i = sample_terrain_surface_height((u16)target[0].w.i,
-                                                            (u16)target[1].w.i, -1024);
-                if ((s16)target[2].w.i >= 513) {
-                    target[2].w.i = motion->z.w.i + 32;
-                }
+            target_2[2].v = 0;
+            target_2[1].v = 0;
+            target_2[0].v = 0;
+            target_2[0].w.i = ((final_x << 16) >> 10) + 32;
+            target_2[1].w.i = ((final_y << 16) >> 10) + 32;
+            target_2[2].w.i = -1024;
+            target_2[2].w.i = sample_terrain_surface_height((u16)target_2[0].w.i,
+                                                        (u16)target_2[1].w.i, -1024);
+            if ((s16)target_2[2].w.i >= 513) {
+                target_2[2].w.i = motion->z.w.i + 32;
             }
 
             motion->velocity_x.v = (ctrl->target[0].v - motion->x.v) / 15;
@@ -625,14 +609,10 @@ void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion,
         break;
 
     case 3:
-    {
-        u32 effect_tick;
-
         effect_tick = (u16)ctrl->timer;
         if ((effect_tick & 7) == 0) {
             create_radius_directional_effects(ctrl, motion, (s16)effect_tick >> 3, &ctrl->slots[0]);
         }
-    }
         if (ctrl->timer < 24) {
             break;
         }

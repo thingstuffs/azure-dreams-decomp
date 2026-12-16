@@ -61,6 +61,7 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
     u8 start_tile_y;
     ObjectNodeHeader *head;
     SpriteFrameState *linked_sprite;
+    SVECTOR *offset;
 
     head = effect_in->head;
     sprite = sprite_in;
@@ -102,11 +103,9 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
             break;
         case 1:
             sprite = &reference_tile_object;
-            {
-                SVECTOR *offset = &effect_in->position_offset;
+            offset = &effect_in->position_offset;
 
-                transform_result = resolve_record_orientation_or_fallback(sprite->source, sprite, offset, 0);
-            }
+            transform_result = resolve_record_orientation_or_fallback(sprite->source, sprite, offset, 0);
             follow_ticks = effect_in->ticks_left - 1;
             effect_in->ticks_left = follow_ticks;
             if ((follow_ticks << 0x10) <= 0 || transform_result == 0

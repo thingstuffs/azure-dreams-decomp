@@ -18,6 +18,8 @@ void update_directional_grid_movement(ActorRecord *action, ObjectPosition *motio
     s32 current_y;
     s32 target_x;
     s32 tracked_addr;
+    s32 table_index;
+    short *y_table;
 
     switch (action->action_phase) {
     case 0:
@@ -53,15 +55,11 @@ void update_directional_grid_movement(ActorRecord *action, ObjectPosition *motio
     case 1:
         motion->velocity_x.v +=
             dir_step_x[(source->movement_facing >> 9) & 7] << 14;
-        {
-            s32 table_index;
-            short *y_table;
 
-            table_index = (source->movement_facing >> 9) & 7;
-            y_table = dir_step_y;
-            motion->velocity_y.v +=
-                y_table[table_index] << 14;
-        }
+        table_index = (source->movement_facing >> 9) & 7;
+        y_table = dir_step_y;
+        motion->velocity_y.v +=
+            y_table[table_index] << 14;
         if (action->action_timer > 0) {
             action->action_timer = action->action_timer - 1;
         } else if (entity->flags & 0x6000) {

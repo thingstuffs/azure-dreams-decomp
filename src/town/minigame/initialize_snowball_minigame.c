@@ -20,6 +20,7 @@ extern struct CollisionBounds snowball_actor_collision_bounds;
 /* The dispatcher passes four explicit zero arguments. */
 s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3)
 {
+    void **image_base;
     TownTextSpriteInit tile;
     SceneTileObject draw;
     SceneTileObject *draw_ptr;
@@ -136,11 +137,9 @@ s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_ar
     tile.text = snowball_scoreboard_row_label_pointer[0];
     create_text_sprite_object(retire_delayed_scene_text_on_completion, &tile);
 
-    {
-        void **image_base = snowball_scoreboard_column_labels;
+    image_base = snowball_scoreboard_column_labels;
 
-        images = image_base;
-    }
+    images = image_base;
     tile.y = 0xA4;
     index = 8;
     do {

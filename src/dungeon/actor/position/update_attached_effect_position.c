@@ -11,6 +11,8 @@ extern void func_8004E994(); /* Unprototyped: shared empty hook receives varying
 
 /* Updates status colors and exit animation, releases finished objects, and copies their position. */
 void update_attached_effect_position(ActorStatusPanel *object, ObjectPosition *position, SpriteFrameState *anim_state) {
+    ObjectPosition *source;
+    s32 z_adjustment;
     u16 frame_count;
     s32 base_phase;
     s16 phase;
@@ -72,18 +74,18 @@ void update_attached_effect_position(ActorStatusPanel *object, ObjectPosition *p
             anim_state->angle_y = anim_offset - 0x100;
             anim_state->frame_index = 0;
         } else {
+            s32 entry_index;
+
             func_8004E994(object->commands[3]);
-            {
-                s32 entry_index = 0;
-                do {
-                    void *entry = object->text_buffers[entry_index];
-                    if (entry != 0) {
-                        NODE_HEADER(entry)->flags |= 0x8000;
-                        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
-                    }
-                    entry_index++;
-                } while (entry_index < 4);
-            }
+            entry_index = 0;
+            do {
+                void *entry = object->text_buffers[entry_index];
+                if (entry != 0) {
+                    NODE_HEADER(entry)->flags |= 0x8000;
+                    object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+                }
+                entry_index++;
+            } while (entry_index < 4);
             NODE_HEADER(object)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             return;
@@ -93,14 +95,9 @@ void update_attached_effect_position(ActorStatusPanel *object, ObjectPosition *p
     default:
         anim_state->frame_index = 0;
     }
-    {
-        ObjectPosition *source = NODE_HEADER(info)->position;
-        s32 z_adjustment;
-        u16 source_z;
-        position->x.w.i = source->x.w.i;
-        position->y.w.i = source->y.w.i;
-        z_adjustment = entity_height_offsets[info->species] + 0x50;
-        source_z = source->z.w.i;
-        position->z.w.i = source_z - z_adjustment;
-    }
+    source = NODE_HEADER(info)->position;
+    position->x.w.i = source->x.w.i;
+    position->y.w.i = source->y.w.i;
+    z_adjustment = entity_height_offsets[info->species] + 0x50;
+    position->z.w.i = source->z.w.i - z_adjustment;
 }

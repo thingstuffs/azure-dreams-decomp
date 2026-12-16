@@ -133,6 +133,7 @@ void advance_actor_entry_active_exit_states(ActorRecord *action, ObjectPosition 
 
     case 2:
     {
+        u32 actor_flags;
         s32 index_twice;
         s32 word_offset;
         SpritePartCommand *facing_record;
@@ -212,37 +213,29 @@ void advance_actor_entry_active_exit_states(ActorRecord *action, ObjectPosition 
             return;
         }
 
-        {
-            u32 actor_flags;
-
-            actor_flags = (actor->flags1C);
-            if (actor_flags & 0x100) {
-                begin_pushed_actor_move(action, context, sprite, actor);
-                return;
-            }
-            if (actor_flags & 0x80000) {
-                begin_actor_move_to_target_facing(action, context, sprite, actor);
-                func_80174250(action, context, sprite, actor);
-                return;
-            }
+        actor_flags = (actor->flags1C);
+        if (actor_flags & 0x100) {
+            begin_pushed_actor_move(action, context, sprite, actor);
+            return;
+        }
+        if (actor_flags & 0x80000) {
+            begin_actor_move_to_target_facing(action, context, sprite, actor);
+            func_80174250(action, context, sprite, actor);
+            return;
         }
 
         if (actor->pending_turn_updates == 0) {
             return;
         }
         if ((s16)has_pending_actor_or_turn_action(actor) != 0) {
-            {
-                ObjectNodeHeader *previous_node;
-                void *previous_body;
-                ActorRecord *previous_actor;
+            void *previous_body;
+            ActorRecord *previous_actor;
 
-                previous_node = primary_actor_record->previous_actor_header;
-                previous_body = NODE_BODY(previous_node);
-                previous_actor = previous_body;
-                if ((s16)check_entity_relation(
-                        actor, previous_actor) != 0) {
-                    return;
-                }
+            previous_body = NODE_BODY(primary_actor_record->previous_actor_header);
+            previous_actor = previous_body;
+            if ((s16)check_entity_relation(
+                    actor, previous_actor) != 0) {
+                return;
             }
         }
 

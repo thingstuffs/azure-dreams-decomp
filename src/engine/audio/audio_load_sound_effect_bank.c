@@ -29,11 +29,8 @@ void audio_load_sound_effect_bank(s16 record_id)
         drain_audio_commands_and_service_channels();
         *processed_id = (u8)(record_id + 1);
         DrawSync(0);
-        {
-            void *callback = record->header_read;
-            gpu_scratch_write_pointer = gpu_scratch_buffer_base;
-            Control_CD(6, callback, 0);
-        }
+        gpu_scratch_write_pointer = gpu_scratch_buffer_base;
+        Control_CD(6, record->header_read, 0);
         Control_CD(6, record->body_read, 0);
         drain_cd_command_queue();
         ready_value = 1;

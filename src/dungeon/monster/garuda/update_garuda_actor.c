@@ -22,6 +22,11 @@ struct SpriteFrameState;
 /* Updates object callbacks, movement, facing, and terrain-relative height. */
 void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite)
 {
+    ActorActionHandler update_callback;
+    s32 old_x;
+    s32 velocity_x;
+    s32 old_y;
+    s32 velocity_y;
     ActorRecord *state = body;
     s32 mode_or_dir;
     s32 direction;
@@ -54,33 +59,28 @@ void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         return;
     }
 
-    {
-        ActorActionHandler update_callback;
-        update_callback = body->unk_8C.handler;
-        if (update_callback != 0) {
-            update_callback(body, motion, sprite, body);
-        }
+    update_callback = body->unk_8C.handler;
+    if (update_callback != 0) {
+        update_callback(body, motion, sprite, body);
     }
     garuda_callbacks[(body->action_id)](body, motion, sprite, body);
     if (saved_mode != (body->pending_turn_updates)) {
         try_move_actor_to_valid_position(body, motion, sprite, body);
     }
 
-    {
-        s32 old_x = motion->x.v;
-        s32 velocity_x = motion->velocity_x.v;
-        s32 old_y = motion->y.v;
-        s32 velocity_y = motion->velocity_y.v;
-        motion->x.v = old_x + velocity_x;
-        motion->y.v = old_y + velocity_y;
+    old_x = motion->x.v;
+    velocity_x = motion->velocity_x.v;
+    old_y = motion->y.v;
+    velocity_y = motion->velocity_y.v;
+    motion->x.v = old_x + velocity_x;
+    motion->y.v = old_y + velocity_y;
 
-        if (!((body->flags1C) & 0x40000) &&
-            !((body->action_state_flags) & 8)) {
-            motion->velocity_z.v += ((body->fall_ticks)) * 0x14000;
-            (body->fall_ticks) += 1;
-        } else {
-            (body->fall_ticks) = 0;
-        }
+    if (!((body->flags1C) & 0x40000) &&
+        !((body->action_state_flags) & 8)) {
+        motion->velocity_z.v += ((body->fall_ticks)) * 0x14000;
+        (body->fall_ticks) += 1;
+    } else {
+        (body->fall_ticks) = 0;
     }
 
     (body->height_offset.value) += motion->velocity_z.v;

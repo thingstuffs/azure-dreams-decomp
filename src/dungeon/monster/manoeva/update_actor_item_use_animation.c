@@ -40,88 +40,84 @@ void update_actor_item_use_animation(ActorRecord *action, void *item, SpriteFram
     s32 item_kind;
     SpriteFrameState *target_sprite;
     DungeonGlobalStatus *source_sprite;
+    EntityRec *item_view;
 
     state = action->action_phase;
     use_global_source = 0;
     switch (state) {
     case 0: {
+        s16 global_source_test;
+        ActorRecord *source_entity;
         ActorAbility *ability;
-        {
-            ActorRecord *source_entity;
 
-            ability = 0;
-            if ((act->flags1C) & ACTOR_PLAYER_SIDE) {
-                switch (act->action_flags & 0x3FFF) {
-                case 7:
-                    use_global_source = 1;
-                    /* fallthrough */
-                case 3:
-                    ability = &act->abilities[2];
-                    break;
-                case 6:
-                    use_global_source = 1;
-                    /* fallthrough */
-                case 2:
-                    ability = &act->abilities[1];
-                    break;
-                case 5:
-                    use_global_source = 1;
-                    /* fallthrough */
-                case 1:
-                    ability = &act->abilities[0];
-                    break;
-                default:
-                    break;
-                }
-            } else {
-                item_kind = act->action_flags & 0x3FFF;
-                switch (item_kind) {
-                case 3:
-                    ability = &act->abilities[2];
-                    break;
-                case 2:
-                    ability = &act->abilities[1];
-                    break;
-                case 1:
-                    ability = &act->abilities[0];
-                    break;
-                default:
-                    break;
-                }
+        ability = 0;
+        if ((act->flags1C) & ACTOR_PLAYER_SIDE) {
+            switch (act->action_flags & 0x3FFF) {
+            case 7:
+                use_global_source = 1;
+                /* fallthrough */
+            case 3:
+                ability = &act->abilities[2];
+                break;
+            case 6:
+                use_global_source = 1;
+                /* fallthrough */
+            case 2:
+                ability = &act->abilities[1];
+                break;
+            case 5:
+                use_global_source = 1;
+                /* fallthrough */
+            case 1:
+                ability = &act->abilities[0];
+                break;
+            default:
+                break;
             }
-            if (ability->id == 0) {
-                return;
+        } else {
+            item_kind = act->action_flags & 0x3FFF;
+            switch (item_kind) {
+            case 3:
+                ability = &act->abilities[2];
+                break;
+            case 2:
+                ability = &act->abilities[1];
+                break;
+            case 1:
+                ability = &act->abilities[0];
+                break;
+            default:
+                break;
             }
+        }
+        if (ability->id == 0) {
+            return;
+        }
 
-            {
-                s16 global_source_test;
-
-                action->action_state_flags &= 0xFF7F;
-                global_source_test = use_global_source;
-                if (global_source_test) {
-                    source_entity = primary_actor_record;
-                    act->target = source_entity;
-                    target_sprite = NODE_HEADER(source_entity)->sprite;
-                    act->target_tile_x = target_sprite->tile_x;
-                    act->target_tile_y = target_sprite->tile_y;
-                } else if (item_action_definitions[ability->id].kind == 2) {
-                    source_entity = act->target;
-                    if (source_entity != 0) {
-                        target_sprite = NODE_HEADER(source_entity)->sprite;
-                        act->target_tile_x = target_sprite->tile_x;
-                        act->target_tile_y = target_sprite->tile_y;
-                    }
-                } else {
-                    act->target =
-                        scan_actor_along_heading(act,
-                                      sprite->tile_x,
-                                      sprite->tile_y,
-                                      act->facing,
-                                      0x10);
-                    act->target_tile_x = abs(act->target_tile_x);
-                    act->target_tile_y = abs(act->target_tile_y);
-                }
+        action->action_state_flags &= 0xFF7F;
+        global_source_test = use_global_source;
+        if (global_source_test) {
+            source_entity = primary_actor_record;
+            act->target = source_entity;
+            target_sprite = NODE_HEADER(source_entity)->sprite;
+            act->target_tile_x = target_sprite->tile_x;
+            act->target_tile_y = target_sprite->tile_y;
+        } else if (item_action_definitions[ability->id].kind == 2) {
+            source_entity = act->target;
+            if (source_entity != 0) {
+                target_sprite = NODE_HEADER(source_entity)->sprite;
+                act->target_tile_x = target_sprite->tile_x;
+                act->target_tile_y = target_sprite->tile_y;
             }
+        } else {
+            act->target =
+                scan_actor_along_heading(act,
+                              sprite->tile_x,
+                              sprite->tile_y,
+                              act->facing,
+                              0x10);
+            act->target_tile_x = abs(act->target_tile_x);
+            act->target_tile_y = abs(act->target_tile_y);
         }
 
         if (!create_actor_spell_effect(act, ability, use_global_source, &action->action_state_flags)) {
@@ -180,12 +176,10 @@ void update_actor_item_use_animation(ActorRecord *action, void *item, SpriteFram
                 manoeva_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + act->facing + 0x100) >> 9) & 7],
                 0);
         }
-        {
-            EntityRec *item_view = item;
-            item_view->flags14 = 0;
-            item_view->unk_10 = 0;
-            item_view->unk_0C = 0;
-        }
+        item_view = item;
+        item_view->flags14 = 0;
+        item_view->unk_10 = 0;
+        item_view->unk_0C = 0;
         set_record_integer_tile_center(item, sprite->tile_x, sprite->tile_y);
         source_sprite = &g_dungeon_status;
         if (source_sprite->active_actor != 0) {

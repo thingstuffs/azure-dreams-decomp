@@ -24,6 +24,7 @@ void update_kid_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameSta
     s32 velocity_y;
     s32 rounded_velocity_x;
     s32 rounded_velocity_y;
+    s16 landing_timer;
 
     direction = (actor->movement_facing >> 9) & 7;
 
@@ -115,13 +116,11 @@ void update_kid_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameSta
             motion->velocity_y.v += motion->velocity_y.v >> 1;
         }
 
-        {
-            s16 landing_timer = body->action_timer - 1;
+        landing_timer = body->action_timer - 1;
 
-            body->action_timer = landing_timer;
-            if (landing_timer > 0) {
-                return;
-            }
+        body->action_timer = landing_timer;
+        if (landing_timer > 0) {
+            return;
         }
 
         motion->velocity_z.v = 0;

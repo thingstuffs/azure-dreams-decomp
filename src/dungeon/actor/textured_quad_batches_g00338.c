@@ -170,15 +170,13 @@ s32 transform_linked_quad_batches(struct QuadBatch *initial_batch, ObjectPositio
                 }
                 tint++;
             } else {
-                {
-                    u32 *ordering_bucket = scratch->unk_C0.bucket;
+                u32 *ordering_bucket = scratch->unk_C0.bucket;
 
 
-                    /* BYTES: sched1/sched2 region barrier or tie: unwrap reorders independent insns (no memory dependence) (ledger/onetrip_loadbearing.jsonl: dungeon/func_800AAF90). */
-                    do {
-                        packet = emit_gpu_packets(ordering_bucket, params, &primitive, (u8 *)packet);
-                    } while (0);
-                }
+                /* BYTES: sched1/sched2 region barrier or tie: unwrap reorders independent insns (no memory dependence) (ledger/onetrip_loadbearing.jsonl: dungeon/func_800AAF90). */
+                do {
+                    packet = emit_gpu_packets(ordering_bucket, params, &primitive, (u8 *)packet);
+                } while (0);
                 if (primitive != 0) {
                     continue;
                 }
@@ -226,25 +224,23 @@ void *submit_textured_quad(u32 *ordering_bucket, SpriteFrameState *draw_settings
     } else {
         texture_page = (*texture_cursor)->tpage;
     }
-    {
-        packet->tpage = texture_page;
-        u_start = (*texture_cursor)->u0;
-        packet->u2 = u_start;
-        packet->u0 = u_start;
-        bounds = *texture_cursor;
-        u_end = (bounds->u0 + bounds->width) - 1;
-        packet->u3 = u_end;
-        packet->u1 = u_end;
-        v_start = (*texture_cursor)->v0;
-        packet->v1 = v_start;
-        packet->v0 = v_start;
-        bounds = *texture_cursor;
-        submit_context = ordering_bucket;
+    packet->tpage = texture_page;
+    u_start = (*texture_cursor)->u0;
+    packet->u2 = u_start;
+    packet->u0 = u_start;
+    bounds = *texture_cursor;
+    u_end = (bounds->u0 + bounds->width) - 1;
+    packet->u3 = u_end;
+    packet->u1 = u_end;
+    v_start = (*texture_cursor)->v0;
+    packet->v1 = v_start;
+    packet->v0 = v_start;
+    bounds = *texture_cursor;
+    submit_context = ordering_bucket;
 
-        v_end = (bounds->v0 + bounds->height) - 1;
-        packet->v3 = v_end;
-        packet->v2 = v_end;
-    }
+    v_end = (bounds->v0 + bounds->height) - 1;
+    packet->v3 = v_end;
+    packet->v2 = v_end;
     AddPrim(submit_context, packet);
     texture_entry = *texture_cursor;
     packet++;

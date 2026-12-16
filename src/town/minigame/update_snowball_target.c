@@ -21,6 +21,7 @@ void update_snowball_target(SnowballTargetBody *state, ObjectPosition *motion, S
     PtrSet sprite_choices;
     void *next_sprite;
     PtrSet *choices_ptr;
+    u16 sprite_flags_2;
 
     next_sprite = 0;
     root = state->sequence;
@@ -37,13 +38,11 @@ void update_snowball_target(SnowballTargetBody *state, ObjectPosition *motion, S
             break;
         }
         sprite->color.word = 0x808080;
-        {
-            u16 sprite_flags = sprite->flags;
+        sprite_flags_2 = sprite->flags;
 
-            sprite_flags &= 0xfff3;
+        sprite_flags_2 &= 0xfff3;
 
-            sprite->flags = sprite_flags;
-        }
+        sprite->flags = sprite_flags_2;
         state->mode++;
         break;
 

@@ -28,12 +28,12 @@ ObjectNodeHeader *init_card_sme_object(struct CardDevLoadNode *owner) {
         }
         func_80040560(obj, card_dev_render_panel_hierarchy);
     } else {
+        u16 flags;
+
         card_dev_refresh_options_object(obj);
-        {
-            u16 flags = card_sme_object.node.flags;
-            flags &= 0x7FFF;
-            card_sme_object.node.flags = flags;
-        }
+        flags = card_sme_object.node.flags;
+        flags &= 0x7FFF;
+        card_sme_object.node.flags = flags;
         bzero_8007BFE0(card_state, 0x180);
     }
     card_dev_init_sme_menu_entries(card_state, 4);

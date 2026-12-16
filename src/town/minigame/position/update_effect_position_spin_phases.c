@@ -13,6 +13,8 @@
 /* Update the effect position, spin phases, animated icons, and rotation sound. */
 void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition *target_arg, LitMeshSprite *effect_arg)
 {
+    s32 scaled_speed;
+    s32 base_speed;
     ObjectPosition *world_pos = &view_reference_entity;
     ObjectPosition *close_pos;
     s32 dx = (world_pos->x.v + (s32)0xFCA00000) >> 16;
@@ -94,11 +96,9 @@ void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition
     state_arg->previous_x = view_reference_entity.x.v;
     state_arg->previous_y = view_reference_entity.y.v;
 
-    {
-        s32 scaled_speed = display->amount / ((display->phase << 8) + 0x300);
-        s32 base_speed = scaled_speed + 0x40;
-        speed_limit = ((3 - display->phase) << 5) + base_speed;
-    }
+    scaled_speed = display->amount / ((display->phase << 8) + 0x300);
+    base_speed = scaled_speed + 0x40;
+    speed_limit = ((3 - display->phase) << 5) + base_speed;
 
     phase = state_arg->phase;
     switch (phase) {

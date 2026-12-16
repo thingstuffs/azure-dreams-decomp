@@ -49,6 +49,7 @@ void write_town_map_resource_command(s32 entry_index) {
 
 /* Allocates and links 11 map objects with runtime slots, returning 0 when setup cannot complete. */
 s32 town_map_set(u8 *entries, s32 entry_count) {
+    s8 *link_slots;
     register s32 count;
     ObjectNodeHeader *objects[11];
     WindowModel *resources[11];
@@ -98,27 +99,24 @@ s32 town_map_set(u8 *entries, s32 entry_count) {
     object_cursor = objects;
     resource_cursor = resources;
     count = 0;
-    {
-        s8 *link_slots = town_map_link_slots;
-        while (1) {
-            s8 linked_slot = *(s8 *)(count + (unsigned long)link_slots);
-            TownMapBody *linked_data;
-            if (linked_slot == count) {
-                linked_data = 0;
-            } else {
-                linked_data = NODE_BODY(objects[linked_slot]);
-            }
-            {
-                TownMapBody *payload = NODE_BODY(*object_cursor);
-                payload->selection = 0;
-                payload->entry_count = entry_count;
-                payload->entries = entries;
-                initialize_town_map_object_state(count++, linked_data, *object_cursor++, *resource_cursor++);
-            }
-            if (count >= 11) {
-                town_map_status = 0;
-                return 1;
-            }
+    link_slots = town_map_link_slots;
+    while (1) {
+        TownMapBody *payload;
+        s8 linked_slot = *(s8 *)(count + (unsigned long)link_slots);
+        TownMapBody *linked_data;
+        if (linked_slot == count) {
+            linked_data = 0;
+        } else {
+            linked_data = NODE_BODY(objects[linked_slot]);
+        }
+        payload = NODE_BODY(*object_cursor);
+        payload->selection = 0;
+        payload->entry_count = entry_count;
+        payload->entries = entries;
+        initialize_town_map_object_state(count++, linked_data, *object_cursor++, *resource_cursor++);
+        if (count >= 11) {
+            town_map_status = 0;
+            return 1;
         }
     }
 }

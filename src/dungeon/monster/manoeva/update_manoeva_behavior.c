@@ -72,23 +72,23 @@ void update_manoeva_behavior(ActorRecord *actor_state_in, ObjectPosition *update
     }
 
     if ((g_dungeon_status.flags & 0x2000) == 0) {
+        u8 default_state;
+
         if (actor_data->flags1C & 0x100) {
             begin_pushed_actor_move(actor_state_in, update_context_in, map_object, actor_data);
             return;
         }
 
-        {
-            u8 default_state = 14;
-            if (actor_state_in->action_id != default_state) {
-                if (map_object->frameTable != manoeva_frame_set_1) {
-                    (map_object->frameTable) = manoeva_frame_set_1;
-                    select_sprite_entry(
-                        map_object,
-                        manoeva_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + actor_data->facing + 0x100) >> 9) & 7],
-                        0);
-                }
-                actor_state_in->action_id = default_state;
+        default_state = 14;
+        if (actor_state_in->action_id != default_state) {
+            if (map_object->frameTable != manoeva_frame_set_1) {
+                (map_object->frameTable) = manoeva_frame_set_1;
+                select_sprite_entry(
+                    map_object,
+                    manoeva_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + actor_data->facing + 0x100) >> 9) & 7],
+                    0);
             }
+            actor_state_in->action_id = default_state;
         }
 
         actor_state_in->action_state_flags &= 0xFFF3;
@@ -126,18 +126,14 @@ void update_manoeva_behavior(ActorRecord *actor_state_in, ObjectPosition *update
         action_flags = actor_data->action_flags;
         if ((action_flags & 0x8000) == 0) {
             if (g_dungeon_status.flags & 0x2000) {
-                {
-                    ObjectNodeHeader *previous_node;
-                    void *previous_body;
-                    ActorRecord *previous_actor;
+                void *previous_body;
+                ActorRecord *previous_actor;
 
-                    previous_node = primary_actor_record->previous_actor_header;
-                    previous_body = NODE_BODY(previous_node);
-                    previous_actor = previous_body;
-                    if ((s16)check_entity_relation(
-                            actor_data, previous_actor) != 0) {
-                        return;
-                    }
+                previous_body = NODE_BODY(primary_actor_record->previous_actor_header);
+                previous_actor = previous_body;
+                if ((s16)check_entity_relation(
+                        actor_data, previous_actor) != 0) {
+                    return;
                 }
             }
             if ((s16)dispatch_actor_action_state(actor_state_in, update_context_in, map_object, 0) == 0) {

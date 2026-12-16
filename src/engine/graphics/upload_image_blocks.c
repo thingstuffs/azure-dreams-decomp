@@ -15,27 +15,26 @@ void upload_tile_image_blocks(s32 image_addr, s32 tile_id, s32 num_blocks) {
     block_index = 0;
     block_count = num_blocks;
     if ((block_count & 0xFFFF) != 0) {
+        s32 y;
+        s32 x;
+
         rect = (RECT *)&sound_idle_vsync_frame_alias[4];
         tile = tile_id & 0xFFFF;
         tile_y_bits = tile << 4;
 loop_0:
-        {
-            s32 x = (tile << 6) & 0x3C0;
-            if ((block_index / 2) != 0) {
-                x += 0x20;
-            }
-            image_block_upload_x = x;
-            {
-                s32 y = tile_y_bits & 0x100;
-                if ((block_index & 1) != 0) {
-                    y += 0x80;
-                }
-                image_block_upload_y = y;
-            }
-            LoadImage(rect, (void *)image_data);
-            block_index += 1;
-            image_data += 0x2000;
+        x = (tile << 6) & 0x3C0;
+        if ((block_index / 2) != 0) {
+            x += 0x20;
         }
+        image_block_upload_x = x;
+        y = tile_y_bits & 0x100;
+        if ((block_index & 1) != 0) {
+            y += 0x80;
+        }
+        image_block_upload_y = y;
+        LoadImage(rect, (void *)image_data);
+        block_index += 1;
+        image_data += 0x2000;
         if (block_index < (block_count & 0xFFFF))
             goto loop_0;
     }

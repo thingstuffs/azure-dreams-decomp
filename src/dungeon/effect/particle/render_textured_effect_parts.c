@@ -418,6 +418,7 @@ extern s32 D_800814A0[3];
 
 /* Updates a projectile effect through travel, impact, particles, and cleanup. */
 void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
+    u16 animation_tick;
     s16 offset[3];
     PathBlock velocity_table;
     ActorRecord *source;
@@ -618,73 +619,71 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
             }
             break;
         }
-        {
-            motion->x.v += motion->velocity_x.v;
-            motion->y.v += motion->velocity_y.v;
-            motion->z.v += motion->velocity_z.v;
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
+        motion->z.v += motion->velocity_z.v;
 
-            offset_x = rand() & 0xF;
-            offset_x -= 8;
-            offset_x <<= 16;
-            offset_x >>= 16;
-            offset_y = rand() & 0xF;
-            offset_y -= 8;
-            offset_y <<= 16;
-            offset_y >>= 16;
-            create_offset_paletted_sprite(effect, motion, sprite, offset_x, offset_y,
-                (s16)((rand() & 0xF) - 8));
-            offset_x = rand() & 0xF;
-            offset_x -= 8;
-            offset_x <<= 16;
-            offset_x >>= 16;
-            offset_y = rand() & 0xF;
-            offset_y -= 8;
-            offset_y <<= 16;
-            offset_y >>= 16;
-            create_offset_paletted_sprite(effect, motion, sprite, offset_x, offset_y,
-                (s16)((rand() & 0xF) - 8));
-            offset_x = rand() & 0xF;
-            offset_x -= 8;
-            offset_x <<= 16;
-            offset_x >>= 16;
-            offset_y = rand() & 0xF;
-            offset_y -= 8;
-            offset_y <<= 16;
-            offset_y >>= 16;
-            create_offset_paletted_sprite(effect, motion, sprite, offset_x, offset_y,
-                (s16)((rand() & 0xF) - 8));
-            offset_x = rand() & 0xF;
-            offset_x -= 8;
-            offset_x <<= 16;
-            offset_x >>= 16;
-            offset_y = rand() & 0xF;
-            offset_y -= 8;
-            offset_y <<= 16;
-            offset_y >>= 16;
-            create_offset_paletted_sprite(effect, motion, sprite, offset_x, offset_y,
-                (s16)((rand() & 0xF) - 8));
-            offset_x = rand() & 0xF;
-            offset_x -= 8;
-            offset_x <<= 16;
-            offset_x >>= 16;
-            offset_y = rand() & 0xF;
-            offset_y -= 8;
-            offset_y <<= 16;
-            offset_y >>= 16;
-            create_offset_paletted_sprite(effect, motion, sprite, offset_x, offset_y,
-                (s16)((rand() & 0xF) - 8));
-            offset_x = rand() & 0xF;
-            offset_x -= 8;
-            offset_x <<= 16;
-            offset_x >>= 16;
-            offset_y = rand() & 0xF;
-            offset_y -= 8;
-            offset_y <<= 16;
-            offset_y >>= 16;
-            create_offset_paletted_sprite(effect, motion, sprite, offset_x, offset_y,
-                (s16)((rand() & 0xF) - 8));
-            break;
-        }
+        offset_x = rand() & 0xF;
+        offset_x -= 8;
+        offset_x <<= 16;
+        offset_x >>= 16;
+        offset_y = rand() & 0xF;
+        offset_y -= 8;
+        offset_y <<= 16;
+        offset_y >>= 16;
+        create_offset_paletted_sprite(effect, motion, sprite, offset_x, offset_y,
+            (s16)((rand() & 0xF) - 8));
+        offset_x = rand() & 0xF;
+        offset_x -= 8;
+        offset_x <<= 16;
+        offset_x >>= 16;
+        offset_y = rand() & 0xF;
+        offset_y -= 8;
+        offset_y <<= 16;
+        offset_y >>= 16;
+        create_offset_paletted_sprite(effect, motion, sprite, offset_x, offset_y,
+            (s16)((rand() & 0xF) - 8));
+        offset_x = rand() & 0xF;
+        offset_x -= 8;
+        offset_x <<= 16;
+        offset_x >>= 16;
+        offset_y = rand() & 0xF;
+        offset_y -= 8;
+        offset_y <<= 16;
+        offset_y >>= 16;
+        create_offset_paletted_sprite(effect, motion, sprite, offset_x, offset_y,
+            (s16)((rand() & 0xF) - 8));
+        offset_x = rand() & 0xF;
+        offset_x -= 8;
+        offset_x <<= 16;
+        offset_x >>= 16;
+        offset_y = rand() & 0xF;
+        offset_y -= 8;
+        offset_y <<= 16;
+        offset_y >>= 16;
+        create_offset_paletted_sprite(effect, motion, sprite, offset_x, offset_y,
+            (s16)((rand() & 0xF) - 8));
+        offset_x = rand() & 0xF;
+        offset_x -= 8;
+        offset_x <<= 16;
+        offset_x >>= 16;
+        offset_y = rand() & 0xF;
+        offset_y -= 8;
+        offset_y <<= 16;
+        offset_y >>= 16;
+        create_offset_paletted_sprite(effect, motion, sprite, offset_x, offset_y,
+            (s16)((rand() & 0xF) - 8));
+        offset_x = rand() & 0xF;
+        offset_x -= 8;
+        offset_x <<= 16;
+        offset_x >>= 16;
+        offset_y = rand() & 0xF;
+        offset_y -= 8;
+        offset_y <<= 16;
+        offset_y >>= 16;
+        create_offset_paletted_sprite(effect, motion, sprite, offset_x, offset_y,
+            (s16)((rand() & 0xF) - 8));
+        break;
     }
 
     case 3:
@@ -738,6 +737,8 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
         particle_index = effect->unk_86 & 3;
         impact = allocate_flagged_object_node(particle_kind);
         if (impact != 0) {
+            SpriteFrameState *scaled_sprite;
+            s32 scale;
             MotionState *particle = NODE_BODY(impact);
 
             particle->frames_left = 0x1E;
@@ -784,21 +785,17 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
             height = (motion->z.v);
             animation_mode = 0;
             node_position->z.v = height;
-            {
-                SpriteFrameState *scaled_sprite;
-                s32 scale;
 
-                particle_sprite = impact->sprite;
-                scale = effect->unk_86;
-                scaled_sprite = particle_sprite;
-                scaled_sprite->scale_x = scale * 0xAA;
-                scale = effect->unk_86;
-                scaled_sprite->color.c.b = 0x80;
-                scaled_sprite->color.c.g = 0x80;
-                scaled_sprite->color.c.r = 0x80;
-                scaled_sprite->scale_y = scale * 0xCC;
-                select_record_entry_and_value(scaled_sprite, animation, animation_mode);
-            }
+            particle_sprite = impact->sprite;
+            scale = effect->unk_86;
+            scaled_sprite = particle_sprite;
+            scaled_sprite->scale_x = scale * 0xAA;
+            scale = effect->unk_86;
+            scaled_sprite->color.c.b = 0x80;
+            scaled_sprite->color.c.g = 0x80;
+            scaled_sprite->color.c.r = 0x80;
+            scaled_sprite->scale_y = scale * 0xCC;
+            select_record_entry_and_value(scaled_sprite, animation, animation_mode);
         }
 
         scale_step = effect->unk_86 + 2;
@@ -888,15 +885,11 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
     }
     }
 
-    {
-        u16 animation_tick;
-
-        advance_sprite_animation_and_textures(sprite);
-        animation_tick = effect->unk_84;
-        effect->unk_84 = animation_tick + 1;
-        if ((s16)animation_tick >= 5) {
-            select_record_entry_and_value(sprite, effect_sprite_sources, 2);
-            effect->unk_84 = 0;
-        }
+    advance_sprite_animation_and_textures(sprite);
+    animation_tick = effect->unk_84;
+    effect->unk_84 = animation_tick + 1;
+    if ((s16)animation_tick >= 5) {
+        select_record_entry_and_value(sprite, effect_sprite_sources, 2);
+        effect->unk_84 = 0;
     }
 }

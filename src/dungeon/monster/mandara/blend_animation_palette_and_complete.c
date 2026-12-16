@@ -60,6 +60,12 @@ void blend_animation_palette_and_complete(MandaraEntryEffectBody *effect)
     do {
         palette_index = (palette_row << 4) + 15;
         do {
+            s16 red;
+            s32 green;
+            s32 blue;
+            s32 blue_step;
+            s32 pixel_offset;
+
             sample_count = 0;
             channel_pair = (s32)buffer_base;
             sample_index = palette_index;
@@ -85,37 +91,28 @@ unpack_pair:
             buffer[RED_SAMPLES] = (u16)buffer[RED_SAMPLES] + channel_pair;
             buffer[GREEN_SAMPLES] = (u16)buffer[GREEN_SAMPLES] +
                 ((buffer[GREEN_SAMPLES + 1] - buffer[GREEN_SAMPLES]) * blend_scale) / effect->duration;
-            {
-                s32 blue_step;
-                s32 pixel_offset;
 
-                blue_step = ((buffer[BLUE_SAMPLES + 1] - buffer[BLUE_SAMPLES]) * blend_scale) /
-                    effect->duration;
-                pixel_offset = palette_index << 1;
-                palette_index--;
-                buffer[BLUE_SAMPLES] = (u16)buffer[BLUE_SAMPLES] + blue_step;
-                color_ptr = (u16 *)(u32)(pixel_offset + (u32)(s8 *)buffer_base);
-                sample_index = color_ptr[4];
-                result_color = (u16)sample_index;
-                column--;
-                result_color &= 0x8000;
-                color_ptr[4] = result_color;
-                {
-                    s16 red;
-                    s32 green;
-                    s32 blue;
+            blue_step = ((buffer[BLUE_SAMPLES + 1] - buffer[BLUE_SAMPLES]) * blend_scale) /
+                effect->duration;
+            pixel_offset = palette_index << 1;
+            palette_index--;
+            buffer[BLUE_SAMPLES] = (u16)buffer[BLUE_SAMPLES] + blue_step;
+            color_ptr = (u16 *)(u32)(pixel_offset + (u32)(s8 *)buffer_base);
+            sample_index = color_ptr[4];
+            result_color = (u16)sample_index;
+            column--;
+            result_color &= 0x8000;
+            color_ptr[4] = result_color;
 
-                    blue = (u16)buffer[BLUE_SAMPLES];
-                    green = (u16)buffer[GREEN_SAMPLES];
-                    red = (u16)buffer[RED_SAMPLES];
-                    blue <<= 10;
-                    green <<= 5;
-                    blue += green;
-                    red += blue;
-                    result_color += red;
-                    color_ptr[4] = result_color;
-                }
-            }
+            blue = (u16)buffer[BLUE_SAMPLES];
+            green = (u16)buffer[GREEN_SAMPLES];
+            red = (u16)buffer[RED_SAMPLES];
+            blue <<= 10;
+            green <<= 5;
+            blue += green;
+            red += blue;
+            result_color += red;
+            color_ptr[4] = result_color;
         } while (column >= 0);
         palette_row -= 4;
         column = 15;

@@ -65,45 +65,44 @@ void update_actor_animation_and_dispatch_actions(ActorRecord *actor, ObjectPosit
     }
 
     if (!(g_dungeon_status.flags & 0x2000)) {
+        u32 next_state;
+        void *current_anim;
+        u8 *anim_table;
+
         if ((entity->flags1C) & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(actor, actor_aux, sprite, entity);
             return;
         }
 
-        {
-            u8 current_state = actor->action_id;
-            u32 next_state = 0xE;
-            void *current_anim;
-            u8 *anim_table;
+        next_state = 0xE;
 
-            if (current_state != next_state) {
-                actor->action_id = next_state;
-                actor->unk_B4.halves.high = 0;
+        if (actor->action_id != next_state) {
+            actor->action_id = next_state;
+            actor->unk_B4.halves.high = 0;
+        }
+        current_anim = sprite->frameTable;
+        if (current_anim == kewne_uncached_slot_a_turn_direction_frames) {
+            if (sprite->flags & 0xE000) {
+                u8 *idle_anim;
+                idle_anim = kewne_uncached_slot_a_idle_direction_frames;
+                (sprite->frameTable) = idle_anim;
+                select_sprite_entry(sprite,
+                    idle_anim[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+                    0);
+                sprite->frame_ticks = 1;
+                actor->unk_A0.parts.high = 0;
+                actor->unk_9E = 0;
             }
-            current_anim = sprite->frameTable;
-            if (current_anim == kewne_uncached_slot_a_turn_direction_frames) {
-                if (sprite->flags & 0xE000) {
-                    u8 *idle_anim;
-                    idle_anim = kewne_uncached_slot_a_idle_direction_frames;
-                    (sprite->frameTable) = idle_anim;
-                    select_sprite_entry(sprite,
-                        idle_anim[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
-                        0);
-                    sprite->frame_ticks = 1;
-                    actor->unk_A0.parts.high = 0;
-                    actor->unk_9E = 0;
-                }
-            } else {
-                anim_table = kewne_uncached_slot_a_idle_direction_frames;
-                if (current_anim != anim_table) {
-                    (sprite->frameTable) = anim_table;
-                    select_sprite_entry(sprite,
-                        anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
-                        0);
-                    sprite->frame_ticks = 1;
-                    actor->unk_A0.parts.high = 0;
-                    actor->unk_9E = 0;
-                }
+        } else {
+            anim_table = kewne_uncached_slot_a_idle_direction_frames;
+            if (current_anim != anim_table) {
+                (sprite->frameTable) = anim_table;
+                select_sprite_entry(sprite,
+                    anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+                    0);
+                sprite->frame_ticks = 1;
+                actor->unk_A0.parts.high = 0;
+                actor->unk_9E = 0;
             }
         }
 
@@ -147,18 +146,14 @@ void update_actor_animation_and_dispatch_actions(ActorRecord *actor, ObjectPosit
         }
         if (!(entity->action_flags & ACTOR_ACTION_PENDING)) {
             if (g_dungeon_status.flags & 0x2000) {
-                {
-                    ObjectNodeHeader *previous_node;
-                    void *previous_body;
-                    ActorRecord *previous_actor;
+                void *previous_body;
+                ActorRecord *previous_actor;
 
-                    previous_node = primary_actor_record->previous_actor_header;
-                    previous_body = NODE_BODY(previous_node);
-                    previous_actor = previous_body;
-                    if ((check_entity_relation(entity,
-                            previous_actor) << 16) != 0) {
-                        return;
-                    }
+                previous_body = NODE_BODY(primary_actor_record->previous_actor_header);
+                previous_actor = previous_body;
+                if ((check_entity_relation(entity,
+                        previous_actor) << 16) != 0) {
+                    return;
                 }
             }
             if ((relink_hikewne_path(actor, actor_aux, sprite, 0) << 16) == 0) {

@@ -8,6 +8,8 @@
 /* Reads a bounded chunk from the selected entry and advances its cursor. */
 s32 read_sound_slot_chunk(s32 dest, u32 read_size, s16 entry_id)
 {
+    s32 new_cursor;
+    s32 end;
     SoundBankSlot *base;
     SoundBankSlot *entry;
     u32 remaining;
@@ -30,15 +32,11 @@ s32 read_sound_slot_chunk(s32 dest, u32 read_size, s16 entry_id)
         return -1;
     }
 
-    {
-        s32 new_cursor;
-        s32 end;
-        new_cursor = sound_slot_transfer_cursor.value + read_size;
-        end = entry->transfer.body_size;
-        sound_slot_transfer_cursor.value = new_cursor;
-        if (new_cursor >= end) {
-            return entry_id;
-        }
-        return -2;
+    new_cursor = sound_slot_transfer_cursor.value + read_size;
+    end = entry->transfer.body_size;
+    sound_slot_transfer_cursor.value = new_cursor;
+    if (new_cursor >= end) {
+        return entry_id;
     }
+    return -2;
 }

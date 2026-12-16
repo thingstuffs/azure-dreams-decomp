@@ -72,6 +72,8 @@ void update_player_jump(PlayerRecord *action, ObjectPosition *motion, SpriteFram
             if (!((GAME_STATE->log.head.flags) & 1)) {
                 effect_id = measure_directional_stopping_distance(entity->facing, motion, sprite, 8);
                 if ((effect_id << 16) != 0) {
+                    s32 saved_state;
+
                     child = action->unk_124;
                     child->flags1C |= 0x200000;
                     entity->flags1C |= 0x200000;
@@ -80,21 +82,13 @@ void update_player_jump(PlayerRecord *action, ObjectPosition *motion, SpriteFram
                     ((ActorRecord *)action->unk_124)->attack_bonus = 2;
                     append_packed_action_record(entity, 0x30, action->actor.action_timer, 0);
 
-                    {
-                        s32 saved_state;
-                        s32 angle;
-                        s32 heading;
-
-                        entity->flags1C &= 0xFFEFFFFF;
-                        saved_state = *(s32 *)&held_item_record;
-                        *(s32 *)&held_item_record = 0;
-                        g_dungeon_status.activity_counts.parts.pending_action_count++;
-                        sprite->frameTable = player_jump_frame_set;
-                        angle = g_game_work.view.camera_rotation.parts.viewAngle;
-                        heading = entity->facing;
-                        saved_held_item_word = saved_state;
-                        set_sprite_animation_frame(sprite, player_jump_frame_set[((angle + heading + 0x100) >> 9) & 7], 5, 1);
-                    }
+                    entity->flags1C &= 0xFFEFFFFF;
+                    saved_state = *(s32 *)&held_item_record;
+                    *(s32 *)&held_item_record = 0;
+                    g_dungeon_status.activity_counts.parts.pending_action_count++;
+                    sprite->frameTable = player_jump_frame_set;
+                    saved_held_item_word = saved_state;
+                    set_sprite_animation_frame(sprite, player_jump_frame_set[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7], 5, 1);
                     play_sound_if_enabled(0x512);
                     return;
                 }

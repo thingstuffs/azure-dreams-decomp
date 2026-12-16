@@ -34,6 +34,7 @@ void advance_action_through_recovery(ActorRecord *action_state, ObjectPosition *
     s32 abs_y;
     SpriteFrameState *target_y;
     s32 ticks_left;
+    u8 *direction_table;
 
     use_global_target = 0;
     switch (action_state->action_phase) {
@@ -79,32 +80,32 @@ void advance_action_through_recovery(ActorRecord *action_state, ObjectPosition *
             }
         }
         if (*motion != 0) {
-            action_state->action_state_flags &= 0xFF7F;
-            {
-                s16 global_target_flag = use_global_target;
+            s16 global_target_flag;
 
-                if (global_target_flag != 0) {
-                    target = primary_actor_record;
-                    actor->target = target;
+            action_state->action_state_flags &= 0xFF7F;
+            global_target_flag = use_global_target;
+
+            if (global_target_flag != 0) {
+                target = primary_actor_record;
+                actor->target = target;
+                target_y = NODE_HEADER(target)->sprite;
+                actor->target_tile_x = target_y->tile_x;
+                actor->target_tile_y = target_y->tile_y;
+            } else if (item_action_definitions[*motion].kind == 2) {
+                target = actor->target;
+                if (target != 0) {
                     target_y = NODE_HEADER(target)->sprite;
                     actor->target_tile_x = target_y->tile_x;
                     actor->target_tile_y = target_y->tile_y;
-                } else if (item_action_definitions[*motion].kind == 2) {
-                    target = actor->target;
-                    if (target != 0) {
-                        target_y = NODE_HEADER(target)->sprite;
-                        actor->target_tile_x = target_y->tile_x;
-                        actor->target_tile_y = target_y->tile_y;
-                    }
-                } else {
-                    actor->target =
-                        scan_actor_along_heading(actor, sprite->tile_x, sprite->tile_y,
-                                      actor->facing, 0x10);
-                    abs_x = abs(actor->target_tile_x);
-                    abs_y = abs(actor->target_tile_y);
-                    actor->target_tile_x = abs_x;
-                    actor->target_tile_y = abs_y;
                 }
+            } else {
+                actor->target =
+                    scan_actor_along_heading(actor, sprite->tile_x, sprite->tile_y,
+                                  actor->facing, 0x10);
+                abs_x = abs(actor->target_tile_x);
+                abs_y = abs(actor->target_tile_y);
+                actor->target_tile_x = abs_x;
+                actor->target_tile_y = abs_y;
             }
             saved_position[0] = ((u16)transform->x.w.i);
             saved_position[1] = ((u16)transform->y.w.i);
@@ -162,15 +163,13 @@ void advance_action_through_recovery(ActorRecord *action_state, ObjectPosition *
         transform->velocity_y.v = 0;
         transform->velocity_x.v = 0;
         set_record_integer_tile_center(transform, sprite->tile_x, sprite->tile_y);
-        {
-            u8 *direction_table = mandara_direction_frames;
+        direction_table = mandara_direction_frames;
 
-            if (sprite->frameTable != direction_table) {
-                sprite->frameTable = direction_table;
-                select_sprite_entry(sprite,
-                    direction_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
-                    0);
-            }
+        if (sprite->frameTable != direction_table) {
+            sprite->frameTable = direction_table;
+            select_sprite_entry(sprite,
+                direction_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                0);
         }
         if ((g_dungeon_status.active_actor) != 0) {
             return;

@@ -97,17 +97,18 @@ void cast_garuda_targeted_spell(ActorRecord *action_state, ObjectPosition *motio
                     actor->target_tile_y = target_sprite->tile_y;
                 }
             } else {
+                s32 abs_x;
+                s32 abs_y;
+
                 actor->target =
                     scan_actor_along_heading(actor,
                                   sprite->tile_x,
                                   sprite->tile_y,
                                   actor->facing, 0x10);
-                {
-                    s32 abs_x = abs(actor->target_tile_x);
-                    s32 abs_y = abs(actor->target_tile_y);
-                    actor->target_tile_x = abs_x;
-                    actor->target_tile_y = abs_y;
-                }
+                abs_x = abs(actor->target_tile_x);
+                abs_y = abs(actor->target_tile_y);
+                actor->target_tile_x = abs_x;
+                actor->target_tile_y = abs_y;
             }
 
             position[0] = ((u16)motion->x.w.i);
@@ -167,13 +168,11 @@ void cast_garuda_targeted_spell(ActorRecord *action_state, ObjectPosition *motio
                 garuda_frame_set_3[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                 0);
         }
-        {
 
-            if ((g_dungeon_status.active_actor) != 0) {
-                return;
-            }
-            g_dungeon_status.activity_counts.parts.pending_action_count--;
+        if ((g_dungeon_status.active_actor) != 0) {
+            return;
         }
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
         sprite->flags &= 0xF7FF;
         action_state->unk_8C.address = update_creature_animation_action;
         advance_status_timers(actor);

@@ -83,39 +83,35 @@ void update_ability_action_and_completion(ActorRecord *body, ObjectPosition *mot
             }
         }
         if (*ability != 0) {
+            s32 player_target;
+
             body->action_state_flags &= 0xFF7F;
-            {
-                s32 player_target = use_player;
-                if (player_target) {
-                    target = primary_actor_record;
-                    actor->target = target;
-                    {
+            player_target = use_player;
+            if (player_target) {
+                target = primary_actor_record;
+                actor->target = target;
+                target_sprite =
+                    NODE_HEADER(target)->sprite;
+                actor->target_tile_x = target_sprite->tile_x;
+                actor->target_tile_y = target_sprite->tile_y;
+            } else {
+                u8 ability_kind;
+
+                ability_kind = *ability;
+                if (item_action_definitions[ability_kind].kind == 2) {
+                    target = actor->target;
+                    if (target != NULL) {
                         target_sprite =
                             NODE_HEADER(target)->sprite;
                         actor->target_tile_x = target_sprite->tile_x;
                         actor->target_tile_y = target_sprite->tile_y;
                     }
                 } else {
-                    u8 ability_kind;
-
-                    ability_kind = *ability;
-                    if (item_action_definitions[ability_kind].kind == 2) {
-                        target = actor->target;
-                        if (target != NULL) {
-                            {
-                                target_sprite =
-                                    NODE_HEADER(target)->sprite;
-                                actor->target_tile_x = target_sprite->tile_x;
-                                actor->target_tile_y = target_sprite->tile_y;
-                            }
-                        }
-                    } else {
-                        actor->target = scan_actor_along_heading(actor, sprite->tile_x,
-                                          sprite->tile_y,
-                                          actor->facing, 0x10);
-                        actor->target_tile_x = abs(actor->target_tile_x);
-                        actor->target_tile_y = abs(actor->target_tile_y);
-                    }
+                    actor->target = scan_actor_along_heading(actor, sprite->tile_x,
+                                      sprite->tile_y,
+                                      actor->facing, 0x10);
+                    actor->target_tile_x = abs(actor->target_tile_x);
+                    actor->target_tile_y = abs(actor->target_tile_y);
                 }
             }
             if (create_actor_spell_effect(actor, ability, use_player, &body->action_state_flags) == 0) {

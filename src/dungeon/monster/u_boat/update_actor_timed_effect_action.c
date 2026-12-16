@@ -55,15 +55,13 @@ void update_actor_timed_effect_action(ActorRecord *action, ObjectPosition *posit
     switch (phase) {
     case 0:
         if (sprite->flags & 0x8000) {
-            {
-                s32 finish_phase;
-                pack_and_submit_cell_height_levels();
-                finish_phase = 5;
-                global_flags = dungeon_floor_flags;
-                action->action_timer = finish_phase;
-                dungeon_floor_flags = global_flags | FLOOR_MAP_VIEW_HOLD;
-                action->action_phase = finish_phase;
-            }
+            s32 finish_phase;
+            pack_and_submit_cell_height_levels();
+            finish_phase = 5;
+            global_flags = dungeon_floor_flags;
+            action->action_timer = finish_phase;
+            dungeon_floor_flags = global_flags | FLOOR_MAP_VIEW_HOLD;
+            action->action_phase = finish_phase;
             sprite->flags = (u16) (sprite->flags | 0x6000);
             return;
         }
@@ -166,6 +164,8 @@ void update_actor_timed_effect_action(ActorRecord *action, ObjectPosition *posit
             restore_timer = action->action_timer + 1;
             action->action_timer = restore_timer;
             if ((s16) restore_timer == 1) {
+                u8 *facing_frames;
+
                 position->x.w.i = action->unk_B4.halves.high;
                 /* BYTES: this action handler saves the position y halfword in its +0xB8 action scratch (sh/lhu) over the two bytes ActorRecord declares there (kewne uses them as two bytes) */
                 position->y.w.i = *(u16 *)&action->unk_B8;
@@ -174,10 +174,8 @@ void update_actor_timed_effect_action(ActorRecord *action, ObjectPosition *posit
                 saved_angle = action->unk_A4.halves.high;
                 actor->facing = saved_angle;
                 view_dir = ((s32) (g_game_work.view.camera_rotation.parts.viewAngle + (s16) saved_angle + 0x100) >> 9) & 7;
-                {
-                    u8 *facing_frames = sprite->frameTable;
-                    select_indirect_table_entry(sprite, facing_frames[view_dir], sprite->frame_index);
-                }
+                facing_frames = sprite->frameTable;
+                select_indirect_table_entry(sprite, facing_frames[view_dir], sprite->frame_index);
                 action->sprite_direction = view_dir;
             }
             if (action->action_timer < 0x10) {

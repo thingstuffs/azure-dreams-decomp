@@ -128,6 +128,15 @@ void render_projected_sprite_with_depth_bias(ObjectPosition *position, SpriteFra
 
         for (;;) {
             if (!(part->flags & 0x20)) {
+                u16 bottom_y;
+                u16 screen_y;
+                s32 bottom_right_uv;
+                s32 u_right;
+                s32 right_x;
+                s32 bottom_left_uv;
+                s32 u_left;
+                s32 left_x;
+
                 scratch_view->uv_u_start = part->data.texture.u0;
                 scratch_view->uv_v_start = part->data.texture.v0;
                 scratch_view->uv_u_extent = part->data.texture.width;
@@ -192,13 +201,11 @@ void render_projected_sprite_with_depth_bias(ObjectPosition *position, SpriteFra
                     + scratch_view->screen_origin.y;
                 packet->x3 = scratch_view->projected_vertices[3].x
                     + scratch_view->screen_origin.x;
-                {
-                    u16 bottom_y = scratch_view->projected_vertices[3].y;
-                    u16 screen_y = scratch_view->screen_origin.y;
+                bottom_y = scratch_view->projected_vertices[3].y;
+                screen_y = scratch_view->screen_origin.y;
 
-                    setlen(packet, 9);
-                    packet->y3 = bottom_y + screen_y;
-                }
+                setlen(packet, 9);
+                packet->y3 = bottom_y + screen_y;
 
                 scratch_view->uv_u_extent += scratch_view->uv_u_start;
                 scratch_view->uv_v_extent = (scratch_view->uv_v_start
@@ -225,34 +232,24 @@ void render_projected_sprite_with_depth_bias(ObjectPosition *position, SpriteFra
                 *(s32 *)&packet->u1 = scratch_view->uv_v_start +
                                                       scratch_view->uv_u_extent +
                                                       ((s16)part->tpage << 16);
-                {
-                    s32 bottom_left_uv;
-                    s32 u_left;
-                    s32 left_x;
 
-                    bottom_left_uv = (u16)scratch_view->uv_v_extent;
-                    u_left = (u16)scratch_view->uv_u_start;
-                    left_x = packet->x0;
-                    bottom_left_uv += u_left;
-                    /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
-                    *(s16 *)&packet->u2 = bottom_left_uv;
-                    {
-                        s32 bottom_right_uv;
-                        s32 u_right;
-                        s32 right_x;
+                bottom_left_uv = (u16)scratch_view->uv_v_extent;
+                u_left = (u16)scratch_view->uv_u_start;
+                left_x = packet->x0;
+                bottom_left_uv += u_left;
+                /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
+                *(s16 *)&packet->u2 = bottom_left_uv;
 
-                        bottom_right_uv = (u16)scratch_view->uv_v_extent;
-                        u_right = (u16)scratch_view->uv_u_extent;
-                        right_x = packet->x3;
-                        bottom_right_uv += u_right;
-                        /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
-                        *(s16 *)&packet->u3 = bottom_right_uv;
+                bottom_right_uv = (u16)scratch_view->uv_v_extent;
+                u_right = (u16)scratch_view->uv_u_extent;
+                right_x = packet->x3;
+                bottom_right_uv += u_right;
+                /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
+                *(s16 *)&packet->u3 = bottom_right_uv;
 
-                        if (right_x < left_x) {
-                            packet->u1--;
-                            packet->u3--;
-                        }
-                    }
+                if (right_x < left_x) {
+                    packet->u1--;
+                    packet->u3--;
                 }
                 if (packet->y0 > packet->y3) {
                     packet->v2--;

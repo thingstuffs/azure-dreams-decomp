@@ -131,6 +131,8 @@ void update_directional_actor_effect(DirectionalProjectileBody *effect, ObjectPo
     switch (state) {
     case 0:
         if (*effect->spell.context & 0x80) {
+            SpriteFrameState *visual;
+
             owner_visual = owner_object->sprite;
             if (resolve_record_orientation_or_fallback(owner_visual->source, owner_visual, &frame.launch, 0) == 0) {
                 frame.launch.vy = 0;
@@ -148,24 +150,22 @@ void update_directional_actor_effect(DirectionalProjectileBody *effect, ObjectPo
             motion->z.v = (s32) (owner_object->position->z.v
                 + (frame.launch.vz << 0x10));
             object = NODE_HEADER(effect);
-            {
-                SpriteFrameState *visual = (SpriteFrameState *)sprite_or_step_x;
+            visual = (SpriteFrameState *)sprite_or_step_x;
 
-                register_node(object, project_sprite_chain);
-                visual->scale_y = 0x1000;
-                visual->scale_x = 0x1000;
-                launch_texture = &directional_spell_launch_sprite_frames;
-                visual->frame_entry = launch_texture;
-                launch_source = launch_texture->source;
-                sprite_color = 0x808080;
-                visual->color.word = sprite_color;
-                visual->frame_index = 0;
-                visual->frame_ticks = 0;
-                visual->tpage_abr = 0x20;
-                visual->source = launch_source;
-                sprite_color = visual->flags | 0xC;
-                visual->flags = sprite_color;
-            }
+            register_node(object, project_sprite_chain);
+            visual->scale_y = 0x1000;
+            visual->scale_x = 0x1000;
+            launch_texture = &directional_spell_launch_sprite_frames;
+            visual->frame_entry = launch_texture;
+            launch_source = launch_texture->source;
+            sprite_color = 0x808080;
+            visual->color.word = sprite_color;
+            visual->frame_index = 0;
+            visual->frame_ticks = 0;
+            visual->tpage_abr = 0x20;
+            visual->source = launch_source;
+            sprite_color = visual->flags | 0xC;
+            visual->flags = sprite_color;
             target = scan_actor_along_heading(owner, owner_sprite->tile_x, owner_sprite->tile_y, owner->facing,
                 (s16) (sprite_work = get_spell_range(5)));
             owner->target = target;
@@ -275,6 +275,8 @@ void update_directional_actor_effect(DirectionalProjectileBody *effect, ObjectPo
 spawn_trail:
         object = allocate_list_node(0x312, &scene_object_list_anchor.next);
         if (object != 0) {
+            SpriteFrameState *trail_sprite;
+
             sprite_work = (long)object->sprite;
             object->update_callback = update_sprite_fade_countdown_effect;
             frame.vel_x = 0 - ((motion_extent = rand()) & 0x1FF);
@@ -332,25 +334,25 @@ spawn_trail:
                 ((s32) motion->velocity_y.v >> 3);
             (object->position)->velocity_z.v =
                 ((s32) motion->velocity_z.v >> 3);
-            {
-                SpriteFrameState *trail_sprite = (SpriteFrameState *)sprite_work;
+            trail_sprite = (SpriteFrameState *)sprite_work;
 
-                trail_sprite->scale_y = 0x800;
-                trail_sprite->scale_x = 0x800;
-                trail_sprite->tpage_abr = 0x60;
-                trail_sprite->frame_entry = trail_texture;
-                trail_sprite->flags = (u16) (trail_sprite->flags | 0xC);
-                trail_sprite->source = trail_texture->source;
-                trail_sprite->frame_index = 0;
-                trail_sprite->frame_ticks = 0;
-                trail_sprite->color.word = 0x808080;
-            }
+            trail_sprite->scale_y = 0x800;
+            trail_sprite->scale_x = 0x800;
+            trail_sprite->tpage_abr = 0x60;
+            trail_sprite->frame_entry = trail_texture;
+            trail_sprite->flags = (u16) (trail_sprite->flags | 0xC);
+            trail_sprite->source = trail_texture->source;
+            trail_sprite->frame_index = 0;
+            trail_sprite->frame_ticks = 0;
+            trail_sprite->color.word = 0x808080;
             particle->owner = effect;
             particle->delay_ticks = (s16) ((sprite_work = rand()) & 3);
             particle->phase = 0;
         }
         distance_x -= 1;
         if (distance_x < 0) {
+            SpriteFrameState *visual_2;
+
             motion->velocity_x.v = (motion->velocity_x.v
                 - effect->step_x);
             motion->velocity_y.v = (motion->velocity_y.v
@@ -363,20 +365,18 @@ spawn_trail:
                 + motion->velocity_y.v);
             motion->z.v = (s32) (motion->z.v
                 + motion->velocity_z.v);
-            {
-                SpriteFrameState *visual = (SpriteFrameState *)sprite_or_step_x;
+            visual_2 = (SpriteFrameState *)sprite_or_step_x;
 
-                advance_sprite_animation_and_textures(visual);
-                sprite_flags = visual->flags;
-                if (sprite_flags & 0x6000) {
-                    visual->flags = (u16) (sprite_flags & 0x9FFF);
-                    flight_texture = directional_sprite_entries;
-                    visual->frame_entry = flight_texture;
-                    flight_source = flight_texture->source;
-                    visual->frame_index = 0;
-                    visual->frame_ticks = 0;
-                    visual->source = flight_source;
-                }
+            advance_sprite_animation_and_textures(visual_2);
+            sprite_flags = visual_2->flags;
+            if (sprite_flags & 0x6000) {
+                visual_2->flags = (u16) (sprite_flags & 0x9FFF);
+                flight_texture = directional_sprite_entries;
+                visual_2->frame_entry = flight_texture;
+                flight_source = flight_texture->source;
+                visual_2->frame_index = 0;
+                visual_2->frame_ticks = 0;
+                visual_2->source = flight_source;
             }
             steps_left = effect->steps_left - 1;
             effect->steps_left = steps_left;
@@ -388,22 +388,22 @@ spawn_trail:
                     && motion->y.w.i / 64 == owner->target_tile_y
                     && steps_left < 0)
                 || effect->steps_left < -0x20) {
+                SpriteFrameState *visual;
+
                 if (owner->target == 0) {
                     effect->spell.phase = 3;
                     return;
                 }
-                {
-                    SpriteFrameState *visual = (SpriteFrameState *)sprite_or_step_x;
+                visual = (SpriteFrameState *)sprite_or_step_x;
 
-                    hit_texture = D_800DEB70;
-                    visual->frame_entry = hit_texture;
-                    hit_source = hit_texture->source;
-                    visual->frame_index = 0;
-                    visual->frame_ticks = 0;
-                    visual->color.word = 0xC0C0C0;
-                    visual->tpage_abr = 0x20;
-                    visual->source = hit_source;
-                }
+                hit_texture = D_800DEB70;
+                visual->frame_entry = hit_texture;
+                hit_source = hit_texture->source;
+                visual->frame_index = 0;
+                visual->frame_ticks = 0;
+                visual->color.word = 0xC0C0C0;
+                visual->tpage_abr = 0x20;
+                visual->source = hit_source;
                 target_tile = owner->target_tile_x;
 
                 motion->x.w.i = (s16) ((target_tile << 6) + 0x20);
@@ -556,6 +556,7 @@ void update_sprite_fade_countdown_effect(SpriteFadeCountdownBody *effect_arg, Ob
 /* Advance motion with damping and downward acceleration, then count down or fade the effect. */
 void update_falling_damped_sprite_effect(SpriteFadeCountdownBody *object, ObjectPosition *motion, SpriteFrameState *effect) {
     s16 state;
+    s32 fade_step;
     object->owner->child_flags |= 0x8000;
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
@@ -581,19 +582,17 @@ void update_falling_damped_sprite_effect(SpriteFadeCountdownBody *object, Object
             effect->frame_index = 0;
             effect->frame_ticks = 0;
         }
-        {
-            s32 fade_step = (rand() & 0xF) + 4;
-            if (fade_step >= effect->color.c.r) {
-                effect->color.word = 0;
-                NODE_HEADER(object)->flags |= NODE_REMOVE;
-                object_flag_block.flags |= OBJECT_REMOVE_PENDING;
-                return;
-            } else {
-                u8 fade_value = effect->color.c.b - fade_step;
-                effect->color.c.b = fade_value;
-                effect->color.c.g = fade_value;
-                effect->color.c.r = fade_value;
-            }
+        fade_step = (rand() & 0xF) + 4;
+        if (fade_step >= effect->color.c.r) {
+            effect->color.word = 0;
+            NODE_HEADER(object)->flags |= NODE_REMOVE;
+            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            return;
+        } else {
+            u8 fade_value = effect->color.c.b - fade_step;
+            effect->color.c.b = fade_value;
+            effect->color.c.g = fade_value;
+            effect->color.c.r = fade_value;
         }
         break;
     }

@@ -24,21 +24,22 @@ void emit_scattered_particles_until_expired(TimedParticleEmitter *self, ObjectPo
             particle = func_7003CF18(0x212);
             particle_index++;
             if (particle != 0) {
+                s32 random_x;
+                s32 base_x;
+                s32 random_y;
+                s32 base_y;
+
                 func_7010D810(particle, self, origin, spawn_arg);
                 particle->body.remaining_ticks = 32;
                 particle->body.initial_ticks = 32;
                 particle->header.update_callback = func_8010D440;
                 motion = particle->header.position;
-                {
-                    s32 random_x = func_700750E0();
-                    s32 base_x = (u16)motion->x.w.i - 31;
-                    motion->x.w.i = base_x + (random_x & 0x3F);
-                }
-                {
-                    s32 random_y = func_700750E0();
-                    s32 base_y = (u16)motion->y.w.i - 31;
-                    motion->y.w.i = base_y + (random_y & 0x3F);
-                }
+                random_x = func_700750E0();
+                base_x = (u16)motion->x.w.i - 31;
+                motion->x.w.i = base_x + (random_x & 0x3F);
+                random_y = func_700750E0();
+                base_y = (u16)motion->y.w.i - 31;
+                motion->y.w.i = base_y + (random_y & 0x3F);
                 motion->z.w.i -= func_700750E0() & 0x1F;
                 motion->velocity_z.v = -((func_700750E0() & 0xFFFF) + 0x10000) * 2;
             }

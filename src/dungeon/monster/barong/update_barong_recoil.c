@@ -83,21 +83,22 @@ void update_barong_recoil(ActorRecord *action_arg, ObjectPosition *motion_arg, S
 
         timer = (action->action_timer);
         if (timer != 0) {
-            {
-                s32 target_coord = sprite->tile_x << 6;
-                s32 current_coord = motion->x.w.i - 0x20;
+            s32 target_coord;
+            s32 current_coord;
+            s32 target_coord_2;
+            s32 current_coord_2;
 
-                motion->velocity_x.v =
-                    ((target_coord - current_coord) << 16) / timer;
-            }
-            {
-                s32 target_coord = sprite->tile_y << 6;
-                s32 current_coord = motion->y.w.i - 0x20;
+            target_coord = sprite->tile_x << 6;
+            current_coord = motion->x.w.i - 0x20;
 
-                motion->velocity_y.v =
-                    ((target_coord - current_coord) << 16) /
-                    action->action_timer;
-            }
+            motion->velocity_x.v =
+                ((target_coord - current_coord) << 16) / timer;
+            target_coord_2 = sprite->tile_y << 6;
+            current_coord_2 = motion->y.w.i - 0x20;
+
+            motion->velocity_y.v =
+                ((target_coord_2 - current_coord_2) << 16) /
+                action->action_timer;
         }
         old_timer = action->action_timer;
         action->action_timer = old_timer - 1;

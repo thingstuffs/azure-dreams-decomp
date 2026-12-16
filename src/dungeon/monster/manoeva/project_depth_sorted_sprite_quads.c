@@ -15,6 +15,9 @@
 void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite,
     s16 depth_bias)
 {
+    u32 depth;
+    u32 sort_depth_2;
+    u32 biased_depth;
     GameWork *render_globals = &g_game_work;
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
     GpuContext *state;
@@ -50,15 +53,11 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectP
         &scratch->position, (s32 *)&scratch->screen_origin, &scratch->depth_cue, &scratch->gte_flag);
 
     sprite->flags |= 0x8000;
-    {
-        u32 depth = scratch->sort_depth;
-        u32 sort_depth;
-        u32 biased_depth;
-        sort_depth = (biased_depth = depth - 6, biased_depth - (s16)depth_bias);
-        matrix = &sprite_projection_matrix;
-        matrix->t[2] = depth * 4;
-        scratch->sort_depth = sort_depth;
-    }
+    depth = scratch->sort_depth;
+    sort_depth_2 = (biased_depth = depth - 6, biased_depth - (s16)depth_bias);
+    matrix = &sprite_projection_matrix;
+    matrix->t[2] = depth * 4;
+    scratch->sort_depth = sort_depth_2;
 
     if (scratch->sort_depth < 0x1E0U) {
         PushMatrix();
@@ -94,6 +93,12 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectP
         scratch->sprite_flags = sprite->flags;
 
         for (;;) {
+            SVECTOR *vertex_1;
+            SVECTOR *vertex_2;
+            SVECTOR *vertex_3;
+            s32 *screen_0;
+            s32 bottom_y;
+
             scratch->uv_u_start = texture->u0;
             scratch->uv_v_start = texture->v0;
             scratch->uv_u_extent = texture->width;
@@ -128,24 +133,20 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectP
                      scratch->uv_v_extent) *
                     effect->corner2_scale_y;
             scratch->vertices[2].vy = scaled_coord >> 12;
-            {
-                SVECTOR *vertex_1 = &scratch->vertices[1];
-                SVECTOR *vertex_2 = &scratch->vertices[2];
-                SVECTOR *vertex_3 = &scratch->vertices[3];
-                s32 *screen_0;
-                s32 bottom_y;
+            vertex_1 = &scratch->vertices[1];
+            vertex_2 = &scratch->vertices[2];
+            vertex_3 = &scratch->vertices[3];
 
-                bottom_y = scratch->vertices[0].vy +
-                                scratch->uv_v_extent;
-                screen_0 = (s32 *)&scratch->projected_vertices[0];
-                scratch->vertices[3].vy = (bottom_y * effect->corner3_scale_y) >> 12;
+            bottom_y = scratch->vertices[0].vy +
+                            scratch->uv_v_extent;
+            screen_0 = (s32 *)&scratch->projected_vertices[0];
+            scratch->vertices[3].vy = (bottom_y * effect->corner3_scale_y) >> 12;
 
-                RotTransPers4(&scratch->vertices[0], vertex_1,
-                              vertex_2, vertex_3,
-                              screen_0, (s32 *)&scratch->projected_vertices[1],
-                              (s32 *)&scratch->projected_vertices[2], (s32 *)&scratch->projected_vertices[3],
-                              &scratch->depth_cue, &scratch->gte_flag);
-            }
+            RotTransPers4(&scratch->vertices[0], vertex_1,
+                          vertex_2, vertex_3,
+                          screen_0, (s32 *)&scratch->projected_vertices[1],
+                          (s32 *)&scratch->projected_vertices[2], (s32 *)&scratch->projected_vertices[3],
+                          &scratch->depth_cue, &scratch->gte_flag);
 
             packet->x0 =
                 scratch->projected_vertices[0].x + scratch->screen_origin.x;

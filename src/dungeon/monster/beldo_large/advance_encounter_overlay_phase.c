@@ -4,6 +4,8 @@
 
 /* Increments the selected state counter and clears its timer. */
 void advance_encounter_overlay_phase(s32 state_selector) {
+    EncounterOverlayBody *state_nonzero;
+
     if (state_selector == 0) {
         EncounterOverlayBody *state_zero;
 
@@ -13,11 +15,7 @@ void advance_encounter_overlay_phase(s32 state_selector) {
         return;
     }
 
-    {
-        EncounterOverlayBody *state_nonzero;
-
-        state_nonzero = NODE_BODY(encounter_overlay_object[0]);
-        state_nonzero->slide_timer = 0;
-        state_nonzero->phase++;
-    }
+    state_nonzero = NODE_BODY(encounter_overlay_object[0]);
+    state_nonzero->slide_timer = 0;
+    state_nonzero->phase++;
 }

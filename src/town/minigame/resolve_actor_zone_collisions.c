@@ -24,6 +24,8 @@
 
 /* Resolve actor collisions against zone boundaries and linked boxes. */
 s32 resolve_actor_zone_collisions(ObjectPosition *actor, s16 *zone_id, s32 *offset_x, s32 *offset_y) {
+    s32 scratch;
+    s32 current_zone_2;
     s32 candidate;
     s32 box_id;
     u32 old_zone;
@@ -43,6 +45,31 @@ s32 resolve_actor_zone_collisions(ObjectPosition *actor, s16 *zone_id, s32 *offs
     s32 height_or_box_y;
     RaceTrackZone *zone_table;
     RaceTrackZone *current;
+    s32 collision_delta;
+    s32 zone_x_3;
+    s32 edge_y_2;
+    s32 neg_x;
+    s32 collision_delta_2;
+    s32 actor_y_4;
+    RaceTrackZone *zone_data;
+    s32 current_zone;
+    s32 zone_x_2;
+    s32 actor_y_3;
+    s32 actor_x_2;
+    RaceTrackZone *zone_data_2;
+    s32 d4_1;
+    s32 d4_2;
+    s32 d4_3;
+    s32 d4_4;
+    s32 zone_width;
+    s32 zone_y_2;
+    s32 neg_x_2;
+    s32 actor_y_2;
+    s32 collision_x;
+    s32 d5_1;
+    s32 d5_2;
+    s32 d5_3;
+    s32 d5_4;
 
     candidate = 0;
     box_id = *zone_id + 1;
@@ -66,68 +93,65 @@ check_zone:
         current = (RaceTrackZone *)zone_y_or_address;
         box_id = current->box_index;
         if (box_id >= 0 && actor->z.w.i >= -32) {
-            {
-                RaceTrackBox *linked_box;
-                velocity = (s32)race_track_linked_boxes;
-                zone_kind = box_id << 3;
-                linked_box = (RaceTrackBox *)(((u8 *)velocity) + zone_kind);
-                candidate = (s32)linked_box;
-            }
-            {
-                s32 box_x;
-                RaceTrackBox *box;
-                box = (RaceTrackBox *)candidate;
-                actor_role_x = actor->x.w.i;
-                box_x = box->x;
-                if (actor_role_x >= box_x) {
-                    actor_role_y = actor->y.w.i;
-                    height_or_box_y = box->y;
-                    if (actor_role_y >= height_or_box_y) {
-                        if (box_x + box->w >= actor_role_x) {
-                            if (height_or_box_y + box->h >= actor_role_y) {
-                                if (current->kind == 0) {
-                                    *offset_y -= actor->velocity_y.v;
-                                    velocity = actor->velocity_y.v;
-                                    if (velocity > 0) {
-                                        actor->y.w.i = box->y;
-                                        do {
-                                            return 2;
-                                        } while (0);
-                                    }
-                                    if (velocity < 0) {
-                                        actor->y.w.i = box->y + box->h;
-                                        do {
-                                            return 2;
-                                        } while (0);
-                                    }
-                                    if (abs(actor->y.w.i - box->y) < abs(box->y + box->h - actor->y.w.i)) {
-                                        actor->y.w.i = (u16)box->y;
+            RaceTrackBox *linked_box;
+            s32 box_x;
+            RaceTrackBox *box;
+
+            velocity = (s32)race_track_linked_boxes;
+            zone_kind = box_id << 3;
+            linked_box = (RaceTrackBox *)(((u8 *)velocity) + zone_kind);
+            candidate = (s32)linked_box;
+            box = (RaceTrackBox *)candidate;
+            actor_role_x = actor->x.w.i;
+            box_x = box->x;
+            if (actor_role_x >= box_x) {
+                actor_role_y = actor->y.w.i;
+                height_or_box_y = box->y;
+                if (actor_role_y >= height_or_box_y) {
+                    if (box_x + box->w >= actor_role_x) {
+                        if (height_or_box_y + box->h >= actor_role_y) {
+                            if (current->kind == 0) {
+                                *offset_y -= actor->velocity_y.v;
+                                velocity = actor->velocity_y.v;
+                                if (velocity > 0) {
+                                    actor->y.w.i = box->y;
+                                    do {
                                         return 2;
-                                    }
-                                    actor->y.w.i = (u16)box->y + (u16)box->h;
-                                    return 2;
-                                } else {
-                                    *offset_x -= actor->velocity_x.v;
-                                    velocity = actor->velocity_x.v;
-                                    if (velocity > 0) {
-                                        edge_x = (u16)box->x;
-                                    } else if (velocity < 0) {
-                                        edge_x = (u16)box->x;
-                                        edge_delta = (u16)box->w;
-                                        edge_x = edge_x + edge_delta;
-                                    } else {
-                                        edge_delta = abs(actor->x.w.i - box->x);
-                                        edge_x = abs(box->x + box->w - actor->x.w.i);
-                                        edge_delta = edge_delta < edge_x;
-                                        edge_x = (u16)box->x;
-                                        box_width = (u16)box->w;
-                                        if (!edge_delta) {
-                                            edge_x = edge_x + box_width;
-                                        }
-                                    }
-                                    actor->x.w.i = edge_x;
+                                    } while (0);
+                                }
+                                if (velocity < 0) {
+                                    actor->y.w.i = box->y + box->h;
+                                    do {
+                                        return 2;
+                                    } while (0);
+                                }
+                                if (abs(actor->y.w.i - box->y) < abs(box->y + box->h - actor->y.w.i)) {
+                                    actor->y.w.i = (u16)box->y;
                                     return 2;
                                 }
+                                actor->y.w.i = (u16)box->y + (u16)box->h;
+                                return 2;
+                            } else {
+                                *offset_x -= actor->velocity_x.v;
+                                velocity = actor->velocity_x.v;
+                                if (velocity > 0) {
+                                    edge_x = (u16)box->x;
+                                } else if (velocity < 0) {
+                                    edge_x = (u16)box->x;
+                                    edge_delta = (u16)box->w;
+                                    edge_x = edge_x + edge_delta;
+                                } else {
+                                    edge_delta = abs(actor->x.w.i - box->x);
+                                    edge_x = abs(box->x + box->w - actor->x.w.i);
+                                    edge_delta = edge_delta < edge_x;
+                                    edge_x = (u16)box->x;
+                                    box_width = (u16)box->w;
+                                    if (!edge_delta) {
+                                        edge_x = edge_x + box_width;
+                                    }
+                                }
+                                actor->x.w.i = edge_x;
+                                return 2;
                             }
                         }
                     }
@@ -142,136 +166,101 @@ zone_found:
         goto check_zone;
 
         case 2:
-        {
-            s32 collision_delta;
-            s32 zone_x;
-            s32 actor_x;
-            s32 edge_y_2;
-            s32 neg_x;
-            actor_role_x = actor->y.w.i;
-            zone_y_or_address = CURRENT_ZONE(y);
-            zone_x = CURRENT_ZONE(x);
-            actor_x = actor->x.w.i;
-            edge_y_2 = zone_y_or_address + 0x100;
-            old_zone = zone_x + edge_y_2;
-            neg_x = -actor_x;
-            collision_delta = neg_x + old_zone;
-            collision_delta = actor_role_x - collision_delta;
-            edge_coord = zone_y_or_address - 0x70;
-            if (collision_delta < 0) {
-                PUSH(0x80000, 0x80000)
-            }
-            collision_delta = CURRENT_ZONE(w);
-            height_or_box_y = CURRENT_ZONE(h);
-            collision_delta = zone_x + collision_delta + edge_coord;
-            old_zone = collision_delta + height_or_box_y;
-            collision_delta = neg_x + old_zone;
-            collision_delta = actor_role_x - collision_delta;
-            if (collision_delta > 0) {
-                PUSH(-0x100000, -0x100000)
-            }
+        actor_role_x = actor->y.w.i;
+        zone_y_or_address = CURRENT_ZONE(y);
+        zone_x_3 = CURRENT_ZONE(x);
+        edge_y_2 = zone_y_or_address + 0x100;
+        old_zone = zone_x_3 + edge_y_2;
+        neg_x = -actor->x.w.i;
+        collision_delta = neg_x + old_zone;
+        collision_delta = actor_role_x - collision_delta;
+        edge_coord = zone_y_or_address - 0x70;
+        if (collision_delta < 0) {
+            PUSH(0x80000, 0x80000)
+        }
+        collision_delta = CURRENT_ZONE(w);
+        height_or_box_y = CURRENT_ZONE(h);
+        collision_delta = zone_x_3 + collision_delta + edge_coord;
+        old_zone = collision_delta + height_or_box_y;
+        collision_delta = neg_x + old_zone;
+        collision_delta = actor_role_x - collision_delta;
+        if (collision_delta > 0) {
+            PUSH(-0x100000, -0x100000)
         }
         return 0;
 
         case 3:
-        {
-            s32 collision_delta;
-            s32 actor_y;
-            RaceTrackZone *zone_data;
-            zone_data = race_track_collision_zones;
-            height_or_box_y = *zone_id;
-            actor_role_y = actor->x.w.i;
-            actor_y = actor->y.w.i;
-            edge_coord = zone_data[height_or_box_y].x;
-            collision_delta = zone_data[height_or_box_y].w;
-            vz = zone_data[height_or_box_y].y;
-            velocity = edge_coord + collision_delta;
-            collision_delta = velocity - 0x100;
-            old_zone = vz - collision_delta;
-            collision_delta = actor_role_y + old_zone;
-            collision_delta = actor_y - collision_delta;
-            edge_coord = edge_coord + 0x70;
-            if (collision_delta < 0) {
-                PUSH(0x80000, -0x80000)
-            }
-            collision_delta = zone_data[height_or_box_y].h;
-            old_zone = ((s32)(vz + collision_delta)) - edge_coord;
-            collision_delta = actor_role_y + old_zone;
-            collision_delta = actor_y - collision_delta;
-            if (collision_delta > 0) {
-                PUSH(-0x100000, 0x100000)
-            }
+        zone_data = race_track_collision_zones;
+        height_or_box_y = *zone_id;
+        actor_role_y = actor->x.w.i;
+        actor_y_4 = actor->y.w.i;
+        edge_coord = zone_data[height_or_box_y].x;
+        collision_delta_2 = zone_data[height_or_box_y].w;
+        vz = zone_data[height_or_box_y].y;
+        velocity = edge_coord + collision_delta_2;
+        collision_delta_2 = velocity - 0x100;
+        old_zone = vz - collision_delta_2;
+        collision_delta_2 = actor_role_y + old_zone;
+        collision_delta_2 = actor_y_4 - collision_delta_2;
+        edge_coord = edge_coord + 0x70;
+        if (collision_delta_2 < 0) {
+            PUSH(0x80000, -0x80000)
+        }
+        collision_delta_2 = zone_data[height_or_box_y].h;
+        old_zone = ((s32)(vz + collision_delta_2)) - edge_coord;
+        collision_delta_2 = actor_role_y + old_zone;
+        collision_delta_2 = actor_y_4 - collision_delta_2;
+        if (collision_delta_2 > 0) {
+            PUSH(-0x100000, 0x100000)
         }
         return 0;
 
         case 4:
-        {
-            s32 current_zone;
-            s32 zone_x;
-            s32 actor_y;
-            s32 actor_x;
-            RaceTrackZone *zone_data;
-            s32 d4_1;
-            s32 d4_2;
-            s32 d4_3;
-            s32 d4_4;
-            zone_data = race_track_collision_zones;
-            current_zone = *zone_id;
-            actor_x = actor->x.w.i;
-            actor_y = actor->y.w.i;
-            zone_y_or_address = zone_data[current_zone].y;
-            zone_x = zone_data[current_zone].x;
-            d4_1 = zone_y_or_address + zone_data[current_zone].h;
-            edge_coord_2 = zone_x + 0x100;
-            old_zone = d4_1 - edge_coord_2;
-            d4_2 = actor_x + old_zone;
-            d4_2 = actor_y - d4_2;
-            edge_coord = zone_y_or_address + 0x70;
-            if (d4_2 > 0) {
-                PUSH(-0x100000, 0x100000)
-            }
-            d4_3 = zone_x + zone_data[current_zone].w;
-            old_zone = edge_coord - d4_3;
-            d4_4 = actor_x + old_zone;
-            d4_4 = actor_y - d4_4;
-            if (d4_4 < 0) {
-                PUSH(0x200000, -0x200000)
-            }
+        zone_data_2 = race_track_collision_zones;
+        current_zone = *zone_id;
+        actor_x_2 = actor->x.w.i;
+        actor_y_3 = actor->y.w.i;
+        zone_y_or_address = zone_data_2[current_zone].y;
+        zone_x_2 = zone_data_2[current_zone].x;
+        d4_1 = zone_y_or_address + zone_data_2[current_zone].h;
+        edge_coord_2 = zone_x_2 + 0x100;
+        old_zone = d4_1 - edge_coord_2;
+        d4_2 = actor_x_2 + old_zone;
+        d4_2 = actor_y_3 - d4_2;
+        edge_coord = zone_y_or_address + 0x70;
+        if (d4_2 > 0) {
+            PUSH(-0x100000, 0x100000)
+        }
+        d4_3 = zone_x_2 + zone_data_2[current_zone].w;
+        old_zone = edge_coord - d4_3;
+        d4_4 = actor_x_2 + old_zone;
+        d4_4 = actor_y_3 - d4_4;
+        if (d4_4 < 0) {
+            PUSH(0x200000, -0x200000)
         }
         return 0;
 
         case 5:
-        {
-            s32 zone_width;
-            s32 zone_y;
-            s32 neg_x;
-            s32 actor_y;
-            s32 collision_x;
-            s32 d5_1;
-            s32 d5_2;
-            s32 d5_3;
-            s32 d5_4;
-            zone_y = CURRENT_ZONE(y);
-            zone_width = CURRENT_ZONE(w);
-            vz = CURRENT_ZONE(x);
-            d5_1 = zone_y + zone_width;
-            collision_x = vz - 0x100;
-            d5_1 = d5_1 + collision_x;
-            old_zone = d5_1 + zone_width;
-            neg_x = -actor->x.w.i;
-            actor_y = actor->y.w.i;
-            d5_2 = neg_x + old_zone;
-            d5_2 = actor_y - d5_2;
-            if (d5_2 > 0) {
-                PUSH(-0x100000, -0x100000)
-            }
-            d5_3 = zone_y + vz;
-            old_zone = d5_3 + 0x70;
-            d5_4 = neg_x + old_zone;
-            d5_4 = actor_y - d5_4;
-            if (d5_4 < 0) {
-                PUSH(0x200000, 0x200000)
-            }
+        zone_y_2 = CURRENT_ZONE(y);
+        zone_width = CURRENT_ZONE(w);
+        vz = CURRENT_ZONE(x);
+        d5_1 = zone_y_2 + zone_width;
+        collision_x = vz - 0x100;
+        d5_1 = d5_1 + collision_x;
+        old_zone = d5_1 + zone_width;
+        neg_x_2 = -actor->x.w.i;
+        actor_y_2 = actor->y.w.i;
+        d5_2 = neg_x_2 + old_zone;
+        d5_2 = actor_y_2 - d5_2;
+        if (d5_2 > 0) {
+            PUSH(-0x100000, -0x100000)
+        }
+        d5_3 = zone_y_2 + vz;
+        old_zone = d5_3 + 0x70;
+        d5_4 = neg_x_2 + old_zone;
+        d5_4 = actor_y_2 - d5_4;
+        if (d5_4 < 0) {
+            PUSH(0x200000, 0x200000)
         }
         return 0;
 
@@ -308,12 +297,8 @@ zone_found:
         }
         *offset_y -= actor->velocity_y.v * 3;
     }
-    {
-        s32 scratch;
-        s32 current_zone;
-        current_zone = *zone_id;
-        box_id = current_zone + 1;
-    }
+    current_zone_2 = *zone_id;
+    box_id = current_zone_2 + 1;
     if (box_id >= *zone_id - 1) {
         zone_y_or_address = (s32)race_track_collision_zones;
         do {

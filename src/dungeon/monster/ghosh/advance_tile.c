@@ -149,29 +149,27 @@ void advance_boss_actor_movement_state(ActorRecord *move_state, ObjectPosition *
                         return;
                     }
                 }
-                {
-                    actor->facing = trial_heading;
-                    actor->path_x[actor->movement_queue_state & 0x7F] =
-                        (u8) sprite->tile_x;
-                    actor->path_y[actor->movement_queue_state & 0x7F] =
-                        (u8) sprite->tile_y;
-                    actor->movement_queue_state++;
-                    update_map_cell_flags_with_item_limit(sprite->tile_x,
-                        sprite->tile_y,
-                                  (actor->flags1C & 0x2000) ? 0x300 : 0x3000);
-                    step_coord = ((u16)actor->facing >> 9) & 7;
-                    sprite->tile_x = advance_tile(sprite->tile_x, x_offsets, step_coord);
-                    sprite->tile_y = advance_tile(sprite->tile_y, dir_step_y, step_coord);
-                    step_coord = sprite->tile_x;
-                    tile_y = sprite->tile_y;
-                    if (actor->flags1C & 0x2000) {
-                        tile_mask = 0x300;
-                    } else {
-                        tile_mask = 0x3000;
-                    }
-                    cycle_map_cell_flags(step_coord, tile_y, tile_mask);
-                    break;
+                actor->facing = trial_heading;
+                actor->path_x[actor->movement_queue_state & 0x7F] =
+                    (u8) sprite->tile_x;
+                actor->path_y[actor->movement_queue_state & 0x7F] =
+                    (u8) sprite->tile_y;
+                actor->movement_queue_state++;
+                update_map_cell_flags_with_item_limit(sprite->tile_x,
+                    sprite->tile_y,
+                              (actor->flags1C & 0x2000) ? 0x300 : 0x3000);
+                step_coord = ((u16)actor->facing >> 9) & 7;
+                sprite->tile_x = advance_tile(sprite->tile_x, x_offsets, step_coord);
+                sprite->tile_y = advance_tile(sprite->tile_y, dir_step_y, step_coord);
+                step_coord = sprite->tile_x;
+                tile_y = sprite->tile_y;
+                if (actor->flags1C & 0x2000) {
+                    tile_mask = 0x300;
+                } else {
+                    tile_mask = 0x3000;
                 }
+                cycle_map_cell_flags(step_coord, tile_y, tile_mask);
+                break;
             }
             if ((turn_index != 0) || ((reference_tile_object.tile_x == sprite->tile_x && reference_tile_object.tile_y == sprite->tile_y))
                 || ((check_entity_relation(actor, (previous_node = primary_actor_record->previous_actor_header,

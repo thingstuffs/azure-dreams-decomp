@@ -81,6 +81,8 @@ void spawn_radial_effect_objects(ObjectPosition *center, IntVector3 *spread, s32
         record.field16 = -4;
         record.y = initial_y;
         for (spawn_index = 0; spawn_index < count; spawn_index++) {
+            ReverseMotionSource *record_ptr;
+
             record.x = (center->x.w.i +
                         scale_random_by_limit((u16)spread->x)) -
                        (spread->x / 2);
@@ -93,12 +95,10 @@ void spawn_radial_effect_objects(ObjectPosition *center, IntVector3 *spread, s32
             record.y = y;
             record.velocity_x = rcos(angle) << 5;
             first_trig_value = rsin(angle);
-            {
-                ReverseMotionSource *record_ptr = &record;
-                first_trig_value <<= 5;
-                record.velocity_y = first_trig_value;
-                object = create_reverse_motion_effect(record_ptr, (s16)angle);
-            }
+            record_ptr = &record;
+            first_trig_value <<= 5;
+            record.velocity_y = first_trig_value;
+            object = create_reverse_motion_effect(record_ptr, (s16)angle);
             if (object != 0) {
                 angle_value = rsin(angle) << 5;
                 if (angle_value < 0) {

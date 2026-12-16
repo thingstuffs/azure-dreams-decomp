@@ -12,6 +12,7 @@ extern s16 sample_terrain_surface_height(u16, u16, s16);
 
 /* Runs object callbacks, applies movement and gravity, and updates ground height. */
 void dispatch_actor_actions_and_integrate_gravity(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite) {
+    u16 render_flags;
     SpriteFrameState *ent= sprite;
     ActorRecord *update_obj = body;
     ActorActionHandler callback;
@@ -37,12 +38,10 @@ void dispatch_actor_actions_and_integrate_gravity(ActorRecord *body, ObjectPosit
     }
     gravity_motion_callbacks[update_obj->action_id](update_obj, motion, ent, update_obj);
 
-    {
-        u16 render_flags = ent->flags;
-        if (!(render_flags & 0x8000)) {
-            if (!(render_flags & 0x40)) {
-                advance_sprite_animation_and_textures(ent);
-            }
+    render_flags = ent->flags;
+    if (!(render_flags & 0x8000)) {
+        if (!(render_flags & 0x40)) {
+            advance_sprite_animation_and_textures(ent);
         }
     }
 

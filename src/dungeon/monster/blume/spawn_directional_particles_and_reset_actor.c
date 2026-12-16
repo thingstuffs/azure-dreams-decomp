@@ -39,6 +39,7 @@ void spawn_directional_particles_and_reset_actor(ActorRecord *state, ObjectPosit
     Resource10DirectionOffset velocity_table[8];
     s16 frame;
     s32 coord;
+    u16 timer;
 
     /* The original copy makes no alignment assumption about its source. */
     const void *source_steps = blume_slot_g_direction_steps;
@@ -57,6 +58,7 @@ void spawn_directional_particles_and_reset_actor(ActorRecord *state, ObjectPosit
     case 1:
         frame = (state->action_timer);
         if (frame == 0 || frame == 7) {
+            Resource10DirectionOffset *directions_2;
             s16 particle_index;
 
             if (!(source_render->flags & 0x8000)) {
@@ -64,98 +66,93 @@ void spawn_directional_particles_and_reset_actor(ActorRecord *state, ObjectPosit
             }
 
             particle_index = 0;
-            {
-                Resource10DirectionOffset *directions;
 
-                directions = velocity_table;
-                for (; particle_index < 5; particle_index++) {
-                    ObjectNodeHeader *particle;
+            directions_2 = velocity_table;
+            for (; particle_index < 5; particle_index++) {
+                s32 offset_y;
+                s32 offset_x;
+                s32 velocity_y;
+                s32 velocity_x;
+                s32 offset_z;
+                s32 position_y;
+                ObjectPosition *position;
+                SpriteFrameState *render;
+                DirectionalParticlesAndResetActorBody *motion;
+                u8 *copy_src;
+                u8 *copy_dst;
+                u8 *copy_end;
+                u8 animation;
+                SpriteFrameState *map;
+                u32 direction_offset;
+                ObjectNodeHeader *particle;
 
-                    particle = allocate_list_node(0x112, &scene_object_list_anchor.next);
-                    if (particle == 0)
-                        continue;
-                    {
-                        s32 offset_y;
-                        s32 offset_x;
-                        s32 velocity_y;
-                        s32 velocity_x;
-                        s32 offset_z;
-                        s32 position_y;
-                        ObjectPosition *position;
-                        SpriteFrameState *render;
-                        DirectionalParticlesAndResetActorBody *motion;
-                        u8 *copy_src;
-                        u8 *copy_dst;
-                        u8 *copy_end;
-                        u8 animation;
-                        SpriteFrameState *map;
-                        u32 direction_offset;
+                particle = allocate_list_node(0x112, &scene_object_list_anchor.next);
+                if (particle == 0)
+                    continue;
 
-                        motion = NODE_BODY(particle);
-                        motion->lifetime = 0x28 - state->action_timer;
-                        motion->unk_9B = 0;
-                        render = particle->sprite;
-                        particle->update_callback = update_damped_height_effect;
+                motion = NODE_BODY(particle);
+                motion->lifetime = 0x28 - state->action_timer;
+                motion->unk_9B = 0;
+                render = particle->sprite;
+                particle->update_callback = update_damped_height_effect;
 
-                        copy_src = source_render;
-                        copy_dst = render;
-                        copy_end = (u8 *)source_render + 0x30;
-                        do {
-                            *(Copy16 *)copy_dst = *(Copy16 *)copy_src;
-                            copy_src += 0x10;
-                            copy_dst += 0x10;
-                        } while (copy_src != copy_end);
+                copy_src = source_render;
+                copy_dst = render;
+                copy_end = (u8 *)source_render + 0x30;
+                do {
+                    *(Copy16 *)copy_dst = *(Copy16 *)copy_src;
+                    copy_src += 0x10;
+                    copy_dst += 0x10;
+                } while (copy_src != copy_end);
 
-                        render->flags &= 0xFFFC;
-                        register_node(particle, project_sprite_chain);
-                        animation = blume_particle_frames[0];
-                        render->frameTable = blume_particle_frames;
-                        select_sprite_entry(render, animation, 0);
+                render->flags &= 0xFFFC;
+                register_node(particle, project_sprite_chain);
+                animation = blume_particle_frames[0];
+                render->frameTable = blume_particle_frames;
+                select_sprite_entry(render, animation, 0);
 
-                        position = particle->position;
-                        position->x.w.i = ((u16)source_pos->x.w.i);
-                        position->y.w.i = ((u16)source_pos->y.w.i);
-                        position->z.w.i = ((u16)source_pos->z.w.i);
+                position = particle->position;
+                position->x.w.i = ((u16)source_pos->x.w.i);
+                position->y.w.i = ((u16)source_pos->y.w.i);
+                position->z.w.i = ((u16)source_pos->z.w.i);
 
-                        map = NODE_HEADER(state)->sprite;
-                        if (get_sprite_attachment_vector((struct SpriteAttachmentEntry *)map->source, map, &map_offset, 1)) {
-                            position->x.w.i += map_offset.vx;
-                            position->y.w.i += map_offset.vy;
-                            position->z.w.i += map_offset.vz;
-                        }
-
-                        offset_x = (rand() & 0x1F) - 0x10;
-                        offset_y = (rand() & 0x1F) - 0x10;
-                        coord = (u16)position->x.w.i;
-                        coord += offset_x;
-                        position_y = (u16)position->y.w.i + offset_y;
-                        position->x.w.i = coord;
-                        position->y.w.i = position_y;
-                        offset_z = rand() & 0x1F;
-                        velocity_x = (s32)(offset_x << 16) >> 4;
-                        velocity_y = (s32)(offset_y << 16) >> 4;
-                        coord = (u16)position->z.w.i;
-                        coord -= 0x14;
-                        coord += offset_z;
-                        position->z.w.i = coord;
-                        motion->velocity_x = velocity_x;
-                        motion->velocity_y = velocity_y;
-
-                        direction_offset = (actor->facing >> 7) & 0x1C;
-                        motion->velocity_x += (s32)((Resource10DirectionOffset *)((u8 *)directions + direction_offset))->x
-                        << 19;
-                        direction_offset = (actor->facing >> 7) & 0x1C;
-                        motion->velocity_y += (u32)((Resource10DirectionOffset *)((u8 *)directions + direction_offset))->y
-                        << 19;
-                        motion->velocity_z = -((rand() & 0x7FFF) * 2);
-                        motion->acceleration_z = 0x1000;
-                        render->scale_y = 0x1000;
-                        render->scale_x = 0x1000;
-                        render->color.c.b = 0x80;
-                        render->color.c.g = 0x80;
-                        render->color.c.r = 0x80;
-                    }
+                map = NODE_HEADER(state)->sprite;
+                if (get_sprite_attachment_vector((struct SpriteAttachmentEntry *)map->source, map, &map_offset, 1)) {
+                    position->x.w.i += map_offset.vx;
+                    position->y.w.i += map_offset.vy;
+                    position->z.w.i += map_offset.vz;
                 }
+
+                offset_x = (rand() & 0x1F) - 0x10;
+                offset_y = (rand() & 0x1F) - 0x10;
+                coord = (u16)position->x.w.i;
+                coord += offset_x;
+                position_y = (u16)position->y.w.i + offset_y;
+                position->x.w.i = coord;
+                position->y.w.i = position_y;
+                offset_z = rand() & 0x1F;
+                velocity_x = (s32)(offset_x << 16) >> 4;
+                velocity_y = (s32)(offset_y << 16) >> 4;
+                coord = (u16)position->z.w.i;
+                coord -= 0x14;
+                coord += offset_z;
+                position->z.w.i = coord;
+                motion->velocity_x = velocity_x;
+                motion->velocity_y = velocity_y;
+
+                direction_offset = (actor->facing >> 7) & 0x1C;
+                motion->velocity_x += (s32)((Resource10DirectionOffset *)((u8 *)directions_2 + direction_offset))->x
+                << 19;
+                direction_offset = (actor->facing >> 7) & 0x1C;
+                motion->velocity_y += (u32)((Resource10DirectionOffset *)((u8 *)directions_2 + direction_offset))->y
+                << 19;
+                motion->velocity_z = -((rand() & 0x7FFF) * 2);
+                motion->acceleration_z = 0x1000;
+                render->scale_y = 0x1000;
+                render->scale_x = 0x1000;
+                render->color.c.b = 0x80;
+                render->color.c.g = 0x80;
+                render->color.c.r = 0x80;
             }
 
             particle_index = 0;
@@ -164,82 +161,80 @@ void spawn_directional_particles_and_reset_actor(ActorRecord *state, ObjectPosit
 
                 directions = velocity_table;
                 for (; particle_index < 4; particle_index++) {
+                    s32 offset_y;
+                    s32 offset_x;
+                    s32 velocity_y;
+                    s32 velocity_x;
+                    s32 offset_z;
+                    s32 position_z;
+                    s32 position_y;
+                    ObjectPosition *position;
+                    GrowingCollidingEffectBody *motion;
+                    SpriteFrameState *render;
+                    SpriteFrameState *map;
+                    u32 direction_offset;
                     ObjectNodeHeader *particle;
 
                     particle = allocate_flagged_object_node(0x212);
                     if (particle == 0)
                         continue;
-                    {
-                        s32 offset_y;
-                        s32 offset_x;
-                        s32 velocity_y;
-                        s32 velocity_x;
-                        s32 offset_z;
-                        s32 position_z;
-                        s32 position_y;
-                        ObjectPosition *position;
-                        GrowingCollidingEffectBody *motion;
-                        SpriteFrameState *render;
-                        SpriteFrameState *map;
-                        u32 direction_offset;
 
-                        motion = NODE_BODY(particle);
-                        motion->ticks_left = 0x19 - state->action_timer;
-                        motion->phase = 0;
-                        particle->update_callback = update_growing_colliding_effect;
-                        register_node(particle, project_sprite_chain);
+                    motion = NODE_BODY(particle);
+                    motion->ticks_left = 0x19 - state->action_timer;
+                    motion->phase = 0;
+                    particle->update_callback = update_growing_colliding_effect;
+                    register_node(particle, project_sprite_chain);
 
-                        render = particle->sprite;
-                        render->flags |= 0x0C;
-                        render->tpage_abr = 0x60;
-                        render->flags |= 2;
+                    render = particle->sprite;
+                    render->flags |= 0x0C;
+                    render->tpage_abr = 0x60;
+                    render->flags |= 2;
 
-                        position = particle->position;
-                        position->x.w.i = ((u16)source_pos->x.w.i);
-                        position->y.w.i = ((u16)source_pos->y.w.i);
-                        position->z.w.i = ((u16)source_pos->z.w.i);
+                    position = particle->position;
+                    position->x.w.i = ((u16)source_pos->x.w.i);
+                    position->y.w.i = ((u16)source_pos->y.w.i);
+                    position->z.w.i = ((u16)source_pos->z.w.i);
 
-                        map = NODE_HEADER(state)->sprite;
-                        if (resolve_record_orientation_or_fallback((struct SpriteAttachmentEntry *)map->source, map, &map_offset, 1)) {
-                            position->x.w.i += map_offset.vx;
-                            position->y.w.i += map_offset.vy;
-                            position->z.w.i += map_offset.vz;
-                        }
-
-                        offset_x = (rand() & 0x1F) - 0x10;
-                        offset_y = (rand() & 0x1F) - 0x10;
-                        coord = (u16)position->x.w.i;
-                        coord += offset_x;
-                        position_y = (u16)position->y.w.i + offset_y;
-                        position->x.w.i = coord;
-                        position->y.w.i = position_y;
-                        offset_z = rand() & 0x1F;
-                        velocity_x = (s32)(offset_x << 16) >> 4;
-                        velocity_y = (s32)(offset_y << 16) >> 4;
-                        position_z = (u16)position->z.w.i;
-                        position_z -= 0x14;
-                        position_z += offset_z;
-                        position->z.w.i = position_z;
-                        motion->velocity_x = velocity_x;
-                        motion->velocity_y = velocity_y;
-
-                        direction_offset = (actor->facing >> 7) & 0x1C;
-                        motion->velocity_x += (s32)((Resource10DirectionOffset *)((u8 *)directions + direction_offset))->x
-                        << 19;
-                        direction_offset = (actor->facing >> 7) & 0x1C;
-                        motion->velocity_y += (u32)((Resource10DirectionOffset *)((u8 *)directions + direction_offset))->y
-                        << 19;
-                        motion->velocity_z = -((rand() & 0x7FFF) * 2);
-                        motion->acceleration_z = 0x400;
-                        render->scale_x = 0x800;
-                        render->scale_y = 0x800;
-                        render->color.c.g = 0x80;
-                        render->color.c.r = 0x80;
-                        render->color.c.b = 0;
-                        render->clut = 0x7DCF;
-                        render->flags |= 0x100;
-                        select_record_entry_and_value(render, effect_sprite_sources, 0);
+                    map = NODE_HEADER(state)->sprite;
+                    if (resolve_record_orientation_or_fallback((struct SpriteAttachmentEntry *)map->source, map, &map_offset, 1)) {
+                        position->x.w.i += map_offset.vx;
+                        position->y.w.i += map_offset.vy;
+                        position->z.w.i += map_offset.vz;
                     }
+
+                    offset_x = (rand() & 0x1F) - 0x10;
+                    offset_y = (rand() & 0x1F) - 0x10;
+                    coord = (u16)position->x.w.i;
+                    coord += offset_x;
+                    position_y = (u16)position->y.w.i + offset_y;
+                    position->x.w.i = coord;
+                    position->y.w.i = position_y;
+                    offset_z = rand() & 0x1F;
+                    velocity_x = (s32)(offset_x << 16) >> 4;
+                    velocity_y = (s32)(offset_y << 16) >> 4;
+                    position_z = (u16)position->z.w.i;
+                    position_z -= 0x14;
+                    position_z += offset_z;
+                    position->z.w.i = position_z;
+                    motion->velocity_x = velocity_x;
+                    motion->velocity_y = velocity_y;
+
+                    direction_offset = (actor->facing >> 7) & 0x1C;
+                    motion->velocity_x += (s32)((Resource10DirectionOffset *)((u8 *)directions + direction_offset))->x
+                    << 19;
+                    direction_offset = (actor->facing >> 7) & 0x1C;
+                    motion->velocity_y += (u32)((Resource10DirectionOffset *)((u8 *)directions + direction_offset))->y
+                    << 19;
+                    motion->velocity_z = -((rand() & 0x7FFF) * 2);
+                    motion->acceleration_z = 0x400;
+                    render->scale_x = 0x800;
+                    render->scale_y = 0x800;
+                    render->color.c.g = 0x80;
+                    render->color.c.r = 0x80;
+                    render->color.c.b = 0;
+                    render->clut = 0x7DCF;
+                    render->flags |= 0x100;
+                    select_record_entry_and_value(render, effect_sprite_sources, 0);
                 }
             }
         }
@@ -265,13 +260,13 @@ void spawn_directional_particles_and_reset_actor(ActorRecord *state, ObjectPosit
             source_pos->velocity_x.v = 0;
             set_record_integer_tile_center(source_pos, source_render->tile_x, source_render->tile_y);
             if (source_render->frameTable != blume_direction_frames) {
+                u8 *facing_frames;
+
                 source_render->frameTable = blume_direction_frames;
                 source_render->flags &= 0xF7FF;
                 direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
-                {
-                    u8 *facing_frames = source_render->frameTable;
-                    select_sprite_entry(source_render, facing_frames[direction_index & 7], 0);
-                }
+                facing_frames = source_render->frameTable;
+                select_sprite_entry(source_render, facing_frames[direction_index & 7], 0);
                 state->action_timer = 0x14;
                 state->action_phase++;
             }
@@ -279,17 +274,13 @@ void spawn_directional_particles_and_reset_actor(ActorRecord *state, ObjectPosit
         return;
 
     case 3:
-        {
-            u16 timer;
-
-            timer = state->action_timer;
-            state->action_timer = timer - 1;
-            if ((s16)timer <= 0 || (source_render->flags & 0xE000)) {
-                spend_actor_mp(actor, 0x1000);
-                state->unk_8C.handler = dispatch_blume_actions;
-                g_dungeon_status.active_actor = 0;
-                (actor->action_flags) &= 0x7FFF;
-            }
+        timer = state->action_timer;
+        state->action_timer = timer - 1;
+        if ((s16)timer <= 0 || (source_render->flags & 0xE000)) {
+            spend_actor_mp(actor, 0x1000);
+            state->unk_8C.handler = dispatch_blume_actions;
+            g_dungeon_status.active_actor = 0;
+            (actor->action_flags) &= 0x7FFF;
         }
 
         return;

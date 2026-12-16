@@ -22,6 +22,15 @@ void render_cd_wait_animation_on_new_field(void)
         u8 field_id = (u8)((u32)VSync(1) >> 8);
 
         if (field_id != scene_sprite_last_field) {
+            s16 *y_history;
+            s16 *y_dst;
+            s16 *y_src;
+            s16 *x_history;
+            s16 *x_dst;
+            s16 *x_src;
+            s16 *x_head;
+            s16 *y_head;
+            s32 trail_center;
             GpuContext *next_buffer;
             s32 layer;
             s32 trig_value;
@@ -45,42 +54,35 @@ void render_cd_wait_animation_on_new_field(void)
             }
 
             layer = 63;
-            {
-                s16 *y_history = scene_sprite_y_history;
-                s16 *y_dst = y_history + 63;
-                s16 *y_src = y_history + 62;
-                s16 *x_history = scene_sprite_x_history;
-                s16 *x_dst = x_history + 63;
-                s16 *x_src = x_history + 62;
+            y_history = scene_sprite_y_history;
+            y_dst = y_history + 63;
+            y_src = y_history + 62;
+            x_history = scene_sprite_x_history;
+            x_dst = x_history + 63;
+            x_src = x_history + 62;
 
-                do {
-                    *x_dst = *x_src;
-                    x_src--;
-                    layer--;
-                    *y_dst = *y_src;
-                    y_src--;
-                    x_dst--;
-                    y_dst--;
-                } while (layer > 0);
-            }
+            do {
+                *x_dst = *x_src;
+                x_src--;
+                layer--;
+                *y_dst = *y_src;
+                y_src--;
+                x_dst--;
+                y_dst--;
+            } while (layer > 0);
 
             layer = 3;
             trig_value = rcos(scene_sprite_wave_tick * 80);
-            {
-                s16 *x_head = scene_sprite_x_history;
-                wave_offset = trig_value >> 7;
-                center_offset = shift10(trig_value) + 0x100;
-                *x_head = (s16)(wave_offset + center_offset);
-            }
+            x_head = scene_sprite_x_history;
+            wave_offset = trig_value >> 7;
+            center_offset = shift10(trig_value) + 0x100;
+            *x_head = (s16)(wave_offset + center_offset);
 
             trig_value = rsin(scene_sprite_wave_tick * 80);
-            {
-                s16 *y_head = scene_sprite_y_history;
-                s32 trail_center;
-                wave_offset = trig_value >> 7;
-                trail_center = shift10(trig_value) + 0xB0;
-                *y_head = (s16)(wave_offset + trail_center);
-            }
+            y_head = scene_sprite_y_history;
+            wave_offset = trig_value >> 7;
+            trail_center = shift10(trig_value) + 0xB0;
+            *y_head = (s16)(wave_offset + trail_center);
 
             draw_sprite_list();
             for (; layer >= 0; layer--) {
@@ -154,28 +156,32 @@ void draw_cd_wait_sprite_trail(s32 blend_step)
     scratch->vertices[1].vz = 0;
     scratch->vertices[0].vz = 0;
     PushMatrix();
-    {
-        glyph_address = (long)scene_sprite_list_base;
-        sprite_base = ((u8 *)glyph_address) + 4;
-    }
+    glyph_address = (long)scene_sprite_list_base;
+    sprite_base = ((u8 *)glyph_address) + 4;
     scratch->rotation.vx = 0;
     scratch->rotation.vy = 0;
     scratch->rotation.vz = 0;
     packet = quad;
 
     do {
+        s32 start_x;
+        s32 end_x;
+        s32 start_y;
+        s32 end_y;
+        s16 edge_x;
+        s16 edge_y;
+        s32 pulse;
+        s32 fade_shift;
+        POLY_FT4 *draw_quad;
+
         sprite_uv = sprite_base + sprite_index * 12;
         path_index = sprite_index * 2;
-        {
-            s32 start_x = scene_sprite_x_history[path_index];
-            s32 end_x = scene_sprite_x_history[path_index + 2];
-            scratch->translation.vx = start_x + ((end_x - start_x) * blend_step) / 8;
-        }
-        {
-            s32 start_y = scene_sprite_y_history[path_index];
-            s32 end_y = scene_sprite_y_history[path_index + 2];
-            scratch->translation.vy = start_y + ((end_y - start_y) * blend_step) / 8;
-        }
+        start_x = scene_sprite_x_history[path_index];
+        end_x = scene_sprite_x_history[path_index + 2];
+        scratch->translation.vx = start_x + ((end_x - start_x) * blend_step) / 8;
+        start_y = scene_sprite_y_history[path_index];
+        end_y = scene_sprite_y_history[path_index + 2];
+        scratch->translation.vy = start_y + ((end_y - start_y) * blend_step) / 8;
         TransMatrix(&scratch->matrix_50, &scratch->translation);
         RotMatrix(&scratch->rotation, &scratch->matrix_50);
         SetRotMatrix(&scratch->matrix_50);
@@ -196,36 +202,30 @@ void draw_cd_wait_sprite_trail(s32 blend_step)
             scratch->uv_v_extent = uv_size - 1;
         }
 
-        {
-            s16 edge_x = (s8)sprite_uv[-2];
-            width = (u16)scratch->uv_u_extent;
-            scratch->vertices[2].vx = edge_x;
-            scratch->vertices[0].vx = edge_x;
-            edge_x = edge_x + width;
-            scratch->vertices[3].vx = edge_x;
-            scratch->vertices[1].vx = edge_x;
-        }
-        {
-            s16 edge_y = (s8)sprite_uv[-1];
-            height = (u16)scratch->uv_v_extent;
-            scratch->vertices[1].vy = edge_y;
-            scratch->vertices[0].vy = edge_y;
-            edge_y = edge_y + height;
-            scratch->vertices[3].vy = edge_y;
-            scratch->vertices[2].vy = edge_y;
-        }
+        edge_x = (s8)sprite_uv[-2];
+        width = (u16)scratch->uv_u_extent;
+        scratch->vertices[2].vx = edge_x;
+        scratch->vertices[0].vx = edge_x;
+        edge_x = edge_x + width;
+        scratch->vertices[3].vx = edge_x;
+        scratch->vertices[1].vx = edge_x;
+        edge_y = (s8)sprite_uv[-1];
+        height = (u16)scratch->uv_v_extent;
+        scratch->vertices[1].vy = edge_y;
+        scratch->vertices[0].vy = edge_y;
+        edge_y = edge_y + height;
+        scratch->vertices[3].vy = edge_y;
+        scratch->vertices[2].vy = edge_y;
 
         RotTransSV(&scratch->vertices[0], (SVECTOR *)&quad->x0, transform_flags);
         RotTransSV(&scratch->vertices[1], (SVECTOR *)&quad->x1, transform_flags);
         RotTransSV(&scratch->vertices[2], (SVECTOR *)&quad->x2, transform_flags);
         RotTransSV(&scratch->vertices[3], (SVECTOR *)&quad->x3, transform_flags);
 
-        {
-            scratch->uv_u_extent += scratch->uv_u_start;
-            scratch->uv_v_extent += scratch->uv_v_start;
-            scratch->uv_v_extent <<= 8;
-            scratch->uv_v_start <<= 8;
-        }
+        scratch->uv_u_extent += scratch->uv_u_start;
+        scratch->uv_v_extent += scratch->uv_v_start;
+        scratch->uv_v_extent <<= 8;
+        scratch->uv_v_start <<= 8;
 
         /* BYTES: shifted +4 sprite_uv cursor preserves loop address calculation. */
         packet->clut = *(u16 *)(sprite_uv + 2);
@@ -253,32 +253,26 @@ void draw_cd_wait_sprite_trail(s32 blend_step)
         setlen(packet, 9);
         packet->code = 0x2C;
 
-        {
-            s32 pulse = (rsin((scene_sprite_wave_tick << 8) + (sprite_index << 6)) >> 6) + 0x80;
-            s32 fade_shift = blend_step / 2;
-            shade = pulse >> fade_shift;
-        }
+        pulse = (rsin((scene_sprite_wave_tick << 8) + (sprite_index << 6)) >> 6) + 0x80;
+        fade_shift = blend_step / 2;
+        shade = pulse >> fade_shift;
         packet->r0 = shade;
         colour = 0;
         if (scene_sprite_fade_ticks == 0) {
             colour = shade;
         }
-        {
-            POLY_FT4 *draw_quad = quad;
-            quad++;
-            packet->b0 = colour;
-            packet->g0 = colour;
-            packet->code |= 2;
-            DrawPrim(draw_quad);
-        }
+        draw_quad = quad;
+        quad++;
+        packet->b0 = colour;
+        packet->g0 = colour;
+        packet->code |= 2;
+        DrawPrim(draw_quad);
         packet++;
         sprite_index++;
     } while (sprite_index < 0xE);
 
     PopMatrix();
-    {
-        render_state[0]->packetCursor = quad;
-    }
+    render_state[0]->packetCursor = quad;
 }
 s16 scene_sprite_wave_tick = 0;
 u16 scene_sprite_cached_mode = 0;

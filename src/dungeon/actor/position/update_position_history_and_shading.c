@@ -29,6 +29,10 @@ void update_position_history_and_shading(ActorTrailWork *obj, ObjectPosition *co
     s32 previous_z;
     s32 current_z;
     u16 z;
+    s32 x_target;
+    s32 x_current;
+    s32 y_target;
+    s32 y_current;
 
     obj->previous.x.parts.whole.u = obj->history[1].x;
     obj->previous.y.parts.whole.u = obj->history[1].y;
@@ -53,23 +57,15 @@ void update_position_history_and_shading(ActorTrailWork *obj, ObjectPosition *co
             direction = ((-g_game_work.view.camera_rotation.parts.viewAngle + 0x500) >> 9) & 7;
             room = &reference_tile_object;
             x_adjust = &dir_step_x[direction];
-            {
-                s32 x_target;
-                s32 x_current;
 
-                x_target = (room->tile_x + *x_adjust) << 6;
-                x_current = obj->position.x.parts.whole.s - 0x20;
-                obj->position.x.parts.whole.u += (x_target - x_current) / obj->timer.s;
-            }
+            x_target = (room->tile_x + *x_adjust) << 6;
+            x_current = obj->position.x.parts.whole.s - 0x20;
+            obj->position.x.parts.whole.u += (x_target - x_current) / obj->timer.s;
             y_adjust = &dir_step_y[direction];
-            {
-                s32 y_target;
-                s32 y_current;
 
-                y_target = (room->tile_y + *y_adjust) << 6;
-                y_current = obj->position.y.parts.whole.s - 0x20;
-                obj->position.y.parts.whole.u += (y_target - y_current) / obj->timer.s;
-            }
+            y_target = (room->tile_y + *y_adjust) << 6;
+            y_current = obj->position.y.parts.whole.s - 0x20;
+            obj->position.y.parts.whole.u += (y_target - y_current) / obj->timer.s;
             obj->position.z.value +=
                 (view_reference_entity.z.v -
                  (rsin(obj->timer.s * 42, obj->timer.s) << 12) -

@@ -17,6 +17,8 @@ void audio_dispatch_stream_request(s32 message)
     switch (message_type) {
     case 0:
     {
+        s16 signed_value;
+        int initial_value;
         SoundPlaybackState *status;
         u16 record_value;
         CueRecord *record;
@@ -47,16 +49,11 @@ void audio_dispatch_stream_request(s32 message)
         if (status->flags04 & 0x200) {
             break;
         }
-        {
-            SoundTask *update_state = &sound_stream_task;
-            s16 signed_value;
-            int initial_value;
-            update_state->fade_mode = 0;
-            signed_value = (s16)record_value;
-            initial_value = select_audio_mode_attenuation(signed_value);
-            update_state->fade_level = initial_value;
-            update_state->fade_target = initial_value;
-        }
+        sound_stream_task.fade_mode = 0;
+        signed_value = (s16)record_value;
+        initial_value = select_audio_mode_attenuation(signed_value);
+        sound_stream_task.fade_level = initial_value;
+        sound_stream_task.fade_target = initial_value;
         activate_pending_playback();
         sound_begin_cd_playback_setup();
         break;

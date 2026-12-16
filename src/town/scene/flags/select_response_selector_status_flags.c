@@ -34,17 +34,17 @@ char *select_response_selector_status_flags(long long unused, s32 selection)
         }
         if (get_script_flag_mask(F_sbs32_pad16) == 0) {
             if (get_script_flag_mask(F_sbs32_pad17) == 0) {
+                s32 flag_94a_set;
+
                 if (get_script_flag_mask(F_sbs32_pad30) == 0) {
                     set_script_flag_bit(F_sbs32_pad30);
                     return D_8001D000;
                 }
-                {
-                    s32 flag_94a_set = get_script_flag_mask(F_sbs32_pad32);
-                    if (flag_94a_set == 0) {
-                        set_script_flag_bit(F_sbs32_pad32);
-                        set_script_flag_bit(F_casino_build);
-                        return bar_casino_build_response_text;
-                    }
+                flag_94a_set = get_script_flag_mask(F_sbs32_pad32);
+                if (flag_94a_set == 0) {
+                    set_script_flag_bit(F_sbs32_pad32);
+                    set_script_flag_bit(F_casino_build);
+                    return bar_casino_build_response_text;
                 }
                 set_script_flag_bit(F_sbs32_pad30);
                 return D_8001D000;

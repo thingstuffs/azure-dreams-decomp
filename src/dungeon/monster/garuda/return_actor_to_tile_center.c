@@ -74,21 +74,22 @@ void return_actor_to_tile_center(ActorRecord *action, ObjectPosition *motion, Sp
     case 2:
         frames_left = (action->action_timer);
         if (frames_left != 0) {
-            {
-                s32 target_x = entity->tile_x << 6;
-                s32 current_x = motion->x.w.i - 0x20;
+            s32 target_x;
+            s32 current_x;
+            s32 target_y;
+            s32 current_y;
 
-                motion->velocity_x.v =
-                    ((target_x - current_x) << 15) / frames_left;
-            }
-            {
-                s32 target_y = entity->tile_y << 6;
-                s32 current_y = motion->y.w.i - 0x20;
+            target_x = entity->tile_x << 6;
+            current_x = motion->x.w.i - 0x20;
 
-                motion->velocity_y.v =
-                    ((target_y - current_y) << 15) /
-                    action->action_timer;
-            }
+            motion->velocity_x.v =
+                ((target_x - current_x) << 15) / frames_left;
+            target_y = entity->tile_y << 6;
+            current_y = motion->y.w.i - 0x20;
+
+            motion->velocity_y.v =
+                ((target_y - current_y) << 15) /
+                action->action_timer;
         }
         frames_left = action->action_timer - 1;
         action->action_timer = frames_left;

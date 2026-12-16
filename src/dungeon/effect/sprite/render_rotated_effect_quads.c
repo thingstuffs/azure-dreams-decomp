@@ -128,6 +128,9 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
     scratch->sprite_flags = sprite->flags;
     do {
     if (!(frame->flags & 0x20)) {
+        Blk16 *copy_dst;
+        Blk16 *copy_src;
+
         scratch->uv_u_start = frame->data.texture.u0;
         scratch->uv_v_start = frame->data.texture.v0;
         scratch->uv_u_extent = frame->data.texture.width;
@@ -251,29 +254,28 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
         /* BYTES: The sprite color and command are written together. Separate members generate four byte stores. */
         *(s32 *) &packet->r0 = sprite->color.word;
         quad_copies[0] = *packet;
-        {
-            Blk16 *copy_dst = (Blk16 *) &quad_copies[1];
-            Blk16 *copy_src = (Blk16 *) quad_copies;
-            do {
-                {
-                    *(copy_dst++) = *(copy_src++);
-                }
-            } while (copy_src != copy_end);
-            *((Blk8 *) copy_dst) = *((Blk8 *) copy_src);
-        }
+        copy_dst = (Blk16 *) &quad_copies[1];
+        copy_src = (Blk16 *) quad_copies;
+        do {
+            *(copy_dst++) = *(copy_src++);
+        } while (copy_src != copy_end);
+        *((Blk8 *) copy_dst) = *((Blk8 *) copy_src);
         row_index = 0;
         wave_phase = effect->ramp_level;
         do {
+            Blk16 *packet_dst;
+            Blk16 *packet_src;
+            s32 link_lower_2;
+            s32 tag_high_2;
+
             setlen(packet, 9);
-            {
-                Blk16 *packet_dst = (Blk16 *) packet;
-                Blk16 *packet_src = (Blk16 *) quad_copies;
-                do {
-                    *(packet_dst++) = *(packet_src++);
-                }
-                while (packet_src != copy_end);
-                *((Blk8 *) packet_dst) = *((Blk8 *) packet_src);
+            packet_dst = (Blk16 *) packet;
+            packet_src = (Blk16 *) quad_copies;
+            do {
+                *(packet_dst++) = *(packet_src++);
             }
+            while (packet_src != copy_end);
+            *((Blk8 *) packet_dst) = *((Blk8 *) packet_src);
             wave_value = rsin(wave_phase);
             packet->x0 = (packet->x0
                 + (((s32) (wave_value * effect->values[row_index])) >> 0x10));
@@ -296,21 +298,11 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
             row_index += 1;
             packet->v2 = (quad_copies[1].v0) + 1;
             packet->v3 = (quad_copies[1].v0) + 1;
-            {
-                s32 link_lower;
-                s32 tag_high;
-                tag_high = packet->tag & 0xFF000000;
-                link_lower = *scratch->ordering_table & addr_mask;
-                packet->tag = tag_high | link_lower;
-            }
+            packet->tag = (packet->tag & 0xFF000000) | (*scratch->ordering_table & addr_mask);
             row_tag = scratch->ordering_table;
-            {
-                s32 link_lower;
-                s32 tag_high;
-                tag_high = (*row_tag & 0xFF000000);
-                link_lower = (s32)packet & addr_mask;
-                *row_tag = tag_high | link_lower;
-            }
+            tag_high_2 = (*row_tag & 0xFF000000);
+            link_lower_2 = (s32)packet & addr_mask;
+            *row_tag = tag_high_2 | link_lower_2;
             quad_copies[1] = *packet;
             next_row_y = quad_copies[1].y0 + 1;
             quad_copies[1].y0 = next_row_y;

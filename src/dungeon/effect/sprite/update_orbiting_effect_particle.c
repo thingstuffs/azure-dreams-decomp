@@ -14,6 +14,9 @@ void update_orbiting_effect_particle(OrbitingEffectParticleBody *effect, ObjectP
     s32 phase_index;
     s32 height_offset;
     SpriteFrameState *primitive= primitive_data;
+    s32 motion_value;
+    s32 motion_step;
+    s32 color_step;
 
     effect->ticks = effect->ticks - 1;
     advance_sprite_animation_and_textures(primitive);
@@ -34,18 +37,9 @@ void update_orbiting_effect_particle(OrbitingEffectParticleBody *effect, ObjectP
         effect->angle = rand();
         effect->phase++;
     case 1:
-    {
-        s32 motion_value;
-        s32 motion_value_2;
-        s32 motion_step;
-        s32 motion_step_2;
-        s32 color_step;
-
         motion->z.v = (s32) (motion->z.v + motion->velocity_z.v);
-        motion_value_2 = effect->radius.v;
-        motion_step_2 = effect->radius_step;
         color_step = 0x40000;
-        effect->radius.v = motion_value_2 + motion_step_2;
+        effect->radius.v = effect->radius.v + effect->radius_step;
         color_step |= 0x404;
         primitive->color.word = primitive->color.word + color_step;
         motion_step = effect->ticks;
@@ -56,7 +50,6 @@ void update_orbiting_effect_particle(OrbitingEffectParticleBody *effect, ObjectP
         if (effect->ticks >= 0) {
             break;
         }
-    }
         effect->ticks = 0x14U;
         effect->phase++;
         break;

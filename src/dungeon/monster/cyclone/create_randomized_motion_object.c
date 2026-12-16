@@ -54,15 +54,11 @@ void * create_randomized_motion_object(ActorRecord *owner, ObjectPosition *initi
         sprite->scale_y = 0x1000;
         sprite->scale_x = 0x1000;
         register_node(object, project_sprite_chain);
-        {
-            s32 copy_word_1;
 
-            state = object->position;
-            *state = *initial_state;
-            copy_word_1 = state->y.v;
-            state->velocity_x.v = state->x.v;
-            state->velocity_y.v = copy_word_1;
-        }
+        state = object->position;
+        *state = *initial_state;
+        state->velocity_x.v = state->x.v;
+        state->velocity_y.v = state->y.v;
         height = owner->ground_height;
         state->z.w.i = height;
         return object;

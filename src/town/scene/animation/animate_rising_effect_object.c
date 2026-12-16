@@ -51,6 +51,7 @@ void animate_rising_effect_object(RisingEffectObject *obj, ObjectPosition *state
     TownScoreCounterView *spawn_data;
     SpriteFrameState *child_sprite;
     u32 *money;
+    s32 delta;
 
     root = obj_held->root;
     root->flags |= 1;
@@ -122,20 +123,11 @@ void animate_rising_effect_object(RisingEffectObject *obj, ObjectPosition *state
             obj_held->mode = 2;
             break;
         }
-        {
-            s32 current_y;
-            s32 delta;
-            s32 target_y;
-            s32 *target_y_addr;
 
-            target_y_addr = &town_motion_state.y.v;
-            target_y = *target_y_addr;
-            current_y = state_held->y.v;
-            delta = target_y - current_y;
-            delta = abs(delta);
-            if (delta > 0x200000) {
-                break;
-            }
+        delta = town_motion_state.y.v - state_held->y.v;
+        delta = abs(delta);
+        if (delta > 0x200000) {
+            break;
         }
         if (sum > 0x043FFFFF) {
             break;

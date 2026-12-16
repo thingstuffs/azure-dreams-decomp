@@ -40,6 +40,7 @@ void draw_randomized_shaded_polylines(ObjectPosition *start_pos, ObjectPosition 
     scratch->ordering_table = &initial_context->orderTag[GPU_ORDER_DEPTH_BASE];
 
     do {
+        u32 depth;
         GpuContext *context = render_state->draw_buffer;
         s32 offset;
 
@@ -124,16 +125,14 @@ void draw_randomized_shaded_polylines(ObjectPosition *start_pos, ObjectPosition 
         prim->x2 = scratch->screen[2].x;
         prim->y2 = scratch->screen[2].y;
 
-        {
-            u32 depth = scratch->ot_index;
-            if (depth < 0x1E0) {
-                prim->unk_00.at00.v =
-                    (prim->unk_00.at00.v & length_mask) |
-                    (scratch->ordering_table[depth] & addr_mask);
-                scratch->ordering_table[scratch->ot_index] =
-                    (scratch->ordering_table[scratch->ot_index] & length_mask) |
-                    ((u32)prim & addr_mask);
-            }
+        depth = scratch->ot_index;
+        if (depth < 0x1E0) {
+            prim->unk_00.at00.v =
+                (prim->unk_00.at00.v & length_mask) |
+                (scratch->ordering_table[depth] & addr_mask);
+            scratch->ordering_table[scratch->ot_index] =
+                (scratch->ordering_table[scratch->ot_index] & length_mask) |
+                ((u32)prim & addr_mask);
         }
 
         line_index++;

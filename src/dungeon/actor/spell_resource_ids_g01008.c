@@ -95,15 +95,15 @@ void *create_actor_spell_effect(void *actor, void *record_data, s16 mode, void *
     actor_state = NODE_HEADER(actor)->sprite;
     effect = allocate_list_node(0x12, &scene_object_list_anchor.next);
     if (effect != NULL) {
+        s32 mode_arg;
+        u8 entry_variant;
+
         effect_mode = ((s32) mode << 0x10) >> 0x10;
-        {
-            s32 mode_arg = effect_mode;
-            u8 entry_variant;
-            effect_id = effect_record[0];
-            entry_variant = effect_record[1];
-            current_spell_effect_variant = entry_variant;
-            effect_data = load_spell_effect_code((u8) effect_id, mode_arg, ((ActorRecord *)actor)->species);
-        }
+        mode_arg = effect_mode;
+        effect_id = effect_record[0];
+        entry_variant = effect_record[1];
+        current_spell_effect_variant = entry_variant;
+        effect_data = load_spell_effect_code((u8) effect_id, mode_arg, ((ActorRecord *)actor)->species);
         if (effect_data == 0) {
             effect_flags = effect->flags | 0x8000;
             global_flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;

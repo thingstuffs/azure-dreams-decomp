@@ -19,6 +19,7 @@ s32 update_actor_hop_and_shrink(ActorRecord *animation, ObjectPosition *motion, 
     u16 scale_value;
     s32 state;
     s32 next_state;
+    s32 flags_2;
 
     state = animation->action_phase;
     switch (state) {
@@ -87,12 +88,10 @@ s32 update_actor_hop_and_shrink(ActorRecord *animation, ObjectPosition *motion, 
         scale->scale_y = 0;
         scale->scale_x = 0;
 
-        {
-            s32 flags = render->flags1C;
+        flags_2 = render->flags1C;
 
-            flags |= 0x800000;
-            render->flags1C = flags;
-        }
+        flags_2 |= 0x800000;
+        render->flags1C = flags_2;
         break;
     }
     return 0;

@@ -635,86 +635,69 @@ s32 draw_linked_particle_effect_primitives(LinkedParticleEffectBody *object, u16
     projection_flags = &PACKED_SHADED_QUAD_SCRATCH->gte_flag;
     scratch->values[2] = origin[5];
     for (; particle_index < 32; particle_index++) {
-        {
-            object->levels[(s16)particle_index] += 4;
-            if (object->levels[(s16)particle_index] >= 48) {
-                if (object->hold_levels != 0) {
-                    object->levels[(s16)particle_index] = 48;
-                    continue;
-                }
-                object->levels[(s16)particle_index] = 0;
-            }
-        }
-        {
-            s32 particle_offset = particle_index;
-            {
-                quad = packet_cursor;
-                *(u32 *)&quad->red0 = 0;
-                *(u32 *)&quad->red1 = 0;
-            }
-            scratch->x70 = scratch->values[0] +
-                ((rcos((particle_offset + (object->cycle << 6)) << 7) << 4) >> 11);
-            scratch->x78 = scratch->x70;
-            scratch->y72 = scratch->values[1] +
-                ((rsin((particle_offset + (object->cycle << 6)) << 7) << 4) >> 11);
-            scratch->y7A = scratch->y72;
-            scratch->z74 = scratch->values[2] -
-                object->levels[particle_offset] * 2;
-            scratch->z7C = scratch->z74 + 64;
+        s16 intensity;
+        s8 level;
+        s32 particle_offset;
 
-            {
-                s16 intensity = func_80069EF8();
-                s8 level = object->levels[particle_offset];
-                if (level >= 33) {
-                    intensity = intensity / (level - 32);
-                } else if (level < 16) {
-                    intensity = intensity / (16 - level);
-                }
-                {
-                    quad = packet_cursor;
-                    quad->red2 = (*(s32 *)((u8 *)object->owner + 0x14) & 1) ? intensity : 0;
-                    quad->red3 = quad->red2;
-                    quad->green2 = (*(s32 *)((u8 *)object->owner + 0x14) & 4) ? intensity : 0;
-                    quad->green3 = quad->green2;
-                    quad->blue2 = (*(s32 *)((u8 *)object->owner + 0x14) & 2) ? intensity : 0;
-                    quad->blue3 = quad->blue2;
-                }
+        object->levels[(s16)particle_index] += 4;
+        if (object->levels[(s16)particle_index] >= 48) {
+            if (object->hold_levels != 0) {
+                object->levels[(s16)particle_index] = 48;
+                continue;
             }
-
-            scratch->length = RotTransPers(&scratch->x70, (s32 *)&quad->x0,
-                projection_param, projection_flags);
-            {
-                quad = packet_cursor;
-                *(u32 *)&quad->x1 = *(u32 *)&quad->x0;
-                quad->x1 += 4;
-            }
-            scratch->length += RotTransPers(&scratch->x78, (s32 *)&quad->x2,
-                projection_param, projection_flags);
-            {
-                quad = packet_cursor;
-                *(u32 *)&quad->x3 = *(u32 *)&quad->x2;
-                quad->x3 += 2;
-            }
-            scratch->length >>= 1;
-            {
-                quad = packet_cursor;
-                setlen(quad, 8);
-                quad->code = 58;
-            }
-            {
-                AddPrim(scratch->ordering_table + scratch->length,
-                    packet_cursor);
-                packet_cursor += sizeof(POLY_G4);
-            }
-            SetDrawMode(packet_cursor, 0, 0, 96, 0);
-            AddPrim(scratch->ordering_table + scratch->length,
-                packet_cursor);
-            {
-                u8 particle_count = object->drawn_count;
-                packet_cursor += 12;
-                object->drawn_count = particle_count + 1;
-            }
+            object->levels[(s16)particle_index] = 0;
         }
+        particle_offset = particle_index;
+        quad = packet_cursor;
+        *(u32 *)&quad->red0 = 0;
+        *(u32 *)&quad->red1 = 0;
+        scratch->x70 = scratch->values[0] +
+            ((rcos((particle_offset + (object->cycle << 6)) << 7) << 4) >> 11);
+        scratch->x78 = scratch->x70;
+        scratch->y72 = scratch->values[1] +
+            ((rsin((particle_offset + (object->cycle << 6)) << 7) << 4) >> 11);
+        scratch->y7A = scratch->y72;
+        scratch->z74 = scratch->values[2] -
+            object->levels[particle_offset] * 2;
+        scratch->z7C = scratch->z74 + 64;
+
+        intensity = func_80069EF8();
+        level = object->levels[particle_offset];
+        if (level >= 33) {
+            intensity = intensity / (level - 32);
+        } else if (level < 16) {
+            intensity = intensity / (16 - level);
+        }
+        quad = packet_cursor;
+        quad->red2 = (*(s32 *)((u8 *)object->owner + 0x14) & 1) ? intensity : 0;
+        quad->red3 = quad->red2;
+        quad->green2 = (*(s32 *)((u8 *)object->owner + 0x14) & 4) ? intensity : 0;
+        quad->green3 = quad->green2;
+        quad->blue2 = (*(s32 *)((u8 *)object->owner + 0x14) & 2) ? intensity : 0;
+        quad->blue3 = quad->blue2;
+
+        scratch->length = RotTransPers(&scratch->x70, (s32 *)&quad->x0,
+            projection_param, projection_flags);
+        quad = packet_cursor;
+        *(u32 *)&quad->x1 = *(u32 *)&quad->x0;
+        quad->x1 += 4;
+        scratch->length += RotTransPers(&scratch->x78, (s32 *)&quad->x2,
+            projection_param, projection_flags);
+        quad = packet_cursor;
+        *(u32 *)&quad->x3 = *(u32 *)&quad->x2;
+        quad->x3 += 2;
+        scratch->length >>= 1;
+        quad = packet_cursor;
+        setlen(quad, 8);
+        quad->code = 58;
+        AddPrim(scratch->ordering_table + scratch->length,
+            packet_cursor);
+        packet_cursor += sizeof(POLY_G4);
+        SetDrawMode(packet_cursor, 0, 0, 96, 0);
+        AddPrim(scratch->ordering_table + scratch->length,
+            packet_cursor);
+        packet_cursor += 12;
+        object->drawn_count = object->drawn_count + 1;
     }
     root_slot->draw_buffer->packetCursor = packet_cursor;
     return 0;
@@ -913,22 +896,20 @@ void update_owner_attached_color_effect(OwnerAttachedColorBody *effect, ObjectPo
             tint->color.c.b = intensity;
         }
 
-        {
-            effect_base = NODE_HEADER(effect);
+        effect_base = NODE_HEADER(effect);
 
-            if ((s16)effect->ticks_left >= 8) {
-                create_converging_color_particle(effect_base, position, effect->owner);
-                create_converging_color_particle(effect_base, position, effect->owner);
-                create_converging_color_particle(effect_base, position, effect->owner);
-            }
+        if ((s16)effect->ticks_left >= 8) {
+            create_converging_color_particle(effect_base, position, effect->owner);
+            create_converging_color_particle(effect_base, position, effect->owner);
+            create_converging_color_particle(effect_base, position, effect->owner);
+        }
 
-            ticks_left = effect->ticks_left - 1;
-            effect->ticks_left = ticks_left;
-            if ((ticks_left << 16) <= 0) {
-                effect->ticks_left = 8;
-                effect->phase++;
-                return;
-            }
+        ticks_left = effect->ticks_left - 1;
+        effect->ticks_left = ticks_left;
+        if ((ticks_left << 16) <= 0) {
+            effect->ticks_left = 8;
+            effect->phase++;
+            return;
         }
     } else {
         intensity = tint->color.c.b | (tint->color.c.r | tint->color.c.g);
@@ -1099,34 +1080,33 @@ s32 move_actor_beside_player(void) {
     SpriteFrameState *room;
     ObjectPosition *collision;
     s32 distance_y;
+    SpriteFrameState *nearby_room;
+    s32 target_coord;
+    s32 room_distance_y;
+    s32 y_is_farther;
+    s32 aligned_x;
 
     switch (state) {
     case 0:
-        {
-            SpriteFrameState *nearby_room;
-            s32 target_coord;
-            s32 room_distance_y;
+        nearby_room = &reference_tile_object;
+        dx = nearby_room->tile_x;
+        target_coord = target->tile_x;
+        dx -= target_coord;
+        dx = abs(dx);
+        if (dx < 3) {
+            room_distance_y = nearby_room->tile_y;
+            target_coord = target->tile_y;
+            room_distance_y -= target_coord;
+            room_distance_y = abs(room_distance_y);
+            if (room_distance_y < 3) {
+                s32 result;
+                s16 next_state;
 
-            nearby_room = &reference_tile_object;
-            dx = nearby_room->tile_x;
-            target_coord = target->tile_x;
-            dx -= target_coord;
-            dx = abs(dx);
-            if (dx < 3) {
-                room_distance_y = nearby_room->tile_y;
-                target_coord = target->tile_y;
-                room_distance_y -= target_coord;
-                room_distance_y = abs(room_distance_y);
-                if (room_distance_y < 3) {
-                    s32 result;
-                    s16 next_state;
-
-                    result = 1;
-                    entity->action_phase = ((s16)(0x63));
-                    next_state = 2;
-                    entity->unk_B8 = next_state;
-                    return result;
-                }
+                result = 1;
+                entity->action_phase = ((s16)(0x63));
+                next_state = 2;
+                entity->unk_B8 = next_state;
+                return result;
             }
         }
 
@@ -1159,51 +1139,43 @@ s32 move_actor_beside_player(void) {
             }
         }
 
-        {
-            s32 y_is_farther;
-
-            distance_x = entity->unk_AA;
-            delta_y = target->tile_x;
-            target_y = target->tile_y;
-            distance_x -= delta_y;
-            delta_y = entity->unk_AC.halves.high;
-            if (distance_x < 0) {
-                distance_x = -distance_x;
-            }
-            delta_y -= target_y;
-            move_ticks = delta_y;
-            distance_y = abs(move_ticks);
-            y_is_farther = distance_x < distance_y;
-            if (y_is_farther) {
-                move_ticks = distance_y * 4;
-            } else {
-                move_ticks = distance_x * 4;
-            }
-            entity->action_timer = move_ticks;
-
-            entity_flags = entity_aux->flags1C;
-            tile_x = target->tile_x;
-            tile_y = target->tile_y;
-            tile_flags = 0x3000;
-            if (entity_flags & 0x2000) {
-                tile_flags = 0x300;
-            }
-            update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_flags);
+        distance_x = entity->unk_AA;
+        delta_y = target->tile_x;
+        target_y = target->tile_y;
+        distance_x -= delta_y;
+        delta_y = entity->unk_AC.halves.high;
+        if (distance_x < 0) {
+            distance_x = -distance_x;
         }
+        delta_y -= target_y;
+        move_ticks = delta_y;
+        distance_y = abs(move_ticks);
+        y_is_farther = distance_x < distance_y;
+        if (y_is_farther) {
+            move_ticks = distance_y * 4;
+        } else {
+            move_ticks = distance_x * 4;
+        }
+        entity->action_timer = move_ticks;
+
+        entity_flags = entity_aux->flags1C;
+        tile_x = target->tile_x;
+        tile_y = target->tile_y;
+        tile_flags = 0x3000;
+        if (entity_flags & 0x2000) {
+            tile_flags = 0x300;
+        }
+        update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_flags);
         /* fall through */
     case 1:
     move_entity:
-        {
-            s32 aligned_x;
-
-            world_x = entity->unk_AA;
-            world_x <<= 6;
-            world_x += 0x20;
-            move_ticks = entity->unk_AC.halves.high << 6;
-            distance_y = move_ticks + 0x20;
-            aligned_x = world_x & 0xFFE0;
-            ground_height = (s16)sample_terrain_surface_height(aligned_x, distance_y & 0xFFE0, -0x400);
-        }
+        world_x = entity->unk_AA;
+        world_x <<= 6;
+        world_x += 0x20;
+        move_ticks = entity->unk_AC.halves.high << 6;
+        distance_y = move_ticks + 0x20;
+        aligned_x = world_x & 0xFFE0;
+        ground_height = (s16)sample_terrain_surface_height(aligned_x, distance_y & 0xFFE0, -0x400);
         world_x = entity->unk_AA;
         world_x <<= 6;
         world_x += 0x20;
@@ -1261,15 +1233,13 @@ s32 move_actor_beside_player(void) {
         entity->ground_height = (s16)sample_terrain_surface_height((u16)motion->x.w.i,
                                                  (u16)motion->y.w.i, -0x400);
         set_record_integer_tile_center(motion, target->tile_x, target->tile_y);
-        {
 
-            entity_flags = entity->flags1C;
-            tile_x = target->tile_x;
-            tile_y = target->tile_y;
-            tile_flags = 0x3000;
-            if (entity_flags & 0x2000) {
-                tile_flags = 0x300;
-            }
+        entity_flags = entity->flags1C;
+        tile_x = target->tile_x;
+        tile_y = target->tile_y;
+        tile_flags = 0x3000;
+        if (entity_flags & 0x2000) {
+            tile_flags = 0x300;
         }
         cycle_map_cell_flags(tile_x, tile_y, tile_flags);
         entity->unk_B8 = state;
@@ -1358,6 +1328,7 @@ void emit_scattered_animated_particles(TerrainParticleEmitterBody *emitter) {
 
 /* Builds and queues textured and shaded quads for an effect and advances to the next object. */
 s32 render_particle_effect_object(TerrainParticleEmitterBody *object, s32 caller_a1, SpriteFrameState *caller_a2) {
+    s32 zero_result;
     SVECTOR *scratch;
     SpriteColor *colors;
     s32 *verts;
@@ -1387,12 +1358,21 @@ s32 render_particle_effect_object(TerrainParticleEmitterBody *object, s32 caller
     u32 *bucket_base;
     s32 coordinate;
     void *work;
+    SVECTOR *vertex_ptr_4;
+    SVECTOR *vertex_ptr_2;
 
     scratch = (SVECTOR *)0x1F800000;
     /* Four vertices at the scratchpad base, packed colors at +0x40 and screen words at +0x80. */
     colors = (SpriteColor *)(scratch + 8);
     verts = (s32 *)(scratch + 16);
     do {
+        s32 rounded_depth;
+        GpuContext *render_state_3;
+        u16 clut;
+        SVECTOR *vertex_ptr_3;
+        SpriteColor *color_ptr;
+        ObjectNodeHeader *next_node;
+
         /* D_80083150 + 0x10 is g_game_work. Keep the original relocation. */
         global_slot = (GameWork *)(D_80083150 + 0x10);
         effect = object;
@@ -1476,21 +1456,13 @@ s32 render_particle_effect_object(TerrainParticleEmitterBody *object, s32 caller
             depth = (s32)work + vertex_depth;
         }
 
-        {
-            s32 rounded_depth;
+        rounded_depth = depth;
+        depth = (rounded_depth / 4);
 
-            rounded_depth = depth;
-            depth = (rounded_depth / 4);
-        }
-
-        {
-            GpuContext *render_state;
-
-            render_state = global_slot->draw_buffer;
-            prim = render_state->packetCursor;
-            prim_arg = prim;
-            render_state->packetCursor = prim + 1;
-        }
+        render_state_3 = global_slot->draw_buffer;
+        prim = render_state_3->packetCursor;
+        prim_arg = prim;
+        render_state_3->packetCursor = prim + 1;
         gray = 0xA0A0A0;
         *(u32 *)&prim->r2 = 0;
         *(u32 *)&prim->r0 = 0;
@@ -1499,14 +1471,11 @@ s32 render_particle_effect_object(TerrainParticleEmitterBody *object, s32 caller
         SetPolyGT4(prim_arg);
         SetSemiTrans(prim, 1);
         prim->tpage = GetTPage(0, 1, 0x280, 0x100);
-        {
-            u16 clut;
 
-            clut = GetClut(0x90, 0x1F7);
-            tex_left = verts[0];
-            prim->clut = clut;
-            *(u32 *)&prim->x0 = tex_left;
-        }
+        clut = GetClut(0x90, 0x1F7);
+        tex_left = verts[0];
+        prim->clut = clut;
+        *(u32 *)&prim->x0 = tex_left;
         *(u32 *)&prim->x1 = verts[1];
         *(u32 *)&prim->x2 = verts[2];
         *(u32 *)&prim->x3 = verts[3];
@@ -1530,60 +1499,50 @@ s32 render_particle_effect_object(TerrainParticleEmitterBody *object, s32 caller
         prim->v0 = draw_value;
 
         if ((u32)depth < 0x1E0U) {
+            u32 prim_tag;
+            u32 bucket_tag;
+            GpuContext *render_state;
+            u32 *bucket_ptr;
             /* The first bucket here is orderTag[16], at byte offset 0xB0. */
             s32 textured_offset;
 
-            {
-                u32 prim_tag;
-                u32 bucket_tag;
+            textured_offset = depth * 4;
+            prim_tag = prim->tag;
+            bucket_base = (u32 *)((u32)textured_offset + (u32)global_slot->draw_buffer);
+            prim_tag &= 0xFF000000U;
 
-                textured_offset = depth * 4;
-                prim_tag = prim->tag;
-                bucket_base = (u32 *)((u32)textured_offset + (u32)global_slot->draw_buffer);
-                prim_tag &= 0xFF000000U;
+            bucket_tag = bucket_base[0xB0 / sizeof(u32)];
 
-                bucket_tag = bucket_base[0xB0 / sizeof(u32)];
+            prim->tag = prim_tag | (bucket_tag & 0xFFFFFFU);
 
-                prim->tag = prim_tag | (bucket_tag & 0xFFFFFFU);
-            }
-            {
-                GpuContext *render_state;
-                u32 *bucket_ptr;
+            render_state = global_slot->draw_buffer;
 
-                render_state = global_slot->draw_buffer;
-
-                bucket_ptr = (u32 *)((u32)textured_offset + (u32)render_state);
-                bucket_ptr[0xB0 / sizeof(u32)] =
-                    (bucket_ptr[0xB0 / sizeof(u32)] & 0xFF000000U) |
-                    ((u32)prim & 0xFFFFFFU);
-            }
+            bucket_ptr = (u32 *)((u32)textured_offset + (u32)render_state);
+            bucket_ptr[0xB0 / sizeof(u32)] =
+                (bucket_ptr[0xB0 / sizeof(u32)] & 0xFF000000U) |
+                ((u32)prim & 0xFFFFFFU);
         }
 
-        {
-            SVECTOR *vertex_ptr;
-            SpriteColor *color_ptr;
-
-            for (vertex_index = 3; vertex_index >= 0; vertex_index--) {
-                vertex_ptr = &scratch[vertex_index];
-                color_ptr = &colors[vertex_index];
-                coord = (s16)effect->origin_x;
-                if (vertex_index < 2) {
-                    vertex_ptr->vx = coord - 0x20;
-                } else {
-                    vertex_ptr->vx = coord + 0x20;
-                }
-                coord = (s16)effect->origin_y;
-                if (vertex_index & 1) {
-                    vertex_ptr->vy = coord + 0x20;
-                } else {
-                    vertex_ptr->vy = coord - 0x20;
-                }
-                vertex_ptr->vz = effect->height;
-                tex_coord = ((u8)effect->tick_count & 3) * 8;
-                color_ptr->c.b = tex_coord;
-                color_ptr->c.g = tex_coord;
-                color_ptr->c.r = tex_coord;
+        for (vertex_index = 3; vertex_index >= 0; vertex_index--) {
+            vertex_ptr_3 = &scratch[vertex_index];
+            color_ptr = &colors[vertex_index];
+            coord = (s16)effect->origin_x;
+            if (vertex_index < 2) {
+                vertex_ptr_3->vx = coord - 0x20;
+            } else {
+                vertex_ptr_3->vx = coord + 0x20;
             }
+            coord = (s16)effect->origin_y;
+            if (vertex_index & 1) {
+                vertex_ptr_3->vy = coord + 0x20;
+            } else {
+                vertex_ptr_3->vy = coord - 0x20;
+            }
+            vertex_ptr_3->vz = effect->height;
+            tex_coord = ((u8)effect->tick_count & 3) * 8;
+            color_ptr->c.b = tex_coord;
+            color_ptr->c.g = tex_coord;
+            color_ptr->c.r = tex_coord;
         }
 
         coord = effect->facing;
@@ -1592,12 +1551,9 @@ s32 render_particle_effect_object(TerrainParticleEmitterBody *object, s32 caller
             colors[2].word = 0x808080;
             colors[0].word = 0x808080;
             component = effect->origin_y;
-            {
-                SVECTOR *vertex_ptr;
 
-                vertex_ptr = scratch + 2;
-                vertex_ptr->vy = component;
-            }
+            vertex_ptr_4 = scratch + 2;
+            vertex_ptr_4->vy = component;
             scratch[0].vy = component;
             break;
         case 0x400:
@@ -1611,12 +1567,9 @@ s32 render_particle_effect_object(TerrainParticleEmitterBody *object, s32 caller
             colors[3].word = 0x808080;
             colors[1].word = 0x808080;
             component_3 = effect->origin_y;
-            {
-                SVECTOR *vertex_ptr;
 
-                vertex_ptr = scratch + 3;
-                vertex_ptr->vy = component_3;
-            }
+            vertex_ptr_2 = scratch + 3;
+            vertex_ptr_2->vy = component_3;
             scratch[1].vy = component_3;
             break;
         case 0xC00:
@@ -1632,114 +1585,94 @@ s32 render_particle_effect_object(TerrainParticleEmitterBody *object, s32 caller
         }
 
         if ((u32)depth < 0x1E0U) {
+            s32 first_color;
+            GpuContext *render_state;
+            s32 vertex;
+            u32 prim_tag;
+            u32 bucket_tag;
+            u32 bucket_tag_3;
+            u32 *bucket;
+            s32 zero;
+            void *draw_mode_arg;
+            u32 prim_tag_2;
+            u32 bucket_tag_2;
+            GpuContext *render_state_2;
             s32 blend_mode;
             s32 page_x;
             s32 page_y;
 
-            {
-                GpuContext *render_state;
+            render_state = global_slot->draw_buffer;
+            shaded_prim = render_state->packetCursor;
 
-                render_state = global_slot->draw_buffer;
-                shaded_prim = render_state->packetCursor;
-                {
-                    s32 first_color;
-
-                    first_color = colors[0].word;
-                    render_state->packetCursor = shaded_prim + 1;
-                    *(u32 *)&shaded_prim->red0 = first_color;
-                }
-            }
+            first_color = colors[0].word;
+            render_state->packetCursor = shaded_prim + 1;
+            *(u32 *)&shaded_prim->red0 = first_color;
             *(u32 *)&shaded_prim->red1 = colors[1].word;
             *(u32 *)&shaded_prim->red2 = colors[2].word;
             *(u32 *)&shaded_prim->red3 = colors[3].word;
             SetPolyG4(shaded_prim);
             SetSemiTrans(shaded_prim, 1);
-            {
-                s32 vertex;
-                u32 prim_tag;
-                u32 bucket_tag;
 
-                vertex = verts[0];
-                prim_tag = shaded_prim->tag;
+            vertex = verts[0];
+            prim_tag = shaded_prim->tag;
 
-                *(u32 *)&shaded_prim->x0 = vertex;
-                vertex = verts[1];
-                bucket_offset = depth * 4;
-                *(u32 *)&shaded_prim->x1 = vertex;
-                vertex = verts[2];
-                draw_value = 0;
-                *(u32 *)&shaded_prim->x2 = vertex;
-                vertex = verts[3];
-                blend_mode = 1;
-                *(u32 *)&shaded_prim->x3 = vertex;
-                prim_tag &= 0xFF000000U;
+            *(u32 *)&shaded_prim->x0 = vertex;
+            vertex = verts[1];
+            bucket_offset = depth * 4;
+            *(u32 *)&shaded_prim->x1 = vertex;
+            vertex = verts[2];
+            draw_value = 0;
+            *(u32 *)&shaded_prim->x2 = vertex;
+            vertex = verts[3];
+            blend_mode = 1;
+            *(u32 *)&shaded_prim->x3 = vertex;
+            prim_tag &= 0xFF000000U;
 
-                bucket_base = (u32 *)((u32)bucket_offset + (u32)global_slot->draw_buffer);
-                bucket_tag = bucket_base[0xB0 / sizeof(u32)];
+            bucket_base = (u32 *)((u32)bucket_offset + (u32)global_slot->draw_buffer);
+            bucket_tag = bucket_base[0xB0 / sizeof(u32)];
 
-                shaded_prim->tag = prim_tag | (bucket_tag & 0xFFFFFFU);
-            }
-            {
-                u32 bucket_tag;
-                u32 *bucket;
+            shaded_prim->tag = prim_tag | (bucket_tag & 0xFFFFFFU);
 
-                bucket = (u32 *)((u32)bucket_offset + (u32)global_slot->draw_buffer);
-                bucket_tag = bucket[0xB0 / sizeof(u32)] & 0xFF000000U;
-                bucket_tag |= (u32)shaded_prim & 0xFFFFFFU;
+            bucket = (u32 *)((u32)bucket_offset + (u32)global_slot->draw_buffer);
+            bucket_tag_3 = bucket[0xB0 / sizeof(u32)] & 0xFF000000U;
+            bucket_tag_3 |= (u32)shaded_prim & 0xFFFFFFU;
 
-                (bucket[0xB0 / sizeof(u32)]) = bucket_tag;
-                work = global_slot->draw_buffer;
-                page_x = draw_value;
-                draw_prim = ((GpuContext *)work)->packetCursor;
-                page_y = draw_value;
-                ((GpuContext *)work)->packetCursor = draw_prim + 1;
-            }
+            (bucket[0xB0 / sizeof(u32)]) = bucket_tag_3;
+            work = global_slot->draw_buffer;
+            page_x = draw_value;
+            draw_prim = ((GpuContext *)work)->packetCursor;
+            page_y = draw_value;
+            ((GpuContext *)work)->packetCursor = draw_prim + 1;
             component_5 = GetTPage(draw_value, blend_mode, page_x, page_y);
-            {
-                s32 zero;
-                void *draw_mode_arg;
 
-                draw_mode_arg = draw_prim;
-                zero = 0;
-                SetDrawMode(draw_mode_arg, zero, zero, component_5, 0);
-            }
+            draw_mode_arg = draw_prim;
+            zero = 0;
+            SetDrawMode(draw_mode_arg, zero, zero, component_5, 0);
 
-            {
-                u32 prim_tag;
-                u32 bucket_tag;
+            prim_tag_2 = draw_prim->tag;
+            bucket_base = (u32 *)((u32)bucket_offset + (u32)global_slot->draw_buffer);
+            prim_tag_2 &= 0xFF000000U;
 
-                prim_tag = draw_prim->tag;
-                bucket_base = (u32 *)((u32)bucket_offset + (u32)global_slot->draw_buffer);
-                prim_tag &= 0xFF000000U;
+            bucket_tag_2 = bucket_base[0xB0 / sizeof(u32)];
 
-                bucket_tag = bucket_base[0xB0 / sizeof(u32)];
+            draw_prim->tag = prim_tag_2 | (bucket_tag_2 & 0xFFFFFFU);
 
-                draw_prim->tag = prim_tag | (bucket_tag & 0xFFFFFFU);
-            }
-            {
-                GpuContext *render_state;
+            render_state_2 = global_slot->draw_buffer;
 
-                render_state = global_slot->draw_buffer;
-
-                bucket_offset += (s32)render_state;
-                ((u32 *)bucket_offset)[0xB0 / sizeof(u32)] =
-                    (((u32 *)bucket_offset)[0xB0 / sizeof(u32)] & 0xFF000000U) |
-                    ((u32)draw_prim & 0xFFFFFFU);
-            }
+            bucket_offset += (s32)render_state_2;
+            ((u32 *)bucket_offset)[0xB0 / sizeof(u32)] =
+                (((u32 *)bucket_offset)[0xB0 / sizeof(u32)] & 0xFF000000U) |
+                ((u32)draw_prim & 0xFFFFFFU);
         }
 
-        {
-            ObjectNodeHeader *next_node = NODE_HEADER(object)->chain_next;
+        next_node = NODE_HEADER(object)->chain_next;
 
-            if (next_node == NULL) break;
-            object = NODE_BODY(next_node);
-        }
+        if (next_node == NULL) break;
+        object = NODE_BODY(next_node);
     } while (1);
-    {
-        s32 zero_result = 0;
+    zero_result = 0;
 
-        return zero_result;
-    }
+    return zero_result;
 }
 
 extern struct { s32 v; s32 pad[2]; } D_800814A0;

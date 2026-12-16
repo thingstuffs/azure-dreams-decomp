@@ -80,6 +80,7 @@ typedef s32 (*SpritePartCallbackWord)(void *, ObjectPosition *, SpriteFrameState
 /* Project sprite commands and link visible textured quads into the ordering table. */
 void project_sprite_commands(void *context, ObjectPosition *position, SpriteFrameState *entry, s16 depth_bias)
 {
+    u32 base_depth;
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
     GameWork *render_state = &g_game_work;
     GpuContext *draw_context;
@@ -119,42 +120,32 @@ void project_sprite_commands(void *context, ObjectPosition *position, SpriteFram
                                        &scratch->gte_flag);
     entry->flags |= 0x8000;
     projected_depth = scratch->sort_depth;
-    {
-        u32 base_depth;
-        sort_depth = (base_depth = projected_depth - 10, base_depth - depth_bias);
-    }
+    sort_depth = (base_depth = projected_depth - 10, base_depth - depth_bias);
     sprite_projection_matrix.t[2] = projected_depth * 4;
     scratch->sort_depth = sort_depth;
 
     if (sort_depth < 0x1D6U) {
         PushMatrix();
 
-        {
-            u16 screen_x;
-            s32 rotation_z;
-            screen_x = scratch->screen_origin.x;
-            scratch->screen_origin.x = screen_x - 0xA0;
-            scratch->screen_origin.y -= 0x78;
-            scratch->input.vx = render_state->view.camera_rotation.parts.camera_rotation_x;
-            scratch->input.vy = render_state->view.camera_rotation.parts.camera_rotation_y;
-            scratch->input.vz = render_state->view.camera_rotation.parts.viewAngle;
+        scratch->screen_origin.x = scratch->screen_origin.x - 0xA0;
+        scratch->screen_origin.y -= 0x78;
+        scratch->input.vx = render_state->view.camera_rotation.parts.camera_rotation_x;
+        scratch->input.vy = render_state->view.camera_rotation.parts.camera_rotation_y;
+        scratch->input.vz = render_state->view.camera_rotation.parts.viewAngle;
 
-            scratch->angles.vx = entry->angle_x;
-            rotation_z = (u16)render_state->view.view_rotation_offset.view_rotation_offset_z +
-                (entry->angle_z - (u16)scratch->input.vy);
-            scratch->angles.vz = rotation_z;
-            rotation_y = entry->angle_y - 0x100;
-            rotation_y += ((u16)scratch->input.vz + 0x100) & 0x1FF;
-            scratch->angles.vy = rotation_y;
-            sprite_extent = entry->offset_x;
-            scratch->matrix_D0.t[0] = sprite_extent;
-            scratch->extent_x = sprite_extent;
-            sprite_extent = entry->offset_y;
-            scratch->matrix_D0.t[1] = sprite_extent;
-            scratch->extent_y = sprite_extent;
+        scratch->angles.vx = entry->angle_x;
+        scratch->angles.vz = ((u16)render_state->view.view_rotation_offset.view_rotation_offset_z + (entry->angle_z - (u16)scratch->input.vy));
+        rotation_y = entry->angle_y - 0x100;
+        rotation_y += ((u16)scratch->input.vz + 0x100) & 0x1FF;
+        scratch->angles.vy = rotation_y;
+        sprite_extent = entry->offset_x;
+        scratch->matrix_D0.t[0] = sprite_extent;
+        scratch->extent_x = sprite_extent;
+        sprite_extent = entry->offset_y;
+        scratch->matrix_D0.t[1] = sprite_extent;
+        scratch->extent_y = sprite_extent;
 
-            RotMatrix(&scratch->angles, &scratch->matrix_D0);
-        }
+        RotMatrix(&scratch->angles, &scratch->matrix_D0);
         scale_x = entry->scale_x;
         scratch->input.vx = scale_x;
         scale_y = entry->scale_y;
@@ -253,6 +244,13 @@ void project_sprite_commands(void *context, ObjectPosition *position, SpriteFram
                     vertex_3_visible = (u16)(coord + 0x20) < 0x121U;
                 }
                 if (any_visible | vertex_3_visible) {
+                    u32 command_mode;
+                    u32 entry_flags;
+                    u32 packet_mode;
+                    s32 depth_delta;
+                    u32 depth;
+                    u32 depth_offset_2;
+
                     *((u8 *)packet + 3) = 9;
                     entry->flags &= 0x7FFF;
 
@@ -297,40 +295,30 @@ void project_sprite_commands(void *context, ObjectPosition *position, SpriteFram
                         *((u8 *)packet + 0x1D) = uv_edge;
                     }
 
-                    {
-                        u32 command_mode;
-                        u32 entry_flags;
-                        u32 packet_mode;
-                        command_mode = command->code;
-                        entry->color.c.code = command_mode;
-                        entry_flags = scratch->sprite_flags;
-                        if (entry_flags & 8) {
-                            if (entry_flags & 4) {
-                                packet_mode = command_mode | 2;
-                            } else {
-                                packet_mode = command_mode & 0xFD;
-                            }
-                            entry->color.c.code = packet_mode;
+                    command_mode = command->code;
+                    entry->color.c.code = command_mode;
+                    entry_flags = scratch->sprite_flags;
+                    if (entry_flags & 8) {
+                        if (entry_flags & 4) {
+                            packet_mode = command_mode | 2;
+                        } else {
+                            packet_mode = command_mode & 0xFD;
                         }
+                        entry->color.c.code = packet_mode;
                     }
 
                     packet->packet_word = entry->color.word;
-                    {
-                        s32 depth_delta;
-                        depth_delta = -((u32)(sprite_command_depth_scale * command->offset_y) >> 14);
-                        scratch->depth_offset = depth_delta;
-                        if (depth_delta > 0) {
-                            scratch->depth_offset = 0;
-                        }
+                    depth_delta = -((u32)(sprite_command_depth_scale * command->offset_y) >> 14);
+                    scratch->depth_offset = depth_delta;
+                    if (depth_delta > 0) {
+                        scratch->depth_offset = 0;
                     }
 
-                    {
-                        u32 depth = scratch->sort_depth;
-                        u32 depth_offset = scratch->depth_offset;
-                        if (depth + depth_offset < 0x1D6U) {
-                            setaddr(packet, getaddr(scratch->ordering_table + depth + depth_offset));
-                            setaddr(scratch->ordering_table + scratch->sort_depth + scratch->depth_offset, packet);
-                        }
+                    depth = scratch->sort_depth;
+                    depth_offset_2 = scratch->depth_offset;
+                    if (depth + depth_offset_2 < 0x1D6U) {
+                        setaddr(packet, getaddr(scratch->ordering_table + depth + depth_offset_2));
+                        setaddr(scratch->ordering_table + scratch->sort_depth + scratch->depth_offset, packet);
                     }
                     packet++;
                 }

@@ -229,13 +229,11 @@ void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *motion, SpriteF
                 unicorn_frame_set[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                 0);
         }
-        {
 
-            if ((g_dungeon_status.active_actor) != 0) {
-                return;
-            }
-            g_dungeon_status.activity_counts.parts.pending_action_count--;
+        if ((g_dungeon_status.active_actor) != 0) {
+            return;
         }
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
         sprite->flags &= 0xF7FF;
         body->unk_8C.address = &unicorn_action_continuation_address;
         advance_status_timers(actor);

@@ -38,6 +38,7 @@
 /* Selects movement, attacks, and spells from actor status, including a timed directional particle
  * sequence. */
 void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entity, SpriteFrameState *sprite, ActorRecord *entity) {
+    u32 final_flags;
     ObjectNodeHeader *previous_node;
     void *previous_body;
     ActorRecord *previous_actor;
@@ -46,6 +47,7 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entit
     u8 *post_table;
     u16 scratch;
     s8 result;
+    u32 case_flags;
 
     if (initial_flags & 0x1000) {
         self_object->action_id = 0xE;
@@ -54,27 +56,24 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entit
     }
 
     if (entity->mp == 0) {
-        advance_actor_pending_action(self_object, aux_entity, sprite, entity);
-        {
-            void *current =
-                sprite->frameTable;
-            void *table;
-            table = mandara_frame_set_1;
-            post_current = current;
-            post_table = table;
-            if (post_current != post_table) {
-                u32 post_index;
+        void *table;
 
-                sprite->frameTable = post_table;
-                post_index = ((g_game_work.view.camera_rotation.parts.viewAngle +
-                    entity->facing + 0x100) >> 9) & 7;
-                select_sprite_entry(sprite,
-                    *(u8 *)((unsigned long)post_index +
-                            (unsigned long)post_table),
-                    0);
-            }
-            return;
+        advance_actor_pending_action(self_object, aux_entity, sprite, entity);
+        table = mandara_frame_set_1;
+        post_current = sprite->frameTable;
+        post_table = table;
+        if (post_current != post_table) {
+            u32 post_index;
+
+            sprite->frameTable = post_table;
+            post_index = ((g_game_work.view.camera_rotation.parts.viewAngle +
+                entity->facing + 0x100) >> 9) & 7;
+            select_sprite_entry(sprite,
+                *(u8 *)((unsigned long)post_index +
+                        (unsigned long)post_table),
+                0);
         }
+        return;
     }
 
     if (entity->flags1C & 0x200) {
@@ -91,24 +90,22 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entit
     }
 
     if (!(g_dungeon_status.flags & 0x2000)) {
+        u32 state;
+
         if (entity->flags1C & 0x100) {
             begin_pushed_actor_move(self_object, aux_entity, sprite, entity);
             return;
         }
 
-        {
-            u32 state;
-            u32 current_state = self_object->action_id;
-            state = 0xE;
-            if (current_state != state) {
-                if (sprite->frameTable != mandara_direction_frames) {
-                    sprite->frameTable = mandara_direction_frames;
-                    select_sprite_entry(sprite,
-                        mandara_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
-                        0);
-                }
-                self_object->action_id = state;
+        state = 0xE;
+        if (self_object->action_id != state) {
+            if (sprite->frameTable != mandara_direction_frames) {
+                sprite->frameTable = mandara_direction_frames;
+                select_sprite_entry(sprite,
+                    mandara_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+                    0);
             }
+            self_object->action_id = state;
         }
 
         if (entity->flags14 & 0x20000) {
@@ -155,6 +152,7 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entit
 
             case 2:
             {
+                u16 old_timer;
                 s32 scale;
                 ObjectNodeHeader *object;
                 MandaraParticleBody *particle;
@@ -203,17 +201,15 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entit
                     particle->unk_9A = 0;
                 }
 
-                {
-                    u16 old_timer = self_object->unk_A4.halves.high;
-                    self_object->unk_A4.halves.high = old_timer + 1;
-                    if ((s16)old_timer >= 3) {
-                        sprite->flags &= 0xF7FF;
-                        aux_entity->velocity_y.v = 0;
-                        aux_entity->velocity_x.v = 0;
-                        self_object->unk_A4.halves.high = 4;
-                        self_object->unk_A8++;
-                        return;
-                    }
+                old_timer = self_object->unk_A4.halves.high;
+                self_object->unk_A4.halves.high = old_timer + 1;
+                if ((s16)old_timer >= 3) {
+                    sprite->flags &= 0xF7FF;
+                    aux_entity->velocity_y.v = 0;
+                    aux_entity->velocity_x.v = 0;
+                    self_object->unk_A4.halves.high = 4;
+                    self_object->unk_A8++;
+                    return;
                 }
                 return;
             }
@@ -324,15 +320,12 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entit
         switch (entity->action_flags & 0x3FFF) {
         case 8:
         case 9:
-        {
-            u32 case_flags;
             if ((entity->action_flags & 0x3FFF) == 9) {
                 case_flags = self_object->action_state_flags | 0x8000;
             } else {
                 case_flags = self_object->action_state_flags & 0x7FFF;
             }
             self_object->action_state_flags = case_flags;
-        }
             if ((validate_transition_and_update_action(self_object, aux_entity, sprite, entity) << 16) != 0) {
                 return;
             }
@@ -376,23 +369,21 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entit
         }
     }
 
-    {
-        u32 final_flags =
-            entity->flags1C;
-        if (!(final_flags & 0x2000)) {
-            if ((result < 0) || !(dungeon_rooms[result].flags & 2)) {
-                u32 final_mask =
-                    final_flags & 0x430;
-                if (!final_mask) {
+    final_flags =
+        entity->flags1C;
+    if (!(final_flags & 0x2000)) {
+        if ((result < 0) || !(dungeon_rooms[result].flags & 2)) {
+            u32 final_mask =
+                final_flags & 0x430;
+            if (!final_mask) {
 
-                    if ((test_neighbor_position_relation(
-                            sprite->tile_x, sprite->tile_y,
-                            reference_tile_object.tile_x, reference_tile_object.tile_y) << 16) != 0) {
-                        entity->facing = get_rounded_facing_and_rounding_flag(
-                            sprite->tile_x, sprite->tile_y,
-                            reference_tile_object.tile_x, reference_tile_object.tile_y,
-                            &scratch);
-                    }
+                if ((test_neighbor_position_relation(
+                        sprite->tile_x, sprite->tile_y,
+                        reference_tile_object.tile_x, reference_tile_object.tile_y) << 16) != 0) {
+                    entity->facing = get_rounded_facing_and_rounding_flag(
+                        sprite->tile_x, sprite->tile_y,
+                        reference_tile_object.tile_x, reference_tile_object.tile_y,
+                        &scratch);
                 }
             }
         }

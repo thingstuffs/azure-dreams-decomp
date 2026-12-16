@@ -18,6 +18,8 @@ void update_decaying_backward_slide(ActorRecord *motion_state, ObjectPosition *m
     s32 velocity_y;
     s32 biased_dx;
     s32 biased_dy;
+    u16 delay_2;
+    s16 frames_left;
 
     state = motion_state->action_phase;
     switch (state) {
@@ -27,24 +29,25 @@ void update_decaying_backward_slide(ActorRecord *motion_state, ObjectPosition *m
         motion->velocity_y.v = (-dir_step_y[(entity->movement_facing >> 9) & 7]) << 0xf;
         motion_state->action_phase++;
         if (params->flags & 0x8000) {
+            void *body;
+            DungeonGlobalStatus *shared_state;
+
             if (entity->hp != 0) {
                 motion_state->action_phase = 2;
                 return;
             }
-        {
-            void *body = entity;
-            DungeonGlobalStatus *shared_state = &g_dungeon_status;
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
-            if ((shared_state->pending_display_owner) == NODE_HEADER(body)) {
-                *(s32 *)&shared_state->pending_display_owner &= 0x7fffffff;
-            }
-            shared_state->activity_counts.parts.pending_action_count++;
-            unlink_entity_node(body);
-            NODE_HEADER(motion_state)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        body = entity;
+        shared_state = &g_dungeon_status;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
+        if ((shared_state->pending_display_owner) == NODE_HEADER(body)) {
+            *(s32 *)&shared_state->pending_display_owner &= 0x7fffffff;
         }
+        shared_state->activity_counts.parts.pending_action_count++;
+        unlink_entity_node(body);
+        NODE_HEADER(motion_state)->flags |= NODE_REMOVE;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
         }
         initial_delay = -1;
@@ -73,58 +76,50 @@ void update_decaying_backward_slide(ActorRecord *motion_state, ObjectPosition *m
             return;
         }
         if (entity->hp == 0) {
-        {
-            void *body = entity;
-            DungeonGlobalStatus *shared_state = &g_dungeon_status;
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
-            if ((shared_state->pending_display_owner) == NODE_HEADER(body)) {
-                *(s32 *)&shared_state->pending_display_owner &= 0x7fffffff;
-            }
-            shared_state->activity_counts.parts.pending_action_count++;
-            unlink_entity_node(body);
-            NODE_HEADER(motion_state)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        void *body = entity;
+        DungeonGlobalStatus *shared_state = &g_dungeon_status;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
+        if ((shared_state->pending_display_owner) == NODE_HEADER(body)) {
+            *(s32 *)&shared_state->pending_display_owner &= 0x7fffffff;
         }
+        shared_state->activity_counts.parts.pending_action_count++;
+        unlink_entity_node(body);
+        NODE_HEADER(motion_state)->flags |= NODE_REMOVE;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
         }
         motion_state->action_timer = 8;
         motion_state->action_phase++;
         return;
     case 2:
-    {
-        s16 frames_left = motion_state->action_timer;
+        frames_left = motion_state->action_timer;
         if (frames_left != 0) {
+            s32 pos_y;
+            s32 target_y;
             s32 target_x = (s32)params->tile_x << 6;
             s32 pos_x = motion->x.w.i - 0x20;
             motion->velocity_x.v = ((target_x - pos_x) << 0xf) / frames_left;
-            {
-                s32 pos_y = motion->y.w.i - 0x20;
-                s32 target_y = (s32)params->tile_y << 6;
-                motion->velocity_y.v = ((target_y - pos_y) << 0xf) / motion_state->action_timer;
-            }
+            pos_y = motion->y.w.i - 0x20;
+            target_y = (s32)params->tile_y << 6;
+            motion->velocity_y.v = ((target_y - pos_y) << 0xf) / motion_state->action_timer;
         }
-        {
-            u16 delay = motion_state->action_timer;
-            delay -= 1;
-            motion_state->action_timer = delay;
-            if ((delay << 0x10) > 0) {
-                return;
-            }
+        delay_2 = motion_state->action_timer;
+        delay_2 -= 1;
+        motion_state->action_timer = delay_2;
+        if ((delay_2 << 0x10) > 0) {
+            return;
         }
-    }
 
         motion->velocity_z.v = 0;
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, params->tile_x, params->tile_y);
-        {
-            if ((g_dungeon_status.pending_display_owner) == NODE_HEADER(entity)) {
-                *(s32 *)&g_dungeon_status.pending_display_owner &= 0x7fffffff;
-            }
-            motion_state->unk_8C.handler = dispatch_target_action;
+        if ((g_dungeon_status.pending_display_owner) == NODE_HEADER(entity)) {
+            *(s32 *)&g_dungeon_status.pending_display_owner &= 0x7fffffff;
         }
+        motion_state->unk_8C.handler = dispatch_target_action;
         return;
     default:
         return;

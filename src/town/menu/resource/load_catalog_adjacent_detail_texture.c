@@ -11,6 +11,7 @@ extern u8 resource_completion_callback_address[];
 
 /* Loads an image and palette into VRAM, then updates the loading state. */
 void load_catalog_adjacent_detail_texture(CatalogDisplay *context_arg) {
+    u32 state_value;
     CatalogDisplay *context = context_arg;
     RECT image_rect;
     RECT palette_rect;
@@ -54,18 +55,15 @@ void load_catalog_adjacent_detail_texture(CatalogDisplay *context_arg) {
     context->choices[context->active_detail_slot] =
         context->selected_entry;
 
-    {
-        u32 state_value = context->selected_entry;
-        u32 index_limit = context->previous_entry;
+    state_value = context->selected_entry;
 
-        state_value = state_value < index_limit;
-        if (state_value == 0) {
-            context->phase = 0xB;
-        } else {
-            context->phase = 0xA;
-        }
-        context->transition_frame = 1;
+    state_value = state_value < context->previous_entry;
+    if (state_value == 0) {
+        context->phase = 0xB;
+    } else {
+        context->phase = 0xA;
     }
+    context->transition_frame = 1;
     context->texture_load_phase = 0;
     context->transition_duration = 0x19;
 }

@@ -13,6 +13,15 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
     s32 direction_offset;
     s32 state;
     s32 next_state;
+    s32 shifted_x;
+    s32 shifted_y;
+    s32 velocity_x_2;
+    s32 velocity_y_2;
+    s32 velocity_z_2;
+    s32 tile_x_2;
+    s32 position_x;
+    s32 tile_y_2;
+    s32 position_y;
 
     direction_offset = (actor->facing >> 8) & 0xE;
     direction_x = dir_step_x[direction_offset >> 1];
@@ -35,14 +44,10 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
             *(unicorn_attack_launch_direction_frames +
               (((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)),
             0);
-        {
-            s32 shifted_x = direction_x << 19;
-            motion->velocity_x.v = (direction_x << 17) - shifted_x;
-        }
-        {
-            s32 shifted_y = direction_y << 19;
-            motion->velocity_y.v = (direction_y << 17) - shifted_y;
-        }
+        shifted_x = direction_x << 19;
+        motion->velocity_x.v = (direction_x << 17) - shifted_x;
+        shifted_y = direction_y << 19;
+        motion->velocity_y.v = (direction_y << 17) - shifted_y;
         body->action_state_flags |= 8;
         actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
         body->action_timer = 4;
@@ -69,15 +74,13 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         return;
 
     case 2:
-    {
-        s32 velocity_x = motion->velocity_x.v;
-        s32 velocity_y = motion->velocity_y.v;
-        s32 velocity_z = motion->velocity_z.v;
+        velocity_x_2 = motion->velocity_x.v;
+        velocity_y_2 = motion->velocity_y.v;
+        velocity_z_2 = motion->velocity_z.v;
 
-        motion->velocity_x.v = velocity_x - (velocity_x >> 3);
-        motion->velocity_y.v = velocity_y - (velocity_y >> 3);
-        motion->velocity_z.v = velocity_z - (velocity_z >> 3);
-    }
+        motion->velocity_x.v = velocity_x_2 - (velocity_x_2 >> 3);
+        motion->velocity_y.v = velocity_y_2 - (velocity_y_2 >> 3);
+        motion->velocity_z.v = velocity_z_2 - (velocity_z_2 >> 3);
         if (body->action_timer == 4) {
             motion->velocity_x.v = 0;
             motion->velocity_y.v = 0;
@@ -123,16 +126,12 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         return;
 
     case 0xFF:
-    {
-        s32 tile_x = sprite->tile_x << 6;
-        s32 position_x = motion->x.w.i - 0x20;
-        motion->velocity_x.v = ((tile_x - position_x) << 15) >> 1;
-    }
-        {
-            s32 tile_y = sprite->tile_y << 6;
-            s32 position_y = motion->y.w.i - 0x20;
-            motion->velocity_y.v = ((tile_y - position_y) << 15) >> 1;
-        }
+        tile_x_2 = sprite->tile_x << 6;
+        position_x = motion->x.w.i - 0x20;
+        motion->velocity_x.v = ((tile_x_2 - position_x) << 15) >> 1;
+        tile_y_2 = sprite->tile_y << 6;
+        position_y = motion->y.w.i - 0x20;
+        motion->velocity_y.v = ((tile_y_2 - position_y) << 15) >> 1;
         if (!(sprite->flags & 0xE000)) {
             return;
         }

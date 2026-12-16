@@ -920,17 +920,16 @@ void initialize_town_object_by_mode(TownObjectRecord *object, ObjectPosition *po
         object->item_subtype = object->item_slot;
         object->item_kind = object->variant;
     } else {
+        u8 *type_table;
+
         init_scene_node_mode_4(object, position, &item_object_bounds);
         initialize_optional_object_state(object, position, output, alternate_item_object_state_handlers);
-        {
-            u8 *type_table;
 
-            type_table = (u8 *)0x80010000;
-            object->item_subtype = type_table[object->item_slot * 4 + 0x980];
-            object->item_kind = type_table[object->item_slot * 4 + 0x981];
-            object->unk_4E = type_table[object->item_slot * 4 + 0x982];
-            object->unk_4F = type_table[object->item_slot * 4 + 0x983];
-        }
+        type_table = (u8 *)0x80010000;
+        object->item_subtype = type_table[object->item_slot * 4 + 0x980];
+        object->item_kind = type_table[object->item_slot * 4 + 0x981];
+        object->unk_4E = type_table[object->item_slot * 4 + 0x982];
+        object->unk_4F = type_table[object->item_slot * 4 + 0x983];
         start_entity_bob(object, object, position, output);
     }
 

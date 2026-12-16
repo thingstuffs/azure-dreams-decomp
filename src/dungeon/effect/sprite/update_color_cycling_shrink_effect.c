@@ -31,6 +31,7 @@ void update_color_cycling_shrink_effect(ColorCyclingShrinkEffect *effect_arg, Ob
     ColorCyclingShrinkEffect *effect;
     FacingTravelSpell *owner;
     u8 *magnitude_table;
+    s32 global_flags;
 
     effect = effect_arg;
     owner = effect->owner;
@@ -106,10 +107,8 @@ void update_color_cycling_shrink_effect(ColorCyclingShrinkEffect *effect_arg, Ob
         effect->elapsed_ticks = 0;
         NODE_HEADER(effect)->flags |= 0x8000;
         final_state = effect->phase;
-        {
-            s32 global_flags = object_flag_block.flags;
-            effect->phase = final_state + 1;
-            object_flag_block.flags = global_flags | 0x8000;
-        }
+        global_flags = object_flag_block.flags;
+        effect->phase = final_state + 1;
+        object_flag_block.flags = global_flags | 0x8000;
     }
 }

@@ -436,6 +436,7 @@ void update_directional_grid_segments(DirectionalGridEffectBody *effect) {
     s32 segment_index;
     u16 state;
     s32 base_speed;
+    s32 gap_limit;
     segment_index = 0;
     do {
         effect->entries[segment_index].height = effect->entries[segment_index + 1].height;
@@ -468,7 +469,6 @@ void update_directional_grid_segments(DirectionalGridEffectBody *effect) {
         return;
     }
     case 2:
-    {
         segment_index = 7;
         base_speed = 0xD0;
         do {
@@ -479,21 +479,17 @@ void update_directional_grid_segments(DirectionalGridEffectBody *effect) {
             effect->entries[segment_index].angular_velocity = speed_bias + ((index_squared >> 2) * 0x14);
             segment_index--;
         } while (segment_index >= 0);
-    }
-        {
-            s32 gap_limit;
-            segment_index = 6;
-            gap_limit = 0x160;
-            while (segment_index >= 0) {
-                s16 next_angle = effect->entries[segment_index + 1].angle;
-                s16 angle = effect->entries[segment_index].angle;
+        segment_index = 6;
+        gap_limit = 0x160;
+        while (segment_index >= 0) {
+            s16 next_angle = effect->entries[segment_index + 1].angle;
+            s16 angle = effect->entries[segment_index].angle;
 
-                if (gap_limit < next_angle - angle) {
-                    effect->entries[segment_index].angle = angle + (gap_limit + (gap_limit >> 1));
-                }
-                gap_limit -= 0x10;
-                segment_index--;
+            if (gap_limit < next_angle - angle) {
+                effect->entries[segment_index].angle = angle + (gap_limit + (gap_limit >> 1));
             }
+            gap_limit -= 0x10;
+            segment_index--;
         }
         if (effect->stage_ticks < 8) {
             effect->color += (s32)0xFFF3F3F4;
@@ -506,10 +502,8 @@ void update_directional_grid_segments(DirectionalGridEffectBody *effect) {
         }
         return;
     case 3:
-    {
         NODE_HEADER(effect)->flags |= 0x8000;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
-    }
         return;
     default:
         return;

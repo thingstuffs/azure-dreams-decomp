@@ -136,18 +136,14 @@ void update_hikewne_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
         action_flags = stats->action_flags;
         if ((action_flags & 0x8000) == 0) {
             if (g_dungeon_status.flags & 0x2000) {
-                {
-                    ObjectNodeHeader *previous_node;
-                    void *previous_body;
-                    ActorRecord *previous_actor;
+                void *previous_body;
+                ActorRecord *previous_actor;
 
-                    previous_node = primary_actor_record->previous_actor_header;
-                    previous_body = NODE_BODY(previous_node);
-                    previous_actor = previous_body;
-                    if ((s16)check_entity_relation(
-                            stats, previous_actor) != 0) {
-                        return;
-                    }
+                previous_body = NODE_BODY(primary_actor_record->previous_actor_header);
+                previous_actor = previous_body;
+                if ((s16)check_entity_relation(
+                        stats, previous_actor) != 0) {
+                    return;
                 }
             }
             if ((s16)relink_hikewne_path(actor_arg, context_arg, sprite, 0) == 0) {
@@ -217,17 +213,14 @@ void update_hikewne_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
         return;
     }
 
-    {
-
-        if ((s16)test_neighbor_position_relation(
-                sprite->tile_x, sprite->tile_y,
-                reference_tile_object.tile_x, reference_tile_object.tile_y) == 0) {
-            return;
-        }
-        stats->facing = get_rounded_facing_and_rounding_flag(
+    if ((s16)test_neighbor_position_relation(
             sprite->tile_x, sprite->tile_y,
-            reference_tile_object.tile_x, reference_tile_object.tile_y, &distance);
+            reference_tile_object.tile_x, reference_tile_object.tile_y) == 0) {
+        return;
     }
+    stats->facing = get_rounded_facing_and_rounding_flag(
+        sprite->tile_x, sprite->tile_y,
+        reference_tile_object.tile_x, reference_tile_object.tile_y, &distance);
 #undef actor_arg
 #undef context_arg
 }

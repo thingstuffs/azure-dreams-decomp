@@ -17,6 +17,7 @@
 /* Advance the actor along its stored path and update movement direction and timing. */
 void advance_stored_actor_path(ActorRecord *body, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *actor)
 {
+    s32 step_count;
     u8 *direction_table;
     s32 old_x;
     s32 old_y;
@@ -76,10 +77,8 @@ void advance_stored_actor_path(ActorRecord *body, ObjectPosition *unused, Sprite
     }
 
     body->action_timer = 8;
-    {
-        s32 step_count = actor->movement_queue_state;
-        if (step_count > 0) {
-            body->action_timer = 8 / step_count;
-        }
+    step_count = actor->movement_queue_state;
+    if (step_count > 0) {
+        body->action_timer = 8 / step_count;
     }
 }

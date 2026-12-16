@@ -47,6 +47,8 @@ void create_scripted_encounter_object(void) {
 
     object = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (object != NULL) {
+        u8 *facing_frames;
+
         state = NODE_BODY(object);
         st = state;
         object->update_callback = &advance_linked_actor_motion_script;
@@ -63,11 +65,9 @@ void create_scripted_encounter_object(void) {
         sprite->tile_y = (u8) (origin_y + 7);
         initialize_actor_sprite_and_animation(object, object_attrs, sprite, 0);
         st->facing = 0xC00;
-        {
-            u8 *facing_frames = sprite->frameTable;
-            select_sprite_entry(sprite, facing_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + 0xD00)
-                >> 9) & 7], 0);
-        }
+        facing_frames = sprite->frameTable;
+        select_sprite_entry(sprite, facing_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + 0xD00)
+            >> 9) & 7], 0);
         sprite->scale_y = 0x1000;
         sprite->scale_x = 0x1000;
         flag_mask = 0x40000;

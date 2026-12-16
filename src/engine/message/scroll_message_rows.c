@@ -5,6 +5,8 @@
 /* Scrolls the rows up and clears the last row when a row-height step completes. */
 void scroll_message_rows(MessageWindow *window)
 {
+    s32 *height_table;
+    s32 *row_height;
     s32 row;
 
     window->scroll_offset += 4;
@@ -32,19 +34,14 @@ scroll_row:
         }
     }
 
-    {
-        s32 *height_table;
-        s32 *row_height;
+    height_table = message_row_heights;
+    row_height = height_table + window->spacing;
 
-        height_table = message_row_heights;
-        row_height = height_table + window->spacing;
-
-        fill_vram_rect(
-            (s16)(window->texture_rect.x + window->x_offset),
-            (s16)(window->texture_rect.y + window->scroll_offset + *row_height * (window->row_count - 1) + 2),
-            window->width / 4,
-            (s16)*row_height,
-            0, 0, 0);
-    }
+    fill_vram_rect(
+        (s16)(window->texture_rect.x + window->x_offset),
+        (s16)(window->texture_rect.y + window->scroll_offset + *row_height * (window->row_count - 1) + 2),
+        window->width / 4,
+        (s16)*row_height,
+        0, 0, 0);
     window->message_handler = update_message_window;
 }

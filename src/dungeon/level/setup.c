@@ -225,6 +225,12 @@ void initialize_dungeon_floor_state(void) {
 
 /* Creates the player at a chosen tile, restores inventory and familiars, and sets up sprites and camera. */
 void initialize_dungeon_actor(void) {
+    u8 setup_x;
+    u8 setup_y;
+    s32 clear_flag_mask;
+    u32 tile_y_2;
+    s32 tile_x_2;
+    s16 *display_table;
     u8 pos_x;
     u8 pos_y;
     u16 flags;
@@ -303,24 +309,23 @@ retry_position:
             delta_x = dir_step_x;
             delta_y = dir_step_y;
             do {
+            u8 sample_tile_y;
+            s32 sample_y_sum;
+
             get_offset_map_cell_value_and_flags(pos_x, pos_y, (s16)entry_index, &flags);
             bind_state = (DungeonGlobalStatus *)(-0x400);
             if (flags & 0x8000) {
                 goto retry_position;
             }
             offset_index = entry_index & 7;
-            {
-                u8 sample_tile_y;
-                s32 sample_y_sum;
 
-                sample_tile_y = pos_y;
-                sample_x = (pos_x << 6) + 0x20;
-                sample_x += delta_x[offset_index] << 6;
-                sample_x &= 0xFFE0;
-                sample_y = ((s32)sample_tile_y << 6) + 0x20;
-                sample_y_sum = sample_y + (delta_y[offset_index] << 6);
-                sample_y = sample_y_sum & 0xFFE0;
-            }
+            sample_tile_y = pos_y;
+            sample_x = (pos_x << 6) + 0x20;
+            sample_x += delta_x[offset_index] << 6;
+            sample_x &= 0xFFE0;
+            sample_y = ((s32)sample_tile_y << 6) + 0x20;
+            sample_y_sum = sample_y + (delta_y[offset_index] << 6);
+            sample_y = sample_y_sum & 0xFFE0;
             height = sample_terrain_surface_height(sample_x, sample_y, (s32)bind_state);
             height_diff = (height & 0xFF) - (first_height & 0xFF);
             if (height_diff < 0) {
@@ -339,16 +344,12 @@ retry_position:
     } while (0);
 
     entry_index = 7;
-    {
-        u8 setup_x;
-        u8 setup_y;
 
-        setup_x = pos_x;
-        setup_y = pos_y;
-        state->tile_x = setup_x;
-        state->tile_y = setup_y;
-        set_record_integer_tile_center(call_target, setup_x, setup_y);
-    }
+    setup_x = pos_x;
+    setup_y = pos_y;
+    state->tile_x = setup_x;
+    state->tile_y = setup_y;
+    set_record_integer_tile_center(call_target, setup_x, setup_y);
     cycle_map_cell_flags(pos_x, pos_y, 0x300);
     height = sample_terrain_surface_height(((u16)(actor->x.w.i)), ((u16)(actor->y.w.i)), -0x400);
     actor_x = pos_x;
@@ -397,13 +398,10 @@ retry_position:
     *(s16 *)player->pad_118 = 0;
     entity->facing = 0x400 - (((u16)g_game_work.view.camera_rotation.parts.viewAngle + 0x100) & 0xE00);
     create_tracked_effect(&scene_object_list_anchor, bind_count, &state->frameTable, bind_angle);
-    {
-        s32 clear_flag_mask;
 
-        clear_flag_mask = 0xFFEFFFFF;
-        player->actor.action_id = 0xFF;
-        entity->flags1C &= clear_flag_mask;
-    }
+    clear_flag_mask = 0xFFEFFFFF;
+    player->actor.action_id = 0xFF;
+    entity->flags1C &= clear_flag_mask;
     restore_player_control_callback(player, entity);
     state->flags |= 0x8000;
     for (entry_index = 0; entry_index < 2; entry_index++) {
@@ -424,49 +422,34 @@ retry_position:
     *(s32 *)&player->pad_DC[0] = object_color;
     *(s32 *)&player->pad_DC[4] = object_color;
 
-    {
-        u32 tile_y;
-        s32 tile_x;
-        s32 display_index;
-        u16 height_index;
-        u16 display_value;
-
-        s16 *display_table = camera_pitch_presets;
-        tile_x = state->tile_x;
-        display_index = game->camera_pitch_index;
-        tile_y = state->tile_y;
-        display_setting = (u16)display_table[(s16)display_index];
-        bind_state = &g_dungeon_status;
-        table_base->view.camera_rotation.parts.camera_rotation_x = display_setting;
-        height_index = game->camera_depth_index;
-        dungeon_camera_targets.rotation.x = display_setting;
-        lift_height = (u16)camera_depth_presets[(s16)height_index];
-        display_value = ((u16)table_base->view.camera_rotation.parts.camera_rotation_y);
-        display_state = &dungeon_camera_targets;
-        display_state->rotation.z = 0;
-        display_state->rotation.y = display_value;
-        dungeon_menu_action_state[0] = 0;
-        final_flags = bind_state->flags;
-        *(void **)&dungeon_menu_action_state[1] = allocation;
-        dungeon_menu_action_state[2] = 0;
-        final_flags |= 2;
-        bind_state->flags = final_flags;
-        display_state->depth = lift_height;
-        state->room_index =
-            find_active_rect_containing_point(tile_x, tile_y, bind_state, lift_height);
-    }
+    display_table = camera_pitch_presets;
+    tile_x_2 = state->tile_x;
+    tile_y_2 = state->tile_y;
+    display_setting = (u16)display_table[(s16)game->camera_pitch_index];
+    bind_state = &g_dungeon_status;
+    table_base->view.camera_rotation.parts.camera_rotation_x = display_setting;
+    dungeon_camera_targets.rotation.x = display_setting;
+    lift_height = (u16)camera_depth_presets[(s16)game->camera_depth_index];
+    display_state = &dungeon_camera_targets;
+    display_state->rotation.z = 0;
+    display_state->rotation.y = ((u16)table_base->view.camera_rotation.parts.camera_rotation_y);
+    dungeon_menu_action_state[0] = 0;
+    final_flags = bind_state->flags;
+    *(void **)&dungeon_menu_action_state[1] = allocation;
+    dungeon_menu_action_state[2] = 0;
+    final_flags |= 2;
+    bind_state->flags = final_flags;
+    display_state->depth = lift_height;
+    state->room_index =
+        find_active_rect_containing_point(tile_x_2, tile_y_2, bind_state, lift_height);
     player->actor.route_room = -2;
     process_global_buffer_and_submit();
-    {
-        s32 actor_lift;
 
-        call_target = actor;
-        actor_lift = display_state->depth;
-        saved_held_item_word = 0;
-        *(s32 *)&held_item_record = 0;
-        *(u32 *)&temporary_item_record = 0;
-        initialize_random_effect_position(call_target, actor_lift);
-    }
+    call_target = actor;
+    saved_held_item_word = 0;
+    *(s32 *)&held_item_record = 0;
+    *(u32 *)&temporary_item_record = 0;
+    initialize_random_effect_position(call_target, display_state->depth);
     init_flags = game->log.head.flags;
     D_80082A3B = -0x24;
     if (init_flags & 4) {
@@ -694,6 +677,9 @@ void clear_shared_state_values(void) {
 /* Sets initial player properties and restores familiar records, inventory links, and saved entry tables. */
 void init_koh_properties_and_entry_tables(void)
 {
+    u8 *state_base;
+    GameState *state;
+    GameState *state_2;
     s32 slot_index;
     volatile u8 *clear_ptr;
     s32 source_offset;
@@ -704,26 +690,24 @@ void init_koh_properties_and_entry_tables(void)
     u8 *entries_base;
     slot_index = 3;
     clear_ptr = (u8 *) 0x80010006;
-    {
-        u8 *state_base = (u8 *) 0x80010000;
-        state_base[0x2194] = 5;
-        state_base[0x21BA] = 5;
-        state_base[0x2195] = 4;
-        state_base[0x21BB] = 4;
-        state_base[0x2196] = 4;
-        state_base[0x2197] = 100;
-        state_base[0x2199] = 16;
-        state_base[0x21BC] = 16;
-        *((s16 *) (state_base + 0x219A)) = 16;
-        state_base[0x21A5] = 1;
-        *((s32 *) (state_base + 0x21A8)) = 0x6000;
-        *((s32 *) (state_base + 0x21B0)) = 0x6000;
-        state_base[0x21A7] = 0;
-        *((s32 *) (state_base + 0x21AC)) = 0;
-        *((s16 *) (state_base + 0x21B4)) = 0;
-        *((s16 *) (state_base + 0x21B6)) = 0;
-        *((s16 *) (state_base + 0x21BE)) = 0x400;
-    }
+    state_base = (u8 *) 0x80010000;
+    state_base[0x2194] = 5;
+    state_base[0x21BA] = 5;
+    state_base[0x2195] = 4;
+    state_base[0x21BB] = 4;
+    state_base[0x2196] = 4;
+    state_base[0x2197] = 100;
+    state_base[0x2199] = 16;
+    state_base[0x21BC] = 16;
+    *((s16 *) (state_base + 0x219A)) = 16;
+    state_base[0x21A5] = 1;
+    *((s32 *) (state_base + 0x21A8)) = 0x6000;
+    *((s32 *) (state_base + 0x21B0)) = 0x6000;
+    state_base[0x21A7] = 0;
+    *((s32 *) (state_base + 0x21AC)) = 0;
+    *((s16 *) (state_base + 0x21B4)) = 0;
+    *((s16 *) (state_base + 0x21B6)) = 0;
+    *((s16 *) (state_base + 0x21BE)) = 0x400;
     do {
         clear_ptr[0x21C0] = 0;
         clear_ptr[0x21C1] = 0;
@@ -732,12 +716,10 @@ void init_koh_properties_and_entry_tables(void)
     while ((--slot_index) >= 0);
     slot_index = 19;
     entry_page_offset = 0x3E48;
-    {
-        GameState *state = GAME_STATE;
-        state->carry.player.f4C = 0xFF;
-        state->carry.player.f4D = 0xFF;
-        state->carry.player.f50 = 0;
-    }
+    state = GAME_STATE;
+    state->carry.player.f4C = 0xFF;
+    state->carry.player.f4D = 0xFF;
+    state->carry.player.f50 = 0;
     do {
     /* A saved familiar entry is the first 0x8C bytes of its actor; it is restored in place as an actor. */
     init_entry = (ActorRecord *)&familiar_record_storage[slot_index * sizeof(D_800E3E48_Entry)];
@@ -774,11 +756,9 @@ void init_koh_properties_and_entry_tables(void)
         }
         while ((--slot_index) >= 0);
     }
-    {
-        GameState *state = GAME_STATE;
-        state->carry.dungeon_money = 0;
-        state->carry.player_F8 = 0;
-    }
+    state_2 = GAME_STATE;
+    state_2->carry.dungeon_money = 0;
+    state_2->carry.player_F8 = 0;
 }
 
 /* Disables random pickups by clearing random_pickup_enabled. */

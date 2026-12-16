@@ -108,6 +108,9 @@ void load_town_sound_selection(void) {
 /* Apply pending selections, update playback, and save the active state. */
 void apply_town_sound_selection(void)
 {
+    u16 saved_slot_1;
+    u16 saved_selection;
+    u16 saved_floor;
     TownPendingSound *pending;
     s16 *active;
     s16 *previous;
@@ -179,22 +182,17 @@ void apply_town_sound_selection(void)
     if (active[1] != unset)
         SD_Call((u16)active[1]);
     town_pending_sound.sound_effect_bank = unset;
-    {
-        TownPendingSound *pending_reset = &town_pending_sound;
-        pending_reset->sound_command = unset;
-        pending_reset->stream_index = unset;
-        pending_reset->sequence_command = unset;
-    }
+    town_pending_sound.sound_command = unset;
+    town_pending_sound.stream_index = unset;
+    town_pending_sound.sequence_command = unset;
     saved_slot_0 = town_sound_selection[0];
     scene_music_hold = 0;
     town_saved_sound[0] = saved_slot_0;
-    {
-        u16 saved_slot_1 = active[1];
-        u16 saved_selection = active[2];
-        u16 saved_floor = active[3];
-        snapshot = town_saved_sound;
-        snapshot[1] = saved_slot_1;
-        snapshot[2] = saved_selection;
-        snapshot[3] = saved_floor;
-    }
+    saved_slot_1 = active[1];
+    saved_selection = active[2];
+    saved_floor = active[3];
+    snapshot = town_saved_sound;
+    snapshot[1] = saved_slot_1;
+    snapshot[2] = saved_selection;
+    snapshot[3] = saved_floor;
 }

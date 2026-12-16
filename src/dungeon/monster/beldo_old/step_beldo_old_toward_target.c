@@ -83,18 +83,17 @@ void step_beldo_old_toward_target(ActorRecord *move_state_arg, ObjectPosition *a
     } else if (actor_flags & 0x2000) {
         if (!(actor_arg->action_flags & ACTOR_ACTION_PENDING)) {
             if (actor_flags & 0x20000) {
+                u8 *target_position;
+                s32 direction_offset;
                 s16 target_angle;
                 s32 target_x;
                 s32 target_y;
                 u16 *turn_state;
-                {
-                    u8 *target_position = free_node_list_head;
-                    s32 target_facing = (u16)beldo_old_target_actor->facing;
-                    s32 direction_offset =
-                        ((actor_arg->approach_direction + ((s16)target_facing >> 9)) & 7) << 1;
-                    target_x = target_position[0x24] + (u16)beldo_old_direction_tile_x_steps[direction_offset >> 1];
-                    target_y = target_position[0x25] + (u16)beldo_old_direction_tile_y_steps[direction_offset >> 1];
-                }
+                target_position = free_node_list_head;
+                direction_offset =
+                    ((actor_arg->approach_direction + ((s16)((u16)beldo_old_target_actor->facing) >> 9)) & 7) << 1;
+                target_x = target_position[0x24] + (u16)beldo_old_direction_tile_x_steps[direction_offset >> 1];
+                target_y = target_position[0x25] + (u16)beldo_old_direction_tile_y_steps[direction_offset >> 1];
 
                 if (position_arg->tile_x == (u16)target_x &&
                     position_arg->tile_y == (u16)target_y) {
@@ -179,6 +178,8 @@ void step_beldo_old_toward_target(ActorRecord *move_state_arg, ObjectPosition *a
         }
 
         if (func_800996B0(trial_angle, position_arg, actor_arg, 0x20) > 0) {
+            s16 *x_step;
+
             if (turn_index >= 3) {
                 detour_test = limit_detour;
                 if (detour_test != 0) {
@@ -198,15 +199,11 @@ void step_beldo_old_toward_target(ActorRecord *move_state_arg, ObjectPosition *a
                 position_arg->tile_x, position_arg->tile_y,
                 (actor_arg->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
 
-            {
-                s16 *x_step;
-
-                x_step = beldo_old_direction_tile_x_steps;
-                step_offset = (actor_arg->facing >> 8) & 0xE;
-                x_step += step_offset >> 1;
-                position_arg->tile_x += *x_step;
-                position_arg->tile_y += beldo_old_direction_tile_y_steps[step_offset >> 1];
-            }
+            x_step = beldo_old_direction_tile_x_steps;
+            step_offset = (actor_arg->facing >> 8) & 0xE;
+            x_step += step_offset >> 1;
+            position_arg->tile_x += *x_step;
+            position_arg->tile_y += beldo_old_direction_tile_y_steps[step_offset >> 1];
 
             func_8009900C(
                 position_arg->tile_x, position_arg->tile_y,
@@ -234,13 +231,10 @@ void step_beldo_old_toward_target(ActorRecord *move_state_arg, ObjectPosition *a
         return;
     }
 
-    {
-        DungeonGlobalStatus *dungeon_counts = &beldo_old_dungeon_status;
-        actor_arg->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-        move_state_arg->route_room = position_arg->room_index;
-        actor_arg->pending_turn_updates--;
-        dungeon_counts->activity_counts.parts.pending_movement_count++;
-    }
+    actor_arg->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+    move_state_arg->route_room = position_arg->room_index;
+    actor_arg->pending_turn_updates--;
+    beldo_old_dungeon_status.activity_counts.parts.pending_movement_count++;
     if (actor_arg->pending_turn_updates == 0) {
         actor_arg->movement_queue_state &= 0x7F;
         return;

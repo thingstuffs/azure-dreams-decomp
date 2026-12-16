@@ -148,49 +148,49 @@ block_32:
     }
 block_37:
     if (!(g_dungeon_status.flags & 0x2000)) {
+        s16 idle_state;
+
         if (entity->flags1C & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(actor, context, sprite, entity);
             return;
         }
-        {
-            s16 idle_state = 0xE;
-            anim_state = actor->action_id;
-            if (anim_state != idle_state) {
-                anim_state = actor->unk_AC.parts.mode;
-                switch (anim_state) {
-                case 0:
-                    if (sprite->frameTable != beldo_large_frame_set_2) {
-                        (sprite->frameTable) = beldo_large_frame_set_2;
-                        select_sprite_entry(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7)
-                            + beldo_large_frame_set_2), 0);
-                    }
-                    break;
-                case 1:
-                    if (sprite->frameTable != beldo_large_frame_set_5) {
-                        (sprite->frameTable) = beldo_large_frame_set_5;
-                        select_sprite_entry(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7)
-                            + beldo_large_frame_set_5), 0);
-                    }
-                    break;
-                case 2:
-                    if (sprite->frameTable != beldo_large_frame_set_1) {
-                        (sprite->frameTable) = beldo_large_frame_set_1;
-                        select_sprite_entry(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7)
-                            + beldo_large_frame_set_1), 0);
-                    }
-                    break;
-                case 3:
-                    if (sprite->frameTable != beldo_large_frame_set_3) {
-                        (sprite->frameTable) = beldo_large_frame_set_3;
-                        select_sprite_entry(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7)
-                            + beldo_large_frame_set_3), 0);
-                    }
-                    break;
+        idle_state = 0xE;
+        anim_state = actor->action_id;
+        if (anim_state != idle_state) {
+            anim_state = actor->unk_AC.parts.mode;
+            switch (anim_state) {
+            case 0:
+                if (sprite->frameTable != beldo_large_frame_set_2) {
+                    (sprite->frameTable) = beldo_large_frame_set_2;
+                    select_sprite_entry(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7)
+                        + beldo_large_frame_set_2), 0);
                 }
-                actor->action_id = 0xEU;
-                actor->unk_9E = 0U;
-                actor->unk_A0.parts.low = (rand() & 0x1F) + 0xF;
+                break;
+            case 1:
+                if (sprite->frameTable != beldo_large_frame_set_5) {
+                    (sprite->frameTable) = beldo_large_frame_set_5;
+                    select_sprite_entry(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7)
+                        + beldo_large_frame_set_5), 0);
+                }
+                break;
+            case 2:
+                if (sprite->frameTable != beldo_large_frame_set_1) {
+                    (sprite->frameTable) = beldo_large_frame_set_1;
+                    select_sprite_entry(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7)
+                        + beldo_large_frame_set_1), 0);
+                }
+                break;
+            case 3:
+                if (sprite->frameTable != beldo_large_frame_set_3) {
+                    (sprite->frameTable) = beldo_large_frame_set_3;
+                    select_sprite_entry(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7)
+                        + beldo_large_frame_set_3), 0);
+                }
+                break;
             }
+            actor->action_id = 0xEU;
+            actor->unk_9E = 0U;
+            actor->unk_A0.parts.low = (rand() & 0x1F) + 0xF;
         }
         actor->action_state_flags = (u16) (actor->action_state_flags & 0xFFF3);
         if (entity->hp_delta != 0) {

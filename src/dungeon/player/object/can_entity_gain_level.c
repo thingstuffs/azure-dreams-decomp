@@ -99,6 +99,41 @@ s32 raise_entity_level(ActorRecord *actor, s32 show_message) {
     s32 level_product_2;
 
     if (actor->level < 99U) {
+        s32 old_base;
+        s32 curve_value;
+        s32 old_linear;
+        s32 old_curve;
+        s32 new_linear;
+        s32 new_curve;
+        s32 new_sum;
+        s32 new_base;
+        s32 new_stat;
+        s32 old_sum;
+        s32 stat;
+        s32 old_value;
+        s32 base_stat;
+        s32 old_scaled;
+        s32 new_scaled;
+        s32 new_stat_4;
+        s32 stat_4;
+        s32 old_value_4;
+        s32 base_stat_3;
+        s32 old_scaled_3;
+        s32 new_stat_3;
+        s32 stat_3;
+        s32 old_value_3;
+        s32 prev_step;
+        s32 base_stat_2;
+        s32 old_scaled_2;
+        s32 new_stat_2;
+        s32 stat_2;
+        s32 old_value_2;
+        s16 base_xp;
+        u32 linear_word;
+        s32 word_growth;
+        s32 xp_sum;
+        s32 growth_product;
+        u32 xp_given;
         s32 stat_gain_m;
         level = actor->level;
         species_id = actor->species;
@@ -107,225 +142,177 @@ s32 raise_entity_level(ActorRecord *actor, s32 show_message) {
         prev_level = level - 1;
         initial_stats = &((const MonsterInitialStats *)species_base_stats)[species_id];
 
-        {
-            s32 old_base;
-            s32 curve_value;
-            s32 old_linear;
-            s32 old_curve;
-            s32 new_linear;
-            s32 new_curve;
-            s32 new_sum;
-            s32 new_base;
-            s32 new_stat;
-            s32 old_sum;
-            s32 stat;
-            s32 old_value;
-            curve_value = SquareRoot12((prev_level * stat_growth[5]) << 0xB);
-            old_base = initial_stats->hp;
-            old_linear = stat_growth[5] * prev_level;
-            if (old_linear < 0) {
-                old_linear += 0xF;
-            }
-            old_curve = stat_growth[5] * curve_value;
-            old_sum = old_base + (old_linear >> 4);
-            old_stat = old_sum + (old_curve / 32768);
+        curve_value = SquareRoot12((prev_level * stat_growth[5]) << 0xB);
+        old_base = initial_stats->hp;
+        old_linear = stat_growth[5] * prev_level;
+        if (old_linear < 0) {
+            old_linear += 0xF;
+        }
+        old_curve = stat_growth[5] * curve_value;
+        old_sum = old_base + (old_linear >> 4);
+        old_stat = old_sum + (old_curve / 32768);
 
-            level_product = level * stat_growth[5];
-            curve_value = SquareRoot12(level_product << 0xB);
-            new_base = initial_stats->hp;
-            new_linear = stat_growth[5] * level;
-            if (new_linear < 0) {
-                new_linear += 0xF;
-            }
-            new_curve = stat_growth[5] * curve_value;
-            new_sum = new_base + (new_linear >> 4);
-            if (new_curve < 0) {
-                new_curve += 0x7FFF;
-                new_stat = new_sum + (new_curve >> 0xF);
-            } else {
-                new_stat = new_sum + (new_curve >> 0xF);
-            }
-
-            stat = actor->level_max_hp;
-            old_value = stat;
-            stat += new_stat - old_stat;
-            if ((u32) stat >= 0x100) {
-                stat = 0xFF;
-            }
-            stat_gain_m = stat - old_value;
-            actor->level_max_hp = stat;
-            /*
-             * BUG: HP growth is added directly to a byte even when doubled HP is already 255. It wraps instead
-             * of saturating; a full-health Naplass can reach zero HP on leveling up.
-             */
-            actor->hp += stat_gain_m;
+        level_product = level * stat_growth[5];
+        curve_value = SquareRoot12(level_product << 0xB);
+        new_base = initial_stats->hp;
+        new_linear = stat_growth[5] * level;
+        if (new_linear < 0) {
+            new_linear += 0xF;
+        }
+        new_curve = stat_growth[5] * curve_value;
+        new_sum = new_base + (new_linear >> 4);
+        if (new_curve < 0) {
+            new_curve += 0x7FFF;
+            new_stat = new_sum + (new_curve >> 0xF);
+        } else {
+            new_stat = new_sum + (new_curve >> 0xF);
         }
 
-        {
-            s32 old_scaled;
-            s32 new_scaled;
-            s32 new_stat;
-            s32 stat;
-            s32 old_value;
-            {
-                s32 base_stat;
-                old_scaled = stat_growth[4];
-                base_stat = initial_stats->mp;
-                slot = old_scaled * base_stat;
-                old_scaled = slot * prev_level;
-            }
-            if (old_scaled < 0) {
-                old_scaled += 0x3FF;
-            }
-            new_scaled = slot * level;
-            old_stat = initial_stats->mp + (old_scaled >> 0xA);
-            new_stat = initial_stats->mp + (new_scaled / 1024);
-            stat = actor->level_max_mp;
-            old_value = stat;
-            stat += new_stat - old_stat;
-            if ((u32) stat >= 0x100) {
-                stat = 0xFF;
-            }
-            stat_gain_m = stat - old_value;
-            actor->level_max_mp = stat;
-            actor->mp += stat_gain_m;
+        stat = actor->level_max_hp;
+        old_value = stat;
+        stat += new_stat - old_stat;
+        if ((u32) stat >= 0x100) {
+            stat = 0xFF;
         }
+        stat_gain_m = stat - old_value;
+        actor->level_max_hp = stat;
+        /*
+         * BUG: HP growth is added directly to a byte even when doubled HP is already 255. It wraps instead
+         * of saturating; a full-health Naplass can reach zero HP on leveling up.
+         */
+        actor->hp += stat_gain_m;
 
-        {
-            s32 base_stat;
-            s32 old_scaled;
-            s32 new_stat;
-            s32 stat;
-            s32 old_value;
-            old_scaled = stat_growth[0];
-            base_stat = initial_stats->attack;
-            slot = old_scaled * base_stat;
-            old_scaled = slot * prev_level;
-            stat = actor->attack;
-            old_value = stat;
-            if (old_scaled < 0) {
-                old_scaled += 0x3F;
-            }
-            stat_gain_m = slot * level;
-            old_stat = initial_stats->attack + (old_scaled >> 6);
-            if (stat_gain_m < 0) {
-                stat_gain_m += 0x3F;
-            }
-            new_stat = initial_stats->attack + (stat_gain_m >> 6);
-            stat += new_stat - old_stat;
-            if ((u32) stat >= 0x100) {
-                stat = 0xFF;
-            }
-            stat_gain_m = stat - old_value;
-            actor->attack = stat;
-            /*
-             * BUG: doubled attack can already be 255 while base attack still grows. This byte addition wraps;
-             * a full-strength Arachne can reach zero attack on leveling up.
-             */
-            actor->current_attack += stat_gain_m;
+        old_scaled = stat_growth[4];
+        base_stat = initial_stats->mp;
+        slot = old_scaled * base_stat;
+        old_scaled = slot * prev_level;
+        if (old_scaled < 0) {
+            old_scaled += 0x3FF;
         }
-
-        {
-            s32 prev_step;
-            s32 base_stat;
-            s32 old_scaled;
-            s32 new_stat;
-            s32 stat;
-            s32 old_value;
-            prev_step = level - 1;
-
-            old_scaled = stat_growth[1];
-            base_stat = initial_stats->defense;
-            slot = old_scaled * base_stat;
-            old_scaled = slot * prev_step;
-            stat = actor->defense;
-            old_value = stat;
-            if (old_scaled < 0) {
-                old_scaled += 0x3F;
-            }
-            stat_gain_m = slot * level;
-            old_stat = base_stat + (old_scaled >> 6);
-            if (stat_gain_m < 0) {
-                stat_gain_m += 0x3F;
-            }
-            old_scaled = stat_gain_m >> 6;
-            new_stat = base_stat + old_scaled;
-            stat += new_stat - old_stat;
-            if ((u32) stat >= 0x100) {
-                stat = 0xFF;
-            }
-            stat_gain_m = stat - old_value;
-            actor->defense = stat;
-            /*
-             * BUG: doubled defense can already be 255 while base defense still grows. This byte addition
-             * wraps; a full-strength Metal can drop to 1 defense on leveling up.
-             */
-            actor->current_defense += stat_gain_m;
-
-            old_scaled = stat_growth[2];
-            base_stat = initial_stats->agility;
-            slot = old_scaled * base_stat;
-            old_scaled = slot * prev_step;
-            stat = actor->agility;
-            if (old_scaled < 0) {
-                old_scaled += 0x3F;
-            }
-            stat_gain_m = slot * level;
-            old_stat = base_stat + (old_scaled >> 6);
-            if (stat_gain_m < 0) {
-                stat_gain_m += 0x3F;
-            }
-            old_scaled = stat_gain_m >> 6;
-            new_stat = base_stat + old_scaled;
-            stat += new_stat - old_stat;
-            if ((u32) stat >= 0x100) {
-                stat = 0xFF;
-            }
-            actor->agility = stat;
-
-            old_scaled = stat_growth[3];
-            base_stat = initial_stats->luck;
-            slot = old_scaled * base_stat;
-            old_scaled = slot * prev_step;
-            stat = actor->luck;
-            if (old_scaled < 0) {
-                old_scaled += 0x3FF;
-            }
-            stat_gain_m = slot * level;
-            old_stat = base_stat + (old_scaled >> 0xA);
-            if (stat_gain_m < 0) {
-                stat_gain_m += 0x3FF;
-            }
-            old_scaled = stat_gain_m >> 0xA;
-            new_stat = base_stat + old_scaled;
-            stat += new_stat - old_stat;
-            if ((u32) stat >= 0x100) {
-                stat = 0xFF;
-            }
-            actor->luck = stat;
+        new_scaled = slot * level;
+        old_stat = initial_stats->mp + (old_scaled >> 0xA);
+        new_stat_4 = initial_stats->mp + (new_scaled / 1024);
+        stat_4 = actor->level_max_mp;
+        old_value_4 = stat_4;
+        stat_4 += new_stat_4 - old_stat;
+        if ((u32) stat_4 >= 0x100) {
+            stat_4 = 0xFF;
         }
+        stat_gain_m = stat_4 - old_value_4;
+        actor->level_max_mp = stat_4;
+        actor->mp += stat_gain_m;
 
-        {
-            s16 base_xp;
-            u32 linear_word;
-            s32 word_growth;
-            s32 xp_sum;
-            s32 growth_product;
-            u32 xp_given;
-
-            base_xp = initial_stats->exp_reward;
-            linear_word = level * base_xp;
-            word_growth = stat_growth[6] * level;
-            level_product_2 = level * level;
-            xp_sum = base_xp + word_growth;
-            growth_product = level_product_2 * xp_sum;
-            xp_given = base_xp + linear_word;
-            xp_given += (growth_product / 512);
-            if (xp_given > 0xFFFFU) {
-                xp_given = 0xFFFF;
-            }
-            actor->exp_reward = xp_given;
+        old_scaled_3 = stat_growth[0];
+        base_stat_3 = initial_stats->attack;
+        slot = old_scaled_3 * base_stat_3;
+        old_scaled_3 = slot * prev_level;
+        stat_3 = actor->attack;
+        old_value_3 = stat_3;
+        if (old_scaled_3 < 0) {
+            old_scaled_3 += 0x3F;
         }
+        stat_gain_m = slot * level;
+        old_stat = initial_stats->attack + (old_scaled_3 >> 6);
+        if (stat_gain_m < 0) {
+            stat_gain_m += 0x3F;
+        }
+        new_stat_3 = initial_stats->attack + (stat_gain_m >> 6);
+        stat_3 += new_stat_3 - old_stat;
+        if ((u32) stat_3 >= 0x100) {
+            stat_3 = 0xFF;
+        }
+        stat_gain_m = stat_3 - old_value_3;
+        actor->attack = stat_3;
+        /*
+         * BUG: doubled attack can already be 255 while base attack still grows. This byte addition wraps;
+         * a full-strength Arachne can reach zero attack on leveling up.
+         */
+        actor->current_attack += stat_gain_m;
+
+        prev_step = level - 1;
+
+        old_scaled_2 = stat_growth[1];
+        base_stat_2 = initial_stats->defense;
+        slot = old_scaled_2 * base_stat_2;
+        old_scaled_2 = slot * prev_step;
+        stat_2 = actor->defense;
+        old_value_2 = stat_2;
+        if (old_scaled_2 < 0) {
+            old_scaled_2 += 0x3F;
+        }
+        stat_gain_m = slot * level;
+        old_stat = base_stat_2 + (old_scaled_2 >> 6);
+        if (stat_gain_m < 0) {
+            stat_gain_m += 0x3F;
+        }
+        old_scaled_2 = stat_gain_m >> 6;
+        new_stat_2 = base_stat_2 + old_scaled_2;
+        stat_2 += new_stat_2 - old_stat;
+        if ((u32) stat_2 >= 0x100) {
+            stat_2 = 0xFF;
+        }
+        stat_gain_m = stat_2 - old_value_2;
+        actor->defense = stat_2;
+        /*
+         * BUG: doubled defense can already be 255 while base defense still grows. This byte addition
+         * wraps; a full-strength Metal can drop to 1 defense on leveling up.
+         */
+        actor->current_defense += stat_gain_m;
+
+        old_scaled_2 = stat_growth[2];
+        base_stat_2 = initial_stats->agility;
+        slot = old_scaled_2 * base_stat_2;
+        old_scaled_2 = slot * prev_step;
+        stat_2 = actor->agility;
+        if (old_scaled_2 < 0) {
+            old_scaled_2 += 0x3F;
+        }
+        stat_gain_m = slot * level;
+        old_stat = base_stat_2 + (old_scaled_2 >> 6);
+        if (stat_gain_m < 0) {
+            stat_gain_m += 0x3F;
+        }
+        old_scaled_2 = stat_gain_m >> 6;
+        new_stat_2 = base_stat_2 + old_scaled_2;
+        stat_2 += new_stat_2 - old_stat;
+        if ((u32) stat_2 >= 0x100) {
+            stat_2 = 0xFF;
+        }
+        actor->agility = stat_2;
+
+        old_scaled_2 = stat_growth[3];
+        base_stat_2 = initial_stats->luck;
+        slot = old_scaled_2 * base_stat_2;
+        old_scaled_2 = slot * prev_step;
+        stat_2 = actor->luck;
+        if (old_scaled_2 < 0) {
+            old_scaled_2 += 0x3FF;
+        }
+        stat_gain_m = slot * level;
+        old_stat = base_stat_2 + (old_scaled_2 >> 0xA);
+        if (stat_gain_m < 0) {
+            stat_gain_m += 0x3FF;
+        }
+        old_scaled_2 = stat_gain_m >> 0xA;
+        new_stat_2 = base_stat_2 + old_scaled_2;
+        stat_2 += new_stat_2 - old_stat;
+        if ((u32) stat_2 >= 0x100) {
+            stat_2 = 0xFF;
+        }
+        actor->luck = stat_2;
+
+        base_xp = initial_stats->exp_reward;
+        linear_word = level * base_xp;
+        word_growth = stat_growth[6] * level;
+        level_product_2 = level * level;
+        xp_sum = base_xp + word_growth;
+        growth_product = level_product_2 * xp_sum;
+        xp_given = base_xp + linear_word;
+        xp_given += (growth_product / 512);
+        if (xp_given > 0xFFFFU) {
+            xp_given = 0xFFFF;
+        }
+        actor->exp_reward = xp_given;
 
         if (actor->species != 0) {
             u8 *gained_base;
@@ -343,34 +330,32 @@ s32 raise_entity_level(ActorRecord *actor, s32 show_message) {
             levels_left = 100 - level;
             ability_slot = ((u8 *)actor) + 6;
 loop_0:
-            {
-                gained = gained_base + slot;
-                *gained = 0;
-                ability_value = ability_slot[8];
-                if (ability_value != 0) {
-                    s32 type_mask = ability_table[ability_value].element_flags >> 4;
-                    if ((type_mask & actor->flags14) || !(type_mask & 7)) {
-                        s32 ability_level = ability_slot[10];
-                        if ((u32) ability_level < 99U) {
-                            s32 new_level;
-                            s32 level_bonus;
-                            ability_slot[10] = ability_level + 1;
-                            *gained = gained_flag;
-                            ability_value = ability_slot[10];
-                            level_bonus = 99;
-                            level_bonus = level_bonus - ability_value;
-                            level_bonus = level_bonus / levels_left;
-                            new_level = level_bonus + ability_value;
-                            if (new_level >= 100) {
-                                new_level = 99;
-                            }
-                            ability_slot[10] = new_level;
+            gained = gained_base + slot;
+            *gained = 0;
+            ability_value = ability_slot[8];
+            if (ability_value != 0) {
+                s32 type_mask = ability_table[ability_value].element_flags >> 4;
+                if ((type_mask & actor->flags14) || !(type_mask & 7)) {
+                    s32 ability_level = ability_slot[10];
+                    if ((u32) ability_level < 99U) {
+                        s32 new_level;
+                        s32 level_bonus;
+                        ability_slot[10] = ability_level + 1;
+                        *gained = gained_flag;
+                        ability_value = ability_slot[10];
+                        level_bonus = 99;
+                        level_bonus = level_bonus - ability_value;
+                        level_bonus = level_bonus / levels_left;
+                        new_level = level_bonus + ability_value;
+                        if (new_level >= 100) {
+                            new_level = 99;
                         }
+                        ability_slot[10] = new_level;
                     }
                 }
-                slot -= 1;
-                ability_slot -= 3;
             }
+            slot -= 1;
+            ability_slot -= 3;
             if (slot >= 0)
                 goto loop_0;
         }
@@ -430,6 +415,28 @@ loop_0:
 
 /* Lower an entity by one level, adjust its stats and spells, and optionally show a message. */
 s32 lower_entity_level(ActorRecord *body, s32 show_message) {
+    s32 base_hp;
+    s32 hp_curve;
+    s32 lower_hp_growth;
+    s32 lower_hp_curve;
+    s32 upper_hp_growth;
+    s32 upper_hp_curve;
+    s32 upper_stat;
+    s32 lower_hp_base;
+    s32 stat_value;
+    s32 base_stat;
+    s32 lower_growth;
+    s32 upper_stat_4;
+    s32 stat_value_4;
+    s32 base_stat_3;
+    s32 lower_growth_3;
+    s32 upper_stat_3;
+    s32 stat_value_3;
+    s32 stat_level_offset;
+    s32 base_stat_2;
+    s32 lower_growth_2;
+    s32 upper_stat_2;
+    s32 stat_value_2;
     u8 spell_lowered[3];
     u8 *entity;
     u8 *stat_growth;
@@ -444,6 +451,12 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
     s32 temp;
     s32 level_term_2;
     s32 *xp_table;
+    s16 base_xp;
+    s32 linear_xp;
+    u32 xp_growth;
+    s32 xp_factor;
+    s32 growth_product;
+    u32 xp_given;
 
     if (body->level < 2U) {
         return 0;
@@ -463,215 +476,172 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
     level_offset = level - 1;
     initial_stats = &((const MonsterInitialStats *)species_base_stats)[monster_id];
 
-    {
-        s32 base_hp;
-        s32 hp_curve;
-        s32 lower_hp_growth;
-        s32 lower_hp_curve;
-        s32 upper_hp_growth;
-        s32 upper_hp_curve;
-
-        s32 upper_stat;
-        s32 lower_hp_base;
-        s32 stat_value;
-        hp_curve = SquareRoot12((level_offset * stat_growth[5]) << 0xB);
-        base_hp = initial_stats->hp;
-        temp = stat_growth[5];
-        lower_hp_growth = temp * level_offset;
-        if (lower_hp_growth < 0) {
-            lower_hp_growth += 0xF;
-        }
-        lower_hp_curve = temp * hp_curve;
-        lower_hp_base = base_hp + (lower_hp_growth >> 4);
-        if (lower_hp_curve < 0) {
-            lower_hp_curve += 0x7FFF;
-        }
-        lower_stat = lower_hp_base + (lower_hp_curve >> 0xF);
-
-        hp_curve = SquareRoot12((level * temp) << 0xB);
-        lower_hp_curve = initial_stats->hp;
-        upper_hp_growth = stat_growth[5] * level;
-        if (upper_hp_growth < 0) {
-            upper_hp_growth += 0xF;
-        }
-        upper_hp_curve = stat_growth[5] * hp_curve;
-        upper_hp_growth = lower_hp_curve + (upper_hp_growth >> 4);
-        upper_stat = upper_hp_growth + (upper_hp_curve / 32768);
-
-        stat_value = body->level_max_hp + (lower_stat - upper_stat);
-        if (stat_value == 0) {
-            stat_value = 1;
-        }
-        body->level_max_hp = stat_value;
+    hp_curve = SquareRoot12((level_offset * stat_growth[5]) << 0xB);
+    base_hp = initial_stats->hp;
+    temp = stat_growth[5];
+    lower_hp_growth = temp * level_offset;
+    if (lower_hp_growth < 0) {
+        lower_hp_growth += 0xF;
     }
-
-    {
-        s32 lower_growth;
-        s32 upper_stat;
-        s32 stat_value;
-        {
-            s32 base_stat;
-            lower_growth = stat_growth[4];
-            base_stat = initial_stats->mp;
-            lower_stat = lower_growth * base_stat;
-            lower_growth = lower_stat * level_offset;
-        }
-        if (lower_growth < 0) {
-            lower_growth += 0x3FF;
-        }
-        stat_value = lower_stat * level;
-        lower_stat = initial_stats->mp + (lower_growth >> 0xA);
-        if (stat_value < 0) {
-            stat_value += 0x3FF;
-        }
-        upper_stat = initial_stats->mp + (stat_value >> 0xA);
-        stat_value = body->level_max_mp + (lower_stat - upper_stat);
-        if (stat_value == 0) {
-            stat_value = 1;
-        }
-        body->level_max_mp = stat_value;
+    lower_hp_curve = temp * hp_curve;
+    lower_hp_base = base_hp + (lower_hp_growth >> 4);
+    if (lower_hp_curve < 0) {
+        lower_hp_curve += 0x7FFF;
     }
+    lower_stat = lower_hp_base + (lower_hp_curve >> 0xF);
 
-    {
-        s32 base_stat;
-        s32 lower_growth;
-        s32 upper_stat;
-        s32 stat_value;
-        lower_growth = stat_growth[0];
-        base_stat = initial_stats->attack;
-        spell_index = lower_growth * base_stat;
-        lower_growth = spell_index * level_offset;
-        stat_value = body->attack;
-        if (lower_growth < 0) {
-            lower_growth += 0x3F;
-        }
-        temp = spell_index * level;
-        lower_stat = initial_stats->attack + (lower_growth >> 6);
-        if (temp < 0) {
-            temp += 0x3F;
-        }
-        upper_stat = initial_stats->attack + (temp >> 6);
-        stat_value += lower_stat - upper_stat;
-        if (stat_value == 0) {
-            stat_value = 1;
-        }
-        body->attack = stat_value;
+    hp_curve = SquareRoot12((level * temp) << 0xB);
+    lower_hp_curve = initial_stats->hp;
+    upper_hp_growth = stat_growth[5] * level;
+    if (upper_hp_growth < 0) {
+        upper_hp_growth += 0xF;
     }
+    upper_hp_curve = stat_growth[5] * hp_curve;
+    upper_hp_growth = lower_hp_curve + (upper_hp_growth >> 4);
+    upper_stat = upper_hp_growth + (upper_hp_curve / 32768);
 
-    {
-        s32 stat_level_offset;
-        s32 base_stat;
-        s32 lower_growth;
-        s32 upper_stat;
-        s32 stat_value;
-        stat_level_offset = level - 1;
-        lower_growth = stat_growth[1];
-        base_stat = initial_stats->defense;
-        spell_index = lower_growth * base_stat;
-        lower_growth = spell_index * stat_level_offset;
-        stat_value = body->defense;
-        if (lower_growth < 0) {
-            lower_growth += 0x3F;
-        }
-        temp = spell_index * level;
-        lower_stat = base_stat + (lower_growth >> 6);
-        if (temp < 0) {
-            temp += 0x3F;
-        }
-        upper_stat = base_stat + (temp >> 6);
-        stat_value += lower_stat - upper_stat;
-        if (stat_value == 0) {
-            stat_value = 1;
-        }
-        body->defense = stat_value;
-
-        lower_growth = stat_growth[2];
-        base_stat = initial_stats->agility;
-        spell_index = lower_growth * base_stat;
-        lower_growth = spell_index * stat_level_offset;
-        stat_value = body->agility;
-        if (lower_growth < 0) {
-            lower_growth += 0x3F;
-        }
-        temp = spell_index * level;
-        lower_stat = base_stat + (lower_growth >> 6);
-        if (temp < 0) {
-            temp += 0x3F;
-        }
-        upper_stat = base_stat + (temp >> 6);
-        stat_value += lower_stat - upper_stat;
-        if (stat_value == 0) {
-            stat_value = 1;
-        }
-        body->agility = stat_value;
-
-        lower_growth = stat_growth[3];
-        base_stat = initial_stats->luck;
-        spell_index = lower_growth * base_stat;
-        lower_growth = spell_index * stat_level_offset;
-        stat_value = body->luck;
-        if (lower_growth < 0) {
-            lower_growth += 0x3FF;
-        }
-        temp = spell_index * level;
-        lower_stat = base_stat + (lower_growth >> 0xA);
-        if (temp < 0) {
-            temp += 0x3FF;
-        }
-        upper_stat = base_stat + (temp >> 0xA);
-        stat_value += lower_stat - upper_stat;
-        if (stat_value == 0) {
-            stat_value = 1;
-        }
-        body->luck = stat_value;
+    stat_value = body->level_max_hp + (lower_stat - upper_stat);
+    if (stat_value == 0) {
+        stat_value = 1;
     }
+    body->level_max_hp = stat_value;
 
-    {
-        s16 base_xp;
-        s32 linear_xp;
-        u32 xp_growth;
-        s32 xp_factor;
-        s32 growth_product;
-        u32 xp_given;
-
-        base_xp = initial_stats->exp_reward;
-        linear_xp = level * base_xp;
-        xp_growth = stat_growth[6] * level;
-        level_term_2 = level * level;
-        xp_factor = base_xp + xp_growth;
-        growth_product = level_term_2 * xp_factor;
-        xp_given = base_xp + linear_xp;
-        xp_given += (growth_product / 512);
-        if (xp_given > 0xFFFFU) {
-            xp_given = 0xFFFF;
-        }
-        body->exp_reward = xp_given;
+    lower_growth = stat_growth[4];
+    base_stat = initial_stats->mp;
+    lower_stat = lower_growth * base_stat;
+    lower_growth = lower_stat * level_offset;
+    if (lower_growth < 0) {
+        lower_growth += 0x3FF;
     }
+    stat_value_4 = lower_stat * level;
+    lower_stat = initial_stats->mp + (lower_growth >> 0xA);
+    if (stat_value_4 < 0) {
+        stat_value_4 += 0x3FF;
+    }
+    upper_stat_4 = initial_stats->mp + (stat_value_4 >> 0xA);
+    stat_value_4 = body->level_max_mp + (lower_stat - upper_stat_4);
+    if (stat_value_4 == 0) {
+        stat_value_4 = 1;
+    }
+    body->level_max_mp = stat_value_4;
+
+    lower_growth_3 = stat_growth[0];
+    base_stat_3 = initial_stats->attack;
+    spell_index = lower_growth_3 * base_stat_3;
+    lower_growth_3 = spell_index * level_offset;
+    stat_value_3 = body->attack;
+    if (lower_growth_3 < 0) {
+        lower_growth_3 += 0x3F;
+    }
+    temp = spell_index * level;
+    lower_stat = initial_stats->attack + (lower_growth_3 >> 6);
+    if (temp < 0) {
+        temp += 0x3F;
+    }
+    upper_stat_3 = initial_stats->attack + (temp >> 6);
+    stat_value_3 += lower_stat - upper_stat_3;
+    if (stat_value_3 == 0) {
+        stat_value_3 = 1;
+    }
+    body->attack = stat_value_3;
+
+    stat_level_offset = level - 1;
+    lower_growth_2 = stat_growth[1];
+    base_stat_2 = initial_stats->defense;
+    spell_index = lower_growth_2 * base_stat_2;
+    lower_growth_2 = spell_index * stat_level_offset;
+    stat_value_2 = body->defense;
+    if (lower_growth_2 < 0) {
+        lower_growth_2 += 0x3F;
+    }
+    temp = spell_index * level;
+    lower_stat = base_stat_2 + (lower_growth_2 >> 6);
+    if (temp < 0) {
+        temp += 0x3F;
+    }
+    upper_stat_2 = base_stat_2 + (temp >> 6);
+    stat_value_2 += lower_stat - upper_stat_2;
+    if (stat_value_2 == 0) {
+        stat_value_2 = 1;
+    }
+    body->defense = stat_value_2;
+
+    lower_growth_2 = stat_growth[2];
+    base_stat_2 = initial_stats->agility;
+    spell_index = lower_growth_2 * base_stat_2;
+    lower_growth_2 = spell_index * stat_level_offset;
+    stat_value_2 = body->agility;
+    if (lower_growth_2 < 0) {
+        lower_growth_2 += 0x3F;
+    }
+    temp = spell_index * level;
+    lower_stat = base_stat_2 + (lower_growth_2 >> 6);
+    if (temp < 0) {
+        temp += 0x3F;
+    }
+    upper_stat_2 = base_stat_2 + (temp >> 6);
+    stat_value_2 += lower_stat - upper_stat_2;
+    if (stat_value_2 == 0) {
+        stat_value_2 = 1;
+    }
+    body->agility = stat_value_2;
+
+    lower_growth_2 = stat_growth[3];
+    base_stat_2 = initial_stats->luck;
+    spell_index = lower_growth_2 * base_stat_2;
+    lower_growth_2 = spell_index * stat_level_offset;
+    stat_value_2 = body->luck;
+    if (lower_growth_2 < 0) {
+        lower_growth_2 += 0x3FF;
+    }
+    temp = spell_index * level;
+    lower_stat = base_stat_2 + (lower_growth_2 >> 0xA);
+    if (temp < 0) {
+        temp += 0x3FF;
+    }
+    upper_stat_2 = base_stat_2 + (temp >> 0xA);
+    stat_value_2 += lower_stat - upper_stat_2;
+    if (stat_value_2 == 0) {
+        stat_value_2 = 1;
+    }
+    body->luck = stat_value_2;
+
+    base_xp = initial_stats->exp_reward;
+    linear_xp = level * base_xp;
+    xp_growth = stat_growth[6] * level;
+    level_term_2 = level * level;
+    xp_factor = base_xp + xp_growth;
+    growth_product = level_term_2 * xp_factor;
+    xp_given = base_xp + linear_xp;
+    xp_given += (growth_product / 512);
+    if (xp_given > 0xFFFFU) {
+        xp_given = 0xFFFF;
+    }
+    body->exp_reward = xp_given;
 
     if (body->species != 0) {
+        u8 *spell_flags;
+        DefEntry *spell_table;
+        u8 *lowered_flag;
+        s32 lowered_value;
+
         spell_index = 2;
-        {
-            u8 *spell_flags;
-            DefEntry *spell_table;
-            u8 *lowered_flag;
-            s32 lowered_value;
-            spell_flags = spell_lowered;
-            spell_table = item_action_definitions;
-            lowered_value = 1;
-            do {
-                lowered_flag = spell_flags + spell_index;
-                *lowered_flag = 0;
-                temp = body->abilities[spell_index].id;
-                if (temp != 0 && (((spell_table[temp].element_flags >> 4) & (body->flags14)) != 0)) {
-                    u8 spell_level = body->abilities[spell_index].stored_level;
-                    if (spell_level >= 2U) {
-                        body->abilities[spell_index].stored_level = spell_level - 1;
-                        *lowered_flag = lowered_value;
-                    }
+        spell_flags = spell_lowered;
+        spell_table = item_action_definitions;
+        lowered_value = 1;
+        do {
+            lowered_flag = spell_flags + spell_index;
+            *lowered_flag = 0;
+            temp = body->abilities[spell_index].id;
+            if (temp != 0 && (((spell_table[temp].element_flags >> 4) & (body->flags14)) != 0)) {
+                u8 spell_level = body->abilities[spell_index].stored_level;
+                if (spell_level >= 2U) {
+                    body->abilities[spell_index].stored_level = spell_level - 1;
+                    *lowered_flag = lowered_value;
                 }
-                spell_index -= 1;
-            } while (spell_index >= 0);
-        }
+            }
+            spell_index -= 1;
+        } while (spell_index >= 0);
     }
 
     apply_entity_effects(body);
@@ -693,44 +663,42 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
     if ((show_message << 0x10) == 0) {
         return 1;
     }
-    {
-        if (!(GAME_STATE->log.head.flags & 1)) {
-            dungeon_event_pending_flag = 1;
-            g_dungeon_status.activity_counts.parts.pending_action_count++;
-        }
-        create_actor_value_popup(0x8003, body, -3, 1);
-        play_sound_if_enabled(0x615);
-
-        message_start = get_unused_text_buffer();
-        message_end = expand_text_control_codes(dungeon_level_down_banner_message, message_start);
-        message_end = write_text_byte_and_advance(0xA, message_end);
-        message_end = append_entity_display_text(body, message_end);
-        message_end = expand_text_control_codes(dungeon_level_demoted_to_level_infix_message, message_end);
-        message_end = format_fullwidth_decimal(body->level, message_end);
-        message_end = expand_text_control_codes(fullwidth_period, message_end);
-
-        if (body->species != 0 && ((body->flags14 & 0x4000) != 0)) {
-            entity = (u8 *)body;
-            spell_index = 0;
-            do {
-                if (spell_lowered[spell_index] != 0) {
-                    message_end = write_text_byte_and_advance(0xA, message_end);
-                    message_end = expand_text_control_codes(item_action_definitions[entity[8]].normal_name, message_end);
-                    message_end = expand_text_control_codes(dungeon_level_stat_decrease_level_infix_message, message_end);
-                    message_end = expand_text_control_codes(dungeon_level_decreased_tail_message, message_end);
-                }
-                entity += 3;
-            } while (++spell_index < 3);
-        }
-
-        if (!(system_update_flags & 1)) {
-            message_end = write_text_byte_and_advance(0x11, message_end);
-            message_end = write_text_byte_and_advance(0x4C, message_end);
-            message_end = copy_four_text_bytes(familiar_defeat_text, message_end);
-        }
-        clear_byte_and_advance(message_end);
-        display_text_with_fullwidth_adjustment(message_start);
+    if (!(GAME_STATE->log.head.flags & 1)) {
+        dungeon_event_pending_flag = 1;
+        g_dungeon_status.activity_counts.parts.pending_action_count++;
     }
+    create_actor_value_popup(0x8003, body, -3, 1);
+    play_sound_if_enabled(0x615);
+
+    message_start = get_unused_text_buffer();
+    message_end = expand_text_control_codes(dungeon_level_down_banner_message, message_start);
+    message_end = write_text_byte_and_advance(0xA, message_end);
+    message_end = append_entity_display_text(body, message_end);
+    message_end = expand_text_control_codes(dungeon_level_demoted_to_level_infix_message, message_end);
+    message_end = format_fullwidth_decimal(body->level, message_end);
+    message_end = expand_text_control_codes(fullwidth_period, message_end);
+
+    if (body->species != 0 && ((body->flags14 & 0x4000) != 0)) {
+        entity = (u8 *)body;
+        spell_index = 0;
+        do {
+            if (spell_lowered[spell_index] != 0) {
+                message_end = write_text_byte_and_advance(0xA, message_end);
+                message_end = expand_text_control_codes(item_action_definitions[entity[8]].normal_name, message_end);
+                message_end = expand_text_control_codes(dungeon_level_stat_decrease_level_infix_message, message_end);
+                message_end = expand_text_control_codes(dungeon_level_decreased_tail_message, message_end);
+            }
+            entity += 3;
+        } while (++spell_index < 3);
+    }
+
+    if (!(system_update_flags & 1)) {
+        message_end = write_text_byte_and_advance(0x11, message_end);
+        message_end = write_text_byte_and_advance(0x4C, message_end);
+        message_end = copy_four_text_bytes(familiar_defeat_text, message_end);
+    }
+    clear_byte_and_advance(message_end);
+    display_text_with_fullwidth_adjustment(message_start);
     return 1;
 }
 

@@ -70,29 +70,25 @@ void update_noise_behavior(ActorRecord *motion, ObjectPosition *render_ctx, Spri
     }
 
     if (!(g_dungeon_status.flags & 0x2000)) {
+        u8 idle_state;
+
         if ((actor->flags1C) & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(motion, render_ctx, map_entity, actor);
             return;
         }
 
-        {
-            u8 current_state;
-            u8 idle_state;
-
-            current_state = motion->action_id;
-            idle_state = 0xE;
-            if (current_state != idle_state) {
-                anim_table = noise_direction_frames;
-                if (map_entity->frameTable != anim_table) {
-                    (map_entity->frameTable) = anim_table;
-                    select_sprite_entry(map_entity,
-                        anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
-                        0);
-                }
-                motion->unk_9E = 0;
-                motion->unk_A0.parts.low = (rand() & 0x1F) + 0xF;
-                motion->action_id = idle_state;
+        idle_state = 0xE;
+        if (motion->action_id != idle_state) {
+            anim_table = noise_direction_frames;
+            if (map_entity->frameTable != anim_table) {
+                (map_entity->frameTable) = anim_table;
+                select_sprite_entry(map_entity,
+                    anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                    0);
             }
+            motion->unk_9E = 0;
+            motion->unk_A0.parts.low = (rand() & 0x1F) + 0xF;
+            motion->action_id = idle_state;
         }
 
         motion->action_state_flags &= 0xFFF3;
@@ -126,18 +122,14 @@ void update_noise_behavior(ActorRecord *motion, ObjectPosition *render_ctx, Spri
         if (!( (map_entity->tile_x == reference_tile_object.tile_x && map_entity->tile_y == reference_tile_object.tile_y))) {
             if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
                 if (g_dungeon_status.flags & 0x2000) {
-                    {
-                        ObjectNodeHeader *previous_node;
-                        void *previous_body;
-                        ActorRecord *previous_actor;
+                    void *previous_body;
+                    ActorRecord *previous_actor;
 
-                        previous_node = primary_actor_record->previous_actor_header;
-                        previous_body = NODE_BODY(previous_node);
-                        previous_actor = previous_body;
-                        if ((check_entity_relation(actor,
-                                previous_actor) << 16) != 0) {
-                            return;
-                        }
+                    previous_body = NODE_BODY(primary_actor_record->previous_actor_header);
+                    previous_actor = previous_body;
+                    if ((check_entity_relation(actor,
+                            previous_actor) << 16) != 0) {
+                        return;
                     }
                 }
                 if ((relink_hikewne_path(motion, render_ctx, map_entity, 0) << 16) == 0) {

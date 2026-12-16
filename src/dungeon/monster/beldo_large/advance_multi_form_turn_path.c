@@ -17,6 +17,7 @@ extern s32 check_movement_clearance_and_height(u32, void *, void *, s16);
 
 /* Advance the actor along its path and update its animation, facing, and movement timing. */
 void advance_multi_form_turn_path(ActorRecord *actor, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *movement) {
+    s32 path_count;
     s32 move_mode;
     s32 behavior;
     s32 step_count;
@@ -27,11 +28,9 @@ void advance_multi_form_turn_path(ActorRecord *actor, ObjectPosition *unused, Sp
     if (((s8)movement->movement_queue_state) <= 0) {
         return;
     }
-    {
-        s32 path_count = movement->movement_queue_state;
-        if (movement->unk_8A >= path_count) {
-            return;
-        }
+    path_count = movement->movement_queue_state;
+    if (movement->unk_8A >= path_count) {
+        return;
     }
 
     behavior = actor->unk_AC.parts.mode;

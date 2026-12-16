@@ -34,6 +34,8 @@ void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *ef
     ObjectNodeHeader *parent_node;
     ObjectPosition *parent_position;
     SpriteFrameState *spawn_sprite;
+    u16 old_counter;
+    s16 new_counter;
 
     parent = effect->spell.caster;
     point_table = &attached_particle_points;
@@ -63,6 +65,9 @@ void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *ef
             parent_sprite = parent_node->sprite;
             if ((get_sprite_attachment_vector(parent_sprite->source, parent_sprite, &offset, 0) != 0)
                 || (parent_node->sprite->flags & 0x8000)) {
+                s32 coord;
+                s32 coord_2;
+
                 position->x.w.i = parent_position->x.w.i;
                 position->y.w.i = parent_position->y.w.i;
                 position_z = parent_position->z.w.i;
@@ -78,16 +83,12 @@ void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *ef
                     final_z = position_z - 0x40;
                     position->z.w.i = final_z;
                 }
-                {
-                    s32 coord;
-                    s32 coord_2;
 
-                    effect->spawn_x = position->x.v;
-                    coord_2 = position->y.v;
-                    effect->spawn_y = coord_2;
-                    coord = position->z.v;
-                    effect->spawn_z = coord;
-                }
+                effect->spawn_x = position->x.v;
+                coord_2 = position->y.v;
+                effect->spawn_y = coord_2;
+                coord = position->z.v;
+                effect->spawn_z = coord;
                 if (*effect->spell.context & 0x80) {
                     effect->phase_timer = 0U;
                     effect->spell.phase++;
@@ -104,25 +105,21 @@ void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *ef
 
             node = allocate_flagged_object_node(0x12);
             if (node != NULL) {
+                AttachedParticleStep *entry;
+                AttachedParticleStep *entry_2;
                 DirectionalParticleChainBody *work;
                 SpriteFrameState *map;
                 s32 index;
 
                 work = NODE_BODY(node);
-                {
-                    AttachedParticleStep *entry;
 
-                    index = effect->direction;
-                    entry = &point_base[index];
-                    work->velocity_x = (s32)entry->x << 16;
-                }
-                {
-                    AttachedParticleStep *entry;
+                index = effect->direction;
+                entry = &point_base[index];
+                work->velocity_x = (s32)entry->x << 16;
 
-                    index = effect->direction;
-                    entry = &point_base[index];
-                    work->velocity_y = (s32)entry->y << 16;
-                }
+                index = effect->direction;
+                entry_2 = &point_base[index];
+                work->velocity_y = (s32)entry_2->y << 16;
                 work->caster = parent;
                 work->target = parent->target;
                 work->chain_index =
@@ -237,22 +234,20 @@ void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *ef
                 position->z.v = spawn_position->z.v;
             }
         }
-        {
-            u16 old_counter = effect->phase_timer;
-            s16 new_counter = old_counter + 1;
+        old_counter = effect->phase_timer;
+        new_counter = old_counter + 1;
 
-            effect->phase_timer = new_counter;
-            if (effect->end_time < new_counter) {
-                s32 global_state = particle_effect_active;
+        effect->phase_timer = new_counter;
+        if (effect->end_time < new_counter) {
+            s32 global_state = particle_effect_active;
 
-                effect->phase_timer = old_counter;
-                if (global_state == 0) {
-                    g_dungeon_status.active_actor = 0;
-                    NODE_HEADER(effect)->flags |= 0x8000;
-                    object_flag_block.flags |= OBJECT_REMOVE_PENDING;
-                } else {
-                    particle_effect_active = 0;
-                }
+            effect->phase_timer = old_counter;
+            if (global_state == 0) {
+                g_dungeon_status.active_actor = 0;
+                NODE_HEADER(effect)->flags |= 0x8000;
+                object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            } else {
+                particle_effect_active = 0;
             }
         }
 

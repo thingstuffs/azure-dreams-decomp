@@ -33,10 +33,8 @@ void advance_actor_action_animation(ActorRecord *action, ObjectPosition *actor_i
         if (!(sprite->flags & 0xE000)) {
             return;
         }
-        {
 
-            g_dungeon_status.activity_counts.parts.pending_action_count--;
-        }
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
         (sprite->frameTable) = uboat_action_frames;
         select_sprite_entry(sprite,
                       uboat_action_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
@@ -104,10 +102,8 @@ void advance_actor_action_animation(ActorRecord *action, ObjectPosition *actor_i
         if (!(sprite->flags & 0xE000)) {
             return;
         }
-        {
 
-            g_dungeon_status.activity_counts.parts.pending_action_count--;
-        }
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
         actor->flags1C &= ~ACTOR_MP_EMPTY;
         action->unk_8C.handler = update_actor_turn_and_action;
 

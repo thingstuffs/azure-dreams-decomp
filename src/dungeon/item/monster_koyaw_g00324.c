@@ -52,10 +52,8 @@ void apply_monster_koyaw_data(s32 flags, s8 *dst) {
         } else if (flags & 0x10) {
             koyaw_data = blind_status_tint_color;
         } else {
-            {
 
-                koyaw_data = neutral_status_tint_color;
-            }
+            koyaw_data = neutral_status_tint_color;
         }
         if (koyaw_data != 0) {
             compute_pulsing_tint_offsets(koyaw_data, dst);

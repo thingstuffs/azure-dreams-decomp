@@ -85,6 +85,8 @@ void advance_actor_movement_step(ActorRecord *movement_in, ObjectPosition *actio
     actor_flags = actor->flags1C;
     if (actor_flags & 0x410) {
         if (actor_flags & 0x400) {
+            s32 object_status;
+
             found = find_adjacent_actor(actor, position->tile_x,
                 position->tile_y);
             if (found != NULL) {
@@ -95,16 +97,13 @@ void advance_actor_movement_step(ActorRecord *movement_in, ObjectPosition *actio
                 actor->movement_queue_state &= 0x7F;
                 return;
             }
-            {
-                s32 object_status;
 
-                object_status = actor->flags14;
-                if (!(object_status & 0x80000000)) {
-                    object_status |= 0x80000000;
-                    actor->flags14 = object_status;
-                    random_bits = generate_random_value();
-                    actor->facing += (random_bits & 7) << 9;
-                }
+            object_status = actor->flags14;
+            if (!(object_status & 0x80000000)) {
+                object_status |= 0x80000000;
+                actor->flags14 = object_status;
+                random_bits = generate_random_value();
+                actor->facing += (random_bits & 7) << 9;
             }
         } else {
             found = probe_directional_neighbor(actor, position->tile_x,
@@ -148,15 +147,12 @@ void advance_actor_movement_step(ActorRecord *movement_in, ObjectPosition *actio
                         retry_target->tile_x, retry_target->tile_y,
                         &movement_in->action_state_flags);
                 }
-                {
-                    SpriteFrameState *check_target = &reference_tile_object;
 
-                    if ((test_neighbor_position_relation(position->tile_x,
-                        position->tile_y,
-                                       check_target->tile_x,
-                                       check_target->tile_y) << 16) != 0) {
-                        near_target = 1;
-                    }
+                if ((test_neighbor_position_relation(position->tile_x,
+                    position->tile_y,
+                                   reference_tile_object.tile_x,
+                                   reference_tile_object.tile_y) << 16) != 0) {
+                    near_target = 1;
                 }
             } else {
                 select_actor_route_target(position, movement_in->route_room, actor, &movement_in->action_state_flags);
@@ -209,17 +205,13 @@ void advance_actor_movement_step(ActorRecord *movement_in, ObjectPosition *actio
     do {
         base_angle = actor->facing;
         if (movement_in->action_state_flags & 2) {
-            {
-                s32 angle_delta = (s32)actor_turn_angle_offsets[attempt];
+            s32 angle_delta = (s32)actor_turn_angle_offsets[attempt];
 
-                move_angle = (s16)(base_angle - angle_delta);
-            }
+            move_angle = (s16)(base_angle - angle_delta);
         } else {
-            {
-                s32 angle_delta = (s32)actor_turn_angle_offsets[attempt];
+            s32 angle_delta = (s32)actor_turn_angle_offsets[attempt];
 
-                move_angle = (s16)(base_angle + angle_delta);
-            }
+            move_angle = (s16)(base_angle + angle_delta);
         }
         if ((check_movement_clearance_and_height(move_angle, position, actor, 0x20) << 16) > 0) {
             if (attempt >= 3) {

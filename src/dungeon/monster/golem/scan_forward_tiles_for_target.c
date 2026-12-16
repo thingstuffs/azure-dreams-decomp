@@ -65,6 +65,10 @@ s32 scan_forward_tiles_for_target(ActorRecord *action_state, ObjectPosition *pos
     action_state->unk_AA = tile_y;
 
     do {
+        s32 step_x;
+        u32 step_y;
+        u16 next_y;
+
         delta_x = (s16 *)((u8 *)dir_step_x + direction_offset);
         signed_x = (s16)tile_x;
         world_x = (signed_x << 6) & 0xFFC0;
@@ -89,33 +93,25 @@ s32 scan_forward_tiles_for_target(ActorRecord *action_state, ObjectPosition *pos
             break;
         }
 
-        {
-            s32 step_x;
-            u32 step_y;
-
-            step_x = (u16)*delta_x;
-            step_y = (u16)*delta_y;
-            step_x = (u16)(tile_x + step_x);
-            step_y = (u16)(tile_y + step_y);
-            target = find_eligible_entry_at_coordinates(actor, step_x, step_y);
-        }
+        step_x = (u16)*delta_x;
+        step_y = (u16)*delta_y;
+        step_x = (u16)(tile_x + step_x);
+        step_y = (u16)(tile_y + step_y);
+        target = find_eligible_entry_at_coordinates(actor, step_x, step_y);
         if (target != 0) {
             action_state->unk_AC.parts.effect_state = 2;
             action_state->unk_AC.halves.low = step_count + 1;
             actor->target = target;
             break;
         }
-        {
-            u16 next_y;
 
-            step_count++;
-            initial_direction = (u32)(tile_x + (u16)*delta_x);
-            tile_x = (s32)initial_direction;
-            next_y = tile_y + (u16)*delta_y;
-            tile_y = next_y;
-            action_state->unk_AA = next_y;
-            action_state->unk_A8 = (s32)initial_direction;
-        }
+        step_count++;
+        initial_direction = (u32)(tile_x + (u16)*delta_x);
+        tile_x = (s32)initial_direction;
+        next_y = tile_y + (u16)*delta_y;
+        tile_y = next_y;
+        action_state->unk_AA = next_y;
+        action_state->unk_A8 = (s32)initial_direction;
     } while (step_count < 8);
 
     action_state->action_id = 0x1A;

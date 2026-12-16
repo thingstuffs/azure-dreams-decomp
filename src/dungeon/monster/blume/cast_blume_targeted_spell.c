@@ -39,6 +39,9 @@ void cast_blume_targeted_spell(ActorRecord *controller, ObjectPosition *motion, 
     s16 use_player;
     u8 state;
     ActorRecord *target_actor;
+    s16 effect_count;
+    s32 dim_channel;
+    s16 timer;
 
     use_player = 0;
     state = controller->action_phase;
@@ -86,43 +89,42 @@ void cast_blume_targeted_spell(ActorRecord *controller, ObjectPosition *motion, 
         }
 
         if (*item_slot != 0) {
+            SpriteFrameState *target_sprite;
+            s32 target_player;
+
             controller->action_state_flags &= 0xFF7F;
-            {
-                SpriteFrameState *target_sprite;
-                s32 target_player;
 
-                target_player = use_player;
-                if (target_player != 0) {
-                    target_actor = primary_actor_record;
-                    actor_body->target = target_actor;
-                    target_sprite = NODE_HEADER(target_actor)->sprite;
-                    actor_body->target_tile_x = target_sprite->tile_x;
-                    actor_body->target_tile_y = target_sprite->tile_y;
-                } else {
-                    u8 item_id;
-                    u32 item_kind;
+            target_player = use_player;
+            if (target_player != 0) {
+                target_actor = primary_actor_record;
+                actor_body->target = target_actor;
+                target_sprite = NODE_HEADER(target_actor)->sprite;
+                actor_body->target_tile_x = target_sprite->tile_x;
+                actor_body->target_tile_y = target_sprite->tile_y;
+            } else {
+                u8 item_id;
+                u32 item_kind;
 
-                    item_id = *item_slot;
-                    item_kind = item_action_definitions[item_id].kind;
-                    if (item_kind == 2) {
-                        target_actor = actor_body->target;
-                        if (target_actor != 0) {
-                            target_sprite = NODE_HEADER(target_actor)->sprite;
-                            actor_body->target_tile_x = target_sprite->tile_x;
-                            actor_body->target_tile_y = target_sprite->tile_y;
-                        }
-                    } else {
-                        s32 dx;
-                        s32 dy;
-
-                        actor_body->target = scan_actor_along_heading(
-                            actor_body, action_sprite->tile_x, action_sprite->tile_y,
-                            actor_body->facing, 0x10);
-                        dx = abs(actor_body->target_tile_x);
-                        dy = abs(actor_body->target_tile_y);
-                        actor_body->target_tile_x = dx;
-                        actor_body->target_tile_y = dy;
+                item_id = *item_slot;
+                item_kind = item_action_definitions[item_id].kind;
+                if (item_kind == 2) {
+                    target_actor = actor_body->target;
+                    if (target_actor != 0) {
+                        target_sprite = NODE_HEADER(target_actor)->sprite;
+                        actor_body->target_tile_x = target_sprite->tile_x;
+                        actor_body->target_tile_y = target_sprite->tile_y;
                     }
+                } else {
+                    s32 dx;
+                    s32 dy;
+
+                    actor_body->target = scan_actor_along_heading(
+                        actor_body, action_sprite->tile_x, action_sprite->tile_y,
+                        actor_body->facing, 0x10);
+                    dx = abs(actor_body->target_tile_x);
+                    dy = abs(actor_body->target_tile_y);
+                    actor_body->target_tile_x = dx;
+                    actor_body->target_tile_y = dy;
                 }
             }
 
@@ -157,71 +159,66 @@ void cast_blume_targeted_spell(ActorRecord *controller, ObjectPosition *motion, 
         play_sound_if_enabled(0x703);
 
     case 2:
-        {
-            s16 effect_count;
-            s32 dim_channel;
+        effect_count = 0;
+        dim_channel = 0x20;
+        for (; effect_count < 1; effect_count++) {
+            ObjectNodeHeader *effect_node;
 
-            effect_count = 0;
-            dim_channel = 0x20;
-            for (; effect_count < 1; effect_count++) {
-                ObjectNodeHeader *effect_node;
+            effect_node = allocate_flagged_object_node(0x212);
+            if (effect_node != 0) {
+                BlumeFadingMotionBody *effect_data;
+                SpriteFrameState *sprite;
+                ObjectPosition *effect_pos;
+                s32 dx;
+                s32 dy;
+                s32 color_bits;
 
-                effect_node = allocate_flagged_object_node(0x212);
-                if (effect_node != 0) {
-                    BlumeFadingMotionBody *effect_data;
-                    SpriteFrameState *sprite;
-                    ObjectPosition *effect_pos;
-                    s32 dx;
-                    s32 dy;
-                    s32 color_bits;
+                effect_data = NODE_BODY(effect_node);
+                effect_data->ticks_left = 0x13;
+                effect_data->unk_00 = 0;
+                effect_node->update_callback = update_fading_motion_effect;
+                register_node(effect_node, D_80170FD8);
 
-                    effect_data = NODE_BODY(effect_node);
-                    effect_data->ticks_left = 0x13;
-                    effect_data->unk_00 = 0;
-                    effect_node->update_callback = update_fading_motion_effect;
-                    register_node(effect_node, D_80170FD8);
+                sprite = effect_node->sprite;
+                sprite->tpage_abr = dim_channel;
+                sprite->flags |= 0x0C;
+                effect_pos = effect_node->position;
+                effect_pos->x.w.i = ((u16)motion->x.w.i);
+                effect_pos->y.w.i = ((u16)motion->y.w.i);
+                effect_pos->z.w.i = ((u16)motion->z.w.i);
 
-                    sprite = effect_node->sprite;
-                    sprite->tpage_abr = dim_channel;
-                    sprite->flags |= 0x0C;
-                    effect_pos = effect_node->position;
-                    effect_pos->x.w.i = ((u16)motion->x.w.i);
-                    effect_pos->y.w.i = ((u16)motion->y.w.i);
-                    effect_pos->z.w.i = ((u16)motion->z.w.i);
+                dx = (rand() & 0x3F) - 0x20;
+                dy = (rand() & 0x3F) - 0x20;
+                effect_pos->x.w.i += dx;
+                effect_pos->y.w.i += dy;
+                sprite->scale_x = 0x1000;
+                sprite->scale_y = 0x1000;
 
-                    dx = (rand() & 0x3F) - 0x20;
-                    dy = (rand() & 0x3F) - 0x20;
-                    effect_pos->x.w.i += dx;
-                    effect_pos->y.w.i += dy;
-                    sprite->scale_x = 0x1000;
-                    sprite->scale_y = 0x1000;
-
-                    color_bits = rand() & 7;
-                    if (color_bits & 1) {
-                        sprite->color.c.r = 0x80;
-                    } else {
-                        sprite->color.c.r = dim_channel;
-                    }
-                    if (color_bits & 2) {
-                        sprite->color.c.g = 0x80;
-                    } else {
-                        sprite->color.c.g = dim_channel;
-                    }
-                    if (color_bits & 4) {
-                        sprite->color.c.b = 0x80;
-                    } else {
-                        sprite->color.c.b = dim_channel;
-                    }
-                    effect_data->initial_red = sprite->color.c.r;
-                    effect_data->initial_green = sprite->color.c.g;
-                    effect_data->initial_blue = sprite->color.c.b;
-                    sprite->clut = 0x7DCF;
-                    sprite->flags |= 0x100;
-                    effect_data->sprite_part = blume_spell_effect_commands;
-                    sprite->source = &effect_data->sprite_part;
-                    effect_data->height = 8;
-                    effect_data->width = 4;
+                color_bits = rand() & 7;
+                if (color_bits & 1) {
+                    sprite->color.c.r = 0x80;
+                } else {
+                    sprite->color.c.r = dim_channel;
                 }
+                if (color_bits & 2) {
+                    sprite->color.c.g = 0x80;
+                } else {
+                    sprite->color.c.g = dim_channel;
+                }
+                if (color_bits & 4) {
+                    sprite->color.c.b = 0x80;
+                } else {
+                    sprite->color.c.b = dim_channel;
+                }
+                effect_data->initial_red = sprite->color.c.r;
+                effect_data->initial_green = sprite->color.c.g;
+                effect_data->initial_blue = sprite->color.c.b;
+                sprite->clut = 0x7DCF;
+                sprite->flags |= 0x100;
+                effect_data->sprite_part = blume_spell_effect_commands;
+                sprite->source = &effect_data->sprite_part;
+                effect_data->height = 8;
+                effect_data->width = 4;
             }
         }
 
@@ -241,47 +238,43 @@ void cast_blume_targeted_spell(ActorRecord *controller, ObjectPosition *motion, 
         return;
 
     case 3:
-        {
-            s16 timer;
-
-            if ((g_dungeon_status.active_actor) == 0) {
-                controller->action_timer = 0;
-            }
-            timer = controller->action_timer - 1;
-            controller->action_timer = timer;
-            if (timer <= 0) {
-                controller->action_timer = 0;
-                action_sprite->flags &= 0xF7FF;
-            }
-            if (!(action_sprite->flags & 0xE000)) {
-                return;
-            }
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
-            set_record_integer_tile_center(motion, action_sprite->tile_x, action_sprite->tile_y);
-            if (action_sprite->frameTable != blume_direction_frames) {
-                u8 *facing_frames;
-                s32 facing_index;
-
-                facing_frames = blume_direction_frames;
-                action_sprite->frameTable = facing_frames;
-                facing_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor_body->facing + 0x100) >> 9) & 7;
-                select_sprite_entry(action_sprite, facing_frames[facing_index], 0);
-                action_sprite->flags &= 0xF7FF;
-            }
-            if ((g_dungeon_status.active_actor) != 0) {
-                return;
-            }
-            g_dungeon_status.activity_counts.parts.pending_action_count--;
-            controller->unk_8C.handler = dispatch_blume_actions;
-            advance_status_timers(actor_body);
-            actor_body->target_tile_y = 0;
-            actor_body->target_tile_x = 0;
-            (*((u8 *)actor_body + 0x6D))--;
-            actor_body->action_flags &= 0x7FFF;
-            play_sound_if_enabled(AUDIO_FADE_CD_FAST);
+        if ((g_dungeon_status.active_actor) == 0) {
+            controller->action_timer = 0;
         }
+        timer = controller->action_timer - 1;
+        controller->action_timer = timer;
+        if (timer <= 0) {
+            controller->action_timer = 0;
+            action_sprite->flags &= 0xF7FF;
+        }
+        if (!(action_sprite->flags & 0xE000)) {
+            return;
+        }
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
+        set_record_integer_tile_center(motion, action_sprite->tile_x, action_sprite->tile_y);
+        if (action_sprite->frameTable != blume_direction_frames) {
+            u8 *facing_frames;
+            s32 facing_index;
+
+            facing_frames = blume_direction_frames;
+            action_sprite->frameTable = facing_frames;
+            facing_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor_body->facing + 0x100) >> 9) & 7;
+            select_sprite_entry(action_sprite, facing_frames[facing_index], 0);
+            action_sprite->flags &= 0xF7FF;
+        }
+        if ((g_dungeon_status.active_actor) != 0) {
+            return;
+        }
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
+        controller->unk_8C.handler = dispatch_blume_actions;
+        advance_status_timers(actor_body);
+        actor_body->target_tile_y = 0;
+        actor_body->target_tile_x = 0;
+        (*((u8 *)actor_body + 0x6D))--;
+        actor_body->action_flags &= 0x7FFF;
+        play_sound_if_enabled(AUDIO_FADE_CD_FAST);
 
         return;
     default:

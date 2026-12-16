@@ -27,6 +27,8 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
     TownBurstParticleBody *motion;
     s32 *position;
     s32 *velocity;
+    u8 *object_type_2;
+    SpriteSourceEntry *sprite_type_2;
 
     timer = self->timer - 1;
     state = self->state;
@@ -34,53 +36,49 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
     switch (state) {
     case 0:
         spawn_count = 7;
-    {
-        u8 *object_type;
-        SpriteSourceEntry *sprite_type;
-        object_type = update_effect_motion_size_and_brightness;
-        sprite_type = town_burst_particle_sprite_sources;
-        do {
-            object = allocate_list_node(0x312, &scene_object_list_anchor.next);
-            if (object != 0) {
-                object->update_callback = object_type;
-                register_node(object, project_sprite_chain);
-                sprite = object->sprite;
-                motion = NODE_BODY(object);
+    object_type_2 = update_effect_motion_size_and_brightness;
+    sprite_type_2 = town_burst_particle_sprite_sources;
+    do {
+        object = allocate_list_node(0x312, &scene_object_list_anchor.next);
+        if (object != 0) {
+            object->update_callback = object_type_2;
+            register_node(object, project_sprite_chain);
+            sprite = object->sprite;
+            motion = NODE_BODY(object);
 
-                rand_value = rand();
-                position = *(s32 * *)&object->position;
-                position[0] = origin->x.v + (((rand_value & 0x1FF) - 0x100) << 13);
-                rand_value = rand();
-                position = *(s32 * *)&object->position;
-                position[1] = origin->y.v + (((rand_value & 0x1FF) - 0x100) << 13);
-                rand_value = rand();
-                position = *(s32 * *)&object->position;
-                position[2] = origin->z.v + (((rand_value & 0x1FF) - 0x100) << 13);
+            rand_value = rand();
+            position = *(s32 * *)&object->position;
+            position[0] = origin->x.v + (((rand_value & 0x1FF) - 0x100) << 13);
+            rand_value = rand();
+            position = *(s32 * *)&object->position;
+            position[1] = origin->y.v + (((rand_value & 0x1FF) - 0x100) << 13);
+            rand_value = rand();
+            position = *(s32 * *)&object->position;
+            position[2] = origin->z.v + (((rand_value & 0x1FF) - 0x100) << 13);
 
-                motion->target_x = origin->x.w.i;
-                motion->target_y = origin->y.w.i;
-                motion->target_z = origin->z.w.i;
-                sprite->scale_y = 0x100;
-                sprite->scale_x = 0x100;
-                sprite->tpage_abr = 0x20;
-                sprite->flags |= 0xC;
-                motion->ticks_left = 6;
-                sprite->frame_entry = sprite_type;
-                sprite->source = sprite_type->source;
-                sprite->frame_index = 0;
-                sprite->frame_ticks = 0;
-                sprite->color.word = 0x101010;
-            }
-            spawn_count--;
-        } while (spawn_count >= 0);
-        if (test_resident_bit(0x97) != 0) {
-            next_state = self->state + 1;
-            self->state = next_state;
-            return;
+            motion->target_x = origin->x.w.i;
+            motion->target_y = origin->y.w.i;
+            motion->target_z = origin->z.w.i;
+            sprite->scale_y = 0x100;
+            sprite->scale_x = 0x100;
+            sprite->tpage_abr = 0x20;
+            sprite->flags |= 0xC;
+            motion->ticks_left = 6;
+            sprite->frame_entry = sprite_type_2;
+            sprite->source = sprite_type_2->source;
+            sprite->frame_index = 0;
+            sprite->frame_ticks = 0;
+            sprite->color.word = 0x101010;
         }
+        spawn_count--;
+    } while (spawn_count >= 0);
+    if (test_resident_bit(0x97) != 0) {
+        next_state = self->state + 1;
+        self->state = next_state;
         return;
-
     }
+    return;
+
     case 1:
     {
         u8 *object_type;

@@ -138,6 +138,7 @@ void step_actor_along_route(ActorRecord *body, s32 unused, SpriteFrameState *spr
 /* Attempt an action toward the target and decrement the actor counter on success. */
 s32 try_attack_target_tile(ActorRecord *object_ptr, void *action_context, SpriteFrameState *target_ptr, ActorRecord *actor_ptr)
 {
+    s32 action_mode;
     ActorRecord *target_actor;
     s32 clear_action_flag;
     ActorRecord *object;
@@ -183,21 +184,15 @@ check_flag_8:
         goto fail;
     }
 
-    {
-        s32 actor_param;
-        s32 action_mode;
-
-        object->action_phase = 0;
-        object->unk_8C.word = 0;
-        object->action_id = 0x11;
-        actor_param = actor->facing;
-        actor->accuracy = 0x80;
-        action_mode = 0;
-        actor->attack_bonus = 0;
-        actor->flags14 |= 0x2000;
-        actor->flags1C |= 0x2000;
-        prepare_directional_attack(actor, target, actor_param, action_mode, 0);
-    }
+    object->action_phase = 0;
+    object->unk_8C.word = 0;
+    object->action_id = 0x11;
+    actor->accuracy = 0x80;
+    action_mode = 0;
+    actor->attack_bonus = 0;
+    actor->flags14 |= 0x2000;
+    actor->flags1C |= 0x2000;
+    prepare_directional_attack(actor, target, actor->facing, action_mode, 0);
     actor->flags14 &= clear_action_flag;
     actor->flags1C &= clear_action_flag;
     actor->pending_turn_updates--;

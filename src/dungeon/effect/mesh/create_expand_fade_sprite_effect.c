@@ -31,6 +31,11 @@ void create_expand_fade_sprite_effect(void)
     ObjectNodeHeader *obj;
     obj = allocate_list_node(0x212, &scene_object_list_anchor.next);
     if (obj != 0) {
+        SpriteFrameState *render_data;
+        SpriteSourceEntry *render_config;
+        ObjectPosition *position;
+        MeshEffectOrigin *origin;
+
         motion = NODE_BODY(obj);
         obj->update_callback = &expand_fade;
         motion->age = 0;
@@ -43,35 +48,25 @@ void create_expand_fade_sprite_effect(void)
         height_quotient = height_random;
         height_quotient /= 32;
         height_or_shade = (height_quotient << 5) - height_random;
-        {
-            SpriteFrameState *render_data;
-            SpriteSourceEntry *render_config;
-            render_config = expand_fade_sprite_source;
-            motion->height_offset = (u16) height_or_shade;
-            render_data = obj->sprite;
-            render_data->color.c.b = (height_or_shade = 0x80);
-            render_data->color.c.g = height_or_shade;
-            render_data->color.c.r = height_or_shade;
-            select_record_entry_and_value(render_data, render_config, 0);
-            render_data->scale_y = 0x200;
-            render_data->scale_x = 0x200;
-            render_data->flags = (u16) (render_data->flags | 0xC);
-            render_data->tpage_abr = (u16) (render_data->tpage_abr | 0x20);
-        }
-        {
-            ObjectPosition *position;
-            MeshEffectOrigin *origin;
-            s32 origin_y;
-            position = obj->position;
-            axis_offset = (rsin(motion->angle) >> 4) * motion->radius;
-            position->x.v = effect_position_source->x.v + (axis_offset << 8);
-            axis_factor = rcos(motion->angle);
-            axis_offset = (axis_factor >> 4) * motion->radius;
-            origin = effect_position_source;
-            origin_y = origin->y.v;
-            position->y.v = origin_y + (axis_offset << 8);
-            position->z.w.i = (s16) (origin->z.w.i + motion->height_offset);
-            register_node(obj, project_sprite_chain);
-        }
+        render_config = expand_fade_sprite_source;
+        motion->height_offset = (u16) height_or_shade;
+        render_data = obj->sprite;
+        render_data->color.c.b = (height_or_shade = 0x80);
+        render_data->color.c.g = height_or_shade;
+        render_data->color.c.r = height_or_shade;
+        select_record_entry_and_value(render_data, render_config, 0);
+        render_data->scale_y = 0x200;
+        render_data->scale_x = 0x200;
+        render_data->flags = (u16) (render_data->flags | 0xC);
+        render_data->tpage_abr = (u16) (render_data->tpage_abr | 0x20);
+        position = obj->position;
+        axis_offset = (rsin(motion->angle) >> 4) * motion->radius;
+        position->x.v = effect_position_source->x.v + (axis_offset << 8);
+        axis_factor = rcos(motion->angle);
+        axis_offset = (axis_factor >> 4) * motion->radius;
+        origin = effect_position_source;
+        position->y.v = origin->y.v + (axis_offset << 8);
+        position->z.w.i = (s16) (origin->z.w.i + motion->height_offset);
+        register_node(obj, project_sprite_chain);
     }
 }

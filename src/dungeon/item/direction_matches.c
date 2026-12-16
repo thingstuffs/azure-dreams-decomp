@@ -47,6 +47,10 @@ s32 select_actor_route_target(SpriteFrameState *sprite, s32 kind, ActorRecord *a
     u8 bitmap[8];
 
     if (sprite->room_index >= 0) {
+        s16 angle;
+        s16 d;
+        s8 n;
+
         b72 = (u8)actor->target_tile_x;
         b73 = (u8)actor->target_tile_y;
         if (!(((b72 | b73) != 0) && (sprite->room_index == (s16)kind))) {
@@ -116,40 +120,34 @@ s32 select_actor_route_target(SpriteFrameState *sprite, s32 kind, ActorRecord *a
             return 0;
         }
 
-        {
-            s16 angle;
-            s16 d;
-            s8 n;
-
-            d = ((actor->facing >> 9) - 4) & 7;
-            *(s32 *)&bitmap[0] = 0;
-            *(s32 *)&bitmap[4] = 0;
-            bitmap[d] = 1;
-            bitmap[(d + 1) & 7] = 1;
-            bitmap[(d - 1) & 7] = 1;
-            angle = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, actor->target_tile_x, actor->target_tile_y,
-                out) & 0xFFF;
-            d = ((angle >> 9) - 4) & 7;
-            bitmap[d] = 1;
-            bitmap[(d + 1) & 7] = 1;
-            bitmap[(d - 1) & 7] = 1;
-            for (i = 0; i < 8; i++) {
-                if (*out & 2) {
-                    d = ((angle - actor_turn_angle_offsets[i]) >> 9) & 7;
-                    n = d;
-                } else {
-                    d = ((angle + actor_turn_angle_offsets[i]) >> 9) & 7;
-                    n = d;
-                }
-                if (bitmap[n] == 0) {
-                    if ((s16)sample_terrain_surface_height((u16)(direction_x_offsets[n] + (sprite->tile_x << 6)), (u16)(direction_y_offsets[n] + (sprite->tile_y << 6)), (u16)actor->ground_height - 0x20) < 0x200) {
-                        actor->facing = d << 9;
-                        return 0;
-                    }
+        d = ((actor->facing >> 9) - 4) & 7;
+        *(s32 *)&bitmap[0] = 0;
+        *(s32 *)&bitmap[4] = 0;
+        bitmap[d] = 1;
+        bitmap[(d + 1) & 7] = 1;
+        bitmap[(d - 1) & 7] = 1;
+        angle = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, actor->target_tile_x, actor->target_tile_y,
+            out) & 0xFFF;
+        d = ((angle >> 9) - 4) & 7;
+        bitmap[d] = 1;
+        bitmap[(d + 1) & 7] = 1;
+        bitmap[(d - 1) & 7] = 1;
+        for (i = 0; i < 8; i++) {
+            if (*out & 2) {
+                d = ((angle - actor_turn_angle_offsets[i]) >> 9) & 7;
+                n = d;
+            } else {
+                d = ((angle + actor_turn_angle_offsets[i]) >> 9) & 7;
+                n = d;
+            }
+            if (bitmap[n] == 0) {
+                if ((s16)sample_terrain_surface_height((u16)(direction_x_offsets[n] + (sprite->tile_x << 6)), (u16)(direction_y_offsets[n] + (sprite->tile_y << 6)), (u16)actor->ground_height - 0x20) < 0x200) {
+                    actor->facing = d << 9;
+                    return 0;
                 }
             }
-            return 0;
         }
+        return 0;
 
 L_BCB8:
         actor->target_tile_x = s1[s0].x;

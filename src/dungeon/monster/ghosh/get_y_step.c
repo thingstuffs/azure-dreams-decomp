@@ -269,30 +269,28 @@ void advance_actor_path(ActorRecord *motion, ObjectPosition *context, SpriteFram
             }
             turn_index += 1;
         } while (turn_index < 8);
-        {
-            result = turn_index < 8;
-            if (result == 0) {
-                actor->movement_queue_state &= 0x7F;
-                actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-                update_actor_status_and_mp(actor);
-                return;
-            }
+        result = turn_index < 8;
+        if (result == 0) {
+            actor->movement_queue_state &= 0x7F;
             actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-            motion->route_room = position->room_index;
-            actor->pending_turn_updates--;
-            g_dungeon_status.activity_counts.parts.pending_movement_count = (u16) (((u16)g_dungeon_status.activity_counts.parts.pending_movement_count) + 1);
-            if (actor->pending_turn_updates == 0) {
-                actor->movement_queue_state &= 0x7F;
-                return;
-            }
-            turn_index = (s16)sample_terrain_surface_height((position->tile_x << 6) | 0x20, (position->tile_y << 6) | 0x20,
-                actor->ground_height - 0x20);
-            result = turn_index < 0x200;
-            if (result != 0) {
-                actor->ground_height = turn_index;
-            }
+            update_actor_status_and_mp(actor);
             return;
         }
+        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        motion->route_room = position->room_index;
+        actor->pending_turn_updates--;
+        g_dungeon_status.activity_counts.parts.pending_movement_count = (u16) (((u16)g_dungeon_status.activity_counts.parts.pending_movement_count) + 1);
+        if (actor->pending_turn_updates == 0) {
+            actor->movement_queue_state &= 0x7F;
+            return;
+        }
+        turn_index = (s16)sample_terrain_surface_height((position->tile_x << 6) | 0x20, (position->tile_y << 6) | 0x20,
+            actor->ground_height - 0x20);
+        result = turn_index < 0x200;
+        if (result != 0) {
+            actor->ground_height = turn_index;
+        }
+        return;
     }
     return;
 }

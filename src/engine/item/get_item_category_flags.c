@@ -9,6 +9,7 @@
 /* Returns category-dependent item flags when the current mode is 2. */
 s32 get_item_category_flags(DungeonItemEntry *item)
 {
+    ItemCategory *categories;
     ItemCategory *category;
     s32 item_flags;
     u8 kind;
@@ -29,11 +30,9 @@ s32 get_item_category_flags(DungeonItemEntry *item)
     if (3 > ((u32) (kind - ITEM_KIND_SWORD))) {
         return item->flags & 0x80;
     }
-    {
-        ItemCategory *categories = itemCategoryTable;
-        category_id = item->kind;
-        category = &categories[category_id];
-    }
+    categories = itemCategoryTable;
+    category_id = item->kind;
+    category = &categories[category_id];
     if (category->record_format != 0) {
         return 0;
     }

@@ -30,6 +30,10 @@ void update_entity_dimming_and_brightness(ActorRecord *controller, ObjectPositio
     u16 fade_ticks;
     s32 state;
     u8 shade;
+    u8 *facing_frames;
+    u8 next_state;
+    u8 next_state_2;
+    s32 cleared_flags_2;
 
     state = controller->action_phase;
     switch (state) {
@@ -45,23 +49,17 @@ void update_entity_dimming_and_brightness(ActorRecord *controller, ObjectPositio
         sprite->color.c.b = 0x40;
         sprite->color.c.g = 0x40;
         sprite->color.c.r = 0x40;
-        {
-            u8 *facing_frames = sprite->frameTable;
-            select_sprite_entry(sprite,
-                facing_frames[
-                    ((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
-                0);
-        }
-        {
+        facing_frames = sprite->frameTable;
+        select_sprite_entry(sprite,
+            facing_frames[
+                ((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+            0);
 
-            g_dungeon_status.activity_counts.parts.pending_action_count--;
-        }
-        {
-            u8 next_state = controller->action_phase + 1;
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
+        next_state = controller->action_phase + 1;
 
-            controller->action_phase = next_state;
-            return;
-        }
+        controller->action_phase = next_state;
+        return;
 
     case 1:
         if ((get_entity_effect_value(entity, STATUS_SLEEP) << 16) == 0) {
@@ -109,20 +107,17 @@ void update_entity_dimming_and_brightness(ActorRecord *controller, ObjectPositio
                 return;
             }
             if ((has_pending_actor_or_turn_action(entity) << 16) != 0) {
+                ObjectNodeHeader *previous_node;
+                void *previous_body;
+                ActorRecord *previous_actor;
                 ActorRecord *owner = primary_actor_record;
 
-                {
-                    ObjectNodeHeader *previous_node;
-                    void *previous_body;
-                    ActorRecord *previous_actor;
-
-                    previous_node = owner->previous_actor_header;
-                    previous_body = NODE_BODY(previous_node);
-                    previous_actor = previous_body;
-                    if ((check_entity_relation(entity,
-                            previous_actor) << 16) != 0) {
-                        return;
-                    }
+                previous_node = owner->previous_actor_header;
+                previous_body = NODE_BODY(previous_node);
+                previous_actor = previous_body;
+                if ((check_entity_relation(entity,
+                        previous_actor) << 16) != 0) {
+                    return;
                 }
             }
             update_actor_status_and_mp(entity);
@@ -154,22 +149,15 @@ void update_entity_dimming_and_brightness(ActorRecord *controller, ObjectPositio
                 return;
             }
         }
-        {
 
-            g_dungeon_status.activity_counts.parts.pending_action_count++;
-        }
+        g_dungeon_status.activity_counts.parts.pending_action_count++;
         controller->action_timer = 6;
-        {
-            u8 next_state = controller->action_phase + 1;
+        next_state_2 = controller->action_phase + 1;
 
-            controller->action_phase = next_state;
-            return;
-        }
+        controller->action_phase = next_state_2;
+        return;
 
     case 2:
-    {
-        s32 cleared_flags;
-
         shade = sprite->color.c.b + 0xC;
         sprite->color.c.b = shade;
         sprite->color.c.g = shade;
@@ -179,17 +167,14 @@ void update_entity_dimming_and_brightness(ActorRecord *controller, ObjectPositio
         if ((fade_ticks << 16) > 0) {
             return;
         }
-        {
 
-            g_dungeon_status.activity_counts.parts.pending_action_count--;
-        }
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
         sprite->color.c.b = 0x80;
         sprite->color.c.g = 0x80;
         sprite->color.c.r = 0x80;
-        cleared_flags = entity->flags1C & 0xEFFFFFFF;
-        entity->flags1C = cleared_flags & ~0x200;
+        cleared_flags_2 = entity->flags1C & 0xEFFFFFFF;
+        entity->flags1C = cleared_flags_2 & ~0x200;
         controller->unk_8C.address = nyuel_action_resume_address;
-    }
 
         return;
     }

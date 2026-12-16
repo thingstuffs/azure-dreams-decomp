@@ -34,6 +34,7 @@ void update_weadog_projectile_attack(ActorRecord *action_work, ObjectPosition *p
     void *direction_ptr;
     s16 direction_y;
     s32 tile_coord;
+    u8 *facing_frames;
 
     __builtin_memcpy(direction_vectors, weadog_slot_g_direction_steps, sizeof(direction_vectors));
     state = action_work->action_phase;
@@ -136,10 +137,8 @@ void update_weadog_projectile_attack(ActorRecord *action_work, ObjectPosition *p
         sprite->frameTable = weadog_frame_set_3;
         sprite->flags &= 0xF7FF;
         direction_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
-        {
-            u8 *facing_frames = sprite->frameTable;
-            select_sprite_entry(sprite, facing_frames[direction_index], 0);
-        }
+        facing_frames = sprite->frameTable;
+        select_sprite_entry(sprite, facing_frames[direction_index], 0);
         action_work->action_phase = action_work->action_phase + 1;
         return;
     case 3:

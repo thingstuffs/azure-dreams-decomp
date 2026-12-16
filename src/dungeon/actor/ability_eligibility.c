@@ -152,6 +152,8 @@ s32 check_tile_path_clear(ActorRecord *source, ActorRecord *target) {
 
     while (tile_x != target_pos->tile_x ||
            tile_y != target_pos->tile_y) {
+        s32 next_height;
+
         check_height = height;
         if ((check_layer_offset_height((tile_x << 6) & 0xFFC0,
                            (tile_y << 6) & 0xFFC0,
@@ -160,14 +162,11 @@ s32 check_tile_path_clear(ActorRecord *source, ActorRecord *target) {
         }
         tile_x -= step_x;
         tile_y -= step_y;
-        {
-            s32 next_height;
-            next_height = sample_terrain_surface_height(((tile_x << 6) + 0x20) & 0xFFE0,
-                                        ((tile_y << 6) + 0x20) & 0xFFE0,
-                                        height - 0x20);
-            if ((s16)next_height < check_height) {
-                height = next_height;
-            }
+        next_height = sample_terrain_surface_height(((tile_x << 6) + 0x20) & 0xFFE0,
+                                    ((tile_y << 6) + 0x20) & 0xFFE0,
+                                    height - 0x20);
+        if ((s16)next_height < check_height) {
+            height = next_height;
         }
     }
     return 1;

@@ -60,12 +60,12 @@ void update_boss_actor_direction_state(ActorRecord *actor_arg, ObjectPosition *p
     new_angle = base->facing;
     new_angle_bits = ((u16)base->facing);
     if (old_angle != new_angle) {
+        u8 *facing_frames;
+
         actor->facing = new_angle_bits;
         facing_index = ((g_game_work.view.camera_rotation.parts.viewAngle + new_angle + 0x100) >> 9) & 7;
-        {
-            u8 *facing_frames = sprite->frameTable;
-            select_sprite_entry(sprite, facing_frames[facing_index], 0);
-        }
+        facing_frames = sprite->frameTable;
+        select_sprite_entry(sprite, facing_frames[facing_index], 0);
     }
 
     direction_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;

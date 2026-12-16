@@ -71,6 +71,10 @@ void draw_sprite_parts(void *unused, SpriteFrameState *sprite, s32 ot_depth)
 
 next_part:
     if (!(parts->flags & 0x20)) {
+        u16 tpage;
+        u8 prim_code;
+        POLY_FT4 *draw_prim;
+        s32 ot_index;
         s16 flipped_offset;
         uv_start = part[7];
         scratch->uv_u_start = uv_start;
@@ -167,19 +171,16 @@ next_part:
         /* BYTES: packed UV halfword store via shifted +4 packet cursor. */
         *(s16 *)(packet + 0x10) = (u16)scratch->uv_v_start + (u16)scratch->uv_u_extent;
 
-        {
-            u16 tpage;
-            page_or_flags = sprite->tpage_abr;
-            if (page_or_flags != 0) {
-                /* BYTES: shifted +1 part cursor required for register allocation. */
-                tpage = page_or_flags + (*(u16 *)(part + 3) & 0xFF9F);
-            } else {
-                /* BYTES: shifted +1 part cursor required for register allocation. */
-                tpage = *(u16 *)(part + 3);
-            }
-            /* BYTES: shifted +4 packet cursor required for register allocation. */
-            *(u16 *)(packet + 0x12) = tpage;
+        page_or_flags = sprite->tpage_abr;
+        if (page_or_flags != 0) {
+            /* BYTES: shifted +1 part cursor required for register allocation. */
+            tpage = page_or_flags + (*(u16 *)(part + 3) & 0xFF9F);
+        } else {
+            /* BYTES: shifted +1 part cursor required for register allocation. */
+            tpage = *(u16 *)(part + 3);
         }
+        /* BYTES: shifted +4 packet cursor required for register allocation. */
+        *(u16 *)(packet + 0x12) = tpage;
         /* BYTES: packed UV halfword store via shifted +4 packet cursor. */
         *(s16 *)(packet + 0x18) = (u16)scratch->uv_v_extent + (u16)scratch->uv_u_start;
         /* BYTES: packed UV halfword store via shifted +4 packet cursor. */
@@ -208,41 +209,26 @@ next_part:
             packet[0x19] = edge_v;
         }
 
-        {
-            u8 prim_code;
-            prim_code = part[0];
-            sprite->color.c.code = prim_code;
-            page_or_flags = scratch->sprite_flags;
-            if (page_or_flags & 8) {
-                u8 blend_code;
-                if (page_or_flags & 4) {
-                    blend_code = prim_code | 2;
-                } else {
-                    blend_code = prim_code & 0xFD;
-                }
-                sprite->color.c.code = blend_code;
+        prim_code = part[0];
+        sprite->color.c.code = prim_code;
+        page_or_flags = scratch->sprite_flags;
+        if (page_or_flags & 8) {
+            u8 blend_code;
+            if (page_or_flags & 4) {
+                blend_code = prim_code | 2;
+            } else {
+                blend_code = prim_code & 0xFD;
             }
+            sprite->color.c.code = blend_code;
         }
 
-        {
-            POLY_FT4 *draw_prim;
-            s32 ot_index;
-            draw_prim = prim;
-            prim++;
-            ot_index = (s16)depth;
-            {
-                u32 color_code;
-                color_code = sprite->color.unsigned_word;
-                /* BYTES: packed RGB+code word store via shifted +4 packet cursor. */
-                *(u32 *)packet = color_code;
-            }
-            {
-                u32 *ot_base;
-                ot_base = scratch->ordering_table;
-                packet += 0x28;
-                AddPrim(ot_base + ot_index, draw_prim);
-            }
-        }
+        draw_prim = prim;
+        prim++;
+        ot_index = (s16)depth;
+        /* BYTES: packed RGB+code word store via shifted +4 packet cursor. */
+        *(u32 *)packet = sprite->color.unsigned_word;
+        packet += 0x28;
+        AddPrim(scratch->ordering_table + ot_index, draw_prim);
     }
 
     part += 0xC;

@@ -8,6 +8,7 @@
 
 /* Implements CheckBuildBuildingLand by checking pair assignments and matching land attributes. */
 s32 CheckBuildBuildingLand(s32 record_key) {
+    TownBuildingRecord *records_2;
     s32 key;
     TownBuildingRecord *record;
     s32 has_match;
@@ -24,10 +25,8 @@ s32 CheckBuildBuildingLand(s32 record_key) {
     u8 single_id;
 
     key = record_key;
-    {
-        TownBuildingRecord *records = town_building_records;
-        record = records + (key & 0xFF);
-    }
+    records_2 = town_building_records;
+    record = records_2 + (key & 0xFF);
     has_match = 0;
     if (test_resident_bitmap_bit(record->availability_bit) == 0)
         return 0;

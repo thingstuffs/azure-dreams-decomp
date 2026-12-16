@@ -23,6 +23,7 @@ extern Resource short_lived_particle_sprite_sources[];
 
 /* Spawn short-lived objects around the origin and set expiry flags when the timer ends. */
 void spawn_short_lived_objects_around_origin(ShortLivedSpawnerObject *self, ObjectPosition *origin) {
+    u16 timer;
     s32 remaining = self->count;
 
     if (remaining >= 0) {
@@ -67,13 +68,11 @@ void spawn_short_lived_objects_around_origin(ShortLivedSpawnerObject *self, Obje
         } while (remaining >= 0);
     }
 
-    {
-        u16 timer = self->timer - 1;
+    timer = self->timer - 1;
 
-        self->timer = timer;
-        if ((s16)timer <= 0) {
-            NODE_HEADER(self)->flags |= 0x8000;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
-        }
+    self->timer = timer;
+    if ((s16)timer <= 0) {
+        NODE_HEADER(self)->flags |= 0x8000;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

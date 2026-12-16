@@ -47,21 +47,22 @@ void *create_player_tile_actor_at_coordinates(u16 tile_x, u16 tile_z, u16 height
     state = 0;
     entity = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (entity != 0) {
+        ObjectPosition *pos;
+        ActorRecord *tail;
+
         state = NODE_BODY(entity);
         entity->update_callback = update_actor_facing_and_lifecycle;
         state->species = 0x2f;
         state_tail = entity->position;
-        {
-            ObjectPosition *pos = state_tail;
-            pos->z.w.i = height;
-            sprite = entity->sprite;
-            sprite->tile_x = saved_tile_x;
-            sprite->tile_y = saved_tile_z;
-            sprite->room_index = find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
-            set_record_integer_tile_center(pos, sprite->tile_x, sprite->tile_y);
-            state->ground_height =
-                sample_terrain_surface_height((u16)pos->x.w.i, (u16)pos->y.w.i, (u16)pos->z.w.i - 0x20);
-        }
+        pos = state_tail;
+        pos->z.w.i = height;
+        sprite = entity->sprite;
+        sprite->tile_x = saved_tile_x;
+        sprite->tile_y = saved_tile_z;
+        sprite->room_index = find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
+        set_record_integer_tile_center(pos, sprite->tile_x, sprite->tile_y);
+        state->ground_height =
+            sample_terrain_surface_height((u16)pos->x.w.i, (u16)pos->y.w.i, (u16)pos->z.w.i - 0x20);
         sprite->scale_y = 0x1000;
         sprite->scale_x = 0x1000;
         sprite->color.word = 0x2c808080;
@@ -76,26 +77,22 @@ void *create_player_tile_actor_at_coordinates(u16 tile_x, u16 tile_z, u16 height
         state->flags1C |= ACTOR_REFRESH_GROUND;
         state->movement_queue_state = 0;
         state_tail = state;
-        {
-            if (dir_sprite_flag[((camera->view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9) & 7] != 0) {
-                sprite->flags |= 1;
-            } else {
-                sprite->flags &= 0xFFFE;
-            }
+        if (dir_sprite_flag[((camera->view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9) & 7] != 0) {
+            sprite->flags |= 1;
+        } else {
+            sprite->flags &= 0xFFFE;
         }
         tint = 0x404040;
         result_word4 = entity;
         tint_arg = 0;
-        {
-            ActorRecord *tail = state_tail;
-            tail->action_id = 0xFF;
-            tail->route_room = -1;
-            tail->unk_8C.address = &actor_motion_resume_address;
-            tail->unk_B4.halves.high = 0x10;
-            state->flags1C |= 0x40000;
-            tail->height_offset.parts.high = -0x20;
-            tail->unk_AC.value = tint;
-        }
+        tail = state_tail;
+        tail->action_id = 0xFF;
+        tail->route_room = -1;
+        tail->unk_8C.address = &actor_motion_resume_address;
+        tail->unk_B4.halves.high = 0x10;
+        state->flags1C |= 0x40000;
+        tail->height_offset.parts.high = -0x20;
+        tail->unk_AC.value = tint;
         create_source_linked_fading_effect(result_word4, tint_arg);
         register_node(entity, project_sprite_chain);
         set_or_clear_actor_status_slot(state, STATUS_NO_TILE_OCCUPANCY, 0);

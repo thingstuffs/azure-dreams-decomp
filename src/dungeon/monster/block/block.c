@@ -130,24 +130,22 @@ void *create_linked_object_position(s16 spawn_flags, s16 attr_a, s16 attr_b, s32
     result = 0;
     object = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (object != 0) {
+        void *handler_2;
+
         result = NODE_BODY(object);
         object->update_callback = update_block_motion_and_facing;
         result->species = MONSTER_BLOCK;
         register_node(object, project_sprite_chain);
 
-        {
-            void *handler;
-
-            part0 = object->position;
-            handler = block_slot_g_direction_frames;
-            part0->z.w.i = attr_c;
-            part1 = object->sprite;
-            kind = spawn_flags & 3;
-            part1->tile_y = attr_b;
-            /* Keep the actor alias live through sprite initialization. */
-            result_copy = result;
-            part1->frameTable = handler;
-        }
+        part0 = object->position;
+        handler_2 = block_slot_g_direction_frames;
+        part0->z.w.i = attr_c;
+        part1 = object->sprite;
+        kind = spawn_flags & 3;
+        part1->tile_y = attr_b;
+        /* Keep the actor alias live through sprite initialization. */
+        result_copy = result;
+        part1->frameTable = handler_2;
         part1->tile_x = attr_a;
 
         if (kind == 1) {
@@ -336,94 +334,92 @@ void dispatch_actor_turn_and_motion(ActorRecord *state, ObjectPosition *motion, 
   select_sprite_entry(sprite,block_frame_set[((g_game_work.view.camera_rotation.parts.viewAngle+actor->facing+0x100)>>9)&7],0);
   return;
  }
- {
-  if(actor->flags1C & 0x200) {
-   if(sprite->frameTable==block_frame_set_1) {
-    state->action_id=13;
-    state->action_phase=1;
-    state->unk_8C.handler=0;
-    actor->flags1C &= 0xFFFBFFFF;
-    return;
-   }
-   if(reset_actor_action_state(state,motion,sprite,block_frame_set)!=0) return;
+ if(actor->flags1C & 0x200) {
+  if(sprite->frameTable==block_frame_set_1) {
+   state->action_id=13;
+   state->action_phase=1;
+   state->unk_8C.handler=0;
+   actor->flags1C &= 0xFFFBFFFF;
+   return;
   }
-  if(!(g_dungeon_status.flags & 0x2000)) {
-   if(actor->flags1C & 0x100) {
-    begin_pushed_actor_move(state,motion,sprite,actor);
-    return;
-   }
-   if(state->action_id!=14) {
-    if(sprite->frameTable!=block_slot_g_direction_frames) {
-     sprite->frameTable=block_slot_g_direction_frames;
-     select_sprite_entry(sprite,block_slot_g_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle+actor->facing+0x100)>>9)&7],0);
-    }
-    state->action_id=14;
-   }
-   state->action_state_flags &= 0xFFF3;
-   if(actor->hp_delta!=0 && begin_ready_actor_directional_action(state,motion,sprite,block_hurt_direction_frames)!=0) return;
-   if(actor->flags1C & 0x80000) {
-    begin_actor_move_to_target_facing(state,motion,sprite,actor);
-    update_transformed_actor_and_trap(state,motion,sprite,actor);
-    return;
-   }
-   if((can_entity_gain_level(actor)<<16)!=0 && (process_selected_actor_record(state,motion,sprite,actor)<<16)!=0)
-    wait_actor_activity_then_complete(state,motion,sprite,actor);
+  if(reset_actor_action_state(state,motion,sprite,block_frame_set)!=0) return;
+ }
+ if(!(g_dungeon_status.flags & 0x2000)) {
+  if(actor->flags1C & 0x100) {
+   begin_pushed_actor_move(state,motion,sprite,actor);
+   return;
   }
-  room=find_active_rect_containing_point(sprite->tile_x,sprite->tile_y);
-  sprite->room_index=room;
-  if(actor->pending_turn_updates>0) {
-   if(actor->flags1C & 0x20) {
-    update_actor_status_and_mp(actor);
-    return;
+  if(state->action_id!=14) {
+   if(sprite->frameTable!=block_slot_g_direction_frames) {
+    sprite->frameTable=block_slot_g_direction_frames;
+    select_sprite_entry(sprite,block_slot_g_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle+actor->facing+0x100)>>9)&7],0);
    }
-   if(SPRITE_TILE_PAIR(sprite)==reference_tile_position_alias) {
-    choose_and_step_actor_path(state,motion,sprite,actor);
-    return;
-   }
-   if(!(actor->action_flags & 0x8000)) {
-    if((!(g_dungeon_status.flags & 0x2000) || (check_entity_relation(actor,(previous_node = primary_actor_record->previous_actor_header,
-        previous_body = NODE_BODY(previous_node), previous_actor = previous_body))<<16)==0)
-       && (resolve_actor_action_readiness(state,motion,sprite,0)<<16)!=0) {
-     flags=actor->action_flags | 0x4000;
-     actor->action_flags=flags;
-     if(!(flags & 0x8000)) {
-      choose_and_step_actor_path(state,motion,sprite,actor);
-      return;
-     }
-    } else return;
-   }
-   switch(actor->action_flags & 0x3FFF) {
-   case 8: case 9:
-    if((try_begin_adjacent_actor_attack(state,motion,sprite,actor)<<16)==0)
-     begin_unchecked_directional_attack(state,motion,sprite,actor);
-    return;
-   case 5: case 6: case 7:
-    actor->facing=get_rounded_facing_and_rounding_flag(sprite->tile_x,sprite->tile_y,reference_tile_object.tile_x,reference_tile_object.tile_y,&terrain_flags);
-    if(primary_actor_record->action_id==17) {
-     begin_actor_spell_action(state,motion,sprite,block_spell_direction_frames,dispatch_actor_turn_and_motion);
+   state->action_id=14;
+  }
+  state->action_state_flags &= 0xFFF3;
+  if(actor->hp_delta!=0 && begin_ready_actor_directional_action(state,motion,sprite,block_hurt_direction_frames)!=0) return;
+  if(actor->flags1C & 0x80000) {
+   begin_actor_move_to_target_facing(state,motion,sprite,actor);
+   update_transformed_actor_and_trap(state,motion,sprite,actor);
+   return;
+  }
+  if((can_entity_gain_level(actor)<<16)!=0 && (process_selected_actor_record(state,motion,sprite,actor)<<16)!=0)
+   wait_actor_activity_then_complete(state,motion,sprite,actor);
+ }
+ room=find_active_rect_containing_point(sprite->tile_x,sprite->tile_y);
+ sprite->room_index=room;
+ if(actor->pending_turn_updates>0) {
+  if(actor->flags1C & 0x20) {
+   update_actor_status_and_mp(actor);
+   return;
+  }
+  if(SPRITE_TILE_PAIR(sprite)==reference_tile_position_alias) {
+   choose_and_step_actor_path(state,motion,sprite,actor);
+   return;
+  }
+  if(!(actor->action_flags & 0x8000)) {
+   if((!(g_dungeon_status.flags & 0x2000) || (check_entity_relation(actor,(previous_node = primary_actor_record->previous_actor_header,
+       previous_body = NODE_BODY(previous_node), previous_actor = previous_body))<<16)==0)
+      && (resolve_actor_action_readiness(state,motion,sprite,0)<<16)!=0) {
+    flags=actor->action_flags | 0x4000;
+    actor->action_flags=flags;
+    if(!(flags & 0x8000)) {
+     choose_and_step_actor_path(state,motion,sprite,actor);
      return;
     }
-    /* A failed pursuit falls through to the same completion path as action 12. */
-   case 12:
-    update_actor_status_and_mp(actor);
-    return;
-   case 1: case 2: case 3:
+   } else return;
+  }
+  switch(actor->action_flags & 0x3FFF) {
+  case 8: case 9:
+   if((try_begin_adjacent_actor_attack(state,motion,sprite,actor)<<16)==0)
+    begin_unchecked_directional_attack(state,motion,sprite,actor);
+   return;
+  case 5: case 6: case 7:
+   actor->facing=get_rounded_facing_and_rounding_flag(sprite->tile_x,sprite->tile_y,reference_tile_object.tile_x,reference_tile_object.tile_y,&terrain_flags);
+   if(primary_actor_record->action_id==17) {
     begin_actor_spell_action(state,motion,sprite,block_spell_direction_frames,dispatch_actor_turn_and_motion);
     return;
-   default:
-    choose_and_step_actor_path(state,motion,sprite,actor);
-    return;
    }
+   /* A failed pursuit falls through to the same completion path as action 12. */
+  case 12:
+   update_actor_status_and_mp(actor);
+   return;
+  case 1: case 2: case 3:
+   begin_actor_spell_action(state,motion,sprite,block_spell_direction_frames,dispatch_actor_turn_and_motion);
+   return;
+  default:
+   choose_and_step_actor_path(state,motion,sprite,actor);
+   return;
   }
-  actor_flags=actor->flags1C;
-  if(!(actor_flags & 0x2000) && ((s8)room<0 || !(dungeon_rooms[(s8)room].flags & 2)) && !(actor_flags & 0x430)) {
-   if((test_neighbor_position_relation(sprite->tile_x,sprite->tile_y,reference_tile_object.tile_x,reference_tile_object.tile_y)<<16)!=0)
-    actor->facing=get_rounded_facing_and_rounding_flag(sprite->tile_x,sprite->tile_y,reference_tile_object.tile_x,reference_tile_object.tile_y,&terrain_flags);
-  }
-  if((g_dungeon_status.flags & 0x2000) || (sprite->flags & 0x40)) return;
-  frames=block_slot_g_direction_frames;
-  if(sprite->frameTable==frames) return;
  }
+ actor_flags=actor->flags1C;
+ if(!(actor_flags & 0x2000) && ((s8)room<0 || !(dungeon_rooms[(s8)room].flags & 2)) && !(actor_flags & 0x430)) {
+  if((test_neighbor_position_relation(sprite->tile_x,sprite->tile_y,reference_tile_object.tile_x,reference_tile_object.tile_y)<<16)!=0)
+   actor->facing=get_rounded_facing_and_rounding_flag(sprite->tile_x,sprite->tile_y,reference_tile_object.tile_x,reference_tile_object.tile_y,&terrain_flags);
+ }
+ if((g_dungeon_status.flags & 0x2000) || (sprite->flags & 0x40)) return;
+ frames=block_slot_g_direction_frames;
+ if(sprite->frameTable==frames) return;
  sprite->frameTable=frames;
  select_sprite_entry(sprite,*((((g_game_work.view.camera_rotation.parts.viewAngle+actor->facing+0x100)>>9)&7)+frames),0);
 }
@@ -431,6 +427,7 @@ void dispatch_actor_turn_and_motion(ActorRecord *state, ObjectPosition *motion, 
 /* Advances one stored path step, updates occupied tiles and facing, and selects the movement animation and
  * delay. */
 void advance_actor_stored_path(ActorRecord *motion, ObjectPosition *update_param, SpriteFrameState *entity, ActorRecord *state) {
+    s32 step_count;
     ActorRecord *rounding_owner = motion;
     s32 tile_mask;
     s32 old_x;
@@ -517,11 +514,9 @@ void advance_actor_stored_path(ActorRecord *motion, ObjectPosition *update_param
         return;
     }
     motion->action_timer = 8;
-    {
-        s32 step_count = state->movement_queue_state;
-        if (step_count > 0) {
-            motion->action_timer = 8 / step_count;
-        }
+    step_count = state->movement_queue_state;
+    if (step_count > 0) {
+        motion->action_timer = 8 / step_count;
     }
     return;
 }
@@ -588,16 +583,10 @@ void choose_and_step_actor_path(ActorRecord *move_data, ObjectPosition *context,
                 s32 target_x;
                 s32 target_y;
                 u16 *turn_data;
-                {
-                    SpriteFrameState *target_position = &reference_tile_object;
-                    s32 target_facing = ((u16)primary_actor_record->facing);
-                    s32 offset_index =
-                        ((actor_data->approach_direction + ((s16)target_facing >> 9)) & 7) << 1;
-                    target_x = target_position->tile_x +
-                        (u16)dir_step_x[offset_index >> 1];
-                    target_y = target_position->tile_y +
-                        (u16)dir_step_y[offset_index >> 1];
-                }
+                target_x = reference_tile_object.tile_x +
+                    (u16)dir_step_x[(((actor_data->approach_direction + ((s16)((u16)primary_actor_record->facing) >> 9)) & 7) << 1) >> 1];
+                target_y = reference_tile_object.tile_y +
+                    (u16)dir_step_y[(((actor_data->approach_direction + ((s16)((u16)primary_actor_record->facing) >> 9)) & 7) << 1) >> 1];
 
                 if (position_data->tile_x == (u16)target_x &&
                     position_data->tile_y == (u16)target_y) {
@@ -681,6 +670,8 @@ void choose_and_step_actor_path(ActorRecord *move_data, ObjectPosition *context,
         }
 
         if (check_movement_clearance_and_height(trial_angle, position_data, actor_data, 0x20) > 0) {
+            short *x_step;
+
             if (turn_index >= 3) {
                 detour_check = limit_detour;
                 if (detour_check != 0) {
@@ -699,15 +690,11 @@ void choose_and_step_actor_path(ActorRecord *move_data, ObjectPosition *context,
                 position_data->tile_x, position_data->tile_y,
                 (actor_data->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
 
-            {
-                short *x_step;
-
-                x_step = dir_step_x;
-                step_offset = (actor_data->facing >> 9) & 7;
-                x_step += step_offset;
-                position_data->tile_x += *x_step;
-                position_data->tile_y += dir_step_y[step_offset];
-            }
+            x_step = dir_step_x;
+            step_offset = (actor_data->facing >> 9) & 7;
+            x_step += step_offset;
+            position_data->tile_x += *x_step;
+            position_data->tile_y += dir_step_y[step_offset];
 
             cycle_map_cell_flags(
                 position_data->tile_x, position_data->tile_y,
@@ -717,18 +704,14 @@ void choose_and_step_actor_path(ActorRecord *move_data, ObjectPosition *context,
 
         if (turn_index == 0 &&
             (reference_tile_object.tile_x != position_data->tile_x || reference_tile_object.tile_y != position_data->tile_y)) {
-            {
-                ObjectNodeHeader *previous_node;
-                void *previous_body;
-                ActorRecord *previous_actor;
+            void *previous_body;
+            ActorRecord *previous_actor;
 
-                previous_node = primary_actor_record->previous_actor_header;
-                previous_body = NODE_BODY(previous_node);
-                previous_actor = previous_body;
-                if ((s16)check_entity_relation(actor_data,
-                        previous_actor) != 0) {
-                    return;
-                }
+            previous_body = NODE_BODY(primary_actor_record->previous_actor_header);
+            previous_actor = previous_body;
+            if ((s16)check_entity_relation(actor_data,
+                    previous_actor) != 0) {
+                return;
             }
         }
 
@@ -744,12 +727,10 @@ void choose_and_step_actor_path(ActorRecord *move_data, ObjectPosition *context,
         return;
     }
 
-    {
-        actor_data->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-        move_data->route_room = position_data->room_index;
-        actor_data->pending_turn_updates--;
-        g_dungeon_status.activity_counts.parts.pending_movement_count++;
-    }
+    actor_data->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+    move_data->route_room = position_data->room_index;
+    actor_data->pending_turn_updates--;
+    g_dungeon_status.activity_counts.parts.pending_movement_count++;
     if (actor_data->pending_turn_updates == 0) {
         actor_data->movement_queue_state &= 0x7F;
         return;
@@ -1429,13 +1410,9 @@ void wait_actor_status_and_animate(ActorRecord *action, ObjectPosition *context,
         select_sprite_entry(sprite_in,
             block_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + actor_in->facing + 0x100) >> 9) & 7],
             0);
-        {
-            DungeonGlobalStatus *counter_base;
 
-            counter_base = &g_dungeon_status;
-            counter_base->activity_counts.parts.pending_action_count =
-                counter_base->activity_counts.parts.pending_action_count - 1;
-        }
+        g_dungeon_status.activity_counts.parts.pending_action_count =
+            g_dungeon_status.activity_counts.parts.pending_action_count - 1;
         action->action_phase++;
         return;
 
@@ -1474,18 +1451,14 @@ void wait_actor_status_and_animate(ActorRecord *action, ObjectPosition *context,
                 return;
             }
             if ((has_pending_actor_or_turn_action(actor_in) << 16) != 0) {
-                {
-                    ObjectNodeHeader *previous_node;
-                    void *previous_body;
-                    ActorRecord *previous_actor;
+                void *previous_body;
+                ActorRecord *previous_actor;
 
-                    previous_node = primary_actor_record->previous_actor_header;
-                    previous_body = NODE_BODY(previous_node);
-                    previous_actor = previous_body;
-                    if ((check_entity_relation(actor_in,
-                            previous_actor) << 16) != 0) {
-                        return;
-                    }
+                previous_body = NODE_BODY(primary_actor_record->previous_actor_header);
+                previous_actor = previous_body;
+                if ((check_entity_relation(actor_in,
+                        previous_actor) << 16) != 0) {
+                    return;
                 }
             }
             update_actor_status_and_mp(actor_in);
@@ -1570,12 +1543,8 @@ void wait_actor_mp_and_animate(ActorRecord *actor_in, ObjectPosition *actor_inde
     if (!(target->flags & 0xE000)) {
         return;
     }
-    {
-        DungeonGlobalStatus *shared_counter;
 
-        shared_counter = &g_dungeon_status;
-        shared_counter->activity_counts.parts.pending_action_count--;
-    }
+    g_dungeon_status.activity_counts.parts.pending_action_count--;
     target->frameTable = block_frame_set_1;
     direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
     select_sprite_entry(target, block_frame_set_1[direction & 7], 0);
@@ -1620,18 +1589,14 @@ void wait_actor_mp_and_animate(ActorRecord *actor_in, ObjectPosition *actor_inde
             return;
         }
         if ((has_pending_actor_or_turn_action(entity) << 16) != 0) {
-            {
-                ObjectNodeHeader *previous_node;
-                void *previous_body;
-                ActorRecord *previous_actor;
+            void *previous_body;
+            ActorRecord *previous_actor;
 
-                previous_node = primary_actor_record->previous_actor_header;
-                previous_body = NODE_BODY(previous_node);
-                previous_actor = previous_body;
-                if ((check_entity_relation(entity,
-                        previous_actor) << 16) != 0) {
-                    return;
-                }
+            previous_body = NODE_BODY(primary_actor_record->previous_actor_header);
+            previous_actor = previous_body;
+            if ((check_entity_relation(entity,
+                    previous_actor) << 16) != 0) {
+                return;
             }
             update_actor_status_and_mp(entity);
         } else {
@@ -1653,12 +1618,8 @@ void wait_actor_mp_and_animate(ActorRecord *actor_in, ObjectPosition *actor_inde
     if (!(target->flags & 0xE000)) {
         return;
     }
-    {
-        DungeonGlobalStatus *shared_counter;
 
-        shared_counter = &g_dungeon_status;
-        shared_counter->activity_counts.parts.pending_action_count--;
-    }
+    g_dungeon_status.activity_counts.parts.pending_action_count--;
     actor_in->unk_8C.address = dispatch_actor_turn_and_motion;
 
     return;
@@ -1783,6 +1744,7 @@ void create_randomized_rotated_effect(RadialBandSegment *unused_context, ObjectP
 /* Projects an effect quad, checks its screen bounds and depth, and queues visible shaded polygons. */
 void project_visible_effect_quad(RadialBandSegment *body, ObjectPosition *position_arg, SpriteFrameState *render_info_arg, s16 depth_bias)
 {
+    GpuContext *render_state;
     SpriteFrameState *render_info = render_info_arg;
     ObjectPosition *position = position_arg;
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
@@ -1830,26 +1792,22 @@ void project_visible_effect_quad(RadialBandSegment *body, ObjectPosition *positi
         (g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] & 0xFF000000) |
         ((u32)mode & 0x00FFFFFF);
 
-    {
-        GpuContext *render_state = g_game_work.draw_buffer;
-        packet = render_state->packetCursor;
-        render_state->packetCursor = packet + 1;
-    }
+    render_state = g_game_work.draw_buffer;
+    packet = render_state->packetCursor;
+    render_state->packetCursor = packet + 1;
 
-    {
-        scratch->vertices[0].vx = body->vertices[0].x;
-        scratch->vertices[1].vx = body->vertices[1].x;
-        scratch->vertices[2].vx = body->vertices[2].x;
-        scratch->vertices[3].vx = body->vertices[3].x;
-        scratch->vertices[0].vy = body->vertices[0].y;
-        scratch->vertices[1].vy = body->vertices[1].y;
-        scratch->vertices[2].vy = body->vertices[2].y;
-        scratch->vertices[3].vy = body->vertices[3].y;
-        scratch->vertices[0].vz = body->vertices[0].z;
-        scratch->vertices[1].vz = body->vertices[1].z;
-        scratch->vertices[2].vz = body->vertices[2].z;
-        scratch->vertices[3].vz = body->vertices[3].z;
-    }
+    scratch->vertices[0].vx = body->vertices[0].x;
+    scratch->vertices[1].vx = body->vertices[1].x;
+    scratch->vertices[2].vx = body->vertices[2].x;
+    scratch->vertices[3].vx = body->vertices[3].x;
+    scratch->vertices[0].vy = body->vertices[0].y;
+    scratch->vertices[1].vy = body->vertices[1].y;
+    scratch->vertices[2].vy = body->vertices[2].y;
+    scratch->vertices[3].vy = body->vertices[3].y;
+    scratch->vertices[0].vz = body->vertices[0].z;
+    scratch->vertices[1].vz = body->vertices[1].z;
+    scratch->vertices[2].vz = body->vertices[2].z;
+    scratch->vertices[3].vz = body->vertices[3].z;
 
     ot_index = RotAverage4(&scratch->vertices[0], &scratch->vertices[1],
                              &scratch->vertices[2], &scratch->vertices[3],
@@ -1876,16 +1834,14 @@ void project_visible_effect_quad(RadialBandSegment *body, ObjectPosition *positi
                     (texture_flags | 2) : (texture_flags & 0xFD);
             }
 
-            {
-                /* BYTES: Each loaded vertex color is written together with its command or padding byte. Separate members generate four byte stores. */
-                *(u32 *)&packet->red0 = body->vertex_colors[0].word;
-                /* BYTES: Each loaded vertex color is written together with its command or padding byte. Separate members generate four byte stores. */
-                *(u32 *)&packet->red1 = body->vertex_colors[1].word;
-                /* BYTES: Each loaded vertex color is written together with its command or padding byte. Separate members generate four byte stores. */
-                *(u32 *)&packet->red2 = body->vertex_colors[2].word;
-                /* BYTES: Each loaded vertex color is written together with its command or padding byte. Separate members generate four byte stores. */
-                *(u32 *)&packet->red3 = body->vertex_colors[3].word;
-            }
+            /* BYTES: Each loaded vertex color is written together with its command or padding byte. Separate members generate four byte stores. */
+            *(u32 *)&packet->red0 = body->vertex_colors[0].word;
+            /* BYTES: Each loaded vertex color is written together with its command or padding byte. Separate members generate four byte stores. */
+            *(u32 *)&packet->red1 = body->vertex_colors[1].word;
+            /* BYTES: Each loaded vertex color is written together with its command or padding byte. Separate members generate four byte stores. */
+            *(u32 *)&packet->red2 = body->vertex_colors[2].word;
+            /* BYTES: Each loaded vertex color is written together with its command or padding byte. Separate members generate four byte stores. */
+            *(u32 *)&packet->red3 = body->vertex_colors[3].word;
             SetPolyG4(packet);
             packet->code |= 2;
 
@@ -2053,17 +2009,17 @@ void create_radial_effect_bands(ActorRecord *owner, ObjectPosition *origin, Spri
     band = 0;
 
     do {
+        s16 next_band;
         s32 band_index;
         s16 segment;
 
-        {
-
-            band_index = (s16)band;
-            segment = 0;
-        }
+        band_index = (s16)band;
+        segment = 0;
         shade_offset = band_index * 0x10;
 
         do {
+            s32 segment_step;
+            u16 effect_count;
             s16 end_radius = 0;
             s16 start_radius = 0;
             s32 last_band;
@@ -2085,6 +2041,15 @@ void create_radial_effect_bands(ActorRecord *owner, ObjectPosition *origin, Spri
 
             effect = allocate_flagged_object_node(0x12);
             if (effect != 0) {
+                s32 segment_index;
+                u8 *template_data;
+                s16 end_radius_copy;
+                u32 trig_angle;
+                s32 trig_value;
+                s32 product;
+                s32 last_band_z;
+                s16 end_z;
+                s16 start_z;
                 SpriteFrameState *render_state;
                 RadialBandSegment *body;
                 ObjectPosition *position;
@@ -2109,16 +2074,13 @@ void create_radial_effect_bands(ActorRecord *owner, ObjectPosition *origin, Spri
                 render_state->tpage_abr = 0x20;
                 render_state->flags |= 0x0C;
 
-                {
-
-                    position = effect->position;
-                    position->x.v =
-                        origin->x.v;
-                    position->y.v =
-                        origin->y.v;
-                    position->z.v =
-                        origin->z.v + 0x200000;
-                }
+                position = effect->position;
+                position->x.v =
+                    origin->x.v;
+                position->y.v =
+                    origin->y.v;
+                position->z.v =
+                    origin->z.v + 0x200000;
 
                 render_state = effect->sprite;
                 render_state->scale_y = 0x1000;
@@ -2134,14 +2096,12 @@ void create_radial_effect_bands(ActorRecord *owner, ObjectPosition *origin, Spri
                 body->base_b =
                     (rand() & 0x1F) + 0x10 + shade_offset;
 
-                {
-                    s32 segment_index = (s16)segment;
+                segment_index = (s16)segment;
 
-                    if ((segment_index == 1) || (segment_index == 6)) {
-                        body->base_r += 0x0A;
-                        body->base_g += 0x0A;
-                        body->base_b += 0x0A;
-                    }
+                if ((segment_index == 1) || (segment_index == 6)) {
+                    body->base_r += 0x0A;
+                    body->base_g += 0x0A;
+                    body->base_b += 0x0A;
                 }
                 if (((s16)segment == 2) || ((s16)segment == 5)) {
                     body->base_r += 0x14;
@@ -2154,104 +2114,80 @@ void create_radial_effect_bands(ActorRecord *owner, ObjectPosition *origin, Spri
                     body->base_b += 0x1E;
                 }
 
-                {
-                    u8 *template_data;
-                    template_data = block_radial_band_sprite_source_template;
-                    __builtin_memcpy(body->sprite_source, template_data, sizeof(body->sprite_source));
+                template_data = block_radial_band_sprite_source_template;
+                __builtin_memcpy(body->sprite_source, template_data, sizeof(body->sprite_source));
+
+                angle_index = (s16)segment;
+                end_angle = (angle_index + 1) << 9;
+                trig_angle = end_angle;
+                render_state->source = body->sprite_source;
+
+                product = start_radius * rcos(trig_angle);
+                start_angle = angle_index << 9;
+                last_band = product >> 12;
+                body->vertices[0].x = last_band;
+                product = start_radius * rcos(start_angle);
+                last_band = product >> 12;
+                body->vertices[1].x = last_band;
+                trig_value = rcos(end_angle);
+                end_radius_copy = end_radius;
+                product = end_radius_copy * trig_value;
+                last_band = product >> 12;
+                body->vertices[2].x = last_band;
+                product = end_radius_copy * rcos(start_angle);
+                last_band = product >> 12;
+                body->vertices[3].x = last_band;
+                product = start_radius * rsin(end_angle);
+                last_band = product >> 12;
+                body->vertices[0].y = last_band;
+                product = start_radius * rsin(start_angle);
+                last_band = product >> 12;
+                body->vertices[1].y = last_band;
+                product = end_radius_copy * rsin(end_angle);
+                last_band = product >> 12;
+                body->vertices[2].y = last_band;
+                product = end_radius_copy * rsin(start_angle);
+                last_band = product >> 12;
+                body->vertices[3].y = last_band;
+
+                end_z = 0;
+                start_z = end_z;
+
+                if (band_index == 0) {
+                    start_z = -0x14;
                 }
 
-                {
-                    s16 end_radius_copy;
-                    void *render_data;
-                    u32 trig_angle;
-                    s32 trig_value;
-                    s32 product;
-
-                    angle_index = (s16)segment;
-                    end_angle = (angle_index + 1) << 9;
-                    trig_angle = end_angle;
-                    render_data = body->sprite_source;
-                    render_state->source = render_data;
-
-                    product = start_radius * rcos(trig_angle);
-                    start_angle = angle_index << 9;
-                    last_band = product >> 12;
-                    body->vertices[0].x = last_band;
-                    product = start_radius * rcos(start_angle);
-                    last_band = product >> 12;
-                    body->vertices[1].x = last_band;
-                    trig_value = rcos(end_angle);
-                    end_radius_copy = end_radius;
-                    product = end_radius_copy * trig_value;
-                    last_band = product >> 12;
-                    body->vertices[2].x = last_band;
-                    product = end_radius_copy * rcos(start_angle);
-                    last_band = product >> 12;
-                    body->vertices[3].x = last_band;
-                    product = start_radius * rsin(end_angle);
-                    last_band = product >> 12;
-                    body->vertices[0].y = last_band;
-                    product = start_radius * rsin(start_angle);
-                    last_band = product >> 12;
-                    body->vertices[1].y = last_band;
-                    product = end_radius_copy * rsin(end_angle);
-                    last_band = product >> 12;
-                    body->vertices[2].y = last_band;
-                    product = end_radius_copy * rsin(start_angle);
-                    last_band = product >> 12;
-                    body->vertices[3].y = last_band;
+                last_band_z = 2;
+                if (band_index == 1) {
+                    start_z = -0x2E;
+                    end_z = -0x14;
                 }
-
-                {
-                    s32 last_band_z;
-                    s16 end_z = 0;
-                    s16 start_z = end_z;
-
-                    if (band_index == 0) {
-                        start_z = -0x14;
-                    }
-
-                    last_band_z = 2;
-                    if (band_index == 1) {
-                        start_z = -0x2E;
-                        end_z = -0x14;
-                    }
-                    if (band_index == last_band_z) {
-                        start_z = -0x42;
-                        end_z = -0x2E;
-                    }
-                    body->vertices[1].z = start_z;
-                    body->vertices[0].z = start_z;
-                    body->vertices[3].z = end_z;
-                    body->vertices[2].z = end_z;
+                if (band_index == last_band_z) {
+                    start_z = -0x42;
+                    end_z = -0x2E;
                 }
+                body->vertices[1].z = start_z;
+                body->vertices[0].z = start_z;
+                body->vertices[3].z = end_z;
+                body->vertices[2].z = end_z;
             }
 
-            {
-                s32 segment_step;
-                u16 effect_count;
-
-                segment++;
-                segment_step = segment;
-                effect_count = owner->unk_A4.halves.low;
-                segment_step = segment_step < 8;
-                effect_count++;
-                owner->unk_A4.halves.low = effect_count;
-                if (segment_step) {
-                    continue;
-                }
-                break;
+            segment++;
+            segment_step = segment;
+            effect_count = owner->unk_A4.halves.low;
+            segment_step = segment_step < 8;
+            effect_count++;
+            owner->unk_A4.halves.low = effect_count;
+            if (segment_step) {
+                continue;
             }
+            break;
         } while (1);
 
-        {
-            s16 next_band;
-
-            next_band = (s16)(band + 1);
-            band = (u16)next_band;
-            if (next_band >= 3) {
-                break;
-            }
+        next_band = (s16)(band + 1);
+        band = (u16)next_band;
+        if (next_band >= 3) {
+            break;
         }
     } while (1);
 }

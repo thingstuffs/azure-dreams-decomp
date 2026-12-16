@@ -34,6 +34,8 @@ void update_item_action_animation_and_effects(ActorRecord *action, ObjectPositio
     s32 next_state;
     u8 state;
     ActorRecord *target;
+    u16 flags_2;
+    s16 timer_2;
 
     special = 0;
     state = action->action_phase;
@@ -148,34 +150,29 @@ void update_item_action_animation_and_effects(ActorRecord *action, ObjectPositio
         play_sound_if_enabled(0x703);
 
     case 2:
-        {
-            u16 flags;
-            s16 timer;
-
-            flags = sprite->flags;
-            if (flags & 0x8000) {
-                next_state = action->action_phase + 1;
-                action->action_timer = 0;
-                action->action_phase = next_state;
-                return;
-            }
-            if (sprite->frame_index == 2 && (flags & 0x1000)) {
-                sprite->flags = flags | 0x800;
-                action->action_timer = 0x16;
-            }
-            if (sprite->frame_index < 2) {
-                return;
-            }
-            timer = action->action_timer - 1;
-            action->action_timer = timer;
-            if (timer <= 0) {
-                action->action_timer = 0;
-                action->action_phase++;
-                sprite->flags &= 0xF7FF;
-            }
-            if (action->action_timer < 7) {
-                return;
-            }
+        flags_2 = sprite->flags;
+        if (flags_2 & 0x8000) {
+            next_state = action->action_phase + 1;
+            action->action_timer = 0;
+            action->action_phase = next_state;
+            return;
+        }
+        if (sprite->frame_index == 2 && (flags_2 & 0x1000)) {
+            sprite->flags = flags_2 | 0x800;
+            action->action_timer = 0x16;
+        }
+        if (sprite->frame_index < 2) {
+            return;
+        }
+        timer_2 = action->action_timer - 1;
+        action->action_timer = timer_2;
+        if (timer_2 <= 0) {
+            action->action_timer = 0;
+            action->action_phase++;
+            sprite->flags &= 0xF7FF;
+        }
+        if (action->action_timer < 7) {
+            return;
         }
 
         count = 0;

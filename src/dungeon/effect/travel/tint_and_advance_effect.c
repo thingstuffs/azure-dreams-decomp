@@ -60,6 +60,8 @@ void update_accelerating_condition_projectile(TrackingEffect *self, ObjectPositi
     u32 texture_size;
     s16 attach_offset[3];
     GpuRectBuffer texture_init;
+    s32 next_velocity;
+    s32 next_velocity_2;
 
     owner = self->spell.caster;
     state = self->spell.phase;
@@ -110,6 +112,10 @@ void update_accelerating_condition_projectile(TrackingEffect *self, ObjectPositi
         }
 
         if (owner->target != 0) {
+            s16 direction_3;
+            s16 direction_2;
+            s32 owner_coord;
+            s32 tile_distance;
             ObjectPosition *target_position;
             SpriteFrameState *owner_sprite;
             ActorRecord *target_actor;
@@ -127,38 +133,28 @@ void update_accelerating_condition_projectile(TrackingEffect *self, ObjectPositi
             target_height = (u16)target_position->z.w.i;
             self->target_z = target_height - height_offset;
 
-            {
-                s16 direction;
-                direction = self->direction;
-                owner_sprite = NODE_HEADER(owner)->sprite;
-                tile_coord = owner_sprite->tile_x + dir_step_x[direction];
-                self->current_tile.tile.x = tile_coord;
-                self->previous_tile.tile.x = tile_coord;
+            direction_3 = self->direction;
+            owner_sprite = NODE_HEADER(owner)->sprite;
+            tile_coord = owner_sprite->tile_x + dir_step_x[direction_3];
+            self->current_tile.tile.x = tile_coord;
+            self->previous_tile.tile.x = tile_coord;
+            direction_2 = self->direction;
+            tile_coord = owner_sprite->tile_y + dir_step_y[direction_2];
+            self->current_tile.tile.y = tile_coord;
+            self->previous_tile.tile.y = tile_coord;
+            owner_coord = owner->target_tile_x;
+            z_pos = owner_sprite->tile_x;
+            if (owner_coord == z_pos) {
+                owner_coord = owner->target_tile_y;
+                z_pos = owner_sprite->tile_y;
+                tile_distance = owner_coord - z_pos;
+            } else {
+                tile_distance = owner_coord - z_pos;
             }
-            {
-                s16 direction;
-                direction = self->direction;
-                tile_coord = owner_sprite->tile_y + dir_step_y[direction];
-                self->current_tile.tile.y = tile_coord;
-                self->previous_tile.tile.y = tile_coord;
+            if (tile_distance < 0) {
+                tile_distance = -tile_distance;
             }
-            {
-                s32 owner_coord;
-                s32 tile_distance;
-                owner_coord = owner->target_tile_x;
-                z_pos = owner_sprite->tile_x;
-                if (owner_coord == z_pos) {
-                    owner_coord = owner->target_tile_y;
-                    z_pos = owner_sprite->tile_y;
-                    tile_distance = owner_coord - z_pos;
-                } else {
-                    tile_distance = owner_coord - z_pos;
-                }
-                if (tile_distance < 0) {
-                    tile_distance = -tile_distance;
-                }
-                self->tiles_left = tile_distance + 1;
-            }
+            self->tiles_left = tile_distance + 1;
         } else {
             self->tiles_left = 8;
             self->target_x = (u16)motion->x.w.i;
@@ -175,8 +171,6 @@ void update_accelerating_condition_projectile(TrackingEffect *self, ObjectPositi
         break;
 
     case 2:
-    {
-        s32 next_velocity;
         velocity = motion->velocity_x.v;
         position = motion->x.v;
         position += velocity;
@@ -195,27 +189,23 @@ void update_accelerating_condition_projectile(TrackingEffect *self, ObjectPositi
             }
             motion->velocity_x.v = position;
         }
-    }
-        {
-            s32 next_velocity;
-            velocity = motion->velocity_y.v;
-            position = motion->y.v;
-            position += velocity;
-            motion->y.v = position;
-            next_velocity = motion->velocity_y.v;
-            position = next_velocity >> 4;
-            next_velocity += position;
-            velocity = abs(next_velocity);
-            position = 0x200000;
-            over_limit = velocity > position;
-            motion->velocity_y.v = next_velocity;
-            if (over_limit) {
-                position = -0x200000;
-                if (next_velocity > 0) {
-                    position = 0x200000;
-                }
-                motion->velocity_y.v = position;
+        velocity = motion->velocity_y.v;
+        position = motion->y.v;
+        position += velocity;
+        motion->y.v = position;
+        next_velocity_2 = motion->velocity_y.v;
+        position = next_velocity_2 >> 4;
+        next_velocity_2 += position;
+        velocity = abs(next_velocity_2);
+        position = 0x200000;
+        over_limit = velocity > position;
+        motion->velocity_y.v = next_velocity_2;
+        if (over_limit) {
+            position = -0x200000;
+            if (next_velocity_2 > 0) {
+                position = 0x200000;
             }
+            motion->velocity_y.v = position;
         }
 
         z_delta = self->target_z << 16;
@@ -746,6 +736,8 @@ extern u8 resident_globals_page[];
 
 /* Queue projected point primitives from a linked list into the ordering table. */
 s32 queue_projected_point_primitives(JitteredSparkEffectBody *node_data, ObjectPosition *position, SpriteFrameState *appearance) {
+    GpuContext *render_state;
+    void *packet_cursor_2;
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
     GpuContext **render_slot = (GpuContext **)(resident_globals_page + 0x3160);
     u32 addr_mask = 0x00FFFFFF;
@@ -753,13 +745,12 @@ s32 queue_projected_point_primitives(JitteredSparkEffectBody *node_data, ObjectP
     TILE_1 *packet;
     union { u32 *pointer; unsigned long value; } ot_entry;
 
-    {
-        GpuContext *render_state = *render_slot;
-        void *packet_cursor = render_state->packetCursor;
-        scratch->ordering_table = &render_state->orderTag[GPU_ORDER_DEPTH_BASE];
-        scratch->packet_cursor = packet_cursor;
-    }
+    render_state = *render_slot;
+    packet_cursor_2 = render_state->packetCursor;
+    scratch->ordering_table = &render_state->orderTag[GPU_ORDER_DEPTH_BASE];
+    scratch->packet_cursor = packet_cursor_2;
     for (;;) {
+        ObjectNodeHeader *next_node;
         u16 coord = position->x.w.i;
         scratch->position.vx = coord;
         coord = position->y.w.i;
@@ -770,6 +761,7 @@ s32 queue_projected_point_primitives(JitteredSparkEffectBody *node_data, ObjectP
         scratch->sort_depth = RotTransPers(
             &scratch->position, (s32 *)&packet->x0, &scratch->depth_cue, &scratch->gte_flag);
         if (scratch->sort_depth < 0x1E0) {
+            u32 depth_index;
             DR_MODE *mode;
             s32 color = appearance->color.word;
             setlen(packet, 2);
@@ -778,38 +770,31 @@ s32 queue_projected_point_primitives(JitteredSparkEffectBody *node_data, ObjectP
             packet->code = 0x6A;
             packet->tag = (packet->tag & length_mask) |
                 (scratch->ordering_table[scratch->sort_depth] & addr_mask);
-            {
-                u32 depth_index;
-                depth_index = scratch->sort_depth;
-                /* BYTES: The link updates keep the scaled depth and table base separate. */
-                ot_entry.pointer = (u32 *)((depth_index << 2) +
-                              (unsigned long)scratch->ordering_table);
-            }
+            depth_index = scratch->sort_depth;
+            /* BYTES: The link updates keep the scaled depth and table base separate. */
+            ot_entry.pointer = (u32 *)((depth_index << 2) +
+                          (unsigned long)scratch->ordering_table);
             *ot_entry.pointer = (*ot_entry.pointer & length_mask) | ((unsigned long)packet & addr_mask);
             mode = scratch->packet_cursor;
             scratch->packet_cursor = mode + 1;
             SetDrawMode(mode, 0, 0, GetTPage(0, 1, 0, 0) & 0xFFFF, 0);
             mode->tag = (mode->tag & length_mask) |
                 (scratch->ordering_table[scratch->sort_depth] & addr_mask);
-            {
-                ot_entry.value = scratch->sort_depth;
-                ot_entry.value = (ot_entry.value << 2) +
-                           (unsigned long)scratch->ordering_table;
-                *(u32 *)ot_entry.value = (*(u32 *)ot_entry.value & length_mask) |
-                                   ((unsigned long)mode & addr_mask);
-            }
+            ot_entry.value = scratch->sort_depth;
+            ot_entry.value = (ot_entry.value << 2) +
+                       (unsigned long)scratch->ordering_table;
+            *(u32 *)ot_entry.value = (*(u32 *)ot_entry.value & length_mask) |
+                               ((unsigned long)mode & addr_mask);
         }
-        {
-            ObjectNodeHeader *next_node = NODE_HEADER(node_data)->chain_next;
-            if (next_node == NULL) {
-                (*render_slot)->packetCursor =
-                    scratch->packet_cursor;
-                return 0;
-            }
-            node_data = NODE_BODY(next_node);
-            position = next_node->position;
-            appearance = next_node->sprite;
+        next_node = NODE_HEADER(node_data)->chain_next;
+        if (next_node == NULL) {
+            (*render_slot)->packetCursor =
+                scratch->packet_cursor;
+            return 0;
         }
+        node_data = NODE_BODY(next_node);
+        position = next_node->position;
+        appearance = next_node->sprite;
     }
 }
 
@@ -827,37 +812,35 @@ void create_spark_effect(ObjectPosition *source_data, s16 initial_1a, s16 initia
 
     node = allocate_flagged_object_node(0x202);
     if (node != 0) {
+        ObjectPosition *payload;
+        s32 value_0a;
+        JitteredSparkEffectBody *fields;
         s32 mode_test;
 
         node->update_callback = update_spark_effect;
         register_node(node, queue_projected_point_primitives);
         mode_test = mode << 0x10;
-        {
-            ObjectPosition *payload = node->position;
+        payload = node->position;
 
-            s32 value_0a;
 
-            if (mode_test == 0) {
-                payload->x.w.i =
-                    (u16)(((u16)source->x.w.i + (rand() & 0x1F)) - 0x10);
-                payload->y.w.i =
-                    (u16)(((u16)source->y.w.i + (rand() & 0x1F)) - 0x10);
-                value_0a = (u16)source->z.w.i - 0x50;
-            } else {
-                payload->x.w.i = (u16)source->x.w.i;
-                payload->y.w.i = (u16)source->y.w.i;
-                value_0a = (u16)source->z.w.i;
-            }
-            payload->z.w.i = value_0a;
+        if (mode_test == 0) {
+            payload->x.w.i =
+                (u16)(((u16)source->x.w.i + (rand() & 0x1F)) - 0x10);
+            payload->y.w.i =
+                (u16)(((u16)source->y.w.i + (rand() & 0x1F)) - 0x10);
+            value_0a = (u16)source->z.w.i - 0x50;
+        } else {
+            payload->x.w.i = (u16)source->x.w.i;
+            payload->y.w.i = (u16)source->y.w.i;
+            value_0a = (u16)source->z.w.i;
         }
+        payload->z.w.i = value_0a;
         node->sprite->color.c.r = 0xF0;
-        {
-            JitteredSparkEffectBody *fields = NODE_BODY(node);
+        fields = NODE_BODY(node);
 
-            fields->heading = field_1a;
-            fields->remaining_steps = field_1c;
-            fields->spawn_mode = mode;
-        }
+        fields->heading = field_1a;
+        fields->remaining_steps = field_1c;
+        fields->spawn_mode = mode;
     }
 }
 

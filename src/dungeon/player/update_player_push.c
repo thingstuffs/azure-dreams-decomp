@@ -31,6 +31,7 @@ void update_player_push(ActorRecord *actor, ObjectPosition *motion, SpriteFrameS
     u8 action_state;
     ActorRecord *attachment;
     DungeonGlobalStatus *move_state;
+    u16 action_flags;
 
     action_state = actor->action_phase;
     switch (action_state) {
@@ -83,30 +84,27 @@ void update_player_push(ActorRecord *actor, ObjectPosition *motion, SpriteFrameS
     case 18:
         move_state = &g_dungeon_status;
         if (move_state->movement_frames_left != 0) {
+            s32 delta;
+            s32 direction_offset;
+            s32 delta_3;
+            s32 direction_offset_2;
+
             heading_or_coord = motion->x.w.i;
-            {
-                s32 delta;
-                s32 direction_offset;
-                delta = sprite->tile_x << 6;
-                direction_offset = dir_step_x[(stats->facing >> 9) & 7] * 0x10;
-                direction_offset += 0x20;
-                delta += direction_offset;
-                delta -= heading_or_coord;
-                motion->velocity_x.v = (s32) ((delta
-                    << 0x10) / (s16) move_state->movement_frames_left);
-            }
+            delta = sprite->tile_x << 6;
+            direction_offset = dir_step_x[(stats->facing >> 9) & 7] * 0x10;
+            direction_offset += 0x20;
+            delta += direction_offset;
+            delta -= heading_or_coord;
+            motion->velocity_x.v = (s32) ((delta
+                << 0x10) / (s16) move_state->movement_frames_left);
             heading_or_coord = motion->y.w.i;
-            {
-                s32 delta;
-                s32 direction_offset;
-                delta = sprite->tile_y << 6;
-                direction_offset = dir_step_y[(stats->facing >> 9) & 7] * 0x10;
-                direction_offset += 0x20;
-                delta += direction_offset;
-                delta -= heading_or_coord;
-                motion->velocity_y.v = (s32) ((delta
-                    << 0x10) / move_state->movement_frames_left);
-            }
+            delta_3 = sprite->tile_y << 6;
+            direction_offset_2 = dir_step_y[(stats->facing >> 9) & 7] * 0x10;
+            direction_offset_2 += 0x20;
+            delta_3 += direction_offset_2;
+            delta_3 -= heading_or_coord;
+            motion->velocity_y.v = (s32) ((delta_3
+                << 0x10) / move_state->movement_frames_left);
         }
         if (!((u16) move_state->movement_frames_left & 3)) {
             spawn_opposite_offset_effect(motion, stats->facing);
@@ -129,25 +127,22 @@ void update_player_push(ActorRecord *actor, ObjectPosition *motion, SpriteFrameS
     case 19:
         settle_frames = actor->action_timer;
         if (settle_frames != 0) {
-            {
-                s32 delta;
-                s32 origin;
-                delta = sprite->tile_x << 6;
-                origin = motion->x.w.i;
-                origin -= 0x20;
-                delta -= origin;
-                motion->velocity_x.v = (s32) ((delta << 0x10) / settle_frames);
-            }
-            {
-                s32 delta;
-                s32 origin;
-                origin = motion->y.w.i;
-                origin -= 0x20;
-                delta = sprite->tile_y << 6;
-                delta -= origin;
-                motion->velocity_y.v = (s32) ((delta
-                    << 0x10) / actor->action_timer);
-            }
+            s32 delta;
+            s32 origin;
+            s32 delta_2;
+            s32 origin_2;
+
+            delta = sprite->tile_x << 6;
+            origin = motion->x.w.i;
+            origin -= 0x20;
+            delta -= origin;
+            motion->velocity_x.v = (s32) ((delta << 0x10) / settle_frames);
+            origin_2 = motion->y.w.i;
+            origin_2 -= 0x20;
+            delta_2 = sprite->tile_y << 6;
+            delta_2 -= origin_2;
+            motion->velocity_y.v = (s32) ((delta_2
+                << 0x10) / actor->action_timer);
             if (actor->action_timer != 0) {
                 settle_frames_left = actor->action_timer - 1;
                 actor->action_timer = settle_frames_left;
@@ -172,13 +167,9 @@ void update_player_push(ActorRecord *actor, ObjectPosition *motion, SpriteFrameS
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         process_unflagged_linked_entries_alt(stats->next_actor_header);
         process_unflagged_linked_entries(stats->next_actor_header);
-        {
-            DungeonGlobalStatus *action_status = &g_dungeon_status;
-            u16 action_flags;
-            action_flags = action_status->flags;
-            action_flags = (u16) (action_flags | 0x812);
-            action_status->flags = action_flags;
-        }
+        action_flags = g_dungeon_status.flags;
+        action_flags = (u16) (action_flags | 0x812);
+        g_dungeon_status.flags = action_flags;
         actor->unk_8C.handler = handle_player_input;
         return;
     default:

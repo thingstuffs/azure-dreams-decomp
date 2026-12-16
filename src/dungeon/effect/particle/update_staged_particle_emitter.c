@@ -26,6 +26,8 @@ void update_staged_particle_emitter(PlayerCenteredSequenceEffectBody *effect)
 
     case 1:
     {
+        s32 jitter_x_2;
+        s32 jitter_y_2;
         u16 frame;
         s32 next_frame;
         s32 within_duration;
@@ -61,15 +63,11 @@ void update_staged_particle_emitter(PlayerCenteredSequenceEffectBody *effect)
         }
 
         effect->launch_velocity += 0xA000;
-        {
-            s32 jitter_x;
-            s32 jitter_y;
-            jitter_x = (s16)((rand() & 0xF) - 8);
-            jitter_y = (s16)((rand() & 0xF) - 8);
-            create_ballistic_landing_particle(NODE_HEADER(effect), 0, 0x2020F0, jitter_x, jitter_y,
-                          ~((~(rand() & 0xF)) & 0x3F),
-                          effect->launch_velocity);
-        }
+        jitter_x_2 = (s16)((rand() & 0xF) - 8);
+        jitter_y_2 = (s16)((rand() & 0xF) - 8);
+        create_ballistic_landing_particle(NODE_HEADER(effect), 0, 0x2020F0, jitter_x_2, jitter_y_2,
+                      ~((~(rand() & 0xF)) & 0x3F),
+                      effect->launch_velocity);
 
         if ((effect->frame & 7) == 0) {
             play_sound_if_enabled(0x81D);

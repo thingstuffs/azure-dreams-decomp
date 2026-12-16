@@ -38,23 +38,21 @@ void *spawn_metal_actor(s16 flags, s16 kind_id, s16 variant, s32 spawn_value)
     result = 0;
     object = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (object != 0) {
+        void *handler;
+
         result = NODE_BODY(object);
         object->update_callback = D_80171248;
         result->species = MONSTER_METAL;
         register_node(object, project_sprite_chain);
 
-        {
-            void *handler;
-
-            part0 = object->position;
-            handler = metal_frame_set_1;
-            part0->z.w.i = spawn_value;
-            part1 = object->sprite;
-            kind = flags & 3;
-            part1->tile_y = variant;
-            result_copy = result;
-            part1->frameTable = handler;
-        }
+        part0 = object->position;
+        handler = metal_frame_set_1;
+        part0->z.w.i = spawn_value;
+        part1 = object->sprite;
+        kind = flags & 3;
+        part1->tile_y = variant;
+        result_copy = result;
+        part1->frameTable = handler;
         part1->tile_x = kind_id;
 
         if (kind == 1) {

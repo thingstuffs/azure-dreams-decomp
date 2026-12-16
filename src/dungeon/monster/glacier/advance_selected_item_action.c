@@ -46,6 +46,10 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
     u8 *selection;
     ObjectNodeHeader *owner_object;
     u8 state;
+    ActorRecord *inner_active_actor;
+    ObjectNodeHeader *effect_object;
+    u16 timer;
+    u16 timer_2;
 
     is_special = 0;
     owner_object = NODE_HEADER(body);
@@ -94,39 +98,37 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
         }
 
         if (*selection != 0) {
+            s32 use_special;
+
             body->action_state_flags &= 0xFF7F;
-            {
-                s32 use_special = is_special;
+            use_special = is_special;
 
-                if (use_special != 0) {
-                    active = primary_actor_record;
-                    (actor->target) = active;
-                    target_sprite = NODE_HEADER(active)->sprite;
-                    (actor->target_tile_x) = target_sprite->tile_x;
-                    (actor->target_tile_y) = target_sprite->tile_y;
-                } else {
-                    linked = item_action_definitions[*selection].kind;
-                    if (linked == 2) {
-                        active = (actor->target);
-                        if (active != 0) {
-                            target_sprite = NODE_HEADER(active)->sprite;
-                            (actor->target_tile_x) = target_sprite->tile_x;
-                            (actor->target_tile_y) = target_sprite->tile_y;
-                        }
-                    } else {
-                        {
-                            s32 target_x;
-                            s32 target_y;
-
-                            actor->target = scan_actor_along_heading(
-                                actor, sprite->tile_x, sprite->tile_y,
-                                (actor->facing), 0x10);
-                            target_x = abs(actor->target_tile_x);
-                            target_y = abs(actor->target_tile_y);
-                            (actor->target_tile_x) = target_x;
-                            (actor->target_tile_y) = target_y;
-                        }
+            if (use_special != 0) {
+                active = primary_actor_record;
+                (actor->target) = active;
+                target_sprite = NODE_HEADER(active)->sprite;
+                (actor->target_tile_x) = target_sprite->tile_x;
+                (actor->target_tile_y) = target_sprite->tile_y;
+            } else {
+                linked = item_action_definitions[*selection].kind;
+                if (linked == 2) {
+                    active = (actor->target);
+                    if (active != 0) {
+                        target_sprite = NODE_HEADER(active)->sprite;
+                        (actor->target_tile_x) = target_sprite->tile_x;
+                        (actor->target_tile_y) = target_sprite->tile_y;
                     }
+                } else {
+                    s32 target_x;
+                    s32 target_y;
+
+                    actor->target = scan_actor_along_heading(
+                        actor, sprite->tile_x, sprite->tile_y,
+                        (actor->facing), 0x10);
+                    target_x = abs(actor->target_tile_x);
+                    target_y = abs(actor->target_tile_y);
+                    (actor->target_tile_x) = target_x;
+                    (actor->target_tile_y) = target_y;
                 }
             }
 
@@ -142,13 +144,10 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
         position->velocity_y.v = 0;
         position->velocity_x.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
-        {
-            ActorRecord *inner_active_actor;
 
-            inner_active_actor = primary_actor_record;
-            g_dungeon_status.active_actor = 0;
-            (inner_active_actor->unk_A4.halves.high)--;
-        }
+        inner_active_actor = primary_actor_record;
+        g_dungeon_status.active_actor = 0;
+        (inner_active_actor->unk_A4.halves.high)--;
         advance_status_timers(actor);
         (actor->pending_turn_updates)--;
         body->unk_8C.address = update_glacier_actor_behavior;
@@ -165,59 +164,52 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
         sprite->flags &= 0xF7FF;
         body->action_timer = 10;
         body->action_phase++;
-        {
-            ObjectNodeHeader *effect_object;
 
-            effect_object = allocate_list_node(0x112, &scene_object_list_anchor.next);
-            if (effect_object != 0) {
-                SelectedItemActionEffectBody *effect_state;
-                SpriteFrameState *effect_sprite;
-                ObjectPosition *effect_position;
-                SpriteFrameState *owner_sprite;
-                u8 animation_id;
+        effect_object = allocate_list_node(0x112, &scene_object_list_anchor.next);
+        if (effect_object != 0) {
+            SelectedItemActionEffectBody *effect_state;
+            SpriteFrameState *effect_sprite;
+            ObjectPosition *effect_position;
+            SpriteFrameState *owner_sprite;
+            u8 animation_id;
 
-                effect_state = NODE_BODY(effect_object);
-                effect_state->ticks_remaining = 0xF;
-                effect_object->update_callback = &D_801708D4;
-                effect_state->reference_position = position;
-                effect_state->facing = (actor->facing);
-                effect_sprite = effect_object->sprite;
-                *effect_sprite = *sprite;
-                effect_sprite->scale_y = 0x1000;
-                effect_sprite->scale_x = 0x1000;
-                effect_sprite->color.c.b = 0x80;
-                effect_sprite->color.c.g = 0x80;
-                effect_sprite->color.c.r = 0x80;
-                register_node(effect_object, project_sprite_chain);
-                animation_id = glacier_spell_effect_frames[0];
-                effect_sprite->frameTable = glacier_spell_effect_frames;
-                select_sprite_entry(effect_sprite, animation_id, 0);
-                effect_sprite->tpage_abr = 0x20;
-                effect_sprite->clut = 0xFF80;
-                effect_sprite->flags |= 0xC;
+            effect_state = NODE_BODY(effect_object);
+            effect_state->ticks_remaining = 0xF;
+            effect_object->update_callback = &D_801708D4;
+            effect_state->reference_position = position;
+            effect_state->facing = (actor->facing);
+            effect_sprite = effect_object->sprite;
+            *effect_sprite = *sprite;
+            effect_sprite->scale_y = 0x1000;
+            effect_sprite->scale_x = 0x1000;
+            effect_sprite->color.c.b = 0x80;
+            effect_sprite->color.c.g = 0x80;
+            effect_sprite->color.c.r = 0x80;
+            register_node(effect_object, project_sprite_chain);
+            animation_id = glacier_spell_effect_frames[0];
+            effect_sprite->frameTable = glacier_spell_effect_frames;
+            select_sprite_entry(effect_sprite, animation_id, 0);
+            effect_sprite->tpage_abr = 0x20;
+            effect_sprite->clut = 0xFF80;
+            effect_sprite->flags |= 0xC;
 
-                owner_sprite = owner_object->sprite;
-                effect_position = effect_object->position;
-                if (resolve_record_orientation_or_fallback(owner_sprite->source, owner_sprite, &position_delta, 0) != 0) {
-                    effect_position->x.w.i = position->x.w.i;
-                    effect_position->y.w.i = position->y.w.i;
-                    effect_position->z.w.i = position->z.w.i;
-                    effect_position->x.w.i += position_delta.vx;
-                    effect_position->y.w.i += position_delta.vy;
-                    effect_position->z.w.i += position_delta.vz;
-                }
+            owner_sprite = owner_object->sprite;
+            effect_position = effect_object->position;
+            if (resolve_record_orientation_or_fallback(owner_sprite->source, owner_sprite, &position_delta, 0) != 0) {
+                effect_position->x.w.i = position->x.w.i;
+                effect_position->y.w.i = position->y.w.i;
+                effect_position->z.w.i = position->z.w.i;
+                effect_position->x.w.i += position_delta.vx;
+                effect_position->y.w.i += position_delta.vy;
+                effect_position->z.w.i += position_delta.vz;
             }
         }
 
     case 2:
-        {
-            u16 timer;
-
-            timer = body->action_timer - 1;
-            body->action_timer = timer;
-            if ((s16)timer > 0 && !(sprite->flags & 0xE000)) {
-                return;
-            }
+        timer = body->action_timer - 1;
+        body->action_timer = timer;
+        if ((s16)timer > 0 && !(sprite->flags & 0xE000)) {
+            return;
         }
         body->action_state_flags |= 0x80;
         body->action_phase++;
@@ -230,39 +222,36 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
             sprite->flags |= 0x800;
             body->action_timer = 0x14;
         }
-        {
-            u16 timer;
 
-            if ((g_dungeon_status.active_actor) == 0) {
-                body->action_timer = 0;
-            }
-            timer = body->action_timer - 1;
-            body->action_timer = timer;
-            if ((s16)timer <= 0) {
-                body->action_timer = 0;
-                sprite->flags &= 0xF7FF;
-            }
-            if (!(sprite->flags & 0xE000)) {
-                return;
-            }
-
-            position->velocity_z.v = 0;
-            position->velocity_y.v = 0;
-            position->velocity_x.v = 0;
-            set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
-            if (sprite->frameTable != glacier_direction_frames) {
-                s32 direction_index;
-
-                sprite->frameTable = glacier_direction_frames;
-                direction_index = ((g_game_work.view.camera_rotation.parts.viewAngle + (actor->facing) + 0x100) >> 9) & 7;
-                select_sprite_entry(sprite, glacier_direction_frames[direction_index], 0);
-                sprite->flags &= 0xF7FF;
-            }
-            if ((g_dungeon_status.active_actor) != 0) {
-                return;
-            }
-            g_dungeon_status.activity_counts.parts.pending_action_count--;
+        if ((g_dungeon_status.active_actor) == 0) {
+            body->action_timer = 0;
         }
+        timer_2 = body->action_timer - 1;
+        body->action_timer = timer_2;
+        if ((s16)timer_2 <= 0) {
+            body->action_timer = 0;
+            sprite->flags &= 0xF7FF;
+        }
+        if (!(sprite->flags & 0xE000)) {
+            return;
+        }
+
+        position->velocity_z.v = 0;
+        position->velocity_y.v = 0;
+        position->velocity_x.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
+        if (sprite->frameTable != glacier_direction_frames) {
+            s32 direction_index;
+
+            sprite->frameTable = glacier_direction_frames;
+            direction_index = ((g_game_work.view.camera_rotation.parts.viewAngle + (actor->facing) + 0x100) >> 9) & 7;
+            select_sprite_entry(sprite, glacier_direction_frames[direction_index], 0);
+            sprite->flags &= 0xF7FF;
+        }
+        if ((g_dungeon_status.active_actor) != 0) {
+            return;
+        }
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
         body->unk_8C.address = update_glacier_actor_behavior;
         advance_status_timers(actor);
         (actor->target_tile_y) = 0;

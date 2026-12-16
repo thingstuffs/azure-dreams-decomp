@@ -35,27 +35,26 @@ void create_offset_half_scale_spark(ObjectPosition *source_position, s32 x_offse
 
     obj = allocate_flagged_object_node(0x212);
     if (obj != 0) {
+        ObjectPosition *position;
+
         obj->update_callback = &D_80165580;
         register_node(obj, project_sprite_chain);
         sprite = obj->sprite;
         sprite->tpage_abr = 0x20;
         sprite->depth_bias = 6;
         sprite->flags |= 0xC;
-        {
-            ObjectPosition *position;
 
-            position = obj->position;
-            position->x.v = source_position->x.v;
-            position->y.v = source_position->y.v;
-            x = ((u16)(position->x.w.i));
-            z_fixed = source_position->z.v;
-            position->x.w.i = (u16)(x + x_offset);
-            y = ((u16)(position->y.w.i));
-            position->z.v = z_fixed;
-            z_fixed = ((u16)(position->z.w.i)) + z_offset;
-            position->y.w.i = (u16)(y + y_offset);
-            position->z.w.i = (u16)z_fixed;
-        }
+        position = obj->position;
+        position->x.v = source_position->x.v;
+        position->y.v = source_position->y.v;
+        x = ((u16)(position->x.w.i));
+        z_fixed = source_position->z.v;
+        position->x.w.i = (u16)(x + x_offset);
+        y = ((u16)(position->y.w.i));
+        position->z.v = z_fixed;
+        z_fixed = ((u16)(position->z.w.i)) + z_offset;
+        position->y.w.i = (u16)(y + y_offset);
+        position->z.w.i = (u16)z_fixed;
         sprite = obj->sprite;
         sprite->scale_y = 0x800;
         sprite->scale_x = 0x800;

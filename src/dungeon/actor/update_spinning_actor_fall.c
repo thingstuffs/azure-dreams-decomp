@@ -27,6 +27,7 @@ s32 update_spinning_actor_fall(ActorRecord *animation, ObjectPosition *position,
     s32 state;
     u8 tile_x;
     u8 tile_y;
+    s32 finished;
 
     state = animation->action_phase;
     switch (state) {
@@ -83,15 +84,10 @@ s32 update_spinning_actor_fall(ActorRecord *animation, ObjectPosition *position,
         }
         cycle_map_cell_flags(tile_x, tile_y, force);
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        {
-            u16 saved_angle;
-            s32 finished;
 
-            saved_angle = object->movement_facing;
-            finished = 1;
-            object->facing = saved_angle;
-            return finished;
-        }
+        finished = 1;
+        object->facing = object->movement_facing;
+        return finished;
     }
     return 0;
 }

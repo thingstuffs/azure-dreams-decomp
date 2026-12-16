@@ -73,14 +73,10 @@ void update_random_particle_field(FallingParticleFieldSpellBody *self, ObjectPos
         if ((*self->spell.context & 0x80) == 0) {
             return;
         }
-        {
-            ObjectPosition *copy_page;
-            *output_data = view_reference_entity;
-            copy_page = &view_reference_entity;
-            self->unk_10 = copy_page->x.w.i;
-            self->unk_12 = copy_page->y.w.i;
-            page_value = ((u16)copy_page->z.w.i);
-        }
+        *output_data = view_reference_entity;
+        self->unk_10 = view_reference_entity.x.w.i;
+        self->unk_12 = view_reference_entity.y.w.i;
+        page_value = ((u16)view_reference_entity.z.w.i);
         self->unk_0C = 0x3C;
         self->spell.phase++;
         self->unk_14 = page_value;
@@ -160,15 +156,11 @@ void update_random_particle_field(FallingParticleFieldSpellBody *self, ObjectPos
     if (countdown > 0) {
         return;
     }
-    {
-        u16 effect_flags;
-        value = (s16)self->unk_0E;
-        effect_flags = self->unk_0E;
-        if ((value & 0x8000) != 0) {
-            value = effect_flags & 0x7FFF;
-            self->unk_0E = value;
-            return;
-        }
+    value = (s16)self->unk_0E;
+    if ((value & 0x8000) != 0) {
+        value = self->unk_0E & 0x7FFF;
+        self->unk_0E = value;
+        return;
     }
     g_dungeon_status.active_actor = 0;
     NODE_HEADER(self)->flags |= NODE_REMOVE;
@@ -232,6 +224,8 @@ void drop_particle_to_terrain_and_spawn_impact(FallingParticleEffectBody *effect
         effect->pos_z.w.i = surface_height;
         impact_effect = allocate_list_node(0x312, &scene_object_list_anchor.next);
         if (impact_effect != 0) {
+            SpriteSourceEntry *animation;
+
             impact_effect->update_callback = &D_80024928;
             impact_body = NODE_BODY(impact_effect);
             impact_body->owner = effect->owner;
@@ -243,19 +237,16 @@ void drop_particle_to_terrain_and_spawn_impact(FallingParticleEffectBody *effect
             impact_sprite->scale_y = 0x500;
             impact_sprite->scale_x = 0x500;
             impact_sprite->flags = (u16) (impact_sprite->flags | 0xC);
-            {
-                SpriteSourceEntry *animation;
 
-                if (rand() & 1) {
-                    animation = &rising_sprite_entries;
-                } else {
-                    animation = &moving_sprite_entries;
-                }
-                impact_sprite->frame_entry = animation;
-                impact_sprite->source = animation->source;
-                impact_sprite->frame_index = 0;
-                impact_sprite->frame_ticks = 0;
+            if (rand() & 1) {
+                animation = &rising_sprite_entries;
+            } else {
+                animation = &moving_sprite_entries;
             }
+            impact_sprite->frame_entry = animation;
+            impact_sprite->source = animation->source;
+            impact_sprite->frame_index = 0;
+            impact_sprite->frame_ticks = 0;
         }
         effect->unk_4C = (s16) ((u16) effect->unk_4C + 1);
         return;

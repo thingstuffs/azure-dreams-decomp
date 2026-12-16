@@ -10,6 +10,9 @@
 /* Initialize two child objects, blink their color, and ease their positions toward active or resting targets. */
 void update_minigame_child_positions(PairedIndicators *state)
 {
+    s32 second_pos;
+    s32 rest_distance;
+    s32 abs_rest_distance;
     ObjectNodeHeader *child_obj;
     IndicatorChild *child_state;
     s32 kind;
@@ -106,20 +109,12 @@ void update_minigame_child_positions(PairedIndicators *state)
         return;
     }
 
-    {
-        s32 first_step = (-0x60 - state->first_z) >> 1;
-        s32 second_step = (-0x60 - state->second_z) >> 1;
-        s32 second_pos;
-        s32 rest_distance;
-        s32 abs_rest_distance;
-
-        state->first_z = (u16)state->first_z + first_step;
-        second_pos = (u16)state->second_z + second_step;
-        state->second_z = second_pos;
-        abs_rest_distance = abs((s16)second_pos + 0x60);
-        if (abs_rest_distance < 2) {
-            state->flags |= 1;
-        }
+    state->first_z = (u16)state->first_z + ((-0x60 - state->first_z) >> 1);
+    second_pos = (u16)state->second_z + ((-0x60 - state->second_z) >> 1);
+    state->second_z = second_pos;
+    abs_rest_distance = abs((s16)second_pos + 0x60);
+    if (abs_rest_distance < 2) {
+        state->flags |= 1;
     }
 
     return;

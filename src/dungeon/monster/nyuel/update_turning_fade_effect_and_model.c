@@ -79,6 +79,7 @@ void update_turning_fade_effect_and_model(ActorRecord *sequence, ObjectPosition 
     S_801749A8_2 *object;
     SpriteFrameState *sprite;
     ActorRecord *replacement;
+    u8 *facing_frames;
 
     object = ((struct S_8003E2D8 *)&g_game_work);
     state = sequence->action_phase;
@@ -192,11 +193,9 @@ void update_turning_fade_effect_and_model(ActorRecord *sequence, ObjectPosition 
             target->facing;
         replacement = target->target;
         sprite = NODE_HEADER(replacement)->sprite;
-        {
-            u8 *facing_frames = sprite->frameTable;
-            select_indirect_table_entry(sprite, facing_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle
-                + (s16) replacement->facing + 0x100) >> 9) & 7], sprite->frame_index);
-        }
+        facing_frames = sprite->frameTable;
+        select_indirect_table_entry(sprite, facing_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle
+            + (s16) replacement->facing + 0x100) >> 9) & 7], sprite->frame_index);
         sprite->flags = (u16) (sprite->flags & 0xFFFE);
     case 8:
         ticks_left = sequence->action_timer - 1;

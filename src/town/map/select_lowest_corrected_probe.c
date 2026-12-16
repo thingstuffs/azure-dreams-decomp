@@ -50,6 +50,8 @@ loop:
             probe.work.z = origin->z - (radius * 2);
             find_min_qualifying_plane_height_at(&probe.work, &probe.item, radius);
             if (sign_of_q12_dot_product((s32)(items), item_index, probe.item) < 0) {
+                s32 dot_xy;
+
                 coeffs = probe.item;
                 offset_x = offset->x;
                 neg_x = -offset_x;
@@ -61,11 +63,8 @@ loop:
                 neg_y = -offset->y;
                 if (neg_y < 0)
                     neg_y += trunc_bias;
-                {
-                    s32 dot_xy;
-                    dot_xy = product_x + coeff_y * (neg_y >> 16);
-                    correction = dot_xy / coeffs->z;
-                }
+                dot_xy = product_x + coeff_y * (neg_y >> 16);
+                correction = dot_xy / coeffs->z;
             } else {
                 correction = 0;
             }

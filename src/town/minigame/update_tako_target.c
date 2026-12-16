@@ -95,19 +95,17 @@ void update_tako_target(TakoChildBody *entity, ObjectPosition *motion, SpriteFra
 
     case 3:
         if (motion->z.v <= 0x7fffff) {
-            {
-                s32 height = motion->z.v + motion->velocity_z.v;
-                motion->z.v = height;
-                if (height <= 0x3fffff) {
-                    for (particles_left = 3; particles_left >= 0; particles_left--) {
-                        random_value = rand();
-                        particle_x = random_value & 0xff;
-                        particle_x -= 128;
-                        particle_x <<= 14;
-                        particle_x += 0x5600000;
-                        random_value = rand();
-                        create_tinted_animated_particle(0x808080, particle_x, motion->y.v + 0x80000, (random_value & 0xf) << 16);
-                    }
+            s32 height = motion->z.v + motion->velocity_z.v;
+            motion->z.v = height;
+            if (height <= 0x3fffff) {
+                for (particles_left = 3; particles_left >= 0; particles_left--) {
+                    random_value = rand();
+                    particle_x = random_value & 0xff;
+                    particle_x -= 128;
+                    particle_x <<= 14;
+                    particle_x += 0x5600000;
+                    random_value = rand();
+                    create_tinted_animated_particle(0x808080, particle_x, motion->y.v + 0x80000, (random_value & 0xf) << 16);
                 }
             }
             break;

@@ -59,6 +59,7 @@ void handle_carrying_player_input(ActorRecord *object, ObjectPosition *aux_entit
     SpriteFrameState *call_arg;
     ActionLogEntry *record;
     DungeonItemEntry *looked_up;
+    DungeonItemEntry *fourth;
 
     if (object->action_id != 0xE) {
         if (object->unk_A0.parts.high & 0x100) {
@@ -98,15 +99,16 @@ void handle_carrying_player_input(ActorRecord *object, ObjectPosition *aux_entit
         return;
     }
     if (!(flags1C & ACTOR_CARRYING)) {
+        ActorActionHandler callback;
+        u8 *table;
+
         call_arg = sprite;
-        {
-            ActorActionHandler callback = handle_player_input;
-            u8 *table = (u8 *) &player_wait_frames;
-            object->unk_8C.handler = callback;
-            call_arg->frameTable = table;
-            set_sprite_animation_frame(call_arg, *((u8 *) (((s32) (g_game_work.view.camera_rotation.parts.viewAngle + (entity->facing)
-                + 0x100) >> 9) & 7) + (u32) table), 0, 1);
-        }
+        callback = handle_player_input;
+        table = (u8 *) &player_wait_frames;
+        object->unk_8C.handler = callback;
+        call_arg->frameTable = table;
+        set_sprite_animation_frame(call_arg, *((u8 *) (((s32) (g_game_work.view.camera_rotation.parts.viewAngle + (entity->facing)
+            + 0x100) >> 9) & 7) + (u32) table), 0, 1);
         return;
     }
     if ((((PlayerRecord *)object)->unk_124 != 0) && (((can_entity_gain_level(entity) << 0x10) == 0)
@@ -141,25 +143,22 @@ void handle_carrying_player_input(ActorRecord *object, ObjectPosition *aux_entit
                     expected_facing = ((u8)expected_facing) << 9;
                     entity->facing = facing_bits;
                     if (facing_bits != expected_facing) {
+                        s32 normalized;
+                        s32 step;
                         s32 signed_target;
                         s32 diff;
-                        {
-                            s32 normalized;
-                            if (facing & 0x800) {
-                                normalized = facing_bits | 0xF800;
-                            } else {
-                                normalized = facing & 0x7FF;
-                            }
-                            entity->facing = normalized;
+                        if (facing & 0x800) {
+                            normalized = facing_bits | 0xF800;
+                        } else {
+                            normalized = facing & 0x7FF;
                         }
-                        {
-                            if (target_facing & 0x800) {
-                                diff = target_facing | 0xF800;
-                            } else {
-                                diff = target_facing & 0x7FF;
-                            }
-                            target_facing = diff;
+                        entity->facing = normalized;
+                        if (target_facing & 0x800) {
+                            diff = target_facing | 0xF800;
+                        } else {
+                            diff = target_facing & 0x7FF;
                         }
+                        target_facing = diff;
                         facing_bits = (u32) target_facing << 16;
                         signed_target = facing_bits >> 16;
                         diff = entity->facing;
@@ -171,18 +170,15 @@ void handle_carrying_player_input(ActorRecord *object, ObjectPosition *aux_entit
                         if (diff >= 0x801) {
                             entity->facing = ((target_facing & ~0xFFF) | (facing_bits & 0xFFF));
                         }
-                        {
-                            s32 step;
-                            step = entity->facing;
-                            facing_bits = ((u16)entity->facing);
-                            step = signed_target < step;
-                            if (step) {
-                                step = facing_bits - 0x200;
-                            } else {
-                                step = facing_bits + 0x200;
-                            }
-                            entity->facing = step;
+                        step = entity->facing;
+                        facing_bits = ((u16)entity->facing);
+                        step = signed_target < step;
+                        if (step) {
+                            step = facing_bits - 0x200;
+                        } else {
+                            step = facing_bits + 0x200;
                         }
+                        entity->facing = step;
                         read_monster_script_entry();
                         call_arg = sprite;
                         call_arg->frameTable = player_carry_frames;
@@ -225,11 +221,8 @@ void handle_carrying_player_input(ActorRecord *object, ObjectPosition *aux_entit
                         slot = record->payload;
                         slot &= 0x60;
                         slot >>= 5;
-                        {
-                            DungeonItemEntry *fourth;
-                            fourth = ((FamiliarItemSlotView *)(((slot * 4) + (u8 *)object)))->item;
-                            request_familiar_deployment_change(object, aux_entity, sprite, fourth, slot);
-                        }
+                        fourth = ((FamiliarItemSlotView *)(((slot * 4) + (u8 *)object)))->item;
+                        request_familiar_deployment_change(object, aux_entity, sprite, fourth, slot);
                         return;
                     case 0x70:
                         data_70 = record->payload;
@@ -298,6 +291,8 @@ void handle_carrying_player_input(ActorRecord *object, ObjectPosition *aux_entit
                 if ((((u32)held_D_80083160->buttons) & 0x10) || !(((u32)held_D_80083160->buttons) & 3)
                     || (begin_familiar_command_selection((PlayerRecord *)object, aux_entity, sprite, (((u32) ((u32)held_D_80083160->buttons) >> 1) ^ 1) & 1, 0)
                     == 0)) {
+                    s32 flag40;
+
                     new_facing = resolve_player_input_facing(object->unk_9E, &object->unk_A0.parts.high,
                         &entity->facing);
                     if (new_facing != 0xFFF) {
@@ -323,25 +318,22 @@ void handle_carrying_player_input(ActorRecord *object, ObjectPosition *aux_entit
                         begin_player_wait_turn(object, aux_entity, sprite, entity);
                         return;
                     }
-                    {
-                        s32 flag40;
 
-                        flags_a2_late = object->unk_A0.parts.high;
-                        flag40 = flags_a2_late & 0x40;
-                        if (flag40) {
-                            flag40 = tail_data_flags & 0x40;
-                            if (flag40 == 0) {
-                                object->unk_A0.parts.high = (u16) (flags_a2_late & 0xFFBF);
-                            }
-                        } else if (tail_data_flags & 0x40) {
-                            if (!(tail_data_flags & 0x20)) {
-                                try_begin_put_down_carried_object(object, aux_entity, sprite, entity);
-                                return;
-                            }
-                            object->action_timer = 6;
-                            begin_throw_carried_object(object, aux_entity, sprite, entity);
+                    flags_a2_late = object->unk_A0.parts.high;
+                    flag40 = flags_a2_late & 0x40;
+                    if (flag40) {
+                        flag40 = tail_data_flags & 0x40;
+                        if (flag40 == 0) {
+                            object->unk_A0.parts.high = (u16) (flags_a2_late & 0xFFBF);
+                        }
+                    } else if (tail_data_flags & 0x40) {
+                        if (!(tail_data_flags & 0x20)) {
+                            try_begin_put_down_carried_object(object, aux_entity, sprite, entity);
                             return;
                         }
+                        object->action_timer = 6;
+                        begin_throw_carried_object(object, aux_entity, sprite, entity);
+                        return;
                     }
                     call_arg = sprite;
                     call_arg->frameTable = player_carry_frames;

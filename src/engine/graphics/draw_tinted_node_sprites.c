@@ -68,7 +68,11 @@ void draw_tinted_node_sprites(u8 *parent, struct CardDisplayNode *node)
     work->corners[0].vz = 0;
 
     for (;;) {
+        ObjectNodeHeader *next_parent;
+
         if (node != 0) {
+            s32 trans_z;
+
             rotation = &work->rotation;
             work->parent_vector.unk0 = node->vector->unk0;
             work->parent_vector.unk4 = node->vector->unk4;
@@ -76,14 +80,12 @@ void draw_tinted_node_sprites(u8 *parent, struct CardDisplayNode *node)
             work->parent_vector.unk8 = node->vector->unk8;
             work->translation.vx = node->block->fields.x + (work->parent_vector.unk4 >> 16);
             work->translation.vy = node->block->fields.y + (s16)work->parent_vector.unk8;
-            {
-                s32 trans_z = node->block->fields.depth + (work->parent_vector.unk8 >> 16);
-                /* BYTES: 2-word packed rotation copy into SVECTOR. */
-                *(u32 *)&work->rotation.vx = work->parent_vector.unk0;
-                /* BYTES: 2-word packed rotation copy into SVECTOR. */
-                *(u32 *)&work->rotation.vz = work->parent_vector.unk4;
-                work->translation.vz = trans_z;
-            }
+            trans_z = node->block->fields.depth + (work->parent_vector.unk8 >> 16);
+            /* BYTES: 2-word packed rotation copy into SVECTOR. */
+            *(u32 *)&work->rotation.vx = work->parent_vector.unk0;
+            /* BYTES: 2-word packed rotation copy into SVECTOR. */
+            *(u32 *)&work->rotation.vz = work->parent_vector.unk4;
+            work->translation.vz = trans_z;
             RotMatrix(rotation, parent_matrix);
             TransMatrix(parent_matrix, &work->translation);
             work->parent_scale.vx = node->block->fields.scale_x;
@@ -174,6 +176,22 @@ void draw_tinted_node_sprites(u8 *parent, struct CardDisplayNode *node)
                     opcode = work->command.code;
                     opcode &= 0xFC;
                     if (opcode == 0x2C) {
+                        u8 tex_u;
+                        s32 screen_x0;
+                        s32 screen_x1;
+                        s32 screen_y2;
+                        u16 tex_page;
+                        u8 tex_u_2;
+                        u8 tex_width;
+                        u8 tex_v;
+                        s32 screen_y0;
+                        u8 tex_v_2;
+                        u8 tex_height;
+                        u32 *ot;
+                        u32 *ot_3;
+                        u8 packet_words;
+                        u8 *packet_end;
+
                         if (work->command.u0 + work->command.width >= 0x100) {
                             work->command.width = work->command.width - 1;
                         }
@@ -184,72 +202,50 @@ void draw_tinted_node_sprites(u8 *parent, struct CardDisplayNode *node)
                         /* BYTES: packed RGB+code word store into POLY_FT4. */
                         *(u32 *)&packet->r0 = work->block.words[0];
                         multiply_rgb_tint_saturated(&packet->r0, &work->parent_tint);
-                        {
-                            u8 tex_u;
-                            s32 screen_x0;
-                            s32 screen_x1;
-                            opcode = work->command.code;
-                            tex_u = work->command.u0;
-                            screen_x0 = packet->x0;
-                            screen_x1 = packet->x1;
-                            packet->code = opcode;
-                            packet->u0 = tex_u;
-                            {
-                                opcode = work->command.clut;
-                                tex_u = work->command.v0;
-                                packet->clut = opcode;
-                                packet->v0 = tex_u;
-                                if (screen_x1 < screen_x0 || screen_x0 != packet->x2) {
-                                    work->command.width = work->command.width - 1;
-                                }
-                            }
+                        opcode = work->command.code;
+                        tex_u = work->command.u0;
+                        screen_x0 = packet->x0;
+                        screen_x1 = packet->x1;
+                        packet->code = opcode;
+                        packet->u0 = tex_u;
+                        opcode = work->command.clut;
+                        tex_u = work->command.v0;
+                        packet->clut = opcode;
+                        packet->v0 = tex_u;
+                        if (screen_x1 < screen_x0 || screen_x0 != packet->x2) {
+                            work->command.width = work->command.width - 1;
                         }
-                        {
-                            u8 tex_u = work->command.u0;
-                            u8 tex_width = work->command.width;
-                            u8 tex_v = work->command.v0;
-                            s32 screen_y0 = packet->y0;
-                            opcode = tex_u + tex_width;
-                            packet->u3 = opcode;
-                            packet->u1 = opcode;
-                            packet->v1 = tex_v;
-                            {
-                                s32 screen_y2;
-                                u16 tex_page;
-                                tex_v = work->command.u0;
-                                screen_y2 = packet->y2;
-                                tex_page = work->command.tpage;
-                                packet->tpage = tex_page;
-                                packet->u2 = tex_v;
-                                if (screen_y2 < screen_y0 || screen_y0 != packet->y1) {
-                                    work->command.height = work->command.height - 1;
-                                }
-                            }
+                        tex_u_2 = work->command.u0;
+                        tex_width = work->command.width;
+                        tex_v = work->command.v0;
+                        screen_y0 = packet->y0;
+                        opcode = tex_u_2 + tex_width;
+                        packet->u3 = opcode;
+                        packet->u1 = opcode;
+                        packet->v1 = tex_v;
+                        tex_v = work->command.u0;
+                        screen_y2 = packet->y2;
+                        tex_page = work->command.tpage;
+                        packet->tpage = tex_page;
+                        packet->u2 = tex_v;
+                        if (screen_y2 < screen_y0 || screen_y0 != packet->y1) {
+                            work->command.height = work->command.height - 1;
                         }
-                        {
-                            u8 tex_v = work->command.v0;
-                            u8 tex_height = work->command.height;
-                            opcode = tex_v + tex_height;
-                            packet->v3 = opcode;
-                            packet->v2 = opcode;
-                        }
-                        {
-                            u32 *ot = (u32 *)((work->block.fields.mode << 2)
-                                    + ((work->parent_depth << 2) + (long)work->ordering_table));
-                            packet->tag = (packet->tag & size_mask) | (*ot & addr_mask);
-                        }
-                        {
-                            u32 *ot = (u32 *)((work->block.fields.mode << 2)
-                                    + ((work->parent_depth << 2) + (long)work->ordering_table));
-                            *ot = (*ot & size_mask) | ((u32)packet & addr_mask);
-                        }
-                        {
-                            u8 packet_words = packet->tag >> 24;
-                            u8 *packet_end;
-                            cmd++;
-                            packet_end = (u8 *)packet + (packet_words << 2);
-                            packet = (POLY_FT4 *)(packet_end + 4);
-                        }
+                        tex_v_2 = work->command.v0;
+                        tex_height = work->command.height;
+                        opcode = tex_v_2 + tex_height;
+                        packet->v3 = opcode;
+                        packet->v2 = opcode;
+                        ot = (u32 *)((work->block.fields.mode << 2)
+                                + ((work->parent_depth << 2) + (long)work->ordering_table));
+                        packet->tag = (packet->tag & size_mask) | (*ot & addr_mask);
+                        ot_3 = (u32 *)((work->block.fields.mode << 2)
+                                + ((work->parent_depth << 2) + (long)work->ordering_table));
+                        *ot_3 = (*ot_3 & size_mask) | ((u32)packet & addr_mask);
+                        packet_words = packet->tag >> 24;
+                        cmd++;
+                        packet_end = (u8 *)packet + (packet_words << 2);
+                        packet = (POLY_FT4 *)(packet_end + 4);
                     } else {
                         packet_count = 1;
                         cmd = apply_command_colors(&work->parent_tint, &work->block, packet, cmd, &work->command, &packet_count);
@@ -257,27 +253,24 @@ void draw_tinted_node_sprites(u8 *parent, struct CardDisplayNode *node)
                         if (packet_count != -1) {
                             s32 stop_count = -1;
                             do {
-                                {
-                                    u32 *ot = (u32 *)((work->block.fields.mode << 2)
-                                            + ((work->parent_depth << 2) + (long)work->ordering_table));
-                                    packet->tag = (packet->tag & size_mask) | (*ot & addr_mask);
-                                }
-                                {
-                                    u32 *ot = (u32 *)((work->block.fields.mode << 2)
-                                            + ((work->parent_depth << 2) + (long)work->ordering_table));
-                                    *ot = (*ot & size_mask) | ((u32)packet & addr_mask);
-                                }
-                                {
-                                    s32 remaining;
-                                    u8 packet_words;
-                                    u8 *packet_end;
-                                    remaining = packet_count;
-                                    packet_words = packet->tag >> 24;
-                                    remaining = remaining - 1;
-                                    packet_end = (u8 *)packet + (packet_words << 2);
-                                    packet = (POLY_FT4 *)(packet_end + 4);
-                                    packet_count = remaining;
-                                }
+                                u32 *ot;
+                                u32 *ot_2;
+                                s32 remaining;
+                                u8 packet_words;
+                                u8 *packet_end;
+
+                                ot = (u32 *)((work->block.fields.mode << 2)
+                                        + ((work->parent_depth << 2) + (long)work->ordering_table));
+                                packet->tag = (packet->tag & size_mask) | (*ot & addr_mask);
+                                ot_2 = (u32 *)((work->block.fields.mode << 2)
+                                        + ((work->parent_depth << 2) + (long)work->ordering_table));
+                                *ot_2 = (*ot_2 & size_mask) | ((u32)packet & addr_mask);
+                                remaining = packet_count;
+                                packet_words = packet->tag >> 24;
+                                remaining = remaining - 1;
+                                packet_end = (u8 *)packet + (packet_words << 2);
+                                packet = (POLY_FT4 *)(packet_end + 4);
+                                packet_count = remaining;
                             } while (packet_count != stop_count);
                         }
                         cmd++;
@@ -286,13 +279,11 @@ void draw_tinted_node_sprites(u8 *parent, struct CardDisplayNode *node)
             }
         }
 
-        {
-            ObjectNodeHeader *next_parent = NODE_HEADER(parent)->chain_next;
-            if (next_parent != 0) {
-                parent = NODE_BODY(next_parent);
-                node = (MenuDisplayNode *)next_parent->sprite;
-                continue;
-            }
+        next_parent = NODE_HEADER(parent)->chain_next;
+        if (next_parent != 0) {
+            parent = NODE_BODY(next_parent);
+            node = (MenuDisplayNode *)next_parent->sprite;
+            continue;
         }
         break;
     }

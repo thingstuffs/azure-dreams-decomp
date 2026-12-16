@@ -302,6 +302,8 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
 
     case 11:
     {
+        s16 timer_2;
+        s32 center_dist;
         u16 flags;
         s32 y;
         s32 x;
@@ -318,24 +320,22 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
         }
         y = motion->y.v;
         motion->y.v = y + ((0x01E00000 - y) >> 1);
-        {
-            s16 timer = object->timer - 1;
+        timer_2 = object->timer - 1;
 
-            object->timer = timer;
-            if (timer == 0) {
-                s32 actor_x;
+        object->timer = timer_2;
+        if (timer_2 == 0) {
+            s32 actor_x;
 
-                sprite->flags &= 0xF7FF;
-                actor_x = motion->x.v;
-                if (actor_x > 0x03A80000) {
-                    motion->velocity_x.v = -0x80000;
-                } else if (actor_x <= 0x0397FFFF) {
-                    motion->velocity_x.v = 0x80000;
-                } else {
-                    effect = snowball_actor_halt_frames;
-                    motion->velocity_x.v = 0;
-                    motion->x.v = 0x03A00000;
-                }
+            sprite->flags &= 0xF7FF;
+            actor_x = motion->x.v;
+            if (actor_x > 0x03A80000) {
+                motion->velocity_x.v = -0x80000;
+            } else if (actor_x <= 0x0397FFFF) {
+                motion->velocity_x.v = 0x80000;
+            } else {
+                effect = snowball_actor_halt_frames;
+                motion->velocity_x.v = 0;
+                motion->x.v = 0x03A00000;
             }
         }
         if ((u32)(motion->x.v - 0x03BC0000) <= 0xC80000) {
@@ -343,25 +343,24 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
         } else {
             motion->z.v = 0x200000;
         }
-        {
-            s32 center_dist;
 
-            center_dist = motion->x.v;
-            center_dist = center_dist - 0x03A00000;
-            center_dist = abs(center_dist);
-            if (center_dist <= 0x80000 && (s16)object->timer < 0) {
-                actor->flags |= 2;
-                motion->velocity_z.v = 0;
-                motion->velocity_y.v = 0;
-                motion->velocity_x.v = 0;
-                object->state = 0;
-            }
+        center_dist = motion->x.v;
+        center_dist = center_dist - 0x03A00000;
+        center_dist = abs(center_dist);
+        if (center_dist <= 0x80000 && (s16)object->timer < 0) {
+            actor->flags |= 2;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
+            object->state = 0;
         }
     }
         break;
 
     case 0xFF:
     {
+        s16 best_score;
+        s32 zero;
         s32 score_total;
         s16 *score_table;
         s16 *score_entry;
@@ -376,20 +375,18 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
             index--;
         } while (index >= 0);
 
-        {
-            s16 best_score = GAME_STATE->snowball_best_score;
-            s32 zero = 0;
+        best_score = GAME_STATE->snowball_best_score;
+        zero = 0;
 
-            if (best_score < score_total || score_total == 0x40) {
-                sound_set_cd_cue_parameters(zero, 0x2C3D, 0x01000001, 0x01000271);
-                SD_Call(0x300);
-                GAME_STATE->snowball_best_score = score_total;
-                set_resident_bit(0x5DA);
-            } else {
-                sound_set_cd_cue_parameters(zero, 0x2C3D, zero, 0x01000290);
-                SD_Call(0x300);
-                clear_resident_bit(0x5DA);
-            }
+        if (best_score < score_total || score_total == 0x40) {
+            sound_set_cd_cue_parameters(zero, 0x2C3D, 0x01000001, 0x01000271);
+            SD_Call(0x300);
+            GAME_STATE->snowball_best_score = score_total;
+            set_resident_bit(0x5DA);
+        } else {
+            sound_set_cd_cue_parameters(zero, 0x2C3D, zero, 0x01000290);
+            SD_Call(0x300);
+            clear_resident_bit(0x5DA);
         }
         effect = snowball_actor_walk_frames;
         motion->velocity_y.v = 0x80000;

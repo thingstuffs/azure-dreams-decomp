@@ -108,19 +108,15 @@ top:
                 update_actor_status_and_mp(actor);
                 return 0;
             }
-            {
-                s16 *angle_base;
 
-                if (old_sequence == sequence) {
-                    break;
-                }
-                angle_base = &g_game_work.view.camera_rotation.parts.viewAngle;
-                frame_slot = &aux->frameTable;
-                *frame_slot = sequence;
-                sequence_index = ((*angle_base + actor->facing + 0x100) >> 9) & 7;
-                sequence_index += (long)sequence;
-                select_sprite_entry(aux, *(u8 *)sequence_index, 0);
+            if (old_sequence == sequence) {
+                break;
             }
+            frame_slot = &aux->frameTable;
+            *frame_slot = sequence;
+            sequence_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
+            sequence_index += (long)sequence;
+            select_sprite_entry(aux, *(u8 *)sequence_index, 0);
             break;
 
         case 0xF8:

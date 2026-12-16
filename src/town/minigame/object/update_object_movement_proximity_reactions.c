@@ -45,10 +45,8 @@ void update_object_movement_proximity_reactions(TakoProjectileBody *state, Objec
             sprite->color.c.r = 0xFF;
             remaining = 3;
 loop_0:
-            {
-                create_randomized_trail_particle(position);
-                remaining--;
-            }
+            create_randomized_trail_particle(position);
+            remaining--;
             if (remaining >= 0)
                 goto loop_0;
             break;

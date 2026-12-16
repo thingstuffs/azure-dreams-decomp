@@ -50,11 +50,8 @@ s32 load_sound_set(s16 state_index)
 
         Control_CD(6, state_entry->field4, 0);
         DrawSync(0);
-        {
-            void *state_callback = state_entry->field0;
-            gpu_scratch_write_pointer = gpu_scratch_buffer_base;
-            Control_CD(6, state_callback, 0);
-        }
+        gpu_scratch_write_pointer = gpu_scratch_buffer_base;
+        Control_CD(6, state_entry->field0, 0);
         sound_stream_state_index = (s8)state_index;
         drain_cd_command_queue();
         set_sound_payload_slot(gpu_scratch_buffer_base);

@@ -31,16 +31,15 @@ s32 install_progress_interaction_or_apply(S_800178B4_0 *menu, s32 index) {
     S_800178B4_2 *slot;
 
     if ((get_script_flag_mask(F_sbs04_pad03) == 0) && (check_progress_interaction_accepted() != 0)) {
+        SceneHandler3 handler;
+        s32 slot_addr;
+
         set_script_flag_bit(F_sbs04_pad03);
         offset = index * 0x10;
-        {
-            SceneHandler3 handler;
-            s32 slot_addr;
 
-            slot_addr = offset + menu->unk_10;
-            handler = select_interaction_result_with_refresh;
-            ((S_800178B4_1 *)slot_addr)->handler = handler;
-        }
+        slot_addr = offset + menu->unk_10;
+        handler = select_interaction_result_with_refresh;
+        ((S_800178B4_1 *)slot_addr)->handler = handler;
         slot = offset + menu->unk_10;
         slot->unk_08 = &D_8001B718;
         mark_progress_state_ready();

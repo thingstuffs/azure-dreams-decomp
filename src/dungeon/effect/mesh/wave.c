@@ -373,6 +373,8 @@ void draw_wave_distorted_sprite(WaveScreenOrigin *screen_pos, ParticleState *wav
 void draw_wave_sprite_in_draw_area(ParticleState *wave, void *context, GpuRect *restore_area, Pair16 *draw_pos,
                    u32 clear_area, s32 draw_option)
 {
+    s32 signed_option;
+    GpuContext *tail_state;
     WaveScreenOrigin pos;
     u16 clear_enabled;
     GpuContext *state;
@@ -404,10 +406,8 @@ void draw_wave_sprite_in_draw_area(ParticleState *wave, void *context, GpuRect *
     }
     pos.y = y;
 
-    {
-        s32 signed_option = (s16)saved_option;
-        draw_wave_distorted_sprite(&pos, wave, context, ordering_table, signed_option);
-    }
+    signed_option = (s16)saved_option;
+    draw_wave_distorted_sprite(&pos, wave, context, ordering_table, signed_option);
 
     if (clear_enabled != 0) {
         SpriteClipFillPacket *clear_packet;
@@ -430,14 +430,10 @@ void draw_wave_sprite_in_draw_area(ParticleState *wave, void *context, GpuRect *
                                 ((u32)clear_packet & 0x00FFFFFF);
     }
 
-    {
-        GpuContext *tail_state;
-
-        tail_state = state_ptr[0];
-        packet = tail_state->packetCursor;
-        tail_state->packetCursor = packet + 1;
-        SetDrawArea(packet, restore_area);
-    }
+    tail_state = state_ptr[0];
+    packet = tail_state->packetCursor;
+    tail_state->packetCursor = packet + 1;
+    SetDrawArea(packet, restore_area);
     packet->tag = (packet->tag & 0xFF000000) |
                      (*ordering_table & 0x00FFFFFF);
     *ordering_table = (*ordering_table & 0xFF000000) |
@@ -1082,6 +1078,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
 
     case 2:
     {
+        s32 scale_y_2;
         s32 random_bits;
         s32 hit_result;
         s16 pulse_ticks;
@@ -1117,22 +1114,19 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
             render_data->color.c.r = 0;
             return;
         }
-        {
-            s32 scale_y;
-            angle = render_data->angle_z;
-            angle += 0x400;
-            if (angle >= 0x1001) {
-                angle -= 0x1000;
-            }
-            render_data->angle_z = angle;
-            shrinking = self->shrinking;
-            if (shrinking == 0) {
-                render_data->scale_x += self->pulse_step;
-                render_data->scale_y += self->pulse_step;
-            } else {
-                render_data->scale_x -= self->pulse_step;
-                render_data->scale_y -= self->pulse_step;
-            }
+        angle = render_data->angle_z;
+        angle += 0x400;
+        if (angle >= 0x1001) {
+            angle -= 0x1000;
+        }
+        render_data->angle_z = angle;
+        shrinking = self->shrinking;
+        if (shrinking == 0) {
+            render_data->scale_x += self->pulse_step;
+            render_data->scale_y += self->pulse_step;
+        } else {
+            render_data->scale_x -= self->pulse_step;
+            render_data->scale_y -= self->pulse_step;
         }
         pulse_ticks = self->pulse_ticks + 1;
         self->pulse_ticks = pulse_ticks;
@@ -1370,11 +1364,9 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
     }
 
     case 5:
-    {
         if (self->timed_wave_done == 0) {
             return;
         }
-    }
 
         self->effect.phase++;
         self->timer = 0;

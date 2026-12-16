@@ -126,19 +126,21 @@ void advance_shop_item_panel(RisingScorePanel *object, ObjectPosition *position,
                 position_base = 0x05600000;
                 case_3_height = 0x80000;
                 for (; i >= 0; i--) {
+                    u32 colour;
+                    s32 pos_x;
+                    u32 spin;
+
                     x = func_80071494() & 0xFF;
                     x -= 0x80;
                     x <<= 14;
                     x += position_base;
                     random = func_80071494();
-                    {
-                        u32 colour = 0x00808080;
-                        s32 pos_x = x;
-                        u32 spin = (random & 0xF) << 16;
-                        height_raw = position->y.v;
-                        height3 = height_raw + case_3_height;
-                        create_object_position_configures_color(colour, pos_x, height3, spin);
-                    }
+                    colour = 0x00808080;
+                    pos_x = x;
+                    spin = (random & 0xF) << 16;
+                    height_raw = position->y.v;
+                    height3 = height_raw + case_3_height;
+                    create_object_position_configures_color(colour, pos_x, height3, spin);
                 }
             }
         } else {

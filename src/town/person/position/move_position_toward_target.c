@@ -20,27 +20,18 @@ void move_position_toward_target(TownObjectRecord *work, ObjectPosition *positio
         pos->y.v = work->target_y << 16;
         apply_object_setup_and_update(work, pos, sprite);
     } else {
-        {
-            s32 current_x;
+        s32 current_x;
+        s32 current_y;
 
-            current_x = pos->x.v;
-            pos->x.v = current_x +
-                ((work->target_x << 16) - current_x) / remaining;
-        }
-        {
-            s32 current_y;
+        current_x = pos->x.v;
+        pos->x.v = current_x +
+            ((work->target_x << 16) - current_x) / remaining;
 
-            current_y = pos->y.v;
-            *&pos->y.v = current_y +
-                ((work->target_y << 16) - current_y) / work->timer;
-        }
+        current_y = pos->y.v;
+        *&pos->y.v = current_y +
+            ((work->target_y << 16) - current_y) / work->timer;
     }
 
-    {
-        u16 height;
-
-        height = *&pos->z.w.i;
-        pos->z.w.i = height - 0x40;
-    }
+    pos->z.w.i = (*&pos->z.w.i) - 0x40;
     pos->z.w.i = get_clamped_transform_coordinate(pos);
 }

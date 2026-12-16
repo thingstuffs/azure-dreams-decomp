@@ -112,29 +112,28 @@ void end_status_effect_message(ActorRecord *actor, s16 action) {
         if (actor->species != 0) {
             spawn_mode = 1;
             if (actor->species == MONSTER_FROG) {
+            u8 *resource;
+            int tile_x_2;
+            int tile_y_2;
+            int attach_owner;
+
             child = NODE_HEADER(actor)->sprite;
             entity_flags = actor->flags14;
             actor->species = actor->unk_A8;
             if (entity_flags & 0x4000) {
                 spawn_mode = 3;
             }
-            {
-                u8 *resource = find_or_retain_sprite_resource_slot(actor->species, spawn_mode);
-                tile_mask = 0x3000;
-                {
-                    actor->flags1C |= ((u32)(0x10000));
-                }
-                spawn_result = resource;
-            }
+            resource = find_or_retain_sprite_resource_slot(actor->species, spawn_mode);
+            tile_mask = 0x3000;
+            actor->flags1C |= ((u32)(0x10000));
+            spawn_result = resource;
             is_registered = (actor->flags14 >> 14) & 1;
-            {
-                int tile_x = child->tile_x;
-                int tile_y = child->tile_y;
-                if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-                    tile_mask = 0x300;
-                }
-                update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);
+            tile_x_2 = child->tile_x;
+            tile_y_2 = child->tile_y;
+            if (actor->flags1C & ACTOR_PLAYER_SIDE) {
+                tile_mask = 0x300;
             }
+            update_map_cell_flags_with_item_limit(tile_x_2, tile_y_2, tile_mask);
             set_troll_spawn_variant_code(actor);
 
             create_entity = load_monster_code_module(actor->species, spawn_result, 1);
@@ -167,30 +166,28 @@ void end_status_effect_message(ActorRecord *actor, s16 action) {
                 *(ActorRecord **)(slot_base + 0xAC) = spawn_result_2;
             }
 
-            {
-                int attach_owner = has_owner;
-                if (attach_owner) {
-                    ActorRecord *owned_ent = spawn_result_2;
-                    PlayerRecord *owner_data;
-                    owner_data = (PlayerRecord *)dungeon_actor_ring_anchor;
-                    owner_data->unk_124 = spawn_result_2;
-                    spawn_result_2->target = &owner_data->actor;
-                    spawn_result_2->flags1C |= ACTOR_LIFTED;
-                    /*
-                     * BUG: the lifted replacement shares Koh's tile. This lift setup clears that tile again
-                     * after the constructor marked it occupied. Reattach without clearing Koh's occupancy.
-                     * Found and documented by the Azure Dreams community
-                     * (adrando.com/guide/bugs.html).
-                     */
-                    begin_actor_move_to_target_facing(owned_ent, NODE_HEADER(spawn_result_2)->position,
-                        NODE_HEADER(spawn_result_2)->sprite, spawn_result_2);
-                    update_actor_transform_from_parent(spawn_result_2, NODE_HEADER(spawn_result_2)->position,
-                        NODE_HEADER(spawn_result_2)->sprite, spawn_result_2);
-                } else {
-                    if (spawn_result_2->mp == 0) {
-                        g_dungeon_status.activity_counts.parts.pending_action_count += 1;
-                        spawn_result_2->flags1C &= ~ACTOR_MP_EMPTY;
-                    }
+            attach_owner = has_owner;
+            if (attach_owner) {
+                ActorRecord *owned_ent = spawn_result_2;
+                PlayerRecord *owner_data;
+                owner_data = (PlayerRecord *)dungeon_actor_ring_anchor;
+                owner_data->unk_124 = spawn_result_2;
+                spawn_result_2->target = &owner_data->actor;
+                spawn_result_2->flags1C |= ACTOR_LIFTED;
+                /*
+                 * BUG: the lifted replacement shares Koh's tile. This lift setup clears that tile again
+                 * after the constructor marked it occupied. Reattach without clearing Koh's occupancy.
+                 * Found and documented by the Azure Dreams community
+                 * (adrando.com/guide/bugs.html).
+                 */
+                begin_actor_move_to_target_facing(owned_ent, NODE_HEADER(spawn_result_2)->position,
+                    NODE_HEADER(spawn_result_2)->sprite, spawn_result_2);
+                update_actor_transform_from_parent(spawn_result_2, NODE_HEADER(spawn_result_2)->position,
+                    NODE_HEADER(spawn_result_2)->sprite, spawn_result_2);
+            } else {
+                if (spawn_result_2->mp == 0) {
+                    g_dungeon_status.activity_counts.parts.pending_action_count += 1;
+                    spawn_result_2->flags1C &= ~ACTOR_MP_EMPTY;
                 }
             }
             actor->flags14 |= 0x20000000;

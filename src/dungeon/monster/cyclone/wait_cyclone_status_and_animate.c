@@ -105,20 +105,15 @@ void wait_cyclone_status_and_animate(ActorRecord *body, ObjectPosition *position
                 break;
             }
             if ((has_pending_actor_or_turn_action(actor) << 16) != 0) {
+                void *previous_body;
+                ActorRecord *previous_actor;
                 ActorRecord *owner = primary_actor_record;
 
-                {
-                    ObjectNodeHeader *previous_node;
-                    void *previous_body;
-                    ActorRecord *previous_actor;
-
-                    previous_node = owner->previous_actor_header;
-                    previous_body = NODE_BODY(previous_node);
-                    previous_actor = previous_body;
-                    if ((check_entity_relation(actor,
-                            previous_actor) << 16) != 0) {
-                        break;
-                    }
+                previous_body = NODE_BODY(owner->previous_actor_header);
+                previous_actor = previous_body;
+                if ((check_entity_relation(actor,
+                        previous_actor) << 16) != 0) {
+                    break;
                 }
             }
             update_actor_status_and_mp(actor);

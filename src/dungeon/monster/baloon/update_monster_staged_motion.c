@@ -27,6 +27,8 @@ extern ActorDirectionStep baloon_motion_direction_vectors[8];
  * actor. */
 void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
+    ObjectNodeHeader *tracked_actor;
+    s32 tile_flags;
     ActorDirectionStep direction;
     ActorDirectionStep direction_table[8];
     s16 facing_angle;
@@ -42,6 +44,13 @@ void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, Spr
     s32 direction_index;
     u8 tile_x;
     u8 tile_y;
+    u8 *animation_table;
+    u16 state_or_height;
+    s32 height_offset_2;
+    s32 original_angle;
+    u8 *direction_entry;
+    s16 angle;
+    s32 radial_speed;
 
     __builtin_memcpy(direction_table, baloon_motion_direction_vectors, sizeof(direction_table));
 
@@ -59,29 +68,22 @@ void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, Spr
             facing_angle += 0x200;
         } while (facing_angle < 0x1000);
 
-        {
-            u8 *animation_table = baloon_hop_frames;
-            (sprite->frameTable) = animation_table;
-            direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9 & 7;
-            select_sprite_entry(sprite, animation_table[direction_index], 0);
-            body->action_state_flags |= 8;
-            actor->flags1C &= 0xFFFBFFFF;
-            body->height_offset.parts.high += actor->ground_height;
-            actor->ground_height = 0;
-        }
-        {
-            u16 next_state = body->action_phase;
-            u16 state_or_height;
-            s32 height_offset = (u16)body->height_offset.parts.high;
-            s32 *sound_flags = &dungeon_floor_flags;
-            body->unk_A0.value = 0;
-            body->action_phase = next_state + 1;
-            state_or_height = ((u16) motion->z.w.i);
-            state_or_height += height_offset;
-            body->unk_B4.halves.high = state_or_height;
-            *sound_flags |= 0x40;
-            play_sound_if_enabled(0x807);
-        }
+        animation_table = baloon_hop_frames;
+        (sprite->frameTable) = animation_table;
+        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9 & 7;
+        select_sprite_entry(sprite, animation_table[direction_index], 0);
+        body->action_state_flags |= 8;
+        actor->flags1C &= 0xFFFBFFFF;
+        body->height_offset.parts.high += actor->ground_height;
+        actor->ground_height = 0;
+        height_offset_2 = (u16)body->height_offset.parts.high;
+        body->unk_A0.value = 0;
+        body->action_phase = body->action_phase + 1;
+        state_or_height = ((u16) motion->z.w.i);
+        state_or_height += height_offset_2;
+        body->unk_B4.halves.high = state_or_height;
+        dungeon_floor_flags |= 0x40;
+        play_sound_if_enabled(0x807);
 
     case 1:
         body->action_timer = 0;
@@ -134,38 +136,29 @@ void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, Spr
             sprite->angle_z -= 0x1000;
         }
 
-        {
-            s16 angle;
-            s32 radial_speed;
-
-            angle = sprite->angle_z;
-            angle -= 0x400;
-            if (angle < 0) {
-                angle += 0x1000;
-            }
-            angle = (s16)angle;
-
-            trig_value = rcos(angle);
-            scaled_speed = body->unk_AC.halves.high * trig_value;
-            {
-                s32 original_angle = angle;
-
-                radial_speed = scaled_speed << 4;
-                trig_value = rsin(original_angle);
-            }
-
-            scaled_speed = body->unk_AC.halves.high * trig_value;
-            {
-                u8 *direction_entry = (u8 *)direction_table;
-                direction.x = direction_table[((actor->facing - 0x400) >> 9) & 7].x;
-                direction_entry += ((actor->facing - 0x400) >> 7) & 0x1C;
-                direction.y = ((ActorDirectionStep *)direction_entry)->y;
-
-                body->height_offset.value += scaled_speed << 4;
-                motion->velocity_x.v = (direction.x * radial_speed) >> 4;
-                motion->velocity_y.v = (direction.y * radial_speed) >> 4;
-            }
+        angle = sprite->angle_z;
+        angle -= 0x400;
+        if (angle < 0) {
+            angle += 0x1000;
         }
+        angle = (s16)angle;
+
+        trig_value = rcos(angle);
+        scaled_speed = body->unk_AC.halves.high * trig_value;
+        original_angle = angle;
+
+        radial_speed = scaled_speed << 4;
+        trig_value = rsin(original_angle);
+
+        scaled_speed = body->unk_AC.halves.high * trig_value;
+        direction_entry = (u8 *)direction_table;
+        direction.x = direction_table[((actor->facing - 0x400) >> 9) & 7].x;
+        direction_entry += ((actor->facing - 0x400) >> 7) & 0x1C;
+        direction.y = ((ActorDirectionStep *)direction_entry)->y;
+
+        body->height_offset.value += scaled_speed << 4;
+        motion->velocity_x.v = (direction.x * radial_speed) >> 4;
+        motion->velocity_y.v = (direction.y * radial_speed) >> 4;
 
         if ((body->action_timer++) < 0x2D) {
             return;
@@ -254,26 +247,21 @@ void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, Spr
         return;
     }
 
-    {
-        ObjectNodeHeader *tracked_actor;
-        s32 tile_flags;
-
-        tracked_actor = g_dungeon_status.pending_display_owner;
-        if (tracked_actor == NODE_HEADER(actor)) {
-            g_dungeon_status.pending_display_owner = (void *)((unsigned long)tracked_actor & ~0x80000000UL);
-        }
-        distribute_experience_and_report_gains(actor);
-        detach_record_and_update_slot_state(actor);
-        tile_x = sprite->tile_x;
-        tile_y = sprite->tile_y;
-        if (actor->flags1C & 0x2000) {
-            tile_flags = 0x300;
-        } else {
-            tile_flags = 0x3000;
-        }
-        update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_flags);
-        unlink_entity_node(actor);
-        NODE_HEADER(actor)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    tracked_actor = g_dungeon_status.pending_display_owner;
+    if (tracked_actor == NODE_HEADER(actor)) {
+        g_dungeon_status.pending_display_owner = (void *)((unsigned long)tracked_actor & ~0x80000000UL);
     }
+    distribute_experience_and_report_gains(actor);
+    detach_record_and_update_slot_state(actor);
+    tile_x = sprite->tile_x;
+    tile_y = sprite->tile_y;
+    if (actor->flags1C & 0x2000) {
+        tile_flags = 0x300;
+    } else {
+        tile_flags = 0x3000;
+    }
+    update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_flags);
+    unlink_entity_node(actor);
+    NODE_HEADER(actor)->flags |= NODE_REMOVE;
+    object_flag_block.flags |= OBJECT_REMOVE_PENDING;
 }

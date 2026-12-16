@@ -57,15 +57,13 @@ void choose_tyrant_move_direction(ActorRecord *move_work, ObjectPosition *entry_
                 actor->movement_queue_state &= 0x7F;
                 return;
             }
-            {
-                turn_flags = actor->flags14;
+            turn_flags = actor->flags14;
 
-                if (!(turn_flags & 0x80000000)) {
-                    actor->flags14 = turn_flags | 0x80000000;
-                    turn_limit = generate_random_value();
-                    current_angle = (u16)actor->facing + ((turn_limit & 7) << 9);
-                    actor->facing = current_angle;
-                }
+            if (!(turn_flags & 0x80000000)) {
+                actor->flags14 = turn_flags | 0x80000000;
+                turn_limit = generate_random_value();
+                current_angle = (u16)actor->facing + ((turn_limit & 7) << 9);
+                actor->facing = current_angle;
             }
         } else {
             if (probe_directional_neighbor(actor, position->tile_x, position->tile_y,
@@ -79,48 +77,44 @@ void choose_tyrant_move_direction(ActorRecord *move_work, ObjectPosition *entry_
         } else if (!(actor_flags & 0x20000)) {
             select_actor_route_target(position, move_work->route_room, actor, &move_work->action_state_flags);
         } else {
-            {
-                s32 direction;
-                s32 offset;
-                s32 target_x;
-                s32 target_y;
-                SpriteFrameState *target = &reference_tile_object;
+            u16 *angle_work;
+            s16 next_angle;
+            s32 direction;
+            s32 offset;
+            s32 target_x;
+            s32 target_y;
+            u8 *target_2;
 
-                direction = (actor->approach_direction +
-                             ((s32)((u16)primary_actor_record->facing << 16) >> 25)) & 7;
-                offset = direction * 2;
-                target_x = target->tile_x + (u16)dir_step_x[direction];
-                target_y = target->tile_y + (u16)dir_step_y[direction];
-                if ((position->tile_x == (u16)target_x) &&
-                    (position->tile_y == (u16)target_y)) {
-                    actor->movement_queue_state &= 0x7F;
-                    return;
-                }
-
-                {
-                    u16 *angle_work = &move_work->action_state_flags;
-                    s16 next_angle = get_rounded_facing_and_rounding_flag(
-                        position->tile_x, position->tile_y,
-                        (s16)target_x, (s16)target_y, angle_work);
-
-                    actor->facing = next_angle;
-                    if ((check_movement_clearance_and_height(next_angle, position, actor, 0x20) << 16) <= 0) {
-                        u8 *fallback = (u8 *)&reference_tile_position_alias - 0x24;
-
-                        actor->facing = get_rounded_facing_and_rounding_flag(
-                            position->tile_x, position->tile_y,
-                            fallback[0x24], fallback[0x25], angle_work);
-                    }
-                }
+            direction = (actor->approach_direction +
+                         ((s32)((u16)primary_actor_record->facing << 16) >> 25)) & 7;
+            offset = direction * 2;
+            target_x = reference_tile_object.tile_x + (u16)dir_step_x[direction];
+            target_y = reference_tile_object.tile_y + (u16)dir_step_y[direction];
+            if ((position->tile_x == (u16)target_x) &&
+                (position->tile_y == (u16)target_y)) {
+                actor->movement_queue_state &= 0x7F;
+                return;
             }
-            {
-                u8 *target = (u8 *)&reference_tile_position_alias - 0x24;
 
-                if ((test_neighbor_position_relation(
-                         position->tile_x, position->tile_y,
-                         target[0x24], target[0x25]) << 16) != 0) {
-                    limit_turn = 1;
-                }
+            angle_work = &move_work->action_state_flags;
+            next_angle = get_rounded_facing_and_rounding_flag(
+                position->tile_x, position->tile_y,
+                (s16)target_x, (s16)target_y, angle_work);
+
+            actor->facing = next_angle;
+            if ((check_movement_clearance_and_height(next_angle, position, actor, 0x20) << 16) <= 0) {
+                u8 *fallback = (u8 *)&reference_tile_position_alias - 0x24;
+
+                actor->facing = get_rounded_facing_and_rounding_flag(
+                    position->tile_x, position->tile_y,
+                    fallback[0x24], fallback[0x25], angle_work);
+            }
+            target_2 = (u8 *)&reference_tile_position_alias - 0x24;
+
+            if ((test_neighbor_position_relation(
+                     position->tile_x, position->tile_y,
+                     target_2[0x24], target_2[0x25]) << 16) != 0) {
+                limit_turn = 1;
             }
         }
     } else {
@@ -199,6 +193,9 @@ void choose_tyrant_move_direction(ActorRecord *move_work, ObjectPosition *entry_
             trial_angle = current_angle + angle_steps[step_index];
         }
         if ((check_movement_clearance_and_height((s16)trial_angle, position, actor, 0x20) << 16) > 0) {
+            s32 move_offset;
+            short *step;
+
             if (step_index >= 3) {
                 turn_limit = limit_turn;
                 if (turn_limit != 0) {
@@ -207,24 +204,20 @@ void choose_tyrant_move_direction(ActorRecord *move_work, ObjectPosition *entry_
                 }
             }
             actor->facing = trial_angle;
-            {
-                actor->path_x[actor->movement_queue_state & 0x7F] = position->tile_x;
-                actor->path_y[actor->movement_queue_state & 0x7F] = position->tile_y;
-            }
+            actor->path_x[actor->movement_queue_state & 0x7F] = position->tile_x;
+            actor->path_y[actor->movement_queue_state & 0x7F] = position->tile_y;
             actor->movement_queue_state++;
 
             update_map_cell_flags_with_item_limit(
                 position->tile_x, position->tile_y,
                 (actor->flags1C & 0x2000) ? 0x300 : 0x3000);
 
-            {
-                s32 move_offset = (actor->facing >> 9) & 7;
-                short *step = dir_step_x;
+            move_offset = (actor->facing >> 9) & 7;
+            step = dir_step_x;
 
-                step += move_offset;
-                position->tile_x += *step;
-                position->tile_y += dir_step_y[move_offset];
-            }
+            step += move_offset;
+            position->tile_x += *step;
+            position->tile_y += dir_step_y[move_offset];
             cycle_map_cell_flags(
                 position->tile_x, position->tile_y,
                 (actor->flags1C & 0x2000) ? 0x300 : 0x3000);

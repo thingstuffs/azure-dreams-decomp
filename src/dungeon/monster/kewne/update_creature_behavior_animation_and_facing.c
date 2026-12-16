@@ -66,44 +66,42 @@ void update_creature_behavior_animation_and_facing(ActorRecord *actor, ObjectPos
     }
 
     if (!(g_dungeon_status.flags & 0x2000)) {
+        void *current_anim;
+        u8 *anim_table;
+
         if ((entity->flags1C) & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(actor, context, sprite, entity);
             return;
         }
 
-        {
-            void *current_anim;
-            u8 *anim_table;
+        if (actor->action_id != 0xE) {
+            actor->action_id = 0xE;
+            actor->unk_B0.halves.high = 0;
+        }
 
-            if (actor->action_id != 0xE) {
-                actor->action_id = 0xE;
-                actor->unk_B0.halves.high = 0;
+        current_anim = sprite->frameTable;
+        if (current_anim == kewne_slot_f_turn_direction_frames) {
+            if (sprite->flags & 0xE000) {
+                u8 *reset_anim = kewne_slot_f_idle_direction_frames;
+
+                (sprite->frameTable) = reset_anim;
+                select_sprite_entry(sprite,
+                    reset_anim[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+                    0);
+                sprite->frame_ticks = 1;
+                actor->unk_A0.parts.high = 0;
+                actor->unk_9E = 0;
             }
-
-            current_anim = sprite->frameTable;
-            if (current_anim == kewne_slot_f_turn_direction_frames) {
-                if (sprite->flags & 0xE000) {
-                    u8 *reset_anim = kewne_slot_f_idle_direction_frames;
-
-                    (sprite->frameTable) = reset_anim;
-                    select_sprite_entry(sprite,
-                        reset_anim[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
-                        0);
-                    sprite->frame_ticks = 1;
-                    actor->unk_A0.parts.high = 0;
-                    actor->unk_9E = 0;
-                }
-            } else {
-                anim_table = kewne_slot_f_idle_direction_frames;
-                if (current_anim != anim_table) {
-                    (sprite->frameTable) = anim_table;
-                    select_sprite_entry(sprite,
-                        anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
-                        0);
-                    sprite->frame_ticks = 1;
-                    actor->unk_A0.parts.high = 0;
-                    actor->unk_9E = 0;
-                }
+        } else {
+            anim_table = kewne_slot_f_idle_direction_frames;
+            if (current_anim != anim_table) {
+                (sprite->frameTable) = anim_table;
+                select_sprite_entry(sprite,
+                    anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+                    0);
+                sprite->frame_ticks = 1;
+                actor->unk_A0.parts.high = 0;
+                actor->unk_9E = 0;
             }
         }
 
@@ -148,18 +146,14 @@ void update_creature_behavior_animation_and_facing(ActorRecord *actor, ObjectPos
         }
         if (!(entity->action_flags & ACTOR_ACTION_PENDING)) {
             if (g_dungeon_status.flags & 0x2000) {
-                {
-                    ObjectNodeHeader *previous_node;
-                    void *previous_body;
-                    ActorRecord *previous_actor;
+                void *previous_body;
+                ActorRecord *previous_actor;
 
-                    previous_node = primary_actor_record->previous_actor_header;
-                    previous_body = NODE_BODY(previous_node);
-                    previous_actor = previous_body;
-                    if ((check_entity_relation(entity,
-                            previous_actor) << 16) != 0) {
-                        return;
-                    }
+                previous_body = NODE_BODY(primary_actor_record->previous_actor_header);
+                previous_actor = previous_body;
+                if ((check_entity_relation(entity,
+                        previous_actor) << 16) != 0) {
+                    return;
                 }
             }
             if ((relink_hikewne_path(actor, context, sprite, 0) << 16) == 0) {
@@ -173,55 +167,51 @@ void update_creature_behavior_animation_and_facing(ActorRecord *actor, ObjectPos
             }
         }
 
-        {
-            u32 action_index = (u32)((entity->action_flags & ACTOR_ACTION_CODE_MASK) - 1);
-
-            switch (action_index) {
-            case 7:
-            case 8:
-                if ((try_kewne_attack(actor, context, sprite, entity) << 16) != 0) {
-                    return;
-                }
-                start_kewne_attack_action(actor, context, sprite, entity);
+        switch (((u32)((entity->action_flags & ACTOR_ACTION_CODE_MASK) - 1))) {
+        case 7:
+        case 8:
+            if ((try_kewne_attack(actor, context, sprite, entity) << 16) != 0) {
                 return;
-
-            case 4:
-            case 5:
-            case 6:
-            {
-                ActorRecord *player;
-                s16 facing_angle;
-
-                facing_angle = get_rounded_facing_and_rounding_flag(
-                    sprite->tile_x, sprite->tile_y,
-                    reference_tile_object.tile_x, reference_tile_object.tile_y,
-                    &distance);
-                player = primary_actor_record;
-                entity->facing = facing_angle;
-                if (player->action_id == 0x11) {
-                    begin_actor_spell_action(actor, context, sprite, kewne_slot_f_spell_direction_frames, update_creature_behavior_animation_and_facing);
-                    return;
-                }
             }
-                                            /* fallthrough */
+            start_kewne_attack_action(actor, context, sprite, entity);
+            return;
 
-            case 11:
-                update_actor_status_and_mp(entity);
-                return;
+        case 4:
+        case 5:
+        case 6:
+        {
+            ActorRecord *player;
+            s16 facing_angle;
 
-            case 0:
-            case 1:
-            case 2:
+            facing_angle = get_rounded_facing_and_rounding_flag(
+                sprite->tile_x, sprite->tile_y,
+                reference_tile_object.tile_x, reference_tile_object.tile_y,
+                &distance);
+            player = primary_actor_record;
+            entity->facing = facing_angle;
+            if (player->action_id == 0x11) {
                 begin_actor_spell_action(actor, context, sprite, kewne_slot_f_spell_direction_frames, update_creature_behavior_animation_and_facing);
                 return;
-
-            case 3:
-            case 9:
-            case 10:
-            default:
-                choose_hikewne_move(actor, context, sprite, entity);
-                return;
             }
+        }
+                                        /* fallthrough */
+
+        case 11:
+            update_actor_status_and_mp(entity);
+            return;
+
+        case 0:
+        case 1:
+        case 2:
+            begin_actor_spell_action(actor, context, sprite, kewne_slot_f_spell_direction_frames, update_creature_behavior_animation_and_facing);
+            return;
+
+        case 3:
+        case 9:
+        case 10:
+        default:
+            choose_hikewne_move(actor, context, sprite, entity);
+            return;
         }
     }
 

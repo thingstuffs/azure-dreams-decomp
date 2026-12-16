@@ -37,6 +37,8 @@ void create_anchored_directional_object(ActorRecord *unused, ObjectPosition *anc
     (void)unused;
     object = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (object != NULL) {
+        u8 *direction_table;
+
         object_work = NODE_BODY(object);
         object_work->remaining = initial_value;
         object_work->duration = initial_value;
@@ -56,14 +58,12 @@ void create_anchored_directional_object(ActorRecord *unused, ObjectPosition *anc
         object_data->flags |= 0xC;
         register_node(object, project_sprite_chain);
 
-        {
-            u8 *direction_table = baloon_anchored_frames;
+        direction_table = baloon_anchored_frames;
 
-            object_data->frameTable = direction_table;
-            select_sprite_entry(object_data,
-                direction_table[((g_game_work.view.camera_rotation.parts.viewAngle + facing_source->facing + 0x100) >> 9) & 7],
-                0);
-        }
+        object_data->frameTable = direction_table;
+        select_sprite_entry(object_data,
+            direction_table[((g_game_work.view.camera_rotation.parts.viewAngle + facing_source->facing + 0x100) >> 9) & 7],
+            0);
 
         position = object->position;
         position->x.w.i = anchor->x.w.i;

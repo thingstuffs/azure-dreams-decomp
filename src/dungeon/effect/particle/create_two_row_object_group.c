@@ -505,6 +505,7 @@ void create_two_effect_groups(ObjectPosition *position, SpriteFrameState *source
 /* Jitter the position and advance the effect through its modes and countdown. */
 void advance_jittered_effect_modes(JitteredGroupEffectBody *state, ObjectPosition *position, SpriteFrameState *effect) {
     u8 *frames;
+    s16 remaining;
 
     position->x.w.i = state->origin->x.w.i + (rand() % 11) - 5;
     position->y.w.i = state->origin->y.w.i + (rand() % 11) - 5;
@@ -524,13 +525,11 @@ void advance_jittered_effect_modes(JitteredGroupEffectBody *state, ObjectPositio
         return;
     case 2:
         advance_sprite_animation_and_textures(effect);
-        {
-            s16 remaining = state->ticks_left - 1;
-            state->ticks_left = remaining;
-            if (remaining <= 0) {
-                NODE_HEADER(state)->flags |= NODE_REMOVE;
-                object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
-            }
+        remaining = state->ticks_left - 1;
+        state->ticks_left = remaining;
+        if (remaining <= 0) {
+            NODE_HEADER(state)->flags |= NODE_REMOVE;
+            object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
         }
     default:
         return;
@@ -615,6 +614,7 @@ s32 draw_fading_linked_quads(ViperTrailBody *item)
             accum_y = accum_z;
             accum_x = accum_y;
             do {
+                GpuContext *context_2;
                 PolyFT4 *primitive;
                 u32 *ordering_entry;
                 s32 ordering_index;
@@ -651,17 +651,19 @@ s32 draw_fading_linked_quads(ViperTrailBody *item)
                 quad_vertices[1].vy = quad_vertices[2].vy;
                 quad_vertices[0].vy = quad_vertices[1].vy;
                 z_phase += current_item->vertical.phase_step;
-                {
-                    GpuContext *context = *context_slot;
-                    primitive = context->packetCursor;
-                    offset_phase += current_item->horizontal.phase_step;
-                    /* The renderer reserves 0x34 bytes for each 0x28-byte quad. */
-                    context->packetCursor = (u8 *)primitive + 0x34;
-                }
+                context_2 = *context_slot;
+                primitive = context_2->packetCursor;
+                offset_phase += current_item->horizontal.phase_step;
+                /* The renderer reserves 0x34 bytes for each 0x28-byte quad. */
+                context_2->packetCursor = (u8 *)primitive + 0x34;
                 ordering_index = RotTransPers4(&quad_vertices[0], &quad_vertices[1],
                     &quad_vertices[2], &quad_vertices[3], &primitive->xy0, &primitive->xy1, &primitive->xy2, &primitive->xy3,
                     &projection_scratch, &projection_scratch) - 8;
                 if (((u32) ordering_index) < 0x1E0) {
+                    GpuContext *context;
+                    GpuContext *ordering_context;
+                    u32 chain_tag;
+
                     primitive->colorCode = color;
                     SetPolyFT4((struct POLY_FT4 *)primitive);
                     SetSemiTrans(primitive, 1);
@@ -679,19 +681,15 @@ s32 draw_fading_linked_quads(ViperTrailBody *item)
                     v_end = current_item->v0 + current_item->dv;
                     primitive->v3 = v_end;
                     primitive->v1 = v_end;
-                    {
-                        GpuContext *context = *context_slot;
-                        GpuContext *ordering_context;
-                        u32 chain_tag;
-                        chain_tag = (primitive->tag & 0xFF000000) |
-                            ((&context->orderTag[GPU_ORDER_DEPTH_BASE])[ordering_index] & address_mask);
-                        *(u32 *)&primitive->tag = chain_tag;
-                        draw_context = *context_slot;
-                        ordering_context = draw_context;
-                        (&ordering_context->orderTag[GPU_ORDER_DEPTH_BASE])[ordering_index] =
-                            ((&ordering_context->orderTag[GPU_ORDER_DEPTH_BASE])[ordering_index] & 0xFF000000)
-                            | (((u32) primitive) & address_mask);
-                    }
+                    context = *context_slot;
+                    chain_tag = (primitive->tag & 0xFF000000) |
+                        ((&context->orderTag[GPU_ORDER_DEPTH_BASE])[ordering_index] & address_mask);
+                    *(u32 *)&primitive->tag = chain_tag;
+                    draw_context = *context_slot;
+                    ordering_context = draw_context;
+                    (&ordering_context->orderTag[GPU_ORDER_DEPTH_BASE])[ordering_index] =
+                        ((&ordering_context->orderTag[GPU_ORDER_DEPTH_BASE])[ordering_index] & 0xFF000000)
+                        | (((u32) primitive) & address_mask);
                 }
                 if (color > 0x80807) {
                     color -= 0x80808;

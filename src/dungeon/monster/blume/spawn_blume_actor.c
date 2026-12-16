@@ -35,23 +35,21 @@ void *spawn_blume_actor(s16 spawn_flags, s16 attr_a, s16 attr_b, s32 attr_c)
     result = 0;
     object = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (object != 0) {
+        void *handler_2;
+
         result = NODE_BODY(object);
         object->update_callback = D_80171A18;
         result->species = MONSTER_BLUME;
         register_node(object, project_sprite_chain);
 
-        {
-            void *handler;
-
-            part0 = object->position;
-            handler = blume_direction_frames;
-            part0->z.w.i = attr_c;
-            part1 = object->sprite;
-            kind = spawn_flags & 3;
-            part1->tile_y = attr_b;
-            result_copy = result;
-            part1->frameTable = handler;
-        }
+        part0 = object->position;
+        handler_2 = blume_direction_frames;
+        part0->z.w.i = attr_c;
+        part1 = object->sprite;
+        kind = spawn_flags & 3;
+        part1->tile_y = attr_b;
+        result_copy = result;
+        part1->frameTable = handler_2;
         part1->tile_x = attr_a;
 
         if (kind == 1) {

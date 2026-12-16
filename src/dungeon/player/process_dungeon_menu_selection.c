@@ -60,6 +60,7 @@ void process_dungeon_menu_selection(PlayerRecord *state, ObjectPosition *positio
     DungeonMenuAction *menu_action;
     ObjectNodeHeader *menu;
     ActorRecord *companion;
+    ActorRecord *selected_companion;
 
     phase = state->actor.action_phase;
     switch (phase) {
@@ -211,15 +212,11 @@ void process_dungeon_menu_selection(PlayerRecord *state, ObjectPosition *positio
         state->wait_object = NULL;
         goto block_64;
     case 12:
-    {
-        ActorRecord *selected_companion;
-
         selected_companion = ((ActorRecord *)((((s32) selected_item_record_alias.item * 4)
             + (unsigned long)state)))->unk_AC.address;
         if (!(selected_companion->flags1C & ACTOR_LIFTED)) {
             selected_companion->target = NULL;
         }
-    }
         menu_action = (DungeonMenuAction *)dungeon_menu_action_state;
         if (menu_action->open == (void *)&familiar_menu_action_data) {
             selected_item_action_alias = 0;

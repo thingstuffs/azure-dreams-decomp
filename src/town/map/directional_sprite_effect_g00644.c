@@ -20,6 +20,12 @@ s32 create_directional_sprite_effect(void *position, s16 angle) {
 
     effect = allocate_list_node(0x312, &scene_object_list_anchor.next);
     if (effect != NULL) {
+        s16 angle_short;
+        s32 init_value;
+        s32 init_value_2;
+        IntVector3 *sprite_table;
+        s32 table_word;
+
         saved_angle = angle;
         effect->update_callback = &D_800BC6CC;
         register_node(effect, project_sprite_chain);
@@ -30,37 +36,28 @@ s32 create_directional_sprite_effect(void *position, s16 angle) {
         data_ptr->y.v = (s32) source_pos->y;
         data_ptr = effect->position;
         position_z = source_pos->z;
-        {
-            s16 angle_short;
 
-            angle_short = (s16) saved_angle;
-            data_ptr->z.v = position_z;
-            effect->position->velocity_x.v =
-                (rcos(angle_short + world_state->view.camera_rotation.parts.viewAngle) * 0x30);
-            effect->position->velocity_y.v =
-                (rsin(angle_short + world_state->view.camera_rotation.parts.viewAngle) * 0x30);
-        }
-        {
-            s32 init_value;
-            s32 init_value_2;
-            IntVector3 *sprite_table;
-            s32 table_word;
+        angle_short = (s16) saved_angle;
+        data_ptr->z.v = position_z;
+        effect->position->velocity_x.v =
+            (rcos(angle_short + world_state->view.camera_rotation.parts.viewAngle) * 0x30);
+        effect->position->velocity_y.v =
+            (rsin(angle_short + world_state->view.camera_rotation.parts.viewAngle) * 0x30);
 
-            init_value_2 = 0x1000;
-            sprite->scale_y = init_value_2;
-            sprite->scale_x = init_value_2;
-            init_value = effect->position->velocity_x.v;
-            if (init_value > 0) {
-                sprite->flags = (u16) (sprite->flags | 1);
-            }
-            sprite_table = (IntVector3 *)&town_directional_sprite_entries;
-            sprite->frame_entry = sprite_table;
-            table_word = sprite_table->y;
-            sprite->frame_index = 0;
-            sprite->frame_ticks = 0;
-            sprite->color.word = 0x808080;
-            sprite->source = table_word;
+        init_value_2 = 0x1000;
+        sprite->scale_y = init_value_2;
+        sprite->scale_x = init_value_2;
+        init_value = effect->position->velocity_x.v;
+        if (init_value > 0) {
+            sprite->flags = (u16) (sprite->flags | 1);
         }
+        sprite_table = (IntVector3 *)&town_directional_sprite_entries;
+        sprite->frame_entry = sprite_table;
+        table_word = sprite_table->y;
+        sprite->frame_index = 0;
+        sprite->frame_ticks = 0;
+        sprite->color.word = 0x808080;
+        sprite->source = table_word;
     }
     return 0;
 }

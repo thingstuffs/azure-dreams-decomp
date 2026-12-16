@@ -52,21 +52,17 @@ s32 validate_transition_and_update_action(ActorRecord *state, ObjectPosition *tr
     if ((try_claim_dungeon_action_slot(actor) << 16) != 0) {
         return -1;
     }
-    {
-        u16 state_flags;
 
-        state_flags = state->action_state_flags;
-        state->action_phase = 0;
-        state->unk_8C.word = 0;
-        if (state_flags & 0x8000) {
-            state->action_id = 0x17;
-            actor->accuracy = 0x28;
-            actor->attack_bonus = 0x10;
-        } else {
-            state->action_id = 0x11;
-            actor->accuracy = 0x7C;
-            actor->attack_bonus = 0;
-        }
+    state->action_phase = 0;
+    state->unk_8C.word = 0;
+    if (state->action_state_flags & 0x8000) {
+        state->action_id = 0x17;
+        actor->accuracy = 0x28;
+        actor->attack_bonus = 0x10;
+    } else {
+        state->action_id = 0x11;
+        actor->accuracy = 0x7C;
+        actor->attack_bonus = 0;
     }
 
     (sprite->frameTable) = mandara_direction_frames;

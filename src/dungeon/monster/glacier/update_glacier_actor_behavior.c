@@ -44,6 +44,7 @@
 /* Dispatches Glacier's movement, attacks, spells, and turn processing, adding timed idle gestures and an
  * attached effect. */
 void update_glacier_actor_behavior(ActorRecord *actor_arg, ObjectPosition *context_arg, SpriteFrameState *sprite_arg, ActorRecord *stats_arg) {
+    u8 *main_table;
     ActorRecord *actor;
     ObjectPosition *context;
     SpriteFrameState *sprite;
@@ -141,18 +142,14 @@ void update_glacier_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
             }
             if (!(stats->action_flags & 0x8000)) {
                 if (g_dungeon_status.flags & 0x2000) {
-                    {
-                        ObjectNodeHeader *previous_node;
-                        void *previous_body;
-                        ActorRecord *previous_actor;
+                    void *previous_body;
+                    ActorRecord *previous_actor;
 
-                        previous_node = primary_actor_record->previous_actor_header;
-                        previous_body = NODE_BODY(previous_node);
-                        previous_actor = previous_body;
-                        if ((s16)check_entity_relation(stats,
-                                previous_actor) != 0) {
-                            return;
-                        }
+                    previous_body = NODE_BODY(primary_actor_record->previous_actor_header);
+                    previous_actor = previous_body;
+                    if ((s16)check_entity_relation(stats,
+                            previous_actor) != 0) {
+                        return;
                     }
                 }
                 if ((s16)relink_hikewne_path(actor, context, sprite, 0) == 0) {
@@ -245,65 +242,62 @@ ordinary_cleanup:
         return;
     }
 
-    {
-        u8 *main_table = glacier_direction_frames;
+    main_table = glacier_direction_frames;
 
-        if (sprite->frameTable != main_table) {
-            if (sprite->frameTable != glacier_frame_set_1) {
-                (sprite->frameTable) = main_table;
-                select_sprite_entry(sprite,
-                    main_table[((g_game_work.view.camera_rotation.parts.viewAngle + stats->facing + 0x100) >> 9) & 7],
-                    0);
-                actor->unk_9E = 0;
-                actor->unk_A0.parts.low = (rand() & 0x1F) + 0xF;
-            }
+    if (sprite->frameTable != main_table) {
+        if (sprite->frameTable != glacier_frame_set_1) {
+            (sprite->frameTable) = main_table;
+            select_sprite_entry(sprite,
+                main_table[((g_game_work.view.camera_rotation.parts.viewAngle + stats->facing + 0x100) >> 9) & 7],
+                0);
+            actor->unk_9E = 0;
+            actor->unk_A0.parts.low = (rand() & 0x1F) + 0xF;
         }
+    }
 
-        if (sprite->frameTable == main_table) {
-            s16 idle_timer = actor->unk_9E;
+    if (sprite->frameTable == main_table) {
+        s16 idle_timer = actor->unk_9E;
 
-            actor->unk_9E = idle_timer + 1;
-            if (idle_timer >= (actor->unk_A0.parts.low)) {
-                ObjectNodeHeader *object;
-                GlacierProjectedDepthBody *object_data;
+        actor->unk_9E = idle_timer + 1;
+        if (idle_timer >= (actor->unk_A0.parts.low)) {
+            ObjectNodeHeader *object;
+            GlacierProjectedDepthBody *object_data;
 
-                u8 *alt_table = glacier_frame_set_1;
+            u8 *alt_table = glacier_frame_set_1;
 
-                (sprite->frameTable) = alt_table;
-                select_sprite_entry(sprite,
-                    alt_table[((g_game_work.view.camera_rotation.parts.viewAngle + stats->facing + 0x100) >> 9) & 7],
-                    0);
-                advance_sprite_animation_and_textures(sprite);
+            (sprite->frameTable) = alt_table;
+            select_sprite_entry(sprite,
+                alt_table[((g_game_work.view.camera_rotation.parts.viewAngle + stats->facing + 0x100) >> 9) & 7],
+                0);
+            advance_sprite_animation_and_textures(sprite);
 
-                /* BYTES: local/global alloc priority: the loop note adds loop-weighted refs (REG_N_REFS) to a value; unwrap swaps callee-saved registers (ledger/onetrip_loadbearing.jsonl: dungeon/func_8102FCB8). */
-                do {
-                    object = allocate_flagged_object_node(0x212);
-                } while (0);
-                if (object != 0) {
-                    initialize_depth_sprite_object(object, actor, context);
-                    object->update_callback = D_80170A0C;
-                    object_data = NODE_BODY(object);
-                    object_data->reference_position = context;
-                    object_data->facing = (stats->facing);
+            /* BYTES: local/global alloc priority: the loop note adds loop-weighted refs (REG_N_REFS) to a value; unwrap swaps callee-saved registers (ledger/onetrip_loadbearing.jsonl: dungeon/func_8102FCB8). */
+            do {
+                object = allocate_flagged_object_node(0x212);
+            } while (0);
+            if (object != 0) {
+                SpriteFrameState *owner;
+                SpriteFrameState *part_2;
 
-                    {
-                        SpriteFrameState *owner = NODE_HEADER(actor)->sprite;
+                initialize_depth_sprite_object(object, actor, context);
+                object->update_callback = D_80170A0C;
+                object_data = NODE_BODY(object);
+                object_data->reference_position = context;
+                object_data->facing = (stats->facing);
 
-                        if (resolve_record_orientation_or_fallback(
-                                owner->source, owner, &spawn_offset.orientation, 0xF)) {
-                            ObjectPosition *part = object->position;
+                owner = NODE_HEADER(actor)->sprite;
 
-                            (part->x).w.i += (spawn_offset.distance[0]);
-                            (part->y).w.i += (spawn_offset.distance[1]);
-                            (part->z).w.i += (spawn_offset.distance[2]);
-                        }
-                    }
-                    {
-                        SpriteFrameState *part = object->sprite;
-                        part->flags |= 0x80;
-                        select_record_entry_and_value(part, &secondary_sprite, 0);
-                    }
+                if (resolve_record_orientation_or_fallback(
+                        owner->source, owner, &spawn_offset.orientation, 0xF)) {
+                    ObjectPosition *part = object->position;
+
+                    (part->x).w.i += (spawn_offset.distance[0]);
+                    (part->y).w.i += (spawn_offset.distance[1]);
+                    (part->z).w.i += (spawn_offset.distance[2]);
                 }
+                part_2 = object->sprite;
+                part_2->flags |= 0x80;
+                select_record_entry_and_value(part_2, &secondary_sprite, 0);
             }
         }
     }

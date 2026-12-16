@@ -229,10 +229,8 @@ void update_troll_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFr
         case 5:
         case 6:
         case 7:
-        {
             heading = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
                 reference_tile_object.tile_x, reference_tile_object.tile_y, &path_info);
-        }
             player = primary_actor_record;
             state->facing = heading;
             if (player->action_id != 0x11) {

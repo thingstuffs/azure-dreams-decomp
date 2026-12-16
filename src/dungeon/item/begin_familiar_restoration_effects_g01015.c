@@ -82,15 +82,14 @@ void update_familiar_restoration_effect(FamiliarRestorationBody *state, ObjectPo
     u16 fade_angle;
     ActorRecord *object_entry;
     ActorRecord *object;
+    u16 effect_scale;
 
     switch (mode) {
     case 0:
-    {
-        u16 effect_scale = effect_data->scale_x;
+        effect_scale = effect_data->scale_x;
         effect_scale += (u16)((0x800 - effect_scale) / state->count);
         effect_data->scale_x = effect_scale;
         effect_data->scale_y = effect_scale;
-    }
 
         frames_left = (u16)state->count - 1;
         state->count = frames_left;

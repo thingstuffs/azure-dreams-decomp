@@ -37,25 +37,21 @@ void update_sleeping_hikewne(ActorRecord *action, ObjectPosition *context, Sprit
     case 0:
     {
         u8 *local_table_0;
-        {
-            DungeonGlobalStatus *dungeon_state;
-            if ((entity->flags & 0xE000) == 0) {
-                return;
-            }
-
-            local_table_0 = hikewne_sleep_transition_direction_frames;
-
-            entity->frameTable = local_table_0;
-            frame_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
-            frame_index &= 7;
-            frame = frame_index + local_table_0;
-            select_sprite_entry(entity, *frame, 0);
-            dungeon_state = &g_dungeon_status;
-            dungeon_state->activity_counts.parts.pending_action_count--;
-            next_state = action->action_phase + 1;
-            action->action_phase = next_state;
+        if ((entity->flags & 0xE000) == 0) {
             return;
         }
+
+        local_table_0 = hikewne_sleep_transition_direction_frames;
+
+        entity->frameTable = local_table_0;
+        frame_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
+        frame_index &= 7;
+        frame = frame_index + local_table_0;
+        select_sprite_entry(entity, *frame, 0);
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
+        next_state = action->action_phase + 1;
+        action->action_phase = next_state;
+        return;
 
     }
 
@@ -103,6 +99,7 @@ void update_sleeping_hikewne(ActorRecord *action, ObjectPosition *context, Sprit
     {
         u8 *local_table_3;
         if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) != 0) {
+            u32 adjustment_flag;
             DungeonGlobalStatus *dungeon_state = &g_dungeon_status;
             s32 actor_flags;
 
@@ -133,20 +130,18 @@ void update_sleeping_hikewne(ActorRecord *action, ObjectPosition *context, Sprit
                 return;
             }
 
-            {
-                u32 adjustment_flag = 0x80000;
-                if ((actor_flags & adjustment_flag) != 0) {
-                    u16 remaining_amount;
+            adjustment_flag = 0x80000;
+            if ((actor_flags & adjustment_flag) != 0) {
+                u16 remaining_amount;
 
-                    begin_actor_move_to_target_facing(action, context, entity, actor);
-                    remaining_amount = action->height_offset.parts.high;
-                    remaining_amount -= action->unk_A0.parts.high;
-                    action->unk_A0.parts.high = 0;
-                    action->unk_9E = 0;
-                    action->height_offset.parts.high = remaining_amount;
-                    update_directional_sprite_state_and_signals(action, context, entity, actor);
-                    return;
-                }
+                begin_actor_move_to_target_facing(action, context, entity, actor);
+                remaining_amount = action->height_offset.parts.high;
+                remaining_amount -= action->unk_A0.parts.high;
+                action->unk_A0.parts.high = 0;
+                action->unk_9E = 0;
+                action->height_offset.parts.high = remaining_amount;
+                update_directional_sprite_state_and_signals(action, context, entity, actor);
+                return;
             }
 
             if (actor->pending_turn_updates == 0) {

@@ -330,6 +330,8 @@ void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, ObjectPo
     s32 order_index;
     s32 state;
     u16 next_state;
+    u8 *cursor;
+    u8 *cursor_2;
 
     rect = rising_capture_clip_rect;
     draw_rect = rising_effect_texture_rect;
@@ -409,9 +411,6 @@ void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, ObjectPo
         return;
 
     case 5:
-    {
-        u8 *cursor;
-
         entry = 0x2F;
         cursor = shuffled_clear_column_order;
         cursor += 0x2F;
@@ -420,19 +419,15 @@ void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, ObjectPo
             entry--;
             cursor--;
         } while (entry >= 0);
-    }
-        {
-            u8 *cursor;
 
-            entry = 0x2B;
-            cursor = shuffled_clear_row_order;
-            cursor += 0x2B;
-            do {
-                *cursor = entry;
-                entry--;
-                cursor--;
-            } while (entry >= 0);
-        }
+        entry = 0x2B;
+        cursor_2 = shuffled_clear_row_order;
+        cursor_2 += 0x2B;
+        do {
+            *cursor_2 = entry;
+            entry--;
+            cursor_2--;
+        } while (entry >= 0);
 
         for (entry = 0; entry < 0x30; entry++) {
             shuffle_order = shuffled_clear_column_order;
@@ -632,6 +627,7 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
 
     case 2:
     {
+        u16 angle;
         ObjectPosition *motion;
         u32 particle_index;
         u8 frames_left;
@@ -648,13 +644,11 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
                           0x00202020, particle_shade, 0, 0, 0);
             particle_index++;
         } while ((s32)particle_index < 4);
-        {
-            u16 angle = sprite->angle_z + 400;
-            sprite->angle_z = angle;
-            if ((u16)angle >= 0x1001) {
-                sprite->angle_z =
-                    (u16)(angle - 4096);
-            }
+        angle = sprite->angle_z + 400;
+        sprite->angle_z = angle;
+        if ((u16)angle >= 0x1001) {
+            sprite->angle_z =
+                (u16)(angle - 4096);
         }
         elapsed_frames = effect->unk_88 - effect->unk_7B + 1;
         sprite->color.c.r = (u8)((elapsed_frames * elapsed_frames * 108) /
@@ -709,6 +703,7 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
 
     case 3:
     {
+        u16 angle;
         ObjectPosition *child_pos;
         ShuffledSpriteClearBody *child_data;
         s32 frame;
@@ -716,13 +711,11 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
         ActorRecord *target;
         s32 current_frame;
         u32 spawn_frame;
-        {
-            u16 angle = sprite->angle_z + 400;
-            sprite->angle_z = angle;
-            if ((u16)angle >= 0x1001) {
-                sprite->angle_z =
-                    (u16)(angle - 4096);
-            }
+        angle = sprite->angle_z + 400;
+        sprite->angle_z = angle;
+        if ((u16)angle >= 0x1001) {
+            sprite->angle_z =
+                (u16)(angle - 4096);
         }
         effect->unk_82++;
         frame = effect->unk_82;
@@ -736,39 +729,37 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
         if ((s16)spawn_frame != 4) {
             return;
         }
-        {
-            binding = allocate_flagged_object_node(0x212);
-            if (binding != 0) {
-                child_object = binding;
-                child_data = NODE_BODY(child_object);
-                child_data->owner = owner;
-                child_data->target = owner->target;
-                child_data->parent = effect;
-                child_object->update_callback = update_shuffled_rect_clear_effect;
-                register_node(child_object, project_sprite_chain);
-                sprite = child_object->sprite;
-                sprite->tpage_abr = 32;
-                sprite->depth_bias = 6;
-                sprite->flags |= 0xC;
-                child_pos = child_object->position;
-                child_data->unk_0A = 0;
-                child_data->unk_0C = 0;
-                target = owner->target;
-                target_pos = NODE_HEADER(target)->position;
-                child_pos->x.v = target_pos->x.v;
-                child_pos->y.v = target_pos->y.v;
-                child_pos->z.v = target_pos->z.v;
-                sprite = child_object->sprite;
-                sprite->scale_y = 0x1000;
-                sprite->scale_x = 0x1000;
-                sprite->color.c.b = 0x80;
-                sprite->color.c.g = 0x80;
-                sprite->color.c.r = 0x80;
-                child_data->part = rising_capture_child_source;
-                sprite->source = &child_data->part;
-                ((SpritePartTexture *)sprite->source)->tpage =
-                    GetTPage(2, 1, 0x340, 0x100);
-            }
+        binding = allocate_flagged_object_node(0x212);
+        if (binding != 0) {
+            child_object = binding;
+            child_data = NODE_BODY(child_object);
+            child_data->owner = owner;
+            child_data->target = owner->target;
+            child_data->parent = effect;
+            child_object->update_callback = update_shuffled_rect_clear_effect;
+            register_node(child_object, project_sprite_chain);
+            sprite = child_object->sprite;
+            sprite->tpage_abr = 32;
+            sprite->depth_bias = 6;
+            sprite->flags |= 0xC;
+            child_pos = child_object->position;
+            child_data->unk_0A = 0;
+            child_data->unk_0C = 0;
+            target = owner->target;
+            target_pos = NODE_HEADER(target)->position;
+            child_pos->x.v = target_pos->x.v;
+            child_pos->y.v = target_pos->y.v;
+            child_pos->z.v = target_pos->z.v;
+            sprite = child_object->sprite;
+            sprite->scale_y = 0x1000;
+            sprite->scale_x = 0x1000;
+            sprite->color.c.b = 0x80;
+            sprite->color.c.g = 0x80;
+            sprite->color.c.r = 0x80;
+            child_data->part = rising_capture_child_source;
+            sprite->source = &child_data->part;
+            ((SpritePartTexture *)sprite->source)->tpage =
+                GetTPage(2, 1, 0x340, 0x100);
         }
         current_frame = effect->unk_82;
         if (current_frame != (s16)spawn_frame) {
@@ -782,19 +773,18 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
 
     case 4:
     {
+        u16 angle;
         ObjectPosition *motion;
         s32 fade_frame;
         s32 green_frame;
         ActorRecord *target;
         SpriteFrameState *target_sprite;
         effect->unk_82++;
-        {
-            u16 angle = sprite->angle_z + 400;
-            sprite->angle_z = angle;
-            if ((u16)angle >= 0x1001) {
-                sprite->angle_z =
-                    (u16)(angle - 4096);
-            }
+        angle = sprite->angle_z + 400;
+        sprite->angle_z = angle;
+        if ((u16)angle >= 0x1001) {
+            sprite->angle_z =
+                (u16)(angle - 4096);
         }
         if (effect->unk_82 < 42) {
             motion = binding;

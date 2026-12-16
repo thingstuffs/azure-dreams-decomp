@@ -24,6 +24,8 @@ void advance_interaction_state_animating_cursor(FixedInteractionEffectBody *self
     register s32 target_x;
     register s32 counter_value;
     register s32 current_x;
+    s32 x_distance;
+    s32 next_state;
 
     entries = interaction_cursor_vram_rects;
     self->counter = self->counter - 1;
@@ -41,18 +43,14 @@ void advance_interaction_state_animating_cursor(FixedInteractionEffectBody *self
         }
         MoveImage(&entries.entries[entry_index], 0x188, 0x180);
     case 3:
-    {
         x_range_check = 0x3FFFFF;
         current_x = view_reference_entity.x.v;
         target_x = position->x.v;
-        {
-            s32 x_distance = abs((s32)((u32)current_x - (u32)target_x));
-            x_range_check = x_range_check < x_distance;
-        }
+        x_distance = abs((s32)((u32)current_x - (u32)target_x));
+        x_range_check = x_range_check < x_distance;
         if (x_range_check != 0) {
             return;
         }
-    }
         if (service_script_controller() == 0) {
             return;
         }
@@ -84,13 +82,11 @@ void advance_interaction_state_animating_cursor(FixedInteractionEffectBody *self
         if (service_script_controller() != 0 && check_town_target_and_callback(self) != 0) {
             return;
         }
-        {
-            s32 next_state = self->state;
-            next_state += 1;
-            next_state %= 6;
-            self->state = (s16)next_state;
-            return;
-        }
+        next_state = self->state;
+        next_state += 1;
+        next_state %= 6;
+        self->state = (s16)next_state;
+        return;
 
     case 4:
         cursor_data->rotation[2] += 0x20;

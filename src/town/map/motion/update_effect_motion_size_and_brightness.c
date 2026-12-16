@@ -15,6 +15,7 @@ void update_effect_motion_size_and_brightness(TownBurstParticleBody *body, Objec
     s32 global_flags;
     s32 grow_end_state;
     u16 size;
+    ObjectPosition *motion;
 
     body->ticks_left = (u16) (body->ticks_left - 1);
     advance_sprite_animation_and_textures(sprite);
@@ -35,15 +36,13 @@ void update_effect_motion_size_and_brightness(TownBurstParticleBody *body, Objec
         return;
 
     case 1:
-    {
-        ObjectPosition *motion = position;
+        motion = position;
         motion->x.v = motion->x.v + motion->velocity_x.v;
         motion->y.v = motion->y.v + motion->velocity_y.v;
         motion->z.v = motion->z.v + motion->velocity_z.v;
         motion->velocity_x.v = motion->velocity_x.v - (motion->velocity_x.v >> 3);
         motion->velocity_y.v = motion->velocity_y.v - (motion->velocity_y.v >> 3);
         motion->velocity_z.v = motion->velocity_z.v - (motion->velocity_z.v >> 3);
-    }
         sprite->color.word = (s32) (sprite->color.word + 0xFFF7F7F8);
         fade_end_state = 0xFF;
         if ((u8) sprite->color.word == 0) {

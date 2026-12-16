@@ -90,10 +90,7 @@ void initialize_building_scene_assets(void) {
     asset_state->cells = asset_data;
     clear_and_initialize_building_grid(asset_data);
     scene_table = town_map_variants;
-    {
-        TownMapVariantRecord *entry = &scene_table[town_map_variant];
-        if (entry->entry_kind != 0x29) {
-            runtime_load_packed_resource_chunks(entry->entry_kind, town_map_resource_stream);
-        }
+    if (scene_table[town_map_variant].entry_kind != 0x29) {
+        runtime_load_packed_resource_chunks(scene_table[town_map_variant].entry_kind, town_map_resource_stream);
     }
 }

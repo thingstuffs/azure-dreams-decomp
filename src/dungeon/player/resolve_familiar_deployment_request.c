@@ -25,6 +25,7 @@ extern u8 dungeon_familiar_blue_collar_label_message[];
    selection. */
 void resolve_familiar_deployment_request(void *player_data, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, struct DungeonItemEntry *selection_ptr)
 {
+    ActorRecord *st;
     PlayerRecord *player = player_data;
     DungeonItemEntry *selection = selection_ptr;
 
@@ -36,35 +37,33 @@ void resolve_familiar_deployment_request(void *player_data, ObjectPosition *unus
 
     object = (ActorRecord *)familiar_record_slots[selection->flags & 0x1F];
     if (!(object->flags1C & 0x20000)) {
+        u8 *msg3;
         u8 *message;
 
         result = find_linked_object_slot_index(object);
                 /* Retail callee sets a3 = 10 at 0x80099114 before reading it; no incoming argument. */
         message = get_unused_text_buffer();
-        {
-            u8 *msg3;
-            if (result >= 0) {
-                u8 *msg;
-                value = expand_text_control_codes(dungeon_familiar_lost_resolve_lead_message, (s32)(unsigned long)message);
-                if (result != 0) {
+        if (result >= 0) {
+            u8 *msg;
+            value = expand_text_control_codes(dungeon_familiar_lost_resolve_lead_message, (s32)(unsigned long)message);
+            if (result != 0) {
 
-                    msg = dungeon_familiar_blue_collar_label_message;
-                } else {
-
-                    msg = dungeon_familiar_red_collar_label_message;
-                }
-                tail_result = expand_text_control_codes(msg, value);
-                msg3 = dungeon_familiar_lost_resolve_tail_message;
-                value = tail_result - 3;
-                value = expand_text_control_codes(msg3, value);
+                msg = dungeon_familiar_blue_collar_label_message;
             } else {
-                msg3 = dungeon_familiar_collar_lost_resolve_message;
 
-                value = (s32)(unsigned long)message;
-                value = expand_text_control_codes(msg3, value);
+                msg = dungeon_familiar_red_collar_label_message;
             }
-            clear_byte_and_advance(value);
+            tail_result = expand_text_control_codes(msg, value);
+            msg3 = dungeon_familiar_lost_resolve_tail_message;
+            value = tail_result - 3;
+            value = expand_text_control_codes(msg3, value);
+        } else {
+            msg3 = dungeon_familiar_collar_lost_resolve_message;
+
+            value = (s32)(unsigned long)message;
+            value = expand_text_control_codes(msg3, value);
         }
+        clear_byte_and_advance(value);
         display_text_with_fullwidth_adjustment((s32)(unsigned long)message);
         return;
     }
@@ -81,20 +80,17 @@ void resolve_familiar_deployment_request(void *player_data, ObjectPosition *unus
     }
 
     index = (s16)find_linked_object_slot_index(object);
-    {
-        ActorRecord *st;
 
-        if (index >= 0) {
-            void *tail_selected;
-            tail_selected = ((FamiliarItemSlotView *)((u8 *)player + index * 4))->familiar;
-            st = tail_selected;
-            st->action_id = 2;
-        } else {
-            st = player->actor.target;
-            st->action_id = 2;
-        }
-        st->action_phase = 0;
-        st->unk_8C.word = 0;
-        player->pending_item_action = selection;
+    if (index >= 0) {
+        void *tail_selected;
+        tail_selected = ((FamiliarItemSlotView *)((u8 *)player + index * 4))->familiar;
+        st = tail_selected;
+        st->action_id = 2;
+    } else {
+        st = player->actor.target;
+        st->action_id = 2;
     }
+    st->action_phase = 0;
+    st->unk_8C.word = 0;
+    player->pending_item_action = selection;
 }

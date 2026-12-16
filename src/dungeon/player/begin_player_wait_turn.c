@@ -17,6 +17,8 @@ extern u8 player_carry_frames[8];
 
 /* Reset state, update control flags, and select the entity's directional sprite. */
 void begin_player_wait_turn(ActorRecord *state, ObjectPosition *mode, SpriteFrameState *sprite, ActorRecord *entity) {
+    u8 *direction_entry;
+    u8 *direction_table;
     void *entity_arg;
     GameWork *flags;
     s32 initial_state;
@@ -31,23 +33,17 @@ void begin_player_wait_turn(ActorRecord *state, ObjectPosition *mode, SpriteFram
     }
     entity_arg = entity;
     append_packed_action_record(entity_arg, 0x10, 0, 0);
-    {
-        u8 *direction_table;
 
-        if (entity->flags1C & ACTOR_CARRYING) {
+    if (entity->flags1C & ACTOR_CARRYING) {
 
-            direction_table = (u8 *)&player_carry_frames;
-        } else {
+        direction_table = (u8 *)&player_carry_frames;
+    } else {
 
-            direction_table = player_wait_frames;
-        }
-        sprite->frameTable = direction_table;
-        {
-            u8 *direction_entry;
-
-            initial_state = ((s32)(g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7;
-            direction_entry = direction_table + initial_state;
-            set_sprite_animation_frame(sprite, *direction_entry, 0, 1);
-        }
+        direction_table = player_wait_frames;
     }
+    sprite->frameTable = direction_table;
+
+    initial_state = ((s32)(g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7;
+    direction_entry = direction_table + initial_state;
+    set_sprite_animation_frame(sprite, *direction_entry, 0, 1);
 }

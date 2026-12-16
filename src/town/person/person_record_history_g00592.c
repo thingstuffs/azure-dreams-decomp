@@ -24,6 +24,7 @@ void fill_position_history(void) {
 /* Shifts the eight-record history and stores the current values in the first record. */
 void push_position_history(void)
 {
+    TownPositionHistoryEntry *newest_record;
     s32 destination_offset;
     s32 record_index;
     TownPositionHistoryEntry *records;
@@ -43,17 +44,11 @@ void push_position_history(void)
         record_index--;
     }
 
-    {
-        ObjectPosition *current_values;
-        TownPositionHistoryEntry *newest_record;
-
-        current_values = &view_reference_entity;
-        newest_record = town_position_history;
-        newest_record->x = current_values->x.w.i;
-        newest_record->y = current_values->y.w.i;
-        newest_record->z = current_values->z.w.i;
-        newest_record->heading = D_800834C8;
-    }
+    newest_record = town_position_history;
+    newest_record->x = view_reference_entity.x.w.i;
+    newest_record->y = view_reference_entity.y.w.i;
+    newest_record->z = view_reference_entity.z.w.i;
+    newest_record->heading = D_800834C8;
 }
 
 /* Copies three halfwords from the selected table entry into the destination. */

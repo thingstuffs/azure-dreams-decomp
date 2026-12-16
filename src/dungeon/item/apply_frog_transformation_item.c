@@ -45,6 +45,9 @@ s32 apply_frog_transformation_item(ActorRecord *entity, DungeonItemEntry *action
         ((PlayerRecord *)entity)->pending_item_action = action_id;
         begin_deferred_item_action(target, ((&view_reference_entity)), ((&reference_tile_object)), target);
     } else {
+        void *text_2;
+        void *message_arg_2;
+
         if ((u32)entity <= 0x9FFFFFFF) {
             display_item_status_message(entity, action_id, mode);
             if (feed_actor_restore_mp(entity, (entity_action_selectors[entity->species] >> 6) & 3, 0) == 0) {
@@ -55,6 +58,8 @@ s32 apply_frog_transformation_item(ActorRecord *entity, DungeonItemEntry *action
 
         entity_id = entity->species;
         if (entity_id < MONSTER_FROG) {
+            u8 *message;
+
             if (entity_id == MONSTER_MANOEVA) {
                 if ((entity->unk_A4.value != 0) || (entity->unk_AA != 0)) {
                     special_case = 1;
@@ -64,17 +69,17 @@ s32 apply_frog_transformation_item(ActorRecord *entity, DungeonItemEntry *action
                 result = special_case;
             }
             if (result != 0) {
+                void *text;
+                void *message_arg;
+
                 text_cursor = get_unused_text_buffer();
-                {
-                    void *text;
-                    void *message_arg = text_cursor;
-                    text = message_arg;
-                    text_cursor = expand_text_control_codes(frog_transformation_blocked_lead_text, message_arg);
-                    text_cursor = append_entity_display_text(entity, text_cursor);
-                    text_cursor = expand_text_control_codes(frog_transformation_period, text_cursor);
-                    clear_byte_and_advance(text_cursor);
-                    display_text_with_fullwidth_adjustment(text);
-                }
+                message_arg = text_cursor;
+                text = message_arg;
+                text_cursor = expand_text_control_codes(frog_transformation_blocked_lead_text, message_arg);
+                text_cursor = append_entity_display_text(entity, text_cursor);
+                text_cursor = expand_text_control_codes(frog_transformation_period, text_cursor);
+                clear_byte_and_advance(text_cursor);
+                display_text_with_fullwidth_adjustment(text);
 
                 clear_item_slot(action_id);
                 g_dungeon_status.activity_counts.parts.pending_action_count--;
@@ -86,22 +91,20 @@ s32 apply_frog_transformation_item(ActorRecord *entity, DungeonItemEntry *action
             if (entity->flags1C & flag_mask) {
                 NODE_HEADER(entity)->sprite->depth_bias = 0;
             }
-            {
-                u8 *message; /* MATCH: Keep the merged message address in retail's argument register. */
-                result = set_or_clear_actor_status_slot(entity, STATUS_FROG, 0x20);
-                if ((s16)result >= 0) {
-                    saved_id_2 = entity->species;
-                    message_handle = get_unused_text_buffer();
-                    entity->species = original_id;
-                    text_cursor = append_entity_display_text(entity, message_handle);
-                    entity->species = saved_id_2;
-                    message = frog_transformation_message;
-                    text_cursor = expand_text_control_codes(message, text_cursor);
-                } else {
-                    message_handle = get_unused_text_buffer();
-                    message = frog_transformation_fallback_message;
-                    text_cursor = expand_text_control_codes(message, message_handle);
-                }
+             /* MATCH: Keep the merged message address in retail's argument register. */
+            result = set_or_clear_actor_status_slot(entity, STATUS_FROG, 0x20);
+            if ((s16)result >= 0) {
+                saved_id_2 = entity->species;
+                message_handle = get_unused_text_buffer();
+                entity->species = original_id;
+                text_cursor = append_entity_display_text(entity, message_handle);
+                entity->species = saved_id_2;
+                message = frog_transformation_message;
+                text_cursor = expand_text_control_codes(message, text_cursor);
+            } else {
+                message_handle = get_unused_text_buffer();
+                message = frog_transformation_fallback_message;
+                text_cursor = expand_text_control_codes(message, message_handle);
             }
             clear_byte_and_advance(text_cursor);
             display_text_with_fullwidth_adjustment(message_handle);
@@ -116,16 +119,13 @@ s32 apply_frog_transformation_item(ActorRecord *entity, DungeonItemEntry *action
             return 1;
         }
         text_cursor = get_unused_text_buffer();
-        {
-            void *text;
-            void *message_arg = text_cursor;
-            text = message_arg;
-            text_cursor = expand_text_control_codes(frog_transformation_blocked_lead_text, message_arg);
-            text_cursor = append_entity_display_text(entity, text_cursor);
-            text_cursor = expand_text_control_codes(frog_transformation_period, text_cursor);
-            clear_byte_and_advance(text_cursor);
-            display_text_with_fullwidth_adjustment(text);
-        }
+        message_arg_2 = text_cursor;
+        text_2 = message_arg_2;
+        text_cursor = expand_text_control_codes(frog_transformation_blocked_lead_text, message_arg_2);
+        text_cursor = append_entity_display_text(entity, text_cursor);
+        text_cursor = expand_text_control_codes(frog_transformation_period, text_cursor);
+        clear_byte_and_advance(text_cursor);
+        display_text_with_fullwidth_adjustment(text_2);
 
         clear_item_slot(action_id);
         g_dungeon_status.activity_counts.parts.pending_action_count--;

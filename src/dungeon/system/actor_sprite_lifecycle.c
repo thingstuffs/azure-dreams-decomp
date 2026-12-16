@@ -23,11 +23,7 @@ static s32 has_direct_actor_sprite_frames(ActorRecord *record) {
         return 1;
     }
 
-    {
-        s32 value_offset = record->species - 46;
-
-        return (u32)value_offset < 2;
-    }
+    return (u32)(record->species - 46) < 2;
 }
 
 /* Updates directional sprite frames and starts pending actor actions when dungeon activity allows. */
@@ -117,6 +113,8 @@ s32 refresh_actor_facing_and_lifecycle(ActorRecord *anim, ObjectPosition *positi
                     }
                 }
                 if (entity->flags1C & 0x400000) {
+                    u32 next_anim;
+
                     anim->unk_8C.handler = 0;
                     entity_flags = entity->flags14;
                     entity->flags1C &= 0xFFBFFFFF;
@@ -126,15 +124,13 @@ s32 refresh_actor_facing_and_lifecycle(ActorRecord *anim, ObjectPosition *positi
                         return 0;
                     }
                     entity->flags14 = entity_flags & 0xFFBFFFFF;
-                    {
-                        u32 next_anim = entity_flags & 0x4000;
-                        if (next_anim) {
-                            next_anim = 1;
-                        } else {
-                            next_anim = 2;
-                        }
-                        anim->action_id = next_anim;
+                    next_anim = entity_flags & 0x4000;
+                    if (next_anim) {
+                        next_anim = 1;
+                    } else {
+                        next_anim = 2;
                     }
+                    anim->action_id = next_anim;
                     anim->action_phase = 0;
                 } else if (entity->flags1C & 0x02000000) {
                     anim->unk_8C.handler = 0;

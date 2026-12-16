@@ -39,12 +39,12 @@ void * init_card_background_object(ObjectNodeHeader *owner, s32 *selection_flag)
         }
         func_80040560(base, card_dev_render_panel_hierarchy);
     } else {
+        u16 flags;
+
         card_dev_flag_object_dirty(NODE_HEADER(obj));
-        {
-            u16 flags = card_background_object.flags;
-            flags &= 0x7FFF;
-            card_background_object.flags = flags;
-        }
+        flags = card_background_object.flags;
+        flags &= 0x7FFF;
+        card_background_object.flags = flags;
         bzero_8007BFE0(obj, 0x304);
     }
     D_804F281B[0] = 8;

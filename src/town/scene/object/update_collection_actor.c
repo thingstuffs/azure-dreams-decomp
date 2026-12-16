@@ -236,23 +236,21 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
                 loop_index = 1;
                 animation_or_scale = (s32 *)0x1000;
                 in0->flags = (s32) (in0->flags | 1);
-                {
-                    do {
-                        spawned_object = func_800374FC(0x136, &scene_object_factory_data);
-                        if (spawned_object != NULL) {
-                            spawned_primitive = spawned_object->sprite;
-                            func_8003BC18(spawned_object, score_sprite_draw_callback_address);
-                            spawned_primitive->color.word = 0x808080;
-                            spawned_primitive->scale_y = (s16)(s32)animation_or_scale;
-                            spawned_primitive->scale_x = (s16)(s32)animation_or_scale;
-                            follower = NODE_BODY(spawned_object);
-                            follower->remaining = 0x78;
-                            follower->motion = motion;
-                            spawned_object->update_callback = D_80529080;
-                            func_80034A1C(spawned_primitive, D_8028954C, (s16)(loop_index * 4));
-                        }
-                    } while (--loop_index >= 0);
-                }
+                do {
+                    spawned_object = func_800374FC(0x136, &scene_object_factory_data);
+                    if (spawned_object != NULL) {
+                        spawned_primitive = spawned_object->sprite;
+                        func_8003BC18(spawned_object, score_sprite_draw_callback_address);
+                        spawned_primitive->color.word = 0x808080;
+                        spawned_primitive->scale_y = (s16)(s32)animation_or_scale;
+                        spawned_primitive->scale_x = (s16)(s32)animation_or_scale;
+                        follower = NODE_BODY(spawned_object);
+                        follower->remaining = 0x78;
+                        follower->motion = motion;
+                        spawned_object->update_callback = D_80529080;
+                        func_80034A1C(spawned_primitive, D_8028954C, (s16)(loop_index * 4));
+                    }
+                } while (--loop_index >= 0);
             } else {
                 in0->flags = (s32) (in0->flags & ~1);
             }

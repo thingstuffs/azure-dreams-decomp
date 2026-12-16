@@ -113,17 +113,13 @@ void update_pulunpa_behavior(ActorRecord *actor, ObjectPosition *context, Sprite
         }
         if (!(creature->action_flags & ACTOR_ACTION_PENDING)) {
             if (g_dungeon_status.flags & 0x2000) {
-                {
-                    ObjectNodeHeader *previous_node;
-                    void *previous_body;
-                    ActorRecord *previous_actor;
+                void *previous_body;
+                ActorRecord *previous_actor;
 
-                    previous_node = primary_actor_record->previous_actor_header;
-                    previous_body = NODE_BODY(previous_node);
-                    previous_actor = previous_body;
-                    if ((check_entity_relation(creature, previous_actor) << 0x10) != 0) {
-                        return;
-                    }
+                previous_body = NODE_BODY(primary_actor_record->previous_actor_header);
+                previous_actor = previous_body;
+                if ((check_entity_relation(creature, previous_actor) << 0x10) != 0) {
+                    return;
                 }
             }
             if ((select_pulunpa_action(actor, context, sprite, 0) << 0x10) == 0) {

@@ -53,6 +53,9 @@ extern u8 dungeon_button_latch;
 
 /* Updates the actor, applies movement and input, and processes dungeon actor turns. */
 void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_motion, void *in_sprite) {
+    s32 table_index;
+    DungeonRoom *table_base;
+    DungeonRoom *table_entry;
     void *sprite_or_root;
     void *root;
     ObjectPosition *motion_or_count;
@@ -295,16 +298,12 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
                 reset_actor->movement_queue_state = reset_actor->movement_queue_state & 0x7F;
                 reset_actor = NODE_BODY(reset_actor->next_actor_header);
             } while (reset_actor != dungeon_actor_ring_anchor);
-            {
-                DungeonGlobalStatus *reset_base;
-                reset_base = &g_dungeon_status;
-                reset_base->activity_counts.parts.pending_movement_count = 0;
-                reset_base->activity_counts.parts.pending_action_count = 0;
-                reset_base->trap_counts.pending_trap_count = 0;
-                reset_base->active_actor = 0;
-                reset_base->pending_display_owner = 0;
-                reset_base->flags = 0U;
-            }
+            g_dungeon_status.activity_counts.parts.pending_movement_count = 0;
+            g_dungeon_status.activity_counts.parts.pending_action_count = 0;
+            g_dungeon_status.trap_counts.pending_trap_count = 0;
+            g_dungeon_status.active_actor = 0;
+            g_dungeon_status.pending_display_owner = 0;
+            g_dungeon_status.flags = 0U;
         }
         if (!((GAME_STATE->log.head.flags) & 8) && (!(g_dungeon_status.flags & 4)
             || (dungeon_floor_flags & 0x40) || (linked_actor->action_id == 0x17))) {
@@ -355,18 +354,13 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
         }
     }
     room_index = find_active_rect_containing_point(((SpriteFrameState *)sprite_or_root)->tile_x, ((SpriteFrameState *)sprite_or_root)->tile_y);
-    {
-        s32 table_index;
-        DungeonRoom *table_base;
-        DungeonRoom *table_entry;
-        ((SpriteFrameState *)sprite_or_root)->room_index = room_index;
-        room_index <<= 24;
-        table_index = room_index >> 24;
-        if (table_index >= 0) {
-            table_base = dungeon_rooms;
-            table_entry = &table_base[table_index];
-            table_entry->flags = (u16) (table_entry->flags | 1);
-        }
+    ((SpriteFrameState *)sprite_or_root)->room_index = room_index;
+    room_index <<= 24;
+    table_index = room_index >> 24;
+    if (table_index >= 0) {
+        table_base = dungeon_rooms;
+        table_entry = &table_base[table_index];
+        table_entry->flags = (u16) (table_entry->flags | 1);
     }
     apply_monster_koyaw_data(actor->flags1C, sprite_or_root + 0xC);
     motion_or_count = in_motion;
@@ -614,12 +608,10 @@ begin_linked_pass:
                         state_or_address = (s32)0x80000000;
                         callback_context = *(s32 *)&record_or_page->position;
                     }
-                    {
-                        height_or_callback = *(s32 *)&record_or_page->update_callback;
-                        height_or_callback |= state_or_address;
-                        ((s32 (*)(void *, s32, s32)) height_or_callback)(NODE_BODY(record_or_page), callback_context,
-                            *(s32 *)&record_or_page->sprite);
-                    }
+                    height_or_callback = *(s32 *)&record_or_page->update_callback;
+                    height_or_callback |= state_or_address;
+                    ((s32 (*)(void *, s32, s32)) height_or_callback)(NODE_BODY(record_or_page), callback_context,
+                        *(s32 *)&record_or_page->sprite);
                     if (!(record_or_page->flags & 0x8000)) {
                         if (actor->pending_turn_updates != 0) {
                             motion_or_count = (void *)((u8 *)motion_or_count + 1);

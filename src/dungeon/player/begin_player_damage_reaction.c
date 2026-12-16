@@ -13,23 +13,21 @@ extern u8 player_damage_frames_2[];
 
 /* Initialize directional animation and reset the actor action state. */
 void begin_player_damage_reaction(void *action, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *actor) {
+    s32 mode_mask;
+    u8 *direction_entry;
+    s32 mode_mask_2;
     u8 *direction_table;
     ActorRecord *record;
     ((PlayerRecord *)action)->damage_reaction_flags &= 0xFFFE;
-    {
-        s32 mode_mask = 0x20000000;
-        if (actor->flags1C & mode_mask) {
-            direction_table = player_damage_frames_2;
-        } else {
-            direction_table = player_damage_frames;
-        }
+    mode_mask = 0x20000000;
+    if (actor->flags1C & mode_mask) {
+        direction_table = player_damage_frames_2;
+    } else {
+        direction_table = player_damage_frames;
     }
     sprite->frameTable = direction_table;
-    {
-        u8 *direction_entry;
-        direction_entry = direction_table + (((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7);
-        set_sprite_animation_frame(sprite, *direction_entry, 0, 1);
-    }
+    direction_entry = direction_table + (((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7);
+    set_sprite_animation_frame(sprite, *direction_entry, 0, 1);
     record = action;
     record->action_id = 7;
     record->action_phase = 0;
@@ -40,10 +38,8 @@ void begin_player_damage_reaction(void *action, ObjectPosition *unused, SpriteFr
         clear_slots_of_type(actor, STATUS_PARALYSIS);
         clear_slots_of_type(actor, STATUS_CONFUSION);
     }
-    {
-        s32 mode_mask = 0x20000000;
-        if (actor->flags1C & mode_mask) {
-            record->action_timer = pending_player_damage_kind;
-        }
+    mode_mask_2 = 0x20000000;
+    if (actor->flags1C & mode_mask_2) {
+        record->action_timer = pending_player_damage_kind;
     }
 }

@@ -28,13 +28,13 @@ static __inline__ void set_direction_table(SpriteFrameState *object, ActorRecord
 void advance_beldo_large_pose_sequence(ActorRecord *state, ObjectPosition *work,
                    SpriteFrameState *object, ActorRecord *input) {
     u32 state_index;
+    s32 mode_2;
+    u16 timer_2;
     state_index = state->action_phase;
     switch (state_index) {
     case 1:
-    {
-        s32 mode;
-        mode = state->unk_AC.parts.mode;
-        switch (mode) {
+        mode_2 = state->unk_AC.parts.mode;
+        switch (mode_2) {
         case 0:
             set_direction_table(object, input, beldo_large_frame_set_6);
             break;
@@ -48,7 +48,6 @@ void advance_beldo_large_pose_sequence(ActorRecord *state, ObjectPosition *work,
             set_direction_table(object, input, beldo_large_frame_set_6 + 0x18);
             break;
         }
-    }
         create_layered_sprite_pulse(work);
         state->action_timer = 6;
         state->action_phase = state->action_phase + 1;
@@ -131,14 +130,10 @@ void advance_beldo_large_pose_sequence(ActorRecord *state, ObjectPosition *work,
     }
 
     case 5:
-    {
-        u16 timer;
-
-        timer = state->action_timer;
-        state->action_timer = timer + 1;
-        if ((s16)timer < 0x3C)
-            return;
-    }
+        timer_2 = state->action_timer;
+        state->action_timer = timer_2 + 1;
+        if ((s16)timer_2 < 0x3C)
+        return;
 
 case0:
     case 0:

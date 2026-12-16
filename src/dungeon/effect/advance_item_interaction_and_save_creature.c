@@ -120,11 +120,13 @@ void advance_item_interaction_and_save_creature(
     ActorRecord *hidden_creature;
     ActorRecord *release_value;
     S_func_800B1364_7 *global_state = (S_func_800B1364_7 *)((s32 *)&g_game_work.draw_buffer);
+    void *callback;
+    s32 cancel_test;
+    void *callback_2;
 
     state = action->actor.action_phase;
     switch ((u32)(state)) {
     case 0:
-    {
         view_base = &g_game_work;
         if ((((s32) (view_base->view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7) == 2) {
             sprite->frameTable = item_interaction_start_direction_frames;
@@ -135,7 +137,6 @@ void advance_item_interaction_and_save_creature(
             action->actor.action_phase = (u8) (next_state + 1);
             return;
         }
-    }
         actor->facing = (s16) ((u16) actor->facing + 0x200);
         return;
     case 1:
@@ -154,19 +155,14 @@ void advance_item_interaction_and_save_creature(
             build_floating_number_widget(0x22, 0xF2, 0xBA, 0x105, 0, 8);
             build_floating_number_widget(0x23, 0xE0, 0xCE, 0x104, 1, 8);
         }
-        {
-            DungeonItemEntry *item;
-            void *callback;
-            item = action->held_item;
-            action->saved_summoning_item = item;
-            /* BYTES: The held item is read with an aligned word load. */
-            item_word = *(s32 *)action->held_item;
-            callback = &dispatch_actor_state_handler;
-            action->actor.unk_8C.address = callback;
-            /* BYTES: this slot is copied with an aligned word store. */
-            *(s32 *)&held_item_record = item_word;
-            return;
-        }
+        action->saved_summoning_item = action->held_item;
+        /* BYTES: The held item is read with an aligned word load. */
+        item_word = *(s32 *)action->held_item;
+        callback = &dispatch_actor_state_handler;
+        action->actor.unk_8C.address = callback;
+        /* BYTES: this slot is copied with an aligned word store. */
+        *(s32 *)&held_item_record = item_word;
+        return;
     case 2:
         sprite_flags = sprite->flags;
         if (!(sprite_flags & 0xE000)) {
@@ -224,16 +220,13 @@ void advance_item_interaction_and_save_creature(
             create_actor_value_popup(0xA4, actor, (s16) (0x64 - action->held_item->amount), 0);
             return;
         }
-        {
-            s32 cancel_test;
-            cancel_test = GAME_STATE->log.head.flags & 1;
-            if (cancel_test) {
-                return;
-            }
-            cancel_test = global_state->unk_10 & 0x20;
-            if (cancel_test == 0) {
-                return;
-            }
+        cancel_test = GAME_STATE->log.head.flags & 1;
+        if (cancel_test) {
+            return;
+        }
+        cancel_test = global_state->unk_10 & 0x20;
+        if (cancel_test == 0) {
+            return;
         }
         append_packed_action_record(actor, 0xA8, 0, 0);
         sprite->frameTable = familiar_save_alt_frames;
@@ -260,12 +253,10 @@ void advance_item_interaction_and_save_creature(
             return;
         }
         clear_item_slot(&held_item_record);
-        {
-            void *callback = handle_player_input;
-            event_flags = dungeon_floor_flags & 0xFFDFFFFF;
-            action->actor.unk_8C.address = callback;
-            (*&dungeon_floor_flags) = event_flags;
-        }
+        callback_2 = handle_player_input;
+        event_flags = dungeon_floor_flags & 0xFFDFFFFF;
+        action->actor.unk_8C.address = callback_2;
+        (*&dungeon_floor_flags) = event_flags;
         return;
     case 5:
         item_effect = begin_holding_item(action, position, sprite, &held_item_record);

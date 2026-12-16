@@ -20,6 +20,13 @@
 /* Updates a staged jump animation and returns the actor to its tile center. */
 void finish_staged_jump_at_tile_center(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     u8 state;
+    u16 timer;
+    u16 timer_3;
+    s32 target_x_2;
+    s32 current_x_2;
+    s32 target_y_2;
+    s32 current_y_2;
+    s16 timer_2;
 
     state = action->action_phase;
     switch (state) {
@@ -47,14 +54,12 @@ void finish_staged_jump_at_tile_center(ActorRecord *action, ObjectPosition *moti
         return;
 
     case 1:
-    {
-        u16 timer = action->action_timer;
+        timer = action->action_timer;
 
         action->action_timer = timer - 1;
         if ((s16)timer > 0 && !(sprite->flags & 0xE000)) {
             return;
         }
-    }
         sprite->frameTable = death_frame_set_4;
         select_sprite_entry(sprite,
             death_frame_set_4[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
@@ -79,13 +84,11 @@ void finish_staged_jump_at_tile_center(ActorRecord *action, ObjectPosition *moti
             motion->velocity_y.v =
                 dir_step_y[(actor->facing >> 9) & 7] << 19;
         }
-        {
-            u16 timer = action->action_timer;
+        timer_3 = action->action_timer;
 
-            action->action_timer = timer - 1;
-            if ((s16)timer > 0 && !(sprite->flags & 0xE000)) {
-                return;
-            }
+        action->action_timer = timer_3 - 1;
+        if ((s16)timer_3 > 0 && !(sprite->flags & 0xE000)) {
+            return;
         }
         resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
         action->action_phase++;
@@ -119,42 +122,37 @@ void finish_staged_jump_at_tile_center(ActorRecord *action, ObjectPosition *moti
         action->action_timer = 4;
         action->unk_A4.value = 0;
         action->action_phase++;
-        {
-            s32 target_x = sprite->tile_x << 6;
-            s32 current_x = motion->x.w.i - 0x20;
+        target_x_2 = sprite->tile_x << 6;
+        current_x_2 = motion->x.w.i - 0x20;
 
-            motion->velocity_x.v = ((target_x - current_x) << 16)
-            / action->action_timer;
-        }
-        {
-            s32 target_y = sprite->tile_y << 6;
-            s32 current_y = motion->y.w.i - 0x20;
+        motion->velocity_x.v = ((target_x_2 - current_x_2) << 16)
+        / action->action_timer;
+        target_y_2 = sprite->tile_y << 6;
+        current_y_2 = motion->y.w.i - 0x20;
+
+        motion->velocity_y.v = ((target_y_2 - current_y_2) << 16)
+        / action->action_timer;
+        return;
+
+    case 5:
+        timer_2 = (action->action_timer);
+
+        if (timer_2 != 0) {
+            s32 target_x;
+            s32 current_x;
+            s32 target_y;
+            s32 current_y;
+
+            target_x = sprite->tile_x << 6;
+            current_x = motion->x.w.i - 0x20;
+
+            motion->velocity_x.v = ((target_x - current_x) << 16) / timer_2;
+            target_y = sprite->tile_y << 6;
+            current_y = motion->y.w.i - 0x20;
 
             motion->velocity_y.v = ((target_y - current_y) << 16)
             / action->action_timer;
         }
-        return;
-
-    case 5:
-    {
-        s16 timer = (action->action_timer);
-
-        if (timer != 0) {
-            {
-                s32 target_x = sprite->tile_x << 6;
-                s32 current_x = motion->x.w.i - 0x20;
-
-                motion->velocity_x.v = ((target_x - current_x) << 16) / timer;
-            }
-            {
-                s32 target_y = sprite->tile_y << 6;
-                s32 current_y = motion->y.w.i - 0x20;
-
-                motion->velocity_y.v = ((target_y - current_y) << 16)
-                / action->action_timer;
-            }
-        }
-    }
         action->action_timer--;
         if (!(sprite->flags & 0xE000)) {
             return;

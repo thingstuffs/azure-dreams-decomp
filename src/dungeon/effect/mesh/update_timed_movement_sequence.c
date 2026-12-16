@@ -13,6 +13,10 @@ void update_timed_movement_sequence(InterpolatedLineBody *entity)
     PlacedEffectSpellBody *spell;
     u16 timer;
     s32 state;
+    u16 next_state;
+    u16 next_state_4;
+    u16 next_state_3;
+    u16 next_state_2;
 
     spell = entity->spell;
     spell->line_activity++;
@@ -28,12 +32,10 @@ void update_timed_movement_sequence(InterpolatedLineBody *entity)
         if ((s16)entity->elapsed_ticks < 8) {
             break;
         }
-        {
-            u16 next_state = entity->phase;
-            entity->elapsed_ticks = 0;
-            next_state++;
-            entity->phase = next_state;
-        }
+        next_state = entity->phase;
+        entity->elapsed_ticks = 0;
+        next_state++;
+        entity->phase = next_state;
         break;
 
     case 1:
@@ -45,12 +47,10 @@ void update_timed_movement_sequence(InterpolatedLineBody *entity)
         if ((s16)entity->elapsed_ticks < 12) {
             break;
         }
-        {
-            u16 next_state = entity->phase;
-            entity->elapsed_ticks = 0;
-            next_state++;
-            entity->phase = next_state;
-        }
+        next_state_4 = entity->phase;
+        entity->elapsed_ticks = 0;
+        next_state_4++;
+        entity->phase = next_state_4;
         break;
 
     case 2:
@@ -59,24 +59,20 @@ void update_timed_movement_sequence(InterpolatedLineBody *entity)
         if ((s16)entity->elapsed_ticks < 4) {
             break;
         }
-        {
-            u16 next_state = entity->phase;
-            entity->elapsed_ticks = 0;
-            next_state++;
-            entity->phase = next_state;
-        }
+        next_state_3 = entity->phase;
+        entity->elapsed_ticks = 0;
+        next_state_3++;
+        entity->phase = next_state_3;
         break;
 
     case 3:
         if ((s16)entity->elapsed_ticks < 8) {
             break;
         }
-            {
-            u16 next_state = entity->phase;
+            next_state_2 = entity->phase;
             entity->elapsed_ticks = 0;
-            next_state++;
-            entity->phase = next_state;
-        }
+            next_state_2++;
+            entity->phase = next_state_2;
         break;
 
     case 4:

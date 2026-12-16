@@ -205,13 +205,10 @@ void update_zu_movement(ActorRecord *entity, ObjectPosition *motion_arg, SpriteF
             entity->sprite_direction = facing;
         }
 
-        {
-
-            if (dir_sprite_flag[state_or_facing] != 0) {
-                sprite_arg->flags |= 1;
-            } else {
-                sprite_arg->flags &= 0xFFFE;
-            }
+        if (dir_sprite_flag[state_or_facing] != 0) {
+            sprite_arg->flags |= 1;
+        } else {
+            sprite_arg->flags &= 0xFFFE;
         }
 
         if (entity->action_id != 8) {
@@ -230,14 +227,12 @@ void update_zu_movement(ActorRecord *entity, ObjectPosition *motion_arg, SpriteF
         object->flags1C &= 0xF7FFFFFF;
         if (object->flags1C & 0x40000) {
             if (!(sprite_arg->flags & 0x40)) {
-                {
-                    s32 bob_wave = rsin(
-                        (entity->unk_A0.parts.low << 12) / 40);
-                    if (entity->action_id == 0x12) {
-                        bob_offset = bob_wave >> 10;
-                    } else {
-                        bob_offset = bob_wave >> 9;
-                    }
+                s32 bob_wave = rsin(
+                    (entity->unk_A0.parts.low << 12) / 40);
+                if (entity->action_id == 0x12) {
+                    bob_offset = bob_wave >> 10;
+                } else {
+                    bob_offset = bob_wave >> 9;
                 }
                 entity->unk_A0.parts.low = (entity->unk_A0.parts.low + 1) % 40;
             }
@@ -297,14 +292,12 @@ void update_zu_movement(ActorRecord *entity, ObjectPosition *motion_arg, SpriteF
             }
         } else {
             if (!(sprite_arg->flags & 0x40)) {
-                {
-                    s32 bob_wave = rsin(
-                        (entity->unk_A0.parts.low << 12) / 40);
-                    if (entity->action_id == 0x12) {
-                        bob_offset = bob_wave >> 10;
-                    } else {
-                        bob_offset = bob_wave >> 9;
-                    }
+                s32 bob_wave = rsin(
+                    (entity->unk_A0.parts.low << 12) / 40);
+                if (entity->action_id == 0x12) {
+                    bob_offset = bob_wave >> 10;
+                } else {
+                    bob_offset = bob_wave >> 9;
                 }
                 entity->unk_A0.parts.low = (entity->unk_A0.parts.low + 1) % 40;
             }
@@ -540,15 +533,12 @@ void update_zu_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFrame
         return;
     }
 
-    {
-
-        if ((test_neighbor_position_relation(
-                sprite->tile_x, sprite->tile_y,
-                reference_tile_object.tile_x, reference_tile_object.tile_y) << 16) != 0) {
-            stats->facing = (s16)get_rounded_facing_and_rounding_flag(
-                sprite->tile_x, sprite->tile_y,
-                reference_tile_object.tile_x, reference_tile_object.tile_y, &angle_aux);
-        }
+    if ((test_neighbor_position_relation(
+            sprite->tile_x, sprite->tile_y,
+            reference_tile_object.tile_x, reference_tile_object.tile_y) << 16) != 0) {
+        stats->facing = (s16)get_rounded_facing_and_rounding_flag(
+            sprite->tile_x, sprite->tile_y,
+            reference_tile_object.tile_x, reference_tile_object.tile_y, &angle_aux);
     }
     return;
 }
@@ -567,6 +557,7 @@ void update_zu_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFrame
 /* Advance the entity along its stored path and update its movement state. */
 void advance_zu_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
+    s32 step_count;
     s32 old_x;
     s32 old_y;
     s32 new_x;
@@ -624,11 +615,9 @@ void advance_zu_path(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
     }
 
     body->action_timer = 8;
-    {
-        s32 step_count = actor->movement_queue_state;
-        if (step_count > 0) {
-            body->action_timer = 8 / step_count;
-        }
+    step_count = actor->movement_queue_state;
+    if (step_count > 0) {
+        body->action_timer = 8 / step_count;
     }
 }
 
@@ -712,16 +701,10 @@ void select_zu_movement(ActorRecord *move_data, ObjectPosition *context, SpriteF
                 s32 target_x;
                 s32 target_y;
                 u16 *turn_data;
-                {
-                    SpriteFrameState *target_position = &reference_tile_object;
-                    s32 target_facing = ((u16)primary_actor_record->facing);
-                    s32 offset_index =
-                        (actor_data->approach_direction + ((s16)target_facing >> 9)) & 7;
-                    target_x = target_position->tile_x +
-                        (u16)dir_step_x[offset_index];
-                    target_y = target_position->tile_y +
-                        (u16)dir_step_y[offset_index];
-                }
+                target_x = reference_tile_object.tile_x +
+                    (u16)dir_step_x[((actor_data->approach_direction + ((s16)((u16)primary_actor_record->facing) >> 9)) & 7)];
+                target_y = reference_tile_object.tile_y +
+                    (u16)dir_step_y[((actor_data->approach_direction + ((s16)((u16)primary_actor_record->facing) >> 9)) & 7)];
 
                 if (position_data->tile_x == (u16)target_x &&
                     position_data->tile_y == (u16)target_y) {
@@ -805,6 +788,8 @@ void select_zu_movement(ActorRecord *move_data, ObjectPosition *context, SpriteF
         }
 
         if (check_directional_move_and_terrain(trial_angle, position_data, actor_data, 0x20) > 0) {
+            short *x_step;
+
             if (turn_index >= 3) {
                 detour_check = limit_detour;
                 if (detour_check != 0) {
@@ -823,15 +808,11 @@ void select_zu_movement(ActorRecord *move_data, ObjectPosition *context, SpriteF
                 position_data->tile_x, position_data->tile_y,
                 (actor_data->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
 
-            {
-                short *x_step;
-
-                x_step = dir_step_x;
-                step_offset = (actor_data->facing >> 9) & 7;
-                x_step += step_offset;
-                position_data->tile_x += *x_step;
-                position_data->tile_y += dir_step_y[step_offset];
-            }
+            x_step = dir_step_x;
+            step_offset = (actor_data->facing >> 9) & 7;
+            x_step += step_offset;
+            position_data->tile_x += *x_step;
+            position_data->tile_y += dir_step_y[step_offset];
 
             cycle_map_cell_flags(
                 position_data->tile_x, position_data->tile_y,
@@ -860,12 +841,10 @@ void select_zu_movement(ActorRecord *move_data, ObjectPosition *context, SpriteF
         return;
     }
 
-    {
-        actor_data->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-        move_data->route_room = position_data->room_index;
-        actor_data->pending_turn_updates--;
-        g_dungeon_status.activity_counts.parts.pending_movement_count++;
-    }
+    actor_data->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+    move_data->route_room = position_data->room_index;
+    actor_data->pending_turn_updates--;
+    g_dungeon_status.activity_counts.parts.pending_movement_count++;
     if (actor_data->pending_turn_updates == 0) {
         actor_data->movement_queue_state &= 0x7F;
         return;
@@ -955,15 +934,15 @@ void begin_zu_action(ActorRecord *action_state, ObjectPosition *motion_param, Sp
     if (!(g_dungeon_status.flags & 0x2000) && ((try_claim_dungeon_action_slot(entity) << 0x10) == 0)) {
         apply_camera_offset_and_select_target(NODE_HEADER(entity), motion_param, 8, 0x300);
         if ((try_claim_dungeon_action_slot(entity) << 0x10) == 0) {
+            u8 *facing_frames;
+
             action_state->action_id = 0x11;
             action_state->unk_8C.handler = 0;
             action_state->action_phase = 0;
-            {
-                u8 *facing_frames = sprite->frameTable;
-                select_sprite_entry(sprite,
-                              facing_frames[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
-                              0);
-            }
+            facing_frames = sprite->frameTable;
+            select_sprite_entry(sprite,
+                          facing_frames[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+                          0);
             entity->pending_turn_updates--;
             prepare_directional_attack(entity, sprite, entity->facing, 1, 0);
             action_state->action_state_flags |= 8;
@@ -1508,6 +1487,10 @@ void restore_zu_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFrame
     s32 state;
     u16 timer;
     s32 timer_wide;
+    u32 mask_bit_27;
+    u32 mask_bit_18;
+    u32 entity_flags;
+    u16 action_flags;
 
     state = action->action_phase;
     direction = (entity->movement_facing >> 9) & 7;
@@ -1524,26 +1507,22 @@ void restore_zu_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFrame
             return;
         }
 
-        {
-            u32 mask_bit_27 = 0xF7FFFFFF;
-            u32 mask_bit_18 = 0xFFFBFFFF;
-            u32 entity_flags;
-            u16 action_flags;
+        mask_bit_27 = 0xF7FFFFFF;
+        mask_bit_18 = 0xFFFBFFFF;
 
-            motion->velocity_x.v =
-                dir_step_x[direction] << 18;
-            motion->velocity_y.v =
-                dir_step_y[direction] << 18;
-            motion->velocity_z.v = 0x20000;
+        motion->velocity_x.v =
+            dir_step_x[direction] << 18;
+        motion->velocity_y.v =
+            dir_step_y[direction] << 18;
+        motion->velocity_z.v = 0x20000;
 
-            action_flags = action->action_state_flags;
-            action_flags |= 8;
-            action->action_state_flags = action_flags;
-            entity_flags = entity->flags1C;
-            entity_flags &= mask_bit_27;
-            entity_flags &= mask_bit_18;
-            entity->flags1C = entity_flags;
-        }
+        action_flags = action->action_state_flags;
+        action_flags |= 8;
+        action->action_state_flags = action_flags;
+        entity_flags = entity->flags1C;
+        entity_flags &= mask_bit_27;
+        entity_flags &= mask_bit_18;
+        entity->flags1C = entity_flags;
 
         action->action_phase = action->action_phase + 1;
         timer_signed = -1;
@@ -1655,6 +1634,13 @@ void update_zu_defeat_removal(ActorRecord *effect_data, ObjectPosition *motion_d
     s32 state;
     s32 motion_value;
     s32 is_low_state;
+    u8 brightness;
+    u16 fade_level;
+    s32 linked_object;
+    s32 flags_2;
+    s32 tile_mask;
+    u8 tile_x;
+    u8 tile_y;
 
     direction_offset = (object_data->movement_facing >> 9) & 7;
     direction_x = dir_step_x[direction_offset];
@@ -1720,15 +1706,6 @@ void update_zu_defeat_removal(ActorRecord *effect_data, ObjectPosition *motion_d
         effect_data->action_phase++;
         return;
     case 3:
-    {
-        u8 brightness;
-        u16 fade_level;
-        s32 linked_object;
-        s32 flags;
-        s32 tile_mask;
-        u8 tile_x;
-        u8 tile_y;
-
         object_data->flags1C |= 0x10000000;
         brightness = effect_data->action_timer;
         sprite_data->color.c.b = brightness;
@@ -1743,17 +1720,16 @@ void update_zu_defeat_removal(ActorRecord *effect_data, ObjectPosition *motion_d
             g_dungeon_status.pending_display_owner = linked_object & 0x7FFFFFFF;
         distribute_experience_and_report_gains(object_data);
         detach_record_and_update_slot_state(object_data);
-        flags = object_data->flags1C;
+        flags_2 = object_data->flags1C;
         tile_x = sprite_data->tile_x;
         tile_y = sprite_data->tile_y;
         tile_mask = 0x3000;
-        if (flags & 0x2000)
+        if (flags_2 & 0x2000)
             tile_mask = 0x300;
         update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);
         unlink_entity_node(object_data);
         NODE_HEADER(object_data)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
-    }
         return;
     default:
         return;
@@ -1933,10 +1909,8 @@ void update_sleeping_zu(ActorRecord *controller, ObjectPosition *motion, SpriteF
         select_sprite_entry(sprite,
             zu_default_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
-        {
 
-            g_dungeon_status.activity_counts.parts.pending_action_count--;
-        }
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
         actor->flags1C &= ~ACTOR_ASLEEP;
         controller->unk_8C.address = update_zu_behavior;
     }
@@ -2168,6 +2142,8 @@ void update_zu_effect_fade(BankEffectFadeBody *effect, ObjectPosition *position,
     s16 state;
     s32 quarter_angle;
     u16 angle;
+    s32 height_jitter;
+    s32 height;
 
     state = effect->phase;
     switch (state) {
@@ -2187,18 +2163,13 @@ void update_zu_effect_fade(BankEffectFadeBody *effect, ObjectPosition *position,
         effect->offset.vz = angle;
         effect->offset.vx = (u16)(-(quarter_angle * quarter_angle) >> 4);
 
-        {
-            s32 height_jitter;
-            s32 height;
+        height_jitter = rand() & 0x7F;
 
-            height_jitter = rand() & 0x7F;
-
-            /* BYTES: A signed read changes the compiled angle update. */
-            height = (u16)effect->rotation.vx;
-            height += 0x140;
-            height += height_jitter;
-            effect->rotation.vx = height;
-        }
+        /* BYTES: A signed read changes the compiled angle update. */
+        height = (u16)effect->rotation.vx;
+        height += 0x140;
+        height += height_jitter;
+        effect->rotation.vx = height;
         effect->offset.vx += (s32)(effect->countdown << 16) >> 17;
         if (effect->countdown & 1) {
             effect->offset.vz++;
@@ -2350,12 +2321,10 @@ void update_zu_timed_effect(ActorRecord *state_input, ObjectPosition *motion_inp
             spawned_data->timer = active_state;
         }
         play_sound_if_enabled(0x815);
-        {
 
-            next_state = state_input->action_phase;
-            state = 0x1E;
-            state_input->action_timer = state;
-        }
+        next_state = state_input->action_phase;
+        state = 0x1E;
+        state_input->action_timer = state;
         state_input->action_phase = next_state + 1;
         return;
     case 1:

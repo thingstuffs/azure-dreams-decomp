@@ -46,6 +46,10 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
     s32 state;
     u8 *text_cursor;
     u16 timer;
+    s32 base_angle;
+    s32 signed_angle;
+    s32 angle;
+    s32 next_angle;
     s32 tail_value; /* MATCH: keep the shared-tail store value in retail's v0. */
 
     state = body->actor.action_phase;
@@ -68,34 +72,29 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
         }
 
                    /* Pin: removal changes a delay-slot fill. */
-        {
-            s32 base_angle = g_game_work.view.camera_rotation.parts.viewAngle;
-            s32 signed_angle = actor->facing;
-            s32 angle;
-            s32 next_angle;
+        base_angle = g_game_work.view.camera_rotation.parts.viewAngle;
+        signed_angle = actor->facing;
 
-                           /* Pin: removal changes the callee-saved set / frame layout. */
-            angle = ((u16)actor->facing);
-            if ((((base_angle + signed_angle + 0x100) >> 9) & 7) == 2) {
-                SpriteFrameState *anim_sprite = sprite;
-                {
-                    u8 *anim_table = player_carry_frames;   /* Pin: removal changes the instruction count (a copy retail keeps is dropped or added). */
+                       /* Pin: removal changes the callee-saved set / frame layout. */
+        angle = ((u16)actor->facing);
+        if ((((base_angle + signed_angle + 0x100) >> 9) & 7) == 2) {
+            u8 *anim_table;
+            SpriteFrameState *anim_sprite = sprite;
+            anim_table = player_carry_frames;   /* Pin: removal changes the instruction count (a copy retail keeps is dropped or added). */
 
-                    anim_sprite->frameTable = anim_table;
-                    set_sprite_animation_frame(
-                        anim_sprite,
-                        anim_table[((g_game_work.view.camera_rotation.parts.viewAngle +
-                                actor->facing + 0x100) >> 9) & 7],
-                        0,
-                        1);
-                    body->actor.action_phase = body->actor.action_phase + 1;
-                    return;
-                }
-            }
-
-            next_angle = angle + 0x200;
-            actor->facing = next_angle;
+            anim_sprite->frameTable = anim_table;
+            set_sprite_animation_frame(
+                anim_sprite,
+                anim_table[((g_game_work.view.camera_rotation.parts.viewAngle +
+                        actor->facing + 0x100) >> 9) & 7],
+                0,
+                1);
+            body->actor.action_phase = body->actor.action_phase + 1;
+            return;
         }
+
+        next_angle = angle + 0x200;
+        actor->facing = next_angle;
         return;
     case PLAYER_ITEM_DISPLAY:
         if (resolve_record_orientation_or_fallback(sprite->source, sprite, &offset, 0) == 0 &&

@@ -16,6 +16,7 @@
 /* Advance the actor along its path and update its facing and movement timing. */
 void advance_actor_path_and_facing(ActorRecord *body, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *actor)
 {
+    s32 step_count;
     ActorRecord *path_actor = body;
     u8 *direction_table;
     s32 old_x;
@@ -75,10 +76,8 @@ void advance_actor_path_and_facing(ActorRecord *body, ObjectPosition *unused, Sp
     }
 
     body->action_timer = 8;
-    {
-        s32 step_count = actor->movement_queue_state;
-        if (step_count > 0) {
-            body->action_timer = 8 / step_count;
-        }
+    step_count = actor->movement_queue_state;
+    if (step_count > 0) {
+        body->action_timer = 8 / step_count;
     }
 }

@@ -101,17 +101,18 @@ void settle_directional_actor_motion(ActorRecord *body, ObjectPosition *motion, 
     case 3:
         timer = (body->action_timer);
         if (timer != 0) {
-            {
-                s32 target_coord = sprite->tile_x << 6;
-                s32 current_coord = motion->x.w.i - 0x20;
-                motion->velocity_x.v = ((target_coord - current_coord) << 15) / timer;
-            }
-            {
-                s32 target_coord = sprite->tile_y << 6;
-                s32 current_coord = motion->y.w.i - 0x20;
-                motion->velocity_y.v =
-                    ((target_coord - current_coord) << 15) / body->action_timer;
-            }
+            s32 target_coord;
+            s32 current_coord;
+            s32 target_coord_2;
+            s32 current_coord_2;
+
+            target_coord = sprite->tile_x << 6;
+            current_coord = motion->x.w.i - 0x20;
+            motion->velocity_x.v = ((target_coord - current_coord) << 15) / timer;
+            target_coord_2 = sprite->tile_y << 6;
+            current_coord_2 = motion->y.w.i - 0x20;
+            motion->velocity_y.v =
+                ((target_coord_2 - current_coord_2) << 15) / body->action_timer;
         }
 
         timer = body->action_timer - 1;

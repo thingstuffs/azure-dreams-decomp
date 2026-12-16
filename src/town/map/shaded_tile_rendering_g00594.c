@@ -35,6 +35,9 @@ void set_texture_quad_32_uv(u16 texture_page, u16 palette, u8 texture_u, u8 text
 
 /* Render visible town map tiles as shaded polygons in the ordering table. */
 void render_shaded_map_tiles(void) {
+    GameView *view_params;
+    GameState *state_2;
+    MapRuntimeState *scene_state_2;
     s32 width_shift;
     s32 tile_index;
     s32 height_shift;
@@ -97,11 +100,8 @@ void render_shaded_map_tiles(void) {
     vertices = map_data->vertices;
     normals = map_data->surface_planes;
     SetColorMatrix(&render_state->view.color_matrix);
-    {
-        GameView *view_params;
-        view_params = &render_state->view;
-        SetFogFar(view_params->fog_far, view_params->projection_distance);
-    }
+    view_params = &render_state->view;
+    SetFogFar(view_params->fog_far, view_params->projection_distance);
     scratch = (ScratchAddress){ (S_func_800AED64_4 *)0x1F800000 };
     SetLightMatrix(&render_state->view.light_matrix);
     if (map_wide_culling[0] != 0) {
@@ -123,13 +123,10 @@ void render_shaded_map_tiles(void) {
     height_shift = map_data->shiftY;
     max_column = map_data->maskX;
     max_row = map_data->maskY;
-    {
-        GameState *state;
-        state = GAME_STATE;
-        flat_color = state->options.option_color;
-        draw_mode = state->options.draw_mode;
-        draw_flags = state->options.blend_enabled;
-    }
+    state_2 = GAME_STATE;
+    flat_color = state_2->options.option_color;
+    draw_mode = state_2->options.draw_mode;
+    draw_flags = state_2->options.blend_enabled;
     ordering_table += 0xB0;
     scratch.ptr->x_shift = (s32) width_shift;
     (scratch.ptr)->draw_flags = draw_flags;
@@ -553,14 +550,13 @@ void render_shaded_map_tiles(void) {
                             break;
                         }
                         if (scratch.ptr->packet_limit < (u8 *)packet) {
+                            MapRuntimeState *scene_state;
+
                             render_state->draw_buffer->packetCursor = packet;
-                            {
-                                MapRuntimeState *scene_state;
-                                scene_state = &map_runtime_state;
-                                if ((scene_state->scene_selector == 0xC) && ((u32) ((u16)scene_state->map_index - 0x25) >= 5U)
-                                    && (scene_state->map_index != 0x34)) {
-                                    draw_empty_map_cell_quads(scratch.ptr->packet_limit);
-                                }
+                            scene_state = &map_runtime_state;
+                            if ((scene_state->scene_selector == 0xC) && ((u32) ((u16)scene_state->map_index - 0x25) >= 5U)
+                                && (scene_state->map_index != 0x34)) {
+                                draw_empty_map_cell_quads(scratch.ptr->packet_limit);
                             }
                             return;
                         }
@@ -589,13 +585,10 @@ void render_shaded_map_tiles(void) {
         } while (scratch.ptr->edge_count != 0);
     }
     render_state->draw_buffer->packetCursor = packet;
-    {
-        MapRuntimeState *scene_state;
-        scene_state = &map_runtime_state;
-        if ((scene_state->scene_selector == 0xC) && ((u32) ((u16)scene_state->map_index - 0x25) >= 5U)
-            && (scene_state->map_index != 0x34)) {
-            draw_empty_map_cell_quads(scratch.ptr->packet_limit);
-        }
+    scene_state_2 = &map_runtime_state;
+    if ((scene_state_2->scene_selector == 0xC) && ((u32) ((u16)scene_state_2->map_index - 0x25) >= 5U)
+        && (scene_state_2->map_index != 0x34)) {
+        draw_empty_map_cell_quads(scratch.ptr->packet_limit);
     }
 }
 

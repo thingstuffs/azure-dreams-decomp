@@ -11,6 +11,7 @@
 /* Spin and shrink the object, update both transforms, and mark completion at zero extent. */
 s32 animate_spinning_shrinking_object(struct DoorTransitionEffect *object, const struct ObjectPosition *point, struct SpriteFrameState *unused_sprite)
 {
+    s32 next_timer;
     SpriteLinkedScratch *scratch = LINKED_SPRITE_SCRATCH;
     VECTOR *translation;
     SVECTOR *rotation;
@@ -24,15 +25,12 @@ s32 animate_spinning_shrinking_object(struct DoorTransitionEffect *object, const
     spin_angle = object->angle_y;
     spin_angle += 0x16;
     object->angle_y = spin_angle;
-    {
-        s32 next_timer;
 
-        next_timer = object->timer + 5;
-        object->timer = next_timer;
-        object->intensity += 5;
-        if (next_timer >= 0xFF)
-            object->timer = 0xFF;
-    }
+    next_timer = object->timer + 5;
+    object->timer = next_timer;
+    object->intensity += 5;
+    if (next_timer >= 0xFF)
+        object->timer = 0xFF;
 
     animation_time = object->timer;
     if (animation_time < 0xC1)

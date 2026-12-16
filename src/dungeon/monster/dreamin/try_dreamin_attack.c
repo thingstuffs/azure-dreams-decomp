@@ -17,6 +17,7 @@ extern ActorRecord *prepare_directional_attack(ActorRecord *, SpriteFrameState *
 
 /* Attempt an actor transition and update its state and sprite on success. */
 s32 try_dreamin_attack(ActorRecord *state, ObjectPosition *action_id, SpriteFrameState *sprite, ActorRecord *actor) {
+    u16 status_flags;
     DungeonGlobalStatus *status;
     s32 transitioned;
     ActorRecord *target;
@@ -32,15 +33,13 @@ s32 try_dreamin_attack(ActorRecord *state, ObjectPosition *action_id, SpriteFram
     if ((check_entity_interaction_compatibility(actor, target) << 16) == 0) {
         return transitioned;
     }
-    {
-        u16 status_flags = status->flags;
+    status_flags = status->flags;
 
-        if (status_flags & 0x2000) {
-            return -1;
-        }
-        if (!(actor->action_flags & ACTOR_ACTION_PENDING) && (status_flags & 8)) {
-            return -1;
-        }
+    if (status_flags & 0x2000) {
+        return -1;
+    }
+    if (!(actor->action_flags & ACTOR_ACTION_PENDING) && (status_flags & 8)) {
+        return -1;
     }
     if ((s16)(-get_actor_height_difference(target, actor) + 0x40) >= 0x81U) {
         return transitioned;
@@ -55,21 +54,16 @@ s32 try_dreamin_attack(ActorRecord *state, ObjectPosition *action_id, SpriteFram
         return -1;
     }
 
-    {
-        u16 state_flags;
-
-        state_flags = state->action_state_flags;
-        state->action_phase = 0;
-        state->unk_8C.word = 0;
-        if (state_flags & 0x8000) {
-            state->action_id = 0x17;
-            actor->accuracy = 0x10;
-            actor->attack_bonus = 0x10;
-        } else {
-            state->action_id = 0x11;
-            actor->accuracy = 0x7C;
-            actor->attack_bonus = 0;
-        }
+    state->action_phase = 0;
+    state->unk_8C.word = 0;
+    if (state->action_state_flags & 0x8000) {
+        state->action_id = 0x17;
+        actor->accuracy = 0x10;
+        actor->attack_bonus = 0x10;
+    } else {
+        state->action_id = 0x11;
+        actor->accuracy = 0x7C;
+        actor->attack_bonus = 0;
     }
 
     sprite->frameTable = dreamin_direction_frames;

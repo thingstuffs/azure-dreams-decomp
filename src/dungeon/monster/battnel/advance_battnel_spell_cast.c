@@ -36,6 +36,7 @@ void advance_battnel_spell_cast(ActorRecord *state, ObjectPosition *position, Sp
     s32 ticks_left;
     DungeonGlobalStatus *action_state;
     SpriteFrameState *target_sprite;
+    u8 *direction_table;
 
     special_motion = 0;
     switch (state->action_phase) {
@@ -82,29 +83,29 @@ void advance_battnel_spell_cast(ActorRecord *state, ObjectPosition *position, Sp
         }
 
         if (*motion != 0) {
+            s16 use_special;
+
             state->action_state_flags &= 0xFF7F;
-            {
-                s16 use_special = special_motion;
-                if (use_special != 0) {
-                    target = primary_actor_record;
-                    actor->target = target;
+            use_special = special_motion;
+            if (use_special != 0) {
+                target = primary_actor_record;
+                actor->target = target;
+                target_sprite = NODE_HEADER(target)->sprite;
+                actor->target_tile_x = target_sprite->tile_x;
+                actor->target_tile_y = target_sprite->tile_y;
+            } else if (item_action_definitions[*motion].kind == 2) {
+                target = actor->target;
+                if (target != 0) {
                     target_sprite = NODE_HEADER(target)->sprite;
                     actor->target_tile_x = target_sprite->tile_x;
                     actor->target_tile_y = target_sprite->tile_y;
-                } else if (item_action_definitions[*motion].kind == 2) {
-                    target = actor->target;
-                    if (target != 0) {
-                        target_sprite = NODE_HEADER(target)->sprite;
-                        actor->target_tile_x = target_sprite->tile_x;
-                        actor->target_tile_y = target_sprite->tile_y;
-                    }
-                } else {
-                    actor->target =
-                        scan_actor_along_heading(actor, sprite->tile_x, sprite->tile_y,
-                                      actor->facing, 0x10);
-                    actor->target_tile_x = abs(actor->target_tile_x);
-                    actor->target_tile_y = abs(actor->target_tile_y);
                 }
+            } else {
+                actor->target =
+                    scan_actor_along_heading(actor, sprite->tile_x, sprite->tile_y,
+                                  actor->facing, 0x10);
+                actor->target_tile_x = abs(actor->target_tile_x);
+                actor->target_tile_y = abs(actor->target_tile_y);
             }
             effect_pos[0] = ((u16)position->x.w.i);
             effect_pos[1] = ((u16)position->y.w.i);
@@ -162,15 +163,13 @@ void advance_battnel_spell_cast(ActorRecord *state, ObjectPosition *position, Sp
         position->velocity_y.v = 0;
         position->velocity_x.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
-        {
-            u8 *direction_table = battnel_direction_frames;
+        direction_table = battnel_direction_frames;
 
-            if (sprite->frameTable != direction_table) {
-                (sprite->frameTable) = direction_table;
-                select_sprite_entry(sprite,
-                    direction_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
-                    0);
-            }
+        if (sprite->frameTable != direction_table) {
+            (sprite->frameTable) = direction_table;
+            select_sprite_entry(sprite,
+                direction_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                0);
         }
         action_state = &g_dungeon_status;
         if (action_state->active_actor != 0) {

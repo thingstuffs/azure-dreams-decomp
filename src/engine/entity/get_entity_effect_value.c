@@ -7,6 +7,8 @@
 /* Returns an effect value, 0x100 for a zero-valued match, or a type-specific fallback. */
 s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id)
 {
+    s32 result;
+    s32 fallback_type;
     s32 effect_type = effect_id;
     s16 saved_id = effect_id;
     s32 effect_index;
@@ -25,22 +27,18 @@ s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id)
             }
         }
     }
-    {
-        s32 result;
-        s32 fallback_type;
 
-        result = (u32)saved_id << 24;
-        fallback_type = result >> 24;
-        if (fallback_type == 0xE) {
-            return entry->hp < 1;
-        }
-        result = 0xD;
-        if (fallback_type != result) {
-            result = 0;
-        } else {
-            result = 0;
-            fallback_type = *((volatile s32 *)&entry->flags14);
-        }
-        return result;
+    result = (u32)saved_id << 24;
+    fallback_type = result >> 24;
+    if (fallback_type == 0xE) {
+        return entry->hp < 1;
     }
+    result = 0xD;
+    if (fallback_type != result) {
+        result = 0;
+    } else {
+        result = 0;
+        fallback_type = *((volatile s32 *)&entry->flags14);
+    }
+    return result;
 }

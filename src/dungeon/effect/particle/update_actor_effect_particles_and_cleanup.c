@@ -257,6 +257,20 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, ObjectPosition *m
     s32 particle_count;
     u16 timer;
     ObjectPosition *linked_pos;
+    u32 direction_bits;
+    ObjectNodeHeader *callback_owner;
+    s32 aux_coord;
+    SpriteFrameState *aux;
+    s32 distance;
+    u16 angle;
+    ObjectNodeHeader *task;
+    TimedEffectBody *task_body;
+    u32 color_2;
+    s32 more_particles;
+    s32 shade_2;
+    s32 offset_x_2;
+    s32 offset_y_2;
+    s32 offset_z_2;
 
     entity = actor->spell.caster;
     offsets = dungeon_18f4800_offsets;
@@ -273,47 +287,39 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, ObjectPosition *m
         render->scale_x = 0x1000;
         actor->image_data = actor_particle_images;
         render->source = &actor->image_data;
-        {
-            u32 direction_bits;
-            direction_bits = (u16)entity->facing;
-            actor_effect_particle_update_flag[0] = 1;
-            actor->direction = (direction_bits >> 9) & 7;
-            actor->spell.phase++;
-        }
+        direction_bits = (u16)entity->facing;
+        actor_effect_particle_update_flag[0] = 1;
+        actor->direction = (direction_bits >> 9) & 7;
+        actor->spell.phase++;
     case 1:
         if (get_sprite_attachment_vector(owner->sprite->source, owner->sprite, &position_delta, 0) == 0 &&
             !(owner->sprite->flags & 0x8000)) {
             return;
         }
-        {
-            motion->x.w.i = owner_motion->x.w.i;
-            motion->y.w.i = owner_motion->y.w.i;
-            motion->z.w.i = owner_motion->z.w.i;
-            if (!(owner->sprite->flags & 0x8000)) {
-                motion->x.w.i += (u16)position_delta.vx;
-                motion->y.w.i += (u16)position_delta.vy;
-                motion->z.w.i = (motion->z.w.i) + ((u16)position_delta.vz);
-            } else {
-                motion->z.w.i -= 0x40;
-            }
+        motion->x.w.i = owner_motion->x.w.i;
+        motion->y.w.i = owner_motion->y.w.i;
+        motion->z.w.i = owner_motion->z.w.i;
+        if (!(owner->sprite->flags & 0x8000)) {
+            motion->x.w.i += (u16)position_delta.vx;
+            motion->y.w.i += (u16)position_delta.vy;
+            motion->z.w.i = (motion->z.w.i) + ((u16)position_delta.vz);
+        } else {
+            motion->z.w.i -= 0x40;
         }
         if (!(*actor->spell.context & 0x80)) {
             return;
         }
-        {
-            ObjectNodeHeader *callback_owner;
-            callback_owner = NODE_HEADER(actor);
-            if (!(actor->flags7A & 4)) {
-                register_node(callback_owner, project_sprite_chain);
-                render->tpage_abr = 0x40;
-                render->color.c.b = 0x80;
-                render->color.c.g = 0x80;
-                render->color.c.r = 0x80;
-                render->scale_y = 0x800;
-                render->scale_x = 0x800;
-                render->flags |= 0xC;
-                actor->flags7A |= 4;
-            }
+        callback_owner = NODE_HEADER(actor);
+        if (!(actor->flags7A & 4)) {
+            register_node(callback_owner, project_sprite_chain);
+            render->tpage_abr = 0x40;
+            render->color.c.b = 0x80;
+            render->color.c.g = 0x80;
+            render->color.c.r = 0x80;
+            render->scale_y = 0x800;
+            render->scale_x = 0x800;
+            render->flags |= 0xC;
+            actor->flags7A |= 4;
         }
         if (entity->target != 0) {
             linked_pos = NODE_HEADER(entity->target)->position;
@@ -321,28 +327,21 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, ObjectPosition *m
         } else {
             actor->target_y = (u16)entity->ground_height - 0x50;
         }
-        {
-            SpriteFrameState *aux;
-            s32 distance;
 
-            aux = NODE_HEADER(entity)->sprite;
-            actor->target_x = aux->tile_x + dir_step_x[actor->direction];
-            actor->target_z = aux->tile_y + dir_step_y[actor->direction];
-            {
-                s32 aux_coord;
-                distance = entity->target_tile_x;
-                aux_coord = aux->tile_x;
-                if (distance == aux_coord) {
-                    distance = entity->target_tile_y;
-                    aux_coord = aux->tile_y;
-                }
-                distance -= aux_coord;
-                if (distance < 0) {
-                    distance = -distance;
-                }
-            }
-            actor->countdown = distance * 4 - 3;
+        aux = NODE_HEADER(entity)->sprite;
+        actor->target_x = aux->tile_x + dir_step_x[actor->direction];
+        actor->target_z = aux->tile_y + dir_step_y[actor->direction];
+        distance = entity->target_tile_x;
+        aux_coord = aux->tile_x;
+        if (distance == aux_coord) {
+            distance = entity->target_tile_y;
+            aux_coord = aux->tile_y;
         }
+        distance -= aux_coord;
+        if (distance < 0) {
+            distance = -distance;
+        }
+        actor->countdown = distance * 4 - 3;
         {
             typedef __typeof__(offsets.pairs[0]) ActorStep;
             ActorStep *offset_base = offsets.pairs;
@@ -365,77 +364,72 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, ObjectPosition *m
                            motion->z.w.i, entity->target) << 16) != 0) {
             goto state1_cleanup;
         }
-        {
-            u16 angle;
-            ObjectNodeHeader *task;
-            TimedEffectBody *task_body;
-            angle = render->angle_z;
-            render->angle_z = angle + 0x300;
-            if ((u16)(angle + 0x300) >= 0x1001) {
-                render->angle_z = angle - 0xD00;
-            }
-            task = allocate_flagged_object_node(0x212);
-            if (task != 0) {
-                ObjectPosition *task_motion;
-                SpriteFrameState *task_render;
-                task_body = NODE_BODY(task);
-                task_body->ticks_left = 0x10;
-                task->update_callback = fade_and_rotate_timed_effect;
-                register_node(task, project_sprite_chain);
-                task_render = task->sprite;
-                task_render->tpage_abr = 0x40;
-                task_render->flags |= 0xC;
-                task_motion = task->position;
-                task_motion->x.w.i = motion->x.w.i;
-                task_motion->y.w.i = motion->y.w.i;
-                task_motion->z.w.i = motion->z.w.i;
-                task_render = task->sprite;
-                task_render->scale_y = 0x800;
-                task_render->scale_x = 0x800;
-                task_render->color.c.b = 0x78;
-                task_render->color.c.g = 0x78;
-                task_render->color.c.r = 0x78;
-                task_body->image_data = actor_particle_images;
-                task_render->source = &task_body->image_data;
-            }
-            actor->countdown--;
-            if (actor->countdown <= 0) {
-                if (entity->target != 0) {
-                    s32 sound_id;
-                    sound_id = 0x300;
-                    linked_pos = NODE_HEADER(entity->target)->position;
-                    motion->x.w.i = linked_pos->x.w.i;
-                    motion->y.w.i = linked_pos->y.w.i;
-                    motion->z.w.i = actor->target_y;
-                    render->source = actor_effect_impact_sprite_commands;
-                    render->scale_y = 0x400;
-                    render->scale_x = 0x400;
-                    render->tpage_abr = 0x40;
-                    motion->z.v += 0x80000;
-                    render->color.c.r = 0x20;
-                    render->color.c.g = 0x20;
-                    render->color.c.b = 0x20;
-                    actor->step88 = 600;
-                    actor->color_step = 2;
-                    actor->accel = 400;
-                    actor->timer84 = 0;
-                    actor->spell.phase++;
-                    render->depth_bias = 100;
-                    play_sound_if_enabled(sound_id);
-                    return;
-                }
-state1_cleanup:
-                unlink_node(NODE_HEADER(actor));
-                actor->spell.phase = 6;
+        angle = render->angle_z;
+        render->angle_z = angle + 0x300;
+        if ((u16)(angle + 0x300) >= 0x1001) {
+            render->angle_z = angle - 0xD00;
+        }
+        task = allocate_flagged_object_node(0x212);
+        if (task != 0) {
+            ObjectPosition *task_motion;
+            SpriteFrameState *task_render;
+            task_body = NODE_BODY(task);
+            task_body->ticks_left = 0x10;
+            task->update_callback = fade_and_rotate_timed_effect;
+            register_node(task, project_sprite_chain);
+            task_render = task->sprite;
+            task_render->tpage_abr = 0x40;
+            task_render->flags |= 0xC;
+            task_motion = task->position;
+            task_motion->x.w.i = motion->x.w.i;
+            task_motion->y.w.i = motion->y.w.i;
+            task_motion->z.w.i = motion->z.w.i;
+            task_render = task->sprite;
+            task_render->scale_y = 0x800;
+            task_render->scale_x = 0x800;
+            task_render->color.c.b = 0x78;
+            task_render->color.c.g = 0x78;
+            task_render->color.c.r = 0x78;
+            task_body->image_data = actor_particle_images;
+            task_render->source = &task_body->image_data;
+        }
+        actor->countdown--;
+        if (actor->countdown <= 0) {
+            if (entity->target != 0) {
+                s32 sound_id;
+                sound_id = 0x300;
+                linked_pos = NODE_HEADER(entity->target)->position;
+                motion->x.w.i = linked_pos->x.w.i;
+                motion->y.w.i = linked_pos->y.w.i;
+                motion->z.w.i = actor->target_y;
+                render->source = actor_effect_impact_sprite_commands;
+                render->scale_y = 0x400;
+                render->scale_x = 0x400;
+                render->tpage_abr = 0x40;
+                motion->z.v += 0x80000;
+                render->color.c.r = 0x20;
+                render->color.c.g = 0x20;
+                render->color.c.b = 0x20;
+                actor->step88 = 600;
+                actor->color_step = 2;
+                actor->accel = 400;
                 actor->timer84 = 0;
-                actor->timer82 = 0;
+                actor->spell.phase++;
+                render->depth_bias = 100;
+                play_sound_if_enabled(sound_id);
                 return;
             }
-            motion->x.v += motion->velocity_x.v;
-            motion->y.v += motion->velocity_y.v;
-            motion->z.v += motion->velocity_z.v;
+state1_cleanup:
+            unlink_node(NODE_HEADER(actor));
+            actor->spell.phase = 6;
+            actor->timer84 = 0;
+            actor->timer82 = 0;
             return;
         }
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
+        motion->z.v += motion->velocity_z.v;
+        return;
 
     case 3:
         actor->timer84++;
@@ -463,60 +457,49 @@ state1_cleanup:
         }
         render->angle_z += actor->accel;
         actor->accel += 20;
-        {
-            u32 color = render->color.c.r;
-            if (color < 120) {
-                if (color < 60) {
-                    actor->color_step = 4;
-                } else {
-                    actor->color_step = 1;
-                }
-                render->color.c.r += (u8)actor->color_step;
-                render->color.c.g += (u8)actor->color_step;
-                render->color.c.b += (u8)actor->color_step;
+        color_2 = render->color.c.r;
+        if (color_2 < 120) {
+            if (color_2 < 60) {
+                actor->color_step = 4;
+            } else {
+                actor->color_step = 1;
             }
+            render->color.c.r += (u8)actor->color_step;
+            render->color.c.g += (u8)actor->color_step;
+            render->color.c.b += (u8)actor->color_step;
         }
-        {
-            s32 more_particles;
+        particle_count = 0;
+        if (actor->timer84 >= 81) {
+            actor->timer84 = 0;
+            actor->timer82 = 0;
+            actor->spell.phase++;
+        }
+        do {
+            particle_count++;
+            shade_2 = (rand() & 0xFF) | 0x80;
+            offset_x_2 = (s16)((rand() & 0x7F) - 0x40);
+            offset_y_2 = (s16)((rand() & 0x7F) - 0x40);
+            offset_z_2 = (s16)((rand() & 0x7F) - 0x40);
+            create_accelerating_return_particle(NODE_HEADER(actor), actor->direction, 0xC0C0C0,
+                          shade_2, offset_x_2, offset_y_2, offset_z_2);
+            more_particles = particle_count < 2;
+            if (!more_particles) {
+                return;
+            }
+        } while (1);
+
+    case 4:
+        for (particle_count = 0; particle_count < 2; particle_count++) {
             s32 shade;
             s32 offset_x;
             s32 offset_y;
             s32 offset_z;
-            particle_count = 0;
-            if (actor->timer84 >= 81) {
-                actor->timer84 = 0;
-                actor->timer82 = 0;
-                actor->spell.phase++;
-            }
-            do {
-                particle_count++;
-                shade = (rand() & 0xFF) | 0x80;
-                offset_x = (s16)((rand() & 0x7F) - 0x40);
-                offset_y = (s16)((rand() & 0x7F) - 0x40);
-                offset_z = (s16)((rand() & 0x7F) - 0x40);
-                create_accelerating_return_particle(NODE_HEADER(actor), actor->direction, 0xC0C0C0,
-                              shade, offset_x, offset_y, offset_z);
-                more_particles = particle_count < 2;
-                if (!more_particles) {
-                    return;
-                }
-            } while (1);
-        }
-
-    case 4:
-        {
-            for (particle_count = 0; particle_count < 2; particle_count++) {
-                s32 shade;
-                s32 offset_x;
-                s32 offset_y;
-                s32 offset_z;
-                shade = (rand() & 0xFF) | 0x80;
-                offset_x = (s16)((rand() & 0x7F) - 0x40);
-                offset_y = (s16)((rand() & 0x7F) - 0x40);
-                offset_z = (s16)((rand() & 0x7F) - 0x40);
-                create_accelerating_return_particle(NODE_HEADER(actor), actor->direction, 0xC0C0C0,
-                              shade, offset_x, offset_y, offset_z);
-            }
+            shade = (rand() & 0xFF) | 0x80;
+            offset_x = (s16)((rand() & 0x7F) - 0x40);
+            offset_y = (s16)((rand() & 0x7F) - 0x40);
+            offset_z = (s16)((rand() & 0x7F) - 0x40);
+            create_accelerating_return_particle(NODE_HEADER(actor), actor->direction, 0xC0C0C0,
+                          shade, offset_x, offset_y, offset_z);
         }
 
         render->angle_z += actor->accel;

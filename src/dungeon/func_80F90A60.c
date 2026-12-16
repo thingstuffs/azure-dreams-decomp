@@ -81,12 +81,10 @@ void update_actor_timed_visual(ActorRecord *state_input, ObjectPosition *motion_
             spawned_data->timer = active_state;
         }
         play_sound_if_enabled(0x815);
-        {
 
-            next_state = state_input->action_phase;
-            state = 0x1E;
-            state_input->action_timer = state;
-        }
+        next_state = state_input->action_phase;
+        state = 0x1E;
+        state_input->action_timer = state;
         state_input->action_phase = next_state + 1;
         return;
     case 1:

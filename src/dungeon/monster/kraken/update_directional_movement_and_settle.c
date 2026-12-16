@@ -26,6 +26,10 @@ void update_directional_movement_and_settle(ActorRecord *action, ObjectPosition 
     s32 dir_offset;
     s32 ticks_left;
     s32 state;
+    s32 target_x;
+    s32 current_x;
+    s32 target_y;
+    s32 current_y;
 
     dir_offset = (actor->facing >> 8) & 0xE;
     dir_x = dir_step_x[dir_offset >> 1];
@@ -68,16 +72,12 @@ void update_directional_movement_and_settle(ActorRecord *action, ObjectPosition 
         }
         return;
     case 0xFF:
-    {
-        s32 target_x = sprite->tile_x << 6;
-        s32 current_x = motion->x.w.i - 0x20;
+        target_x = sprite->tile_x << 6;
+        current_x = motion->x.w.i - 0x20;
         motion->velocity_x.v = ((target_x - current_x) << 0xF) >> 1;
-    }
-        {
-            s32 target_y = sprite->tile_y << 6;
-            s32 current_y = motion->y.w.i - 0x20;
-            motion->velocity_y.v = ((target_y - current_y) << 0xF) >> 1;
-        }
+        target_y = sprite->tile_y << 6;
+        current_y = motion->y.w.i - 0x20;
+        motion->velocity_y.v = ((target_y - current_y) << 0xF) >> 1;
         if (sprite->flags & 0xE000) {
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;

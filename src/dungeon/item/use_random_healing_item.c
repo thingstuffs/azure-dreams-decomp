@@ -97,11 +97,7 @@ s32 use_random_healing_item(ActorRecord *obj, DungeonItemEntry *payload, s16 eff
         display_text_with_fullwidth_adjustment(message_handle);
     }
     clear_item_slot(payload);
-    {
-        DungeonGlobalStatus *counter_base;
 
-        counter_base = &g_dungeon_status;
-        counter_base->activity_counts.parts.pending_action_count = counter_base->activity_counts.parts.pending_action_count - 1;
-    }
+    g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count - 1;
     return 1;
 }

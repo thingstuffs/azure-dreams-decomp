@@ -22,6 +22,9 @@ void apply_spell_element_bonus(s16 effect_id, ActorRecord *unused_arg, ActorReco
     DungeonItemEntry *type6_data;
     DungeonItemEntry *type7_data;
     DungeonItemEntry *type8_data;
+    DungeonItemEntry *weapon_4;
+    DungeonItemEntry *weapon_3;
+    DungeonItemEntry *weapon_2;
 
     effect_offset = resolve_alternate_spell_id(effect_id) - 1;
     effect_index = (s16) effect_offset;
@@ -74,17 +77,15 @@ void apply_spell_element_bonus(s16 effect_id, ActorRecord *unused_arg, ActorReco
         if (bonus_base < 0) {
             bonus_base = 0;
         }
-        {
-            DungeonItemEntry *weapon = record->weapon;
-            if (weapon->subtype == (5)) {
-                record->attack_power = (s16) ((u16) record->attack_power + ((bonus_base * (current_spell_effect_variant
-                    + (current_spell_effect_variant >> 1))) / (s32) (current_spell_effect_variant
-                    + 1)));
-            } else {
-                record->attack_power = (s16) ((u16) record->attack_power
-                    + ((bonus_base * current_spell_effect_variant) / (s32) (current_spell_effect_variant
-                    + 1)));
-            }
+        weapon_4 = record->weapon;
+        if (weapon_4->subtype == (5)) {
+            record->attack_power = (s16) ((u16) record->attack_power + ((bonus_base * (current_spell_effect_variant
+                + (current_spell_effect_variant >> 1))) / (s32) (current_spell_effect_variant
+                + 1)));
+        } else {
+            record->attack_power = (s16) ((u16) record->attack_power
+                + ((bonus_base * current_spell_effect_variant) / (s32) (current_spell_effect_variant
+                + 1)));
         }
         return;
     case 7:
@@ -105,17 +106,15 @@ void apply_spell_element_bonus(s16 effect_id, ActorRecord *unused_arg, ActorReco
         if (bonus_base < 0) {
             bonus_base = 0;
         }
-        {
-            DungeonItemEntry *weapon = record->weapon;
-            if (weapon->subtype == (6)) {
-                record->attack_power = (s16) ((u16) record->attack_power + ((bonus_base * (current_spell_effect_variant
-                    + (current_spell_effect_variant >> 1))) / (s32) (current_spell_effect_variant
-                    + 1)));
-            } else {
-                record->attack_power = (s16) ((u16) record->attack_power
-                    + ((bonus_base * current_spell_effect_variant) / (s32) (current_spell_effect_variant
-                    + 1)));
-            }
+        weapon_3 = record->weapon;
+        if (weapon_3->subtype == (6)) {
+            record->attack_power = (s16) ((u16) record->attack_power + ((bonus_base * (current_spell_effect_variant
+                + (current_spell_effect_variant >> 1))) / (s32) (current_spell_effect_variant
+                + 1)));
+        } else {
+            record->attack_power = (s16) ((u16) record->attack_power
+                + ((bonus_base * current_spell_effect_variant) / (s32) (current_spell_effect_variant
+                + 1)));
         }
         return;
     case 8:
@@ -136,17 +135,15 @@ void apply_spell_element_bonus(s16 effect_id, ActorRecord *unused_arg, ActorReco
         if (bonus_base < 0) {
             bonus_base = 0;
         }
-        {
-            DungeonItemEntry *weapon = record->weapon;
-            if (weapon->subtype == (7)) {
-                record->attack_power = (s16) ((u16) record->attack_power + ((bonus_base * (current_spell_effect_variant
-                    + (current_spell_effect_variant >> 1))) / (s32) (current_spell_effect_variant
-                    + 1)));
-            } else {
-                record->attack_power = (s16) ((u16) record->attack_power
-                    + ((bonus_base * current_spell_effect_variant) / (s32) (current_spell_effect_variant
-                    + 1)));
-            }
+        weapon_2 = record->weapon;
+        if (weapon_2->subtype == (7)) {
+            record->attack_power = (s16) ((u16) record->attack_power + ((bonus_base * (current_spell_effect_variant
+                + (current_spell_effect_variant >> 1))) / (s32) (current_spell_effect_variant
+                + 1)));
+        } else {
+            record->attack_power = (s16) ((u16) record->attack_power
+                + ((bonus_base * current_spell_effect_variant) / (s32) (current_spell_effect_variant
+                + 1)));
         }
         return;
     case 12:

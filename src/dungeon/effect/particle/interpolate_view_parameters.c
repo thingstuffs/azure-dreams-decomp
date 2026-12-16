@@ -296,6 +296,8 @@ void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, ObjectP
 /* Updates an effect through attachment, motion, and timed cleanup. */
 void update_attached_effect_motion(AttachedProjectileSpellBody *state, ObjectPosition *output_pos, SpriteFrameState *part)
 {
+    u16 old_timer;
+    s16 timer_2;
     s16 delta[3];
     s32 mode;
     u16 angle;
@@ -373,6 +375,7 @@ void update_attached_effect_motion(AttachedProjectileSpellBody *state, ObjectPos
             effect_node = allocate_flagged_object_node(0x12);
 
             if (effect_node != 0) {
+                SpriteFrameState *effect_part;
                 ParticleSpawningEffectBody *effect;
                 s32 direction_index;
                 SpriteFrameState *tile;
@@ -389,17 +392,13 @@ void update_attached_effect_motion(AttachedProjectileSpellBody *state, ObjectPos
                 effect->variant = state->spell.variant;
                 effect->direction = state->direction;
 
-                {
-                    direction_index = state->direction * 2;
-                    tile = NODE_HEADER(object)->sprite;
-                    state->tile_x =
-                        tile->tile_x + dir_step_x[direction_index >> 1];
-                }
-                {
-                    direction_index = state->direction * 2;
-                    state->tile_y =
-                        tile->tile_y + dir_step_y[direction_index >> 1];
-                }
+                direction_index = state->direction * 2;
+                tile = NODE_HEADER(object)->sprite;
+                state->tile_x =
+                    tile->tile_x + dir_step_x[direction_index >> 1];
+                direction_index = state->direction * 2;
+                state->tile_y =
+                    tile->tile_y + dir_step_y[direction_index >> 1];
 
                 if (object->target != 0) {
                     s32 tile_distance;
@@ -442,25 +441,21 @@ void update_attached_effect_motion(AttachedProjectileSpellBody *state, ObjectPos
                 }
 
                 effect_node->update_callback = update_particle_spawning_effect;
-                {
-                    effect_pos = effect_node->position;
+                effect_pos = effect_node->position;
 
-                    effect_pos->x.v = output_pos->x.v;
-                    effect_pos->y.v = output_pos->y.v;
-                    effect_pos->z.v = output_pos->z.v;
-                    {
-                        SpriteFrameState *effect_part = effect_node->sprite;
+                effect_pos->x.v = output_pos->x.v;
+                effect_pos->y.v = output_pos->y.v;
+                effect_pos->z.v = output_pos->z.v;
+                effect_part = effect_node->sprite;
 
-                        effect_part->color.c.b = 0x80;
-                        effect_part->color.c.g = 0x80;
-                        effect_part->color.c.r = 0x80;
-                        effect_part->scale_y = 0x1000;
-                        effect_part->scale_x = 0x1000;
-                    }
-                    state->child = effect_node;
-                    state->child_position = effect_pos;
-                    state->tracking_state = 0x63;
-                }
+                effect_part->color.c.b = 0x80;
+                effect_part->color.c.g = 0x80;
+                effect_part->color.c.r = 0x80;
+                effect_part->scale_y = 0x1000;
+                effect_part->scale_x = 0x1000;
+                state->child = effect_node;
+                state->child_position = effect_pos;
+                state->tracking_state = 0x63;
             }
             state->spell.phase++;
             return;
@@ -483,23 +478,21 @@ void update_attached_effect_motion(AttachedProjectileSpellBody *state, ObjectPos
         return;
     }
 
-    {
-        u16 old_timer = state->timer;
-        s16 timer = old_timer + 1;
+    old_timer = state->timer;
+    timer_2 = old_timer + 1;
 
-        state->timer = timer;
-        if (state->end_time < timer) {
-            s32 active_flag = moving_particle_effect_updated;
+    state->timer = timer_2;
+    if (state->end_time < timer_2) {
+        s32 active_flag = moving_particle_effect_updated;
 
-            state->timer = old_timer;
-            if (active_flag == 0) {
-                g_dungeon_status.active_actor = 0;
-                NODE_HEADER(state)->flags |= NODE_REMOVE;
-                object_flag_block.flags |= OBJECT_REMOVE_PENDING;
-                return;
-            } else {
-                moving_particle_effect_updated = 0;
-            }
+        state->timer = old_timer;
+        if (active_flag == 0) {
+            g_dungeon_status.active_actor = 0;
+            NODE_HEADER(state)->flags |= NODE_REMOVE;
+            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            return;
+        } else {
+            moving_particle_effect_updated = 0;
         }
     }
 }

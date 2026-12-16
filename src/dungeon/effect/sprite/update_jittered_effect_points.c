@@ -58,6 +58,14 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, void *out_p
     PlayerRecord **global_slot;
     PlayerRecord *global_object;
     PlayerRecord *reloaded_object;
+    s32 mode;
+    u16 next_state;
+    u16 ticks;
+    s16 timer_left;
+    u16 next_state5;
+    u16 cleanup_delay;
+    s16 signed_flags;
+    u16 flags_2;
 
     timer = sequence->phase_timer - 1;
     state = sequence->spell.phase;
@@ -143,27 +151,21 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, void *out_p
         if (sequence->phase_timer > 0) {
             return;
         }
-        {
-            s32 mode = read_sound_mode_blocking_status(4);
-            if (mode != 2) {
-                mode = 0x300;
-            } else {
-                mode = 0x4300;
-            }
-            play_sound_if_enabled(mode);
+        mode = read_sound_mode_blocking_status(4);
+        if (mode != 2) {
+            mode = 0x300;
+        } else {
+            mode = 0x4300;
         }
-        {
-            u16 next_state = sequence->spell.phase;
-            u16 ticks;
-            ticks = 10;
-            sequence->phase_timer = ticks;
-            sequence->spell.phase = next_state + 1;
-        }
+        play_sound_if_enabled(mode);
+        next_state = sequence->spell.phase;
+        ticks = 10;
+        sequence->phase_timer = ticks;
+        sequence->spell.phase = next_state + 1;
         return;
 
     case 3:
-    {
-        s16 timer_left = sequence->phase_timer;
+        timer_left = sequence->phase_timer;
         if (timer_left == 7) {
             if (owner->target != 0) {
                 record = allocate_list_node(0x302, &scene_object_list_anchor.next);
@@ -185,7 +187,6 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, void *out_p
                 }
             }
         }
-    }
         if (sequence->phase_timer == 4) {
             apply_attack_power_and_element_effects(owner->target,
                           10,
@@ -199,13 +200,10 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, void *out_p
             sequence->phase_timer >= 0) {
             return;
         }
-        {
-            u16 next_state5 = sequence->spell.phase;
-            u16 cleanup_delay;
-            cleanup_delay = 20;
-            sequence->phase_timer = cleanup_delay;
-            sequence->spell.phase = next_state5 + 1;
-        }
+        next_state5 = sequence->spell.phase;
+        cleanup_delay = 20;
+        sequence->phase_timer = cleanup_delay;
+        sequence->spell.phase = next_state5 + 1;
         return;
 
     case 4:
@@ -216,18 +214,14 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, void *out_p
         return;
 
     case 5:
-    {
-        s16 signed_flags = sequence->child_activity;
-        u16 flags = sequence->child_activity;
+        signed_flags = sequence->child_activity;
+        flags_2 = sequence->child_activity;
         if ((signed_flags & 0x8000) != 0) {
-            sequence->child_activity = flags & 0x7FFF;
+            sequence->child_activity = flags_2 & 0x7FFF;
             return;
         }
-    }
-        {
-            g_dungeon_status.active_actor = 0;
-            g_dungeon_status.activity_counts.parts.pending_action_count--;
-        }
+        g_dungeon_status.active_actor = 0;
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
         NODE_HEADER(sequence)->flags |= 0x8000;
         D_800814A0[0] |= 0x8000;
 
@@ -282,6 +276,8 @@ void advance_target_chasing_emitter(JitteredPointSequenceBody *object, ObjectPos
                 effect = allocate_list_node(0x302, &scene_object_list_anchor.next);
                 effect_data = NODE_BODY(effect);
                 if (effect != 0) {
+                    SVECTOR *origin;
+
                     effect->update_callback = update_randomized_intermediate_points;
                     effect_data->phase = 0;
                     effect_data->anim_frame = (u16)(s16) ((rand() & 3) + 2);
@@ -289,11 +285,9 @@ void advance_target_chasing_emitter(JitteredPointSequenceBody *object, ObjectPos
                     effect_data->tex_width = 0x1F;
                     effect_data->tpage = GetTPage(0, 1, 0x2C0, 0x100);
                     effect_data->color = 0x404040;
-                    {
-                        /* Keep the source address local for the copy into the trail. */
-                        SVECTOR *origin = &object->origin;
-                        memcpy(&effect_data->points[0], origin, sizeof(effect_data->points[0]));
-                    }
+                    /* Keep the source address local for the copy into the trail. */
+                    origin = &object->origin;
+                    memcpy(&effect_data->points[0], origin, sizeof(effect_data->points[0]));
                     effect_data->points[4].vx = (u16) position->x.w.i;
                     effect_data->points[4].vy = (u16) position->y.w.i;
                     effect_data->points[4].vz = (u16) position->z.w.i;

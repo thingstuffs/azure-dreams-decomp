@@ -116,22 +116,21 @@ s32 count_flagged_cells_in_opposite_directions(s32 dir, s16 start_x, s16 start_y
             fwd_cell = &fwd_map_base[fwd_map_x + (fwd_map_y << fwd_row_shift)];
             fwd_cell_flags = *fwd_cell;
             if (fwd_cell_flags & 0x8000) {
+                u16 *fwd_y_step;
+                s16 *fwd_x_step_ptr;
+
                 *fwd_cell = fwd_cell_flags | 0x4000;
                 append_valid_key_pair((u16)fwd_x, (u16)fwd_y, fwd_cell_flags);
-                {
-                    u16 *fwd_y_step;
-                    s16 *fwd_x_step_ptr;
 
-                    fwd_count += 1;
-                    /* This load uses the adjacent Y table via the X symbol. */
-                    y_steps_addr = dir_step_x + 8;
-                    fwd_y_step = fwd_step_offset + y_steps_addr;
-                    fwd_x_step_ptr = fwd_x_step;
-                    fwd_dy = *fwd_y_step;
-                    fwd_dx = (u16)*fwd_x_step_ptr;
-                    fwd_y += fwd_dy;
-                    fwd_x += fwd_dx;
-                }
+                fwd_count += 1;
+                /* This load uses the adjacent Y table via the X symbol. */
+                y_steps_addr = dir_step_x + 8;
+                fwd_y_step = fwd_step_offset + y_steps_addr;
+                fwd_x_step_ptr = fwd_x_step;
+                fwd_dy = *fwd_y_step;
+                fwd_dx = (u16)*fwd_x_step_ptr;
+                fwd_y += fwd_dy;
+                fwd_x += fwd_dx;
             } else {
                 fwd_blocked = 1;
             }

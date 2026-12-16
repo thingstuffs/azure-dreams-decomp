@@ -262,6 +262,19 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
     s32 axis;
     ObjectPosition *target_pos;
     s32 target_z;
+    SpriteFrameState *node;
+    s32 dir;
+    ActorRecord *height_node;
+    s32 tile_coord;
+    s32 delta_x;
+    s32 raised_z;
+    s32 delta_y;
+    s32 delta_z;
+    s32 current_y;
+    s32 y_step;
+    s32 move_frames;
+    s32 raised_z_2;
+    s32 z_offset;
 
     state->timer++;
     state_id = state->spell.phase;
@@ -271,12 +284,10 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
     case 0:
 
         origin = &reference_tile_object;
-        {
-            SpriteFrameState *node = NODE_HEADER(owner)->sprite;
-            s32 dir = (primary_actor_record->facing >> 9) & 7;
-            owner->facing = get_rounded_facing_and_rounding_flag(node->tile_x, node->tile_y,
-                origin->tile_x + dir_step_x[dir], origin->tile_y + dir_step_y[dir], &scratch.result);
-        }
+        node = NODE_HEADER(owner)->sprite;
+        dir = (primary_actor_record->facing >> 9) & 7;
+        owner->facing = get_rounded_facing_and_rounding_flag(node->tile_x, node->tile_y,
+            origin->tile_x + dir_step_x[dir], origin->tile_y + dir_step_y[dir], &scratch.result);
         state->timer = 0;
         state->spell.phase++;
         state->direction = ((u16)owner->facing >> 9) & 7;
@@ -319,22 +330,40 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
             state->y = reference_tile_object.tile_y + dir_step_y[state->direction];
         }
 
-        {
-            {
-                ActorRecord *height_node;
-                s32 tile_coord;
+        tile_coord = state->x;
+        target_pos->x.w.i = tile_coord * 64 + 0x20;
+        tile_coord = state->y;
+        height_node = primary_actor_record;
+        target_pos->y.w.i = tile_coord * 64 + 0x20;
+        target_pos->z.w.i = height_node->ground_height - 0x20;
+        target_pos->z.w.i = get_surface_height_at_record(target_pos);
+        state->z = target_pos->z.w.i;
+        get_offset_map_cell_value_and_flags(state->x - 1, state->y, 0, &scratch.map_flags);
+        if (scratch.map_flags & 0x3300) {
+            s32 fallback_value;
 
-                tile_coord = state->x;
-                target_pos->x.w.i = tile_coord * 64 + 0x20;
-                tile_coord = state->y;
-                height_node = primary_actor_record;
-                target_pos->y.w.i = tile_coord * 64 + 0x20;
-                target_pos->z.w.i = height_node->ground_height - 0x20;
-            }
-            target_pos->z.w.i = get_surface_height_at_record(target_pos);
-            state->z = target_pos->z.w.i;
-            get_offset_map_cell_value_and_flags(state->x - 1, state->y, 0, &scratch.map_flags);
-            if (scratch.map_flags & 0x3300) {
+            fallback_value =
+                primary_actor_record->ground_height << 16;
+            target_pos->z.v = fallback_value;
+            state->spell.phase = 6;
+        } else {
+            target_z = target_pos->z.w.i;
+
+            if (target_z >= 0x201) {
+                s32 fallback_value;
+
+                fallback_value =
+                    primary_actor_record->ground_height << 16;
+                target_pos->z.v = fallback_value;
+                state->spell.phase = 6;
+            } else if ((check_left_tile_and_center_height((u16)target_pos->x.w.i, (u16)target_pos->y.w.i, target_z) << 16) != 0) {
+                s32 fallback_value;
+
+                fallback_value =
+                    primary_actor_record->ground_height << 16;
+                target_pos->z.v = fallback_value;
+                state->spell.phase = 6;
+            } else if ((increment_bounded_counter() << 16) == 0) {
                 s32 fallback_value;
 
                 fallback_value =
@@ -342,100 +371,59 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
                 target_pos->z.v = fallback_value;
                 state->spell.phase = 6;
             } else {
-                target_z = target_pos->z.w.i;
-
-                if (target_z >= 0x201) {
-                    s32 fallback_value;
-
-                    fallback_value =
-                        primary_actor_record->ground_height << 16;
-                    target_pos->z.v = fallback_value;
-                    state->spell.phase = 6;
-                } else if ((check_left_tile_and_center_height((u16)target_pos->x.w.i, (u16)target_pos->y.w.i, target_z) << 16) != 0) {
-                    s32 fallback_value;
-
-                    fallback_value =
-                        primary_actor_record->ground_height << 16;
-                    target_pos->z.v = fallback_value;
-                    state->spell.phase = 6;
-                } else if ((increment_bounded_counter() << 16) == 0) {
-                    s32 fallback_value;
-
-                    fallback_value =
-                        primary_actor_record->ground_height << 16;
-                    target_pos->z.v = fallback_value;
-                    state->spell.phase = 6;
+                if ((owner_header->flags | 0x2000) != 0) {
+                    state->status = 1;
                 } else {
-                    if ((owner_header->flags | 0x2000) != 0) {
-                        state->status = 1;
-                    } else {
-                        state->status = 2;
-                    }
-                    state->spell.phase++;
+                    state->status = 2;
                 }
+                state->spell.phase++;
             }
-
-            {
-                s32 delta_x;
-                s32 raised_z;
-                s32 delta_y;
-                s32 delta_z;
-
-                axis = 1;
-                delta_x = target_pos->x.w.i - motion->x.w.i;
-                delta_x = abs(delta_x);
-                scratch.probe[0] = delta_x;
-                delta_y = target_pos->y.w.i - motion->y.w.i;
-                delta_y = abs(delta_y);
-                scratch.probe[1] = delta_y;
-                raised_z = motion->z.w.i + 160;
-                delta_z = target_pos->z.w.i - raised_z;
-                delta_z = abs(delta_z);
-                scratch.probe[2] = delta_z;
-                state->duration = delta_x;
-            }
-            do {
-                s32 axis_delta;
-
-                axis_delta = scratch.probe[axis];
-                if (state->duration < axis_delta) {
-                    state->duration = scratch.probe[axis];
-                }
-                axis++;
-            } while (axis < 3);
-            state->duration =
-                (state->duration >> 4) + (state->duration >> 5);
-            if (state->duration == 0) {
-                state->duration = 1;
-            }
-            motion->velocity_x.v =
-                (target_pos->x.v - motion->x.v) / state->duration;
-            {
-                s32 current_y;
-                s32 y_step;
-                s32 move_frames;
-
-                current_y = motion->y.v;
-                y_step = target_pos->y.v - current_y;
-                move_frames = state->duration;
-                y_step /= move_frames;
-                motion->velocity_y.v = y_step;
-            }
-            {
-                s32 raised_z;
-                s32 z_offset;
-
-                z_offset = 0x00A00000;
-                raised_z = motion->z.v + z_offset;
-                motion->velocity_z.v =
-                    (target_pos->z.v - raised_z) / state->duration;
-            }
-            create_random_rotation_sprite_effect(state, motion, state->duration);
-            create_random_rotation_sprite_effect(state, motion, state->duration);
-            create_random_rotation_sprite_effect(state, motion, state->duration);
-            state->timer = 0;
-            break;
         }
+
+        axis = 1;
+        delta_x = target_pos->x.w.i - motion->x.w.i;
+        delta_x = abs(delta_x);
+        scratch.probe[0] = delta_x;
+        delta_y = target_pos->y.w.i - motion->y.w.i;
+        delta_y = abs(delta_y);
+        scratch.probe[1] = delta_y;
+        raised_z = motion->z.w.i + 160;
+        delta_z = target_pos->z.w.i - raised_z;
+        delta_z = abs(delta_z);
+        scratch.probe[2] = delta_z;
+        state->duration = delta_x;
+        do {
+            s32 axis_delta;
+
+            axis_delta = scratch.probe[axis];
+            if (state->duration < axis_delta) {
+                state->duration = scratch.probe[axis];
+            }
+            axis++;
+        } while (axis < 3);
+        state->duration =
+            (state->duration >> 4) + (state->duration >> 5);
+        if (state->duration == 0) {
+            state->duration = 1;
+        }
+        motion->velocity_x.v =
+            (target_pos->x.v - motion->x.v) / state->duration;
+
+        current_y = motion->y.v;
+        y_step = target_pos->y.v - current_y;
+        move_frames = state->duration;
+        y_step /= move_frames;
+        motion->velocity_y.v = y_step;
+
+        z_offset = 0x00A00000;
+        raised_z_2 = motion->z.v + z_offset;
+        motion->velocity_z.v =
+            (target_pos->z.v - raised_z_2) / state->duration;
+        create_random_rotation_sprite_effect(state, motion, state->duration);
+        create_random_rotation_sprite_effect(state, motion, state->duration);
+        create_random_rotation_sprite_effect(state, motion, state->duration);
+        state->timer = 0;
+        break;
 
     case 2:
         motion->x.v += motion->velocity_x.v;

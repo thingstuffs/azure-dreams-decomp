@@ -20,6 +20,7 @@
 /* Transforms four colored vertices and queues a visible shaded quad with the requested depth bias. */
 void project_and_queue_shaded_quad(RadialSparkBody *quad, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias)
 {
+    GpuContext *render_context;
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     DR_MODE *mode;
     POLY_G4 *packet;
@@ -63,13 +64,9 @@ void project_and_queue_shaded_quad(RadialSparkBody *quad, ObjectPosition *positi
         (g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] & 0xFF000000) |
         ((u32)mode & 0x00FFFFFF);
 
-    {
-        GpuContext *render_context;
-
-        render_context = g_game_work.draw_buffer;
-        packet = render_context->packetCursor;
-        render_context->packetCursor = packet + 1;
-    }
+    render_context = g_game_work.draw_buffer;
+    packet = render_context->packetCursor;
+    render_context->packetCursor = packet + 1;
 
     scratch->vertices[0].vx = quad->vertices[0][0];
     scratch->vertices[1].vx = quad->vertices[1][0];

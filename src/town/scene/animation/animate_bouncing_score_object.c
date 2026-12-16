@@ -37,6 +37,8 @@ void animate_bouncing_score_object(BouncingScoreBody *st, ObjectPosition *mot, S
 
     case 0:
     {
+        u16 flags;
+        s32 quotient;
         s32 call_a0;
         u32 step_result;
         s32 threshold;
@@ -54,23 +56,17 @@ void animate_bouncing_score_object(BouncingScoreBody *st, ObjectPosition *mot, S
 
         call_a0 = (s16)entity->bet_units;
         call_a0 /= dispatch_a1;
-        {
-            s32 quotient;
-            quotient = call_a0 / 10;
-            step_result = quotient * 10;
-            threshold = st->threshold;
-            quotient = call_a0 - step_result;
-            {
-                u16 flags;
+        quotient = call_a0 / 10;
+        step_result = quotient * 10;
+        threshold = st->threshold;
+        quotient = call_a0 - step_result;
 
-                if (threshold < quotient) {
-                    flags = act->flags & 0xff7f;
-                } else {
-                    flags = act->flags | 0x80;
-                }
-                act->flags = flags;
-            }
+        if (threshold < quotient) {
+            flags = act->flags & 0xff7f;
+        } else {
+            flags = act->flags | 0x80;
         }
+        act->flags = flags;
         st->scene_active = 0;
         return;
     }

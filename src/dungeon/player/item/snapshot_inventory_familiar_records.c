@@ -30,17 +30,15 @@ void snapshot_inventory_familiar_records(void)
     slot_table = familiar_record_slots;
     record = &GAME_STATE->items[0].flags;
 loop_1:
-    {
-        if (record[-2] == record_type) {
-            slot_index = record[0] & 0x1F;
-            linked_slot = slot_table[slot_index];
-            if (linked_slot != 0) {
-                build_entity_slot_snapshot(&GAME_STATE->item_monsters[slot_index], linked_slot);
-            }
+    if (record[-2] == record_type) {
+        slot_index = record[0] & 0x1F;
+        linked_slot = slot_table[slot_index];
+        if (linked_slot != 0) {
+            build_entity_slot_snapshot(&GAME_STATE->item_monsters[slot_index], linked_slot);
         }
-        count++;
-        record += 4;
     }
+    count++;
+    record += 4;
     if (count < 0x14)
         goto loop_1;
 }

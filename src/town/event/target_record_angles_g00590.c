@@ -38,28 +38,27 @@ static inline s32 add_x_and_get_angle(IntVector3 *position, s32 x_offset, Positi
 /* Update global positions using angle-based and fixed offsets from the origin. */
 void update_positions_from_origin(ObjectPosition *origin)
 {
+    PositionRotationPair *rotation;
     s32 angle;
     s32 scale;
     IntVector3 *position = &town_motion_orbit_position;
     s16 initial_angle;
 
     town_motion_x_phase += town_motion_x_step;
-    {
-        PositionRotationPair *rotation = &town_event_motion_pair;
+    rotation = &town_event_motion_pair;
 
-        initial_angle = rotation->angle;
-        angle = initial_angle;
-        position->x = origin->x.v;
-        position->y = origin->y.v;
-        position->z = origin->z.v;
-        town_motion_y_phase += town_motion_y_step;
-        position->y += rcos(add_x_and_get_angle(
-            position, rsin(angle) * town_orbit_radius, rotation)) * town_orbit_radius;
-        draw_random_colored_line((s32)position, (origin));
-        scale = town_orbit_radius;
-        town_motion_offset_position[0].v = origin->x.v + scale * 0x1800;
-        town_motion_offset_position[1].v = origin->y.v;
-        town_motion_offset_position[2].v = origin->z.v;
-        queue_two_mesh_quad_sets(town_motion_offset_position, (origin));
-    }
+    initial_angle = rotation->angle;
+    angle = initial_angle;
+    position->x = origin->x.v;
+    position->y = origin->y.v;
+    position->z = origin->z.v;
+    town_motion_y_phase += town_motion_y_step;
+    position->y += rcos(add_x_and_get_angle(
+        position, rsin(angle) * town_orbit_radius, rotation)) * town_orbit_radius;
+    draw_random_colored_line((s32)position, (origin));
+    scale = town_orbit_radius;
+    town_motion_offset_position[0].v = origin->x.v + scale * 0x1800;
+    town_motion_offset_position[1].v = origin->y.v;
+    town_motion_offset_position[2].v = origin->z.v;
+    queue_two_mesh_quad_sets(town_motion_offset_position, (origin));
 }

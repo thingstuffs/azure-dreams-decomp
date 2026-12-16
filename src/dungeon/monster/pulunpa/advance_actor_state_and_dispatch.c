@@ -25,11 +25,14 @@
 void advance_actor_state_and_dispatch(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
     u8 state;
+    u8 *facing_frames_2;
 
     state = body->action_phase;
     switch (state) {
     case 0:
     {
+        u8 *facing_frames;
+
 
         if ((sprite->flags & 0xE000) == 0) {
             return;
@@ -41,14 +44,12 @@ void advance_actor_state_and_dispatch(ActorRecord *body, ObjectPosition *positio
         } else {
             sprite->frameTable = pulunpa_direction_frames;
         }
-        {
-            u8 *facing_frames = sprite->frameTable;
-            select_sprite_entry(
-                sprite,
-                facing_frames[
-                    ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
-                0);
-        }
+        facing_frames = sprite->frameTable;
+        select_sprite_entry(
+            sprite,
+            facing_frames[
+                ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            0);
         goto increment_state;
     }
 
@@ -89,21 +90,19 @@ void advance_actor_state_and_dispatch(ActorRecord *body, ObjectPosition *positio
             }
 
             if ((s16)has_pending_actor_or_turn_action(actor) != 0) {
+                ObjectNodeHeader *previous_node;
+                void *previous_body;
+                ActorRecord *previous_actor;
                 ActorRecord *owner;
 
                 owner = primary_actor_record;
-                {
-                    ObjectNodeHeader *previous_node;
-                    void *previous_body;
-                    ActorRecord *previous_actor;
 
-                    previous_node = owner->previous_actor_header;
-                    previous_body = NODE_BODY(previous_node);
-                    previous_actor = previous_body;
-                    if ((s16)check_entity_relation(
-                            actor, previous_actor) != 0) {
-                        return;
-                    }
+                previous_node = owner->previous_actor_header;
+                previous_body = NODE_BODY(previous_node);
+                previous_actor = previous_body;
+                if ((s16)check_entity_relation(
+                        actor, previous_actor) != 0) {
+                    return;
                 }
             }
 
@@ -119,18 +118,14 @@ void advance_actor_state_and_dispatch(ActorRecord *body, ObjectPosition *positio
                 sprite->frameTable = pulunpa_default_active_frames;
             }
         }
-        {
-            u8 *facing_frames = sprite->frameTable;
-            select_sprite_entry(
-                sprite,
-                facing_frames[
-                    ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
-                0);
-        }
-        {
+        facing_frames_2 = sprite->frameTable;
+        select_sprite_entry(
+            sprite,
+            facing_frames_2[
+                ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            0);
 
-            g_dungeon_status.activity_counts.parts.pending_action_count++;
-        }
+        g_dungeon_status.activity_counts.parts.pending_action_count++;
 
 increment_state:
         body->action_phase++;

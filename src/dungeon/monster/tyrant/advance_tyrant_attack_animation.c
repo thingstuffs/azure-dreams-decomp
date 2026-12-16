@@ -13,6 +13,7 @@ void advance_tyrant_attack_animation(ActorRecord *action, ObjectPosition *contex
     s16 ticks_left;
     s32 state;
     s32 volume;
+    u8 *facing_frames;
 
     state = action->action_phase;
     ticks_left = action->action_timer - 1;
@@ -33,11 +34,9 @@ void advance_tyrant_attack_animation(ActorRecord *action, ObjectPosition *contex
             ticks_left = 4;
         }
         action->action_timer = ticks_left;
-        {
-            u8 *facing_frames = sprite->frameTable;
-            select_sprite_entry(sprite, facing_frames[(((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)],
-                0);
-        }
+        facing_frames = sprite->frameTable;
+        select_sprite_entry(sprite, facing_frames[(((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)],
+            0);
         action->action_phase++;
         return;
     case 1:

@@ -100,11 +100,8 @@ void move_toward_actor_tile_center(ActorRecord *body, ObjectPosition *motion, Sp
     spend_actor_mp(entity, 4);
     advance_status_timers(entity);
 
-    {
-
-        if (g_dungeon_status.activity_counts.parts.pending_movement_count != 0) {
-            g_dungeon_status.activity_counts.parts.pending_movement_count -= 1;
-        }
+    if (g_dungeon_status.activity_counts.parts.pending_movement_count != 0) {
+        g_dungeon_status.activity_counts.parts.pending_movement_count -= 1;
     }
 
     entity_flags = entity->flags1C;

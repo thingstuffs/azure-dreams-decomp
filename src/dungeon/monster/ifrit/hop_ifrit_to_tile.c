@@ -57,17 +57,15 @@ void hop_ifrit_to_tile(ActorRecord *motion, ObjectPosition *position, SpriteFram
         frames_left = motion->action_timer;
         motion->height_offset.value -= motion->unk_A0.value;
         if (frames_left != 0) {
-            {
-                s32 target_x;
-                s32 current_x;
+            s32 target_x;
+            s32 current_x;
 
-                target_x = sprite->tile_x;
-                current_x = position->x.w.i;
-                target_x <<= 6;
-                current_x -= 0x20;
-                position->velocity_x.v =
-                    ((target_x - current_x) << 16) / frames_left;
-            }
+            target_x = sprite->tile_x;
+            current_x = position->x.w.i;
+            target_x <<= 6;
+            current_x -= 0x20;
+            position->velocity_x.v =
+                ((target_x - current_x) << 16) / frames_left;
             current_y = position->y.w.i - 0x20;
             position->velocity_y.v =
                 (((sprite->tile_y << 6) - current_y) << 16) /

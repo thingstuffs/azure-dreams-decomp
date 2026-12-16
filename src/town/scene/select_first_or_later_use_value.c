@@ -6,6 +6,8 @@
 
 /* Returns a helper result or a value from the first-use or subsequent-use table. */
 void *select_first_or_later_use_value(s32 unused_0, s32 unused_1, s32 selector) {
+    void **repeat_table;
+
     if (selector == 1) {
         return return_zero_event_value(scene_choice_index);
     }
@@ -15,8 +17,6 @@ void *select_first_or_later_use_value(s32 unused_0, s32 unused_1, s32 selector) 
         town_repeat_value_selected = 1;
         return first_table[scene_choice_index];
     }
-    {
-        void **repeat_table = scene_choice_repeat_use_pointers;
-        return repeat_table[scene_choice_index];
-    }
+    repeat_table = scene_choice_repeat_use_pointers;
+    return repeat_table[scene_choice_index];
 }

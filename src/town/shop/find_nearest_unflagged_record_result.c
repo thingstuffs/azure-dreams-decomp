@@ -10,6 +10,7 @@
 /* Return the nearest unflagged record's result, or -1 if none is available. */
 s32 find_nearest_unflagged_record_result(s32 record_set, ObjectPosition *target)
 {
+    TownRectangle *rectangle;
     TownSpawnEntry *records;
     TownSpawnEntry *record;
     GameState *state;
@@ -27,13 +28,11 @@ s32 find_nearest_unflagged_record_result(s32 record_set, ObjectPosition *target)
     best_distance = 0x7FFFFFFF;
     record_index = 0;
     count = town_record_capacities[record_set];
-    {
-        TownRectangle *rectangle = town_script_state_slots[0];
+    rectangle = town_script_state_slots[0];
 
-        records = rectangle->entry_list[1];
-        raw_x = rectangle->origin_x;
-        raw_y = rectangle->origin_y;
-    }
+    records = rectangle->entry_list[1];
+    raw_x = rectangle->origin_x;
+    raw_y = rectangle->origin_y;
     record_set = record_index;
     if (count > 0) {
         base_x = (s16)raw_x;

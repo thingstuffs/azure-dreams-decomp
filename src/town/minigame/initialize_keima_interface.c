@@ -38,6 +38,14 @@ extern void func_80023DA0();
 
 /* Initializes the interface owner, widgets, and sprite objects. */
 s32 initialize_race_track_interface(void) {
+    s32 widget_index;
+    KeimaExitState *widget_params;
+    s32 sprite_index;
+    s32 handler_page;
+    u8 *sprite_handler;
+    SpriteFrameState *grid_sprite;
+    ObjectNodeHeader *new_obj;
+    SpriteFrameState *sprite_state;
     KeimaState *owner = 0;
     TownPlayerRecord *player;
     KeimaExitState widget_init;
@@ -78,43 +86,37 @@ s32 initialize_race_track_interface(void) {
     panel_init.p4 = owner;
     func_80021120(fade_completed_race_track_color, &panel_init);
 
-    {
-        index = 3;
-        panel_init.hC = -2;
-        panel_init.hE = -2;
-        panel_init.h14 = 0;
-        panel_init.h16 = 0;
-        do {
-            panel_init.w8 = (0x80 << (index * 8)) & 0xFFFFFF;
-            panel_init.p4 = &owner->rec[index];
-            func_80021120(D_80023C80, &panel_init);
-            index--;
-        } while (index >= 0);
-    }
+    index = 3;
+    panel_init.hC = -2;
+    panel_init.hE = -2;
+    panel_init.h14 = 0;
+    panel_init.h16 = 0;
+    do {
+        panel_init.w8 = (0x80 << (index * 8)) & 0xFFFFFF;
+        panel_init.p4 = &owner->rec[index];
+        func_80021120(D_80023C80, &panel_init);
+        index--;
+    } while (index >= 0);
 
-    {
-        s32 widget_index;
-        KeimaExitState *widget_params;
-        widget_init.x = 0x14;
-        widget_init.scale_y = 3;
-        widget_init.flags = 0;
-        widget_init.scale_x = 0x7C80;
-        widget_init.color = 0x808080;
-        widget_init.phase = 0;
-        widget_init.owner = owner;
-        widget_index = 4;
-        widget_params = &widget_init;
-        do {
-            void (*widget_handler)(KeimaExitState *);
-            KeimaExitState *widget_args;
-            widget_handler = remove_completed_race_track_object;
-            widget_args = widget_params;
-            widget_init.y = widget_index * 0xC + 0x14;
-            widget_init.text = widget_data.labels[widget_index];
-            func_8002108C(widget_handler, widget_args);
-            widget_index--;
-        } while (widget_index >= 0);
-    }
+    widget_init.x = 0x14;
+    widget_init.scale_y = 3;
+    widget_init.flags = 0;
+    widget_init.scale_x = 0x7C80;
+    widget_init.color = 0x808080;
+    widget_init.phase = 0;
+    widget_init.owner = owner;
+    widget_index = 4;
+    widget_params = &widget_init;
+    do {
+        void (*widget_handler)(KeimaExitState *);
+        KeimaExitState *widget_args;
+        widget_handler = remove_completed_race_track_object;
+        widget_args = widget_params;
+        widget_init.y = widget_index * 0xC + 0x14;
+        widget_init.text = widget_data.labels[widget_index];
+        func_8002108C(widget_handler, widget_args);
+        widget_index--;
+    } while (widget_index >= 0);
 
     widget_init.x = 0x3C;
     timer = &GAME_STATE->keima_best_time;
@@ -134,33 +136,29 @@ s32 initialize_race_track_interface(void) {
         index--;
     } while (index >= 0);
 
-    {
-        s32 sprite_index = 7;
-        s32 handler_page = (s32)0x80020000;
-        u8 *sprite_handler;
-        SpriteFrameState *grid_sprite;
-        sprite_handler = keima_sprite_callback;
-        sprite = (u8 *)0x1000;
-        do {
-            obj = allocate_flagged_object_node(0x136);
-            if (obj != 0) {
-                register_node(obj, lit_mesh_renderer_address);
-                grid_sprite = obj->sprite;
-                obj->update_callback = sprite_handler;
-                grid_sprite->color.word = 0x808080;
-                grid_sprite->scale_x = (s16)sprite;
-                grid_sprite->scale_y = (s16)sprite;
-                grid_sprite->offset_x = (s16)sprite;
-                grid_sprite->source = sprite_frames.v[sprite_index];
-                obj->position->x.v = ((sprite_index >> 2) << 22) + 0x0FE00000;
-                obj->position->y.v = ((sprite_index % 4) << 22) + 0x03E00000;
-                obj->position->z.v = 0;
-                timed = NODE_BODY(obj);
-                timed->owner = owner;
-            }
-            sprite_index--;
-        } while (sprite_index >= 0);
-    }
+    sprite_index = 7;
+    handler_page = (s32)0x80020000;
+    sprite_handler = keima_sprite_callback;
+    sprite = (u8 *)0x1000;
+    do {
+        obj = allocate_flagged_object_node(0x136);
+        if (obj != 0) {
+            register_node(obj, lit_mesh_renderer_address);
+            grid_sprite = obj->sprite;
+            obj->update_callback = sprite_handler;
+            grid_sprite->color.word = 0x808080;
+            grid_sprite->scale_x = (s16)sprite;
+            grid_sprite->scale_y = (s16)sprite;
+            grid_sprite->offset_x = (s16)sprite;
+            grid_sprite->source = sprite_frames.v[sprite_index];
+            obj->position->x.v = ((sprite_index >> 2) << 22) + 0x0FE00000;
+            obj->position->y.v = ((sprite_index % 4) << 22) + 0x03E00000;
+            obj->position->z.v = 0;
+            timed = NODE_BODY(obj);
+            timed->owner = owner;
+        }
+        sprite_index--;
+    } while (sprite_index >= 0);
 
     index = 3;
     do {
@@ -183,36 +181,32 @@ s32 initialize_race_track_interface(void) {
         index--;
     } while (index >= 0);
 
-    {
-        ObjectNodeHeader *new_obj;
-        SpriteFrameState *sprite_state;
-        index = 2;
-        do {
-            new_obj = allocate_list_node(0x136, &scene_object_list_anchor.next);
-            owner->node[index] = new_obj;
-            obj = new_obj;
-            if (obj != 0) {
-                obj->update_callback = D_80023260;
-                register_node(obj, project_sprite_chain);
-                sprite = obj->sprite;
-                obj->position->x.v = 0x10000000;
-                obj->position->y.v = (index << 22) + 0x04200000;
-                child_data = NODE_BODY(obj);
-                obj->position->z.w.i = query_lowered_transform_position(obj->position);
-                sprite->scale_y = 0x1000;
-                sprite->scale_x = 0x1000;
-                sprite_state = &reference_tile_object;
-                sprite->animation_resource = sprite_state->animation_resource;
-                child_data->facing = 0x800;
-                select_record_entry_and_value(sprite, town_directional_sprite_entries, 0);
-                sprite->color.word = 0x808080;
-                sprite->clut = (index + 1) * 4;
-                child_data->owner = owner;
-                child_data->lane = index + 1;
-            }
-            index--;
-        } while (index >= 0);
-    }
+    index = 2;
+    do {
+        new_obj = allocate_list_node(0x136, &scene_object_list_anchor.next);
+        owner->node[index] = new_obj;
+        obj = new_obj;
+        if (obj != 0) {
+            obj->update_callback = D_80023260;
+            register_node(obj, project_sprite_chain);
+            sprite = obj->sprite;
+            obj->position->x.v = 0x10000000;
+            obj->position->y.v = (index << 22) + 0x04200000;
+            child_data = NODE_BODY(obj);
+            obj->position->z.w.i = query_lowered_transform_position(obj->position);
+            sprite->scale_y = 0x1000;
+            sprite->scale_x = 0x1000;
+            sprite_state = &reference_tile_object;
+            sprite->animation_resource = sprite_state->animation_resource;
+            child_data->facing = 0x800;
+            select_record_entry_and_value(sprite, town_directional_sprite_entries, 0);
+            sprite->color.word = 0x808080;
+            sprite->clut = (index + 1) * 4;
+            child_data->owner = owner;
+            child_data->lane = index + 1;
+        }
+        index--;
+    } while (index >= 0);
 
     obj = allocate_list_node(0x136, &scene_object_list_anchor.next);
     if (obj != 0) {

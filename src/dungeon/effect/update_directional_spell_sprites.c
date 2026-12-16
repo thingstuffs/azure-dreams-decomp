@@ -29,6 +29,7 @@ void update_directional_spell_sprites(DirectionalSpell *spell, ObjectPosition *p
     ObjectNodeHeader *node;
     SpriteFrameState *particle;
     DelayedSpellSprite *child;
+    int y_2;
     int j, distance, height;
 
     spell->timer--;
@@ -78,11 +79,9 @@ void update_directional_spell_sprites(DirectionalSpell *spell, ObjectPosition *p
             }
         }
         distance = abs(i);
-        {
-            int y = abs(j);
-            if (distance < y) {
-                distance = y;
-            }
+        y_2 = abs(j);
+        if (distance < y_2) {
+            distance = y_2;
         }
         if (distance < 2) {
             i = 0;
@@ -96,6 +95,9 @@ void update_directional_spell_sprites(DirectionalSpell *spell, ObjectPosition *p
             for (; j < 4; j++) {
                 node = allocate_list_node(0x112, &scene_object_list_anchor.next);
                 if (node) {
+                    SpriteSourceEntry *entry;
+                    void *command;
+
                     child = NODE_BODY(node);
                     node->update_callback = advance_delayed_sprite_animation;
                     particle = node->sprite;
@@ -108,16 +110,13 @@ void update_directional_spell_sprites(DirectionalSpell *spell, ObjectPosition *p
                     }
                     height = node->position->z.w.i;
                     particle->scale_x = particle->scale_y = ONE;
-                    {
-                        SpriteSourceEntry *entry = spark_sprite_entries;
-                        void *command;
-                        particle->frame_entry = entry;
-                        command = entry->source;
-                        particle->color.word = 0x808080;
-                        particle->frame_index = 0;
-                        particle->frame_ticks = 0;
-                        particle->source = command;
-                    }
+                    entry = spark_sprite_entries;
+                    particle->frame_entry = entry;
+                    command = entry->source;
+                    particle->color.word = 0x808080;
+                    particle->frame_index = 0;
+                    particle->frame_ticks = 0;
+                    particle->source = command;
                     child->owner = spell;
                     child->delay = i * 4 + j * 2;
                     child->interval = 0;
@@ -130,6 +129,9 @@ void update_directional_spell_sprites(DirectionalSpell *spell, ObjectPosition *p
         if (caster->target) {
             node = allocate_list_node(0x112, &scene_object_list_anchor.next);
             if (node) {
+                SpriteSourceEntry *entry;
+                void *command;
+
                 child = NODE_BODY(node);
                 particle = node->sprite;
                 node->update_callback = advance_delayed_sprite_animation;
@@ -137,16 +139,13 @@ void update_directional_spell_sprites(DirectionalSpell *spell, ObjectPosition *p
                 particle->scale_x = particle->scale_y = 0x2000;
                 particle->tpage_abr = 0;
                 particle->flags |= 12;
-                {
-                    SpriteSourceEntry *entry = spark_sprite_entries;
-                    void *command;
-                    particle->frame_entry = entry;
-                    command = entry->source;
-                    particle->frame_index = 0;
-                    particle->frame_ticks = 0;
-                    particle->color.word = 0x808080;
-                    particle->source = command;
-                }
+                entry = spark_sprite_entries;
+                particle->frame_entry = entry;
+                command = entry->source;
+                particle->frame_index = 0;
+                particle->frame_ticks = 0;
+                particle->color.word = 0x808080;
+                particle->source = command;
                 child->owner = spell;
                 child->delay = spell->timer;
                 child->interval = 1;
@@ -155,6 +154,9 @@ void update_directional_spell_sprites(DirectionalSpell *spell, ObjectPosition *p
             for (i = 40; i >= 0; i--) {
                 node = allocate_list_node(0x312, &scene_object_list_anchor.next);
                 if (node) {
+                    SpriteSourceEntry *entry;
+                    void *command;
+
                     particle = node->sprite;
                     child = NODE_BODY(node);
                     node->update_callback = advance_delayed_sprite_animation;
@@ -164,16 +166,13 @@ void update_directional_spell_sprites(DirectionalSpell *spell, ObjectPosition *p
                     particle->scale_x = particle->scale_y = ONE;
                     particle->tpage_abr = 0x60;
                     particle->flags |= 12;
-                    {
-                        SpriteSourceEntry *entry = &timed_projectile_sprite_entries;
-                        void *command;
-                        particle->frame_entry = entry;
-                        command = entry->source;
-                        particle->frame_index = 0;
-                        particle->frame_ticks = 0;
-                        particle->color.word = 0x606060;
-                        particle->source = command;
-                    }
+                    entry = &timed_projectile_sprite_entries;
+                    particle->frame_entry = entry;
+                    command = entry->source;
+                    particle->frame_index = 0;
+                    particle->frame_ticks = 0;
+                    particle->color.word = 0x606060;
+                    particle->source = command;
                     child->owner = spell;
                     child->delay = spell->timer + rand() % 12 + 2;
                     child->interval = 0;

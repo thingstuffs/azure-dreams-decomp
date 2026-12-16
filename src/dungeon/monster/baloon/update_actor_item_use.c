@@ -37,6 +37,9 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
     s16 effect_count;
     u32 state;
     ActorRecord *target;
+    s16 floor_height;
+    s16 timer;
+    s16 timer_2;
 
     flag = 0;
     state = body->action_phase;
@@ -88,39 +91,38 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
         }
 
         if (*item_slot != 0) {
+            u8 is_special;
+            SpriteFrameState *item_id;
+
             body->action_state_flags &= 0xFF7F;
-            {
-                u8 is_special;
-                SpriteFrameState *item_id;
 
-                is_special = flag;
-                if (is_special != 0) {
-                    target = primary_actor_record;
-                    actor->target = target;
-                    item_id = NODE_HEADER(target)->sprite;
-                    actor->target_tile_x = item_id->tile_x;
-                    actor->target_tile_y = item_id->tile_y;
-                } else {
-                    item_id = (void *)(*item_slot);
-                    if (item_action_definitions[((u8)item_id)].kind == 2) {
-                        target = actor->target;
-                        if (target != 0) {
-                            item_id = NODE_HEADER(target)->sprite;
-                            actor->target_tile_x = item_id->tile_x;
-                            actor->target_tile_y = item_id->tile_y;
-                        }
-                    } else {
-                        s32 dx;
-                        s32 dy;
-
-                        actor->target = scan_actor_along_heading(
-                            actor, sprite->tile_x, sprite->tile_y,
-                            actor->facing, 0x10);
-                        dx = abs(actor->target_tile_x);
-                        dy = abs(actor->target_tile_y);
-                        actor->target_tile_x = dx;
-                        actor->target_tile_y = dy;
+            is_special = flag;
+            if (is_special != 0) {
+                target = primary_actor_record;
+                actor->target = target;
+                item_id = NODE_HEADER(target)->sprite;
+                actor->target_tile_x = item_id->tile_x;
+                actor->target_tile_y = item_id->tile_y;
+            } else {
+                item_id = (void *)(*item_slot);
+                if (item_action_definitions[((u8)item_id)].kind == 2) {
+                    target = actor->target;
+                    if (target != 0) {
+                        item_id = NODE_HEADER(target)->sprite;
+                        actor->target_tile_x = item_id->tile_x;
+                        actor->target_tile_y = item_id->tile_y;
                     }
+                } else {
+                    s32 dx;
+                    s32 dy;
+
+                    actor->target = scan_actor_along_heading(
+                        actor, sprite->tile_x, sprite->tile_y,
+                        actor->facing, 0x10);
+                    dx = abs(actor->target_tile_x);
+                    dy = abs(actor->target_tile_y);
+                    actor->target_tile_x = dx;
+                    actor->target_tile_y = dy;
                 }
             }
 
@@ -172,16 +174,13 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
             body->action_state_flags |= 0x80;
             return;
         }
-        {
-            s16 floor_height;
 
-            floor_height = sample_terrain_surface_height(((u16)motion->x.w.i),
-                                  ((u16)motion->y.w.i),
-                                  actor->ground_height - 0x20);
-            if ((body->height_offset.parts.high -
-                 (s16)(floor_height - actor->ground_height)) != 0) {
-                return;
-            }
+        floor_height = sample_terrain_surface_height(((u16)motion->x.w.i),
+                              ((u16)motion->y.w.i),
+                              actor->ground_height - 0x20);
+        if ((body->height_offset.parts.high -
+             (s16)(floor_height - actor->ground_height)) != 0) {
+            return;
         }
         body->action_timer = 0;
         stage = body->action_phase;
@@ -192,15 +191,11 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
         return;
 
     case 4:
-    {
-        s16 timer;
-
         timer = body->action_timer;
         body->action_timer = timer + 1;
         if (timer < 12 && !(sprite->flags & 0xE000)) {
             return;
         }
-    }
         body->action_state_flags |= 0x80;
         sprite->flags |= 0x800;
         body->action_timer = 0x12;
@@ -238,14 +233,11 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
                 }
             }
         }
-        {
-            s16 timer;
 
-            timer = body->action_timer - 1;
-            body->action_timer = timer;
-            if (timer > 0 && !(sprite->flags & 0xE000)) {
-                return;
-            }
+        timer_2 = body->action_timer - 1;
+        body->action_timer = timer_2;
+        if (timer_2 > 0 && !(sprite->flags & 0xE000)) {
+            return;
         }
         body->action_timer = 0;
         sprite->flags &= 0xF7FF;
@@ -286,15 +278,13 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
             body->height_offset.parts.high = -0x20;
             sprite->flags &= 0xFFF3;
         }
-        {
 
-            if ((g_dungeon_status.active_actor) != 0) {
-                return;
-            }
-            g_dungeon_status.activity_counts.parts.pending_action_count--;
-            body->unk_8C.address = update_baloon_turn_action;
-            advance_status_timers(actor);
+        if ((g_dungeon_status.active_actor) != 0) {
+            return;
         }
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
+        body->unk_8C.address = update_baloon_turn_action;
+        advance_status_timers(actor);
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;
         actor->pending_turn_updates = actor->pending_turn_updates - 1;

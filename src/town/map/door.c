@@ -50,27 +50,26 @@ void initialize_door_variant(TownObjectRecord *record_data, ObjectPosition *posi
 /* Clear and flag the object on a nonzero check result, or invoke its callback. */
 void update_door_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite)
 {
+    register TownObjectRecord *callback_object;
     u8 *linked_flag;
     s32 check_result;
     void (*callback)(void *, void *, ObjectPosition *, SpriteFrameState *);
 
     check_result = classify_object_against_bounds(object, position);
-    {
-        register TownObjectRecord *callback_object = object;
+    callback_object = object;
 
-        if (check_result != 0) {
-            linked_flag = object->spawn_active;
-            if (linked_flag != 0) {
-                *linked_flag = 0;
-            }
-            unlink_node_if_registered(object);
-            NODE_HEADER(object)->flags |= NODE_REMOVE;
-            object_flag_block.flags = (s32)(object_flag_block.flags | OBJECT_REMOVE_PENDING);
-            return;
-        } else {
-            callback = callback_object->state_callback.as_pm;
-            callback(callback_object, callback_object, position, sprite);
+    if (check_result != 0) {
+        linked_flag = object->spawn_active;
+        if (linked_flag != 0) {
+            *linked_flag = 0;
         }
+        unlink_node_if_registered(object);
+        NODE_HEADER(object)->flags |= NODE_REMOVE;
+        object_flag_block.flags = (s32)(object_flag_block.flags | OBJECT_REMOVE_PENDING);
+        return;
+    } else {
+        callback = callback_object->state_callback.as_pm;
+        callback(callback_object, callback_object, position, sprite);
     }
 }
 

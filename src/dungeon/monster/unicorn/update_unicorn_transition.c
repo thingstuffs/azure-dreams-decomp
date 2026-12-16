@@ -50,6 +50,11 @@ void update_unicorn_transition(ActorRecord *action, ObjectPosition *position, Sp
     u32 color;
     u8 state;
     s32 next_state;
+    ObjectPosition *effect_pos;
+    s32 pos_z;
+    s16 effect_index;
+    u16 old_timer_2;
+    u16 timer_2;
 
     state = action->action_phase;
     switch (state) {
@@ -135,25 +140,21 @@ void update_unicorn_transition(ActorRecord *action, ObjectPosition *position, Sp
         node->position->x.v = position->x.v;
         node->position->y.v = position->y.v;
         node->position->z.v = position->z.v;
-        {
-            ObjectPosition *effect_pos = node->position;
-            s32 pos_z = position->z.v;
+        effect_pos = node->position;
+        pos_z = position->z.v;
 
-            unicorn_sprite_vertex_y_offset[0] = -0x10;
-            effect_pos->z.v = pos_z;
-        }
+        unicorn_sprite_vertex_y_offset[0] = -0x10;
+        effect_pos->z.v = pos_z;
         effect_sprite = node->sprite;
         effect_sprite->scale_y = 0x1000;
         effect_sprite->scale_x = 0x1000;
         effect_sprite->color.word = color;
-        {
-            s16 effect_index = lookup_masked_byte_table(actor) - 1;
+        effect_index = lookup_masked_byte_table(actor) - 1;
 
-            if (effect_index < 0) {
-                effect_index = rand() % 3;
-            }
-            select_record_entry_and_value(effect_sprite, dungeon_resource_buffer + unicorn_effect_sprite_record_offsets[effect_index], 0);
+        if (effect_index < 0) {
+            effect_index = rand() % 3;
         }
+        select_record_entry_and_value(effect_sprite, dungeon_resource_buffer + unicorn_effect_sprite_record_offsets[effect_index], 0);
         entity->flags |= 0x80;
         action->action_timer = 0;
         next_state = action->action_phase + 1;
@@ -161,17 +162,15 @@ void update_unicorn_transition(ActorRecord *action, ObjectPosition *position, Sp
         return;
 
     case 5:
-    {
-        u16 old_timer = action->action_timer;
-        action->action_timer = old_timer + 1;
-        if ((s16)old_timer < 30) {
+        old_timer_2 = action->action_timer;
+        action->action_timer = old_timer_2 + 1;
+        if ((s16)old_timer_2 < 30) {
             s32 angle_step = action->unk_B0.halves.low;
 
             create_orbiting_tinted_sprite(action, position, entity, actor,
                           (s16)(angle_step << 7), 0);
             action->unk_B0.halves.low++;
         }
-    }
         node = action->unk_AC.address;
         effect_sprite = node->sprite;
         if (effect_sprite->flags & 0xE000) {
@@ -203,6 +202,10 @@ void update_unicorn_transition(ActorRecord *action, ObjectPosition *position, Sp
 
     case 7:
     {
+        ActorRecord *replacement_actor;
+        s32 direction;
+        u8 *direction_frames;
+        SpriteFrameState *replacement_sprite;
         ActorRecord *replacement = advance_staged_entity_load(entity, actor);
         actor->target = replacement;
         if (replacement == NULL) {
@@ -211,36 +214,27 @@ void update_unicorn_transition(ActorRecord *action, ObjectPosition *position, Sp
         action->action_timer = 0x10;
         action->action_phase++;
         actor->target->facing = actor->facing;
-        {
-            ActorRecord *replacement_actor = actor->target;
-            s32 direction;
-            u8 *direction_frames;
-            SpriteFrameState *replacement_sprite;
+        replacement_actor = actor->target;
 
-            replacement_sprite = NODE_HEADER(replacement_actor)->sprite;
-            direction = ((g_game_work.view.camera_rotation.parts.viewAngle + replacement_actor->facing + 0x100) >> 9) & 7;
-            direction_frames = replacement_sprite->frameTable;
-            select_indirect_table_entry(replacement_sprite, direction_frames[direction], replacement_sprite->frame_index);
-            replacement_sprite->flags &= 0xFFFE;
-        }
+        replacement_sprite = NODE_HEADER(replacement_actor)->sprite;
+        direction = ((g_game_work.view.camera_rotation.parts.viewAngle + replacement_actor->facing + 0x100) >> 9) & 7;
+        direction_frames = replacement_sprite->frameTable;
+        select_indirect_table_entry(replacement_sprite, direction_frames[direction], replacement_sprite->frame_index);
+        replacement_sprite->flags &= 0xFFFE;
     }
 
     case 8:
-    {
-        u16 timer = action->action_timer - 1;
-        action->action_timer = timer;
-        if ((s32)(timer << 16) > 0) {
+        timer_2 = action->action_timer - 1;
+        action->action_timer = timer_2;
+        if ((s32)(timer_2 << 16) > 0) {
             return;
         }
-    }
-        {
 
-            actor->target->facing = actor->unk_8A;
-            NODE_HEADER(action)->flags |= 0x8000;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
-            g_dungeon_status.activity_counts.parts.pending_action_count--;
-            actor->pending_turn_updates = 0;
-        }
+        actor->target->facing = actor->unk_8A;
+        NODE_HEADER(action)->flags |= 0x8000;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
+        actor->pending_turn_updates = 0;
 
         return;
     }

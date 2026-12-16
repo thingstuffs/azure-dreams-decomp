@@ -75,6 +75,9 @@ void handle_player_input(ActorRecord *actor, ObjectPosition *motion, register Sp
     GameWork *input;
     ActorRecord *player_actor = actor;
     ObjectPosition *position = motion;
+    u8 target_cmd;
+    s32 target_slot_addr;
+    s32 action_kind;
 
     input = &g_game_work;
     action_state = actor->action_id;
@@ -232,11 +235,6 @@ void handle_player_input(ActorRecord *actor, ObjectPosition *motion, register Sp
                         initialize_monster_script_counter();
                         return;
                     case 0x50:
-                    {
-                        u8 target_cmd;
-                        s32 target_slot_addr;
-                        s32 action_kind;
-
                         target_cmd = command->payload;
                         target_slot_addr = target_cmd & 0x60;
                         command = (void *) ((u32) target_slot_addr >> 5);
@@ -247,7 +245,6 @@ void handle_player_input(ActorRecord *actor, ObjectPosition *motion, register Sp
                             select_item_record_pointer(target_cmd & 0x1F), action_kind, 0) >= 0) {
                             return;
                         }
-                    }
                         read_monster_script_entry();
                         return;
                     case 0x58:

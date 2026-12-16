@@ -32,24 +32,22 @@ void *populate_and_dispatch_entry_records(void *records, void *entries, s32 flag
     tag_bits = tag << 16;
     header_or_addr = (unsigned long)record;
 loop_0:
-    {
-        copy_words((s32 *)header_or_addr, (s32 *)entry, 5);
-        if (record_flags != 0) {
-            record->creation_argument = header_word;
-        }
-        packed_word = tag_bits | 0xC0000000;
-        packed_word |= flag_bits & ~packed_word;
-        half_bits = (u16)record->callback_id;
-        record->callback_id = packed_word | half_bits;
-        if ((u8)entry->active != 0) {
-            ((EntryCallback)(unsigned long)(u32)entry->creation_argument)(record);
-            entry++;
-        } else {
-            record++;
-            entry++;
-        }
-        header_or_addr = (unsigned long)record;
+    copy_words((s32 *)header_or_addr, (s32 *)entry, 5);
+    if (record_flags != 0) {
+        record->creation_argument = header_word;
     }
+    packed_word = tag_bits | 0xC0000000;
+    packed_word |= flag_bits & ~packed_word;
+    half_bits = (u16)record->callback_id;
+    record->callback_id = packed_word | half_bits;
+    if ((u8)entry->active != 0) {
+        ((EntryCallback)(unsigned long)(u32)entry->creation_argument)(record);
+        entry++;
+    } else {
+        record++;
+        entry++;
+    }
+    header_or_addr = (unsigned long)record;
     if (entry[-1].flags != 0x80)
         goto loop_0;
     return record;

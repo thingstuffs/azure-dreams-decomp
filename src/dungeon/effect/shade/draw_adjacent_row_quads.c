@@ -85,6 +85,8 @@ s32 draw_adjacent_row_quads(void)
                 scratch->ot_index -= 8;
 
                 if (scratch->ot_index < 0x1E0U) {
+                    DR_MODE *draw_mode;
+
                     if ((quad_index % 32) < 16) {
                         /* BYTES: Each vertex RGB value and its following byte are stored together in one word. Separate members write the bytes individually. */
                         *(u32 *)&quad->red1 = row_quad_top_color;
@@ -109,14 +111,12 @@ s32 draw_adjacent_row_quads(void)
                     quad->code |= 2;
                     AddPrim(scratch->ordering_table + scratch->ot_index, quad);
 
-                    {
-                        DR_MODE *draw_mode = scratch->packet_cursor;
-                        scratch->packet_cursor = draw_mode + 1;
-                        SetDrawMode(draw_mode, 0, 0,
-                                      (u16)GetTPage(0, 1, 0, 0), 0);
-                        AddPrim(scratch->ordering_table + scratch->ot_index,
-                                      draw_mode);
-                    }
+                    draw_mode = scratch->packet_cursor;
+                    scratch->packet_cursor = draw_mode + 1;
+                    SetDrawMode(draw_mode, 0, 0,
+                                  (u16)GetTPage(0, 1, 0, 0), 0);
+                    AddPrim(scratch->ordering_table + scratch->ot_index,
+                                  draw_mode);
                 }
 
                 vertex_record++;

@@ -38,6 +38,7 @@ void update_actor_turn_and_action(ActorRecord *entity, ObjectPosition *context, 
     u16 distance;
     s8 room_id;
     u16 action_state;
+    ActorRecord *leader;
 
     if (g_dungeon_status.flags & 0x1000) {
         entity->action_id = 0xE;
@@ -150,18 +151,14 @@ void update_actor_turn_and_action(ActorRecord *entity, ObjectPosition *context, 
         }
         if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
             if (g_dungeon_status.flags & 0x2000) {
-                {
-                    ObjectNodeHeader *previous_node;
-                    void *previous_body;
-                    ActorRecord *previous_actor;
+                void *previous_body;
+                ActorRecord *previous_actor;
 
-                    previous_node = primary_actor_record->previous_actor_header;
-                    previous_body = NODE_BODY(previous_node);
-                    previous_actor = previous_body;
-                    if ((check_entity_relation(actor,
-                            previous_actor) << 16) != 0) {
-                        return;
-                    }
+                previous_body = NODE_BODY(primary_actor_record->previous_actor_header);
+                previous_actor = previous_body;
+                if ((check_entity_relation(actor,
+                        previous_actor) << 16) != 0) {
+                    return;
                 }
             }
             if ((relink_hikewne_path(entity, context, sprite, 0) << 16) == 0) {
@@ -226,17 +223,15 @@ void update_actor_turn_and_action(ActorRecord *entity, ObjectPosition *context, 
                     return;
                 }
             }
-            {
-                ActorRecord *leader = dungeon_actor_ring_anchor;
+            leader = dungeon_actor_ring_anchor;
 
-                if ((unsigned short)leader->unk_A4.halves.high != 0) {
-                    choose_and_execute_actor_step(entity, context, sprite, actor);
-                    return;
-                }
-                leader->unk_A4.halves.high = 2;
-                begin_actor_exclusive_action(entity, context, sprite, 1, 2);
+            if ((unsigned short)leader->unk_A4.halves.high != 0) {
+                choose_and_execute_actor_step(entity, context, sprite, actor);
                 return;
             }
+            leader->unk_A4.halves.high = 2;
+            begin_actor_exclusive_action(entity, context, sprite, 1, 2);
+            return;
 
         case 2:
         case 1:

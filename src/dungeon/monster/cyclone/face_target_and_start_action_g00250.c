@@ -166,10 +166,8 @@ void update_action_state_direction_specific(ActorRecord *action_state, ObjectPos
 
     actor->movement_queue_state = actor->movement_queue_state & 0x7F;
     if (!(g_dungeon_status.flags & 0x2000) && ((try_claim_dungeon_action_slot(actor) << 0x10) == 0)) {
-        {
-            void *actor_base = NODE_HEADER(actor);
-            apply_camera_offset_and_select_target(actor_base, action_param, 8, 0x300);
-        }
+        void *actor_base = NODE_HEADER(actor);
+        apply_camera_offset_and_select_target(actor_base, action_param, 8, 0x300);
         if ((try_claim_dungeon_action_slot(actor) << 0x10) == 0) {
             action_state->action_id = 0x17;
             action_state->unk_8C.word = 0;

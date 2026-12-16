@@ -76,20 +76,16 @@ void update_actor_state_and_directional_effect(ActorRecord *controller, ObjectPo
             }
 
             if ((s16)has_pending_actor_or_turn_action(actor) != 0) {
+                void *previous_body;
+                ActorRecord *previous_actor;
                 ActorRecord *owner;
 
                 owner = primary_actor_record;
-                {
-                    ObjectNodeHeader *previous_node;
-                    void *previous_body;
-                    ActorRecord *previous_actor;
 
-                    previous_node = owner->previous_actor_header;
-                    previous_body = NODE_BODY(previous_node);
-                    previous_actor = previous_body;
-                    if ((s16)check_entity_relation(actor, previous_actor) != 0) {
-                        return;
-                    }
+                previous_body = NODE_BODY(owner->previous_actor_header);
+                previous_actor = previous_body;
+                if ((s16)check_entity_relation(actor, previous_actor) != 0) {
+                    return;
                 }
             }
 

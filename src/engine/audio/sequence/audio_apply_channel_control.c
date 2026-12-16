@@ -13,6 +13,8 @@
  */
 void audio_apply_channel_control(u8 channel, u8 control, u32 value)
 {
+    s32 stop_mask;
+    s32 needs_refresh;
     S_80084960 *settings = &audio_channel_controls[channel];
     s32 refresh_notes = 0;
     s32 stopped_voices = 0;
@@ -191,12 +193,10 @@ void audio_apply_channel_control(u8 channel, u8 control, u32 value)
                     for (voice_idx = 0; voice_idx < audio_voice_count[0]; voice_idx++) {
                         if (((audio_voice_records[voice_idx].channel == channel) && (audio_voice_records[voice_idx].sustain_hold != 0))
                             && (audio_voice_records[voice_idx].velocity_flags & 0x80)) {
-                            {
-                                voice_status = audio_voice_masks[voice_idx];
-                                pending_voices = stopped_voices;
-                                pending_voices |= voice_status;
-                                stopped_voices = pending_voices;
-                            }
+                            voice_status = audio_voice_masks[voice_idx];
+                            pending_voices = stopped_voices;
+                            pending_voices |= voice_status;
+                            stopped_voices = pending_voices;
                             do {
                                 SpuSetKey(0, audio_voice_masks[voice_idx]);
                                 voice_status = SpuGetKeyStatus(audio_voice_masks[voice_idx]);
@@ -258,21 +258,17 @@ void audio_apply_channel_control(u8 channel, u8 control, u32 value)
         break;
     }
 
-    {
-        s32 stop_mask = stopped_voices;
-        if (stop_mask) {
-            SpuSetKey(0, stop_mask);
-        }
+    stop_mask = stopped_voices;
+    if (stop_mask) {
+        SpuSetKey(0, stop_mask);
     }
-    {
-        s32 needs_refresh = refresh_notes;
-        if (needs_refresh) {
-            for (entry_idx = 0; entry_idx < audio_voice_count[0]; entry_idx++) {
-                if ((channel == audio_voice_records[entry_idx].channel) && (audio_voice_records[entry_idx].active != 0)) {
-                    /* The channel table is still declared through its older view here (include/slus/jtbl_80057D20.h). */
-                    audio_compute_voice_stereo_volumes(&audio_voice_records[entry_idx], (AudioChannelControl *)&audio_channel_controls[channel]);
-                    sound_set_indexed_voice_volumes(entry_idx, audio_voice_records[entry_idx].left_volume, audio_voice_records[entry_idx].right_volume);
-                }
+    needs_refresh = refresh_notes;
+    if (needs_refresh) {
+        for (entry_idx = 0; entry_idx < audio_voice_count[0]; entry_idx++) {
+            if ((channel == audio_voice_records[entry_idx].channel) && (audio_voice_records[entry_idx].active != 0)) {
+                /* The channel table is still declared through its older view here (include/slus/jtbl_80057D20.h). */
+                audio_compute_voice_stereo_volumes(&audio_voice_records[entry_idx], (AudioChannelControl *)&audio_channel_controls[channel]);
+                sound_set_indexed_voice_volumes(entry_idx, audio_voice_records[entry_idx].left_volume, audio_voice_records[entry_idx].right_volume);
             }
         }
     }

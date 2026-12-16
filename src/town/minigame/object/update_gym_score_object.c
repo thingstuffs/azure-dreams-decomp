@@ -153,22 +153,24 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
 
     case 0x42:
     {
-        controller->flags |= 2;
-        {
-            s32 x = motion->x.v;
-            s32 z = motion->y.v;
-            s32 y = motion->z.v;
+        s32 x;
+        s32 z;
+        s32 y;
 
-            motion->x.v = x + (((s32)0x03800000 - x) >> 1);
-            motion->y.v = z + (((s32)0x03C00000 - z) >> 1);
-            motion->z.v = y + ((-y) >> 1);
-            if ((s16)obj->timer > 0) {
-                break;
-            }
-            obj->timer = 4;
-            obj->state = 0xFF;
-            return;
+        controller->flags |= 2;
+        x = motion->x.v;
+        z = motion->y.v;
+        y = motion->z.v;
+
+        motion->x.v = x + (((s32)0x03800000 - x) >> 1);
+        motion->y.v = z + (((s32)0x03C00000 - z) >> 1);
+        motion->z.v = y + ((-y) >> 1);
+        if ((s16)obj->timer > 0) {
+            break;
         }
+        obj->timer = 4;
+        obj->state = 0xFF;
+        return;
     }
 
     case 0xFF:

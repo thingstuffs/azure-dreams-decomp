@@ -219,6 +219,8 @@ ObjectNodeHeader *create_randomly_rotated_effect(struct OrbitRingSpell *owner, O
 
     object = allocate_flagged_object_node(0x212);
     if (object != NULL) {
+        s32 unused_rng;
+
         object->update_callback = randomize_counted_sprite_angle;
         owner_slot = NODE_BODY(object);
         *owner_slot = owner;
@@ -236,17 +238,11 @@ ObjectNodeHeader *create_randomly_rotated_effect(struct OrbitRingSpell *owner, O
         render_state->scale_x = 0;
         register_node(object, project_sprite_chain);
         position = object->position;
-        {
-            s32 unused_rng;
-            unused_rng = rand();
-        }
+        unused_rng = rand();
         position->x.w.i = (u16) spawn_position->x.w.i;
         position->y.w.i = (u16) spawn_position->y.w.i;
-        {
-            u16 final_z = spawn_position->z.w.i;
-            position->z.w.i = final_z;
-            return object;
-        }
+        position->z.w.i = spawn_position->z.w.i;
+        return object;
     }
     return 0;
 }

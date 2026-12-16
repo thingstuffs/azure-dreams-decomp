@@ -42,10 +42,8 @@ void update_actor_action_and_animation(ActorRecord *controller_in, ObjectPositio
         select_sprite_entry(sprite,
             kid_alt_spawn_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + *(s16 *)actor + 0x100) >> 9) & 7],
             0);
-        {
 
-            g_dungeon_status.activity_counts.parts.pending_action_count--;
-        }
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
         controller_in->action_phase++;
         return;
 
@@ -97,24 +95,19 @@ void update_actor_action_and_animation(ActorRecord *controller_in, ObjectPositio
                 return;
             }
             if ((has_pending_actor_or_turn_action(actor) << 16) != 0) {
+                void *current_body;
+                ActorRecord *current_actor;
+                void *previous_body;
+                ActorRecord *previous_actor;
                 ActorRecord *owner = primary_actor_record;
 
-                {
-                    void *current_body;
-                    ActorRecord *current_actor;
-                    ObjectNodeHeader *previous_node;
-                    void *previous_body;
-                    ActorRecord *previous_actor;
-
-                    current_body = actor;
-                    current_actor = current_body;
-                    previous_node = owner->previous_actor_header;
-                    previous_body = NODE_BODY(previous_node);
-                    previous_actor = previous_body;
-                    if ((check_entity_relation(current_actor,
-                            previous_actor) << 16) != 0) {
-                        return;
-                    }
+                current_body = actor;
+                current_actor = current_body;
+                previous_body = NODE_BODY(owner->previous_actor_header);
+                previous_actor = previous_body;
+                if ((check_entity_relation(current_actor,
+                        previous_actor) << 16) != 0) {
+                    return;
                 }
             }
             update_actor_status_and_mp(actor);
@@ -148,10 +141,8 @@ void update_actor_action_and_animation(ActorRecord *controller_in, ObjectPositio
         }
         controller_in->action_timer = 3;
         controller_in->action_state_flags &= 0xBFFF;
-        {
 
-            g_dungeon_status.activity_counts.parts.pending_action_count++;
-        }
+        g_dungeon_status.activity_counts.parts.pending_action_count++;
         controller_in->action_phase++;
         return;
 
@@ -171,10 +162,8 @@ void update_actor_action_and_animation(ActorRecord *controller_in, ObjectPositio
         select_sprite_entry(sprite,
             kid_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
-        {
 
-            g_dungeon_status.activity_counts.parts.pending_action_count--;
-        }
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
         actor->flags1C &= ~ACTOR_ASLEEP;
 
         controller_in = (ActorRecord *)((u8 *)controller_in + 0x8C);

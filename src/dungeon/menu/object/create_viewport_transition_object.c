@@ -26,55 +26,52 @@ void create_viewport_transition_object(void) {
     if (!(dungeon_floor_flags & 0x80)) {
         object = allocate_flagged_object_node(0x12);
         if (object != NULL) {
+            u16 field_value;
+            u16 field_z;
+            InactiveTypeTwelveObjectBody *object_state;
+            ObjectPosition *child;
+            s32 color;
+            s32 config_word;
+            s32 config_word2;
+            s32 flags;
+            SpriteFrameState *render_data;
+
             object->update_callback = update_viewport_transition;
             register_node(object, build_transformed_sprite_quads);
-            {
-                u16 field_value;
-                u16 field_value_2;
-                u16 field_z;
-                InactiveTypeTwelveObjectBody *object_state;
-                ObjectPosition *child;
-                s32 color;
-                s32 config_word;
-                s32 config_word2;
-                s32 flags;
-                SpriteFrameState *render_data;
 
-                child = object->position;
-                child->z.w.i = -1;
-                render_data = object->sprite;
-                render_data->flags = 0xC;
-                render_data->source = viewport_transition_sprite_source;
-                render_data->scale_y = 0;
-                render_data->scale_x = 0;
-                field_value_2 = GAME_STATE->map_view.scale;
-                object_state = NODE_BODY(object);
-                object_state->target_scale = field_value_2;
-                field_value = GAME_STATE->map_view.center_x;
-                child->x.w.i = field_value;
-                object_state->target_center_x = field_value;
-                field_z = GAME_STATE->map_view.center_y;
-                child->y.w.i = field_z;
-                object_state->target_center_y = field_z;
-                object_state->state = 0x10;
-                object_state->frames_left = 8;
-                color = 0x808080;
-                render_data->color.word = color;
-                config_word = ((struct ConfigWord *)&GAME_STATE->map_view)->value;
-                render_data->angle_y = 0;
-                render_data->angle_x = 0;
-                render_data->angle_y = 0;
-                render_data->angle_x = 0;
-                *(s32 *)&object_state->view_x = config_word;
-                *(s32 *)&object_state->target_x = config_word;
-                config_word2 = ((struct ConfigWord *)&GAME_STATE->map_view.rect[2])->value;
-                *(s32 *)&object_state->view_width = config_word2;
-                *(s32 *)&object_state->target_width = config_word2;
-                flags = dungeon_floor_flags;
-                object_state->frames_left = 4;
-                object_state->unk_18 = 0;
-                dungeon_floor_flags = flags | 0x80;
-            }
+            child = object->position;
+            child->z.w.i = -1;
+            render_data = object->sprite;
+            render_data->flags = 0xC;
+            render_data->source = viewport_transition_sprite_source;
+            render_data->scale_y = 0;
+            render_data->scale_x = 0;
+            object_state = NODE_BODY(object);
+            object_state->target_scale = GAME_STATE->map_view.scale;
+            field_value = GAME_STATE->map_view.center_x;
+            child->x.w.i = field_value;
+            object_state->target_center_x = field_value;
+            field_z = GAME_STATE->map_view.center_y;
+            child->y.w.i = field_z;
+            object_state->target_center_y = field_z;
+            object_state->state = 0x10;
+            object_state->frames_left = 8;
+            color = 0x808080;
+            render_data->color.word = color;
+            config_word = ((struct ConfigWord *)&GAME_STATE->map_view)->value;
+            render_data->angle_y = 0;
+            render_data->angle_x = 0;
+            render_data->angle_y = 0;
+            render_data->angle_x = 0;
+            *(s32 *)&object_state->view_x = config_word;
+            *(s32 *)&object_state->target_x = config_word;
+            config_word2 = ((struct ConfigWord *)&GAME_STATE->map_view.rect[2])->value;
+            *(s32 *)&object_state->view_width = config_word2;
+            *(s32 *)&object_state->target_width = config_word2;
+            flags = dungeon_floor_flags;
+            object_state->frames_left = 4;
+            object_state->unk_18 = 0;
+            dungeon_floor_flags = flags | 0x80;
         }
     }
 }

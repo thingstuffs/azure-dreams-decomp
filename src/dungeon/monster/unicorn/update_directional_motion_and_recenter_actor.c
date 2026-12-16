@@ -73,24 +73,20 @@ void update_directional_motion_and_recenter_actor(ActorRecord *body, ObjectPosit
 
     case 2:
         if (body->action_timer != 0) {
-            {
-                s32 tile_x;
-                s32 current_x;
+            s32 tile_x;
+            s32 current_x;
+            s32 tile_y;
+            s32 current_y;
 
-                tile_x = sprite->tile_x << 6;
-                current_x = motion->x.w.i - 0x20;
-                motion->velocity_x.v =
-                    ((tile_x - current_x) << 15) >> 1;
-            }
-            {
-                s32 tile_y;
-                s32 current_y;
+            tile_x = sprite->tile_x << 6;
+            current_x = motion->x.w.i - 0x20;
+            motion->velocity_x.v =
+                ((tile_x - current_x) << 15) >> 1;
 
-                tile_y = sprite->tile_y << 6;
-                current_y = motion->y.w.i - 0x20;
-                motion->velocity_y.v =
-                    ((tile_y - current_y) << 15) >> 1;
-            }
+            tile_y = sprite->tile_y << 6;
+            current_y = motion->y.w.i - 0x20;
+            motion->velocity_y.v =
+                ((tile_y - current_y) << 15) >> 1;
         }
         timer = body->action_timer - 1;
         body->action_timer = timer;

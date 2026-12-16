@@ -77,18 +77,18 @@ void update_actor_hop_and_return(PlayerRecord *player, ObjectPosition *position,
     case 3:
         frames_left = player->actor.action_timer;
         if (frames_left != 0) {
+            s32 y_numerator;
+
             target_x = sprite->tile_x << 6;
             current_x = position->x.w.i - 0x20;
             position->x.v = (s32) (position->x.v + ((target_x - current_x) << 0x10) / frames_left);
             y_step = sprite->tile_y;
             y_step <<= 6;
             y_origin = position->y.w.i - 0x20;
-            {
-                s32 y_numerator = (y_step - y_origin) << 0x10;
+            y_numerator = (y_step - y_origin) << 0x10;
 
-                y_remaining = player->actor.action_timer;
-                y_step = y_numerator / y_remaining;
-            }
+            y_remaining = player->actor.action_timer;
+            y_step = y_numerator / y_remaining;
             y_work = position->y.v + y_step;
             position->y.v = y_work;
             player->actor.height_offset.parts.high = (s32) (0 - rsin(player->actor.action_timer

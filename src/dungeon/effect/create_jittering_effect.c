@@ -13,6 +13,8 @@ ObjectNodeHeader *create_jittering_effect(void *source, s32 x, s32 y, s32 z, Obj
     SpriteFrameState *render;
     node = allocate_list_node(0x212, source);
     if (node != 0) {
+        s32 index;
+
         node->update_callback = jitter_effect_position_and_fade;
         register_node(node, draw_linked_segment_aligned_quads);
         sprite = node->position;
@@ -31,12 +33,10 @@ ObjectNodeHeader *create_jittering_effect(void *source, s32 x, s32 y, s32 z, Obj
         render->scale_y = 0x1000;
         render->scale_x = 0x1000;
         render->color.word = 0x808080;
-        {
-            s32 index = frame;
-            if (index != 0) {
-                render->tpage_abr = (index - 1) << 5;
-                render->flags |= 0xC;
-            }
+        index = frame;
+        if (index != 0) {
+            render->tpage_abr = (index - 1) << 5;
+            render->flags |= 0xC;
         }
         work->unk_2E = 8;
         work->fade = 0x80;

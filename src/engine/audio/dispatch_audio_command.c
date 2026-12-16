@@ -11,15 +11,16 @@ void dispatch_audio_command(s32 code)
 {
     s32 packed_code = code;
     u8 control;
+    SoundPlaybackState *state;
+    s32 low_byte;
 
     code &= 0xF000;
     switch (code) {
     case 0:
     case 0x8000:
     case 0x9000:
-    {
-        SoundPlaybackState *state = &sound_playback_state;
-        s32 low_byte = packed_code & 0xFF;
+        state = &sound_playback_state;
+        low_byte = packed_code & 0xFF;
 
         state->pending_selection = (s16)low_byte;
         code = packed_code & 0xF000;
@@ -30,7 +31,6 @@ void dispatch_audio_command(s32 code)
             set_sound_task_priority(0xB1, &sound_sequence_task);
             return;
         }
-    }
         start_pending_selection();
         return;
     case 0x1000:

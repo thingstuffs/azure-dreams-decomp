@@ -44,6 +44,7 @@ s32 update_actor_defeat_removal(ActorRecord *state, ObjectPosition *position, st
     u8 red;
     u8 green;
     ActorRecord *entity = entity_data;
+    s32 vertical_step;
 
     switch (state->action_phase) {
     case 0:
@@ -123,14 +124,11 @@ s32 update_actor_defeat_removal(ActorRecord *state, ObjectPosition *position, st
         orbit_offset = ((state->action_timer) * rsin(sprite->movement_index << 7)) << 5;
         position->y.v += (s32) ((view_reference_entity.y.v + orbit_offset
             - position->y.v) >> 2);
-        {
-            s32 vertical_step;
 
-            vertical_step = rsin((state->action_timer) * 8) >> 6;
-            entity->ground_height = entity->ground_height +
-                ((view_reference_entity.z.w.i - vertical_step - entity->ground_height)
-                    >> 4);
-        }
+        vertical_step = rsin((state->action_timer) * 8) >> 6;
+        entity->ground_height = entity->ground_height +
+            ((view_reference_entity.z.w.i - vertical_step - entity->ground_height)
+                >> 4);
         scale_x = sprite->scale_x;
         scale_y = sprite->scale_y;
         sprite->scale_x = (u16) (scale_x

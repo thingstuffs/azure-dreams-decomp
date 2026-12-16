@@ -9,6 +9,7 @@
 /* Advance motion and rotation, update facing, and flag the object when its timer expires. */
 void update_offset_motion_object(OffsetMotionObjectBody *object_arg, ObjectPosition *motion_data, SpriteFrameState *rotation_arg)
 {
+    u16 facing_test;
     OffsetMotionObjectBody *object = object_arg;
     ObjectPosition *motion = motion_data;
     s32 facing;
@@ -39,14 +40,11 @@ void update_offset_motion_object(OffsetMotionObjectBody *object_arg, ObjectPosit
     rotation->scale_x += 0x80;
     rotation->scale_y += 0x80;
     rotation->angle_z += 0x40;
-    {
-        u16 facing_test;
 
-        facing = ((((s32)(g_game_work.view.camera_rotation.parts.viewAngle + *object->facing_source + 0x100) >> 9) & 7) + 2) << 9;
-        facing_test = facing;
-        rotation->angle_y = facing;
-        if ((facing_test == 0x400) || (facing_test == 0xC00)) {
-            rotation->angle_y = facing + 0x100;
-        }
+    facing = ((((s32)(g_game_work.view.camera_rotation.parts.viewAngle + *object->facing_source + 0x100) >> 9) & 7) + 2) << 9;
+    facing_test = facing;
+    rotation->angle_y = facing;
+    if ((facing_test == 0x400) || (facing_test == 0xC00)) {
+        rotation->angle_y = facing + 0x100;
     }
 }

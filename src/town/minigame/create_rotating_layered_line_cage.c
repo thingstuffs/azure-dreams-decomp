@@ -9,6 +9,7 @@
 /* Draws three depth layers of a rotating four-corner effect with complementary grayscale colors. */
 void create_rotating_layered_line_cage(TownCollectionSequence *effect)
 {
+    ObjectPosition *origin;
     CollectionLineVector edge[2];
     CollectionLineVector corner[4];
     CollectionLineVector center;
@@ -19,25 +20,17 @@ void create_rotating_layered_line_cage(TownCollectionSequence *effect)
     color[0] = 0x00808080;
     color[1] = 0x00FFFFFF;
 
-    {
-        ObjectPosition *origin;
+    for (index = 3, origin = &view_reference_entity; index >= 0; index--) {
+        s32 angle_offset = index << 10;
 
-        for (index = 3, origin = &view_reference_entity; index >= 0; index--) {
-            s32 angle_offset = index << 10;
-
-            corner[index].x = ((u16)origin->x.w.i) + (rsin(effect->timer_or_angle + angle_offset) >> 6);
-            corner[index].y = ((u16)origin->y.w.i) + (rcos(effect->timer_or_angle + angle_offset) >> 6);
-            corner[index].z = ((u16)origin->z.w.i) - 0xA0;
-        }
+        corner[index].x = ((u16)origin->x.w.i) + (rsin(effect->timer_or_angle + angle_offset) >> 6);
+        corner[index].y = ((u16)origin->y.w.i) + (rcos(effect->timer_or_angle + angle_offset) >> 6);
+        corner[index].z = ((u16)origin->z.w.i) - 0xA0;
     }
 
-    {
-        ObjectPosition *origin = &view_reference_entity;
-
-        center.x = ((u16)origin->x.w.i);
-        center.y = ((u16)origin->y.w.i);
-        center.z = ((u16)origin->z.w.i) - 0x60;
-    }
+    center.x = ((u16)view_reference_entity.x.w.i);
+    center.y = ((u16)view_reference_entity.y.w.i);
+    center.z = ((u16)view_reference_entity.z.w.i) - 0x60;
 
     index = (effect->angle_step >> 1) + 0x80;
     if (index < 0) {

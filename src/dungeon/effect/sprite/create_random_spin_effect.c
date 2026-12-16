@@ -15,6 +15,7 @@
 /* Allocate and initialize a randomized object from the source and initial data. */
 s32 create_random_spin_effect(FacingTravelSpell *source, ObjectPosition *init_data)
 {
+    s32 failure_result;
     ObjectNodeHeader *object;
     ColorCyclingShrinkEffect *payload;
     SpriteFrameState *part;
@@ -24,6 +25,9 @@ s32 create_random_spin_effect(FacingTravelSpell *source, ObjectPosition *init_da
 
     object = allocate_flagged_object_node(0x212);
     if (object != 0) {
+        void *setup_object;
+        ObjectPosition *object_data;
+
         payload = NODE_BODY(object);
         object->update_callback = D_80024F4C;
         payload->owner = source;
@@ -49,27 +53,18 @@ s32 create_random_spin_effect(FacingTravelSpell *source, ObjectPosition *init_da
         part->flags = part->flags | 0x100;
 
         random_value = rand();
-        {
-            void *setup_object = object;
+        setup_object = object;
 
-            part->angle_z = random_value % 0x1000;
-            scale = 0x400;
-            part->scale_y = scale;
-            part->scale_x = scale;
-            register_node(setup_object, project_sprite_chain);
-        }
+        part->angle_z = random_value % 0x1000;
+        scale = 0x400;
+        part->scale_y = scale;
+        part->scale_x = scale;
+        register_node(setup_object, project_sprite_chain);
 
-        {
-            ObjectPosition *object_data;
-            {
-                object_data = object->position;
-                *object_data = *init_data;
-                return (s32)object;
-            }
-        }
+        object_data = object->position;
+        *object_data = *init_data;
+        return (s32)object;
     }
-    {
-        s32 failure_result = 0;
-        return failure_result;
-    }
+    failure_result = 0;
+    return failure_result;
 }

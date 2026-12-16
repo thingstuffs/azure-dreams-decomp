@@ -151,22 +151,23 @@ void update_pulsing_bolt_spell(TravelingSpellBody *spell, ObjectPosition *positi
         }
         if (--spell->flight_ticks <= 0) {
             if (caster->target) {
+                ActorRecord *target_5;
+                ActorRecord *target_4;
+
                 spell->effect.phase = 3;
                 spell->timer = 0;
-                {
-                    ActorRecord *target = caster->target;
-                    target->flags14 |= 0x100000;
-                }
+                target_5 = caster->target;
+                target_5->flags14 |= 0x100000;
                 play_sound_if_enabled(0x300);
                 target_position = NODE_HEADER(caster->target)->position;
                 position->x.w.i = target_position->x.w.i;
                 position->y.w.i = target_position->y.w.i;
-                {
-                    ActorRecord *target = caster->target;
-                    position->z.w.i = target_position->z.w.i - entity_height_offsets[target->species];
-                }
+                target_4 = caster->target;
+                position->z.w.i = target_position->z.w.i - entity_height_offsets[target_4->species];
                 node = allocate_flagged_object_node(0x212);
                 if (node) {
+                    ActorRecord *target_3;
+
                     burst = NODE_BODY(node);
                     burst->ticks_left = 120;
                     burst->caster = caster;
@@ -183,10 +184,8 @@ void update_pulsing_bolt_spell(TravelingSpellBody *spell, ObjectPosition *positi
                     burst_position->x.v = target_position->x.v;
                     burst_position->y.v = target_position->y.v;
                     burst_position->z.v = target_position->z.v - (20 << 16);
-                    {
-                        ActorRecord *target = caster->target;
-                        burst_position->z.v = -((entity_height_offsets[target->species] >> 1) << 16);
-                    }
+                    target_3 = caster->target;
+                    burst_position->z.v = -((entity_height_offsets[target_3->species] >> 1) << 16);
                     if (burst_position->z.v > -(20 << 16)) {
                         burst_position->z.v = -(20 << 16);
                     }
@@ -219,6 +218,8 @@ void update_pulsing_bolt_spell(TravelingSpellBody *spell, ObjectPosition *positi
         break;
     case 4:
         if ((s16)++spell->timer == 100) {
+            ActorRecord *target_2;
+
             if (!try_trigger_target_record_effect(caster->target, 2, caster)) {
                 int amount = (spell->effect.variant >> 2) + 2 + (generate_random_value() & 3);
                 int chance = 16;
@@ -229,10 +230,8 @@ void update_pulsing_bolt_spell(TravelingSpellBody *spell, ObjectPosition *positi
                 }
                 try_apply_action_by_chance(caster->target, chance, amount);
             }
-            {
-                ActorRecord *target = caster->target;
-                target->flags14 &= ~0x100000;
-            }
+            target_2 = caster->target;
+            target_2->flags14 &= ~0x100000;
         }
         if ((s16)spell->timer >= 120) {
             spell->timer = 0;

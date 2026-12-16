@@ -34,6 +34,10 @@ void update_directional_actor_effect(TimedSpellBody *effect_arg, ObjectPosition 
     s32 ground_z;
     ActorRecord *found_target;
     s32 hit_effect;
+    s32 delta_x;
+    s32 origin_x;
+    s32 delta_y;
+    s32 origin_y;
 
     actor = effect_arg->effect.caster;
     timer = effect_arg->ticks_left;
@@ -64,21 +68,20 @@ void update_directional_actor_effect(TimedSpellBody *effect_arg, ObjectPosition 
         do {
             entity = allocate_list_node(0x312, &scene_object_list_anchor.next);
             if (entity != 0) {
+                s32 particle_z;
+
                 register_node(entity, project_sprite_chain);
                 render_state = entity->sprite;
                 entity->update_callback = shrink_spiraling_sprite_effect;
                 particle = NODE_BODY(entity);
                 particle->origin.vx = motion_arg->x.w.i;
                 particle->origin.vy = motion_arg->y.w.i;
-                {
-                    s32 particle_z;
-                    particle_z = (u16)motion_arg->z.w.i;
-                    particle->ticks = 0;
-                    particle->angles.vy = 0;
-                    particle->angles.vx = 0;
-                    particle_z += 0x10;
-                    particle->origin.vz = particle_z;
-                }
+                particle_z = (u16)motion_arg->z.w.i;
+                particle->ticks = 0;
+                particle->angles.vy = 0;
+                particle->angles.vx = 0;
+                particle_z += 0x10;
+                particle->origin.vz = particle_z;
                 particle->angles.vz = rand();
                 render_state->scale_y = 0x1000;
                 render_state->scale_x = 0x1000;
@@ -128,22 +131,18 @@ void update_directional_actor_effect(TimedSpellBody *effect_arg, ObjectPosition 
             actor_base->position->z.w.i;
         effect_arg->ticks_left = 8;
 
-        {
-            s32 delta_x = actor->target_tile_x;
-            s32 origin_x = (u16)motion_arg->x.w.i;
-            delta_x <<= 6;
-            origin_x -= 0x20;
-            delta_x -= origin_x;
-            motion_arg->velocity_x.w.i = delta_x;
-        }
+        delta_x = actor->target_tile_x;
+        origin_x = (u16)motion_arg->x.w.i;
+        delta_x <<= 6;
+        origin_x -= 0x20;
+        delta_x -= origin_x;
+        motion_arg->velocity_x.w.i = delta_x;
         motion_arg->velocity_x.v /= ((s16)effect_arg->ticks_left);
-        {
-            s32 delta_y = actor->target_tile_y;
-            s32 origin_y = (u16)motion_arg->y.w.i - 0x20;
-            delta_y <<= 6;
-            delta_y -= origin_y;
-            motion_arg->velocity_y.w.i = delta_y;
-        }
+        delta_y = actor->target_tile_y;
+        origin_y = (u16)motion_arg->y.w.i - 0x20;
+        delta_y <<= 6;
+        delta_y -= origin_y;
+        motion_arg->velocity_y.w.i = delta_y;
         motion_arg->velocity_y.v /= ((s16)effect_arg->ticks_left);
         ground_z = (s16)(actor_base->position->z.w.i - 0x30);
         ground_z = sample_terrain_surface_height((u16)motion_arg->x.w.i,
@@ -225,6 +224,11 @@ void update_directional_actor_effect(TimedSpellBody *effect_arg, ObjectPosition 
    lifetime ends. */
 void shrink_spiraling_sprite_effect(SpiralingSpriteEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
 {
+    s32 phase;
+    s32 height_jitter;
+    s16 height;
+    s32 z_jitter;
+    s32 neg_tick;
     VertexTransformRequest transform;
     SVECTOR offset;
     TimedSpellBody *effect_state;
@@ -239,29 +243,19 @@ void shrink_spiraling_sprite_effect(SpiralingSpriteEffectBody *effect, ObjectPos
     sprite->scale_y = size;
     sprite->scale_x = size;
 
-    {
-        s32 phase;
-        s32 height_jitter;
-        s16 height;
-
-        height_jitter = rand() & 0x3F;
-        phase = effect->ticks * 0x32;
-        height = effect->angles.vz;
-        phase += 0xC8;
-        height += 0x200;
-        height += height_jitter;
-        effect->angles.vz = height;
-        offset.vx = rsin(phase) / 80;
-    }
+    height_jitter = rand() & 0x3F;
+    phase = effect->ticks * 0x32;
+    height = effect->angles.vz;
+    phase += 0xC8;
+    height += 0x200;
+    height += height_jitter;
+    effect->angles.vz = height;
+    offset.vx = rsin(phase) / 80;
     offset.vy = 0;
-    {
-        s32 z_jitter;
-        s32 neg_tick;
 
-        z_jitter = rand() & 3;
-        neg_tick = 0 - effect->ticks;
-        offset.vz = (neg_tick * 4) + z_jitter - 1;
-    }
+    z_jitter = rand() & 3;
+    neg_tick = 0 - effect->ticks;
+    offset.vz = (neg_tick * 4) + z_jitter - 1;
 
     shade = ((u16)offset.vx + 0x28) - effect->ticks;
     sprite->color.c.g = shade;

@@ -562,6 +562,7 @@ void update_growing_orbit_sprite(AttachedRandomAngleEffectBody *effect, ObjectPo
     s16 phase;
     u8 brightness;
     TargetedDamageSpell *owner;
+    u16 radius;
 
     owner = effect->owner;
     owner->active_child_count = (u16) (owner->active_child_count + 1);
@@ -572,16 +573,12 @@ void update_growing_orbit_sprite(AttachedRandomAngleEffectBody *effect, ObjectPo
 
     switch (phase) {
     case 0:
-    {
-        u16 radius;
-
         if (effect->timer & 1) {
             radius = effect->radius + 2;
         } else {
             radius = effect->radius + 1;
         }
         effect->radius = radius;
-    }
         brightness = visual->color.c.b + 3;
         visual->color.c.b = brightness;
         visual->color.c.g = brightness;

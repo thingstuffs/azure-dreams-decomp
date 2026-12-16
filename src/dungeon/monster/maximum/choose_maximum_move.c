@@ -78,6 +78,9 @@ void choose_maximum_move(ActorRecord *move_state, ObjectPosition *caller_context
     flags = actor_arg->flags1C;
     if (flags & 0x410) {
         if (flags & 0x400) {
+            s32 sign_mask;
+            s32 state_flags;
+
             blocker = find_adjacent_actor(actor_arg, position_arg->tile_x,
                                   position_arg->tile_y);
             if (blocker != 0) {
@@ -90,17 +93,14 @@ void choose_maximum_move(ActorRecord *move_state, ObjectPosition *caller_context
                 actor_arg->movement_queue_state &= 0x7F;
                 return;
             }
-            {
-                s32 sign_mask = 0x80000000;
-                s32 state_flags;
+            sign_mask = 0x80000000;
 
-                state_flags = actor_arg->flags14;
-                if (state_flags >= 0) {
-                    state_flags |= sign_mask;
-                    actor_arg->flags14 = state_flags;
-                    sign_mask = generate_random_value();
-                    actor_arg->facing += (sign_mask & 7) << 9;
-                }
+            state_flags = actor_arg->flags14;
+            if (state_flags >= 0) {
+                state_flags |= sign_mask;
+                actor_arg->flags14 = state_flags;
+                sign_mask = generate_random_value();
+                actor_arg->facing += (sign_mask & 7) << 9;
             }
         } else {
             blocker = probe_directional_neighbor(actor_arg, position_arg->tile_x,
@@ -118,18 +118,17 @@ void choose_maximum_move(ActorRecord *move_state, ObjectPosition *caller_context
                 select_actor_route_target(position_arg, move_state->route_room, actor_arg,
                               &move_state->action_state_flags);
             } else {
-                {
-                    u32 follow_offset;
+                u32 follow_offset;
+                s16 path_ok;
 
-                    follow_offset =
-                        ((actor_arg->approach_direction +
-                          ((s32)(((u16)primary_actor_record->facing) << 16) >> 25)) &
-                         7) *
-                        2;
+                follow_offset =
+                    ((actor_arg->approach_direction +
+                      ((s32)(((u16)primary_actor_record->facing) << 16) >> 25)) &
+                     7) *
+                    2;
 
-                    follow_x = reference_tile_object.tile_x + (u16)dir_step_x[follow_offset >> 1];
-                    follow_y = reference_tile_object.tile_y + (u16)dir_step_y[follow_offset >> 1];
-                }
+                follow_x = reference_tile_object.tile_x + (u16)dir_step_x[follow_offset >> 1];
+                follow_y = reference_tile_object.tile_y + (u16)dir_step_y[follow_offset >> 1];
                 target_x = follow_x;
                 target_y = follow_y;
 
@@ -150,15 +149,13 @@ void choose_maximum_move(ActorRecord *move_state, ObjectPosition *caller_context
                         reference_tile_object.tile_x, reference_tile_object.tile_y,
                         angle_context);
                 }
-                {
-                    s16 path_ok = test_neighbor_position_relation(position_arg->tile_x,
-                                                position_arg->tile_y,
-                                                reference_tile_object.tile_x,
-                                                reference_tile_object.tile_y);
+                path_ok = test_neighbor_position_relation(position_arg->tile_x,
+                                            position_arg->tile_y,
+                                            reference_tile_object.tile_x,
+                                            reference_tile_object.tile_y);
 
-                    if (path_ok != 0) {
-                        limit_turns = 1;
-                    }
+                if (path_ok != 0) {
+                    limit_turns = 1;
                 }
                 turn_index = 0;
             }
@@ -249,17 +246,17 @@ loop_setup:
     turn_table = actor_turn_angle_offsets;
 
     for (; turn_index < 8; turn_index++) {
-        {
 
-            facing_or_flags = actor_arg->facing;
-            if (move_state->action_state_flags & 2) {
-                next_angle = facing_or_flags - turn_table[turn_index];
-            } else {
-                next_angle = facing_or_flags + turn_table[turn_index];
-            }
+        facing_or_flags = actor_arg->facing;
+        if (move_state->action_state_flags & 2) {
+            next_angle = facing_or_flags - turn_table[turn_index];
+        } else {
+            next_angle = facing_or_flags + turn_table[turn_index];
         }
 
         if (check_movement_clearance_and_height((s16)next_angle, position_arg, actor_arg, 0x20) > 0) {
+            short *x_step;
+
             if (turn_index >= 3) {
                 s16 turn_limit;
 
@@ -281,13 +278,10 @@ loop_setup:
                           (actor_arg->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
 
             table_offset = (actor_arg->facing >> 9) & 7;
-            {
-                short *x_step;
 
-                x_step = dir_step_x;
-                x_step += table_offset;
-                position_arg->tile_x += *x_step;
-            }
+            x_step = dir_step_x;
+            x_step += table_offset;
+            position_arg->tile_x += *x_step;
             position_arg->tile_y +=
                 dir_step_y[table_offset];
 
@@ -298,19 +292,15 @@ loop_setup:
 
         if (turn_index == 0) {
             if ((reference_tile_object.tile_x != position_arg->tile_x || reference_tile_object.tile_y != position_arg->tile_y)) {
-                {
-                    ObjectNodeHeader *previous_node;
-                    void *previous_body;
-                    ActorRecord *previous_actor;
+                void *previous_body;
+                ActorRecord *previous_actor;
 
-                    previous_node = primary_actor_record->previous_actor_header;
-                    previous_body = NODE_BODY(previous_node);
-                    previous_actor = previous_body;
-                    if ((s16)check_entity_relation(
-                            actor_arg,
-                            previous_actor) != 0) {
-                        return;
-                    }
+                previous_body = NODE_BODY(primary_actor_record->previous_actor_header);
+                previous_actor = previous_body;
+                if ((s16)check_entity_relation(
+                        actor_arg,
+                        previous_actor) != 0) {
+                    return;
                 }
             }
         }

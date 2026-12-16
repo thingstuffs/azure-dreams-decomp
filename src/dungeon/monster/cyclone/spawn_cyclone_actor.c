@@ -39,6 +39,13 @@ void *spawn_cyclone_actor(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
 
     obj = allocate_list_node(274, &scene_object_list_anchor.next);
     if (obj != 0) {
+        SpritePartCommand *cursor;
+        s32 count;
+        s32 index;
+        u16 packet[4];
+        u16 *table;
+        s16 value;
+
         work = NODE_BODY(obj);
         obj->update_callback = D_80170AE8;
         work->species = MONSTER_CYCLONE;
@@ -82,32 +89,26 @@ void *spawn_cyclone_actor(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
         work->flags1C |= 0x00040000;
         actor->height_offset.parts.high = -32;
 
-        {
-            SpritePartCommand *cursor = part_b->source;
-            s32 count = 0;
-            s32 index;
-            u16 packet[4];
-            u16 *table;
-            s16 value;
+        cursor = part_b->source;
+        count = 0;
 
-            while (1) {
-                index = count << 1;
-                if (!(cursor->flags & 0x20)) {
-                    break;
-                }
-                cursor++;
-                count += 1;
+        while (1) {
+            index = count << 1;
+            if (!(cursor->flags & 0x20)) {
+                break;
             }
-            table = part_b->source;
-            value = (table[(index + count) * 2 + 3] >> 6) - 1;
-            packet[1] = value;
-            actor->unk_B0.halves.low = value << 6;
-            packet[2] = 256;
-            packet[0] = 0;
-            packet[3] = 1;
-            LoadImage(packet, cyclone_palette_row);
-            try_move_actor_to_valid_position(actor, part_a, part_b, work);
+            cursor++;
+            count += 1;
         }
+        table = part_b->source;
+        value = (table[(index + count) * 2 + 3] >> 6) - 1;
+        packet[1] = value;
+        actor->unk_B0.halves.low = value << 6;
+        packet[2] = 256;
+        packet[0] = 0;
+        packet[3] = 1;
+        LoadImage(packet, cyclone_palette_row);
+        try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }
     return work;
 }

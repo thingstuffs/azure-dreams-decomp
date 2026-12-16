@@ -12,6 +12,7 @@
 /* Initialize frame data and ordering tables and enable the display. */
 void init_frame_buffers_for_scene(void)
 {
+    GpuContext *frame_data;
     u8 *buffer_base;
     s32 flags;
 
@@ -25,10 +26,8 @@ void init_frame_buffers_for_scene(void)
     g_game_work.draw_buffer = upper_draw_context;
     ClearOTagR(upper_draw_context->orderTag, 0x218);
     ClearOTagR(alternate_frame_ordering_table.ot, 0x218);
-    {
-        GpuContext *frame_data = g_game_work.draw_buffer;
-        frame_data->packetCursor = frame_data->packets;
-    }
+    frame_data = g_game_work.draw_buffer;
+    frame_data->packetCursor = frame_data->packets;
     SetDispMask(1);
     clear_vram_row_upload_cache();
     set_scene_phase_callback((s32)begin_object_scene_resource_loading);

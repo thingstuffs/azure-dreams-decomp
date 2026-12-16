@@ -6,6 +6,9 @@
  * returns the command after them. */
 void *init_paired_packet_records(ColorCommand *line, const RECT *rect)
 {
+    u8 last_byte;
+    void *records_end;
+
     line->color = 0x586868;
     line->code = 0x48;
     line->x = rect->x;
@@ -20,14 +23,10 @@ void *init_paired_packet_records(ColorCommand *line, const RECT *rect)
     line->x = rect->x;
     line->y = rect->y;
     line->width = rect->w;
-    {
-        u8 last_byte;
-        void *records_end;
 
-        last_byte = rect->h;
-        line->flags = 3;
-        records_end = line + 1;
-        line->height = last_byte;
-        return records_end;
-    }
+    last_byte = rect->h;
+    line->flags = 3;
+    records_end = line + 1;
+    line->height = last_byte;
+    return records_end;
 }

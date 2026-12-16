@@ -30,6 +30,7 @@ s32 draw_shaded_textured_cylinder(OrbitBurstSpell *spell, MovingPosition *center
     scratch->vertices[3].vz = edge_z;
 
     for (segment = 0; segment < 16; segment++) {
+        u32 depth;
         register POLY_GT4 *prim;
         GpuContext *context;
         s32 next_angle;
@@ -118,13 +119,11 @@ s32 draw_shaded_textured_cylinder(OrbitBurstSpell *spell, MovingPosition *center
         prim->x3 = scratch->screen[3].x;
         prim->y3 = scratch->screen[3].y;
 
-        {
-            u32 depth = scratch->ot_index;
+        depth = scratch->ot_index;
 
-            if (depth < 0x1E0U) {
-                setaddr(prim, scratch->ordering_table[depth]);
-                setaddr(scratch->ordering_table + scratch->ot_index, prim);
-            }
+        if (depth < 0x1E0U) {
+            setaddr(prim, scratch->ordering_table[depth]);
+            setaddr(scratch->ordering_table + scratch->ot_index, prim);
         }
     }
 

@@ -57,6 +57,7 @@ void update_familiar_command_selection(PlayerRecord *state, ObjectPosition *posi
     ActorRecord *preview;
     ActorRecord *selection_data;
     ActorRecord *selection;
+    ActorActionHandler callback_2;
 
     phase = state->actor.action_phase;
     switch (phase) {
@@ -90,6 +91,8 @@ void update_familiar_command_selection(PlayerRecord *state, ObjectPosition *posi
             selection_data = state->selected_familiar;
             if (selection_data != NULL && ((dungeon_state->pressed_buttons) & 0x80)) {
                 if ((reject_forbidden_familiar_recall(0) == 0) && !(actor->flags1C & 0x100000)) {
+                    s32 tail_flags;
+
                     actor->unk_8A = state->selected_familiar != state->actor.unk_AC.address;
                     selected_item_record_alias.item = 0;
                     if ((check_familiar_deployment_placement(state, position, sprite, &action_id, &action_arg,
@@ -100,12 +103,10 @@ void update_familiar_command_selection(PlayerRecord *state, ObjectPosition *posi
                     }
                     state->wait_object = NULL;
                     begin_familiar_deployment_change(&state->actor, position, sprite, action_id, (s32) action_arg);
-                    {
-                        s32 tail_flags = dungeon_floor_flags;
+                    tail_flags = dungeon_floor_flags;
 
-                        state->selected_familiar = NULL;
-                        dungeon_floor_flags = tail_flags & ~0x2000;
-                    }
+                    state->selected_familiar = NULL;
+                    dungeon_floor_flags = tail_flags & ~0x2000;
                     return;
                 }
             } else {
@@ -179,6 +180,8 @@ void update_familiar_command_selection(PlayerRecord *state, ObjectPosition *posi
             preview = state->selected_familiar;
             update_selection_tile_markers(preview, preview->action_flags);
             if ((dungeon_state->pressed_buttons) & 0x60) {
+                ActorActionHandler callback;
+
                 if ((dungeon_state->pressed_buttons) & 0x20) {
                     play_sound_if_enabled(0x515);
                     selection = state->selected_familiar;
@@ -189,15 +192,12 @@ void update_familiar_command_selection(PlayerRecord *state, ObjectPosition *posi
                 state->selected_familiar = NULL;
                 enqueue_script_message_command();
                 dungeon_floor_flags &= ~0x2000;
-                {
-                    ActorActionHandler callback;
-                    if (actor->flags1C & 0x100000) {
-                        callback = handle_carrying_player_input;
-                    } else {
-                        callback = handle_player_input;
-                    }
-                    state->actor.unk_8C.handler = callback;
+                if (actor->flags1C & 0x100000) {
+                    callback = handle_carrying_player_input;
+                } else {
+                    callback = handle_player_input;
                 }
+                state->actor.unk_8C.handler = callback;
                 update_selection_tile_markers(NULL, 0U);
                 return;
             }
@@ -207,15 +207,12 @@ void update_familiar_command_selection(PlayerRecord *state, ObjectPosition *posi
         state->wait_object = NULL;
         enqueue_script_message_command();
         dungeon_floor_flags &= ~0x2000;
-        {
-            ActorActionHandler callback;
-            if (actor->flags1C & 0x100000) {
-                callback = handle_carrying_player_input;
-            } else {
-                callback = handle_player_input;
-            }
-            state->actor.unk_8C.handler = callback;
+        if (actor->flags1C & 0x100000) {
+            callback_2 = handle_carrying_player_input;
+        } else {
+            callback_2 = handle_player_input;
         }
+        state->actor.unk_8C.handler = callback_2;
         return;
     default:
         return;

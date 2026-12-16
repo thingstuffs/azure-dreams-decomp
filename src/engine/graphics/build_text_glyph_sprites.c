@@ -17,6 +17,7 @@ s32 build_text_glyph_sprites(TextGlyphBody *first_text)
     int texture_page;
     ObjectNodeHeader *next_node;
     do {
+        DR_MODE *draw_mode;
         s32 char_index = 0;
         s32 cursor_x;
         text = text_record;
@@ -48,12 +49,10 @@ s32 build_text_glyph_sprites(TextGlyphBody *first_text)
             }
             while (text->text[char_index] != 0);
         }
-        {
-            DR_MODE *draw_mode = draw_work->draw_buffer->packetCursor;
-            draw_work->draw_buffer->packetCursor = draw_mode + 1;
-            SetDrawMode(draw_mode, 0, 0, texture_page = GetTPage(0, text->blend_mode, 0x3C0, 0) & 0xFFFF, 0);
-            addPrim(&draw_work->draw_buffer->orderTag[0], draw_mode);
-        }
+        draw_mode = draw_work->draw_buffer->packetCursor;
+        draw_work->draw_buffer->packetCursor = draw_mode + 1;
+        SetDrawMode(draw_mode, 0, 0, texture_page = GetTPage(0, text->blend_mode, 0x3C0, 0) & 0xFFFF, 0);
+        addPrim(&draw_work->draw_buffer->orderTag[0], draw_mode);
         next_node = NODE_HEADER(text_record)->chain_next;
         if (next_node == 0)
             break;

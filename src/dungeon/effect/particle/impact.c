@@ -162,12 +162,7 @@ void scale_effect_by_phase(ScalingImpactBody *effect)
     ticks_left = effect->ticks_left;
     impact_effect_update_flag = 1;
 
-    {
-        ObjectNodeHeader *parent;
-
-        parent = effect->scale_target;
-        sprite = parent->sprite;
-    }
+    sprite = effect->scale_target->sprite;
 
     if (ticks_left >= 0x1F) {
         scale_x = sprite->scale_x;
@@ -1595,12 +1590,10 @@ void advance_particle_fade_and_cleanup(ImpactFadeSpell *effect)
         colors->view.tint.parts.tint_b = 0x80;
         colors->view.tint.parts.tint_g = 0x80;
         colors->view.tint.parts.tint_r = 0x80;
-        {
 
-            g_dungeon_status.active_actor = 0;
-            g_dungeon_status.activity_counts.parts.pending_action_count =
-                g_dungeon_status.activity_counts.parts.pending_action_count - 1;
-        }
+        g_dungeon_status.active_actor = 0;
+        g_dungeon_status.activity_counts.parts.pending_action_count =
+            g_dungeon_status.activity_counts.parts.pending_action_count - 1;
         reference_tile_object.depth_bias = 0;
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;

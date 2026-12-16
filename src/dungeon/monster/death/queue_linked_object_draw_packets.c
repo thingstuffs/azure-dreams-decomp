@@ -18,6 +18,8 @@ s32 queue_linked_object_draw_packets(u8 *item_data, u16 *coords)
     scratch->ordering_table = &render_state->orderTag[GPU_ORDER_DEPTH_BASE];
     scratch->packet_cursor = first_packet;
     for (;;) {
+        u8 *next_node;
+
         scratch->position.vx = coords[1];
         packet = scratch->packet_cursor;
         scratch->position.vy = coords[3];
@@ -65,14 +67,12 @@ s32 queue_linked_object_draw_packets(u8 *item_data, u16 *coords)
                                     (u32)mode_packet;
         }
 
-        {
-            u8 *next_node = *(u8 **)(item_data - 8);
+        next_node = *(u8 **)(item_data - 8);
 
-            if (next_node == 0)
-                break;
-            item_data = next_node + 0x20;
-            coords = (u16 *)*(u8 **)(next_node + 8);
-        }
+        if (next_node == 0)
+            break;
+        item_data = next_node + 0x20;
+        coords = (u16 *)*(u8 **)(next_node + 8);
     }
 
     globals->draw_buffer->packetCursor = scratch->packet_cursor;

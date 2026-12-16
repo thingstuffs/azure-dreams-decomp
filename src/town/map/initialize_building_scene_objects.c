@@ -23,6 +23,10 @@ void initialize_building_scene_objects(u16 *draw_param) {
     reset_script_rect_list();
     draw_state = town_map_selection_state;
     if (draw_state[6] != 0) {
+        u32 row_index;
+        s32 final_x;
+        s32 final_y;
+
         draw_x = draw_state[0];
         entry_kind = town_map_variants[draw_state[6]].entry_kind;
         draw_kind = entry_kind;
@@ -46,16 +50,12 @@ void initialize_building_scene_objects(u16 *draw_param) {
                 blit_tile_block_with_origin(0x2E, 0x24, D_80126E3C, draw_param);
                 break;
             }
-            {
-                s16 status_c8;
 
-                status_c8 = GAME_STATE->building_slots[18][0];
-                if (7 == status_c8) {
-                    blit_tile_block_with_origin(0x40, 0xC, D_80127024, draw_param);
-                }
-                if (GAME_STATE->building_slots[16][0] == 5) {
-                    blit_tile_block_with_origin(0xE, 0xE, D_80126494, draw_param);
-                }
+            if (7 == GAME_STATE->building_slots[18][0]) {
+                blit_tile_block_with_origin(0x40, 0xC, D_80127024, draw_param);
+            }
+            if (GAME_STATE->building_slots[16][0] == 5) {
+                blit_tile_block_with_origin(0xE, 0xE, D_80126494, draw_param);
             }
         } else if (draw_kind == 0x27) {
             s32 status_c4;
@@ -72,21 +72,13 @@ void initialize_building_scene_objects(u16 *draw_param) {
                           event->texture_u, event->texture_v);
         }
 
-        {
-            TownMapVariantRecord *draw_entry;
-            u32 row_index;
-            s32 final_x;
-            s32 final_y;
-
-            event = (Event6 *)town_map_selection_state;
-            final_x = town_map_selection_state[0];
-            final_y = ((u8 *)event)[1];
-            row_index = ((u8 *)event)[6];
-            draw_entry = &town_map_variants[row_index];
-            append_scaled_rect_to_script_list(final_x, final_y,
-                          draw_entry->rect_width, draw_entry->rect_height,
-                          &town_map_variants[row_index].position_entry);
-        }
+        event = (Event6 *)town_map_selection_state;
+        final_x = town_map_selection_state[0];
+        final_y = ((u8 *)event)[1];
+        row_index = ((u8 *)event)[6];
+        append_scaled_rect_to_script_list(final_x, final_y,
+                      town_map_variants[row_index].rect_width, town_map_variants[row_index].rect_height,
+                      &town_map_variants[row_index].position_entry);
     }
     create_entry_builder_controller();
 }

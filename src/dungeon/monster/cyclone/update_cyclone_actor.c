@@ -52,6 +52,8 @@ void update_cyclone_actor(ActorRecord *input_actor, ObjectPosition *input_motion
 
     entity_flags = input_entity->flags;
     if (!(entity_flags & 0x8000)) {
+        u16 updated_flags;
+
         direction = ((g_game_work.view.camera_rotation.parts.viewAngle + input_actor->facing + 0x100) >> 9) & 7;
         direction_index = direction;
 
@@ -63,16 +65,12 @@ void update_cyclone_actor(ActorRecord *input_actor, ObjectPosition *input_motion
             input_actor->sprite_direction = direction;
         }
 
-        {
-            u16 updated_flags;
-
-            if (input_entity->frameTable == cyclone_fade_direction_frames && dir_sprite_flag[direction_index] != 0) {
-                updated_flags = input_entity->flags | 1;
-            } else {
-                updated_flags = input_entity->flags & 0xFFFE;
-            }
-            input_entity->flags = updated_flags;
+        if (input_entity->frameTable == cyclone_fade_direction_frames && dir_sprite_flag[direction_index] != 0) {
+            updated_flags = input_entity->flags | 1;
+        } else {
+            updated_flags = input_entity->flags & 0xFFFE;
         }
+        input_entity->flags = updated_flags;
         apply_monster_koyaw_data(subject->flags1C, (u8 *)&input_entity->color);
         if (!(subject->flags1C & 0x20)) {
             if (!(input_entity->flags & 0x40)) {

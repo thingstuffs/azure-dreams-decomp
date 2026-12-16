@@ -19,6 +19,10 @@ extern void D_805268D4(TownCollectionPanel *);
 
 /* Initializes the town display nodes, panel lines, and content entries. */
 s32 init_panel_display_nodes(void) {
+    char **content_ptr;
+    s16 content_x;
+    s32 color_or_content;
+    char *content;
     TownCollectionText content_record;
     TownCollectionPanel rect_record;
     s16 *clear_entry;
@@ -67,13 +71,11 @@ s32 init_panel_display_nodes(void) {
     offset_entry = D_805306D6;
     clear_entry = D_80530666;
     do {
-        {
-            *clear_entry = 0;
-            *offset_entry = initial_offset;
-            offset_entry--;
-            remaining--;
-            clear_entry--;
-        }
+        *clear_entry = 0;
+        *offset_entry = initial_offset;
+        offset_entry--;
+        remaining--;
+        clear_entry--;
     } while (remaining >= 0);
 
     color_or_flags = 0x00404040;
@@ -118,50 +120,41 @@ s32 init_panel_display_nodes(void) {
     rect_record.height = 1;
     create_object_payload_registers_callback(D_805268D4, &rect_record);
 
-    {
-        char **content_ptr;
-        s16 content_x;
-        s32 color_or_content;
-        char *content;
+    color_or_content = 0x00808080;
+    content_record.color = color_or_content;
+    /* The word at 0x805300C0 points to the SCORE label. */
+    color_or_content = *(s32 *)0x805300C0;
+    content_record.x = 0x34;
+    content_record.y = 0xB6;
+    content_record.style = 3;
+    content_record.flags = 2;
+    content_record.clut = 0x7C80;
+    content_record.state = 0;
+    content_record.timer = 0x10;
+    content_record.sequence = root;
+    content_record.text = (char *)color_or_content;
+    allocate_record_and_store_three_blocks(retire_older_panel_text_on_completion, &content_record);
 
-        color_or_content = 0x00808080;
-        content_record.color = color_or_content;
-        /* The word at 0x805300C0 points to the SCORE label. */
-        color_or_content = *(s32 *)0x805300C0;
-        content_record.x = 0x34;
-        content_record.y = 0xB6;
-        content_record.style = 3;
-        content_record.flags = 2;
-        content_record.clut = 0x7C80;
-        content_record.state = 0;
-        content_record.timer = 0x10;
-        content_record.sequence = root;
-        content_record.text = (char *)color_or_content;
-        allocate_record_and_store_three_blocks(retire_older_panel_text_on_completion, &content_record);
+    content_record.y = 0xA4;
+    remaining = 8;
+    content_x = 0xE4;
+    content_ptr = collection_header_label_ptrs_tail;
+    do {
+        TownCollectionTextUpdate entry_template;
 
-        content_record.y = 0xA4;
-        remaining = 8;
-        content_x = 0xE4;
-        content_ptr = collection_header_label_ptrs_tail;
-        do {
-            {
-                TownCollectionTextUpdate entry_template;
+        entry_template = retire_older_panel_text_on_completion;
+        content = *content_ptr;
+        content_record.x = content_x;
+        content_record.text = content;
+        allocate_record_and_store_three_blocks(entry_template, &content_record);
+        content_x -= 0x10;
+        content_ptr--;
+        remaining--;
+    } while (remaining >= 0);
 
-                entry_template = retire_older_panel_text_on_completion;
-                content = *content_ptr;
-                content_record.x = content_x;
-                content_record.text = content;
-                allocate_record_and_store_three_blocks(entry_template, &content_record);
-                content_x -= 0x10;
-                content_ptr--;
-                remaining--;
-            }
-        } while (remaining >= 0);
-
-        content_record.x = 0xF4;
-        content_record.y = 0xB6;
-        content_record.text = collection_total_score_text;
-        allocate_record_and_store_three_blocks(update_panel_aggregate_value, &content_record);
-    }
+    content_record.x = 0xF4;
+    content_record.y = 0xB6;
+    content_record.text = collection_total_score_text;
+    allocate_record_and_store_three_blocks(update_panel_aggregate_value, &content_record);
     return 0;
 }

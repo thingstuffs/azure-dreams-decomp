@@ -5,6 +5,7 @@
 
 /* Set two entry bytes to complementary values derived from the amount. */
 void *set_complementary_entry_bytes(SpritePartCommand *entry, s16 amount) {
+    void *result;
     s32 remaining;
     s32 hidden_v1;
 
@@ -19,12 +20,10 @@ void *set_complementary_entry_bytes(SpritePartCommand *entry, s16 amount) {
     remaining = 64;
     remaining -= hidden_v1;
     entry->offset_x = remaining;
-    {
-        void *result = entry;
+    result = entry;
 
-        entry->data.texture.width = hidden_v1;
-        return result;
-    }
+    entry->data.texture.width = hidden_v1;
+    return result;
 }
 
 /* Positions three display elements, assigns their content, and updates the shared value buffer. */

@@ -102,17 +102,18 @@ void settle_entity_after_directional_motion(ActorRecord *body, ObjectPosition *m
     case 3:
         timer = (body->action_timer);
         if (timer != 0) {
-            {
-                s32 tile_x = sprite->tile_x << 6;
-                s32 offset_x = motion->x.w.i - 0x20;
-                motion->velocity_x.v = ((tile_x - offset_x) << 15) / timer;
-            }
-            {
-                s32 tile_y = sprite->tile_y << 6;
-                s32 offset_y = motion->y.w.i - 0x20;
-                motion->velocity_y.v =
-                    ((tile_y - offset_y) << 15) / body->action_timer;
-            }
+            s32 tile_x;
+            s32 offset_x;
+            s32 tile_y;
+            s32 offset_y;
+
+            tile_x = sprite->tile_x << 6;
+            offset_x = motion->x.w.i - 0x20;
+            motion->velocity_x.v = ((tile_x - offset_x) << 15) / timer;
+            tile_y = sprite->tile_y << 6;
+            offset_y = motion->y.w.i - 0x20;
+            motion->velocity_y.v =
+                ((tile_y - offset_y) << 15) / body->action_timer;
         }
 
         timer = body->action_timer - 1;

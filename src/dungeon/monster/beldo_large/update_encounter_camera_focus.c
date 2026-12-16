@@ -31,6 +31,8 @@ void update_encounter_camera_focus(EncounterCameraBody *camera) {
     CameraRotationTarget *offset_arg;
     s32 transition_ticks;
     u16 previous_state;
+    s32 y_sum_2;
+    GameWork *globals_2;
 
     switch (state) {
     case 0:
@@ -142,10 +144,6 @@ void update_encounter_camera_focus(EncounterCameraBody *camera) {
     }
 
     case 20:
-    {
-        s32 y_sum;
-        GameWork *globals;
-
         if ((camera->timer & 0xF) == 0) {
             height_slot = get_player_relative_point_octant(actor);
             beldo_camera_rotation[0] = dungeon_camera_targets.rotation.x;
@@ -157,17 +155,16 @@ void update_encounter_camera_focus(EncounterCameraBody *camera) {
             }
             beldo_camera_rotation[2] = heights.values[height_slot] * 0x200;
             beldo_camera_position[0] = ((s32)(actor->x.w.i + view_reference_entity.x.w.i)) / 2;
-            y_sum = actor->y.w.i + view_reference_entity.y.w.i;
-            beldo_camera_position[1] = y_sum / 2;
+            y_sum_2 = actor->y.w.i + view_reference_entity.y.w.i;
+            beldo_camera_position[1] = y_sum_2 / 2;
             beldo_camera_position[2] = (u16)actor->z.w.i;
-            globals = &g_game_work;
-            globals->view.slot[2].callback = 0;
-            globals->view.slot[0].callback = 0;
+            globals_2 = &g_game_work;
+            globals_2->view.slot[2].callback = 0;
+            globals_2->view.slot[0].callback = 0;
             queue_view_slot(1);
             queue_view_slot(0);
             set_camera_targets(beldo_camera_position, (CameraRotationTarget *)beldo_camera_rotation, 4);
         }
-    }
 
         camera->timer++;
         if (camera->timer >= 0x79) {

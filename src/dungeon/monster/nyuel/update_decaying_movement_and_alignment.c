@@ -14,6 +14,8 @@
 void update_decaying_movement_and_alignment(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *tile_state, ActorRecord *actor_data) {
     s16 timer;
     s32 tracked_actor;
+    s32 velocity_x_2;
+    s32 velocity_y_2;
 
     switch (action->action_phase) {
     case 0:
@@ -45,14 +47,10 @@ void update_decaying_movement_and_alignment(ActorRecord *action, ObjectPosition 
                         /* fall through */
 
     case 1:
-    {
-        s32 velocity_x = motion->velocity_x.v;
-        motion->velocity_x.v = velocity_x - velocity_x / 4;
-    }
-        {
-            s32 velocity_y = motion->velocity_y.v;
-            motion->velocity_y.v = velocity_y - velocity_y / 4;
-        }
+        velocity_x_2 = motion->velocity_x.v;
+        motion->velocity_x.v = velocity_x_2 - velocity_x_2 / 4;
+        velocity_y_2 = motion->velocity_y.v;
+        motion->velocity_y.v = velocity_y_2 - velocity_y_2 / 4;
         if (action->action_timer > 0) {
             action->action_timer = action->action_timer - 1;
         } else if (tile_state->flags & 0x6000) {
@@ -75,18 +73,19 @@ void update_decaying_movement_and_alignment(ActorRecord *action, ObjectPosition 
     case 2:
         timer = (action->action_timer);
         if (timer > 0) {
-            {
-                s32 target_pos = tile_state->tile_x << 6;
-                s32 current_pos = motion->x.w.i - 0x20;
-                motion->velocity_x.v =
-                    ((target_pos - current_pos) << 16) / timer;
-            }
-            {
-                s32 target_pos = tile_state->tile_y << 6;
-                s32 current_pos = motion->y.w.i - 0x20;
-                motion->velocity_y.v =
-                    ((target_pos - current_pos) << 16) / action->action_timer;
-            }
+            s32 target_pos;
+            s32 current_pos;
+            s32 target_pos_2;
+            s32 current_pos_2;
+
+            target_pos = tile_state->tile_x << 6;
+            current_pos = motion->x.w.i - 0x20;
+            motion->velocity_x.v =
+                ((target_pos - current_pos) << 16) / timer;
+            target_pos_2 = tile_state->tile_y << 6;
+            current_pos_2 = motion->y.w.i - 0x20;
+            motion->velocity_y.v =
+                ((target_pos_2 - current_pos_2) << 16) / action->action_timer;
         }
         timer = action->action_timer - 1;
         action->action_timer = timer;

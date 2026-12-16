@@ -29,18 +29,19 @@ s32 draw_translucent_gradient_line_list(TownCollectionLine *first_entry) {
     depths = POINT_LIST_SCRATCH->depths;
     transform_work = POINT_LIST_SCRATCH->gte_discard;
     for (;;) {
+        GpuContext *arena;
+        s32 min_depth;
+        u16 first_depth;
+
         func_80065770(entry->points, screen_xy, depths, transform_work,
                       transform_work, 2);
-        {
-            GpuContext *arena;
-            arena = arena_ptr->draw_buffer;
-            line_packet = arena->packetCursor;
-            arena->packetCursor += sizeof(*line_packet);
-            arena = arena_ptr->draw_buffer;
-            mode_packet = arena->packetCursor;
-            arena->packetCursor = mode_packet + 1;
-            texture_page = GetTPage(0, 0, 0, 0);
-        }
+        arena = arena_ptr->draw_buffer;
+        line_packet = arena->packetCursor;
+        arena->packetCursor += sizeof(*line_packet);
+        arena = arena_ptr->draw_buffer;
+        mode_packet = arena->packetCursor;
+        arena->packetCursor = mode_packet + 1;
+        texture_page = GetTPage(0, 0, 0, 0);
         SetDrawMode(mode_packet, 0, 0, texture_page & 0xFFFF, 0);
         line_packet->first_color = entry->colors[0];
         line_packet->second_color = entry->colors[1];
@@ -48,21 +49,17 @@ s32 draw_translucent_gradient_line_list(TownCollectionLine *first_entry) {
         SetSemiTrans(line_packet, 1);
         line_packet->first_xy = screen_xy[0];
         line_packet->second_xy = screen_xy[1];
-        {
-            s32 min_depth;
-            u16 first_depth;
 
-            /* BYTES: The conversion keeps the first depth read as an unsigned halfword. */
-            first_depth = depths[0];
-            bucket_addr = first_depth << 0x10;
-            min_depth = depths[1] << 0x10;
-            if (bucket_addr < min_depth) {
-                min_depth = bucket_addr >> 0x13;
-            } else {
-                min_depth >>= 0x13;
-            }
-            bucket_addr = min_depth * 4;
+        /* BYTES: The conversion keeps the first depth read as an unsigned halfword. */
+        first_depth = depths[0];
+        bucket_addr = first_depth << 0x10;
+        min_depth = depths[1] << 0x10;
+        if (bucket_addr < min_depth) {
+            min_depth = bucket_addr >> 0x13;
+        } else {
+            min_depth >>= 0x13;
         }
+        bucket_addr = min_depth * 4;
         addPrim(&((GpuLinkTag *)(bucket_addr + (unsigned long)arena_ptr->draw_buffer))[FIRST_DEPTH_TAG], line_packet);
         setaddr(mode_packet, getaddr(&((GpuLinkTag *)(bucket_addr + (unsigned long)arena_ptr->draw_buffer))[FIRST_DEPTH_TAG]));
         bucket_addr += (u32)arena_ptr->draw_buffer;

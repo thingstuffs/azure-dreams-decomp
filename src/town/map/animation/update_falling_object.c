@@ -77,10 +77,7 @@ void update_falling_object(TownMapFallingObject *object)
         if ((object->timer) > 0) {
             return;
         }
-        {
-            u16 *state_field = &object->state;
-            *state_field = 0xFF;
-        }
+        object->state = 0xFF;
         return;
 
     case 0xFF:

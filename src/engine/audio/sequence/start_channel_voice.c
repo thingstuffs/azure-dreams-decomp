@@ -65,11 +65,11 @@ u16 right_gain_arg;
         note_pitch = (note_arg << 8) + fine_note_arg;
         tone_data = &bank_data->tones[program_offset + tone_arg];
         if ((note_arg >= ((s32) tone_data->min)) && (((s32) tone_data->max) >= note_arg)) {
+            s32 * voice_ids;
+
             sound_reset_indexed_voice_envelope(channel);
-            {
-                s32 * voice_ids = audio_voice_masks;
-                voice_id = voice_ids + channel;
-            }
+            voice_ids = audio_voice_masks;
+            voice_id = voice_ids + channel;
             do {
                 SpuSetKey(0, *voice_id);
                 voice_state = SpuGetKeyStatus(*voice_id);

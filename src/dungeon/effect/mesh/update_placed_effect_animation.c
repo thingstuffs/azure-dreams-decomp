@@ -37,6 +37,11 @@ void update_placed_effect_animation(PlacedEffectSpellBody *state, ObjectPosition
     s32 tile_step_2;
     s32 tile_step_3;
     s32 tile_step_4;
+    ActorRecord *player_2;
+    u16 wait_frames;
+    u16 next_state_2;
+    ActorRecord *child_object;
+    ActorRecord *tinted_object;
 
     timer = self->counter;
     state_index = self->spell.phase;
@@ -88,45 +93,35 @@ void update_placed_effect_animation(PlacedEffectSpellBody *state, ObjectPosition
             break;
         }
 
-        {
-            ActorRecord *player;
-            s32 spawn_angle;
-            s32 player_x;
-            player_x = view_reference_entity.x.v;
-            player = primary_actor_record;
-            position->x.v = player_x;
-            position->y.v = view_reference_entity.y.v;
-            position->z.v = (s32)player->ground_height << 16;
-            spawn_angle = player->facing;
-            tile_map = &reference_tile_object;
-            spawned_object = scan_actor_along_heading(player, tile_map->tile_x, tile_map->tile_y, spawn_angle, 8);
-        }
+        player_2 = primary_actor_record;
+        position->x.v = view_reference_entity.x.v;
+        position->y.v = view_reference_entity.y.v;
+        position->z.v = (s32)player_2->ground_height << 16;
+        tile_map = &reference_tile_object;
+        spawned_object = scan_actor_along_heading(player_2, tile_map->tile_x, tile_map->tile_y, player_2->facing, 8);
         self->object = spawned_object;
         if (spawned_object != 0) {
             target_pos = NODE_HEADER(spawned_object)->position;
         } else {
-            target_pos = &fallback_pos;
-            {
-                u8 tile_x;
-                u8 tile_y;
+            u8 tile_x;
+            u8 tile_y;
 
-                tile_x = tile_map->tile_x;
-                target_pos->x.w.i = (tile_x << 6) + 0x20;
-                tile_y = tile_map->tile_y;
-                target_pos->y.w.i = (tile_y << 6) + 0x20;
-            }
+            target_pos = &fallback_pos;
+
+            tile_x = tile_map->tile_x;
+            target_pos->x.w.i = (tile_x << 6) + 0x20;
+            tile_y = tile_map->tile_y;
+            target_pos->y.w.i = (tile_y << 6) + 0x20;
 
             for (step_count = 0; step_count < 8; step_count++) {
-                {
-                    ActorRecord *player;
+                ActorRecord *step_player;
 
-                    player = primary_actor_record;
-                    tile_step = dir_step_x[(player->facing >> 9) & 7];
-                    target_pos->x.w.i += tile_step << 6;
-                    tile_step_2 = dir_step_y[(player->facing >> 9) & 7];
-                    target_pos->y.w.i += tile_step_2 << 6;
-                    target_pos->z.w.i = player->ground_height;
-                }
+                step_player = primary_actor_record;
+                tile_step = dir_step_x[(step_player->facing >> 9) & 7];
+                target_pos->x.w.i += tile_step << 6;
+                tile_step_2 = dir_step_y[(step_player->facing >> 9) & 7];
+                target_pos->y.w.i += tile_step_2 << 6;
+                target_pos->z.w.i = step_player->ground_height;
                 target_pos->z.w.i = get_surface_height_at_record(target_pos);
                 if (target_pos->z.w.i >= 0x201) {
                     ActorRecord *player;
@@ -156,13 +151,9 @@ void update_placed_effect_animation(PlacedEffectSpellBody *state, ObjectPosition
         }
 
         create_interpolated_line_effect(self, position, target_pos);
-        {
-            u16 next_state = self->spell.phase;
-            u16 wait_frames;
-            wait_frames = 0x10;
-            self->timer = wait_frames;
-            self->spell.phase = next_state + 1;
-        }
+        wait_frames = 0x10;
+        self->timer = wait_frames;
+        self->spell.phase = self->spell.phase + 1;
         break;
 
     case 3:
@@ -172,80 +163,69 @@ void update_placed_effect_animation(PlacedEffectSpellBody *state, ObjectPosition
         if ((s32)((u32)timer << 16) > 0) {
             break;
         }
-        {
-            u16 next_state = 0x18;
-            ActorRecord *child_object;
+        next_state_2 = 0x18;
 
-            self->timer = next_state;
-            next_state = self->spell.phase;
-            child_object = self->object;
-            next_state++;
-            self->spell.phase = next_state;
-            if (child_object != 0) {
-                func_80025508(self, NODE_HEADER(child_object)->position);
-            }
+        self->timer = next_state_2;
+        next_state_2 = self->spell.phase;
+        child_object = self->object;
+        next_state_2++;
+        self->spell.phase = next_state_2;
+        if (child_object != 0) {
+            func_80025508(self, NODE_HEADER(child_object)->position);
         }
         break;
 
     case 4:
-        {
-            ActorRecord *tinted_object = self->object;
+        tinted_object = self->object;
 
-            if (tinted_object != 0) {
-                ActorRecord *reloaded_object;
-                s16 tint_timer;
+        if (tinted_object != 0) {
+            ActorRecord *reloaded_object;
+            s16 tint_timer;
 
-                tinted_object->flags1C |= 0x10000000;
-                tint_timer = self->timer;
-                reloaded_object = self->object;
-                tint_data = NODE_HEADER(reloaded_object)->sprite;
-                if (tint_timer >= 0xC) {
-                    u8 blue = tint_data->color.c.b + 8;
-                    tint_data->color.c.b = blue;
-                    if (tint_data->color.c.r >= 0xE1) {
-                        tint_data->color.c.r = 0xE0;
-                    }
-                } else {
-                    u8 blue = tint_data->color.c.b - 8;
-                    tint_data->color.c.b = blue;
-                    if (blue < 0x80) {
-                        tint_data->color.c.b = 0x80;
-                    }
+            tinted_object->flags1C |= 0x10000000;
+            tint_timer = self->timer;
+            reloaded_object = self->object;
+            tint_data = NODE_HEADER(reloaded_object)->sprite;
+            if (tint_timer >= 0xC) {
+                u8 blue = tint_data->color.c.b + 8;
+                tint_data->color.c.b = blue;
+                if (tint_data->color.c.r >= 0xE1) {
+                    tint_data->color.c.r = 0xE0;
+                }
+            } else {
+                u8 blue = tint_data->color.c.b - 8;
+                tint_data->color.c.b = blue;
+                if (blue < 0x80) {
+                    tint_data->color.c.b = 0x80;
                 }
             }
         }
 
-        {
-            u32 map_flags = reference_tile_object.flags;
-            if ((map_flags & 0x8000) == 0) {
-                timer = self->timer;
-                timer--;
-                self->timer = timer;
-                if ((s32)((u32)timer << 16) >= 0) {
-                    break;
-                }
+        if ((reference_tile_object.flags & 0x8000) == 0) {
+            timer = self->timer;
+            timer--;
+            self->timer = timer;
+            if ((s32)((u32)timer << 16) >= 0) {
+                break;
             }
         }
 
-        {
-            ActorRecord *effect_object = self->object;
+        if (self->object != 0) {
+            u32 clear_tint_mask;
+            u32 neutral_color;
+            ActorRecord *reset_object;
+            s32 effect_size = 10;
+            s32 effect_scale;
+            effect_scale = effect_size;
+            apply_attack_power_and_element_effects(self->object, effect_size, self->spell.variant, effect_scale,
+                          (s16)((self->angle << 9) + 0x800), self->spell.caster, 1);
+            clear_tint_mask = 0xEFFFFFFF;
+            neutral_color = 0x00808080;
+            reset_object = self->object;
+            tint_data = NODE_HEADER(reset_object)->sprite;
 
-            if (effect_object != 0) {
-                s32 effect_size = 10;
-                s32 effect_scale;
-                effect_scale = effect_size;
-                apply_attack_power_and_element_effects(self->object, effect_size, self->spell.variant, effect_scale,
-                              (s16)((self->angle << 9) + 0x800), self->spell.caster, 1);
-                {
-                    u32 clear_tint_mask = 0xEFFFFFFF;
-                    u32 neutral_color = 0x00808080;
-                    ActorRecord *reset_object = self->object;
-                    tint_data = NODE_HEADER(reset_object)->sprite;
-
-                    reset_object->flags1C &= clear_tint_mask;
-                    tint_data->color.word = neutral_color;
-                }
-            }
+            reset_object->flags1C &= clear_tint_mask;
+            tint_data->color.word = neutral_color;
         }
         if (self->line_activity != 0) {
             self->spell.phase++;

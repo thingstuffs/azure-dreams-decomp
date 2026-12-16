@@ -41,55 +41,47 @@ void *allocate_object_and_child_display_items(s32 kind, s32 part_x, s32 part_y, 
     kind_copy = saved_kind;
     root = allocated;
     if (allocated != 0) {
-        {
-            ObjectNodeHeader *init_root;
-            void *setup;
+        ObjectNodeHeader *init_root;
+        void *setup;
+        void *part_callback;
+        s32 object_flags;
+        s32 secondary_flags;
 
-            object = NODE_BODY(allocated);
-            init_root = allocated;
-            setup = project_sprite_chain;
-            init_root->update_callback = D_8016ABB8;
-            object->species = MONSTER_UNIVERN;
-            register_node(init_root, setup);
-        }
+        object = NODE_BODY(allocated);
+        init_root = allocated;
+        setup = project_sprite_chain;
+        init_root->update_callback = D_8016ABB8;
+        object->species = MONSTER_UNIVERN;
+        register_node(init_root, setup);
 
-        {
-            void *part_callback;
-
-            part_callback = univern_slot_f_direction_frames;
-            copy = root->position;
-            copy->z.w.i = height_or_entry;
-            stable_object = object;
-            part = root->sprite;
-            part->frameTable = part_callback;
-        }
+        part_callback = univern_slot_f_direction_frames;
+        copy = root->position;
+        copy->z.w.i = height_or_entry;
+        stable_object = object;
+        part = root->sprite;
+        part->frameTable = part_callback;
         part->tile_x = saved_part_byte_24;
         part->tile_y = saved_part_y;
 
-        {
-            s32 object_flags;
-            s32 secondary_flags;
-
-            if ((saved_kind & 3) == 1) {
-                object_flags = object->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
-                secondary_flags = object->flags1C | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
-                object->flags14 = object_flags;
-                object->flags1C = secondary_flags;
-            } else if ((saved_kind & 3) >= 2) {
-                object_flags = object->flags14 | ACTOR_CLASS_ENABLED;
-                secondary_flags = object->flags1C | ACTOR_PLAYER_SIDE;
-                object->flags14 = object_flags;
-                object->flags1C = secondary_flags;
-            } else {
-                object_flags = saved_kind & ~3;
-                if ((s16)object_flags == 0) {
-                    if ((object->flags14 & ACTOR_RESIST_SLEEP) == 0) {
-                        if (generate_random_value() & 1) {
-                            object->flags1C |= ACTOR_ASLEEP;
-                            set_or_clear_actor_status_slot(object, STATUS_SLEEP,
-                                (generate_random_value() & 0x3F) | 0x20);
-                            part->frameTable = univern_slot_f_sleep_direction_frames;
-                        }
+        if ((saved_kind & 3) == 1) {
+            object_flags = object->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
+            secondary_flags = object->flags1C | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
+            object->flags14 = object_flags;
+            object->flags1C = secondary_flags;
+        } else if ((saved_kind & 3) >= 2) {
+            object_flags = object->flags14 | ACTOR_CLASS_ENABLED;
+            secondary_flags = object->flags1C | ACTOR_PLAYER_SIDE;
+            object->flags14 = object_flags;
+            object->flags1C = secondary_flags;
+        } else {
+            object_flags = saved_kind & ~3;
+            if ((s16)object_flags == 0) {
+                if ((object->flags14 & ACTOR_RESIST_SLEEP) == 0) {
+                    if (generate_random_value() & 1) {
+                        object->flags1C |= ACTOR_ASLEEP;
+                        set_or_clear_actor_status_slot(object, STATUS_SLEEP,
+                            (generate_random_value() & 0x3F) | 0x20);
+                        part->frameTable = univern_slot_f_sleep_direction_frames;
                     }
                 }
             }
@@ -155,14 +147,10 @@ void *allocate_object_and_child_display_items(s32 kind, s32 part_x, s32 part_y, 
                 } while (more_items);
             }
             slot_base = (ActorRecord *)((u8 *)slot_base + 4);
-            {
-                s32 child_count;
 
-                child_count = stable_object->unk_9E;
-                outer_index++;
-                if (outer_index >= child_count) {
-                    break;
-                }
+            outer_index++;
+            if (outer_index >= stable_object->unk_9E) {
+                break;
             }
         } while (1);
 

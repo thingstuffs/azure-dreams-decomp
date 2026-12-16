@@ -206,6 +206,8 @@ void update_selection_menu_animation(Objects *menu_in, ObjectPosition *motion_in
             input_angle = resolve_player_input_facing((appearance->angle_z >> 9) & 7,
                 &dungeon_actor_ring_anchor->unk_A0.parts.high, 0) & 0xFFFF;
             if ((input_angle != 0xFFF) && ((state_base->pressed_buttons) & 0xF000)) {
+                s32 step_value;
+                s32 cell_coord;
                 s32 step;
                 SpriteFrameState *other_cell;
                 s32 side_index;
@@ -216,29 +218,22 @@ void update_selection_menu_animation(Objects *menu_in, ObjectPosition *motion_in
                 u32 y_value;
                 s32 compare_x;
 
-                {
-
-                    input_angle = input_angle >> 9;
-                    side_index = menu->unk_26;
-                    step_index = input_angle & 7;
-                }
+                input_angle = input_angle >> 9;
+                side_index = menu->unk_26;
+                step_index = input_angle & 7;
                 step = step_index * 2;
                 side_object = menu->extra[side_index];
                 side_data = NODE_BODY(side_object);
                 cell = NODE_HEADER(side_data)->sprite;
-                {
-                    s32 step_value;
-                    s32 cell_coord;
 
-                    x_step_ptr = (s16 *)(step + (u8 *)dir_step_x);
-                    step_value = (u16)*x_step_ptr;
-                    cell_coord = cell->tile_x;
-                    base_x = cell_coord + step_value;
-                    y_step_ptr = &dir_step_y[step_index];
-                    cell_coord = cell->tile_y;
-                    step_value = (u16)*y_step_ptr;
-                    y_value = cell_coord + step_value;
-                }
+                x_step_ptr = (s16 *)(step + (u8 *)dir_step_x);
+                step_value = (u16)*x_step_ptr;
+                cell_coord = cell->tile_x;
+                base_x = cell_coord + step_value;
+                y_step_ptr = &dir_step_y[step_index];
+                cell_coord = cell->tile_y;
+                step_value = (u16)*y_step_ptr;
+                y_value = cell_coord + step_value;
                 target_y = (u16) y_value;
 
                 x_value = base_x;
@@ -294,58 +289,54 @@ void update_selection_menu_animation(Objects *menu_in, ObjectPosition *motion_in
                 }
             }
             if ((state_base->pressed_buttons) & 0x40) {
+                s32 side_index;
+                ActorRecord *player_2;
+                s32 turned_dir;
                 s16 direction;
 
                 play_sound_if_enabled(0x503);
-                {
-                    s32 side_index;
-                    ActorRecord *player;
 
-                    world_page = (DungeonActorPage *)0x800E0000;
-                    side_index = menu->unk_26;
-                    player = &world_page->player->actor;
-                    cell = menu->extra[side_index]->sprite;
-                    actor = ((ActorRecord **)&player->unk_AC.address)[side_index];
-                    direction = ((u32)get_rounded_facing_and_rounding_flag(1, 1, cell->tile_x, cell->tile_y,
-                        &target_y) >> 9) & 7;
-                }
-                {
-                    s32 turned_dir;
+                world_page = (DungeonActorPage *)0x800E0000;
+                side_index = menu->unk_26;
+                player_2 = &world_page->player->actor;
+                cell = menu->extra[side_index]->sprite;
+                actor = ((ActorRecord **)&player_2->unk_AC.address)[side_index];
+                direction = ((u32)get_rounded_facing_and_rounding_flag(1, 1, cell->tile_x, cell->tile_y,
+                    &target_y) >> 9) & 7;
 
-                    turned_dir = direction - 2;
-                    step_index = menu->unk_26;
-                    if ((turned_dir & 7) != GAME_STATE->familiar_direction[(s16)step_index]) {
-                        direction = (direction - 2) & 7;
-                        GAME_STATE->familiar_direction[(s16)step_index] = direction;
-                        actor->approach_direction = (s8) direction;
-                        append_packed_action_record(&world_page->player->actor, 0x90, menu->unk_26,
-                            direction);
-                        selected_side = menu->unk_26;
-                        other_dir = &GAME_STATE->familiar_direction[0];
+                turned_dir = direction - 2;
+                step_index = menu->unk_26;
+                if ((turned_dir & 7) != GAME_STATE->familiar_direction[(s16)step_index]) {
+                    direction = (direction - 2) & 7;
+                    GAME_STATE->familiar_direction[(s16)step_index] = direction;
+                    actor->approach_direction = (s8) direction;
+                    append_packed_action_record(&world_page->player->actor, 0x90, menu->unk_26,
+                        direction);
+                    selected_side = menu->unk_26;
+                    other_dir = &GAME_STATE->familiar_direction[0];
+                    if (selected_side == 0) {
+                        other_dir = &GAME_STATE->familiar_direction[1];
+                    }
+                    if (*other_dir == GAME_STATE->familiar_direction[selected_side]) {
+                        next_dir_dst = &GAME_STATE->familiar_direction[0];
                         if (selected_side == 0) {
-                            other_dir = &GAME_STATE->familiar_direction[1];
+                            next_dir_dst = &GAME_STATE->familiar_direction[1];
                         }
-                        if (*other_dir == GAME_STATE->familiar_direction[selected_side]) {
-                            next_dir_dst = &GAME_STATE->familiar_direction[0];
-                            if (selected_side == 0) {
-                                next_dir_dst = &GAME_STATE->familiar_direction[1];
-                            }
-                            other_dir_src = &GAME_STATE->familiar_direction[0];
-                            if (selected_side == 0) {
-                                other_dir_src = &GAME_STATE->familiar_direction[1];
-                            }
-                            *next_dir_dst = *other_dir_src + 1;
-                            wrap_side = menu->unk_26;
-                            other_dir_dst = &GAME_STATE->familiar_direction[0];
-                            if (wrap_side == 0) {
-                                other_dir_dst = &GAME_STATE->familiar_direction[1];
-                            }
-                            wrapped_dir_src = &GAME_STATE->familiar_direction[0];
-                            if (wrap_side == 0) {
-                                wrapped_dir_src = &GAME_STATE->familiar_direction[1];
-                            }
-                            *other_dir_dst = *wrapped_dir_src & 7;
+                        other_dir_src = &GAME_STATE->familiar_direction[0];
+                        if (selected_side == 0) {
+                            other_dir_src = &GAME_STATE->familiar_direction[1];
                         }
+                        *next_dir_dst = *other_dir_src + 1;
+                        wrap_side = menu->unk_26;
+                        other_dir_dst = &GAME_STATE->familiar_direction[0];
+                        if (wrap_side == 0) {
+                            other_dir_dst = &GAME_STATE->familiar_direction[1];
+                        }
+                        wrapped_dir_src = &GAME_STATE->familiar_direction[0];
+                        if (wrap_side == 0) {
+                            wrapped_dir_src = &GAME_STATE->familiar_direction[1];
+                        }
+                        *other_dir_dst = *wrapped_dir_src & 7;
                     }
                 }
                 if (last_frame_ticks != 0) {

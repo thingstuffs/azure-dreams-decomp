@@ -44,6 +44,18 @@ typedef struct TownQuadWork {
 
 /* Project and enqueue a textured sprite quad with a translucent overlay. */
 void draw_textured_sprite_quad(void *sprite_arg, struct ObjectPosition *position) {
+    GpuContext *state;
+    s32 texture_x;
+    s32 left_u;
+    s32 texture_x_2;
+    s16 page_x;
+    s32 right_u;
+    s32 source_y;
+    s32 top_v;
+    s32 bottom_v;
+    s16 quad_y;
+    s16 left_x;
+    s16 right_x;
     S_800A17CC_2 *sprite = sprite_arg;
     RECT texture_window;
     u16 texture_page;
@@ -74,13 +86,11 @@ void draw_textured_sprite_quad(void *sprite_arg, struct ObjectPosition *position
     texture_window.w = window_size;
     texture_window.h = window_size;
 
-    {
-        GpuContext *state = g_game_work.draw_buffer;
+    state = g_game_work.draw_buffer;
 
-        textured_quad = state->packetCursor;
-        quad_packet = textured_quad;
-        state->packetCursor = textured_quad + 1;
-    }
+    textured_quad = state->packetCursor;
+    quad_packet = textured_quad;
+    state->packetCursor = textured_quad + 1;
     color |= 0x8080;
     /* Retail fills the four RGB/code bytes with one packed word store. */
     *(s32 *)&textured_quad->r0 = color;
@@ -91,46 +101,29 @@ void draw_textured_sprite_quad(void *sprite_arg, struct ObjectPosition *position
     textured_quad->tpage = texture_page;
     textured_quad->clut = GetClut(0, 0x1EF);
 
-    {
-        s32 texture_x;
-        s32 left_u;
+    texture_x = sprite->unk_6C;
+    scratch = (TownQuadWork *)0x1F800000;
+    left_u = (s16)(texture_x % 0x80);
+    left_u /= 2;
+    textured_quad->u2 = left_u;
+    textured_quad->u0 = left_u;
 
-        texture_x = sprite->unk_6C;
-        scratch = (TownQuadWork *)0x1F800000;
-        left_u = (s16)(texture_x % 0x80);
-        left_u /= 2;
-        textured_quad->u2 = left_u;
-        textured_quad->u0 = left_u;
-    }
-    {
-        s32 texture_x;
-        s16 page_x;
-        s32 right_u;
+    texture_x_2 = sprite->unk_6C;
+    page_x = texture_x_2 % 0x80;
+    right_u = (page_x / 2) + sprite->unk_70;
+    textured_quad->u3 = right_u;
+    textured_quad->u1 = right_u;
 
-        texture_x = sprite->unk_6C;
-        page_x = texture_x % 0x80;
-        right_u = (page_x / 2) + sprite->unk_70;
-        textured_quad->u3 = right_u;
-        textured_quad->u1 = right_u;
-    }
-    {
-        s32 source_y;
-        s32 top_v;
-
-        source_y = sprite->unk_6E;
-        top_v = source_y % 0x100;
-        textured_quad->v1 = top_v;
-        textured_quad->v0 = top_v;
-    }
+    source_y = sprite->unk_6E;
+    top_v = source_y % 0x100;
+    textured_quad->v1 = top_v;
+    textured_quad->v0 = top_v;
 
     texture_y = sprite->unk_6E;
-    {
-        s32 bottom_v;
 
-        bottom_v = (texture_y % 0x100) + sprite->unk_72;
-        textured_quad->v3 = bottom_v;
-        textured_quad->v2 = bottom_v;
-    }
+    bottom_v = (texture_y % 0x100) + sprite->unk_72;
+    textured_quad->v3 = bottom_v;
+    textured_quad->v2 = bottom_v;
 
     copy_moving_position_to_menu_point(&scratch->corners[0], position);
     copy_moving_position_to_menu_point(&scratch->corners[1], position);
@@ -144,31 +137,21 @@ void draw_textured_sprite_quad(void *sprite_arg, struct ObjectPosition *position
     depth_cue = &scratch->depth_cue;
     transform_flags = &scratch->transform_flags;
 
-    {
-        s16 quad_y;
+    quad_y = scratch->corners[3].vy - 0x30;
+    vertex2 = &scratch->corners[2];
+    scratch->corners[3].vy = quad_y;
+    scratch->corners[2].vy = quad_y;
+    scratch->corners[1].vy = quad_y;
+    scratch->corners[0].vy = quad_y;
 
-        quad_y = scratch->corners[3].vy - 0x30;
-        vertex2 = &scratch->corners[2];
-        scratch->corners[3].vy = quad_y;
-        scratch->corners[2].vy = quad_y;
-        scratch->corners[1].vy = quad_y;
-        scratch->corners[0].vy = quad_y;
-    }
-    {
-        s16 left_x;
+    left_x = scratch->corners[0].vx - sprite->unk_78;
+    scratch->corners[0].vx = left_x;
+    scratch->corners[2].vx = left_x;
 
-        left_x = scratch->corners[0].vx - sprite->unk_78;
-        scratch->corners[0].vx = left_x;
-        scratch->corners[2].vx = left_x;
-    }
-    {
-        s16 right_x;
-
-        right_x = scratch->corners[1].vx + sprite->unk_78;
-        vertex3 = &scratch->corners[3];
-        scratch->corners[1].vx = right_x;
-        scratch->corners[3].vx = right_x;
-    }
+    right_x = scratch->corners[1].vx + sprite->unk_78;
+    vertex3 = &scratch->corners[3];
+    scratch->corners[1].vx = right_x;
+    scratch->corners[3].vx = right_x;
     height = sprite->unk_7A;
     top_z = scratch->corners[0].vz - height * 2;
     scratch->corners[0].vz = top_z;

@@ -33,10 +33,8 @@ void create_directional_child_effect(ActorRecord *parent_data, ObjectPosition *s
         effect_data->action_timer = 0x78;
         effect_object->update_callback = &update_boss_actor_direction_state;
         effect_data->unk_AC.address = parent_object;
-        {
-            effect_data->sprite_direction = parent_data->facing;
-            effect_data->facing = parent_data->facing;
-        }
+        effect_data->sprite_direction = parent_data->facing;
+        effect_data->facing = parent_data->facing;
         sprite = effect_object->sprite;
         *sprite = *sprite_template;
         register_node(effect_object, project_sprite_chain);

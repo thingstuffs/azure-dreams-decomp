@@ -21,8 +21,11 @@
 /* Updates timed actor movement, landing animations, and the next action. */
 void update_actor_timed_tile_motion(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
+    u16 action_ticks;
+    s32 actor_flags;
     u16 target_distance;
     s32 phase;
+    u8 *anim_table_2;
 
     phase = action->action_phase;
     switch (phase) {
@@ -30,14 +33,12 @@ void update_actor_timed_tile_motion(ActorRecord *action, ObjectPosition *motion,
         if (!(sprite->flags & 0x6000)) {
             break;
         }
-        {
-            u8 *anim_table = uboat_timed_motion_frames;
+        anim_table_2 = uboat_timed_motion_frames;
 
-            sprite->frameTable = anim_table;
-            select_sprite_entry(sprite,
-                anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
-                1);
-        }
+        sprite->frameTable = anim_table_2;
+        select_sprite_entry(sprite,
+            anim_table_2[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            1);
         action->action_state_flags |= 8;
         actor->flags1C &= 0xF7FFFFFF;
         action->unk_A8 = 5;
@@ -84,19 +85,19 @@ void update_actor_timed_tile_motion(ActorRecord *action, ObjectPosition *motion,
                         /* fallthrough */
     case 2:
         if (actor->flags1C & 0x08000000) {
+            u8 *anim_table;
+
             action->action_state_flags &= 0xFFF7;
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-            {
-                u8 *anim_table = uboat_timed_motion_frames_alt;
+            anim_table = uboat_timed_motion_frames_alt;
 
-                sprite->frameTable = anim_table;
-                select_sprite_entry(sprite,
-                    anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
-                    0);
-            }
+            sprite->frameTable = anim_table;
+            select_sprite_entry(sprite,
+                anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                0);
             action->action_phase++;
         }
         break;
@@ -117,14 +118,10 @@ void update_actor_timed_tile_motion(ActorRecord *action, ObjectPosition *motion,
         break;
     }
 
-    {
-        u16 action_ticks;
-
-        action_ticks = action->action_timer - 1;
-        action->action_timer = action_ticks;
-        if ((action_ticks << 16) > 0) {
-            return;
-        }
+    action_ticks = action->action_timer - 1;
+    action->action_timer = action_ticks;
+    if ((action_ticks << 16) > 0) {
+        return;
     }
 
     motion->velocity_z.v = 0;
@@ -133,25 +130,21 @@ void update_actor_timed_tile_motion(ActorRecord *action, ObjectPosition *motion,
     set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
     spend_actor_mp(actor, 0x10);
     advance_status_timers(actor);
-    {
 
-        if (g_dungeon_status.activity_counts.parts.pending_movement_count != 0) {
-            g_dungeon_status.activity_counts.parts.pending_movement_count = (u16)g_dungeon_status.activity_counts.parts.pending_movement_count - 1;
-        }
+    if (g_dungeon_status.activity_counts.parts.pending_movement_count != 0) {
+        g_dungeon_status.activity_counts.parts.pending_movement_count = (u16)g_dungeon_status.activity_counts.parts.pending_movement_count - 1;
     }
-    {
-        s32 actor_flags = actor->flags1C;
+    actor_flags = actor->flags1C;
 
-        if (actor_flags & 0x2000) {
-            if (actor->action_flags & 0x8000) {
-                actor->action_flags &= 0x7FFF;
-            }
-        } else if (!(actor_flags & 0x410)) {
-            if (actor_flags & 0x20000) {
-                actor->facing = get_rounded_facing_and_rounding_flag(
-                    sprite->tile_x, sprite->tile_y,
-                    reference_tile_object.tile_x, reference_tile_object.tile_y, &target_distance);
-            }
+    if (actor_flags & 0x2000) {
+        if (actor->action_flags & 0x8000) {
+            actor->action_flags &= 0x7FFF;
+        }
+    } else if (!(actor_flags & 0x410)) {
+        if (actor_flags & 0x20000) {
+            actor->facing = get_rounded_facing_and_rounding_flag(
+                sprite->tile_x, sprite->tile_y,
+                reference_tile_object.tile_x, reference_tile_object.tile_y, &target_distance);
         }
     }
 

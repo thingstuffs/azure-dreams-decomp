@@ -53,9 +53,7 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, 
     switch (phase) {
     case 0:
         if ((find_valid_nearby_position(0, (u16) coord_arg->x.w.i >> 6, (u16) coord_arg->y.w.i >> 6, &spawn_x, &spawn_y) << 0x10) == 0) {
-            {
-                g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
-            }
+            g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
             display_formatted_context_message(&egg_bomb_no_room_message);
             (NODE_HEADER(egg_bomb)->flags) = (u16) (NODE_HEADER(egg_bomb)->flags | NODE_REMOVE);
             object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
@@ -67,61 +65,56 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, 
             find_or_retain_sprite_resource_slot(egg_bomb->item.subtype, 2), 1)(2, held_x, held_y, (s16) (coord_arg->z.w.i - 0x20));
         egg_bomb->monster = monster;
         if (monster != NULL) {
+            void *body;
+            ActorRecord *actor;
+            s32 clamp_value;
+            void *first_call_arg;
+            s32 first_call_mode;
+            void * raw_first_result;
+            ActorRecord *call_obj;
+            ActorRecord *call_state;
+
             set_packed_2bit_flag(monster->species, 0);
             unmark_selected_item(egg_bomb);
             init_monster_from_stats(monster, monster->species);
             apply_actor_template_and_class(monster, monster->species, 0);
             monster->town_monster_slot = 0xFE;
-            {
-                void *body = monster;
-                ActorRecord *actor = body;
+            body = monster;
+            actor = body;
 
-                set_or_clear_actor_status_slot(actor, STATUS_NO_TILE_OCCUPANCY, 0);
+            set_or_clear_actor_status_slot(actor, STATUS_NO_TILE_OCCUPANCY, 0);
+            clamp_value = dungeon_actor_ring_anchor->level + 0x32;
+            egg_bomb_level = clamp_value;
+            if (clamp_value >= 0x64) {
+                egg_bomb_level = 0x63;
             }
-            {
-                s32 clamp_value;
-                void *first_call_arg;
-                s32 first_call_mode;
-                void * raw_first_result;
-                clamp_value = dungeon_actor_ring_anchor->level + 0x32;
-                egg_bomb_level = clamp_value;
-                if (clamp_value >= 0x64) {
-                    egg_bomb_level = 0x63;
-                }
-                {
-                    /*
-                     * BUG: level-99 EXP still satisfies the loop test, but raise_entity_level stops changing
-                     * the level at 99. Stop at the cap to avoid an infinite spawn loop.
-                     * Found and documented by the Azure Dreams community
-                     * (adrando.com/guide/bugs.html).
-                     */
-                    target_experience = entity_level_thresholds[egg_bomb_level];
-                    monster->experience = target_experience;
-                    if ((u32) target_experience >= (u32) entity_level_thresholds[monster->level]) {
-                        s32 *loop_base = entity_level_thresholds;
-                        do {
-                            raise_entity_level(monster, 0);
-                        } while ((u32) loop_base[monster->level]
-                            <= (u32) monster->experience);
-                    }
-                    raw_first_result = get_unused_text_buffer();
-                }
-                first_call_mode = 8;
-                first_call_arg = raw_first_result;
-                message_id = first_call_arg;
-                raw_first_result = write_text_byte_and_advance(first_call_mode, first_call_arg);
-                clear_byte_and_advance(expand_text_control_codes(egg_bomb_spawn_suffix_text, write_text_byte_and_advance(0xA, append_entity_display_text(monster,
-                    expand_text_control_codes(egg_bomb_spawn_prefix_text, raw_first_result)))));
+            /*
+             * BUG: level-99 EXP still satisfies the loop test, but raise_entity_level stops changing
+             * the level at 99. Stop at the cap to avoid an infinite spawn loop.
+             * Found and documented by the Azure Dreams community
+             * (adrando.com/guide/bugs.html).
+             */
+            target_experience = entity_level_thresholds[egg_bomb_level];
+            monster->experience = target_experience;
+            if ((u32) target_experience >= (u32) entity_level_thresholds[monster->level]) {
+                s32 *loop_base = entity_level_thresholds;
+                do {
+                    raise_entity_level(monster, 0);
+                } while ((u32) loop_base[monster->level]
+                    <= (u32) monster->experience);
             }
+            raw_first_result = get_unused_text_buffer();
+            first_call_mode = 8;
+            first_call_arg = raw_first_result;
+            message_id = first_call_arg;
+            raw_first_result = write_text_byte_and_advance(first_call_mode, first_call_arg);
+            clear_byte_and_advance(expand_text_control_codes(egg_bomb_spawn_suffix_text, write_text_byte_and_advance(0xA, append_entity_display_text(monster,
+                expand_text_control_codes(egg_bomb_spawn_prefix_text, raw_first_result)))));
             display_text_with_fullwidth_adjustment(message_id);
-            {
-                ActorRecord *call_obj;
-                ActorRecord *call_state;
-                call_obj = monster;
-                call_state = dungeon_actor_ring_anchor;
-                egg_bomb->frames_left = 0x10U;
-                check_entity_relation(call_obj, call_state);
-            }
+            call_obj = monster;
+            call_state = dungeon_actor_ring_anchor;
+            egg_bomb->frames_left = 0x10U;
+            check_entity_relation(call_obj, call_state);
             egg_bomb->phase = (u16) (egg_bomb->phase + 1);
         }
 
@@ -139,9 +132,7 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, 
         monster = egg_bomb->monster;
         if (egg_bomb->monster_removed == 0) {
             monster->target = choose_best_eligible_entry(NODE_HEADER(monster)->sprite, monster, 2);
-            {
-                g_dungeon_status.flags = (u16) (g_dungeon_status.flags | 2);
-            }
+            g_dungeon_status.flags = (u16) (g_dungeon_status.flags | 2);
             action_target = monster->target;
             monster->action_flags = 0x800C;
             if (action_target != 0) {
@@ -154,9 +145,7 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, 
         }
         ((PlayerRecord *)dungeon_actor_ring_anchor)->pending_item_action = 0;
         monster->flags1C = (monster->flags1C | 0x400000);
-        {
-            g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
-        }
+        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
         (NODE_HEADER(egg_bomb)->flags) = (u16) (NODE_HEADER(egg_bomb)->flags | NODE_REMOVE);
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
         break;

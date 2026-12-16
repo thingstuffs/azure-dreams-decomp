@@ -105,15 +105,15 @@ void populate_floor_item_records(void)
             if ((generate_random_value() & 3) == 0) {
                 spawn_index = (s16)find_first_empty_floor_item_slot();
                 if (spawn_index >= 0) {
+                    s32 *spawn_table;
+
                     do {
                         do {
                         } while ((s16)select_dungeon_spawn_tile(&tile_x, &tile_y) < 0);
                     } while (is_floor_item_tile_occupied(spawn_index, tile_x, tile_y) != 0);
 
-                    {
-                        s32 *spawn_table = (s32 *)dungeon_ground_items;
-                        spawn_table[spawn_index] = 0x603;
-                    }
+                    spawn_table = (s32 *)dungeon_ground_items;
+                    spawn_table[spawn_index] = 0x603;
                     spawn_records = dungeon_ground_item_positions;
                     spawn_records[spawn_index].x = tile_x;
                     spawn_records[spawn_index].y = tile_y;
@@ -697,6 +697,9 @@ void restore_spawns_and_place_floor_traps(void) {
     meta = floor_objects;
 
     for (; slot < 0x20; slot++) {
+        s32 *lookup_base;
+        s32 table_index;
+
         if (meta[slot].kind == trap_state) {
             x = position[slot].x;
             y = position[slot].y;
@@ -738,14 +741,11 @@ void restore_spawns_and_place_floor_traps(void) {
         position[slot].height = floor_height;
         position[slot].flags = 0;
         cycle_map_cell_flags(x, y, TILE_HAS_OBJECT);
-        {
-            s32 *lookup_base = 0;
-            s32 table_index;
+        lookup_base = 0;
 
-            table_index = trap_type;
-            lookup_base = floor_object_sprite_sources;
-            value = lookup_base[table_index];
-        }
+        table_index = trap_type;
+        lookup_base = floor_object_sprite_sources;
+        value = lookup_base[table_index];
         if (value < 0) {
             select_record_entry_and_value(&position[slot], value, 0);
             flags = position[slot].flags;

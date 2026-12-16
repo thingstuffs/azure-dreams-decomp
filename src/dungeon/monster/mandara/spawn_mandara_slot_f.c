@@ -80,18 +80,16 @@ void *create_mandara_actor_with_parts(s32 spawn_flags, s16 pos_x, s16 pos_y, s16
             work->flags14 = primary_flags;
             work->flags1C = secondary_flags;
         } else {
-            {
-                s32 non_kind_mask;
-                non_kind_mask = -4;
-                if (((spawn_flags = (s16)(spawn_flags & non_kind_mask)) << 16) == 0) {
-                    if (!(work->flags14 & ACTOR_RESIST_SLEEP)) {
-                        if (generate_random_value() & 1) {
-                            work->flags1C |= ACTOR_ASLEEP;
-                            set_or_clear_actor_status_slot(work, STATUS_SLEEP,
-                                          (generate_random_value() & 0x3F) |
-                                          0x20);
-                            part_b->frameTable = mandara_slot_f_sleep_direction_frames;
-                        }
+            s32 non_kind_mask;
+            non_kind_mask = -4;
+            if (((spawn_flags = (s16)(spawn_flags & non_kind_mask)) << 16) == 0) {
+                if (!(work->flags14 & ACTOR_RESIST_SLEEP)) {
+                    if (generate_random_value() & 1) {
+                        work->flags1C |= ACTOR_ASLEEP;
+                        set_or_clear_actor_status_slot(work, STATUS_SLEEP,
+                                      (generate_random_value() & 0x3F) |
+                                      0x20);
+                        part_b->frameTable = mandara_slot_f_sleep_direction_frames;
                     }
                 }
             }
@@ -127,10 +125,8 @@ void *create_mandara_actor_with_parts(s32 spawn_flags, s16 pos_x, s16 pos_y, s16
         rect.x = 0x30;
         rect.y -= 1;
         do {
-            {
-                MoveImage(&rect, rect.x - 0x30, rect.y);
-                rect.x += 0x40;
-            }
+            MoveImage(&rect, rect.x - 0x30, rect.y);
+            rect.x += 0x40;
         } while (rect.x < 0x100);
 
         try_move_actor_to_valid_position(pin_actor, pin_part_a, part_b, work);

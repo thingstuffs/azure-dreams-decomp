@@ -14,6 +14,7 @@
 /* Updates the runtime state from an input record and invokes its callback. */
 void change_map(struct InputRecord *input)
 {
+    s32 check_result;
     TownRectangle *entry;
     s16 *sound_selection;
     MapRuntimeState *state;
@@ -76,13 +77,11 @@ void change_map(struct InputRecord *input)
                   0, runtime_transition_flags_alias[0] ^ 1);
 
     GAME_STATE->log.head.flags &= 0xFFFD;
-    {
-        s32 check_result = has_active_script_handler(&runtime_script_state);
-        if (check_result != 0) {
-            map_change_pending[0] = 1;
-        } else {
-            map_change_pending[0] = 0;
-        }
-        D_8006AE18[0] = 0;
+    check_result = has_active_script_handler(&runtime_script_state);
+    if (check_result != 0) {
+        map_change_pending[0] = 1;
+    } else {
+        map_change_pending[0] = 0;
     }
+    D_8006AE18[0] = 0;
 }

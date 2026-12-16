@@ -23,6 +23,7 @@ void advance_actor_animation_pose(YorozuPoseProp *actor, ObjectPosition *pose, S
     s16 animation_index;
     s32 state;
     s16 elapsed_frames;
+    s16 next_state;
 
     animations = yorozu_pose_sprite_sources;
     advance_sprite_animation_and_textures(animation);
@@ -58,10 +59,8 @@ void advance_actor_animation_pose(YorozuPoseProp *actor, ObjectPosition *pose, S
         if (!(animation->flags & 0x6000))
             return;
         select_record_entry_and_value(animation, yorozu_pose_return_sprite_source, 0);
-        {
-            s16 next_state = 0x20;
-            actor->state = next_state;
-        }
+        next_state = 0x20;
+        actor->state = next_state;
         break;
     case 0x25:
         if (!(animation->flags & 0x6000))

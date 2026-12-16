@@ -69,31 +69,30 @@ void animate_collection_center_sprite(CollectionCenterControlBody *ctrl, ObjectP
     } else {
         early_far = distance < 0xD1;
         if (early_far) {
+            s32 dx_abs;
+            s32 dy_abs;
+
             if (D_80132AF2 >= setup->z.w.i) {
                 town_motion_state.x.v = ctrl->previous_x;
                 collection_target_y = ctrl->previous_y;
             }
     
-            {
-                s32 dx_abs;
-                s32 dy_abs;
-                dx_abs = abs(dx);
-                dy_abs = dy;
-                dy_abs = abs(dy_abs);
-                if (dx_abs > dy_abs || collection_target_y <= 0x033FFFFF) {
-                    ctrl->saved_position.y.v = collection_target_y;
-                    if (dx > 0) {
-                        ctrl->saved_position.x.v = town_motion_state.x.v - 0x00280000;
-                    } else {
-                        ctrl->saved_position.x.v = town_motion_state.x.v + 0x00280000;
-                    }
+            dx_abs = abs(dx);
+            dy_abs = dy;
+            dy_abs = abs(dy_abs);
+            if (dx_abs > dy_abs || collection_target_y <= 0x033FFFFF) {
+                ctrl->saved_position.y.v = collection_target_y;
+                if (dx > 0) {
+                    ctrl->saved_position.x.v = town_motion_state.x.v - 0x00280000;
                 } else {
-                    ctrl->saved_position.x.v = town_motion_state.x.v;
-                    if (dy > 0) {
-                        ctrl->saved_position.y.v = collection_target_y - 0x00280000;
-                    } else {
-                        ctrl->saved_position.y.v = collection_target_y + 0x00280000;
-                    }
+                    ctrl->saved_position.x.v = town_motion_state.x.v + 0x00280000;
+                }
+            } else {
+                ctrl->saved_position.x.v = town_motion_state.x.v;
+                if (dy > 0) {
+                    ctrl->saved_position.y.v = collection_target_y - 0x00280000;
+                } else {
+                    ctrl->saved_position.y.v = collection_target_y + 0x00280000;
                 }
             }
         } else {

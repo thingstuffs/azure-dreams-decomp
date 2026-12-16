@@ -62,16 +62,15 @@ s32 use_item_to_heal_small_random_amount(ActorRecord *target, DungeonItemEntry *
     target->hp_delta = stat_gain;
 
     if (target->flags14 & ACTOR_PARTY_MEMBER) {
-        effect_text = get_unused_text_buffer();
-        {
-            void *message_target;
-            void *context_arg;
+        void *message_target;
+        void *context_arg;
 
-            message_target = target;
-            context_arg = effect_text;
-            message_context = context_arg;
-            effect_text = append_entity_display_text(message_target, context_arg);
-        }
+        effect_text = get_unused_text_buffer();
+
+        message_target = target;
+        context_arg = effect_text;
+        message_context = context_arg;
+        effect_text = append_entity_display_text(message_target, context_arg);
         clear_byte_and_advance(expand_text_control_codes(
             small_heal_period,
             format_fullwidth_decimal(target->hp_delta,

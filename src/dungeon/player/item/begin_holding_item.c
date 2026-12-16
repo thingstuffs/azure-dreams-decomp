@@ -21,6 +21,9 @@ extern u8 player_carry_frames[8];
 /* Check the item, report restrictions, and create an action object for the actor and sprite. */
 ObjectNodeHeader *begin_holding_item(void *actor, ObjectPosition *position, struct SpriteFrameState *sprite, DungeonItemEntry *item)
 {
+    s32 data_word;
+    u8 *sound_table;
+    PlayerRecord *player;
     DungeonItemEntry *item_data;
     void *message;
 
@@ -79,50 +82,41 @@ print_message:
         return 0;
     }
 
-    {
-        s32 height;
+    result->update_callback = update_held_item_attachment;
+    primitive = result->position;
+    primitive->x.w.i = (sprite->tile_x << 6) + 0x20;
+    primitive->y.w.i = (sprite->tile_y << 6) + 0x20;
+    message = sprite;
+    primitive->z.w.i = ((u16)actor_state->ground_height) - 0x30;
 
-        result->update_callback = update_held_item_attachment;
-        primitive = result->position;
-        primitive->x.w.i = (sprite->tile_x << 6) + 0x20;
-        primitive->y.w.i = (sprite->tile_y << 6) + 0x20;
-        height = ((u16)actor_state->ground_height);
-        message = sprite;
-        primitive->z.w.i = height - 0x30;
+    state = NODE_BODY(result);
+    player = (PlayerRecord *)actor;
+    /* BYTES: Copy the packed item in one word, as in the carried slot. */
+    data_word = *(s32 *)item;
+    state->expiry_mode = 1;
+    state->source_sprite = message;
+    state->target_position = position;
+    state->lifetime = 6;
+    state->item_copy = data_word;
+    player->held_item = item;
+    held_word = *(s32 *)item;
+    state->item = &held_item_record;
+    player->actor.unk_8C.word = 0;
+    player->unk_124 = NULL;
+    *(s32 *)&held_item_record = held_word;
+    player->actor.action_id = 0x1B;
+    player->actor.action_phase = 0;
+    sound_table = player_carry_frames;
+    (*(void * *)((u8 *)message + 0x2C)) = sound_table;
 
-        state = NODE_BODY(result);
-        {
-            s32 data_word;
-            u8 *sound_table;
-            PlayerRecord *player = (PlayerRecord *)actor;
-            /* BYTES: Copy the packed item in one word, as in the carried slot. */
-            data_word = *(s32 *)item;
-            state->expiry_mode = 1;
-            state->source_sprite = message;
-            state->target_position = position;
-            state->lifetime = 6;
-            state->item_copy = data_word;
-            player->held_item = item;
-            held_word = *(s32 *)item;
-            state->item = &held_item_record;
-            player->actor.unk_8C.word = 0;
-            player->unk_124 = NULL;
-            *(s32 *)&held_item_record = held_word;
-            player->actor.action_id = 0x1B;
-            player->actor.action_phase = 0;
-            sound_table = player_carry_frames;
-            (*(void * *)((u8 *)message + 0x2C)) = sound_table;
-
-            set_sprite_animation_frame(
-                message,
-                sound_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor_state->facing + 0x100) >> 9) & 7],
-                0,
-                1);
-            play_sound_if_enabled(0x511);
-            actor_state->flags1C |= 0x100000;
-            clear_item_slot(item);
-        }
-    }
+    set_sprite_animation_frame(
+        message,
+        sound_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor_state->facing + 0x100) >> 9) & 7],
+        0,
+        1);
+    play_sound_if_enabled(0x511);
+    actor_state->flags1C |= 0x100000;
+    clear_item_slot(item);
     return result;
 
     return 0;

@@ -13,6 +13,7 @@
 
 /* Spawns two particle effects at the source position, decrements the remaining count and marks the emitter for removal when it reaches zero. */
 void tick_paired_particle_emitter(PairedParticleEmitterState *source) {
+    u16 remaining;
     s32 effect_index;
     OrbitingParticleBody *effect_state;
     ObjectNodeHeader *effect_item;
@@ -67,14 +68,11 @@ void tick_paired_particle_emitter(PairedParticleEmitterState *source) {
         }
         effect_index -= 1;
     } while (effect_index >= 0);
-    {
-        u16 remaining;
-        remaining = source->count - 1;
-        source->count = remaining;
-        if ((remaining << 0x10) <= 0) {
-            NODE_HEADER(source)->flags |= 0x8000;
-            object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
-            g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count - 1;
-        }
+    remaining = source->count - 1;
+    source->count = remaining;
+    if ((remaining << 0x10) <= 0) {
+        NODE_HEADER(source)->flags |= 0x8000;
+        object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
+        g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count - 1;
     }
 }

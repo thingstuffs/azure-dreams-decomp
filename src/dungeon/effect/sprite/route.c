@@ -69,6 +69,8 @@ s32 project_linked_shaded_points(PointRecord *start_node, ObjectPosition *start_
         scratch->index = depth_index;
 
         if (depth_index < 0x1E0) {
+            u32 *ot_entry;
+            u32 ot_tag;
             s32 color_or_tpage;
             s32 texture_depth;
             s32 blend_mode;
@@ -104,14 +106,10 @@ s32 project_linked_shaded_points(PointRecord *start_node, ObjectPosition *start_
             packet->code = opcode;
 
             setaddr(packet, getaddr(&scratch->ot[scratch->index]));
-            {
-                u32 *ot_entry;
-                u32 ot_tag;
 
-                ot_entry = (u32 *)((scratch->index << 2) + (u32)scratch->ot);
-                ot_tag = *ot_entry;
-                *ot_entry = (ot_tag & 0xFF000000) | ((u32)packet & 0x00FFFFFF);
-            }
+            ot_entry = (u32 *)((scratch->index << 2) + (u32)scratch->ot);
+            ot_tag = *ot_entry;
+            *ot_entry = (ot_tag & 0xFF000000) | ((u32)packet & 0x00FFFFFF);
 
             mode_packet = scratch->cursor;
             scratch->cursor = mode_packet + 1;
@@ -312,6 +310,7 @@ void tick_route_effect_countdown(ChasingStarEffectBody *record)
 
 /* Updates effect motion, collisions, animation, scale, and expiration. */
 void advance_damped_ground_sliding_sprite(SlidingGroundSpriteBody *state, ObjectPosition *position, SpriteFrameState *sprite) {
+    s32 accel_z;
     u16 x;
     u16 y;
     s32 current_z;
@@ -341,10 +340,8 @@ void advance_damped_ground_sliding_sprite(SlidingGroundSpriteBody *state, Object
         state->accel_y = 0;
     }
     position->z.v += state->velocity_z;
-    {
-        s32 accel_z = state->accel_z;
-        state->velocity_z += accel_z;
-    }
+    accel_z = state->accel_z;
+    state->velocity_z += accel_z;
     state->velocity_x = (s32) ((state->velocity_x * 0x60) / 100);
     state->velocity_y = (s32) ((state->velocity_y * 0x60) / 100);
     current_z = position->z.w.i;
@@ -433,17 +430,18 @@ void update_chasing_star_effect(ChasingStarMotionBody *star_body, ObjectPosition
     linked_point_effect_updated[0] = 1;
     caster = star_body->caster;
     if (star_body->phase == 0) {
+        s32 a3v;
+        s32 rv;
+
         loop_count = 0;
-        loop_0: {
-            s32 a3v;
-            s32 rv;
-            rv = rand();
-            node_or_body = NODE_HEADER(star_body);
-            point_color = 0xC0C0C0;
-            a3v = (rv & 0xFF) | 0x80;
-            create_jittered_terrain_seeking_point(node_or_body, star_body->direction, point_color, a3v, 0, 0, 0);
-            loop_count += 1;
-        } if (loop_count < 4) goto loop_0;
+        loop_0:
+        rv = rand();
+        node_or_body = NODE_HEADER(star_body);
+        point_color = 0xC0C0C0;
+        a3v = (rv & 0xFF) | 0x80;
+        create_jittered_terrain_seeking_point(node_or_body, star_body->direction, point_color, a3v, 0, 0, 0);
+        loop_count += 1;
+         if (loop_count < 4) goto loop_0;
         if ((check_adjacent_tile_height_clearance(pos->x.w.i, pos->y.w.i,
                            pos->z.w.i, star_body->target) << 0x10) != 0) {
             star_body->spell_state->child_finished = 1;
@@ -452,20 +450,30 @@ void update_chasing_star_effect(ChasingStarMotionBody *star_body, ObjectPosition
             return;
         }
         if (star_body->has_target != 0) {
+            s32 d_3;
+            s32 aw_3;
+            s32 aw_2;
+            s32 d_2;
+            s32 st_2;
+            s32 d_4;
+            s32 aw_4;
+            s32 aw_5;
+            s32 d_5;
+            s32 st_5;
+            s32 aw_6;
+            s32 d_6;
+            s32 st_6;
             u16 a2v;
             u16 a1v;
             star = NODE_HEADER(star_body->target)->position;
             if (pos->z.v < star->z.v + (s32)0xFF800000) {
                 star_body->velocity_z /= 2;
             }
-            {
-            s32 d;
-            s32 aw;
-            d = pos->x.w.i;
-            d -= star->x.w.i;
-            aw = d;
-            aw = abs(aw);
-            if (aw < 8) {
+            d_3 = pos->x.w.i;
+            d_3 -= star->x.w.i;
+            aw_3 = d_3;
+            aw_3 = abs(aw_3);
+            if (aw_3 < 8) {
                 s32 a;
                 s32 lim;
                 s32 x_speed;
@@ -478,19 +486,15 @@ void update_chasing_star_effect(ChasingStarMotionBody *star_body, ObjectPosition
                 }
             } else if (star_body->velocity_x == 0) {
                 s32 nv = -0x200000;
-                if (d <= 0) {
+                if (d_3 <= 0) {
                     nv = 0x200000;
                 }
                 star_body->velocity_x = nv;
             }
-            }
-            {
-            s32 d;
-            s32 aw;
-            d = pos->y.w.i;
-            d -= star->y.w.i;
-            aw = (d >= 0) ? d : (0 - d);
-            if (aw < 8) {
+            d_4 = pos->y.w.i;
+            d_4 -= star->y.w.i;
+            aw_4 = (d_4 >= 0) ? d_4 : (0 - d_4);
+            if (aw_4 < 8) {
                 s32 v;
                 s32 a;
                 s32 lim;
@@ -503,102 +507,86 @@ void update_chasing_star_effect(ChasingStarMotionBody *star_body, ObjectPosition
                 }
             } else if (star_body->velocity_y == 0) {
                 s32 nv = -0x200000;
-                if (d <= 0) {
+                if (d_4 <= 0) {
                     nv = 0x200000;
                 }
                 star_body->velocity_y = nv;
             }
+            a2v = pos->x.w.i;
+            d_5 = pos->x.w.i;
+            a1v = star->x.w.i;
+            st_5 = star->x.w.i;
+            d_5 -= st_5;
+            aw_5 = (d_5 >= 0) ? d_5 : (0 - d_5);
+            if (aw_5 >= 0xC1) {
+                pos->x.v += star_body->velocity_x;
+            } else if (aw_5 >= 4) {
+                pos->x.v += (star_body->velocity_x * aw_5) / 192;
+            } else if (star_body->target_tile_x != star_body->caster_tile_x) {
+                s32 one;
+                one = 1;
+                star_body->phase = one;
+                star_body->counter = 0;
             }
-            {
-                s32 aw;
-                s32 d;
-                s32 st;
+            if (star_body->target_tile_x != star_body->caster_tile_x) {
+                s32 v = star_body->velocity_x;
+                if (v > 0) {
+                    if ((s32)(a1v << 0x10) <= (s32)(a2v << 0x10)) {
+                        star_body->phase = 1;
+                        star_body->counter = 0;
+                    }
+                } else if (v < 0) {
+                    if ((s32)(a2v << 0x10) <= (s32)(a1v << 0x10)) {
+                        star_body->phase = 1;
+                        star_body->counter = 0;
+                    }
+                }
+            }
+            a2v = pos->y.w.i;
+            d_6 = pos->y.w.i;
+            a1v = star->y.w.i;
+            st_6 = star->y.w.i;
+            d_6 -= st_6;
+            aw_6 = (d_6 >= 0) ? d_6 : (0 - d_6);
+            if (aw_6 >= 0xC1) {
+                pos->y.v += star_body->velocity_y;
+            } else if (aw_6 >= 4) {
+                pos->y.v += (star_body->velocity_y * aw_6) / 192;
+            } else if (star_body->target_tile_y != star_body->caster_tile_y) {
+                s32 one;
+                one = 1;
+                star_body->phase = one;
+                star_body->counter = 0;
+            }
+            if (star_body->target_tile_y != star_body->caster_tile_y) {
+                s32 v = star_body->velocity_y;
+                if (v > 0) {
+                    if ((s32)(a1v << 0x10) <= (s32)(a2v << 0x10)) {
+                        star_body->phase = 1;
+                        star_body->counter = 0;
+                    }
+                } else if (v < 0) {
+                    if ((s32)(a2v << 0x10) <= (s32)(a1v << 0x10)) {
+                        star_body->phase = 1;
+                        star_body->counter = 0;
+                    }
+                }
+            }
+            if (star_body->velocity_x != 0) {
                 a2v = pos->x.w.i;
-                d = pos->x.w.i;
                 a1v = star->x.w.i;
-                st = star->x.w.i;
-                d -= st;
-                aw = (d >= 0) ? d : (0 - d);
-                if (aw >= 0xC1) {
-                    pos->x.v += star_body->velocity_x;
-                } else if (aw >= 4) {
-                    pos->x.v += (star_body->velocity_x * aw) / 192;
-                } else if (star_body->target_tile_x != star_body->caster_tile_x) {
-                    s32 one;
-                    one = 1;
-                    star_body->phase = one;
-                    star_body->counter = 0;
-                }
-                if (star_body->target_tile_x != star_body->caster_tile_x) {
-                    s32 v = star_body->velocity_x;
-                    if (v > 0) {
-                        if ((s32)(a1v << 0x10) <= (s32)(a2v << 0x10)) {
-                            star_body->phase = 1;
-                            star_body->counter = 0;
-                        }
-                    } else if (v < 0) {
-                        if ((s32)(a2v << 0x10) <= (s32)(a1v << 0x10)) {
-                            star_body->phase = 1;
-                            star_body->counter = 0;
-                        }
-                    }
-                }
-            }
-            {
-                s32 aw;
-                s32 d;
-                s32 st;
+            } else {
                 a2v = pos->y.w.i;
-                d = pos->y.w.i;
                 a1v = star->y.w.i;
-                st = star->y.w.i;
-                d -= st;
-                aw = (d >= 0) ? d : (0 - d);
-                if (aw >= 0xC1) {
-                    pos->y.v += star_body->velocity_y;
-                } else if (aw >= 4) {
-                    pos->y.v += (star_body->velocity_y * aw) / 192;
-                } else if (star_body->target_tile_y != star_body->caster_tile_y) {
-                    s32 one;
-                    one = 1;
-                    star_body->phase = one;
-                    star_body->counter = 0;
-                }
-                if (star_body->target_tile_y != star_body->caster_tile_y) {
-                    s32 v = star_body->velocity_y;
-                    if (v > 0) {
-                        if ((s32)(a1v << 0x10) <= (s32)(a2v << 0x10)) {
-                            star_body->phase = 1;
-                            star_body->counter = 0;
-                        }
-                    } else if (v < 0) {
-                        if ((s32)(a2v << 0x10) <= (s32)(a1v << 0x10)) {
-                            star_body->phase = 1;
-                            star_body->counter = 0;
-                        }
-                    }
-                }
             }
-            {
-                s32 aw;
-                s32 d;
-                s32 st;
-                if (star_body->velocity_x != 0) {
-                    a2v = pos->x.w.i;
-                    a1v = star->x.w.i;
-                } else {
-                    a2v = pos->y.w.i;
-                    a1v = star->y.w.i;
-                }
-                d = (s16)a2v;
-                st = (s16)a1v;
-                d -= st;
-                aw = abs(d);
-                if (aw >= 0xC1) {
-                    pos->z.v += star_body->velocity_z;
-                } else if (aw >= 4) {
-                    pos->z.v += (star_body->velocity_z * aw) / 192;
-                }
+            d_2 = (s16)a2v;
+            st_2 = (s16)a1v;
+            d_2 -= st_2;
+            aw_2 = abs(d_2);
+            if (aw_2 >= 0xC1) {
+                pos->z.v += star_body->velocity_z;
+            } else if (aw_2 >= 4) {
+                pos->z.v += (star_body->velocity_z * aw_2) / 192;
             }
         } else {
             star_body->steps_left = star_body->steps_left - 1;
@@ -626,105 +614,96 @@ void update_chasing_star_effect(ChasingStarMotionBody *star_body, ObjectPosition
         }
     }
     if (star_body->phase == 2) {
+        SlidingGroundSpriteBody *child;
+
         star_body->counter++;
         gfx->scale_x -= 0x32;
         gfx->scale_y -= 0x32;
         obj = allocate_flagged_object_node(0x212);
-        {
-            SlidingGroundSpriteBody *child = NODE_BODY(obj);
-            if (obj != 0) {
-            child->ticks_left = 0x34;
-            obj->update_callback = advance_damped_ground_sliding_sprite;
-            register_node(obj, project_sprite_chain);
-            sprite = obj->sprite;
-            sprite->flags |= 0xC;
-            sprite->tpage_abr = 0x60;
-            sprite->flags |= 2;
-            motion = obj->position;
-            {
-                s32 r2;
-                s32 b2;
-                r2 = rand() & 0x1F;
-                b2 = (u16)pos->x.w.i - 0x10;
-                b2 += r2;
-                motion->x.w.i = b2;
-            }
-            {
-                s32 r2;
-                s32 b2;
-                r2 = rand() & 0x1F;
-                b2 = (u16)pos->y.w.i - 0x10;
-                b2 += r2;
-                motion->y.w.i = b2;
-            }
-            motion->z.w.i = pos->z.w.i;
-            child->velocity_z = rand() + 0x30000;
-            child->accel_z = 0x6000;
-            sprite = obj->sprite;
-            sprite->scale_x = 0x800;
-            sprite->scale_y = 0x800;
-            sprite->color.c.b = 0x80;
-            sprite->color.c.g = 0x80;
-            sprite->color.c.r = 0x80;
-            flags = sprite->flags | 0x100;
-            sprite->clut = 0x7DCF;
-            sprite->flags = flags;
-            select_record_entry_and_value(sprite, effect_sprite_sources, 0);
-            }
+        child = NODE_BODY(obj);
+        if (obj != 0) {
+        s32 r2;
+        s32 b2;
+        s32 r2_4;
+        s32 b2_4;
+
+        child->ticks_left = 0x34;
+        obj->update_callback = advance_damped_ground_sliding_sprite;
+        register_node(obj, project_sprite_chain);
+        sprite = obj->sprite;
+        sprite->flags |= 0xC;
+        sprite->tpage_abr = 0x60;
+        sprite->flags |= 2;
+        motion = obj->position;
+        r2 = rand() & 0x1F;
+        b2 = (u16)pos->x.w.i - 0x10;
+        b2 += r2;
+        motion->x.w.i = b2;
+        r2_4 = rand() & 0x1F;
+        b2_4 = (u16)pos->y.w.i - 0x10;
+        b2_4 += r2_4;
+        motion->y.w.i = b2_4;
+        motion->z.w.i = pos->z.w.i;
+        child->velocity_z = rand() + 0x30000;
+        child->accel_z = 0x6000;
+        sprite = obj->sprite;
+        sprite->scale_x = 0x800;
+        sprite->scale_y = 0x800;
+        sprite->color.c.b = 0x80;
+        sprite->color.c.g = 0x80;
+        sprite->color.c.r = 0x80;
+        flags = sprite->flags | 0x100;
+        sprite->clut = 0x7DCF;
+        sprite->flags = flags;
+        select_record_entry_and_value(sprite, effect_sprite_sources, 0);
         }
         if ((star_body->counter & 3) == 1) {
-            obj = allocate_flagged_object_node(0x212);
-            {
-                GrowingTimedSpriteBody *growing;
+            GrowingTimedSpriteBody *growing;
 
-                node_or_body = NODE_BODY(obj);
-                growing = node_or_body;
-                if (obj != 0) {
-                    growing->remaining = 0x14;
-                    obj->update_callback = move_and_grow_timed_sprite;
-                    register_node(obj, project_sprite_chain);
-                    sprite = obj->sprite;
-                    flags = sprite->flags | 0xC;
-                    sprite->tpage_abr = 0;
-                    sprite->flags = flags;
-                    motion = obj->position;
-                    star = NODE_HEADER(star_body->target)->position;
-                    {
-                        s32 r2;
-                        s32 b2;
-                        r2 = rand() & 0x1F;
-                        b2 = (u16)star->x.w.i - 0x10;
-                        b2 += r2;
-                        motion->x.w.i = b2;
-                    }
-                    {
-                        s32 r2;
-                        s32 b2;
-                        r2 = rand() & 0x1F;
-                        b2 = (u16)star->y.w.i - 0x10;
-                        b2 += r2;
-                        motion->y.w.i = b2;
-                    }
-                    {
-                        s32 r2;
-                        s32 b2;
-                        r2 = (rand() & 0x3F) + 0x20;
-                        b2 = (u16)star->z.w.i;
-                        b2 -= r2;
-                        motion->z.w.i = b2;
-                    }
-                    sprite = obj->sprite;
-                    sprite->scale_x = 0x800;
-                    sprite->scale_y = 0x800;
-                    growing->velocity_z = rand() + (s32)0xFFFE0000;
-                    sprite->color.c.b = 0x80;
-                    sprite->color.c.g = 0x80;
-                    sprite->color.c.r = 0x80;
-                    flags = sprite->flags | 0x100;
-                    sprite->clut = 0x7DC0;
-                    sprite->flags = flags;
-                    select_record_entry_and_value(sprite, directional_sprite_entries, 0);
-                }
+            obj = allocate_flagged_object_node(0x212);
+
+            node_or_body = NODE_BODY(obj);
+            growing = node_or_body;
+            if (obj != 0) {
+                s32 r2;
+                s32 b2;
+                s32 r2_3;
+                s32 b2_3;
+                s32 r2_2;
+                s32 b2_2;
+
+                growing->remaining = 0x14;
+                obj->update_callback = move_and_grow_timed_sprite;
+                register_node(obj, project_sprite_chain);
+                sprite = obj->sprite;
+                flags = sprite->flags | 0xC;
+                sprite->tpage_abr = 0;
+                sprite->flags = flags;
+                motion = obj->position;
+                star = NODE_HEADER(star_body->target)->position;
+                r2 = rand() & 0x1F;
+                b2 = (u16)star->x.w.i - 0x10;
+                b2 += r2;
+                motion->x.w.i = b2;
+                r2_3 = rand() & 0x1F;
+                b2_3 = (u16)star->y.w.i - 0x10;
+                b2_3 += r2_3;
+                motion->y.w.i = b2_3;
+                r2_2 = (rand() & 0x3F) + 0x20;
+                b2_2 = (u16)star->z.w.i;
+                b2_2 -= r2_2;
+                motion->z.w.i = b2_2;
+                sprite = obj->sprite;
+                sprite->scale_x = 0x800;
+                sprite->scale_y = 0x800;
+                growing->velocity_z = rand() + (s32)0xFFFE0000;
+                sprite->color.c.b = 0x80;
+                sprite->color.c.g = 0x80;
+                sprite->color.c.r = 0x80;
+                flags = sprite->flags | 0x100;
+                sprite->clut = 0x7DC0;
+                sprite->flags = flags;
+                select_record_entry_and_value(sprite, directional_sprite_entries, 0);
             }
         }
         if (star_body->counter >= 0x29) {
@@ -971,8 +950,6 @@ void follow_entity_effect_and_cleanup(ChasingStarSpellBody *state, ObjectPositio
     }
 
     case 3:
-    {
-
         if (state->follow_marker == 99) {
             spawn = state->star;
             spawn_position = state->star_position;
@@ -985,7 +962,6 @@ void follow_entity_effect_and_cleanup(ChasingStarSpellBody *state, ObjectPositio
             }
         }
         advance = state->child_finished;
-    }
 
         if (advance != 0) {
             state->cleanup_ticks = 0;

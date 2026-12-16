@@ -55,10 +55,7 @@ void *build_elliptical_triangle_fan(SpriteColor *tint_a, SpriteColor *tint_b, PO
         }
         if (style->flags & 2) {
             first_segment += 0x800;
-            {
-                s32 corner_y = primitives->y0;
-                center_y = corner_y - radius_y;
-            }
+            center_y = primitives->y0 - radius_y;
         } else {
             center_y = primitives->y0;
         }
@@ -67,18 +64,15 @@ void *build_elliptical_triangle_fan(SpriteColor *tint_a, SpriteColor *tint_b, PO
         radius_y = radius_y >> 1;
         radius_x = radius_x >> 1;
         center_x = primitives->x0 + radius_x;
-        {
-            s32 corner_y = primitives->y0;
-            center_y = corner_y + radius_y;
-        }
+        center_y = primitives->y0 + radius_y;
     }
 
     if (radius_x != 0 && radius_y != 0) {
+        s32 offset_y_2;
+
         edge_pos.vx = ((rcos(0) * radius_x) >> 12) + center_x;
-        {
-            s32 offset_y = (rsin(0) * radius_y) >> 12;
-            edge_pos.vy = offset_y + center_y;
-        }
+        offset_y_2 = (rsin(0) * radius_y) >> 12;
+        edge_pos.vy = offset_y_2 + center_y;
         ((POLY_FT4 *)shaded_tri)->x0 = ((s8 *)&style->extent)[0] + center_x;
         ((POLY_FT4 *)shaded_tri)->y0 = ((s8 *)&style->extent)[1] + center_y;
         if (shaded == 0) {
@@ -102,6 +96,8 @@ void *build_elliptical_triangle_fan(SpriteColor *tint_a, SpriteColor *tint_b, PO
             segment = first_segment;
             if (segment <= first_segment + segment_count) {
                 do {
+                    s32 offset_y;
+
                     shaded_tri->tag = template->tag;
                     shaded_tri->center_color = template->center_color;
                     shaded_tri->center = template->center;
@@ -110,10 +106,8 @@ void *build_elliptical_triangle_fan(SpriteColor *tint_a, SpriteColor *tint_b, PO
                     shaded_tri->edge_start = *(u32 *)&edge_pos;
                     shaded_tri->end_color = copied_word;
                     edge_pos.vx = ((rcos(segment * angle_step) * radius_x) >> 12) + center_x;
-                    {
-                        s32 offset_y = (rsin(segment * angle_step) * radius_y) >> 12;
-                        edge_pos.vy = offset_y + center_y;
-                    }
+                    offset_y = (rsin(segment * angle_step) * radius_y) >> 12;
+                    edge_pos.vy = offset_y + center_y;
                     shaded_tri->edge_end = *(u32 *)&edge_pos;
                     segment++;
                     shaded_tri++;
@@ -123,16 +117,16 @@ void *build_elliptical_triangle_fan(SpriteColor *tint_a, SpriteColor *tint_b, PO
             segment = first_segment;
             if (segment <= first_segment + segment_count) {
                 do {
+                    s32 offset_y;
+
                     flat_tri->tag = template->tag;
                     flat_tri->color = template->center_color;
                     copied_word = template->center;
                     flat_tri->edge_start = *(u32 *)&edge_pos;
                     flat_tri->center = copied_word;
                     edge_pos.vx = ((rcos(segment * angle_step) * radius_x) >> 12) + center_x;
-                    {
-                        s32 offset_y = (rsin(segment * angle_step) * radius_y) >> 12;
-                        edge_pos.vy = offset_y + center_y;
-                    }
+                    offset_y = (rsin(segment * angle_step) * radius_y) >> 12;
+                    edge_pos.vy = offset_y + center_y;
                     flat_tri->edge_end = *(u32 *)&edge_pos;
                     segment++;
                     flat_tri++;

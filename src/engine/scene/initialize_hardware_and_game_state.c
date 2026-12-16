@@ -34,6 +34,7 @@
  */
 void initialize_hardware_and_game_state(void)
 {
+    u32 *buffer_ptrs;
     GpuContext **stream_slot = &g_game_work.draw_buffer;
     s32 pad_byte;
     GpuContext *stream_state;
@@ -91,9 +92,7 @@ void initialize_hardware_and_game_state(void)
     default_textured_quad_color[0] = 0x2C808080;
     reset_scene_sprite_history();
 
-    {
-        u32 *buffer_ptrs = frame_packet_limit_pointers;
-        *buffer_ptrs = (u32)D_801D8D7A;
-        buffer_ptrs[1] = (u32)D_801E964E;
-    }
+    buffer_ptrs = frame_packet_limit_pointers;
+    *buffer_ptrs = (u32)D_801D8D7A;
+    buffer_ptrs[1] = (u32)D_801E964E;
 }

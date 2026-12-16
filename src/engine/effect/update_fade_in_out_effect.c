@@ -12,6 +12,9 @@ void update_fade_in_out_effect(CdCueEffectBody *state, ObjectPosition *unused_ar
     u16 saved_phase = state->state;
     u16 advance_phase;
     u32 flags;
+    u8 brightness;
+    u8 brightness_2;
+    s16 entry_index;
     state->timer = next_tick;
     switch (phase) {
     case 0:
@@ -24,12 +27,10 @@ void update_fade_in_out_effect(CdCueEffectBody *state, ObjectPosition *unused_ar
         break;
 
     case 1:
-    {
-        u8 brightness = visual->color.c.b + 4;
+        brightness = visual->color.c.b + 4;
         visual->color.c.b = brightness;
         visual->color.c.g = brightness;
         visual->color.c.r = brightness;
-    }
         if (state->timer < 0x20) {
             break;
         }
@@ -47,26 +48,22 @@ void update_fade_in_out_effect(CdCueEffectBody *state, ObjectPosition *unused_ar
         break;
 
     case 3:
-    {
-        u8 brightness = visual->color.c.b - 4;
-        visual->color.c.b = brightness;
-        visual->color.c.g = brightness;
-        visual->color.c.r = brightness;
-    }
+        brightness_2 = visual->color.c.b - 4;
+        visual->color.c.b = brightness_2;
+        visual->color.c.g = brightness_2;
+        visual->color.c.r = brightness_2;
         if (state->timer < 0x20) {
             break;
         }
-        {
-            s16 entry_index = state->index + 1;
+        entry_index = state->index + 1;
+        state->index = entry_index;
+        if (entry_index != 7) {
+            entry_index = entry_index % 7;
             state->index = entry_index;
-            if (entry_index != 7) {
-                entry_index = entry_index % 7;
-                state->index = entry_index;
-                visual->source = fade_effect_visual_table[entry_index];
-                state->state = 0;
-                state->timer = 0;
-                return;
-            }
+            visual->source = fade_effect_visual_table[entry_index];
+            state->state = 0;
+            state->timer = 0;
+            return;
         }
         state->owner->child2 = 0;
         state->owner->finished = state->owner->finished + 1;

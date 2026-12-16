@@ -212,32 +212,30 @@ update_positions:
     table_base = (s32)ribbon_vertices;
     limit_offset = 0x54;
 loop_2:
-    {
-        copy_pair = 0;
-        copy_row_offset = (u8 *)limit_offset;
-        copy_pair_stride = copy_pair;
+    copy_pair = 0;
+    copy_row_offset = (u8 *)limit_offset;
+    copy_pair_stride = copy_pair;
 copy_pairs:
-        copy_axis = 0;
-        copy_pair_offset = copy_pair_stride;
-        do {
-            copy_axis_offset = copy_axis * 2;
-            copy_axis += 1;
-            copy_row = (u8 *)(((s32)copy_row_offset) + ((effect_data->ribbon_index * 0x60)
-                + table_base));
-            copy_dst = (u8 *)(copy_pair_offset + (s32)copy_row);
-            copy_row -= 0xC;
-            copy_src = (u8 *)(copy_pair_offset + (s32)copy_row);
-            copy_value = *(u16 *)(copy_axis_offset + (s32)copy_src);
-            copy_axis_offset += (s32)copy_dst;
-            *(u16 *)copy_axis_offset = copy_value;
-        } while (copy_axis < 3);
-        copy_pair += 1;
-        copy_pair_stride += 6;
-        if (copy_pair < 2)
-            goto copy_pairs;
-        history_index -= 1;
-        limit_offset -= 0xC;
-    }
+    copy_axis = 0;
+    copy_pair_offset = copy_pair_stride;
+    do {
+        copy_axis_offset = copy_axis * 2;
+        copy_axis += 1;
+        copy_row = (u8 *)(((s32)copy_row_offset) + ((effect_data->ribbon_index * 0x60)
+            + table_base));
+        copy_dst = (u8 *)(copy_pair_offset + (s32)copy_row);
+        copy_row -= 0xC;
+        copy_src = (u8 *)(copy_pair_offset + (s32)copy_row);
+        copy_value = *(u16 *)(copy_axis_offset + (s32)copy_src);
+        copy_axis_offset += (s32)copy_dst;
+        *(u16 *)copy_axis_offset = copy_value;
+    } while (copy_axis < 3);
+    copy_pair += 1;
+    copy_pair_stride += 6;
+    if (copy_pair < 2)
+        goto copy_pairs;
+    history_index -= 1;
+    limit_offset -= 0xC;
     if (history_index > 0)
         goto loop_2;
     particle_count = 0xA;

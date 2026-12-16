@@ -40,49 +40,49 @@ s32 *take_item_from_tile_ahead_or_neighbor(SpriteFrameState *origin, ActorRecord
     target = probe_directional_neighbor(actor, origin->tile_x, origin->tile_y,
                            actor->facing);
     if (target != 0) {
+        s32 item_data_2;
+        s32 *carried;
+
         if (target == dungeon_actor_ring_anchor) {
+            s32 item_data;
+            s16 occupied_count;
+            register s32 slot_index;
+
             if (has_item_theft_protection(target, target) != 0) {
                 return 0;
             }
-            {
-                s16 occupied_count;
-                register s32 slot_index;
-                slot_index = 0;
-                occupied_count = slot_index;
-                item_slot = (u8 *)GAME_STATE;
+            slot_index = 0;
+            occupied_count = slot_index;
+            item_slot = (u8 *)GAME_STATE;
 scan_loop:
-                if (((s32 *)item_slot)[167] != 0) {
-                    occupied_count++;
-                }
-                slot_index++;
-                item_slot += sizeof(s32);
-                if (slot_index < 20) {
-                    goto scan_loop;
-                }
-                if (occupied_count == 0) {
-                    return 0;
-                }
-                item_offset =
-                    (s32)((((generate_random_value() & 0xFFFF) % occupied_count) << 16) >> 14);
-                page = item_offset + (u8 *)GAME_STATE;
-                kind = ((DungeonItemEntry *)(page + 0x248))->kind;
-                if (kind == 0 || kind == 0x13) {
-                    return 0;
-                }
-                if (((DungeonItemEntry *)(page + 0x248))->flags & 0x20) {
-                    return 0;
-                }
-                {
-                    s32 item_data;
-
-                    item_slot = (u8 *)GAME_STATE->items;
-                    item_slot += item_offset;
-                    item_data = *(s32 *)item_slot;
-                    picket_slot_f_item_result[0] = item_data;
-                    clear_item_slot(item_slot);
-                    return picket_slot_f_item_result;
-                }
+            if (((s32 *)item_slot)[167] != 0) {
+                occupied_count++;
             }
+            slot_index++;
+            item_slot += sizeof(s32);
+            if (slot_index < 20) {
+                goto scan_loop;
+            }
+            if (occupied_count == 0) {
+                return 0;
+            }
+            item_offset =
+                (s32)((((generate_random_value() & 0xFFFF) % occupied_count) << 16) >> 14);
+            page = item_offset + (u8 *)GAME_STATE;
+            kind = ((DungeonItemEntry *)(page + 0x248))->kind;
+            if (kind == 0 || kind == 0x13) {
+                return 0;
+            }
+            if (((DungeonItemEntry *)(page + 0x248))->flags & 0x20) {
+                return 0;
+            }
+
+            item_slot = (u8 *)GAME_STATE->items;
+            item_slot += item_offset;
+            item_data = *(s32 *)item_slot;
+            picket_slot_f_item_result[0] = item_data;
+            clear_item_slot(item_slot);
+            return picket_slot_f_item_result;
         }
         if (target->carried_item.kind == 0) {
             return 0;
@@ -90,15 +90,12 @@ scan_loop:
         if (target->carried_item.flags & 0x20) {
             return 0;
         }
-        {
-            s32 item_data;
-            s32 *carried = (s32 *)&target->carried_item;
+        carried = (s32 *)&target->carried_item;
 
-            item_data = *carried;
-            picket_slot_f_item_result[0] = item_data;
-            *carried = 0;
-            return picket_slot_f_item_result;
-        }
+        item_data_2 = *carried;
+        picket_slot_f_item_result[0] = item_data_2;
+        *carried = 0;
+        return picket_slot_f_item_result;
     }
     return 0;
 }

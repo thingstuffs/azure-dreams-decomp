@@ -149,15 +149,14 @@ void run_timed_sprite_projectile(TimedSpriteSpellBody *effect, ObjectPosition *m
             tile_dy = distance;
             tile_dx = distance;
             while (distance < get_spell_range(7)) {
+                s32 probe_y;
+
                 index_or_x = (caster_sprite->tile_x + tile_dx) * 64 + 32;
                 offset_y = (caster_sprite->tile_y + tile_dy) * 64 + 32;
                 probe_x = index_or_x & 0xFFFF;
-                {
-                    s32 probe_y;
-                    probe_y = offset_y & 0xFFFF;
-                    ground_z = (s16)sample_terrain_surface_height(probe_x, probe_y,
-                                       caster_obj->position->z.w.i - 128);
-                }
+                probe_y = offset_y & 0xFFFF;
+                ground_z = (s16)sample_terrain_surface_height(probe_x, probe_y,
+                                   caster_obj->position->z.w.i - 128);
                 probe_tile_y = offset_y & 0xFFFF;
                 if ((s16)check_enabled_neighbor_height(probe_x, probe_tile_y, ground_z, caster->facing,
                                   *(s32 *)&caster->target) != 0) {

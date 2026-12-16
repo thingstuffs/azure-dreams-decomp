@@ -100,41 +100,40 @@ void update_actor_action_target_and_animation(ActorRecord *action, ObjectPositio
             }
         }
         if (*entry != 0) {
+            s32 special_check;
+
             action->action_state_flags = (u16) (action->action_state_flags & 0xFF7F);
-            {
-                s32 special_check;
 
-                special_check = is_special;
-                if (special_check != 0) {
-                    target_owner = primary_actor_record;
-                    actor->target = target_owner;
-                    {
-                        void *owner = target_owner;
+            special_check = is_special;
+            if (special_check != 0) {
+                void *owner;
 
-                        target_sprite = NODE_HEADER(owner)->sprite;
-                        actor->target_tile_x = (s8) target_sprite->tile_x;
-                        actor->target_tile_y = (s8) target_sprite->tile_y;
-                    }
-                } else if (item_action_definitions[*entry].kind == 2) {
-                    target_owner = actor->target;
-                    if (target_owner != 0) {
-                        void *owner = target_owner;
+                target_owner = primary_actor_record;
+                actor->target = target_owner;
+                owner = target_owner;
 
-                        target_sprite = NODE_HEADER(owner)->sprite;
-                        actor->target_tile_x = (s8) target_sprite->tile_x;
-                        actor->target_tile_y = (s8) target_sprite->tile_y;
-                    }
-                } else {
-                    void *spawned_owner;
+                target_sprite = NODE_HEADER(owner)->sprite;
+                actor->target_tile_x = (s8) target_sprite->tile_x;
+                actor->target_tile_y = (s8) target_sprite->tile_y;
+            } else if (item_action_definitions[*entry].kind == 2) {
+                target_owner = actor->target;
+                if (target_owner != 0) {
+                    void *owner = target_owner;
 
-                    spawned_owner = scan_actor_along_heading(actor, sprite->tile_x, sprite->tile_y,
-                        actor->facing, 0x10);
-                    actor->target = spawned_owner;
-                    abs_x = abs(actor->target_tile_x);
-                    abs_y = abs(actor->target_tile_y);
-                    actor->target_tile_x = abs_x;
-                    actor->target_tile_y = abs_y;
+                    target_sprite = NODE_HEADER(owner)->sprite;
+                    actor->target_tile_x = (s8) target_sprite->tile_x;
+                    actor->target_tile_y = (s8) target_sprite->tile_y;
                 }
+            } else {
+                void *spawned_owner;
+
+                spawned_owner = scan_actor_along_heading(actor, sprite->tile_x, sprite->tile_y,
+                    actor->facing, 0x10);
+                actor->target = spawned_owner;
+                abs_x = abs(actor->target_tile_x);
+                abs_y = abs(actor->target_tile_y);
+                actor->target_tile_x = abs_x;
+                actor->target_tile_y = abs_y;
             }
             anim_table = kraken_item_use_direction_frames;
             visual->flags = (u16) (visual->flags & 0x7FFF);
@@ -148,11 +147,9 @@ void update_actor_action_target_and_animation(ActorRecord *action, ObjectPositio
             create_two_effect_groups(motion, sprite, actor, 0xA);
             play_sound_if_enabled(0x703);
             current_state = action->action_phase;
-            {
-                state = 6;
+            state = 6;
 
-                action->action_timer = state;
-            }
+            action->action_timer = state;
             action->action_phase = (u8) (current_state + 1);
             return;
         }

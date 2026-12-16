@@ -33,6 +33,7 @@ void run_selected_item_action(ActorRecord *body, ObjectPosition *motion, SpriteF
     ActorRecord *target;
     DungeonGlobalStatus *scratch_pointer;
     SpriteFrameState *target_sprite;
+    s16 wait_ticks;
 
     is_special = 0;
     item_slot = (u8 *)(body->action_phase);
@@ -84,44 +85,43 @@ void run_selected_item_action(ActorRecord *body, ObjectPosition *motion, SpriteF
             }
         }
         if (*item_slot != 0) {
+            s16 use_special;
+
             body->action_state_flags &= 0xFF7F;
-            {
-                s16 use_special;
 
-                use_special = is_special;
-                if (use_special != 0) {
-                    target = primary_actor_record;
-                    actor->target = target;
-                    target_sprite = NODE_HEADER(target)->sprite;
-                    actor->target_tile_x = target_sprite->tile_x;
-                    actor->target_tile_y = target_sprite->tile_y;
-                } else {
-                    u8 item_id;
+            use_special = is_special;
+            if (use_special != 0) {
+                target = primary_actor_record;
+                actor->target = target;
+                target_sprite = NODE_HEADER(target)->sprite;
+                actor->target_tile_x = target_sprite->tile_x;
+                actor->target_tile_y = target_sprite->tile_y;
+            } else {
+                u8 item_id;
 
-                    item_id = *item_slot;
-                    if (item_action_definitions[item_id].kind == 2) {
-                        target = actor->target;
-                        if (target != 0) {
-                            target_sprite = NODE_HEADER(target)->sprite;
-                            actor->target_tile_x = target_sprite->tile_x;
-                            actor->target_tile_y = target_sprite->tile_y;
+                item_id = *item_slot;
+                if (item_action_definitions[item_id].kind == 2) {
+                    target = actor->target;
+                    if (target != 0) {
+                        target_sprite = NODE_HEADER(target)->sprite;
+                        actor->target_tile_x = target_sprite->tile_x;
+                        actor->target_tile_y = target_sprite->tile_y;
 
-                        }
-                    } else {
-                        s32 dx;
-                        s32 dy;
-
-                        actor->target = scan_actor_along_heading(
-                            actor, sprite->tile_x, sprite->tile_y,
-                            actor->facing, 0x10);
-                        dx = abs(actor->target_tile_x);
-                        dy = abs(actor->target_tile_y);
-                        actor->target_tile_x = dx;
-                        actor->target_tile_y = dy;
                     }
-                }
+                } else {
+                    s32 dx;
+                    s32 dy;
 
+                    actor->target = scan_actor_along_heading(
+                        actor, sprite->tile_x, sprite->tile_y,
+                        actor->facing, 0x10);
+                    dx = abs(actor->target_tile_x);
+                    dy = abs(actor->target_tile_y);
+                    actor->target_tile_x = dx;
+                    actor->target_tile_y = dy;
+                }
             }
+
 
             if (create_actor_spell_effect(actor, item_slot, is_special,
                 &body->action_state_flags) == 0) {
@@ -162,15 +162,12 @@ void run_selected_item_action(ActorRecord *body, ObjectPosition *motion, SpriteF
             body->action_timer = 1;
             body->action_state_flags |= 0x80;
         }
-        {
-            s16 wait_ticks;
 
-            wait_ticks = body->action_timer - 1;
-            body->action_timer = wait_ticks;
-            if (wait_ticks <= 0) {
-                body->action_timer = 0;
-                sprite->flags &= 0xF7FF;
-            }
+        wait_ticks = body->action_timer - 1;
+        body->action_timer = wait_ticks;
+        if (wait_ticks <= 0) {
+            body->action_timer = 0;
+            sprite->flags &= 0xF7FF;
         }
         if (!(sprite->flags & 0xE000)) {
             return;
@@ -188,20 +185,18 @@ void run_selected_item_action(ActorRecord *body, ObjectPosition *motion, SpriteF
             direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
             select_sprite_entry(sprite, direction_frames[direction], 0);
         }
-        {
-            scratch_pointer = &g_dungeon_status;
-            if (scratch_pointer->active_actor != 0) {
-                return;
-            }
-            scratch_pointer->activity_counts.parts.pending_action_count--;
-            body->unk_8C.address = nyuel_action_resume_address;
-            advance_status_timers(actor);
-            actor->target_tile_y = 0;
-            actor->target_tile_x = 0;
-            actor->pending_turn_updates = actor->pending_turn_updates - 1;
-            actor->action_flags &= 0x7FFF;
-            play_sound_if_enabled(AUDIO_FADE_CD_FAST);
+        scratch_pointer = &g_dungeon_status;
+        if (scratch_pointer->active_actor != 0) {
+            return;
         }
+        scratch_pointer->activity_counts.parts.pending_action_count--;
+        body->unk_8C.address = nyuel_action_resume_address;
+        advance_status_timers(actor);
+        actor->target_tile_y = 0;
+        actor->target_tile_x = 0;
+        actor->pending_turn_updates = actor->pending_turn_updates - 1;
+        actor->action_flags &= 0x7FFF;
+        play_sound_if_enabled(AUDIO_FADE_CD_FAST);
 
         return;
     default:

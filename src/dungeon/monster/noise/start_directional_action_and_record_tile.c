@@ -163,13 +163,13 @@ void advance_noise_sprite_copy_action(ActorRecord *effect_state, ObjectPosition 
     case 2:
         if (source_mesh->flags & 0xE000) {
             if (source_mesh->frameTable != noise_direction_frames) {
+                u8 *facing_frames;
+
                 source_mesh->frameTable = noise_direction_frames;
                 source_mesh->flags &= 0xF7FF;
-                {
-                    u8 *facing_frames = source_mesh->frameTable;
-                    select_sprite_entry(source_mesh, facing_frames[((g_game_work.view.camera_rotation.parts.viewAngle
-                        + actor->facing + 0x100) >> 9) & 7], 0);
-                }
+                facing_frames = source_mesh->frameTable;
+                select_sprite_entry(source_mesh, facing_frames[((g_game_work.view.camera_rotation.parts.viewAngle
+                    + actor->facing + 0x100) >> 9) & 7], 0);
             }
         }
         if (!(source_mesh->flags & 0x8000)) {
@@ -184,13 +184,13 @@ void advance_noise_sprite_copy_action(ActorRecord *effect_state, ObjectPosition 
         position->velocity_x.v = 0;
         set_record_integer_tile_center(position, source_mesh->tile_x, source_mesh->tile_y);
         if (source_mesh->frameTable != noise_direction_frames) {
+            u8 *facing_frames;
+
             source_mesh->frameTable = noise_direction_frames;
             source_mesh->flags &= 0xF7FF;
-            {
-                u8 *facing_frames = source_mesh->frameTable;
-                select_sprite_entry(source_mesh, facing_frames[((g_game_work.view.camera_rotation.parts.viewAngle
-                    + actor->facing + 0x100) >> 9) & 7], 0);
-            }
+            facing_frames = source_mesh->frameTable;
+            select_sprite_entry(source_mesh, facing_frames[((g_game_work.view.camera_rotation.parts.viewAngle
+                + actor->facing + 0x100) >> 9) & 7], 0);
         }
         effect_state->action_phase++;
         return;

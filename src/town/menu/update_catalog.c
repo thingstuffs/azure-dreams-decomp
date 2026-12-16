@@ -8,19 +8,14 @@
 
 /* Runs the initial handler, packs and bounds the state code, then runs the final handler. */
 void update_catalog(CatalogDisplay *state) {
+    void (*initial_handler)(CatalogDisplay *);
     s8 middle_bits;
     u8 packed_code;
     u8 code_bits;
     u16 below_limit;
 
-    {
-        u32 handler_index;
-        void (*initial_handler)(CatalogDisplay *);
-
-        handler_index = state->phase;
-        initial_handler = catalog_initial_state_callbacks[handler_index];
-        initial_handler(state);
-    }
+    initial_handler = catalog_initial_state_callbacks[state->phase];
+    initial_handler(state);
     code_bits = state->page_index;
     middle_bits = state->column_index;
     packed_code = state->row_index;

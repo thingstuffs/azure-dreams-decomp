@@ -20,6 +20,8 @@ void advance_turn_animation_and_restore_heading(ActorRecord *actor, ObjectPositi
     s32 heading;
     u8 phase;
     GameWork *scene_state = &g_game_work;
+    u8 *frame_2;
+    u8 *animation_table_2;
 
     phase = actor->action_phase;
     switch (phase) {
@@ -35,16 +37,11 @@ void advance_turn_animation_and_restore_heading(ActorRecord *actor, ObjectPositi
         return;
     case 1:
         if (actor->height_offset.parts.high == 0) {
-            {
-                u8 *animation_table = kewne_frame_set_4;
-                animation->frameTable = animation_table;
-                {
-                    unsigned long animation_entry = (unsigned long)(((s32) (g_game_work.view.camera_rotation.parts.viewAngle
-                        + transform->facing + 0x100) >> 9) & 7);
-                    u8 *frame = animation_entry + animation_table;
-                    select_sprite_entry(animation, *frame, 0);
-                }
-            }
+            u8 *frame;
+            u8 *animation_table = kewne_frame_set_4;
+            animation->frameTable = animation_table;
+            frame = ((unsigned long)(((s32) (g_game_work.view.camera_rotation.parts.viewAngle + transform->facing + 0x100) >> 9) & 7)) + animation_table;
+            select_sprite_entry(animation, *frame, 0);
             phase = actor->action_phase + 1;
             actor->action_phase = phase;
             return;
@@ -52,84 +49,60 @@ void advance_turn_animation_and_restore_heading(ActorRecord *actor, ObjectPositi
         if ((animation->flags & 0x8000) == 0) {
             return;
         }
-        {
-            u8 *animation_table = kewne_frame_set_4;
-            animation->frameTable = animation_table;
-            {
-                unsigned long animation_entry = (unsigned long)(((s32) (g_game_work.view.camera_rotation.parts.viewAngle
-                    + transform->facing + 0x100) >> 9) & 7);
-                u8 *frame = animation_entry + animation_table;
-                select_sprite_entry(animation, *frame, 0);
-            }
-        }
+        animation_table_2 = kewne_frame_set_4;
+        animation->frameTable = animation_table_2;
+        frame_2 = ((unsigned long)(((s32) (g_game_work.view.camera_rotation.parts.viewAngle + transform->facing + 0x100) >> 9) & 7)) + animation_table_2;
+        select_sprite_entry(animation, *frame_2, 0);
         phase = actor->action_phase + 1;
         actor->action_phase = phase;
         return;
     case 2:
         if (animation->flags & 0xE000) {
-            {
-                u8 *animation_table;
-                animation_table = D_80175ED0;
-                animation->frameTable = animation_table;
-                {
-                    unsigned long animation_entry = (unsigned long)(((s32) (g_game_work.view.camera_rotation.parts.viewAngle
-                        + transform->facing + 0x100) >> 9) & 7);
-                    u8 *frame = animation_entry + animation_table;
-                    select_sprite_entry(animation, *frame, 0);
-                }
-            }
+            u8 *frame;
+            u8 *animation_table;
+            animation_table = D_80175ED0;
+            animation->frameTable = animation_table;
+            frame = ((unsigned long)(((s32) (g_game_work.view.camera_rotation.parts.viewAngle + transform->facing + 0x100) >> 9) & 7)) + animation_table;
+            select_sprite_entry(animation, *frame, 0);
             phase = actor->action_phase + 1;
             actor->action_phase = phase;
             return;
         }
         return;
     case 3:
-    {
-        u16 scene_status = ((u16)scene_state->buttons);
-        if (scene_status != 0) {
-            {
-                u8 *animation_table = kewne_frame_set_4;
-                animation->frameTable = animation_table;
-                {
-                    unsigned long animation_entry = (unsigned long)(((s32) (g_game_work.view.camera_rotation.parts.viewAngle
-                        + transform->facing + 0x100) >> 9) & 7);
-                    u8 *frame = animation_entry + animation_table;
-                    select_sprite_entry(animation, *frame, 0);
-                }
-            }
+        if (((u16)scene_state->buttons) != 0) {
+            u8 *frame;
+            u8 *animation_table = kewne_frame_set_4;
+            animation->frameTable = animation_table;
+            frame = ((unsigned long)(((s32) (g_game_work.view.camera_rotation.parts.viewAngle + transform->facing + 0x100) >> 9) & 7)) + animation_table;
+            select_sprite_entry(animation, *frame, 0);
             phase = actor->action_phase + 1;
             actor->action_phase = phase;
             return;
         }
         if (dungeon_actor_ring_anchor->action_id != 0x17) {
-            {
-                u8 *animation_table = kewne_frame_set_4;
-                animation->frameTable = animation_table;
-                {
-                    unsigned long animation_entry = (unsigned long)(((s32) (g_game_work.view.camera_rotation.parts.viewAngle
-                        + transform->facing + 0x100) >> 9) & 7);
-                    u8 *frame = animation_entry + animation_table;
-                    select_sprite_entry(animation, *frame, 0);
-                }
-            }
+            u8 *frame;
+            u8 *animation_table = kewne_frame_set_4;
+            animation->frameTable = animation_table;
+            frame = ((unsigned long)(((s32) (g_game_work.view.camera_rotation.parts.viewAngle + transform->facing + 0x100) >> 9) & 7)) + animation_table;
+            select_sprite_entry(animation, *frame, 0);
             phase = actor->action_phase + 1;
             actor->action_phase = phase;
             return;
         }
         return;
-    }
         phase = actor->action_phase + 1;
         actor->action_phase = phase;
         return;
     case 4:
         if (animation->flags & 0xE000) {
+            u8 *animation_table;
+
             transform->flags1C = (transform->flags1C | 0x40000);
-            {
-                u8 *animation_table = kewne_turn_frames;
-                animation->frameTable = animation_table;
-                select_sprite_entry(animation, animation_table[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + transform->facing
-                    + 0x100) >> 9) & 7], 0);
-            }
+            animation_table = kewne_turn_frames;
+            animation->frameTable = animation_table;
+            select_sprite_entry(animation, animation_table[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + transform->facing
+                + 0x100) >> 9) & 7], 0);
             actor->unk_8C.byte_ptr = kewne_action_resume_address;
             transform->facing = actor->unk_B0.halves.low;
             actor->unk_B0.halves.high = 0;

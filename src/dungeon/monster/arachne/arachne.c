@@ -103,6 +103,7 @@ void *spawn_arachne_slot_g(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
 /* Runs actor callbacks and updates facing, animation, movement, and ground contact. */
 void update_arachne_motion_and_facing(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *part)
 {
+    ActorActionHandler update_callback;
     ActorRecord *entity_base = entity;
     s16 old_state;
     s32 state_or_direction;
@@ -125,10 +126,8 @@ void update_arachne_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
     if (g_dungeon_status.flags & 0x2000) {
         callback = entity->unk_8C.handler;
         if (callback == update_arachne_turn_action) {
-            {
-                call_self = entity;
-                callback(call_self, motion, part, call_self);
-            }
+            call_self = entity;
+            callback(call_self, motion, part, call_self);
             return;
         }
         entity->movement_queue_state &= 0x7F;
@@ -144,12 +143,9 @@ void update_arachne_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
         return;
     }
 
-    {
-        ActorActionHandler update_callback;
-        update_callback = entity->unk_8C.handler;
-        if (update_callback != 0) {
-            update_callback(entity, motion, part, entity);
-        }
+    update_callback = entity->unk_8C.handler;
+    if (update_callback != 0) {
+        update_callback(entity, motion, part, entity);
     }
     arachne_callbacks[entity->action_id](entity, motion, part, entity);
 
@@ -253,6 +249,7 @@ void update_arachne_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
 
 /* Selects movement, attacks, and spells from actor status, MP, and its position relative to the player. */
 void update_arachne_turn_action(ActorRecord *entity, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor) {
+    u8 *effects_2;
     u8 *effect_table;
     s32 next_state;
     s16 path_distance;
@@ -271,17 +268,17 @@ void update_arachne_turn_action(ActorRecord *entity, ObjectPosition *context, Sp
     }
 
     if (actor->mp == 0) {
+        u8 *effects;
+
         advance_actor_pending_action(entity, context, sprite, actor);
         if (sprite->frameTable == arachne_alt_direction_frames) {
             return;
         }
-        {
-            u8 *effects = arachne_reset_frames;
-            sprite->frameTable = effects;
-            select_sprite_entry(
-                sprite,(u8)(effects[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7]),
-                0);
-        }
+        effects = arachne_reset_frames;
+        sprite->frameTable = effects;
+        select_sprite_entry(
+            sprite,(u8)(effects[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7]),
+            0);
         return;
     }
 
@@ -433,19 +430,20 @@ void update_arachne_turn_action(ActorRecord *entity, ObjectPosition *context, Sp
     if (sprite->frameTable == effect_table) {
         return;
     }
-    {
-        u8 *effects = effect_table;
-        sprite->frameTable = effects;
-        select_sprite_entry(
-            sprite,(u8)(effects[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7]),
-            0);
-    }
+    effects_2 = effect_table;
+    sprite->frameTable = effects_2;
+    select_sprite_entry(
+        sprite,(u8)(effects_2[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7]),
+        0);
 }
 
 /* Advances one stored path step, updates occupied tiles and facing, and selects the movement animation and
  * delay. */
 void advance_actor_path_script_step(ActorRecord *controller, ObjectPosition *context, SpriteFrameState *entity, ActorRecord *state)
 {
+    s32 next_x;
+    s32 next_y;
+    s32 step_count;
     ActorRecord *path_actor = controller;
     s32 move_flags;
     s16 direction;
@@ -493,15 +491,13 @@ void advance_actor_path_script_step(ActorRecord *controller, ObjectPosition *con
         state->path_y[state->unk_8A];
     state->unk_8A++;
 
-    {
-        s32 next_x = entity->tile_x;
-        s32 next_y = entity->tile_y;
+    next_x = entity->tile_x;
+    next_y = entity->tile_y;
 
-        if (state->flags1C & 0x2000) {
-            move_flags = 0x300;
-        }
-        cycle_map_cell_flags(next_x, next_y, move_flags);
+    if (state->flags1C & 0x2000) {
+        move_flags = 0x300;
     }
+    cycle_map_cell_flags(next_x, next_y, move_flags);
 
     state->facing = direction;
     if (move_result == 3) {
@@ -524,11 +520,9 @@ void advance_actor_path_script_step(ActorRecord *controller, ObjectPosition *con
     }
 
     controller->action_timer = 8;
-    {
-        s32 step_count = state->movement_queue_state;
-        if (step_count > 0) {
-            controller->action_timer = 8 / step_count;
-        }
+    step_count = state->movement_queue_state;
+    if (step_count > 0) {
+        controller->action_timer = 8 / step_count;
     }
 }
 
@@ -593,16 +587,10 @@ void choose_arachne_move(ActorRecord *move_data, ObjectPosition *context, Sprite
                 s32 target_x;
                 s32 target_y;
                 u16 *turn_data;
-                {
-                    SpriteFrameState *target_position = &reference_tile_object;
-                    s32 target_facing = ((u16)primary_actor_record->facing);
-                    s32 offset_index =
-                        ((actor_data->approach_direction + ((s16)target_facing >> 9)) & 7) << 1;
-                    target_x = target_position->tile_x +
-                        (u16)dir_step_x[offset_index >> 1];
-                    target_y = target_position->tile_y +
-                        (u16)dir_step_y[offset_index >> 1];
-                }
+                target_x = reference_tile_object.tile_x +
+                    (u16)dir_step_x[(((actor_data->approach_direction + ((s16)((u16)primary_actor_record->facing) >> 9)) & 7) << 1) >> 1];
+                target_y = reference_tile_object.tile_y +
+                    (u16)dir_step_y[(((actor_data->approach_direction + ((s16)((u16)primary_actor_record->facing) >> 9)) & 7) << 1) >> 1];
 
                 if (position_data->tile_x == (u16)target_x &&
                     position_data->tile_y == (u16)target_y) {
@@ -675,6 +663,8 @@ void choose_arachne_move(ActorRecord *move_data, ObjectPosition *context, Sprite
         }
 
         if (((s16)check_movement_clearance_and_height((s16)(trial_angle), position_data, actor_data, 0x20)) > 0) {
+            short *x_step;
+
             if (turn_index >= 3) {
                 detour_check = limit_detour;
                 if (detour_check != 0) {
@@ -694,15 +684,11 @@ void choose_arachne_move(ActorRecord *move_data, ObjectPosition *context, Sprite
                 position_data->tile_x, position_data->tile_y,
                 (actor_data->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
 
-            {
-                short *x_step;
-
-                x_step = dir_step_x;
-                step_offset = (actor_data->facing >> 9) & 7;
-                x_step += step_offset;
-                position_data->tile_x += *x_step;
-                position_data->tile_y += dir_step_y[step_offset];
-            }
+            x_step = dir_step_x;
+            step_offset = (actor_data->facing >> 9) & 7;
+            x_step += step_offset;
+            position_data->tile_x += *x_step;
+            position_data->tile_y += dir_step_y[step_offset];
 
             cycle_map_cell_flags((s16)position_data->tile_x,(s16)position_data->tile_y,(u16)((actor_data->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000));
             break;
@@ -734,12 +720,10 @@ void choose_arachne_move(ActorRecord *move_data, ObjectPosition *context, Sprite
         return;
     }
 
-    {
-        actor_data->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-        move_data->route_room = position_data->room_index;
-        actor_data->pending_turn_updates--;
-        g_dungeon_status.activity_counts.parts.pending_movement_count++;
-    }
+    actor_data->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+    move_data->route_room = position_data->room_index;
+    actor_data->pending_turn_updates--;
+    g_dungeon_status.activity_counts.parts.pending_movement_count++;
     if (actor_data->pending_turn_updates == 0) {
         actor_data->movement_queue_state &= 0x7F;
         return;
@@ -931,19 +915,20 @@ void complete_arachne_arc_movement(ActorRecord *action, ObjectPosition *motion, 
         frames_left = action->action_timer;
         action->height_offset.value -= action->unk_A0.value;
         if (frames_left != 0) {
-            {
-                s32 target_x = sprite->tile_x << 6;
-                s32 current_x = motion->x.w.i - 0x20;
+            s32 target_x;
+            s32 current_x;
+            s32 target_y;
+            s32 current_y;
 
-                motion->velocity_x.v = ((target_x - current_x) << 16) / frames_left;
-            }
-            {
-                s32 target_y = sprite->tile_y << 6;
-                s32 current_y = motion->y.w.i - 0x20;
+            target_x = sprite->tile_x << 6;
+            current_x = motion->x.w.i - 0x20;
 
-                motion->velocity_y.v = ((target_y - current_y) << 16) /
-                    (action->action_timer);
-            }
+            motion->velocity_x.v = ((target_x - current_x) << 16) / frames_left;
+            target_y = sprite->tile_y << 6;
+            current_y = motion->y.w.i - 0x20;
+
+            motion->velocity_y.v = ((target_y - current_y) << 16) /
+                (action->action_timer);
             action->unk_A0.value += motion->velocity_z.v;
             motion->velocity_z.v += 0x40000;
         }
@@ -975,22 +960,21 @@ void complete_arachne_arc_movement(ActorRecord *action, ObjectPosition *motion, 
     next_timer = action->action_timer - 1;
     action->action_timer = next_timer;
     if ((next_timer << 16) <= 0) {
+        u32 count;
+        s32 signed_count;
+
         motion->velocity_z.v = 0;
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, 4);
         advance_status_timers(actor);
-        {
-            u32 count;
-            s32 signed_count;
 
-            signed_count = g_dungeon_status.activity_counts.parts.pending_movement_count;
-            count = ((u16)g_dungeon_status.activity_counts.parts.pending_movement_count);
+        signed_count = g_dungeon_status.activity_counts.parts.pending_movement_count;
+        count = ((u16)g_dungeon_status.activity_counts.parts.pending_movement_count);
 
-            if (signed_count != 0) {
-                g_dungeon_status.activity_counts.parts.pending_movement_count = count - 1;
-            }
+        if (signed_count != 0) {
+            g_dungeon_status.activity_counts.parts.pending_movement_count = count - 1;
         }
 
         actor_flags = (actor->flags1C);
@@ -1174,6 +1158,7 @@ void advance_actor_motion_and_wait(ActorRecord *action, ObjectPosition *transfor
     ActorRecord *target;
     s32 wait_ticks;
     DungeonGlobalStatus *action_state;
+    u8 *idle_frames;
 
     special_motion = 0;
     switch (action->action_phase) {
@@ -1220,29 +1205,29 @@ void advance_actor_motion_and_wait(ActorRecord *action, ObjectPosition *transfor
         }
 
         if (*motion != 0) {
+            s16 use_special;
+            SpriteFrameState *target_sprite;
+
             action->action_state_flags &= 0xFF7F;
-            {
-                s16 use_special = special_motion;
-                SpriteFrameState *target_sprite;
-                if (use_special != 0) {
-                    target = primary_actor_record;
-                    actor->target = target;
+            use_special = special_motion;
+            if (use_special != 0) {
+                target = primary_actor_record;
+                actor->target = target;
+                target_sprite = NODE_HEADER(target)->sprite;
+                actor->target_tile_x = target_sprite->tile_x;
+                actor->target_tile_y = target_sprite->tile_y;
+            } else if (item_action_definitions[*motion].kind == 2) {
+                target = actor->target;
+                if (target != 0) {
                     target_sprite = NODE_HEADER(target)->sprite;
                     actor->target_tile_x = target_sprite->tile_x;
                     actor->target_tile_y = target_sprite->tile_y;
-                } else if (item_action_definitions[*motion].kind == 2) {
-                    target = actor->target;
-                    if (target != 0) {
-                        target_sprite = NODE_HEADER(target)->sprite;
-                        actor->target_tile_x = target_sprite->tile_x;
-                        actor->target_tile_y = target_sprite->tile_y;
-                    }
-                } else {
-                    actor->target =
-                        scan_actor_along_heading(actor,(u8)(sprite->tile_x),(u8)(sprite->tile_y),actor->facing, 0x10);
-                    actor->target_tile_x = abs(actor->target_tile_x);
-                    actor->target_tile_y = abs(actor->target_tile_y);
                 }
+            } else {
+                actor->target =
+                    scan_actor_along_heading(actor,(u8)(sprite->tile_x),(u8)(sprite->tile_y),actor->facing, 0x10);
+                actor->target_tile_x = abs(actor->target_tile_x);
+                actor->target_tile_y = abs(actor->target_tile_y);
             }
             saved_pos[0] = ((u16)transform->x.w.i);
             saved_pos[1] = ((u16)transform->y.w.i);
@@ -1300,15 +1285,13 @@ void advance_actor_motion_and_wait(ActorRecord *action, ObjectPosition *transfor
         transform->velocity_y.v = 0;
         transform->velocity_x.v = 0;
         set_record_integer_tile_center(transform,(u8)(sprite->tile_x),(u8)(sprite->tile_y));
-        {
-            u8 *idle_frames = arachne_direction_frames;
+        idle_frames = arachne_direction_frames;
 
-            if (sprite->frameTable != idle_frames) {
-                sprite->frameTable = idle_frames;
-                select_sprite_entry(sprite,
-                    idle_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
-                    0);
-            }
+        if (sprite->frameTable != idle_frames) {
+            sprite->frameTable = idle_frames;
+            select_sprite_entry(sprite,
+                idle_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                0);
         }
         action_state = &g_dungeon_status;
         if (action_state->active_actor != 0) {
@@ -1395,18 +1378,19 @@ void update_arachne_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
 
     case 2:
         if (body->action_timer != 0) {
-            {
-                s32 target_x = entity->tile_x << 6;
-                s32 current_x = motion->x.w.i - 0x20;
+            s32 target_x;
+            s32 current_x;
+            s32 target_y;
+            s32 current_y;
 
-                motion->velocity_x.v = ((target_x - current_x) << 15) >> 1;
-            }
-            {
-                s32 target_y = entity->tile_y << 6;
-                s32 current_y = motion->y.w.i - 0x20;
+            target_x = entity->tile_x << 6;
+            current_x = motion->x.w.i - 0x20;
 
-                motion->velocity_y.v = ((target_y - current_y) << 15) >> 1;
-            }
+            motion->velocity_x.v = ((target_x - current_x) << 15) >> 1;
+            target_y = entity->tile_y << 6;
+            current_y = motion->y.w.i - 0x20;
+
+            motion->velocity_y.v = ((target_y - current_y) << 15) >> 1;
         }
         timer = body->action_timer - 1;
         body->action_timer = timer;
@@ -1442,6 +1426,7 @@ void advance_entity_fade_effect(ActorRecord *body, ObjectPosition *position, Spr
     u16 timer;
     u8 x;
     u8 y;
+    u8 *facing_frames_2;
 
     state = body->action_phase;
     switch (state) {
@@ -1477,10 +1462,8 @@ void advance_entity_fade_effect(ActorRecord *body, ObjectPosition *position, Spr
         body->unk_A4.halves.low = 0x80;
         body->action_timer = 0;
         direction_index = ((g_game_work.view.camera_rotation.parts.viewAngle + object->facing + 0x100) >> 9) & 7;
-        {
-            u8 *facing_frames = sprite->frameTable;
-            select_sprite_entry(sprite, facing_frames[direction_index], 0);
-        }
+        facing_frames_2 = sprite->frameTable;
+        select_sprite_entry(sprite, facing_frames_2[direction_index], 0);
         body->action_phase++;
         return;
     case 3:
@@ -1502,11 +1485,11 @@ void advance_entity_fade_effect(ActorRecord *body, ObjectPosition *position, Spr
             body->action_timer = (timer << 16) >> 24;
         }
         if ((sprite->frame_index == 2) && (sprite->flags & 0x1000)) {
+            u8 *facing_frames;
+
             direction_index = ((g_game_work.view.camera_rotation.parts.viewAngle + object->facing + 0x100) >> 9) & 7;
-            {
-                u8 *facing_frames = sprite->frameTable;
-                select_sprite_entry(sprite, facing_frames[direction_index], 0);
-            }
+            facing_frames = sprite->frameTable;
+            select_sprite_entry(sprite, facing_frames[direction_index], 0);
         }
         if ((u8)sprite->color.word < 0x11) {
             if ((g_dungeon_status.pending_display_owner) == NODE_HEADER(object)) {
@@ -1558,6 +1541,7 @@ void advance_arachne_status_action(ActorRecord *in_controller, ObjectPosition *i
     void *context = in_context;
     ActorRecord *actor = in_actor;
     s32 state;
+    u8 *direction_anims_2;
 
     state = in_controller->action_phase;
     switch (state) {
@@ -1649,15 +1633,11 @@ void advance_arachne_status_action(ActorRecord *in_controller, ObjectPosition *i
             }
         }
 
-        {
-            u8 *direction_anims;
-
-            direction_anims = arachne_wake_and_fade_direction_frames;
-            sprite->frameTable = direction_anims;
-            select_sprite_entry(sprite,
-                direction_anims[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
-                0);
-        }
+        direction_anims_2 = arachne_wake_and_fade_direction_frames;
+        sprite->frameTable = direction_anims_2;
+        select_sprite_entry(sprite,
+            direction_anims_2[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            0);
 
         sprite = (SpriteFrameState *)((u8 *)sprite + 0x14);
         if (!(*(u16 *)sprite & 0x8000)) {
@@ -1913,6 +1893,14 @@ s32 build_linked_curved_wireframe_grid(ArachneActionEffectBody *node, ObjectPosi
     addr_mask = 0x00FFFFFF;
 
     for (;;) {
+        SVECTOR *point;
+        s32 angle;
+        s32 point_offset;
+        s16 *vertex_depth;
+        s32 *xy;
+        s16 *ring_depth;
+        ObjectNodeHeader *next;
+
         frame.transform.source = &frame.points[0][0];
         frame.transform.destination = &frame.points[0][0];
         frame.transform.rotation.vy = 0;
@@ -1935,29 +1923,23 @@ s32 build_linked_curved_wireframe_grid(ArachneActionEffectBody *node, ObjectPosi
 grid_row:
         col = 7;
 grid_loop:
-        {
-            SVECTOR *point;
-            s32 angle;
-            s32 point_offset;
+        next_node = row * ((8 - effect->expand_ticks_left) << 4);
+        point_base = &frame.points[0][0];
+        point_offset = col << 3;
+        point_offset += row << 6;
+        point = (SVECTOR *)((u8 *)point_base + point_offset);
 
-            next_node = row * ((8 - effect->expand_ticks_left) << 4);
-            point_base = &frame.points[0][0];
-            point_offset = col << 3;
-            point_offset += row << 6;
-            point = (SVECTOR *)((u8 *)point_base + point_offset);
-
-            if (next_node < 0) {
-                next_node += 7;
-            }
-            point->vy = next_node >> 3;
-            angle = col << 9;
-            sin_angle = rsin(angle);
-            point->vx = (sin_angle * rsin(
-                ((s32)((u32)point->vy << 16) >> 12) + 0x800)) >> 18;
-            cos_angle = rcos(angle);
-            point->vz = (cos_angle * rsin(
-                ((s32)((u32)point->vy << 16) >> 12) + 0x800)) >> 18;
+        if (next_node < 0) {
+            next_node += 7;
         }
+        point->vy = next_node >> 3;
+        angle = col << 9;
+        sin_angle = rsin(angle);
+        point->vx = (sin_angle * rsin(
+            ((s32)((u32)point->vy << 16) >> 12) + 0x800)) >> 18;
+        cos_angle = rcos(angle);
+        point->vz = (cos_angle * rsin(
+            ((s32)((u32)point->vy << 16) >> 12) + 0x800)) >> 18;
         col--;
         if (col >= 0) {
             goto grid_loop;
@@ -1972,130 +1954,117 @@ grid_loop:
         frame.transform.rotation_mode = 1;
         transform_rotated_vertices(&frame.transform);
 
-        {
-            s16 *vertex_depth;
-            s32 *xy;
+        func_80065770((frame.points), screen_xy, vertex_depths, transform_work, transform_work, frame.transform.count);
+        row = 0x38;
+        vertical_xy_row = screen_xy + 56;
+        vertical_depth_row = vertex_depths + 56;
+        while (row > 0) {
+            col = 7;
+            xy = vertical_xy_row + 7;
+            vertex_depth = vertical_depth_row + 7;
+            while (col >= 0) {
+                ot_index = (vertex_depth[0] +
+                    vertex_depth[-8]) >> 3;
+                if ((u32)ot_index < 0x1E0) {
+                    display = display_root->draw_buffer;
+                    line = display->packetCursor;
+                    display->packetCursor = line + 1;
 
-            func_80065770((frame.points), screen_xy, vertex_depths, transform_work, transform_work, frame.transform.count);
-            row = 0x38;
-            vertical_xy_row = screen_xy + 56;
-            vertical_depth_row = vertex_depths + 56;
-            while (row > 0) {
-                col = 7;
-                xy = vertical_xy_row + 7;
-                vertex_depth = vertical_depth_row + 7;
-                while (col >= 0) {
-                    ot_index = (vertex_depth[0] +
-                        vertex_depth[-8]) >> 3;
-                    if ((u32)ot_index < 0x1E0) {
-                        display = display_root->draw_buffer;
-                        line = display->packetCursor;
-                        display->packetCursor = line + 1;
+                    display = display_root->draw_buffer;
+                    tpage = display->packetCursor;
+                    display->packetCursor = tpage + 1;
 
-                        display = display_root->draw_buffer;
-                        tpage = display->packetCursor;
-                        display->packetCursor = tpage + 1;
+                    SetDrawMode(tpage, 0, 0,(u16)(((u16)GetTPage(0, 1, 0, 0))), 0);
 
-                        SetDrawMode(tpage, 0, 0,(u16)(((u16)GetTPage(0, 1, 0, 0))), 0);
+                    line->color0 = effect->color.u32;
+                    line->color1 = effect->color.u32;
+                    SetLineG2(line);
+                    SetSemiTrans(line, 1);
 
-                        line->color0 = effect->color.u32;
-                        line->color1 = effect->color.u32;
-                        SetLineG2(line);
-                        SetSemiTrans(line, 1);
+                    line->xy0 = xy[0];
+                    line->xy1 = xy[-8];
 
-                        line->xy0 = xy[0];
-                        line->xy1 = xy[-8];
+                    line->tag = (line->tag & 0xFF000000) |
+                        ((*(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE))) & addr_mask);
+                    (*(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE))) =
+                        ((*(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE))) & 0xFF000000) |
+                        ((u32)line & addr_mask);
 
-                        line->tag = (line->tag & 0xFF000000) |
-                            ((*(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE))) & addr_mask);
-                        (*(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE))) =
-                            ((*(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE))) & 0xFF000000) |
-                            ((u32)line & addr_mask);
-
-                        tpage->tag = (tpage->tag & 0xFF000000) |
-                            ((*(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE))) & addr_mask);
-                        (*(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE))) =
-                            ((*(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE))) & 0xFF000000) |
-                            ((u32)tpage & addr_mask);
-                    }
-                    xy--;
-                    vertex_depth--;
-                    col--;
+                    tpage->tag = (tpage->tag & 0xFF000000) |
+                        ((*(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE))) & addr_mask);
+                    (*(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE))) =
+                        ((*(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE))) & 0xFF000000) |
+                        ((u32)tpage & addr_mask);
                 }
-                vertical_depth_row -= 8;
-                vertical_xy_row -= 8;
-                row -= 8;
+                xy--;
+                vertex_depth--;
+                col--;
             }
+            vertical_depth_row -= 8;
+            vertical_xy_row -= 8;
+            row -= 8;
         }
 
-        {
-            s16 *ring_depth;
+        row = 0x30;
+        xy_row = screen_xy + 48;
+        ring_depth_row = vertex_depths + 48;
+        while (row > 0) {
+            depth_base = ring_depth_row;
+            ring_xy = xy_row + 7;
+            xy_base = xy_row;
+            col = 7;
+            ring_depth = ring_depth_row + 7;
+            while (col >= 0) {
+                s32 next_col = (col + 1) & 7;
+                ot_index = (ring_depth[0] +
+                    depth_base[next_col]) >> 3;
+                if ((u32)ot_index < 0x1E0) {
+                    display = display_root->draw_buffer;
+                    line = display->packetCursor;
+                    display->packetCursor = line + 1;
 
-            row = 0x30;
-            xy_row = screen_xy + 48;
-            ring_depth_row = vertex_depths + 48;
-            while (row > 0) {
-                depth_base = ring_depth_row;
-                ring_xy = xy_row + 7;
-                xy_base = xy_row;
-                col = 7;
-                ring_depth = ring_depth_row + 7;
-                while (col >= 0) {
-                    s32 next_col = (col + 1) & 7;
-                    ot_index = (ring_depth[0] +
-                        depth_base[next_col]) >> 3;
-                    if ((u32)ot_index < 0x1E0) {
-                        display = display_root->draw_buffer;
-                        line = display->packetCursor;
-                        display->packetCursor = line + 1;
+                    display = display_root->draw_buffer;
+                    tpage = display->packetCursor;
+                    display->packetCursor = tpage + 1;
 
-                        display = display_root->draw_buffer;
-                        tpage = display->packetCursor;
-                        display->packetCursor = tpage + 1;
+                    SetDrawMode(tpage, 0, 0,(u16)(((u16)GetTPage(0, 1, 0, 0))), 0);
 
-                        SetDrawMode(tpage, 0, 0,(u16)(((u16)GetTPage(0, 1, 0, 0))), 0);
+                    line->color0 = effect->color.u32;
+                    line->color1 = effect->color.u32;
+                    SetLineG2(line);
+                    SetSemiTrans(line, 1);
 
-                        line->color0 = effect->color.u32;
-                        line->color1 = effect->color.u32;
-                        SetLineG2(line);
-                        SetSemiTrans(line, 1);
+                    line->xy0 = ring_xy[0];
+                    line->xy1 = xy_base[next_col];
 
-                        line->xy0 = ring_xy[0];
-                        line->xy1 = xy_base[next_col];
+                    line->tag = (line->tag & 0xFF000000) |
+                        ((*(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE))) & addr_mask);
+                    (*(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE))) =
+                        ((*(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE))) & 0xFF000000) |
+                        ((u32)line & addr_mask);
 
-                        line->tag = (line->tag & 0xFF000000) |
-                            ((*(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE))) & addr_mask);
-                        (*(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE))) =
-                            ((*(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE))) & 0xFF000000) |
-                            ((u32)line & addr_mask);
-
-                        tpage->tag = (tpage->tag & 0xFF000000) |
-                            ((*(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE))) & addr_mask);
-                        (*(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE))) =
-                            ((*(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE))) & 0xFF000000) |
-                            ((u32)tpage & addr_mask);
-                    }
-                    ring_xy--;
-                    ring_depth--;
-                    col--;
+                    tpage->tag = (tpage->tag & 0xFF000000) |
+                        ((*(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE))) & addr_mask);
+                    (*(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE))) =
+                        ((*(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE))) & 0xFF000000) |
+                        ((u32)tpage & addr_mask);
                 }
-                xy_row -= 8;
-                ring_depth_row -= 8;
-                row -= 8;
+                ring_xy--;
+                ring_depth--;
+                col--;
             }
+            xy_row -= 8;
+            ring_depth_row -= 8;
+            row -= 8;
         }
 
-        {
-            ObjectNodeHeader *next;
-
-            next_node = (s32)NODE_HEADER(node)->chain_next;
-            if (next_node == 0) {
-                break;
-            }
-            next = (ObjectNodeHeader *)next_node;
-            node = NODE_BODY(next);
-            next_node = (s32)next->position;
+        next_node = (s32)NODE_HEADER(node)->chain_next;
+        if (next_node == 0) {
+            break;
         }
+        next = (ObjectNodeHeader *)next_node;
+        node = NODE_BODY(next);
+        next_node = (s32)next->position;
     }
     return 0;
 }
@@ -2127,6 +2096,7 @@ s32 project_arachne_sprite_chain(void *initial_payload, ObjectPosition *entry_da
 /* Transforms line endpoints and queues colored line and drawing-mode packets at the adjusted depth. */
 void transform_and_queue_line_packets(ArachneLineSegmentBody *endpoints, ObjectPosition *position, SpriteFrameState *render_params, s16 depth_bias)
 {
+    GpuContext *draw_context;
     FlatLinePacket *line_packet;
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     DR_MODE *draw_packet;
@@ -2227,21 +2197,18 @@ void transform_and_queue_line_packets(ArachneLineSegmentBody *endpoints, ObjectP
         line_packet->color.c.code = line_code;
     }
 
-    {
-        GpuContext *draw_context;
-        line_packet->tag.addr = ((GpuLinkTag *)&scratch->ordering_table[scratch->ot_index])->addr;
-        ((GpuLinkTag *)&scratch->ordering_table[scratch->ot_index])->addr = (u32)line_packet;
+    line_packet->tag.addr = ((GpuLinkTag *)&scratch->ordering_table[scratch->ot_index])->addr;
+    ((GpuLinkTag *)&scratch->ordering_table[scratch->ot_index])->addr = (u32)line_packet;
 
-        draw_context = work_base->draw_buffer;
-        draw_packet = draw_context->packetCursor;
-        draw_context->packetCursor = draw_packet + 1;
-        SetDrawMode(draw_packet, 0, 0, (u16)GetTPage(0, 1, 0, 0), 0);
+    draw_context = work_base->draw_buffer;
+    draw_packet = draw_context->packetCursor;
+    draw_context->packetCursor = draw_packet + 1;
+    SetDrawMode(draw_packet, 0, 0, (u16)GetTPage(0, 1, 0, 0), 0);
 
-        ((GpuLinkTag *)draw_packet)->addr = ((GpuLinkTag *)&scratch->ordering_table[scratch->ot_index])->addr;
-        ((GpuLinkTag *)&scratch->ordering_table[scratch->ot_index])->addr = (u32)draw_packet;
+    ((GpuLinkTag *)draw_packet)->addr = ((GpuLinkTag *)&scratch->ordering_table[scratch->ot_index])->addr;
+    ((GpuLinkTag *)&scratch->ordering_table[scratch->ot_index])->addr = (u32)draw_packet;
 
-        PopMatrix();
-    }
+    PopMatrix();
 }
 
 /* Traverses linked effect nodes and projects each node's line endpoints into render packets. */
@@ -2387,7 +2354,6 @@ void build_animated_spherical_wireframe(WireframeSphereBody *effect, ObjectPosit
         }
         }
     } else {
-        {
         s16 *angle_base;
         s32 angle_limit;
         scale = 0x1E;
@@ -2424,7 +2390,6 @@ void build_animated_spherical_wireframe(WireframeSphereBody *effect, ObjectPosit
         effect->angular_progress = closing_progress;
         if ((s16) closing_progress >= 0x800) {
             effect->angular_progress = 0x800U;
-        }
         }
     }
     for (meridian = 0; meridian < 6; meridian++) {
@@ -2464,32 +2429,30 @@ void build_animated_spherical_wireframe(WireframeSphereBody *effect, ObjectPosit
         }
     }
     for (sector = 1; sector < 9; sector++) {
+        s32 signed_outer;
+        s32 scaled_outer;
+
         meridian = 0;
-        {
-            s32 signed_outer;
-            s32 scaled_outer;
-            signed_outer = sector;
-            scaled_outer = (signed_outer << 3) + signed_outer;
-            vertex_base_or_offset = scaled_outer << 2;
-        }
+        signed_outer = sector;
+        scaled_outer = (signed_outer << 3) + signed_outer;
+        vertex_base_or_offset = scaled_outer << 2;
         for (; meridian < 6; meridian++) {
             ring_object = allocate_flagged_object_node(0x212);
             if (ring_object != NULL) {
+                u16 object_flags;
+                s32 object_width;
+
                 meridian_line = NODE_BODY(ring_object);
                 meridian_line->ticks = 1;
                 meridian_line->unk_1C = 1;
                 ring_object->update_callback = count_down_lifetime_and_flag_removal;
                 register_node(ring_object, &queue_line_packets_for_node_chain);
                 ring_render = ring_object->sprite;
-                {
-                    u16 object_flags;
-                    s32 object_width;
-                    object_flags = ring_render->flags;
-                    object_width = 0x20;
-                    ring_render->tpage_abr = object_width;
-                    object_flags |= 0xC;
-                    ring_render->flags = object_flags;
-                }
+                object_flags = ring_render->flags;
+                object_width = 0x20;
+                ring_render->tpage_abr = object_width;
+                object_flags |= 0xC;
+                ring_render->flags = object_flags;
                 ring_origin = ring_object->position;
                 ring_origin->x.v = (s32) object_origin->x.v;
                 ring_origin->y.v = (s32) object_origin->y.v;
@@ -2518,15 +2481,13 @@ void build_animated_spherical_wireframe(WireframeSphereBody *effect, ObjectPosit
             }
         }
     }
-    {
-        remaining_ticks = effect->ticks_remaining - 1;
-        effect->ticks_remaining = remaining_ticks;
-        if ((remaining_ticks << 0x10) <= 0) {
-            NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
-        }
-        return;
+    remaining_ticks = effect->ticks_remaining - 1;
+    effect->ticks_remaining = remaining_ticks;
+    if ((remaining_ticks << 0x10) <= 0) {
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
+        object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
     }
+    return;
 }
 
 /* Creates a gray spherical wireframe effect offset vertically from the supplied position. */
@@ -2644,6 +2605,7 @@ void advance_effect_sequence_and_restore_actor(ActorRecord *sequence, ObjectPosi
     u16 next_timer;
     s32 next_state;
     s16 effect_index;
+    u8 *facing_frames;
 
     state = sequence->action_phase;
     switch (state) {
@@ -2773,12 +2735,10 @@ store_next_state:
         sequence->action_phase++;
         actor->target->facing = actor->facing;
         effect_sprite = NODE_HEADER((actor->target))->sprite;
-        {
-            u8 *facing_frames = effect_sprite->frameTable;
-            select_indirect_table_entry(effect_sprite, facing_frames[
-                          ((g_game_work.view.camera_rotation.parts.viewAngle + actor->target->facing + 0x100) >> 9) & 7],
-                          effect_sprite->frame_index);
-        }
+        facing_frames = effect_sprite->frameTable;
+        select_indirect_table_entry(effect_sprite, facing_frames[
+                      ((g_game_work.view.camera_rotation.parts.viewAngle + actor->target->facing + 0x100) >> 9) & 7],
+                      effect_sprite->frame_index);
         effect_sprite->flags &= 0xFFFE;
 
     case 8:

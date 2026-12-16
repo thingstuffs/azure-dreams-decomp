@@ -198,6 +198,9 @@ void render_actor_sprite_parts(void *unused, MovingPosition *position, SpriteFra
         scratch->unk_24.unk_24_u16 = (u16) sprite->flags;
         for (;;) {
             if (!(part->unk_00 & 0x20)) {
+                void *projection_data;
+                s32 *projection;
+
                 part_u = part->unk_08;
                 scratch->unk_08 = (u32) part_u;
                 part_width = part->unk_0A;
@@ -251,14 +254,12 @@ void render_actor_sprite_parts(void *unused, MovingPosition *position, SpriteFra
                     scratch->unk_8A = edge_y;
                     scratch->unk_82 = edge_y;
                 }
-                {
-                    void *projection_data = scratch;
-                    s32 *projection = projection_data;
+                projection_data = scratch;
+                projection = projection_data;
 
-                    RotTransPers4((u8 *)scratch + 0x70, (u8 *)scratch + 0x78, (u8 *)scratch + 0x80, (u8 *)scratch + 0x88,
-                        projection + 0xF0 / 4, projection + 0xF4 / 4, projection + 0xF8 / 4, projection + 0xFC / 4,
-                        projection + 0x90 / 4, projection + 0x94 / 4);
-                }
+                RotTransPers4((u8 *)scratch + 0x70, (u8 *)scratch + 0x78, (u8 *)scratch + 0x80, (u8 *)scratch + 0x88,
+                    projection + 0xF0 / 4, projection + 0xF4 / 4, projection + 0xF8 / 4, projection + 0xFC / 4,
+                    projection + 0x90 / 4, projection + 0x94 / 4);
                 packet->x0 = (u16) (scratch->unk_F0 + scratch->unk_B8);
                 packet->y0 = (u16) (scratch->unk_F2 + scratch->unk_BA);
                 packet->x1 = (u16) (scratch->unk_F4 + scratch->unk_B8);

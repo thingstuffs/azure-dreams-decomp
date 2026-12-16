@@ -553,12 +553,8 @@ s32 check_directional_move_and_terrain(u32 move_flags, SpriteFrameState *sprite,
                     if (result != 0) {
                         y_or_direction = direction;
                         collision_out = &collision.value;
-                        {
-                            u16 *pa = &direction_x_offsets[step_index];
-                            u16 *pb = &direction_y_offsets[step_index];
-                            target_x = *pa + coord_work_2;
-                            coord_work = *pb + center_y;
-                        }
+                        target_x = direction_x_offsets[step_index] + coord_work_2;
+                        coord_work = direction_y_offsets[step_index] + center_y;
                         get_offset_map_cell_value_and_flags(sprite_or_height->tile_x, sprite_or_height->tile_y,
                                      y_or_direction, collision_out);
                         if ((collision.value & 0x8002) != 0) {
@@ -580,13 +576,11 @@ s32 check_directional_move_and_terrain(u32 move_flags, SpriteFrameState *sprite,
                     if (collision.value & 0x3300) {
                         target_x &= 0xFFFF;
                         if (collision.value & 0x40) {
-                            {
-                                u16 sample_x;
-                                sample_x = target_x;
-                                target_y_u16 = coord_work & 0xFFFF;
-                                sprite_or_height = (SpriteFrameState *)(sample_terrain_surface_height(
-                                    sample_x, target_y_u16, height - height_offset));
-                            }
+                            u16 sample_x;
+                            sample_x = target_x;
+                            target_y_u16 = coord_work & 0xFFFF;
+                            sprite_or_height = (SpriteFrameState *)(sample_terrain_surface_height(
+                                sample_x, target_y_u16, height - height_offset));
                             tile_coord = target_x >> 6;
                             y_or_direction = target_y_u16 >> 6;
                             target_height = (s16)((s32)sprite_or_height);
@@ -803,12 +797,10 @@ s32 measure_directional_stopping_distance(u32 direction_flags, ObjectPosition *o
                 tile_x += (u16)dir_step_x[direction];
                 tile_y += (u16)dir_step_y[direction];
                 if (tile_flags & 0x3300) {
-                    {
-                        ActorRecord *world;
+                    ActorRecord *world;
 
-                        world = dungeon_actor_ring_anchor;
-                        occupant = tile_finder_words(world, tile_x & 0xFFFF, tile_y & 0xFFFF, world->ground_height);
-                    }
+                    world = dungeon_actor_ring_anchor;
+                    occupant = tile_finder_words(world, tile_x & 0xFFFF, tile_y & 0xFFFF, world->ground_height);
                     if (occupant != NULL) {
                         if (occupant->species == 0x1F) {
                             if (!(occupant->flags1C & 0x228)) {

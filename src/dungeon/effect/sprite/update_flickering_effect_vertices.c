@@ -45,6 +45,9 @@ void run_ground_trail_projectile(GroundTrailSpell *spell, ObjectPosition *motion
     s32 end_x;
     s32 coord_y;
     u16 duration;
+    SpriteFrameState *tile_data_4;
+    s32 search_mode;
+    SpriteFrameState *tile_data_2;
     state_obj = spell;
     source = source_data;
     actor = state_obj->spell.caster;
@@ -71,32 +74,24 @@ void run_ground_trail_projectile(GroundTrailSpell *spell, ObjectPosition *motion
     if (!(*state_obj->spell.context & 0x80)) {
         return;
     }
-    {
-        SpriteFrameState *tile_data;
-        s32 search_mode;
-        start_y = (s16)get_spell_range(3);
-        search_mode = start_y << 0x10;
-        tile_data = actor_data;
-        end_x = tile_data->tile_x;
-        target = scan_actor_along_heading(actor, end_x, tile_data->tile_y,
-                                                    actor->facing, search_mode >> 0x10);
-    }
+    start_y = (s16)get_spell_range(3);
+    search_mode = start_y << 0x10;
+    tile_data_4 = actor_data;
+    end_x = tile_data_4->tile_x;
+    target = scan_actor_along_heading(actor, end_x, tile_data_4->tile_y,
+                                                actor->facing, search_mode >> 0x10);
     actor->target = target;
     if (target == 0) {
+        SpriteFrameState *tile_data_3;
+
         distance_or_script = 0;
         offset_y = 0;
         offset_x = 0;
         do {
-            {
-                SpriteFrameState *tile_data = actor_data;
-                s32 tile_left;
-                s32 tile_left_2;
-                s32 tile_top;
-                tile_left_2 = (tile_data->tile_x + offset_x) << 6;
-                coord_x = tile_left_2 + 0x20;
-                tile_top = (tile_data->tile_y + offset_y) << 6;
-                coord_y = tile_top + 0x20;
-            }
+            SpriteFrameState *tile_data = actor_data;
+            s32 tile_left;
+            coord_x = ((tile_data->tile_x + offset_x) << 6) + 0x20;
+            coord_y = ((tile_data->tile_y + offset_y) << 6) + 0x20;
             effect = (ObjectNodeHeader *)(unsigned long)(coord_x & 0xFFFF);
             if ((check_enabled_neighbor_height((u32)effect, (u16)coord_y, (s16)sample_terrain_surface_height((u32)effect, (u16)coord_y, -0x400),
                 actor->facing, actor->target) << 0x10) != 0) {
@@ -106,11 +101,9 @@ void run_ground_trail_projectile(GroundTrailSpell *spell, ObjectPosition *motion
             offset_y += step_y;
             offset_x += step_x;
         } while (distance_or_script < 2);
-        {
-            SpriteFrameState *tile_data = actor_data;
-            actor->target_tile_x = (u8) (tile_data->tile_x + (step_x * distance_or_script));
-            actor->target_tile_y = (u8) (tile_data->tile_y + (step_y * distance_or_script));
-        }
+        tile_data_3 = actor_data;
+        actor->target_tile_x = (u8) (tile_data_3->tile_x + (step_x * distance_or_script));
+        actor->target_tile_y = (u8) (tile_data_3->tile_y + (step_y * distance_or_script));
     } else {
         target_data = NODE_HEADER(target)->sprite;
         actor->target_tile_x = (u8) target_data->tile_x;
@@ -121,17 +114,14 @@ void run_ground_trail_projectile(GroundTrailSpell *spell, ObjectPosition *motion
             }
         }
     }
-    {
-        SpriteFrameState *tile_data;
 
-        tile_data = actor_data;
-        end_x = actor->target_tile_x;
-        abs_y = actor->target_tile_y;
-        phase = tile_data->tile_x;
-        start_y = tile_data->tile_y;
-        coord_x = end_x - phase;
-        coord_y = abs_y - start_y;
-    }
+    tile_data_2 = actor_data;
+    end_x = actor->target_tile_x;
+    abs_y = actor->target_tile_y;
+    phase = tile_data_2->tile_x;
+    start_y = tile_data_2->tile_y;
+    coord_x = end_x - phase;
+    coord_y = abs_y - start_y;
     distance_or_script = abs(coord_x);
     abs_y = coord_y;
     abs_y = abs(abs_y);
@@ -296,6 +286,8 @@ void update_flickering_effect_vertices(GroundTrailParticle *obj)
     }
 
     if (obj->state < 2) {
+        VertexTransformRequest *packet_ptr;
+
         obj->dz += 0x1700;
         obj->z.v += obj->dz;
 
@@ -339,15 +331,13 @@ void update_flickering_effect_vertices(GroundTrailParticle *obj)
         packet.translation.vy = obj->y.w.i
         + (rsin((s16)obj->angle2
             + (obj->z.w.i << 4)) >> 8);
-        {
-            VertexTransformRequest *packet_ptr = &packet;
-            z_offset = (u16)obj->z.w.i;
-            packet_height = obj->height + (z_offset << 1);
-            packet.translation.vz = packet_height;
-            packet.count = 4;
-            packet.rotation_mode = 0;
-            transform_rotated_vertices(packet_ptr);
-        }
+        packet_ptr = &packet;
+        z_offset = (u16)obj->z.w.i;
+        packet_height = obj->height + (z_offset << 1);
+        packet.translation.vz = packet_height;
+        packet.count = 4;
+        packet.rotation_mode = 0;
+        transform_rotated_vertices(packet_ptr);
         return;
     }
 
@@ -355,14 +345,12 @@ void update_flickering_effect_vertices(GroundTrailParticle *obj)
     obj->color.c.g -= obj->color.c.g >> 2;
     obj->color.c.b -= obj->color.c.b >> 2;
     if ((s16)obj->timer < 10) {
-        {
-            DungeonFinalView *vertex_view = (DungeonFinalView *)obj;
-            height_or_index = 3;
-            do {
-                vertex_view->block.v[height_or_index].x += obj->dx.w.i;
-                vertex_view->block.v[height_or_index].y += obj->dy.w.i;
-            } while (--height_or_index >= 0);
-        }
+        DungeonFinalView *vertex_view = (DungeonFinalView *)obj;
+        height_or_index = 3;
+        do {
+            vertex_view->block.v[height_or_index].x += obj->dx.w.i;
+            vertex_view->block.v[height_or_index].y += obj->dy.w.i;
+        } while (--height_or_index >= 0);
     }
 }
 

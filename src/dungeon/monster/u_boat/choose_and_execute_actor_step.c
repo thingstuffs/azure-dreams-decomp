@@ -216,6 +216,9 @@ void choose_and_execute_actor_step(ActorRecord *work_data, ObjectPosition *actio
 
         call_result = check_directional_move_and_terrain((s16)candidate_angle, position, actor, 0x20);
         if ((call_result << 16) > 0) {
+            s8 position_x;
+            s16 *table;
+
             if (attempt >= 3) {
                 work_value = limit_turn;
                 if (work_value != 0) {
@@ -245,18 +248,13 @@ void choose_and_execute_actor_step(ActorRecord *work_data, ObjectPosition *actio
                 update_map_cell_flags_with_item_limit(old_x, old_y, tile_mask);
             }
 
-            {
-                s8 position_x;
-                s16 *table;
-
-                direction_offset = (actor->facing >> 9) & 7;
-                position_x = position->tile_x;
-                table = dir_step_x;
-                table += direction_offset;
-                position_x += *table;
-                position->tile_x = position_x;
-                position->tile_y += dir_step_y[direction_offset];
-            }
+            direction_offset = (actor->facing >> 9) & 7;
+            position_x = position->tile_x;
+            table = dir_step_x;
+            table += direction_offset;
+            position_x += *table;
+            position->tile_x = position_x;
+            position->tile_y += dir_step_y[direction_offset];
 
             if ((call_result << 16) == 0) {
                 s32 new_x;

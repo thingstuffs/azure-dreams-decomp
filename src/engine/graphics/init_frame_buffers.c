@@ -13,6 +13,7 @@
 /* Initializes frame data and ordering tables, then enables display output. */
 void init_frame_buffers(void)
 {
+    GpuContext *frame_data;
     u8 *buffer_base;
 
     runtime_dispatch_state.status_flags |= 1;
@@ -26,10 +27,8 @@ void init_frame_buffers(void)
     g_game_work.draw_buffer = upper_draw_context;
     ClearOTagR(upper_draw_context->orderTag, 0x218);
     ClearOTagR(alternate_frame_ordering_table.ot, 0x218);
-    {
-        GpuContext *frame_data = g_game_work.draw_buffer;
-        frame_data->packetCursor = frame_data->packets;
-    }
+    frame_data = g_game_work.draw_buffer;
+    frame_data->packetCursor = frame_data->packets;
     SetDispMask(1);
     clear_vram_row_upload_cache();
     set_scene_phase_callback((s32)begin_scene_dispatch_resource_loading);

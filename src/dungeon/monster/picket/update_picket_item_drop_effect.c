@@ -12,6 +12,8 @@ void update_picket_item_drop_effect(PicketItemDropBody *drop, ObjectPosition *mo
     s32 next_height;
     u16 timer;
     u16 next_scale;
+    s32 target_x;
+    s32 current_x;
 
     state = drop->phase;
     switch (state) {
@@ -24,15 +26,10 @@ void update_picket_item_drop_effect(PicketItemDropBody *drop, ObjectPosition *mo
         drop->phase = drop->phase + 1;
 
     case 1:
-    {
-        s32 target_x;
-        s32 current_x;
-
         target_x = drop->tile_x << 6;
         current_x = motion->x.w.i - 0x20;
         motion->x.w.i = (u16)motion->x.w.i +
             ((target_x - current_x) >> 1);
-    }
         z_step = drop->tile_y;
         speed_or_z = motion->velocity_z.v + 0x30000;
         next_height = motion->z.v + speed_or_z;

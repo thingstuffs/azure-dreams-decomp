@@ -803,16 +803,16 @@ ObjectNodeHeader *create_item_render_object(void *parent, void *item, s16 x, s32
 
 /* Removes an entry by shifting subsequent entries down and clearing the final slot. */
 void compact_item_entry_table(s32 entry_index) {
+    GameState *state_2;
+
     for (; entry_index < 19; entry_index++) {
         GameState *state = GAME_STATE;
 
         state->item_list[entry_index] = state->item_list[entry_index + 1];
     }
-    {
-        GameState *state = GAME_STATE;
+    state_2 = GAME_STATE;
 
-        state->item_list[entry_index] = 0;
-    }
+    state_2->item_list[entry_index] = 0;
 }
 #include "dungeon/item/category.h"
 
@@ -925,32 +925,30 @@ void update_dropped_object_motion(DroppedObjectMotionBody *object, register Obje
                 world_page = (DungeonActorPage *)0x800E0000;
                 goto check_completion;
             }
-            {
-                drop_source = object_data->source_actor;
-                drop_heading = drop_source->facing;
-                drop_sprite = NODE_HEADER(drop_source)->sprite;
-                object_data->movement_facing = (s16) drop_heading;
-                drop_direction = (drop_heading >> 9) & 7;
-                tile->tile_x = (u8)(drop_sprite->tile_x + dir_step_x[drop_direction]);
-                tile->tile_y = (u8)(drop_sprite->tile_y + dir_step_y[drop_direction]);
-                set_record_integer_tile_center(motion, tile->tile_x, tile->tile_y);
-                drop_height = effect_height_short((tile->tile_x << 6) | 0x20,
-                    (tile->tile_y << 6) | 0x20, motion->z.w.i);
-                if (drop_height >= 0x201) {
-                    drop_height = (s16) (u16) motion->z.w.i;
-                }
-                place_item_at_valid_floor_position(tile->tile_x, tile->tile_y, drop_height,
-                    tile->source, object->item);
-                NODE_HEADER(object)->flags = (u16) (NODE_HEADER(object)->flags | 0x8000);
-                dungeon_flags = object_flag_block.flags;
-                height = motion->z.w.i;
-                object_flag_block.flags = (s32) (dungeon_flags | 0x8000);
-                motion->z.w.i = effect_height_short((tile->tile_x << 6) | 0x20,
-                    (tile->tile_y << 6) | 0x20, height);
-                emit_scattered_effects_unless_blocked(motion);
-                unlink_entity_node((ActorRecord *)object_data);  /* ring-member view: this body is a live actor-list node (joined by insert_node_before_primary_actor) seen through the callback's own view */
-                return;
+            drop_source = object_data->source_actor;
+            drop_heading = drop_source->facing;
+            drop_sprite = NODE_HEADER(drop_source)->sprite;
+            object_data->movement_facing = (s16) drop_heading;
+            drop_direction = (drop_heading >> 9) & 7;
+            tile->tile_x = (u8)(drop_sprite->tile_x + dir_step_x[drop_direction]);
+            tile->tile_y = (u8)(drop_sprite->tile_y + dir_step_y[drop_direction]);
+            set_record_integer_tile_center(motion, tile->tile_x, tile->tile_y);
+            drop_height = effect_height_short((tile->tile_x << 6) | 0x20,
+                (tile->tile_y << 6) | 0x20, motion->z.w.i);
+            if (drop_height >= 0x201) {
+                drop_height = (s16) (u16) motion->z.w.i;
             }
+            place_item_at_valid_floor_position(tile->tile_x, tile->tile_y, drop_height,
+                tile->source, object->item);
+            NODE_HEADER(object)->flags = (u16) (NODE_HEADER(object)->flags | 0x8000);
+            dungeon_flags = object_flag_block.flags;
+            height = motion->z.w.i;
+            object_flag_block.flags = (s32) (dungeon_flags | 0x8000);
+            motion->z.w.i = effect_height_short((tile->tile_x << 6) | 0x20,
+                (tile->tile_y << 6) | 0x20, height);
+            emit_scattered_effects_unless_blocked(motion);
+            unlink_entity_node((ActorRecord *)object_data);  /* ring-member view: this body is a live actor-list node (joined by insert_node_before_primary_actor) seen through the callback's own view */
+            return;
         } else {
             return;
         }

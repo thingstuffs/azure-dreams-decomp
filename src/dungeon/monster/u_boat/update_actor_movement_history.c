@@ -30,6 +30,9 @@ void update_actor_movement_history(ActorRecord *motion, ObjectPosition *position
     ObjectNodeHeader *history_node;
     signed short history_x;
     s32 history_index;
+    u16 timer_4;
+    u16 timer_3;
+    u16 timer_2;
     angle = object->facing;
     state = motion->unk_B0.parts.phase;
     direction = (angle >> 9) & 7;
@@ -150,54 +153,51 @@ void update_actor_movement_history(ActorRecord *motion, ObjectPosition *position
         if (record->flags & 0x8000) {
             motion->unk_B0.parts.phase = 2;
         } else {
-            {
-                u16 elapsed_ticks = motion->unk_A8;
+            u16 elapsed_ticks;
+            ObjectNodeHeader *history_check;
 
-                motion->unk_A8 = elapsed_ticks + 1;
-                if ((signed short)elapsed_ticks >= 300) {
+            elapsed_ticks = motion->unk_A8;
+
+            motion->unk_A8 = elapsed_ticks + 1;
+            if ((signed short)elapsed_ticks >= 300) {
+                motion->unk_B0.parts.phase = 3;
+                motion->unk_B0.parts.step = 0;
+                goto state3_test;
+            }
+
+            history_check = motion->unk_AC.address;
+
+            if (history_check != 0) {
+                history_base = NODE_BODY(history_check);
+                if ((history_base->history[1].x != 0 ||
+                     history_base->history[1].y != 0) &&
+                    history_base->history[0].x == position->x.w.i &&
+                    history_base->history[0].y == position->y.w.i) {
                     motion->unk_B0.parts.phase = 3;
                     motion->unk_B0.parts.step = 0;
                     goto state3_test;
                 }
-            }
 
-            {
-                ObjectNodeHeader *history_check = motion->unk_AC.address;
+                history_load = (unsigned long)motion->unk_AC.address;
 
-                if (history_check != 0) {
-                    history_base = NODE_BODY(history_check);
-                    if ((history_base->history[1].x != 0 ||
-                         history_base->history[1].y != 0) &&
-                        history_base->history[0].x == position->x.w.i &&
-                        history_base->history[0].y == position->y.w.i) {
-                        motion->unk_B0.parts.phase = 3;
-                        motion->unk_B0.parts.step = 0;
-                        goto state3_test;
-                    }
+                if (history_load != 0) {
+                    history_node = (ObjectNodeHeader *)history_load;
 
-                    {
-                        history_load = (unsigned long)motion->unk_AC.address;
-
-                        if (history_load != 0) {
-                            history_node = (ObjectNodeHeader *)history_load;
-
-                            history_base = NODE_BODY(history_node);
-                            history_x = history_base->history[1].x;
-                            if (history_x != 0 ||
-                                (history_load = history_base->history[1].y) != 0) {
-                                history_index = 2;
-                                history_base = NODE_BODY(history_node);
-                                do {
-                                    if (history_x == history_base->history[history_index].x &&
-                                        history_base->history[1].y == history_base->history[history_index].y) {
-                                        motion->unk_B0.parts.phase = 3;
-                                        motion->unk_B0.parts.step = 0;
-                                        goto state3_test;
-                                    }
-                                    history_index++;
-                                } while (history_index < 6);
+                    history_base = NODE_BODY(history_node);
+                    history_x = history_base->history[1].x;
+                    if (history_x != 0 ||
+                        (history_load = history_base->history[1].y) != 0) {
+                        history_index = 2;
+                        history_base = NODE_BODY(history_node);
+                        do {
+                            if (history_x == history_base->history[history_index].x &&
+                                history_base->history[1].y == history_base->history[history_index].y) {
+                                motion->unk_B0.parts.phase = 3;
+                                motion->unk_B0.parts.step = 0;
+                                goto state3_test;
                             }
-                        }
+                            history_index++;
+                        } while (history_index < 6);
                     }
                 }
             }
@@ -268,6 +268,7 @@ state1_case2:
 
                 case 1:
                 {
+                    ObjectNodeHeader *history_copy;
                     u16 timer;
 
                     (position->x.w.i) = actor_direction_step_pairs[direction].x * 16 + (((u16)(position->x.w.i)));
@@ -279,20 +280,18 @@ state1_case2:
                         break;
                     }
 
-                    {
-                        ObjectNodeHeader *history_copy = motion->unk_AC.address;
+                    history_copy = motion->unk_AC.address;
 
-                        if (history_copy != 0) {
-                            history_base = NODE_BODY(history_copy);
-                            for (history_index = 5; history_index >= 2; history_index--) {
-                                history_base->history[history_index].x =
-                                    history_base->history[history_index - 1].x;
-                                history_base->history[history_index].y =
-                                    history_base->history[history_index - 1].y;
-                            }
-                            history_base->history[1].x = (((u16)(position->x.w.i)));
-                            history_base->history[1].y = (((u16)(position->y.w.i)));
+                    if (history_copy != 0) {
+                        history_base = NODE_BODY(history_copy);
+                        for (history_index = 5; history_index >= 2; history_index--) {
+                            history_base->history[history_index].x =
+                                history_base->history[history_index - 1].x;
+                            history_base->history[history_index].y =
+                                history_base->history[history_index - 1].y;
                         }
+                        history_base->history[1].x = (((u16)(position->x.w.i)));
+                        history_base->history[1].y = (((u16)(position->y.w.i)));
                     }
 
                     saved_angle = (u16)(object->facing);
@@ -387,14 +386,12 @@ state3_test:
         }
 
         case 1:
-        {
-            u16 timer = motion->action_timer;
+            timer_4 = motion->action_timer;
 
-            motion->action_timer = timer - 1;
-            if ((timer << 16) > 0) {
+            motion->action_timer = timer_4 - 1;
+            if ((timer_4 << 16) > 0) {
                 break;
             }
-        }
             motion->unk_B0.parts.step++;
             break;
 
@@ -405,28 +402,24 @@ state3_test:
             break;
 
         case 3:
-        {
-            u16 timer = motion->action_timer;
+            timer_3 = motion->action_timer;
 
-            motion->action_timer = timer - 1;
-            if ((timer << 16) > 0) {
+            motion->action_timer = timer_3 - 1;
+            if ((timer_3 << 16) > 0) {
                 break;
             }
-        }
 
             motion->action_timer = 20;
             motion->unk_B0.parts.step++;
             break;
 
         case 4:
-        {
-            u16 timer = motion->action_timer;
+            timer_2 = motion->action_timer;
 
-            motion->action_timer = timer - 1;
-            if ((timer << 16) > 0) {
+            motion->action_timer = timer_2 - 1;
+            if ((timer_2 << 16) > 0) {
                 break;
             }
-        }
             object->facing = (object->facing & (0xFC00));
             motion->action_phase++;
             record->flags |= 0x80;

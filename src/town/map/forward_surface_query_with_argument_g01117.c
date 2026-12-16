@@ -577,128 +577,119 @@ u16 query_z;
     scratch->scan.start_row = scan_z;
     scratch->scan.outer_offset = 0;
     while (scratch->scan.outer_count < 2) {
-        {
-            s16 next_z = scratch->scan.start_row + scratch->scan.outer_offset;
+        s16 next_z = scratch->scan.start_row + scratch->scan.outer_offset;
 
-            scan_z = next_z;
-            if (scratch->scan.y_step >= 0) {
-                if (next_z >= town_map_row_extent) {
-                    break;
-                }
-            } else if (next_z < 0) {
+        scan_z = next_z;
+        if (scratch->scan.y_step >= 0) {
+            if (next_z >= town_map_row_extent) {
                 break;
             }
+        } else if (next_z < 0) {
+            break;
         }
 
         scratch->scan.inner_count = 0;
         scratch->scan.inner_offset = 0;
         scratch->query.y = scratch->query.base_y - scratch->scan.outer_offset;
         while (scratch->scan.inner_count < 2) {
-            {
-                s16 next_x = scratch->scan.start_column + scratch->scan.inner_offset;
+            s16 next_x;
+            s16 tile_x;
+            u16 tile_index;
+            s32 signed_x;
+            s32 shifted_x;
 
-                scan_x = next_x;
-                if (scratch->scan.x_step >= 0) {
-                    if (next_x >= town_map_column_extent) {
-                        break;
-                    }
-                } else if (next_x < 0) {
+            next_x = scratch->scan.start_column + scratch->scan.inner_offset;
+
+            scan_x = next_x;
+            if (scratch->scan.x_step >= 0) {
+                if (next_x >= town_map_column_extent) {
                     break;
                 }
+            } else if (next_x < 0) {
+                break;
             }
 
-            {
-                s16 tile_x;
-                u16 tile_index;
-                s32 signed_x;
-                s32 shifted_x;
+            shifted_x = (s32)((u32)(u16)scan_x << 16);
+            signed_x = shifted_x >> 16;
+            tile_x = map->maskX & (signed_x / 64);
+            scratch->lookup.index = tile_x;
+            tile_index = tile_x +
+                ((s16)(map->maskY & (scan_z / 64)) << map->shiftX);
+            scratch->lookup.index = tile_index;
 
-                shifted_x = (s32)((u32)(u16)scan_x << 16);
-                signed_x = shifted_x >> 16;
-                tile_x = map->maskX & (signed_x / 64);
-                scratch->lookup.index = tile_x;
-                tile_index = tile_x +
-                    ((s16)(map->maskY & (scan_z / 64)) << map->shiftX);
-                scratch->lookup.index = tile_index;
+            if (tiles[scratch->lookup.index] != 0) {
+                TownIndexedSurfaceCell *cell;
+                u16 tile_value;
+                s32 vertex_delta;
 
-                if (tiles[scratch->lookup.index] != 0) {
-                    TownIndexedSurfaceCell *cell;
-                    u16 tile_value;
-                    s32 vertex_delta;
+                scratch->query.search.inner_offset = scratch->scan.inner_offset;
+                tile_value = tiles[scratch->lookup.index];
+                cell = map->cell_faces[tile_value & 0x3FFF];
+                for (;;) {
+                    if (scratch->planes[cell->plane].x > 0 &&
+                        !(((u8 *)&cell->flags)[1] & 1)) {
+                        s32 plane_x;
 
-                    scratch->query.search.inner_offset = scratch->scan.inner_offset;
-                    tile_value = tiles[scratch->lookup.index];
-                    cell = map->cell_faces[tile_value & 0x3FFF];
-                    for (;;) {
-                        if (scratch->planes[cell->plane].x > 0 &&
-                            !(((u8 *)&cell->flags)[1] & 1)) {
-                            s32 plane_x;
+                        vertex_delta = (u16)vertices[cell->v4].y;
+                        vertex_delta -= scratch->query.y;
+                        scratch->quad[0].y = vertex_delta;
+                        vertex_delta = (u16)vertices[cell->v4].z;
+                        vertex_delta -= scratch->query.z;
+                        scratch->quad[0].z = vertex_delta;
+                        vertex_delta = (u16)vertices[cell->v6].y;
+                        vertex_delta -= scratch->query.y;
+                        scratch->quad[1].y = vertex_delta;
+                        vertex_delta = (u16)vertices[cell->v6].z;
+                        vertex_delta -= scratch->query.z;
+                        scratch->quad[1].z = vertex_delta;
+                        vertex_delta = (u16)vertices[cell->v2].y;
+                        vertex_delta -= scratch->query.y;
+                        scratch->quad[2].y = vertex_delta;
+                        vertex_delta = (u16)vertices[cell->v2].z;
+                        vertex_delta -= scratch->query.z;
+                        scratch->quad[2].z = vertex_delta;
+                        vertex_delta = (u16)vertices[cell->v0].y;
+                        vertex_delta -= scratch->query.y;
+                        scratch->quad[3].y = vertex_delta;
+                        vertex_delta = (u16)vertices[cell->v0].z;
+                        vertex_delta -= scratch->query.z;
+                        scratch->quad[3].z = vertex_delta;
 
-                            vertex_delta = (u16)vertices[cell->v4].y;
-                            vertex_delta -= scratch->query.y;
-                            scratch->quad[0].y = vertex_delta;
-                            vertex_delta = (u16)vertices[cell->v4].z;
-                            vertex_delta -= scratch->query.z;
-                            scratch->quad[0].z = vertex_delta;
-                            vertex_delta = (u16)vertices[cell->v6].y;
-                            vertex_delta -= scratch->query.y;
-                            scratch->quad[1].y = vertex_delta;
-                            vertex_delta = (u16)vertices[cell->v6].z;
-                            vertex_delta -= scratch->query.z;
-                            scratch->quad[1].z = vertex_delta;
-                            vertex_delta = (u16)vertices[cell->v2].y;
-                            vertex_delta -= scratch->query.y;
-                            scratch->quad[2].y = vertex_delta;
-                            vertex_delta = (u16)vertices[cell->v2].z;
-                            vertex_delta -= scratch->query.z;
-                            scratch->quad[2].z = vertex_delta;
-                            vertex_delta = (u16)vertices[cell->v0].y;
-                            vertex_delta -= scratch->query.y;
-                            scratch->quad[3].y = vertex_delta;
-                            vertex_delta = (u16)vertices[cell->v0].z;
-                            vertex_delta -= scratch->query.z;
-                            scratch->quad[3].z = vertex_delta;
+                        if (check_scratch_quad_half_turn_gaps(scratch) != 0) {
+                            u16 plane_index = cell->plane;
+                            u16 vertex_index = cell->v0;
+                            register TownMapVector *plane;
+                            register TownMapVector *vertex;
+                            s32 delta_y;
+                            s32 delta_z;
+                            s32 y_product;
+                            s32 z_product;
+                            s32 x_product;
 
-                            if (check_scratch_quad_half_turn_gaps(scratch) != 0) {
-                                u16 plane_index = cell->plane;
-                                u16 vertex_index = cell->v0;
-                                register TownMapVector *plane;
-                                register TownMapVector *vertex;
-                                s32 delta_y;
-                                s32 delta_z;
-                                s32 y_product;
-                                s32 z_product;
-                                s32 x_product;
-
-                                /* BYTES: Integer address arithmetic keeps the face index and plane-table base in their original temporaries before scaling the index. */
-                                plane = (TownMapVector *)(plane_index * sizeof(*scratch->planes) +
-                                                          (unsigned long)scratch->planes);
-                                vertex = (TownMapVector *)(vertex_index * sizeof(*vertices) +
-                                                           (unsigned long)vertices);
-                                delta_y = vertex->y - (s16)scratch->query.y;
-                                delta_z = vertex->z - (s16)scratch->query.z;
-                                y_product = plane->y * delta_y;
-                                z_product = plane->z * delta_z;
-                                x_product = plane->x * vertex->x;
-                                plane_x = (y_product + z_product + x_product) / plane->x;
-                                scratch->query.result = plane_x;
-                                scratch->query.result += scratch->query.search.inner_offset;
-                                if (scratch->query.search.range.bound >= scratch->query.result &&
-                                    scratch->query.search.range.best < scratch->query.result) {
-                                    scratch->query.search.range.best = scratch->query.result;
-                                }
+                            /* BYTES: Integer address arithmetic keeps the face index and plane-table base in their original temporaries before scaling the index. */
+                            plane = (TownMapVector *)(plane_index * sizeof(*scratch->planes) +
+                                                      (unsigned long)scratch->planes);
+                            vertex = (TownMapVector *)(vertex_index * sizeof(*vertices) +
+                                                       (unsigned long)vertices);
+                            delta_y = vertex->y - (s16)scratch->query.y;
+                            delta_z = vertex->z - (s16)scratch->query.z;
+                            y_product = plane->y * delta_y;
+                            z_product = plane->z * delta_z;
+                            x_product = plane->x * vertex->x;
+                            plane_x = (y_product + z_product + x_product) / plane->x;
+                            scratch->query.result = plane_x;
+                            scratch->query.result += scratch->query.search.inner_offset;
+                            if (scratch->query.search.range.bound >= scratch->query.result &&
+                                scratch->query.search.range.best < scratch->query.result) {
+                                scratch->query.search.range.best = scratch->query.result;
                             }
                         }
+                    }
 
-                        {
-                            s32 end_flags;
-                            end_flags = cell->flags & 0x80FF;
-                            if (end_flags != 0x8001) {
-                                cell++;
-                            } else {
-                                break;
-                            }
-                        }
+                    if ((cell->flags & 0x80FF) != 0x8001) {
+                        cell++;
+                    } else {
+                        break;
                     }
                 }
             }
@@ -782,6 +773,9 @@ u16 world_z;
         scratch->cell_row_offset = scratch->scan.outer_offset;
 
         while (scratch->scan.inner_count < 2) {
+            s32 column;
+            s32 cell_x;
+            s32 cell_y;
             s32 next_x = scratch->scan.start_column + (u16)scratch->scan.inner_offset;
             scan_x = next_x;
             if (scratch->scan.x_step >= 0) {
@@ -793,88 +787,74 @@ u16 world_z;
             }
 
             {
-                s32 cell_x;
-                s32 cell_y;
-                u16 cell;
-                {
-                    register s32 shifted_x;
-                    shifted_x = ((s32)scan_x) << 16;
-                    cell_x = shifted_x >> 16;
-                }
+                register s32 shifted_x;
+                shifted_x = ((s32)scan_x) << 16;
+                cell_x = shifted_x >> 16;
+            }
 
-                if (cell_x < 0) {
-                    cell_x += 0x3F;
-                }
-                cell_y = scan_y;
-                {
-                    u16 x_mask;
-                    s32 column;
-                    x_mask = map->maskX;
-                    column = cell_x >> 6;
-                    scratch->lookup.index = x_mask & column;
-                }
-                if (cell_y < 0) {
-                    cell_y += 0x3F;
-                }
-                cell = scratch->lookup.index + ((s16)(map->maskY & (cell_y >> 6)) << map->shiftX);
-                scratch->lookup.index = cell;
+            if (cell_x < 0) {
+                cell_x += 0x3F;
+            }
+            cell_y = scan_y;
+            column = cell_x >> 6;
+            scratch->lookup.index = map->maskX & column;
+            if (cell_y < 0) {
+                cell_y += 0x3F;
+            }
+            scratch->lookup.index = (scratch->lookup.index + ((s16)(map->maskY & (cell_y >> 6)) << map->shiftX));
 
-                if (grid[scratch->lookup.index] != 0) {
-                    TownIndexedSurfaceCell *record;
-                    u16 grid_value;
+            if (grid[scratch->lookup.index] != 0) {
+                TownIndexedSurfaceCell *record;
+                u16 grid_value;
 
-                    scratch->query_x = scratch->tile_query_x - scratch->scan.inner_offset;
-                    grid_value = grid[scratch->lookup.index];
-                    record = map->cell_faces[grid_value & 0x3FFF];
-                    for (;;) {
-                        if ((scratch->planes[record->plane].y < 0) && !(((u8 *)&record->flags)[1] & 1)) {
-                            s32 height;
-                            u32 vertex_index;
+                scratch->query_x = scratch->tile_query_x - scratch->scan.inner_offset;
+                grid_value = grid[scratch->lookup.index];
+                record = map->cell_faces[grid_value & 0x3FFF];
+                for (;;) {
+                    u16 flags_2;
 
-                            vertex_index = record->v4;
-                            scratch->quad[0] = ((s16)(vertices[vertex_index].x)) - *&scratch->query_x;
-                            vertex_index = record->v4;
-                            scratch->quad[1] = ((s16)(vertices[vertex_index].z)) - *&scratch->query_z;
-                            vertex_index = record->v6;
-                            scratch->quad[2] = ((s16)(vertices[vertex_index].x)) - *&scratch->query_x;
-                            vertex_index = record->v6;
-                            scratch->quad[3] = ((s16)(vertices[vertex_index].z)) - *&scratch->query_z;
-                            vertex_index = record->v2;
-                            scratch->quad[4] = ((s16)(vertices[vertex_index].x)) - *&scratch->query_x;
-                            vertex_index = record->v2;
-                            scratch->quad[5] = ((s16)(vertices[vertex_index].z)) - *&scratch->query_z;
-                            vertex_index = record->v0;
-                            scratch->quad[6] = ((s16)(vertices[vertex_index].x)) - *&scratch->query_x;
-                            vertex_index = record->v0;
-                            scratch->quad[7] = ((s16)(vertices[vertex_index].z)) - *&scratch->query_z;
+                    if ((scratch->planes[record->plane].y < 0) && !(((u8 *)&record->flags)[1] & 1)) {
+                        s32 height;
+                        u32 vertex_index;
 
-                            if (check_scratch_quad_half_turn_gaps(scratch) != 0) {
-                                {
-                                    s16 vertex_coord;
-                                    s32 normal_x;
-                                    height = ((normal_x = scratch->planes[record->plane].x) * ((vertex_coord = vertices[record->v0].x) - (s16)scratch->query_x)
-                                              + scratch->planes[record->plane].z * ((vertex_coord = vertices[record->v0].z)
-                                                  - scratch->query_z)
-                                              + scratch->planes[record->plane].y * vertices[record->v0].y) / scratch->planes[record->plane].y;
-                                }
-                                scratch->candidate_height = height;
-                                scratch->candidate_height += scratch->cell_row_offset;
-                                if ((scratch->candidate_height >= scratch->height_range.bound) && (scratch->candidate_height < scratch->height_range.best)) {
-                                    scratch->height_range.best = scratch->candidate_height;
-                                }
+                        vertex_index = record->v4;
+                        scratch->quad[0] = ((s16)(vertices[vertex_index].x)) - *&scratch->query_x;
+                        vertex_index = record->v4;
+                        scratch->quad[1] = ((s16)(vertices[vertex_index].z)) - *&scratch->query_z;
+                        vertex_index = record->v6;
+                        scratch->quad[2] = ((s16)(vertices[vertex_index].x)) - *&scratch->query_x;
+                        vertex_index = record->v6;
+                        scratch->quad[3] = ((s16)(vertices[vertex_index].z)) - *&scratch->query_z;
+                        vertex_index = record->v2;
+                        scratch->quad[4] = ((s16)(vertices[vertex_index].x)) - *&scratch->query_x;
+                        vertex_index = record->v2;
+                        scratch->quad[5] = ((s16)(vertices[vertex_index].z)) - *&scratch->query_z;
+                        vertex_index = record->v0;
+                        scratch->quad[6] = ((s16)(vertices[vertex_index].x)) - *&scratch->query_x;
+                        vertex_index = record->v0;
+                        scratch->quad[7] = ((s16)(vertices[vertex_index].z)) - *&scratch->query_z;
+
+                        if (check_scratch_quad_half_turn_gaps(scratch) != 0) {
+                            s16 vertex_coord;
+                            s32 normal_x;
+                            height = ((normal_x = scratch->planes[record->plane].x) * ((vertex_coord = vertices[record->v0].x) - (s16)scratch->query_x)
+                                      + scratch->planes[record->plane].z * ((vertex_coord = vertices[record->v0].z)
+                                          - scratch->query_z)
+                                      + scratch->planes[record->plane].y * vertices[record->v0].y) / scratch->planes[record->plane].y;
+                            scratch->candidate_height = height;
+                            scratch->candidate_height += scratch->cell_row_offset;
+                            if ((scratch->candidate_height >= scratch->height_range.bound) && (scratch->candidate_height < scratch->height_range.best)) {
+                                scratch->height_range.best = scratch->candidate_height;
                             }
                         }
-
-                        {
-                            u16 flags;
-                            flags = record->flags & 0x80FF;
-                            if (flags != 0x8001) {
-                                record++;
-                                continue;
-                            }
-                        }
-                        break;
                     }
+
+                    flags_2 = record->flags & 0x80FF;
+                    if (flags_2 != 0x8001) {
+                        record++;
+                        continue;
+                    }
+                    break;
                 }
             }
 

@@ -24,6 +24,9 @@ void advance_baloon_along_path(ActorRecord *body, ObjectPosition *position, Spri
 
     if ((((s8)actor->movement_queue_state) > 0) &&
         (actor->movement_queue_state > actor->unk_8A)) {
+        s32 next_x;
+        s32 next_y;
+
         if (sprite->frameTable != baloon_default_frames) {
             (sprite->frameTable) = baloon_default_frames;
             select_sprite_entry(
@@ -53,15 +56,13 @@ void advance_baloon_along_path(ActorRecord *body, ObjectPosition *position, Spri
             actor->path_y[actor->unk_8A];
         (*(u16 *)&actor->unk_8A)++;
 
-        {
-            s32 next_x = sprite->tile_x;
-            s32 next_y = sprite->tile_y;
+        next_x = sprite->tile_x;
+        next_y = sprite->tile_y;
 
-            if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-                tile_mask = 0x300;
-            }
-            cycle_map_cell_flags(next_x, next_y, tile_mask);
+        if (actor->flags1C & ACTOR_PLAYER_SIDE) {
+            tile_mask = 0x300;
         }
+        cycle_map_cell_flags(next_x, next_y, tile_mask);
 
         actor->facing = heading;
         if (x == 3 && !(g_dungeon_status.flags & 0x80) && !(sprite->flags & 0x8000)) {

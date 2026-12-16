@@ -26,6 +26,7 @@ s32 rand();              /* extern */
 
 /* Updates path following, turning, sprite state, and ground movement. */
 void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, SpriteFrameState *sprite) {
+    ObjectPosition ground_probe;
     s16 target_x;
     s16 steer_y;
     s16 target_y;
@@ -242,41 +243,39 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
     if ((abs_bias >= 6) && ((actor->path_ticks >> 1) & 1)) {
         spawn_person_radial_effects(motion);
     }
-    {
-        ObjectPosition ground_probe = *motion;
-        surface_kind = model_base->runner_zone[actor->lane];
-        if ((surface_kind == 2) || (surface_kind == 6)) {
-            ground_probe.z.v = 0xFE000000;
+    ground_probe = *motion;
+    surface_kind = model_base->runner_zone[actor->lane];
+    if ((surface_kind == 2) || (surface_kind == 6)) {
+        ground_probe.z.v = 0xFE000000;
+    }
+    ground_height = query_lowered_transform_position(&ground_probe);
+    motion->velocity_x.v =
+        (rcos(actor_ref->facing) * ((s32) actor->speed >> 0xC));
+    motion->velocity_y.v =
+        (rsin(actor_ref->facing) * ((s32) actor->speed >> 0xC));
+    if (ground_height < motion->z.w.i) {
+        motion->z.w.i = ground_height;
+        if (motion->velocity_z.v >= 0) {
+            motion->velocity_z.v = 0;
         }
-        ground_height = query_lowered_transform_position(&ground_probe);
-        motion->velocity_x.v =
-            (rcos(actor_ref->facing) * ((s32) actor->speed >> 0xC));
-        motion->velocity_y.v =
-            (rsin(actor_ref->facing) * ((s32) actor->speed >> 0xC));
-        if (ground_height < motion->z.w.i) {
-            motion->z.w.i = ground_height;
-            if (motion->velocity_z.v >= 0) {
-                motion->velocity_z.v = 0;
-            }
-            if (actor->flags & 1) {
-                spawn_person_radial_effects(motion);
-            }
-            actor->flags = (s32) (actor->flags & -2);
-        } else {
-            actor->flags = (s32) (actor->flags | 1);
+        if (actor->flags & 1) {
+            spawn_person_radial_effects(motion);
         }
-        speed = actor->speed;
-        if (speed < -0x10000) {
-            actor->speed = speed + 0x10000;
-        } else if (speed > 0x10000) {
-            actor->speed = speed - 0x10000;
-        } else {
-            actor->speed = 0;
-        }
-        motion->velocity_z.v = (motion->velocity_z.v + 0x20000);
-        final_state = actor->state;
-        if (final_state != 0) {
-            update_directional_record(actor_ref, actor, sprite);
-        }
+        actor->flags = (s32) (actor->flags & -2);
+    } else {
+        actor->flags = (s32) (actor->flags | 1);
+    }
+    speed = actor->speed;
+    if (speed < -0x10000) {
+        actor->speed = speed + 0x10000;
+    } else if (speed > 0x10000) {
+        actor->speed = speed - 0x10000;
+    } else {
+        actor->speed = 0;
+    }
+    motion->velocity_z.v = (motion->velocity_z.v + 0x20000);
+    final_state = actor->state;
+    if (final_state != 0) {
+        update_directional_record(actor_ref, actor, sprite);
     }
 }

@@ -14,6 +14,7 @@
 
 /* Decrement the lifetime and ease the position toward the target with a vertical offset. */
 void ease_reaction_position_with_vertical_offset(TownObjectRecord *state, ObjectPosition *position) {
+    s32 z_step;
     ObjectNodeHeader *target_table;
     s32 x_delta;
     s32 y_delta;
@@ -32,16 +33,9 @@ void ease_reaction_position_with_vertical_offset(TownObjectRecord *state, Object
     y_delta = target_table->position->y.w.i
         - position->y.w.i;
     position->y.w.i = (s16) ((u16) position->y.w.i + (y_delta / 4));
-    {
-        ObjectPosition *target;
-        s32 z_step;
-        s32 target_z;
 
-        target = target_table->position;
-        z_step = position->z.w.i;
-        target_z = target->z.w.i;
-        z_step += 0xD0;
-        z_step = target_z - z_step;
-        position->z.w.i += z_step / 4;
-    }
+    z_step = position->z.w.i;
+    z_step += 0xD0;
+    z_step = target_table->position->z.w.i - z_step;
+    position->z.w.i += z_step / 4;
 }

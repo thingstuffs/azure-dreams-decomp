@@ -135,6 +135,9 @@ void transform_sprite_parts_to_quads(void *payload, ObjectPosition *position, Sp
                     vertex_3_visible = screen_y < 0x121U;
                 }
                 if ((first_three_visible | vertex_3_visible) != 0) {
+                    s32 tpage_base;
+                    s32 tpage;
+
                     sprite->flags &= 0x7FFF;
                     u_end = scratch->uv_u_extent + scratch->uv_u_start;
                     scratch->uv_u_extent = u_end;
@@ -159,16 +162,13 @@ void transform_sprite_parts_to_quads(void *payload, ObjectPosition *position, Sp
                     /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
                     *(s16 *)&packet->u1 = scratch->uv_v_start
                         + scratch->uv_u_extent;
-                    {
-                        s32 tpage_base = sprite->tpage_abr;
-                        s32 tpage;
-                        if (tpage_base != 0) {
-                            tpage = tpage_base + (part->tpage & 0xFF9F);
-                        } else {
-                            tpage = part->tpage;
-                        }
-                        packet->tpage = tpage;
+                    tpage_base = sprite->tpage_abr;
+                    if (tpage_base != 0) {
+                        tpage = tpage_base + (part->tpage & 0xFF9F);
+                    } else {
+                        tpage = part->tpage;
                     }
+                    packet->tpage = tpage;
                     /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
                     *(s16 *)&packet->u2 = scratch->uv_v_extent
                         + scratch->uv_u_start;

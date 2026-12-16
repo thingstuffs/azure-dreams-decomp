@@ -15,6 +15,7 @@
  */
 void begin_actor_exclusive_action(ActorRecord *entity, ObjectPosition *unused_1, SpriteFrameState *unused_sprite, s32 unused_3, s32 requested_mode)
 {
+    s32 mode;
     s32 state_or_flags;
     ActorRecord *saved_entity = entity;
     u8 flags_71 = entity->movement_queue_state;
@@ -51,25 +52,23 @@ void begin_actor_exclusive_action(ActorRecord *entity, ObjectPosition *unused_1,
             state->activity_counts.parts.pending_action_count + 1;
     }
 
-    {
-        s32 mode = (s16)raw_mode;
+    mode = (s16)raw_mode;
 
-        if (mode == 0) {
-            DungeonGlobalStatus *state = &g_dungeon_status;
-            state->activity_counts.parts.pending_action_count++;
-        }
-        entity->unk_8C.word = 0;
-        entity->action_id = 0x19;
-        entity->action_phase = 0;
-        entity->action_timer = 0;
-        entity->unk_B0.parts.phase = 0;
-        entity->unk_B0.parts.step = 0;
-        entity->unk_B0.parts.substep = 0;
-        entity->unk_B4.parts.mode = raw_mode;
-        if (mode == 0) {
-            advance_status_timers(saved_entity);
-            saved_entity->pending_turn_updates = saved_entity->pending_turn_updates - 1;
-        }
+    if (mode == 0) {
+        DungeonGlobalStatus *state = &g_dungeon_status;
+        state->activity_counts.parts.pending_action_count++;
+    }
+    entity->unk_8C.word = 0;
+    entity->action_id = 0x19;
+    entity->action_phase = 0;
+    entity->action_timer = 0;
+    entity->unk_B0.parts.phase = 0;
+    entity->unk_B0.parts.step = 0;
+    entity->unk_B0.parts.substep = 0;
+    entity->unk_B4.parts.mode = raw_mode;
+    if (mode == 0) {
+        advance_status_timers(saved_entity);
+        saved_entity->pending_turn_updates = saved_entity->pending_turn_updates - 1;
     }
 
     return;

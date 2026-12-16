@@ -13,6 +13,8 @@ extern s8 spell_effect_selector_cache;
 
 /* Reset map state, update coordinate lookup values, and process both active entries. */
 void reset_map_state_and_process_entries(void) {
+    void *body;
+    ActorRecord *actor_2;
     u16 coord_aux;
     s16 entry_slot;
     u16 coord_result;
@@ -25,11 +27,9 @@ void reset_map_state_and_process_entries(void) {
 
     entry_slot = 0;
     sys_work = GAME_STATE;
-    {
-        void *body = ghosh_actor_node + 1;
-        ActorRecord *actor = body;
-        actor->unk_B0.parts.substep = 1;
-    }
+    body = ghosh_actor_node + 1;
+    actor_2 = body;
+    actor_2->unk_B0.parts.substep = 1;
     sys_work->log.head.cursor = 0;
     sys_work->log.head.repeat = 0;
     sys_work->log.head.length = 0;

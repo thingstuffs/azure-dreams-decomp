@@ -56,27 +56,24 @@ void update_actor_movement_and_tile_position(ActorRecord *object, ObjectPosition
     actor_flags = actor->flags1C;
     if (actor_flags & 0x410) {
         if (actor_flags & 0x400) {
+            s32 actor_state;
+
             target_record = find_adjacent_actor(actor, tile->tile_x, tile->tile_y);
             if (target_record != 0) {
                 target_tile = *((void **) (((u8 *) target_record) + (-0x14)));
                 actor->facing = get_rounded_facing_and_rounding_flag(tile->tile_x, tile->tile_y, *(target_tile
                     + 0x24), *(target_tile + 0x25), &object->action_state_flags);
-                {
-                    u8 path_length = actor->movement_queue_state & 0x7F;
-                    actor->movement_queue_state = path_length;
-                }
+                actor->movement_queue_state = (actor->movement_queue_state & 0x7F);
                 return;
             }
-            {
-                s32 actor_state = actor->flags14;
-                base_angle = 0x80000000;
-                if (actor_state >= 0) {
-                    actor_state = base_angle | actor_state;
-                    actor->flags14 = actor_state;
+            actor_state = actor->flags14;
+            base_angle = 0x80000000;
+            if (actor_state >= 0) {
+                actor_state = base_angle | actor_state;
+                actor->flags14 = actor_state;
 
-                    random_turn = generate_random_value();
-                    actor->facing = (actor->facing + ((random_turn & 7) << 9));
-                }
+                random_turn = generate_random_value();
+                actor->facing = (actor->facing + ((random_turn & 7) << 9));
             }
         }
         else {
@@ -92,72 +89,45 @@ void update_actor_movement_and_tile_position(ActorRecord *object, ObjectPosition
                 select_actor_route_target(tile, object->route_room, actor, &object->action_state_flags);
             }
             else {
-                {
-                    s32 direction = actor->approach_direction;
-                    s32 player_angle = primary_actor_record->facing;
-                    s32 direction_offset;
-                    s32 target_x;
-                    s32 target_y;
-                    direction += player_angle >> 9;
-                    direction_offset = (direction & 7) * 2;
-                    target_x = (reference_tile_object.tile_x) + (u16)dir_step_x[direction_offset >> 1];
-                    target_y = (reference_tile_object.tile_y) + (u16)dir_step_y[direction_offset >> 1];
-                    if ((tile->tile_x == ((u16) target_x)) && (tile->tile_y == ((u16) target_y))) {
-                        actor->movement_queue_state &= 0x7F;
-                        return;
-                    }
-                    {
-                        u16 next_angle = get_rounded_facing_and_rounding_flag(tile->tile_x, tile->tile_y, (s16) target_x,
-                            (s16) target_y, &object->action_state_flags);
-                        actor->facing = next_angle;
-                        if ((check_movement_clearance_and_height((s16) next_angle, tile, actor, 0x20) << 16) <= 0) {
-                            SpriteFrameState *retry_goal = &reference_tile_object;
-                            actor->facing = get_rounded_facing_and_rounding_flag(tile->tile_x, tile->tile_y,
-                                retry_goal->tile_x, retry_goal->tile_y, &object->action_state_flags);
-                        }
-                    }
+                u16 next_angle;
+                s32 direction = actor->approach_direction;
+                s32 direction_offset;
+                s32 target_x;
+                s32 target_y;
+                direction += primary_actor_record->facing >> 9;
+                direction_offset = (direction & 7) * 2;
+                target_x = (reference_tile_object.tile_x) + (u16)dir_step_x[direction_offset >> 1];
+                target_y = (reference_tile_object.tile_y) + (u16)dir_step_y[direction_offset >> 1];
+                if ((tile->tile_x == ((u16) target_x)) && (tile->tile_y == ((u16) target_y))) {
+                    actor->movement_queue_state &= 0x7F;
+                    return;
                 }
-                {
-                    SpriteFrameState *check_goal = &reference_tile_object;
-                    if ((test_neighbor_position_relation(tile->tile_x, tile->tile_y, check_goal->tile_x,
-                        check_goal->tile_y) << 16) != 0) {
-                        limit_turn = 1;
-                    }
+                next_angle = get_rounded_facing_and_rounding_flag(tile->tile_x, tile->tile_y, (s16) target_x,
+                    (s16) target_y, &object->action_state_flags);
+                actor->facing = next_angle;
+                if ((check_movement_clearance_and_height((s16) next_angle, tile, actor, 0x20) << 16) <= 0) {
+                    SpriteFrameState *retry_goal = &reference_tile_object;
+                    actor->facing = get_rounded_facing_and_rounding_flag(tile->tile_x, tile->tile_y,
+                        retry_goal->tile_x, retry_goal->tile_y, &object->action_state_flags);
+                }
+                if ((test_neighbor_position_relation(tile->tile_x, tile->tile_y, reference_tile_object.tile_x,
+                    reference_tile_object.tile_y) << 16) != 0) {
+                    limit_turn = 1;
                 }
             }
         }
     }
     else {
-        {
-            s8 tile_kind = tile->room_index;
-            if ((tile_kind >= 0) && (dungeon_rooms[tile_kind].flags & 2)) {
-                select_actor_route_target(tile, object->route_room, actor, &object->action_state_flags);
-            }
-            else {
-                if (!(actor->action_flags & 0x8000)) {
-                    target_record = probe_directional_neighbor(actor, tile->tile_x, tile->tile_y, actor->facing);
-                    if (target_record != 0) {
-                        if (target_record->flags1C & 0x2000) {
-                            if (get_actor_height_difference(target_record, actor) < 0x81) {
-                                if ((check_diagonal_side_height((actor->facing >> 9) & 0xFFFF, tile->tile_x,
-                                    tile->tile_y, (s16) (actor->ground_height - 0x20)) << 16) != 0) {
-                                    actor->movement_queue_state &= 0x7F;
-                                    return;
-                                }
-                            }
-                        }
-                    }
-                }
-                if (!(actor->flags1C & 0x20000)) {
-                    select_actor_route_target(tile, object->route_room, actor, &object->action_state_flags);
-                }
-                else {
-                    u16 *angle_flags = &object->action_state_flags;
-                    actor->facing = get_rounded_facing_and_rounding_flag(tile->tile_x, tile->tile_y,
-                        reference_tile_object.tile_x, reference_tile_object.tile_y, angle_flags);
-                    if ((test_neighbor_position_relation(tile->tile_x, tile->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y)
-                         << 16) != 0) {
-                        if (get_actor_height_difference(primary_actor_record, actor) < 0x81) {
+        s8 tile_kind = tile->room_index;
+        if ((tile_kind >= 0) && (dungeon_rooms[tile_kind].flags & 2)) {
+            select_actor_route_target(tile, object->route_room, actor, &object->action_state_flags);
+        }
+        else {
+            if (!(actor->action_flags & 0x8000)) {
+                target_record = probe_directional_neighbor(actor, tile->tile_x, tile->tile_y, actor->facing);
+                if (target_record != 0) {
+                    if (target_record->flags1C & 0x2000) {
+                        if (get_actor_height_difference(target_record, actor) < 0x81) {
                             if ((check_diagonal_side_height((actor->facing >> 9) & 0xFFFF, tile->tile_x,
                                 tile->tile_y, (s16) (actor->ground_height - 0x20)) << 16) != 0) {
                                 actor->movement_queue_state &= 0x7F;
@@ -167,64 +137,81 @@ void update_actor_movement_and_tile_position(ActorRecord *object, ObjectPosition
                     }
                 }
             }
-        }
-    }
-
-    {
-        turn_index = 0;
-        for (; turn_index < 8; turn_index++) {
-            base_angle = actor->facing;
-
-            if (object->action_state_flags & 2) {
-                base_angle -= actor_turn_angle_offsets[turn_index];
-                angle = base_angle;
+            if (!(actor->flags1C & 0x20000)) {
+                select_actor_route_target(tile, object->route_room, actor, &object->action_state_flags);
             }
             else {
-                base_angle += actor_turn_angle_offsets[turn_index];
-                angle = base_angle;
-            }
-            if ((check_movement_clearance_and_height((s16) angle, tile, actor, 0x20) << 16) > 0) {
-                if (turn_index >= 3) {
-                    s32 turn_limited = limit_turn;
-                    if (turn_limited) {
-                        actor->movement_queue_state &= 0x7F;
-                        return;
-                    }
-                }
-                actor->facing = angle;
-                actor->path_x[actor->movement_queue_state & 0x7F] = tile->tile_x;
-                actor->path_y[actor->movement_queue_state & 0x7F] = tile->tile_y;
-                actor->movement_queue_state++;
-                update_map_cell_flags_with_item_limit(tile->tile_x, tile->tile_y, (actor->flags1C & 0x2000)
-                    ? (0x300) : (0x3000));
-                {
-                    s32 direction = (actor->facing >> 9) & 7;
-                    short *step_x = dir_step_x;
-                    step_x += direction;
-                    tile->tile_x += *step_x;
-                    tile->tile_y += dir_step_y[direction];
-                }
-                cycle_map_cell_flags(tile->tile_x, tile->tile_y, (actor->flags1C & 0x2000)
-                    ? (0x300) : (0x3000));
-                break;
-            }
-            if (turn_index == 0) {
-                if (SPRITE_TILE_PAIR(&reference_tile_object) != SPRITE_TILE_PAIR(tile)) {
-                    if ((check_entity_relation(actor, (*((s32 *) (((u8 *) primary_actor_record) + 0x58))) + 0x20) << 16) != 0) {
-                        return;
+                u16 *angle_flags = &object->action_state_flags;
+                actor->facing = get_rounded_facing_and_rounding_flag(tile->tile_x, tile->tile_y,
+                    reference_tile_object.tile_x, reference_tile_object.tile_y, angle_flags);
+                if ((test_neighbor_position_relation(tile->tile_x, tile->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y)
+                     << 16) != 0) {
+                    if (get_actor_height_difference(primary_actor_record, actor) < 0x81) {
+                        if ((check_diagonal_side_height((actor->facing >> 9) & 0xFFFF, tile->tile_x,
+                            tile->tile_y, (s16) (actor->ground_height - 0x20)) << 16) != 0) {
+                            actor->movement_queue_state &= 0x7F;
+                            return;
+                        }
                     }
                 }
             }
-
         }
-        if (turn_index >= 8) {
-            actor->movement_queue_state &= 0x7F;
-            actor->action_flags &= 0x7FFF;
-            update_actor_status_and_mp(actor);
-            return;
+    }
+
+    turn_index = 0;
+    for (; turn_index < 8; turn_index++) {
+        base_angle = actor->facing;
+
+        if (object->action_state_flags & 2) {
+            base_angle -= actor_turn_angle_offsets[turn_index];
+            angle = base_angle;
+        }
+        else {
+            base_angle += actor_turn_angle_offsets[turn_index];
+            angle = base_angle;
+        }
+        if ((check_movement_clearance_and_height((s16) angle, tile, actor, 0x20) << 16) > 0) {
+            s32 direction;
+            short *step_x;
+
+            if (turn_index >= 3) {
+                s32 turn_limited = limit_turn;
+                if (turn_limited) {
+                    actor->movement_queue_state &= 0x7F;
+                    return;
+                }
+            }
+            actor->facing = angle;
+            actor->path_x[actor->movement_queue_state & 0x7F] = tile->tile_x;
+            actor->path_y[actor->movement_queue_state & 0x7F] = tile->tile_y;
+            actor->movement_queue_state++;
+            update_map_cell_flags_with_item_limit(tile->tile_x, tile->tile_y, (actor->flags1C & 0x2000)
+                ? (0x300) : (0x3000));
+            direction = (actor->facing >> 9) & 7;
+            step_x = dir_step_x;
+            step_x += direction;
+            tile->tile_x += *step_x;
+            tile->tile_y += dir_step_y[direction];
+            cycle_map_cell_flags(tile->tile_x, tile->tile_y, (actor->flags1C & 0x2000)
+                ? (0x300) : (0x3000));
+            break;
+        }
+        if (turn_index == 0) {
+            if (SPRITE_TILE_PAIR(&reference_tile_object) != SPRITE_TILE_PAIR(tile)) {
+                if ((check_entity_relation(actor, (*((s32 *) (((u8 *) primary_actor_record) + 0x58))) + 0x20) << 16) != 0) {
+                    return;
+                }
+            }
         }
 
     }
+    if (turn_index >= 8) {
+        actor->movement_queue_state &= 0x7F;
+        actor->action_flags &= 0x7FFF;
+        update_actor_status_and_mp(actor);
+        return;
+    }
+
 
     actor->action_flags &= 0x7FFF;
     object->route_room = tile->room_index;
@@ -235,11 +222,9 @@ void update_actor_movement_and_tile_position(ActorRecord *object, ObjectPosition
 
         return;
     }
-    {
-        turn_index = sample_terrain_surface_height((tile->tile_x << 6) | 0x20, (tile->tile_y << 6) | 0x20, (s16) (actor->ground_height - 0x20));
-        if (turn_index < 0x200) {
-            actor->ground_height = turn_index;
-        }
+    turn_index = sample_terrain_surface_height((tile->tile_x << 6) | 0x20, (tile->tile_y << 6) | 0x20, (s16) (actor->ground_height - 0x20));
+    if (turn_index < 0x200) {
+        actor->ground_height = turn_index;
     }
 
     return;

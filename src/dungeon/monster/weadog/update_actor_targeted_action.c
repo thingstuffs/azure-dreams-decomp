@@ -104,9 +104,19 @@ void update_actor_targeted_action(ActorRecord *action, ObjectPosition *motion, S
             action->action_state_flags = direction;
             direction = use_player_target;
             if (direction != 0) {
+                u8 facing;
+
                 target_owner = primary_actor_record;
                 actor->target = target_owner;
-                {
+
+                target_sprite = NODE_HEADER(target_owner)->sprite;
+                facing = target_sprite->tile_x;
+                actor->target_tile_x = facing;
+                facing = target_sprite->tile_y;
+                actor->target_tile_y = facing;
+            } else if (item_action_definitions[*action_data].kind == 2) {
+                target_owner = actor->target;
+                if (target_owner != 0) {
                     u8 facing;
 
                     target_sprite = NODE_HEADER(target_owner)->sprite;
@@ -114,19 +124,6 @@ void update_actor_targeted_action(ActorRecord *action, ObjectPosition *motion, S
                     actor->target_tile_x = facing;
                     facing = target_sprite->tile_y;
                     actor->target_tile_y = facing;
-                }
-            } else if (item_action_definitions[*action_data].kind == 2) {
-                target_owner = actor->target;
-                if (target_owner != 0) {
-                    {
-                        u8 facing;
-
-                        target_sprite = NODE_HEADER(target_owner)->sprite;
-                        facing = target_sprite->tile_x;
-                        actor->target_tile_x = facing;
-                        facing = target_sprite->tile_y;
-                        actor->target_tile_y = facing;
-                    }
                 }
             } else {
 

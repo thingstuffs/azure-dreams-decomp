@@ -27,6 +27,7 @@ extern s16 sample_terrain_surface_height();
 /* Runs entity callbacks, updates monster appearance, and advances motion with floor collision. */
 void update_glacier_actor(ActorRecord *body, ObjectPosition *motion_arg, SpriteFrameState *sprite)
 {
+    ActorActionHandler callback;
     ObjectPosition *motion = motion_arg;
     SpriteFrameState *monster= sprite;
     ActorRecord *actor = body;
@@ -67,13 +68,9 @@ void update_glacier_actor(ActorRecord *body, ObjectPosition *motion_arg, SpriteF
         return;
     }
 
-    {
-        ActorActionHandler callback;
-
-        callback = body->unk_8C.handler;
-        if (callback != 0) {
-            callback(body, motion, monster, body);
-        }
+    callback = body->unk_8C.handler;
+    if (callback != 0) {
+        callback(body, motion, monster, body);
     }
     glacier_callbacks[(body->action_id)](body, motion, monster, body);
 

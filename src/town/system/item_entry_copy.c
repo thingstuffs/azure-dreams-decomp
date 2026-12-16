@@ -34,15 +34,14 @@ static void *copy_item_entry_to_slot(s32 slot_index, const DungeonItemEntry *sou
     entry->amount = source_entry->amount;
     entry->flags = source_entry->flags;
     if (entry->kind == 0x13) {
+        TownSlotSnapshot *record_buffer;
+
         memset(&town_actor_scratch, 0, 0x54);
         init_monster_from_stats(&town_actor_scratch, entry->subtype);
         apply_actor_template_and_direction(&town_actor_scratch, entry->subtype, 0);
-        {
-            TownSlotSnapshot *record_buffer;
-            record_buffer = &town_slot_snapshot;
-            copy_src = record_buffer;
-            build_entity_slot_snapshot(record_buffer, &town_actor_scratch);
-        }
+        record_buffer = &town_slot_snapshot;
+        copy_src = record_buffer;
+        build_entity_slot_snapshot(record_buffer, &town_actor_scratch);
         record_index = find_first_vacant_record(GAME_STATE->item_monsters, 0x14);
         GAME_STATE->item_monsters[record_index] = *copy_src;
         detail_dst = (record_index * 0x54) + (u8 *)0x80010324;

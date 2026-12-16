@@ -286,10 +286,7 @@ state0_finish:
         motion->velocity_z.v = 0;
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
-        {
-            FallingSceneController *tail_aux = obj->owner;
-            tail_aux->value += 1;
-        }
+        obj->owner->value += 1;
         obj->flags &= 0xFFFD;
         entry_slot = &out->frame_entry;
         *entry_slot = falling_timed_object_frames;
