@@ -19,4 +19,10 @@ typedef struct EncounterCameraBody {
 
 void update_encounter_camera_focus(EncounterCameraBody *camera);
 
+typedef struct {
+    s16 values[8];
+} __attribute__((packed)) BeldoCameraYawSteps;
+
+extern BeldoCameraYawSteps beldo_camera_octant_yaw_steps;
+
 #endif

@@ -10,7 +10,6 @@
 #include "engine/node.h"
 struct ObjectNodeHeader;
 
-typedef s32 M2C_UNK;
 
    /* work in func_8014C854 */
 

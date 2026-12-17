@@ -20,7 +20,6 @@
 
 
 
-extern u8 garuda_walk_direction_frames[];
 
 /* Creates a Garuda actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */

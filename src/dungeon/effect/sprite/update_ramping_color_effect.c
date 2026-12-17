@@ -5,14 +5,6 @@
 
 
 
-typedef struct S_818BC888_1 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-} S_818BC888_1;
-
-
-
-
 /* Advances the effect timer and updates its interpolated and cycling values. */
 void update_ramping_color_effect(OffsetColorEffectBody *effect) {
     s16 phase;
@@ -22,10 +14,10 @@ void update_ramping_color_effect(OffsetColorEffectBody *effect) {
     s32 ticks;
     u32 scaled_value;
     u32 product;
-    S_818BC888_1 *owner;
+    FacingTravelSpell *owner;
 
     owner = effect->owner;
-    owner->unk_14 = owner->unk_14 + 1;
+    owner->active_child_count = owner->active_child_count + 1;
     tick = effect->elapsed_ticks + 1;
     effect->elapsed_ticks = tick;
     ticks = (s16)tick;

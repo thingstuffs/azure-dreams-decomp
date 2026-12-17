@@ -1,4 +1,5 @@
 #include "shared/entity.h"
+#include "dungeon/monster/noise/behavior.h"
 #ifndef DUNGEON_OVL_7F43F800_P05_H
 #define DUNGEON_OVL_7F43F800_P05_H
 #include "common.h"
@@ -26,5 +27,4 @@ void spend_actor_mp(ActorRecord *entity, s32 base_reduction);
 extern u8 noise_hop_direction_frames[];
 extern u8 noise_landing_direction_frames[];
 void update_timed_actor_movement_and_scale(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void update_noise_behavior(ActorRecord *motion, ObjectPosition *render_ctx, SpriteFrameState *map_entity, ActorRecord *actor);
 #endif

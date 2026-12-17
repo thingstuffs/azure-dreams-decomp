@@ -13,11 +13,11 @@ typedef struct Rec_func_801732A4_arg0 {
     u8 pad_00[0x8];
     void * unk_08;
     void * unk_0C;
-    M2C_UNK * unk_10;
+    u8 pad_10[0x4];
     u8 pad_14[0x36];
     u16 unk_4A;
     u8 pad_4C[0x40];
-    M2C_UNK * unk_8C;
+    ActorActionHandler unk_8C;
     u8 pad_90[0x6];
     u16 unk_96;
     u16 unk_98;

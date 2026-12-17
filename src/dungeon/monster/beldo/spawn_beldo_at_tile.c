@@ -13,7 +13,6 @@
 #include "dungeon/data.h"
 #include "dungeon/actor/animation.h"
 
-s32 func_80173C30(void);
 
 /* Create a dungeon entity and initialize its state and placement. */
 /* Creates Beldo and two attached sprites above the player's height, restores sprite scale, and starts its

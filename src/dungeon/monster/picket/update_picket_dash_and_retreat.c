@@ -83,7 +83,7 @@ void update_picket_dash_and_retreat(ActorRecord *state, ObjectPosition *motion, 
         frame_slot = &sprite->frameTable;
         *frame_slot = picket_frame_set_8;
         select_sprite_entry(sprite,
-            picket_frame_set_8[((*(s16 *)(((u8 *)(&reference_tile_object)) + 0x3A8) +
+            picket_frame_set_8[((g_game_work.view.camera_rotation.parts.viewAngle +
                 actor->facing + 0x100) >> 9) & 7], 0);
         state->action_timer = 0;
         motion->velocity_x.v = (-x_step) << 18;

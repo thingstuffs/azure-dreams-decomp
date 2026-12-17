@@ -10,7 +10,6 @@
 #include "dungeon/actor/status.h"
 struct ObjectNodeHeader;
 
-typedef s32 M2C_UNK;
 
    /* work in func_8014C854 */
 
@@ -20,7 +19,7 @@ typedef s32 M2C_UNK;
 
 extern s32 generate_random_value(void);
 extern u8 D_8014CA30[];
-extern M2C_UNK D_8014CE5C;
+void D_8014CE5C(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 extern u8 battnel_slot_a_direction_frames[];
 extern u8 battnel_slot_a_sleep_direction_frames[];
 

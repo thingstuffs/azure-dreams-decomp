@@ -1,6 +1,7 @@
 
 struct ObjectNodeHeader;
 #include "common.h"
+#include "dungeon/monster/ghosh/entries.h"
 #include "dungeon/monster/ghosh.h"
 #include "shared/sys_flags.h"
 #include "shared/actor_action_flags.h"
@@ -10,7 +11,6 @@ struct ObjectNodeHeader;
 #include "dungeon/level.h"
 
 
-extern void func_8016E264(void);
 
 /* Leave the map screen and release the two attached objects. */
 void leave_map_screen_and_release_objects(void)

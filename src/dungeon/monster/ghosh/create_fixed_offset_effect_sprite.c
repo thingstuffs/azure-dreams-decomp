@@ -8,26 +8,6 @@
 #include "engine/node.h"
 #include "slus.h"
 
-struct Dst;
-struct Elem;
-
-typedef struct {
-    u8 unk00[6];
-    s16 field_06;
-    u8 unk08[4];
-    u8 field_0C;
-    u8 field_0D;
-    u8 field_0E;
-    u8 unk0F;
-    s16 field_10;
-    u8 unk12[2];
-    u16 flags_14;
-    u8 unk16[6];
-    s16 field_1C;
-    s16 field_1E;
-} Sub;
-
-
 /* Creates and configures a node at a fixed offset from the given position. */
 void create_fixed_offset_effect_sprite(void *unused, ObjectPosition *origin, SpriteFrameState *unused_sprite) {
     ObjectNodeHeader *node;

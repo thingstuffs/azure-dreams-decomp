@@ -1,6 +1,7 @@
 #ifndef DUNGEON_OVL_7F469800_P03_H
 #define DUNGEON_OVL_7F469800_P03_H
 #include "common.h"
+#include "dungeon/monster/troll/path_frames.h"
 #include "shared/dungeon_height_query.h"
 #include "dungeon/level/direction_offsets.h"
 #include "shared/sprite_frame_state.h"
@@ -61,9 +62,6 @@ extern s16 sample_terrain_surface_height();
 extern ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, u32 facing, s32 distance, ActorRecord *target);
 extern s16 get_tile_chebyshev_distance(void *, void *);
 extern u32 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
-extern u8 troll_stored_path_frames[];
-extern u8 troll_frame_set[];
-extern u8 troll_frame_set_4[];
 extern u8 D_80175E9C[];
 extern u8 D_80175EA4[];
 extern u8 troll_ranged_form_reset_direction_frames[];

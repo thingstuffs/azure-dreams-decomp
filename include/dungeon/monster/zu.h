@@ -17,6 +17,7 @@ struct ActorRecord;
 #include "engine/graphics/select_sprite_entry_api.h"
 struct ObjectNodeHeader;
 struct SpriteFrameState;
+extern ActorActionHandler zu_callbacks[];
 extern u8 zu_default_frames[];
 s16 test_neighbor_position_relation(s32 src_x, s32 src_y, s32 dst_x, s32 dst_y);
 /* This retail bank used the signed-halfword declaration. */

@@ -82,7 +82,6 @@ static __inline__ Resource10DirectionOffset *script_direction_at(Resource10Direc
 #include "slus.h"
 s32 ground_items_lack_special_pair();
 extern Table32 beldo_direction_steps;
-extern Table32 beldo_script_velocity_steps;
 
 /* Advances a scripted movement sequence and updates the sprite facing. */
 /* Runs Beldo's timed leaps, turns, and sprite effects, changes map flags, and saves party state for a

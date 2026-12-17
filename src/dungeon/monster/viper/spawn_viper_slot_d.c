@@ -1,4 +1,5 @@
 #include "dungeon/monster/viper_frames.h"
+#include "dungeon/monster/spawn_slots.h"
 #include "shared/actor_status_flags.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_ids.h"
@@ -15,13 +16,7 @@
 #include "dungeon/actor/status.h"
 #include "engine/node.h"
 
-typedef s32 M2C_UNK;
-
-
-
-
 #include "dungeon/monster/viper.h"
-extern M2C_UNK D_8015EE94;
 
 /* Allocate an actor and initialize its parts and behavior from the spawn flags. */
 /* Creates Viper with default frames at D_80162A7C, applies spawn flags, and attempts valid tile placement. */
@@ -85,7 +80,7 @@ void *spawn_viper_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 part_value
         initialize_actor_sprite_and_animation(obj, part_a, part_b, spawn_flags);
         actor->action_id = 0xFF;
         actor->route_room = -1;
-        actor->unk_8C.address = &D_8015EE94;
+        actor->unk_8C.handler = D_8015EE94;
         try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }
     return work;

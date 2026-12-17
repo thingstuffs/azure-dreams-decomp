@@ -2,6 +2,7 @@
 #define DUNGEON_MONSTER_BELDO_OLD_H
 
 #include "common.h"
+#include "shared/dungeon_floor.h"
 #include "shared/dungeon_status.h"
 
 extern s16 beldo_turn_angle_steps[];
@@ -18,5 +19,8 @@ extern s16 beldo_old_direction_tile_y_steps[8];
 extern DungeonGlobalStatus beldo_old_dungeon_status;
 
 void *create_dungeon_entity_state(s16 entity_id, s32 tile_x, s16 tile_y, u16 initial_height);
+
+extern struct ActorRecord *beldo_old_target_actor;
+extern DungeonRoom beldo_old_dungeon_rooms[];
 
 #endif

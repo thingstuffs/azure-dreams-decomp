@@ -20,26 +20,6 @@ struct ObjectPosition;
 
 #include "shared/vec3s.h"
 
-
-
-
-
-
-
-
-
-typedef struct {
-    u8 pad0[0xC];
-    u32 color;
-    u8 pad10[2];
-    u16 f12;
-    u8 pad14[8];
-    s16 f1C;
-    s16 f1E;
-    u8 pad20[8];
-    s32 f28;
-} Display;
-
 typedef struct KnockbackTravelObjectBody {
     s16 *facing;
     u8 pad04[8];

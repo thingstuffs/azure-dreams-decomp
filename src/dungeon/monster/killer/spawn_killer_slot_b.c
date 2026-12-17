@@ -1,4 +1,5 @@
 #include "shared/entity.h"
+#include "dungeon/monster/spawn_slots.h"
 #include "shared/actor_status_flags.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_ids.h"
@@ -9,15 +10,12 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
-#include "m2c_compat.h"
 #include "dungeon/actor.h"
 #include "engine/node/allocation.h"
 #include "engine/node.h"
 #include "dungeon/actor/animation.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/monster/killer.h"
-
-
 
 #if 0 /* rowbase_rename_reverify precondition marker: dead declaration, never
 seen by the real compiler;
@@ -26,9 +24,6 @@ check for the proven-region rename of func_80152800. */
     void func_80152800(void);
 #endif
 
-extern M2C_UNK killer_slot_b_action_resume_address;
-extern M2C_UNK killer_slot_b_direction_frames;
-extern M2C_UNK killer_slot_b_sleep_direction_frames;
 
 /* Allocates an actor and initializes its parts, position, and spawn flags. */
 /* Creates Killer with default frames at killer_slot_b_direction_frames, applies spawn flags, and attempts valid tile
@@ -71,7 +66,7 @@ void *spawn_killer_slot_b(s16 spawn_flags, s32 grid_x, s32 grid_y, s16 part_valu
         kind = spawn_flags & 3;
         part_b->tile_y = saved_y;
         actor = body;
-        part_b->frameTable = &killer_slot_b_direction_frames;
+        part_b->frameTable = killer_slot_b_direction_frames;
         part_b->tile_x = saved_x;
 
         if (kind == 1) {
@@ -92,7 +87,7 @@ void *spawn_killer_slot_b(s16 spawn_flags, s32 grid_x, s32 grid_y, s16 part_valu
                     if (random_bits & 1) {
                         work->flags1C = (work->flags1C | ACTOR_ASLEEP);
                         set_or_clear_actor_status_slot(work, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
-                        part_b->frameTable = &killer_slot_b_sleep_direction_frames;
+                        part_b->frameTable = killer_slot_b_sleep_direction_frames;
                     }
                 }
             }
@@ -101,7 +96,7 @@ void *spawn_killer_slot_b(s16 spawn_flags, s32 grid_x, s32 grid_y, s16 part_valu
         initialize_actor_sprite_and_animation(obj, part_a, part_b, init_flags);
         actor->action_id = 0xFF;
         actor->route_room = -1;
-        actor->unk_8C.word_ptr = &killer_slot_b_action_resume_address;
+        actor->unk_8C.handler = killer_slot_b_action_resume_address;
         try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }
     return work;

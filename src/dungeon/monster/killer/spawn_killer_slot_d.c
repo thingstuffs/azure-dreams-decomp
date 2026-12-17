@@ -1,4 +1,5 @@
 #include "shared/actor_status_ids.h"
+#include "dungeon/monster/spawn_slots.h"
 
 #include "common.h"
 #include "dungeon/system/random.h"
@@ -6,7 +7,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
-#include "m2c_compat.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/animation.h"
 #include "engine/node/allocation.h"
@@ -20,9 +20,6 @@ check for the proven-region rename of create_randomized_flagged_object_2. */
     void create_randomized_flagged_object_2(void);
 #endif
 
-extern M2C_UNK killer_slot_d_action_resume_address;
-extern M2C_UNK killer_slot_d_direction_frames;
-extern M2C_UNK killer_slot_d_sleep_direction_frames;
 
 /* Allocate and initialize a dungeon node with the supplied setup and placement. */
 /* Creates Killer with default frames at killer_slot_d_direction_frames, applies spawn flags, and attempts valid tile
@@ -59,7 +56,7 @@ void *spawn_killer_slot_d(s16 setup_bits, s32 grid_x, s32 grid_y, s16 placement_
         mode = setup_bits & 3;
         placement->tile_y = saved_grid_y;
         init_state = body;
-        placement->frameTable = &killer_slot_d_direction_frames;
+        placement->frameTable = killer_slot_d_direction_frames;
         placement->tile_x = saved_grid_x;
         if (mode == 1) {
             state->flags14 |= 0x6000;
@@ -74,7 +71,7 @@ void *spawn_killer_slot_d(s16 setup_bits, s32 grid_x, s32 grid_y, s16 placement_
                     if (generate_random_value() & 1) {
                         state->flags1C |= 0x200;
                         set_or_clear_actor_status_slot(state, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
-                        placement->frameTable = &killer_slot_d_sleep_direction_frames;
+                        placement->frameTable = killer_slot_d_sleep_direction_frames;
                     }
                 }
             }
@@ -82,7 +79,7 @@ void *spawn_killer_slot_d(s16 setup_bits, s32 grid_x, s32 grid_y, s16 placement_
         initialize_actor_sprite_and_animation(node, node_data, placement, (s16)(s32) setup_bits);
         init_state->action_id = 0xff;
         init_state->route_room = -1;
-        init_state->unk_8C.address = &killer_slot_d_action_resume_address;
+        init_state->unk_8C.handler = killer_slot_d_action_resume_address;
         try_move_actor_to_valid_position(init_state, node_data, placement, state);
     }
     return state;

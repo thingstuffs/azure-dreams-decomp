@@ -24,9 +24,6 @@
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/monster/manoeva/direction_frames.h"
 
-extern u8 manoeva_action_resume_address[];
-extern u8 manoeva_frame_set_1[];
-extern u8 manoeva_sleep_frames[];
 
 /* Update dungeon actor behavior, facing, and directional animation. */
 void update_manoeva_behavior(ActorRecord *actor_state_in, ObjectPosition *update_context_in, SpriteFrameState *map_object, ActorRecord *actor_data) {

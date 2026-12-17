@@ -1,4 +1,5 @@
 #include "shared/entity.h"
+#include "dungeon/monster/spawn_slots.h"
 #include "shared/actor_status_flags.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_ids.h"
@@ -14,12 +15,6 @@
 #include "engine/node/allocation.h"
 #include "engine/node.h"
 #include "dungeon/monster/battnel.h"
-
-typedef s32 M2C_UNK;
-
-
-
-extern M2C_UNK D_80158E5C;
 
 /* Allocates a dungeon object and initializes its flags, parts, and actor state. */
 /* Creates Battnel with default frames at battnel_slot_c_direction_frames, applies spawn flags, and attempts valid tile
@@ -94,7 +89,7 @@ void *create_battnel_actor(s16 spawn_flags, s16 part_byte_24, s16 part_byte_25, 
         initialize_actor_sprite_and_animation(part_arg, part_a, part_b, spawn_flags);
         actor->action_id = 0xFF;
         actor->route_room = -1;
-        actor->unk_8C.address = &D_80158E5C;
+        actor->unk_8C.handler = D_80158E5C;
         actor->unk_A4.halves.low = -1;
         try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }

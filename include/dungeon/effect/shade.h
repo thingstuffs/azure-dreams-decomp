@@ -93,7 +93,7 @@ void emit_randomized_relative_particles(struct TimedParticleEmitter *emitter, Ob
 void emit_particles_until_expired(struct TimedParticleEmitter *emitter, ObjectPosition *position, s32 init_param);
 void create_colored_effect_with_event(ObjectNodeHeader *source, s32 color, unsigned short event_id);
 
-s32 draw_linked_depth_sliced_quads(void *payload, struct ObjectPosition *position, struct SpriteFrameState *render_state);
+s32 draw_linked_depth_sliced_quads(struct RadialEffectSegmentBody *payload, struct ObjectPosition *position, struct SpriteFrameState *render_state);
 
 void *create_effect_object_groups(s16 x, s16 y, s16 z);
 s32 draw_adjacent_row_quads(void);

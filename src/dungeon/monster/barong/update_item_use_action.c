@@ -36,7 +36,7 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
     SpriteFrameState *target_sprite;
     s16 timer_2;
     s16 particle_count;
-    u8 *particle_script;
+    void (*particle_update)(BarongScaleRampBody *, ObjectPosition *, SpriteFrameState *);
     s32 low_color;
     s32 high_color;
 
@@ -180,7 +180,7 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
         }
 
         particle_count = 0;
-        particle_script = D_80171030;
+        particle_update = D_80171030;
         low_color = 0x20;
         high_color = 0xE0;
         for (; particle_count < 1; particle_count++) {
@@ -203,7 +203,7 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
 
             ramp = NODE_BODY(particle);
             ramp->count = 8;
-            particle->update_callback = particle_script;
+            particle->update_callback = particle_update;
             register_node(particle, project_sprite_chain);
             particle_sprite = particle->sprite;
             particle_sprite->tpage_abr = low_color;

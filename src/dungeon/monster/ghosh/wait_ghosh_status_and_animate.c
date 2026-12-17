@@ -1,4 +1,5 @@
 #include "engine/graphics/select_sprite_entry_api.h"
+#include "dungeon/monster/ghosh/entries.h"
 #include "shared/game_state.h"
 #include "shared/actor_status_ids.h"
 #include "common.h"
@@ -26,7 +27,6 @@ s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/monster/ghosh.h"
 #include "dungeon/monster/ghosh.h"
 #include "dungeon/actor.h"
-extern u8 ghosh_action_resume_address[];
 extern u8 resident_globals_page[];
 
 /* Advance the actor's action state, directional animation, and completion callback. */
@@ -127,7 +127,7 @@ void wait_ghosh_status_and_animate(ActorRecord *actor, ObjectPosition *actor_id,
                         entity->facing + 0x100) >> 9) & 7],
             0);
         if (sprite->flags & 0x8000) {
-            actor->unk_8C.address = ghosh_action_resume_address;
+            actor->unk_8C.handler = ghosh_action_resume_address;
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count++;
@@ -138,7 +138,7 @@ void wait_ghosh_status_and_animate(ActorRecord *actor, ObjectPosition *actor_id,
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        actor->unk_8C.address = ghosh_action_resume_address;
+        actor->unk_8C.handler = ghosh_action_resume_address;
         break;
     default:
         return;

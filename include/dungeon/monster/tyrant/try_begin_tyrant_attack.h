@@ -12,6 +12,6 @@
 
 #include "engine/graphics/select_sprite_entry_api.h"
 extern ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, u32 facing, s32 distance, ActorRecord *target);
-extern u8 tyrant_direction_frames[];
-s32 try_begin_tyrant_attack(ActorRecord *action_state, ObjectPosition *action_id, SpriteFrameState *sprite, ActorRecord *actor);
+#include "dungeon/monster/tyrant_frames.h"
+#include "dungeon/monster/tyrant/actions.h"
 #endif

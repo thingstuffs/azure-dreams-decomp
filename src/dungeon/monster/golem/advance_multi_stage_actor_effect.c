@@ -1,4 +1,5 @@
 #include "engine/graphics/select_sprite_entry_api.h"
+#include "dungeon/monster/golem_frames.h"
 #include "common.h"
 #include "dungeon/monster/golem.h"
 #include "shared/sprite_frame_state.h"
@@ -13,7 +14,6 @@
 
 #include "dungeon/actor/spend_actor_mp_api.h"
 
-extern u8 golem_direction_frames[8];
 
 void advance_multi_stage_actor_effect(ActorRecord *body, ObjectPosition *incoming_entity, SpriteFrameState *sprite, ActorRecord *incoming_actor)
 {

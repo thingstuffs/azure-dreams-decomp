@@ -21,4 +21,7 @@ struct ObjectPosition;
 void create_beldo_expanding_fade(struct ActorRecord *unused, struct ObjectPosition *source_transform,
                                  void *sprite_template, struct ActorRecord *facing_source);
 
+struct SpriteFrameState;
+void D_80170D44(BeldoExpandingFadeBody *effect, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+
 #endif

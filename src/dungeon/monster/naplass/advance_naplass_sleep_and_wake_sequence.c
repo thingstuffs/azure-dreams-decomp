@@ -1,4 +1,6 @@
 #include "dungeon/monster/sentinel_sprite.h"
+#include "dungeon/monster/action_continuations.h"
+#include "dungeon/monster/action_entries.h"
 #include "shared/actor_status_flags.h"
 #include "shared/actor_status_ids.h"
 #include "dungeon/actor.h"
@@ -33,7 +35,6 @@ s16 get_tile_chebyshev_distance(void *, void *);
 
 #include "dungeon/actor/state.h"
 
-void advance_clown_cd_cue_effect(ActorRecord *state, ObjectPosition *position, struct SpriteFrameState *actor, void *model);
 extern u8 effect_update_tag[];
 #include "dungeon/monster/naplass/allocate_actor_effect_object.h"
 #include "dungeon/monster/naplass.h"
@@ -96,7 +97,7 @@ void advance_naplass_sleep_and_wake_sequence(ActorRecord *body, ObjectPosition *
                     return;
                 }
                 actor_state->flags1C = (actor_state->flags1C & ~ACTOR_ASLEEP);
-                body->unk_8C.address = naplass_action_continuation_address;
+                body->unk_8C.handler = naplass_action_continuation_address;
                 return;
             }
             g_dungeon_status.activity_counts.parts.pending_action_count = (u16)(g_dungeon_status.activity_counts.parts.pending_action_count + 1);
@@ -167,7 +168,7 @@ void advance_naplass_sleep_and_wake_sequence(ActorRecord *body, ObjectPosition *
         if (sprite->flags & 0x8000) {
             if (!(body->action_state_flags & 0x8000)) {
                 actor_state->flags1C = (actor_state->flags1C & ~ACTOR_ASLEEP);
-                body->unk_8C.address = naplass_action_continuation_address;
+                body->unk_8C.handler = naplass_action_continuation_address;
                 return;
             }
             actor_flags = g_dungeon_status.activity_counts.parts.pending_action_count + 1;
@@ -237,7 +238,7 @@ void advance_naplass_sleep_and_wake_sequence(ActorRecord *body, ObjectPosition *
             body->action_phase = (u8)(body->action_phase + 1);
             return;
         }
-        body->unk_8C.address = naplass_action_continuation_address;
+        body->unk_8C.handler = naplass_action_continuation_address;
         return;
     case 5:
         begin_dragon_attack(body, transform, sprite, actor_state);

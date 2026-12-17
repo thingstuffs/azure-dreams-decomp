@@ -81,4 +81,6 @@ void func_80157078(void *, void *, void *, void *);
 void func_80169078(void *, void *, void *, void *);
 void func_80163078(void *, void *, void *, void *);
 
+extern u8 kewne_uncached_frame_set_1[16];
+
 #endif

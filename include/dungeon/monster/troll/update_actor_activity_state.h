@@ -1,24 +1,14 @@
 #ifndef DUNGEON_OVL_7F469800_P07_H
 #define DUNGEON_OVL_7F469800_P07_H
 #include "common.h"
+#include "dungeon/monster/troll/path_frames.h"
 #include "dungeon/actor.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/tile_object.h"
 #include "shared/record_ptrs.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-
-
-
-
-
-
-
-
-
-#define func_80171BEC_returning create_tracked_attachment_sprite
-
-
+#include "dungeon/monster/action_effects.h"
 
 #include "shared/entity.h"
 
@@ -46,7 +36,6 @@ extern void update_actor_status_and_mp(ActorRecord *);
 extern void begin_pushed_actor_move(ActorRecord *state_in, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *actor_in);
 extern s32 begin_ready_actor_directional_action(ActorRecord *, ObjectPosition *, SpriteFrameState *, u8 *);
 extern void begin_actor_move_to_target_facing(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
-extern void create_tracked_attachment_sprite();
 extern s32 update_actor_transform_from_parent(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
 
 #include "dungeon/monster/troll_frames.h"
@@ -55,9 +44,6 @@ extern s32 update_actor_transform_from_parent(ActorRecord *, ObjectPosition *, S
 extern u8 troll_kind13_recovery_frames[];
 extern u8 troll_kind14_recovery_frames[];
 extern u8 troll_kind15_recovery_frames[];
-extern u8 troll_stored_path_frames[];
-extern u8 troll_frame_set[];
-extern u8 troll_frame_set_4[];
 
 
 

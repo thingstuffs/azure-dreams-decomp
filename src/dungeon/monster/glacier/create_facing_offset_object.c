@@ -57,7 +57,7 @@ void create_facing_offset_object(ActorRecord *owner, ObjectPosition *position, S
         child->color.c.b = 0;
         child->color.c.g = 0;
         child->color.c.r = 0;
-        block->sprite_source = D_8017612C;
+        block->sprite_source = glacier_push_effect_sprite_source;
         child->source = &block->sprite_source;
         secondary = find_eligible_actor_on_tile(owner, (u16)(s8)block->tile_x, (u16)(s8)block->tile_y, payload->z.w.i);
         block->secondary = secondary;

@@ -178,7 +178,7 @@ void advance_actor_item_action(ActorRecord *actor_state, ObjectPosition *motion,
                 effect_state->ticks_remaining = 0x10;
                 effect->update_callback = D_800D58D8;
                 effect_state->reference_position = motion;
-                effect_state->direction_index = (*(u16 *)((u8 *)actor + 0x2A));
+                effect_state->direction_index = (u16)actor->facing;
                 effect_sprite = effect->sprite;
                 *effect_sprite = *sprite;
                 effect_sprite->scale_y = 0x1000;

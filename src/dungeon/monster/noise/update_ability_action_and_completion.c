@@ -1,4 +1,5 @@
 #include "shared/audio_commands.h"
+#include "dungeon/monster/noise_frames.h"
 #include "shared/actor_status_flags.h"
 #include "shared/object_node.h"
 #include "common.h"
@@ -20,7 +21,6 @@
 #include "dungeon/actor.h"
 #include "dungeon/monster/noise/move_fade_and_accelerate_effect.h"
 
-extern u8 noise_direction_frames[9];
 
 /* Updates an actor's ability action, effects, and completion state. */
 /* Starts a targeted Noise spell, emits batches of ten offset particles during casting, then restores idle

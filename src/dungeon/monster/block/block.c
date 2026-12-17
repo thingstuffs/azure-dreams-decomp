@@ -828,7 +828,7 @@ void begin_unchecked_directional_attack(ActorRecord *state, ObjectPosition *posi
 }
 
 /* Relinks actor state, updates status or movement as needed, and reports whether a new action may start. */
-s32 resolve_actor_action_readiness(ActorRecord *entity_arg, ObjectPosition *primary_context_arg, void *secondary_context_arg, s32 force_state_arg) {
+s32 resolve_actor_action_readiness(ActorRecord *entity_arg, ObjectPosition *primary_context_arg, SpriteFrameState *secondary_context_arg, s32 force_state_arg) {
     s16 state_type;
     s32 result;
     ActorRecord *entity = entity_arg;
@@ -1326,7 +1326,7 @@ void update_block_value_reaction(ActorRecord *state, ObjectPosition *motion, Spr
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
-            begin_actor_display_action(state, motion, action, &block_defeat_direction_frames);
+            begin_actor_display_action(state, motion, action, block_defeat_direction_frames);
             return;
         }
     case 1:
@@ -1343,7 +1343,7 @@ void update_block_value_reaction(ActorRecord *state, ObjectPosition *motion, Spr
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
-            begin_actor_display_action(state, motion, action, &block_defeat_direction_frames);
+            begin_actor_display_action(state, motion, action, block_defeat_direction_frames);
             return;
         }
         initialize_timed_motion_step(1, 1);

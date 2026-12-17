@@ -53,4 +53,10 @@ s32 *take_item_from_tile_ahead_or_neighbor(SpriteFrameState *origin, ActorRecord
 
 void start_picket_steal_attempt(ActorRecord *owner, ObjectPosition *unused, SpriteFrameState *part, ActorRecord *actor);
 
+extern u8 picket_frame_set_3[];
+extern u8 picket_steal_actor_suffix_text[];
+
+/* This placed item drop callback is installed by the Viper appearance effect. */
+void func_80173770(PicketItemDropBody *drop, ObjectPosition *motion, SpriteFrameState *visual);
+
 #endif

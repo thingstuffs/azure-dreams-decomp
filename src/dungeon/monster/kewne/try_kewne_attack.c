@@ -1,4 +1,5 @@
 #include "dungeon/monster/kewne.h"
+#include "dungeon/monster/kewne_frames.h"
 #include "dungeon/player/object.h"
 #include "dungeon/item/get_actor_height_difference_api.h"
 #include "shared/sprite_frame_state.h"
@@ -14,8 +15,6 @@
 
 extern ActorRecord *prepare_directional_attack(ActorRecord *, SpriteFrameState *, u32, s32, ActorRecord *);
 #include "shared/dungeon_floor.h"
-extern u8 kewne_frame_set_3[];
-extern u8 kewne_frame_set[];
 
 /* Select and start an actor action based on the target delta. */
 /* Chooses one of three Kewne attacks by target height; returns its mode, 0 for no valid target, or -1

@@ -5,8 +5,6 @@
 #include "dungeon/monster/flame/strip_piece.h"
 #include "engine/node/registration.h"
 
-extern u8 nyuel_fade_object_sprite_source_template[12];
-
 /* Fades the effect color, spawns four textured objects, and expires the effect when its lifetime ends. */
 void fade_effect_and_spawn_textured_objects(NyuelEffectBody *state, ObjectPosition *position, SpriteFrameState *sprite)
 {

@@ -1,4 +1,5 @@
 #include "shared/sprite_frame_state.h"
+#include "dungeon/monster/action_entries.h"
 #include "shared/actor_status_flags.h"
 #include "common.h"
 #include "dungeon/monster/hikewne.h"
@@ -26,7 +27,6 @@
 
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-extern void begin_flame_attack(ActorRecord *action_state, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* Updates the actor animation and dispatches dungeon actions based on status and position. */
 /* Selects Kraken's movement, attacks, spells, and turn processing, resetting its vertical animation state

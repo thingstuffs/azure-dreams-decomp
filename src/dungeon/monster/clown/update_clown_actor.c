@@ -826,7 +826,7 @@ void begin_clown_attack(ActorRecord *action_state, ObjectPosition *context, Spri
 }
 
 /* Relinks actor state, updates status or movement as needed, and reports whether a new action may start. */
-s32 relink_clown_path(ActorRecord *entity_arg, ObjectPosition *primary_context_arg, void *secondary_context_arg, s32 force_state_arg) {
+s32 relink_clown_path(ActorRecord *entity_arg, ObjectPosition *primary_context_arg, SpriteFrameState *secondary_context_arg, s32 force_state_arg) {
     s16 state_type;
     s32 result;
     ActorRecord *entity = entity_arg;
@@ -1555,7 +1555,7 @@ void finish_clown_floor_trap(ActorRecord *state, ObjectPosition *motion, SpriteF
 }
 
 /* Projects visible sprites in the linked effect chain using the shared depth adjustment. */
-s32 project_clown_sprite_chain(void *initial_payload, ObjectPosition *position, SpriteFrameState *entry, s32 unused)
+s32 project_clown_sprite_chain(MonsterTintTransition *initial_payload, ObjectPosition *position, SpriteFrameState *entry, s32 unused)
 {
     void *payload = initial_payload;
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;

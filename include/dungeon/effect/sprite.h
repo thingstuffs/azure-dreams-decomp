@@ -98,7 +98,7 @@ typedef struct JitteredPointSequenceBody {
 
 /* Body shared by the ramping-color updater and its four-quad draw callback. */
 typedef struct OffsetColorEffectBody {
-    void *owner;
+    struct FacingTravelSpell *owner;
     s16 elapsed_ticks;
     s16 unk_06;
     u16 extent;

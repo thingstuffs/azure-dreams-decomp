@@ -30,7 +30,6 @@ extern s16 get_tile_chebyshev_distance(void *, void *);
 
 #include "dungeon/actor/state.h"
 
-extern u8 picket_frame_set_3[];
 
 /* Advances an actor's action state, updating directional animations and status transitions. */
 void advance_picket_status_action(ActorRecord *in_action, ObjectPosition *in_context, SpriteFrameState *in_sprite, ActorRecord *in_actor) {

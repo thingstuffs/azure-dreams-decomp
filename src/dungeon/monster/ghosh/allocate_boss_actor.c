@@ -1,4 +1,5 @@
 #include "shared/entity.h"
+#include "dungeon/monster/ghosh/entries.h"
 #include "shared/actor_status_flags.h"
 #include "shared/actor_property_flags.h"
 #include "common.h"
@@ -11,7 +12,6 @@
 #include "engine/node/allocation.h"
 #include "dungeon/actor.h"
 
-void ghosh_motion_resume_address(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
 #include "dungeon/monster/ghosh.h"
 
 
@@ -68,7 +68,7 @@ void *allocate_boss_actor(s16 mode, s16 config_24, s16 config_25, s16 config_0a)
         actor_state = actor;
         actor_state->action_id = 0xFF;
         actor_state->route_room = -1;
-        actor_state->unk_8C.address = &ghosh_motion_resume_address;
+        actor_state->unk_8C.handler = ghosh_motion_resume_address;
         actor_state->action_phase = 0;
         actor_state->unk_B0.halves.low = 0;
         part_b->flags |= 0x80;

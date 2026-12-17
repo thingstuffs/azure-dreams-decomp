@@ -1,4 +1,5 @@
 #include "shared/sprite_part_command.h"
+#include "dungeon/monster/spawn_slots.h"
 #include "shared/entity.h"
 #include "shared/actor_status_flags.h"
 #include "shared/actor_property_flags.h"
@@ -10,7 +11,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
-#include "m2c_compat.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/animation.h"
 #include "engine/node/allocation.h"
@@ -23,11 +23,6 @@ typedef struct ActionState ActionState;
 typedef struct ActorMotion ActorMotion;
 typedef struct ActorSprite ActorSprite;
 typedef struct CreatureState CreatureState;
-
-
-extern M2C_UNK D_8014CB40;
-extern M2C_UNK mandara_slot_a_direction_frames;
-extern M2C_UNK mandara_slot_a_sleep_direction_frames;
 
 typedef void (*Callback)(void);
 
@@ -58,7 +53,7 @@ void *spawn_mandara_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s32 heading)
     if (created != 0) {
         body = NODE_BODY(created);
         actor_state = body;
-        created->update_callback = &D_8014CB40;
+        created->update_callback = D_8014CB40;
         actor_state->species = MONSTER_MANDARA;
         register_node(created, project_sprite_chain);
 
@@ -68,7 +63,7 @@ void *spawn_mandara_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s32 heading)
         kind = spawn_flags & 3;
         monster->tile_y = tile_y;
         actor = body;
-        monster->frameTable = &mandara_slot_a_direction_frames;
+        monster->frameTable = mandara_slot_a_direction_frames;
         monster->tile_x = tile_x;
 
         if (kind == 1) {
@@ -82,7 +77,7 @@ void *spawn_mandara_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s32 heading)
                 if ((generate_random_value() & 1) != 0) {
                     actor_state->flags1C |= ACTOR_ASLEEP;
                     set_or_clear_actor_status_slot(actor_state, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
-                    monster->frameTable = &mandara_slot_a_sleep_direction_frames;
+                    monster->frameTable = mandara_slot_a_sleep_direction_frames;
                 }
             }
         }

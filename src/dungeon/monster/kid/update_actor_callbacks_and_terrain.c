@@ -1,4 +1,5 @@
 #include "engine/graphics/select_sprite_entry_api.h"
+#include "dungeon/monster/kid_frames.h"
 #include "shared/entity.h"
 
 #include "common.h"
@@ -18,10 +19,6 @@ struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
-extern u8 kid_direction_frames[12];
-extern u8 kid_alt_direction_frames[12];
-extern u8 kid_frame_set_1[12];
-extern u8 kid_frame_set_2[12];
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
 

@@ -76,12 +76,15 @@ extern u8 kid_hurt_direction_frames[];
 
 extern u8 D_801743EC[];
 
-s32 project_kid_sprite_chain(void *initial_payload, ObjectPosition *entry_data, SpriteFrameState *entry, s32 unused);
+s32 project_kid_sprite_chain(MonsterTintTransition *initial_payload, ObjectPosition *entry_data, SpriteFrameState *entry, s32 unused);
 
 struct MonsterTintTransition;
 struct ObjectPosition;
 
 /* Linked copy of finish_kid_effect_and_tint. */
 void func_8017487C(struct MonsterTintTransition *, struct ObjectPosition *, struct SpriteFrameState *);
+
+extern s16 kid_effect_depth_offset;
+void kid_action_resume_address(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *state);
 
 #endif

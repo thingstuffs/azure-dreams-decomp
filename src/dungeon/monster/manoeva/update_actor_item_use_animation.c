@@ -25,13 +25,10 @@ typedef __SIZE_TYPE__ uptr;
 
 
 
-extern u8 manoeva_action_resume_address[8];
-extern u8 manoeva_frame_set_1[8];
-extern u8 manoeva_frame_set_2[8];
 
 
 /* Advances an actor's item action through source selection, animation, and cleanup. */
-void update_actor_item_use_animation(ActorRecord *action, void *item, SpriteFrameState *sprite, ActorRecord *actor)
+void update_actor_item_use_animation(ActorRecord *action, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
     ActorRecord *act = actor;
     u8 state;
@@ -40,7 +37,6 @@ void update_actor_item_use_animation(ActorRecord *action, void *item, SpriteFram
     s32 item_kind;
     SpriteFrameState *target_sprite;
     DungeonGlobalStatus *source_sprite;
-    EntityRec *item_view;
 
     state = action->action_phase;
     use_global_source = 0;
@@ -176,17 +172,16 @@ void update_actor_item_use_animation(ActorRecord *action, void *item, SpriteFram
                 manoeva_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + act->facing + 0x100) >> 9) & 7],
                 0);
         }
-        item_view = item;
-        item_view->flags14 = 0;
-        item_view->unk_10 = 0;
-        item_view->unk_0C = 0;
-        set_record_integer_tile_center(item, sprite->tile_x, sprite->tile_y);
+        position->velocity_z.v = 0;
+        position->velocity_y.v = 0;
+        position->velocity_x.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         source_sprite = &g_dungeon_status;
         if (source_sprite->active_actor != 0) {
             return;
         }
         source_sprite->activity_counts.parts.pending_action_count--;
-        action->unk_8C.byte_ptr = manoeva_action_resume_address;
+        action->unk_8C.handler = manoeva_action_resume_address;
         advance_status_timers(act);
         act->target_tile_y = 0;
         act->target_tile_x = 0;

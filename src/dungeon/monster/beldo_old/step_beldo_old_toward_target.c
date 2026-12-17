@@ -15,9 +15,7 @@
 extern s32 return_zero_fn(void *, void *, void *, void *);
 extern void find_active_rect_containing_point(void *, s8, void *, void *); /* Unprototyped: stale-bank call (include/dungeon/stale_bank_imports.h); its callee at this address is not shown to be this function */
 
-extern ActorRecord *beldo_old_target_actor;   /* the primary actor pointer in this build */
 extern u8 free_node_list_head[];
-extern DungeonRoom beldo_old_dungeon_rooms[];   /* this build's room table */
 
 /* Updates an actor's movement direction, position, and remaining path steps. */
 void step_beldo_old_toward_target(ActorRecord *move_state_arg, ObjectPosition *action_context, SpriteFrameState *position_arg, ActorRecord *actor_arg)

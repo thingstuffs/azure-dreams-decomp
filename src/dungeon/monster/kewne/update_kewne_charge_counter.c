@@ -1,4 +1,5 @@
 #include "common.h"
+#include "dungeon/monster/kewne_frames.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "dungeon/monster/kewne.h"
@@ -12,7 +13,6 @@ typedef struct S_80047784 S_80047784;
 
 
 struct SpriteFrameState;
-extern u8 kewne_frame_set[9];
 
 /* Advance the counter when unblocked and reset the action when it exceeds 60. */
 void update_kewne_charge_counter(ActorRecord *actor_state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {

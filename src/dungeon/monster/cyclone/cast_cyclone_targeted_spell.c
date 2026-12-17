@@ -1,4 +1,5 @@
 #include "shared/animation_views.h"
+#include "dungeon/monster/cyclone_frames.h"
 #include "dungeon/effect/screen.h"
 #include "shared/audio_commands.h"
 #include "dungeon/monster/cyclone.h"
@@ -47,8 +48,6 @@ typedef struct S_80172FC0_0 {
 
 extern s32 D_800814A0;
 
-extern u8 cyclone_move_direction_frames[];
-extern u8 cyclone_fade_direction_frames[];
 
 /* Updates an actor effect through shrinking, fading, and restoring its sprite. */
 /* Starts the selected spell, shrinks and swaps the sprite, fades it out, then restores its appearance and

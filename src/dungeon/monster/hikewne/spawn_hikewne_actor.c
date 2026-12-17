@@ -1,4 +1,5 @@
 #include "dungeon/actor.h"
+#include "dungeon/monster/hikewne_frames.h"
 #include "shared/entity.h"
 #include "dungeon/monster/hikewne.h"
 #include "shared/actor_status_flags.h"
@@ -19,8 +20,6 @@
 
 
 
-extern u8 hikewne_direction_frames[16];
-extern u8 hikewne_frame_set_2[16];
 
 /* Creates a Hikewne actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */

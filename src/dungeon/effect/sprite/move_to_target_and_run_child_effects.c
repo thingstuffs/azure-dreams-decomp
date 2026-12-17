@@ -12,7 +12,7 @@
 #include "dungeon/effect/sprite.h"
 
 extern void func_80024060();
-extern void advance_expanding_spiral(void);
+#include "dungeon/effect/sprite/node_update_callbacks.h"
 
 /* Moves to a target cell, runs child effects, and retires the controller. */
 void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPosition *motion, SpriteFrameState *render_data)
@@ -33,7 +33,7 @@ void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPo
     ObjectNodeHeader **next_child_slot;
     u32 displaced_child_address;
     u8 *global_page;
-    register void (*child_update)(void);
+    register void (*child_update)(struct ExpandingSpiralBody *, ObjectPosition *, SpriteFrameState *);
     s32 origin_coord;
     s32 floor_height;
     u16 cell_x;

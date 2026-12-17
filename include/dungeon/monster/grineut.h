@@ -2,6 +2,7 @@
 #define DUNGEON_RESOURCE07_SLOT0_H
 struct ActorRecord;
 #include "engine/node/registration.h"
+#include "dungeon/monster/sprite_callbacks.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "dungeon/monster/grineut/path_motion.h"
 struct ObjectPosition;
@@ -30,7 +31,6 @@ struct ObjectPosition;
 #include "dungeon/actor/status.h"
 #include "engine/texture.h"
 
-typedef s32 R07_80170854_M2C_UNK;
 
 s32 generate_random_value(void);
 s16 set_or_clear_actor_status_slot(ActorRecord *owner, s8 id, s8 value);
@@ -72,7 +72,6 @@ s32 interpolate_actor_to_terrain_tile(ActorRecord *, ObjectPosition *, SpriteFra
 extern u8 grineut_frame_set_1[];
 extern u8 grineut_alt_direction_frames[];
 extern ActorActionHandler grineut_callbacks[];
-extern u8 griffon_object_callback[];
 extern u8 grineut_frame_set_3[];
 extern u8 grineut_frame_set_4[];
 extern u8 grineut_frame_set_2[];

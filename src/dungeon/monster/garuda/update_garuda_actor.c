@@ -12,7 +12,6 @@
 #include "sdk/libgte.h"
 
 
-extern u8 garuda_walk_direction_frames[9];
 
 struct ActorRecord;
 struct ObjectPosition;
@@ -86,7 +85,7 @@ void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     (body->height_offset.value) += motion->velocity_z.v;
     part_flags = sprite->flags;
     if (!(part_flags & 0x8000)) {
-        value_bits = *(s16 *)(((u8 *)(&g_dungeon_status)) - 0x238) +
+        value_bits = g_game_work.view.camera_rotation.parts.viewAngle +
             state->facing + 0x100;
         direction = ((s32)value_bits >> 9) & 7;
         mode_or_dir = (u16)direction;

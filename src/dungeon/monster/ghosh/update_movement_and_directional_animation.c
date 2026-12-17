@@ -1,4 +1,5 @@
 #include "engine/graphics/select_sprite_entry_api.h"
+#include "dungeon/monster/ghosh/entries.h"
 #include "shared/actor_status_flags.h"
 #include "common.h"
 #include "dungeon/actor.h"
@@ -13,7 +14,6 @@
 #include "dungeon/monster/ghosh.h"
 #include "sdk/libgte.h"
 #include "dungeon/data.h"
-extern u8 ghosh_action_resume_address[];
 
 /* Updates movement, directional animation, and action completion. */
 void update_movement_and_directional_animation(ActorRecord *state, ObjectPosition *motion,
@@ -118,7 +118,7 @@ void update_movement_and_directional_animation(ActorRecord *state, ObjectPositio
             }
         }
         if ((check_actor_floor_trap(actor, entity) << 0x10) > 0) {
-            state->unk_8C.address = ghosh_action_resume_address;
+            state->unk_8C.handler = ghosh_action_resume_address;
             on_actor_status_updated(entity);
         }
     }

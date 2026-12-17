@@ -148,17 +148,11 @@ s32 draw_dimmed_height_effect_points(PointRecord *first_point, ObjectPosition *f
 /* Position slots: three 4-byte slots with only the second halfword used (x +2, y +6, z +0xA);
  * the z slot's word is also bumped as one s32 (+0x20000 raises z by 2). */
 
-/* Effect record: the object header precedes it. */
-typedef struct EffectRecord {
-    u8 pad_00[0x32];
-    u16 timer;
-} EffectRecord;
-
 /*
  * Raises Z by 0x20000 plus 12-bit jitter while below sampled terrain height, subtracts eight from
  * the timer, and flags removal when its signed value is zero or negative.
  */
-void raise_effect_toward_terrain_height(EffectRecord *state, ObjectPosition *position)
+void raise_effect_toward_terrain_height(PointRecord *state, ObjectPosition *position)
 {
     u16 countdown;
 
@@ -169,8 +163,8 @@ void raise_effect_toward_terrain_height(EffectRecord *state, ObjectPosition *pos
         position->z.v += 0x20000 + (rand() & 0xFFF);
     }
 
-    countdown = state->timer - 8;
-    state->timer = countdown;
+    countdown = state->brightness - 8;
+    state->brightness = countdown;
     if ((s32)(countdown << 16) <= 0) {
         NODE_HEADER(state)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;

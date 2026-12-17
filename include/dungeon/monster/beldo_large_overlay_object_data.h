@@ -13,4 +13,6 @@ extern ObjectNodeHeader *encounter_object_slots[];
 /* The encounter overlay's object node pointer at 0x80175D5C. */
 extern ObjectNodeHeader *encounter_overlay_object[];
 
+extern struct RECT beldo_burst_sprite_clip_rect;
+
 #endif

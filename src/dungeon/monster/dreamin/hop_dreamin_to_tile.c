@@ -1,4 +1,5 @@
 #include "common.h"
+#include "dungeon/monster/action_continuations.h"
 #include "dungeon/actor.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/tile_object.h"
@@ -13,7 +14,6 @@
 #include "dungeon/item.h"
 #include "dungeon/monster/dreamin.h"
 
-extern u8 dreamin_action_continuation_address[];
 
 /* Updates airborne movement, landing animation, and actor recovery when the timer expires. */
 void hop_dreamin_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
@@ -123,7 +123,7 @@ void hop_dreamin_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         }
 
         if ((check_actor_floor_trap(sprite, actor) << 16) > 0) {
-            body->unk_8C.byte_ptr = dreamin_action_continuation_address;
+            body->unk_8C.handler = dreamin_action_continuation_address;
             on_actor_status_updated(actor);
         }
     }

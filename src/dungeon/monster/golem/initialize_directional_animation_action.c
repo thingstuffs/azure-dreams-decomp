@@ -32,7 +32,7 @@ s32 initialize_directional_animation_action(ActorRecord *state_ptr, ObjectPositi
                     select_sprite_entry(sprite, D_80175F30[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100)
                         >> 9) & 7], 0);
                     advance_status_timers(entity);
-                    ((u8 *)entity)[0x6D]--;
+                    entity->pending_turn_updates--;
                     return 0;
                 }
             }

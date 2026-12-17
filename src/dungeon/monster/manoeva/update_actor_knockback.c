@@ -17,7 +17,6 @@ struct ObjectPosition;
 
 
 
-extern u8 manoeva_action_resume_address[];
 
 /* Three-stage knockback script driven by the 0x9B step byte: stage 0 seeds the velocity from the facing table and picks the timer, stage 1 decays that velocity a quarter per frame, stage 2 steers back to the tile centre and ends by clearing the motion record. */
 void update_actor_knockback(ActorRecord *script, ObjectPosition *motion, SpriteFrameState *tile, ActorRecord *actor) {
@@ -142,6 +141,6 @@ void update_actor_knockback(ActorRecord *script, ObjectPosition *motion, SpriteF
         if (value == (s32)NODE_HEADER(actor)) {
             g_dungeon_status.pending_display_owner = value & 0x7FFFFFFF;
         }
-        script->unk_8C.address = manoeva_action_resume_address;
+        script->unk_8C.handler = manoeva_action_resume_address;
     }
 }

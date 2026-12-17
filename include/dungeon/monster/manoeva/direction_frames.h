@@ -10,4 +10,8 @@ extern u8 manoeva_spell_direction_frames[];
 
 extern u8 D_801765F0[];
 extern u8 D_801765F8[];
+extern u8 manoeva_frame_set_1[8];
+extern u8 manoeva_frame_set_2[8];
+extern u8 manoeva_sleep_frames[];
+
 #endif

@@ -1,4 +1,5 @@
 #include "dungeon/monster/dragon.h"
+#include "dungeon/monster/spawn_slots.h"
 #include "shared/actor_status_flags.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_ids.h"
@@ -9,7 +10,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
-#include "m2c_compat.h"
 
 #include "shared/entity.h"
 #include "dungeon/actor.h"
@@ -23,7 +23,6 @@ typedef struct R03_80170A28_S_80170A28_2 R03_80170A28_S_80170A28_2;
 typedef struct ActorActionView ActorActionView;
 typedef struct ActorSpriteView ActorSpriteView;
 
-extern M2C_UNK dreamin_slot_b_direction_frames;
 
 /* Allocates and initializes a dungeon object with the requested flags and placement. */
 /* Creates Dreamin with default frames at dreamin_slot_b_direction_frames, applies spawn flags, and attempts valid tile
@@ -61,7 +60,7 @@ void *spawn_dreamin_slot_b(s16 spawn_flags, s16 spawn_x, s16 spawn_y, s16 initia
         spawn_mode = spawn_flags & 3;
         placement->tile_y = saved_y;
         extended_state = body;
-        placement->frameTable = &dreamin_slot_b_direction_frames;
+        placement->frameTable = dreamin_slot_b_direction_frames;
         placement->tile_x = saved_x;
         if (spawn_mode == 1) {
             flags_14 = state->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);

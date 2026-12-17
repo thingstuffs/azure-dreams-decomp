@@ -49,7 +49,7 @@ void update_actor_activity_state(ActorRecord *task, ObjectPosition *task_id, Spr
         starting_task = task;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         starting_task->action_phase++;
-        func_80171BEC_returning(starting_task, task_id, sprite_in);
+        create_tracked_attachment_sprite(starting_task, task_id, sprite_in);
         return;
 
     case 1:

@@ -11,8 +11,7 @@
 
 #include "dungeon/effect/sprite/shared_entries.h"
 
-void update_object_and_retire_on_flags(void *body, ObjectPosition *position,
-                                       SpriteFrameState *sprite);
+#include "dungeon/effect/sprite/node_update_callbacks.h"
 
 /* Returns the union of the supplied flag word and mask. */
 static __inline__ u32 set_flag_bits(u32 flags, u32 mask)

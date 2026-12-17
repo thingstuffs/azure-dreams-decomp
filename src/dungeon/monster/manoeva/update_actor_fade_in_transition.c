@@ -22,7 +22,6 @@
 #include "dungeon/data.h"
 #include "dungeon/player.h"
 
-extern u8 manoeva_action_resume_address[];
 
 /* Advances an actor's fade-in sequence and applies its completion updates. */
 void update_actor_fade_in_transition(ActorRecord *actor_state, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor_data) {
@@ -84,7 +83,7 @@ void update_actor_fade_in_transition(ActorRecord *actor_state, ObjectPosition *c
         break;
 
     case 3:
-        actor_state->unk_8C.address = manoeva_action_resume_address;
+        actor_state->unk_8C.handler = manoeva_action_resume_address;
         actor_flags = actor_data->flags1C;
         actor_data->flags1C = actor_flags & 0xEFFFFFFF;
         if (!(actor_data->flags1C & 0x00400000)) {

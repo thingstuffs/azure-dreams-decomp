@@ -22,7 +22,6 @@
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 
-extern void func_80171BE0(void *, void *, void *, void *);
 
 /* Updates object animation, dispatches its action, and adjusts its facing. */
 /* Dispatches Beldo's movement and spells, replays stored commands in scripted mode, and maintains idle

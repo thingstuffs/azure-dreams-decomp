@@ -31,7 +31,7 @@
 void update_actor_movement_and_emit_particles(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
     ObjectNodeHeader *particle;
     SpriteFrameState *particle_sprite;
-    void *particle_update;
+    void (*particle_update)(KrakenParticleBody *, ObjectPosition *, SpriteFrameState *);
     u8 *unused_particle_state;
     s32 particle_or_dir_index;
     s32 state;

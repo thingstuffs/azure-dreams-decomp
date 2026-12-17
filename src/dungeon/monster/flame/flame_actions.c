@@ -1904,7 +1904,7 @@ void finish_flame_fade_in(ActorRecord *state, ObjectPosition *motion, SpriteFram
 }
 
 /* Projects visible sprites in the linked effect chain using the shared depth adjustment. */
-s32 project_flame_sprite_chain(void *initial_payload, ObjectPosition *entry_data, SpriteFrameState *entry, s32 unused)
+s32 project_flame_sprite_chain(MonsterTintTransition *initial_payload, ObjectPosition *entry_data, SpriteFrameState *entry, s32 unused)
 {
     void *payload = initial_payload;
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
@@ -2656,14 +2656,14 @@ void advance_flame_transition(ActorRecord *action, ObjectPosition *position, Spr
         angle = actor->facing;
         raw_direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
         direction = raw_direction & 7;
-        if ((((u8 *)&flame_transition_object)[-4] == 0) || (direction != 2)) {
+        if ((flame_image_load_done[0] == 0) || (direction != 2)) {
             if (direction == 2) {
                 return;
             }
             actor->facing = angle + 0x200;
             return;
         }
-        run_cd_image_commands((u32 *)flame_transition_effect_offsets - 2, (u8 *)&flame_transition_object - 4, 1);
+        run_cd_image_commands(flame_image_commands, flame_image_load_done, 1);
         sound_set_cd_cue_parameters(0, cd_cue_base, 0x04000AD4, 0x05000CC4);
         effect_id = read_stream_cue_start_offset();
         Control_CD(0x15, effect_id, 0);

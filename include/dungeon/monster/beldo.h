@@ -57,4 +57,11 @@ extern u8 *D_80173F90;
 
 extern ActorActionHandler beldo_callbacks[];
 
+/* Movement choice, active entity removal and effect reset in the encounter images. */
+void func_80171BE0(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *state);
+void func_80173A48(void);
+void func_80173C30(void);
+
+extern u8 beldo_effect_pool_script[];
+
 #endif

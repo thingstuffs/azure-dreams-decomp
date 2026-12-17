@@ -1,4 +1,5 @@
 #include "dungeon/monster/killer.h"
+#include "dungeon/monster/action_continuations.h"
 #include "shared/actor_status_flags.h"
 #include "common.h"
 #include "dungeon/actor/spend_actor_mp_api.h"
@@ -13,7 +14,6 @@
 #include "dungeon/player/object.h"
 #include "sdk/libgte.h"
 
-extern u8 killer_action_resume_address[];
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
 
@@ -118,7 +118,7 @@ void move_toward_actor_tile_center(ActorRecord *body, ObjectPosition *motion, Sp
     }
 
     if ((check_actor_floor_trap(sprite, entity) << 16) > 0) {
-        body->unk_8C.address = killer_action_resume_address;
+        body->unk_8C.handler = killer_action_resume_address;
         on_actor_status_updated(entity);
     }
 }

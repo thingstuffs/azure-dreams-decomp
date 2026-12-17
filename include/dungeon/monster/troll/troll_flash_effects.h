@@ -1,6 +1,7 @@
 #ifndef DUNGEON_OVL_7F469800_P01_H
 #define DUNGEON_OVL_7F469800_P01_H
 #include "engine/node/registration.h"
+#include "dungeon/monster/action_effects.h"
 #include "sdk/libc.h"
 #include "sdk/libgte.h"
 #include "shared/sprite_part_command.h"
@@ -142,7 +143,6 @@ void update_growing_rotating_flash(GrowingRotatingFlashBody *effect, ObjectPosit
 void update_growing_bouncing_effect(T_80170F94_S_80170F94_1 *effect, ObjectPosition *position, struct SpriteFrameState *sprite);
 #include "dungeon/monster/troll.h"
 void update_tracked_attachment_sprite(TrackedAttachmentSpriteBody *object, ObjectPosition *position, SpriteFrameState *part_state);
-void create_tracked_attachment_sprite(ActorRecord *attachment, ObjectPosition *base_position);
 void * create_actor_entity(s16 spawn_flags, s32 sprite_x, s32 sprite_y, s32 initial_height);
 
 #endif

@@ -9,4 +9,6 @@ extern u8 golem_frame_set_3[];
 
 extern u8 golem_ready_action_frames;
 extern u8 golem_spell_direction_frames;
+extern u8 golem_direction_frames[8];
+
 #endif

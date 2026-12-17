@@ -1,4 +1,5 @@
 #include "engine/graphics/select_sprite_entry_api.h"
+#include "dungeon/monster/action_continuations.h"
 #include "shared/audio_commands.h"
 #include "shared/actor_status_flags.h"
 #include "shared/object_node.h"
@@ -25,7 +26,6 @@
 
 
 
-extern u8 viper_action_continuation_address[];
 
 /* Advances an actor motion, waits for completion, and resets its action state. */
 void advance_motion_and_reset_action(ActorRecord *state, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -130,7 +130,7 @@ void advance_motion_and_reset_action(ActorRecord *state, ObjectPosition *transfo
         primary_actor_record->unk_A4.halves.high = primary_actor_record->unk_A4.halves.high - 1;
         advance_status_timers(actor);
         actor->pending_turn_updates = actor->pending_turn_updates - 1;
-        state->unk_8C.address = viper_action_continuation_address;
+        state->unk_8C.handler = viper_action_continuation_address;
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
@@ -181,7 +181,7 @@ void advance_motion_and_reset_action(ActorRecord *state, ObjectPosition *transfo
         }
         action_state->activity_counts.parts.pending_action_count--;
         sprite->flags &= 0xF7FF;
-        state->unk_8C.address = viper_action_continuation_address;
+        state->unk_8C.handler = viper_action_continuation_address;
         advance_status_timers(actor);
         if (actor->pending_turn_updates > 0) {
             actor->pending_turn_updates = actor->pending_turn_updates - 1;

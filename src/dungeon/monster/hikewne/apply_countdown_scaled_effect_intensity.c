@@ -9,20 +9,19 @@
 #include "dungeon/monster/hikewne.h"
 
 /* Sets sprite brightness from the remaining lifetime, advances animation, and flags the expired effect. */
-void apply_countdown_scaled_effect_intensity(void *record_data, void *unused, SpriteFrameState *color_target) {
+void apply_countdown_scaled_effect_intensity(HikewneCountdownBody *effect, void *unused, SpriteFrameState *color_target) {
     s16 remaining_ticks;
     s32 intensity;
 
-    intensity = (s32) (((S_809750E8_0 *)record_data)->unk_96
-        << 7) / (s16) ((S_809750E8_0 *)record_data)->unk_AA;
+    intensity = (effect->ticks_left << 7) / effect->duration;
     color_target->color.c.b = (s8) intensity;
     color_target->color.c.g = (s8) intensity;
     color_target->color.c.r = (s8) intensity;
     advance_sprite_animation_and_textures(color_target);
-    remaining_ticks = (u16) ((S_809750E8_0 *)record_data)->unk_96 - 1;
-    ((S_809750E8_0 *)record_data)->unk_96 = remaining_ticks;
+    remaining_ticks = effect->ticks_left - 1;
+    effect->ticks_left = remaining_ticks;
     if ((remaining_ticks << 0x10) <= 0) {
-        NODE_HEADER(record_data)->flags |= NODE_REMOVE;
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
     }
 }

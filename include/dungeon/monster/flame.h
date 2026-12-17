@@ -2,6 +2,7 @@
 #define DUNGEON_RESOURCE06_SLOT0_H
 
 #include "shared/dungeon_effect_status.h"
+#include "dungeon/monster/action_entries.h"
 #include "shared/sound_state.h"
 #include "dungeon/globals.h"
 #include "engine/node/registration.h"
@@ -189,7 +190,6 @@ void dispatch_flame_actions(ActorRecord *actor, ObjectPosition *actor_context, S
 void advance_flame_path_step(ActorRecord *motion, ObjectPosition *unused, struct SpriteFrameState *actor, ActorRecord *path_state);
 void choose_flame_move(ActorRecord *move_data, ObjectPosition *context, SpriteFrameState *position_data, ActorRecord *actor_data);
 s32 try_flame_attack(ActorRecord *action_state, ObjectPosition *motion_param, SpriteFrameState *sprite, ActorRecord *actor);
-void begin_flame_attack(ActorRecord *action_state, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor);
 s32 relink_flame_path(ActorRecord *entity_arg, ObjectPosition *primary_context_arg, SpriteFrameState *secondary_context_arg, s32 force_state_arg);
 void finish_flame_tile_move(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *source, ActorRecord *target);
 void finish_flame_linked_motion(ActorRecord *state, ObjectPosition *entity, SpriteFrameState *position, ActorRecord *graphic);
@@ -207,7 +207,7 @@ void finish_flame_thrown_travel(ActorRecord *state, ObjectPosition *entity, Spri
 void finish_flame_terrain_move(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
 void finish_flame_spinning_fall(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
 void finish_flame_fade_in(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
-s32 project_flame_sprite_chain(void *initial_payload, ObjectPosition *entry_data, SpriteFrameState *entry, s32 unused);
+s32 project_flame_sprite_chain(MonsterTintTransition *initial_payload, ObjectPosition *entry_data, SpriteFrameState *entry, s32 unused);
 s32 append_linked_shaded_point_packets(PointRecord *point, ObjectPosition *vertex_arg);
 void advance_randomized_motion_and_complete(PointRecord *object_data, ObjectPosition *position, SpriteFrameState *state);
 void spawn_jittered_shaded_point(

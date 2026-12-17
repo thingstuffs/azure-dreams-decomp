@@ -1,4 +1,5 @@
 #include "shared/entity.h"
+#include "dungeon/monster/spawn_slots.h"
 #include "shared/actor_status_flags.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_ids.h"
@@ -9,19 +10,12 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
-#include "m2c_compat.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/animation.h"
 #include "engine/node/allocation.h"
 #include "engine/node.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/monster/dreamin.h"
-
-
-
-extern M2C_UNK D_80158A3C;
-extern M2C_UNK D_80158E68;
-extern M2C_UNK dreamin_slot_c_direction_frames;
 
 /* Allocates an object and initializes its state and attached data from the supplied flags and values. */
 /* Creates Dreamin with default frames at dreamin_slot_c_direction_frames, applies spawn flags, and attempts valid tile
@@ -48,7 +42,7 @@ void *damp_effect_motion_and_fade_sprite(s16 init_flags, s16 value_24, s16 value
     if (object != NULL) {
         body = object + 1;
         state = body;
-        object->update_callback = &D_80158A3C;
+        object->update_callback = D_80158A3C;
         state->species = MONSTER_DREAMIN;
         register_node(object, project_sprite_chain);
         data_08 = object->position;
@@ -57,7 +51,7 @@ void *damp_effect_motion_and_fade_sprite(s16 init_flags, s16 value_24, s16 value
         init_mode = init_flags & 3;
         data_0c->tile_y = saved_value_25;
         extended_state = body;
-        data_0c->frameTable = &dreamin_slot_c_direction_frames;
+        data_0c->frameTable = dreamin_slot_c_direction_frames;
         data_0c->tile_x = saved_value_24;
         if (init_mode == 1) {
             state->flags14 = (s32) (state->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER));
@@ -80,7 +74,7 @@ void *damp_effect_motion_and_fade_sprite(s16 init_flags, s16 value_24, s16 value
         initialize_actor_sprite_and_animation(object, data_08, data_0c, init_flags);
         extended_state->action_id = 0xFF;
         extended_state->route_room = -1;
-        extended_state->unk_8C.address = &D_80158E68;
+        extended_state->unk_8C.handler = D_80158E68;
         try_move_actor_to_valid_position(extended_state, data_08, data_0c, state);
     }
     return state;

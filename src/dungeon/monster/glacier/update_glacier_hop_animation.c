@@ -43,8 +43,7 @@ void update_glacier_hop_animation(ActorRecord *action, ObjectPosition *motion, S
         sprite->frameTable = glacier_hop_takeoff_frames;
         select_sprite_entry(
             sprite,
-            *(glacier_hop_takeoff_frames +
-              (((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)),
+            glacier_hop_takeoff_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
         action->action_state_flags |= 8;
         actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
@@ -98,8 +97,7 @@ void update_glacier_hop_animation(ActorRecord *action, ObjectPosition *motion, S
             sprite->frameTable = glacier_hop_landing_frames;
             select_sprite_entry(
                 sprite,
-                *(glacier_hop_landing_frames +
-                  (((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)),
+                glacier_hop_landing_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                 0);
             action->action_phase++;
         }

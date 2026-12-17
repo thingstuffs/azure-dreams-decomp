@@ -159,7 +159,7 @@ void advance_item_use_and_cleanup(ActorRecord *action, ObjectPosition *motion, S
         g_dungeon_status.active_actor = 0;
         primary_actor_record->unk_A4.halves.high--;
         advance_status_timers(item);
-        (*((u8 *)item + 0x6D))--;
+        item->pending_turn_updates--;
         action->unk_8C.handler = update_hikewne_actor_behavior;
         item->target_tile_y = 0;
         item->target_tile_x = 0;
@@ -275,7 +275,7 @@ void advance_item_use_and_cleanup(ActorRecord *action, ObjectPosition *motion, S
         advance_status_timers(item);
         item->target_tile_y = 0;
         item->target_tile_x = 0;
-        (*((u8 *)item + 0x6D))--;
+        item->pending_turn_updates--;
         item->action_flags &= 0x7FFF;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
         return;
@@ -315,11 +315,9 @@ void advance_item_use_and_cleanup(ActorRecord *action, ObjectPosition *motion, S
         action->action_timer = 0;
         action->action_phase++;
         play_sound_if_enabled(0x703);
-                    /* MATCH: the preceding eight-byte model table uses a distinct address expression in this arm. */
-        (actor->frameTable) = (u8 *)((u32)hikewne_frame_set_17 - 8);
+        actor->frameTable = hikewne_item_use_direction_frames;
         select_sprite_entry(actor,
-            *((u8 *)((((g_game_work.view.camera_rotation.parts.viewAngle + item->facing + 0x100) >> 9) & 7)
-                + (u32)(u8 *)((u32)hikewne_frame_set_17 - 8))),
+            hikewne_item_use_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + item->facing + 0x100) >> 9) & 7],
             0);
         return;
 

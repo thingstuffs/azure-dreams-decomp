@@ -1,7 +1,7 @@
 #include "common.h"
+#include "dungeon/monster/ghosh/entries.h"
 #include "shared/dungeon_status.h"
 #include "dungeon/monster/ghosh.h"
-extern u8 ghosh_action_resume_address[];
 
 
 /* Advances the object's counter and switches its script when the dungeon is ready. */
@@ -29,7 +29,7 @@ void resume_ghosh_action_when_idle(ActorRecord *object, ObjectPosition *unused_p
             object->unk_B4.parts.mode = 1;
             g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count + 1;
             object->action_phase = 0;
-            object->unk_8C.byte_ptr = ghosh_action_resume_address;
+            object->unk_8C.handler = ghosh_action_resume_address;
         }
     }
 }

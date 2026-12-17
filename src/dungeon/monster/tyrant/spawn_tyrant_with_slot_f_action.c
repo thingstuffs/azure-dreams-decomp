@@ -51,7 +51,7 @@ void *spawn_tyrant_with_slot_f_action(s16 spawn_flags, s16 param_a, s16 param_b,
         motion->z.w.i = held_c;
         part_data = object->sprite;
         part_data->tile_y = held_b;
-        part_data->frameTable = D_8016DFB8;
+        part_data->frameTable = tyrant_slot_f_direction_frames;
         part_data->tile_x = held_a;
         state_data = result;
 
@@ -71,7 +71,7 @@ void *spawn_tyrant_with_slot_f_action(s16 spawn_flags, s16 param_a, s16 param_b,
                         result->flags1C |= ACTOR_ASLEEP;
                         value = generate_random_value();
                         set_or_clear_actor_status_slot(result, STATUS_SLEEP, (value & 0x3F) | 0x20);
-                        part_data->frameTable = D_8016E000;
+                        part_data->frameTable = tyrant_slot_f_sleep_direction_frames;
                     }
                 }
             }

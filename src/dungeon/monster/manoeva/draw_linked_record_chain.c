@@ -5,7 +5,7 @@
 #include "engine/graphics.h"
 
 /* Clears the scratchpad counter and processes each record in the linked chain. */
-s32 draw_linked_record_chain(u8 *record_data, ObjectPosition *position, SpriteFrameState *sprite) {
+s32 draw_linked_record_chain(OffsetMotionObjectBody *record_data, ObjectPosition *position, SpriteFrameState *sprite) {
     SPRITE_SCRATCH->vertex_y_offset = 0;
     for (;;) {
         ObjectNodeHeader *next;

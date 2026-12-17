@@ -1,4 +1,6 @@
 #include "dungeon/monster/kewne.h"
+#include "dungeon/monster/action_continuations.h"
+#include "dungeon/monster/grineut/path_motion.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/object_node.h"
 #include "shared/actor_status_flags.h"
@@ -19,9 +21,7 @@
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/actor/state.h"
 
-extern void advance_grineut_stored_path(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
 
-extern u8 dreamin_action_continuation_address[];
 #include "dungeon/monster/dreamin.h"
 #include "dungeon/item.h"
 #include "dungeon/actor.h"

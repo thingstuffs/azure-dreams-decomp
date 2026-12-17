@@ -1,4 +1,5 @@
 #include "engine/graphics/select_sprite_entry_api.h"
+#include "dungeon/monster/action_continuations.h"
 #include "shared/audio_commands.h"
 #include "shared/actor_status_flags.h"
 #include "shared/object_node.h"
@@ -20,7 +21,6 @@
 
 
 
-extern u8 dreamin_action_continuation_address[];
 #include "dungeon/monster/dreamin.h"
 #include "dungeon/item.h"
 #include "dungeon/actor.h"
@@ -124,7 +124,7 @@ void cast_dreamin_targeted_spell(ActorRecord *action_state, ObjectPosition *posi
         primary_actor_record->unk_A4.halves.high = primary_actor_record->unk_A4.halves.high - 1;
         advance_status_timers(actor);
         actor->pending_turn_updates = actor->pending_turn_updates - 1;
-        action_state->unk_8C.address = dreamin_action_continuation_address;
+        action_state->unk_8C.handler = dreamin_action_continuation_address;
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
@@ -172,7 +172,7 @@ void cast_dreamin_targeted_spell(ActorRecord *action_state, ObjectPosition *posi
         }
         action_counters->activity_counts.parts.pending_action_count--;
         sprite->flags &= 0xF7FF;
-        action_state->unk_8C.address = dreamin_action_continuation_address;
+        action_state->unk_8C.handler = dreamin_action_continuation_address;
         advance_status_timers(actor);
         if (actor->pending_turn_updates > 0) {
             actor->pending_turn_updates = actor->pending_turn_updates - 1;

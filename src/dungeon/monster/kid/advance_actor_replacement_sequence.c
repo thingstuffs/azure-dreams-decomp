@@ -52,7 +52,6 @@ s32 lookup_masked_byte_table(ActorRecord *actor);
 #include "dungeon/item/decrement_monster_entry_count_api.h"
 #include "dungeon/select_nearby_target_and_initialize_slot_api.h"
 
-extern s16 kid_effect_depth_offset;
 
 /* Advances the actor replacement sequence, including its visual effects and cleanup. */
 /* Loads Kid's transition effects, fades the view tint and emits seven rotated sprites, then replaces the

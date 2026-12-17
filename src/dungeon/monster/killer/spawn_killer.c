@@ -1,4 +1,5 @@
 #include "shared/actor_status_flags.h"
+#include "dungeon/monster/action_continuations.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_ids.h"
 #include "common.h"
@@ -20,7 +21,6 @@
 
 
 #include "dungeon/monster/killer.h"
-extern u8 killer_action_resume_address[];
 #include "dungeon/monster/killer_frames.h"
 
 /* Spawn this overlay's 0x112 object: fill its two sub-parts from kind_id/variant/spawn_value, apply the 0x6000 or 0x2000 flag pair the low two bits of flags select (or the random 0x20-mask variant), and run the two setup calls. */
@@ -88,7 +88,7 @@ void *spawn_killer(s16 flags, s32 kind_id, s32 variant, s32 spawn_value)
             (s16)original_flags);
         actor->action_id = 0xFF;
         actor->route_room = -1;
-        actor->unk_8C.address = killer_action_resume_address;
+        actor->unk_8C.handler = killer_action_resume_address;
         try_move_actor_to_valid_position(actor, position,
             part_b, result);
     }

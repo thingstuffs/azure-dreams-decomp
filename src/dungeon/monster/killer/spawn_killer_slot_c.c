@@ -1,4 +1,5 @@
 #include "dungeon/monster/dragon.h"
+#include "dungeon/monster/spawn_slots.h"
 #include "shared/actor_status_flags.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_ids.h"
@@ -9,7 +10,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
-#include "m2c_compat.h"
 
 #include "shared/entity.h"
 #include "dungeon/actor.h"
@@ -23,8 +23,6 @@ typedef struct R03_80170A28_S_80170A28_2 R03_80170A28_S_80170A28_2;
 typedef struct ActionState ActionState;
 typedef struct ActorSprite ActorSprite;
 
-extern M2C_UNK killer_slot_c_direction_frames;
-extern M2C_UNK killer_slot_c_sleep_direction_frames;
 
 /* Allocates and initializes a dungeon object with flags and placement parameters. */
 /* Creates Killer with default frames at killer_slot_c_direction_frames, applies spawn flags, and attempts valid tile
@@ -61,7 +59,7 @@ void *spawn_killer_slot_c(s16 init_flags, s32 pos_x, s32 pos_y, s16 init_value) 
         mode_or_flags = init_flags & 3;
         placement->tile_y = saved_y;
         extended_state = body;
-        placement->frameTable = &killer_slot_c_direction_frames;
+        placement->frameTable = killer_slot_c_direction_frames;
         placement->tile_x = saved_x;
         if (mode_or_flags == 1) {
             object_state->flags14 = (s32) (object_state->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER));
@@ -76,7 +74,7 @@ void *spawn_killer_slot_c(s16 init_flags, s32 pos_x, s32 pos_y, s16 init_value) 
                     if (generate_random_value() & 1) {
                         object_state->flags1C = (object_state->flags1C | ACTOR_ASLEEP);
                         set_or_clear_actor_status_slot(object_state, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
-                        placement->frameTable = &killer_slot_c_sleep_direction_frames;
+                        placement->frameTable = killer_slot_c_sleep_direction_frames;
                     }
                 }
             }

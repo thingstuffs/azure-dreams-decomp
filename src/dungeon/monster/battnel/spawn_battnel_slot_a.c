@@ -70,7 +70,7 @@ void *spawn_battnel_slot_a(s16 flags, s16 value_24, s16 value_25, s16 value_0A)
         initialize_actor_sprite_and_animation(obj, part_a, part_b, flags);
         actor->action_id = 0xFF;
         actor->route_room = -1;
-        actor->unk_8C.address = &D_8014CE5C;
+        actor->unk_8C.handler = D_8014CE5C;
         actor->unk_A4.halves.low = -1;
         try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }

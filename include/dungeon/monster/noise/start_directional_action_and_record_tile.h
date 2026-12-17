@@ -1,6 +1,7 @@
 #ifndef DUNGEON_OVL_7F43F800_P08_H
 #define DUNGEON_OVL_7F43F800_P08_H
 #include "common.h"
+#include "dungeon/monster/noise/behavior.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
@@ -44,6 +45,5 @@ u32 try_apply_magic_bind_scaled(ActorRecord *record, ActorRecord *target);
 extern u8 noise_frame_set_2[];
 void start_directional_action_and_record_tile(ActorRecord *action_state, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_noise_sprite_copy_action(ActorRecord *effect_state, ObjectPosition *position, SpriteFrameState *source_mesh, ActorRecord *actor);
-void update_noise_behavior(ActorRecord *motion, ObjectPosition *render_ctx, SpriteFrameState *map_entity, ActorRecord *actor);
 void update_effect_visuals_and_lifetime(TimedActorVisualEffectBody *state_arg, ObjectPosition *position, SpriteFrameState *effect_arg);
 #endif

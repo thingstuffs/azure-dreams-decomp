@@ -1,15 +1,14 @@
 #include "shared/object_node.h"
+#include "dungeon/monster/ghosh/entries.h"
 #include "shared/game_state.h"
 #include "dungeon/monster/ghosh.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "common.h"
 #include "shared/slus_callbacks.h"
-#include "m2c_compat.h"
 #include "engine/node.h"
 #include "sdk/libc.h"
 
-extern M2C_UNK ghosh_conditional_item_sprite_source;
 
 
 /* Spawn and initialize an effect at the source position when its mode and status allow it. */
@@ -64,7 +63,7 @@ void spawn_ghosh_item_sometimes(void) {
             sprite->color.c.b = 0x80;
             sprite->color.c.g = 0x80;
             sprite->color.c.r = 0x80;
-            sprite->source = &ghosh_conditional_item_sprite_source;
+            sprite->source = ghosh_conditional_item_sprite_source;
             sprite->flags = (u16) (sprite->flags | 0x80);
             effect_state->item_subtype = 3;
             effect_state->item_kind = 6;

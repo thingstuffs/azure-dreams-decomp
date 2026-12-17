@@ -1,6 +1,7 @@
 /* Ghosh level clamping and actor animation, movement, and terrain updates. */
 
 #include "common.h"
+#include "dungeon/monster/ghosh/entries.h"
 #include "shared/game_state.h"
 #include "dungeon/level/experience_data.h"
 #include "slus/imports.h"
@@ -26,31 +27,6 @@ struct ObjectPosition;
 struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
 s16 sample_terrain_surface_height(u16, u16, s16);
-extern void ghosh_action_resume_address(void);
-
-typedef struct S_8016B0E8_0 {
-    u8 pad_00[0x11];
-    u8 unk_11;
-    u8 pad_12[0x7A];
-    s32 (*unk_8C)(void *, void *, void *, void *);
-    u32 pad_90;
-    s16 unk_94;
-    u8 pad_96[0x2];
-    u16 unk_98;
-    u8 unk_9A;
-    s8 unk_9B;
-    u8 pad_9C[0x1];
-    s8 unk_9D;
-    u8 pad_9E[0x6];
-    void * unk_A4;
-    u8 pad_A8[0x8];
-    u8 pad_B0;
-    u8 unk_B1;
-    u8 pad_B2[0x2];
-    u8 unk_B4;
-} S_8016B0E8_0;   /* arg0 in update_ghosh_actor */
-
-
 
 typedef struct S_8016B0E8_4 {
     u8 pad_00[0x3D7C];
@@ -70,8 +46,8 @@ static __inline__ u16 clamp_level(u32 level)
  * resolves movement and ground height.
  */
 void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite) {
-    register s32 (*update_callback)(void *, void *, void *, void *);
-    register s32 (*paused_callback)(void *, void *, void *, void *);
+    register ActorActionHandler update_callback;
+    register ActorActionHandler paused_callback;
     register s16 base_height;
     register s32 view_direction;
     s16 direction_index;
@@ -197,7 +173,7 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
         }
     }
     if (((DungeonGlobalStatus *)(resident_globals_page + 0x3460))->flags & 0x2000) {
-        paused_callback = ((S_8016B0E8_0 *)entity)->unk_8C;
+        paused_callback = entity->unk_8C.handler;
         if (paused_callback == &ghosh_action_resume_address) {
             paused_callback(entity, motion, sprite, actor);
             return;
@@ -207,7 +183,7 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
     }
     prior_state = actor->pending_turn_updates;
     if (refresh_actor_facing_and_lifecycle(entity, motion, sprite, actor) == 0) {
-        update_callback = ((S_8016B0E8_0 *)entity)->unk_8C;
+        update_callback = entity->unk_8C.handler;
         if (update_callback != 0) {
             update_callback(entity, motion, sprite, actor);
         }

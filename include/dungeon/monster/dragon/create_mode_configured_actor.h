@@ -12,7 +12,6 @@
 #include "engine/node.h"
 struct ObjectNodeHeader;
 
-typedef s32 M2C_UNK;
 
    /* obj in func_8016A854 */
 

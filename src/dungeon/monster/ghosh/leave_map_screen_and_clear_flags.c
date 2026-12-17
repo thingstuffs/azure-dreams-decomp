@@ -1,4 +1,5 @@
 #include "common.h"
+#include "dungeon/monster/ghosh/entries.h"
 #include "dungeon/monster/ghosh.h"
 #include "shared/sys_flags.h"
 #include "shared/actor_action_flags.h"
@@ -6,7 +7,6 @@
 #include "dungeon/item.h"
 
 
-extern void func_8016E264(void);
 
 /* Leave the map screen: clear the three display flags and tear the screen down. */
 void leave_map_screen_and_clear_flags(void) {

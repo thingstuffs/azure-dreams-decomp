@@ -8,7 +8,6 @@
 #include "dungeon/monster/golem_frames.h"
 
 
-extern u8 golem_direction_frames[];
 
 /* Updates directional animation and entity state when the transition flags allow. */
 void update_directional_transition_state(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite,

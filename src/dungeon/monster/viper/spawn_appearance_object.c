@@ -1,4 +1,5 @@
 #include "shared/object_node.h"
+#include "dungeon/monster/unaligned_word.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "common.h"
@@ -13,12 +14,6 @@
 #include "dungeon/monster/viper.h"
 #include "dungeon/monster/picket.h"
 
-typedef struct {
-    s32 value;
-} __attribute__((packed)) Unaligned32;
-
-/* The drop callback in this image shares its address with a different overlay. */
-void func_80173770(PicketItemDropBody *drop, ObjectPosition *motion, SpriteFrameState *visual);
 
 /* Spawns an object from stored appearance data and advances the actor's state. */
 void spawn_appearance_object(ActorRecord *actor, ObjectPosition *transform, SpriteFrameState *render, ActorRecord *actor_data)

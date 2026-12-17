@@ -9,7 +9,7 @@
 #include "dungeon/effect/sprite.h"
 
 #include "dungeon/effect/sprite/shared_entries.h"
-extern void advance_gravity_damped_effect_motion(void *entry, void *motion, void *object);
+#include "dungeon/effect/sprite/node_update_callbacks.h"
 
 
 typedef struct S_80921B2C_4 {

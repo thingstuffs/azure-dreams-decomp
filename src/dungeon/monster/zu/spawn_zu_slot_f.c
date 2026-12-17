@@ -1,4 +1,5 @@
 #include "shared/actor_status_flags.h"
+#include "dungeon/monster/spawn_slots.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_ids.h"
 #include "common.h"
@@ -20,8 +21,6 @@
 
 
 
-extern u8 zu_frame_set_6[];
-extern u8 zu_slot_f_sleep_direction_frames[];
 
 /* Spawn this overlay's effect object: allocate it, fill its two parts from the attributes and arm its handlers. */
 /* Creates Zu with default frames at zu_frame_set_6, applies spawn flags, and attempts valid tile placement. */

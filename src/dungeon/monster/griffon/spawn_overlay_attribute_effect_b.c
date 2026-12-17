@@ -1,4 +1,5 @@
 #include "shared/entity.h"
+#include "dungeon/monster/spawn_slots.h"
 #include "shared/actor_status_flags.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_ids.h"
@@ -19,8 +20,6 @@
 
 extern u8 D_80158A50[];
 extern u8 griffon_slot_c_action_callback;
-extern u8 griffon_slot_c_direction_frames[];
-extern u8 griffon_slot_c_sleep_direction_frames[];
 
 /*
  * Spawns a Griffon actor on its 0x112 node: sets its default frames, applies the side flags the

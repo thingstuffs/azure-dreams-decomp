@@ -1,4 +1,6 @@
 #include "shared/audio_commands.h"
+#include "dungeon/monster/tyrant_frames.h"
+#include "dungeon/monster/tyrant/update_tyrant_actor.h"
 #include "shared/actor_status_flags.h"
 #include "shared/object_node.h"
 #include "common.h"
@@ -18,8 +20,6 @@
 #include "dungeon/effect/particle.h"
 #include "sdk/libc.h"
 
-extern s32 tyrant_action_resume_address;
-extern u8 tyrant_direction_frames[8];
 
 /* Advance the actor animation state and reset movement when it finishes. */
 void advance_tyrant_spell_action(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -124,7 +124,7 @@ void advance_tyrant_spell_action(ActorRecord *action, ObjectPosition *motion, Sp
         primary_actor_record->unk_A4.halves.high--;
         advance_status_timers(actor);
         actor->pending_turn_updates--;
-        action->unk_8C.address = &tyrant_action_resume_address;
+        action->unk_8C.handler = tyrant_action_resume_address;
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
@@ -167,7 +167,7 @@ void advance_tyrant_spell_action(ActorRecord *action, ObjectPosition *motion, Sp
             if ((g_dungeon_status.active_actor) == 0) {
                 g_dungeon_status.activity_counts.parts.pending_action_count--;
                 sprite->flags &= 0xF7FF;
-                action->unk_8C.address = &tyrant_action_resume_address;
+                action->unk_8C.handler = tyrant_action_resume_address;
                 advance_status_timers(actor);
                 if (actor->pending_turn_updates > 0) {
                     actor->pending_turn_updates--;

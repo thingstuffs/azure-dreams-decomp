@@ -1,4 +1,5 @@
 #include "common.h"
+#include "dungeon/monster/ghosh/entries.h"
 #include "dungeon/monster/ghosh.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/dir_step.h"
@@ -18,7 +19,6 @@
 #include "engine/texture.h"
 
 
-extern void ghosh_motion_resume_address(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
 
 
 

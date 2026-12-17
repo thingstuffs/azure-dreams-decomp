@@ -3,7 +3,6 @@
 #include "dungeon/monster/beldo_large_data.h"
 #include "dungeon/data.h"
 
-extern u8 *multi_form_action_scripts[];
 
 /* Select a table entry, reset its counter, and record the active index in object state. */
 void start_multi_form_action_script(s32 table_index) {

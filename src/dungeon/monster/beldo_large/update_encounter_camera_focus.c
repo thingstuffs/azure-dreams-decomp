@@ -10,22 +10,15 @@
 #include "dungeon/monster/beldo_large.h"
 #include "dungeon/monster/beldo_large/encounter_camera.h"
 
-
-typedef struct {
-    s16 values[8];
-} __attribute__((packed)) PhaseHeights;
-
-extern PhaseHeights beldo_camera_octant_yaw_steps;
-
 /*
  * Moves the encounter camera between Beldo and the player, selecting view angles by relative
  * octant and timed phases.
  */
 void update_encounter_camera_focus(EncounterCameraBody *camera) {
-    PhaseHeights heights = beldo_camera_octant_yaw_steps;
+    BeldoCameraYawSteps yaw_steps = beldo_camera_octant_yaw_steps;
     ObjectPosition *actor = beldo_actor_nodes->position;
     s16 phase_slot;
-    s16 height_slot;
+    s16 octant;
     s32 state = camera->state;
     void *focus_arg;
     CameraRotationTarget *offset_arg;
@@ -95,13 +88,13 @@ void update_encounter_camera_focus(EncounterCameraBody *camera) {
         camera->timer = 0;
         camera->state++;
         phase_slot = get_player_relative_point_octant(actor);
-        height_slot = phase_slot + 3;
+        octant = phase_slot + 3;
         beldo_camera_rotation[0] = dungeon_camera_targets.rotation.x;
         beldo_camera_rotation[1] = dungeon_camera_targets.rotation.y;
-        if (height_slot >= 8) {
-            height_slot = phase_slot - 5;
+        if (octant >= 8) {
+            octant = phase_slot - 5;
         }
-        beldo_camera_rotation[2] = heights.values[height_slot] * 0x200;
+        beldo_camera_rotation[2] = yaw_steps.values[octant] * 0x200;
         beldo_camera_position[0] = ((s32)(actor->x.w.i + view_reference_entity.x.w.i)) / 2;
         y_sum = actor->y.w.i + view_reference_entity.y.w.i;
         beldo_camera_position[1] = y_sum / 2;
@@ -123,13 +116,13 @@ void update_encounter_camera_focus(EncounterCameraBody *camera) {
         camera->timer = 0;
         camera->state++;
         phase_slot = get_player_relative_point_octant(actor);
-        height_slot = phase_slot + 2;
+        octant = phase_slot + 2;
         beldo_camera_rotation[0] = dungeon_camera_targets.rotation.x;
         beldo_camera_rotation[1] = dungeon_camera_targets.rotation.y;
-        if (height_slot >= 8) {
-            height_slot = phase_slot - 6;
+        if (octant >= 8) {
+            octant = phase_slot - 6;
         }
-        beldo_camera_rotation[2] = heights.values[height_slot] * 0x200;
+        beldo_camera_rotation[2] = yaw_steps.values[octant] * 0x200;
         beldo_camera_position[0] = ((s32)(actor->x.w.i + view_reference_entity.x.w.i)) / 2;
         y_sum = actor->y.w.i + view_reference_entity.y.w.i;
         beldo_camera_position[1] = y_sum / 2;
@@ -145,15 +138,15 @@ void update_encounter_camera_focus(EncounterCameraBody *camera) {
 
     case 20:
         if ((camera->timer & 0xF) == 0) {
-            height_slot = get_player_relative_point_octant(actor);
+            octant = get_player_relative_point_octant(actor);
             beldo_camera_rotation[0] = dungeon_camera_targets.rotation.x;
             beldo_camera_rotation[1] = dungeon_camera_targets.rotation.y;
             camera->phase++;
-            height_slot += camera->phase;
-            if (height_slot >= 8) {
-                height_slot -= 8;
+            octant += camera->phase;
+            if (octant >= 8) {
+                octant -= 8;
             }
-            beldo_camera_rotation[2] = heights.values[height_slot] * 0x200;
+            beldo_camera_rotation[2] = yaw_steps.values[octant] * 0x200;
             beldo_camera_position[0] = ((s32)(actor->x.w.i + view_reference_entity.x.w.i)) / 2;
             y_sum_2 = actor->y.w.i + view_reference_entity.y.w.i;
             beldo_camera_position[1] = y_sum_2 / 2;

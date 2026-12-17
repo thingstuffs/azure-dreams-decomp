@@ -1,4 +1,5 @@
 #include "engine/graphics.h"
+#include "dungeon/monster/tyrant/update_tyrant_actor.h"
 #include "shared/actor_status_flags.h"
 #include "common.h"
 #include "dungeon/system/random.h"
@@ -6,7 +7,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "m2c_compat.h"
 #include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "dungeon/player/object.h"
@@ -15,10 +15,7 @@
 #include "dungeon/actor.h"
 #include "dungeon/data.h"
 
-extern u8 tyrant_direction_frames[];
-extern s32 tyrant_action_resume_address;
 #include "dungeon/monster/tyrant_frames.h"
-extern M2C_UNK tyrant_landing_direction_frames;
 
 /* Run the actor's eight-step sink animation, advancing its state and swapping the sprite each step. */
 void advance_tyrant_hop_sequence(ActorRecord *work, ObjectPosition *part_a, SpriteFrameState *part_b, ActorRecord *actor) {
@@ -83,9 +80,8 @@ void advance_tyrant_hop_sequence(ActorRecord *work, ObjectPosition *part_a, Spri
         part_a->velocity_y.v = 0;
         part_a->velocity_x.v = 0;
         set_record_integer_tile_center(part_a, part_b->tile_x, part_b->tile_y);
-        part_b->frameTable = &tyrant_landing_direction_frames;
-        select_sprite_entry(part_b, ((u8 *) ((u32) ((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)
-            + (u32) &tyrant_landing_direction_frames)))[0], 0);
+        part_b->frameTable = tyrant_landing_direction_frames;
+        select_sprite_entry(part_b, tyrant_landing_direction_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
         work->action_phase++;
         return;
     case 3:
@@ -106,7 +102,7 @@ void advance_tyrant_hop_sequence(ActorRecord *work, ObjectPosition *part_a, Spri
         advance_status_timers(actor);
         actor->pending_turn_updates = 0;
         actor->action_flags = (u16) (actor->action_flags & ACTOR_ACTION_CLEAR_PENDING_MASK);
-        work->unk_8C.word_ptr = &tyrant_action_resume_address;
+        work->unk_8C.handler = tyrant_action_resume_address;
         work->action_state_flags = (u16) (work->action_state_flags | 0x8000);
         work->unk_AC.halves.high = (s16) ((generate_random_value() & 7) + 8);
         set_or_clear_actor_status_slot(actor, 0x1A, (s8) work->unk_AC.halves.high);

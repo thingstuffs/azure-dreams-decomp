@@ -11,7 +11,6 @@
 #include "engine/node/allocation.h"
 struct R03_80170A28_S_80170A28_2;
 
-typedef s32 M2C_UNK;
 
 extern s32 generate_random_value(void);
 extern void func_8014CA3C(void *entity, struct R03_80170A28_S_80170A28_2 *motion, void *part);

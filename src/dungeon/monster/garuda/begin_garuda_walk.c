@@ -14,8 +14,6 @@ typedef struct S_80047784 S_80047784;
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/data.h"
 
-extern u8 garuda_walk_infix_text[16];
-extern u8 garuda_walk_direction_frames[9];
 
 #line 1 "a"
 /* Step the actor's walk animation: clear its 0x71 busy bit and, when the global 0x2000 mode is off and the ready query says 0, arm state 0x17, point the part at the direction table and advance the shared counters. */

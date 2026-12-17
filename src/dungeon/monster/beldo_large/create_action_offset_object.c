@@ -5,13 +5,10 @@
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/slus_callbacks.h"
-#include "m2c_compat.h"
 #include "shared/dungeon_moving_views.h"
 #include "engine/node/allocation.h"
 #include "engine/node.h"
 
-extern M2C_UNK beldo_action_offset_sprite_source;
-extern s16 beldo_large_direction_offsets[];
 
 
 
@@ -67,7 +64,7 @@ void create_action_offset_object(void) {
             sprite->color.c.b = 0x80;
             sprite->color.c.g = 0x80;
             sprite->color.c.r = 0x80;
-            sprite->source = &beldo_action_offset_sprite_source;
+            sprite->source = beldo_action_offset_sprite_source;
             encounter_offset_object = object;
         } else {
             tile_y >>= 6;
@@ -75,7 +72,7 @@ void create_action_offset_object(void) {
             sprite->color.c.b = 0x80;
             sprite->color.c.g = 0x80;
             sprite->color.c.r = 0x80;
-            sprite->source = &beldo_action_offset_sprite_source;
+            sprite->source = beldo_action_offset_sprite_source;
             encounter_offset_object = object;
         }
     }

@@ -2,12 +2,10 @@
 #include "engine/node/registration.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
-#include "m2c_compat.h"
 #include "shared/dungeon_moving_views.h"
 #include "engine/graphics.h"
 #include "engine/node/allocation.h"
 #include "dungeon/monster/manoeva.h"
-extern M2C_UNK D_80175540;
 
    /* arg0 in create_terrain_scaled_actor_effect */
 
@@ -46,8 +44,8 @@ void create_terrain_scaled_actor_effect(ObjectNodeHeader *source, s16 *facing, u
         effect->position->z.w.i =
             (u16) source->position->z.w.i;
         select_sprite_entry(render_data, 0x46, 0);
-        register_node(effect, &D_80175540);
-        ((ManoevaTerrainEffectBody *)NODE_BODY(effect))->owner_facing = facing;
+        register_node(effect, D_80175540);
+        effect_state->owner_facing = facing;
         effect_state->owner_action = action;
         effect_state->owner_action_flags = flags;
         effect_state->owner_node = source;

@@ -1,4 +1,5 @@
 #include "dungeon/monster/kewne.h"
+#include "dungeon/monster/tyrant/update_tyrant_actor.h"
 #include "dungeon/monster/tyrant/begin_tyrant_defeat.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/object_node.h"
@@ -25,11 +26,8 @@
 #include "dungeon/monster/dragon/transition_effect.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/actor/callback.h"
-void choose_tyrant_move_direction(ActorRecord *move_work, ObjectPosition *entry_context, SpriteFrameState *position, ActorRecord *actor);
-s32 try_begin_tyrant_attack(ActorRecord *action_state, ObjectPosition *action_id, SpriteFrameState *sprite, ActorRecord *actor);
+#include "dungeon/monster/tyrant/actions.h"
 
-extern s32 tyrant_action_resume_address;
-extern u8 tyrant_direction_frames[];
 #include "dungeon/monster/tyrant_frames.h"
 
 
@@ -173,7 +171,7 @@ void update_dungeon_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
                 player = primary_actor_record;
                 actor_state_arg->facing = direction;
                 if (player->action_id == 0x11) {
-                    begin_actor_spell_action(actor_arg, context_arg, map_object_arg, tyrant_spell_direction_frames, &tyrant_action_resume_address);
+                    begin_actor_spell_action(actor_arg, context_arg, map_object_arg, tyrant_spell_direction_frames, tyrant_action_resume_address);
                     return;
                 }
             }
@@ -184,7 +182,7 @@ void update_dungeon_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
         case 1:
         case 2:
         case 3:
-            begin_actor_spell_action(actor_arg, context_arg, map_object_arg, tyrant_spell_direction_frames, &tyrant_action_resume_address);
+            begin_actor_spell_action(actor_arg, context_arg, map_object_arg, tyrant_spell_direction_frames, tyrant_action_resume_address);
             return;
         default:
             choose_tyrant_move_direction(actor_arg, context_arg, map_object_arg, actor_state_arg);

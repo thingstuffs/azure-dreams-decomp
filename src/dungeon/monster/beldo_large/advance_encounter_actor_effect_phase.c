@@ -15,7 +15,6 @@
 
 void create_random_velocity_child_effect(); /* Unprototyped: canonical s16 parameters change this caller's argument setup; no shared prototype keeps it */
 void create_offset_half_scale_spark(ObjectPosition *source_position, s32 x_offset, s32 y_offset, s32 z_offset); /* matches the definition; kept local because dungeon/effect/particle.h also prototypes create_random_velocity_child_effect, which this caller keeps unprototyped */
-extern s16 beldo_large_direction_offsets[16];
 
 /* Updates the effect phases, particle bursts, movement, and directional sprite. */
 /* Shrinks Beldo while emitting particles, sustains spark bursts, then turns, moves, and hides the

@@ -67,7 +67,6 @@ typedef struct {
 } KewneFacingRemap;
 extern KewneFacingRemap kewne_uncached_anchor_facing_remap;
 #include "dungeon/monster/kewne_uncached.h"
-extern u8 kewne_uncached_frame_set_1[16];
 extern ActorActionHandler kewne_uncached_callbacks[];
 
 #define event_base ((u8 *)((u8 *)(&reference_tile_object)))

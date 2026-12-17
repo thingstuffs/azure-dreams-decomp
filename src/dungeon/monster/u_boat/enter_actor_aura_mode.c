@@ -10,11 +10,7 @@
 #include "dungeon/level.h"
 #include "engine/node/allocation.h"
 #include "dungeon/data.h"
-
-
-
-
-extern u8 clipped_sprite_renderer_address[];
+#include "dungeon/item/begin_familiar_restoration_effects_g01015.h"
 #include "dungeon/monster/u_boat.h"
 #include "engine/graphics.h"
 

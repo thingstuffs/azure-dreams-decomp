@@ -1,12 +1,13 @@
 
 #include "dungeon/monster/tyrant/update_tyrant_actor.h"
+#include "dungeon/monster/tyrant/spawn.h"
+#include "dungeon/monster/tyrant_frames.h"
 #include "common.h"
 #include "dungeon/system/random.h"
 #include "shared/monster_ids.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
-#include "m2c_compat.h"
 
 #include "records/Rec_func_800A9E70_arg0.h"
 #include "shared/entity.h"
@@ -19,8 +20,6 @@
 typedef struct T_80170AA4_S_80170AA4_2 T_80170AA4_S_80170AA4_2;
 typedef struct ActorSpriteView ActorSpriteView;
 
-extern M2C_UNK tyrant_slot_c_direction_frames;
-extern M2C_UNK tyrant_slot_c_sleep_direction_frames;
 
 /* Allocate a dungeon object and initialize its placement, flags, and behavior. */
 /* Creates Tyrant with default frames at tyrant_slot_c_direction_frames, applies spawn flags, and attempts valid tile
@@ -56,7 +55,7 @@ extern M2C_UNK tyrant_slot_c_sleep_direction_frames;
         mode_or_roll = spawn_flags & 3;
         placement->tile_y = saved_y;
         behavior = body;
-        placement->frameTable = &tyrant_slot_c_direction_frames;
+        placement->frameTable = tyrant_slot_c_direction_frames;
         placement->tile_x = saved_x;
         if (mode_or_roll == 1) {
             state_flags = object_state->action_state_flags;
@@ -75,7 +74,7 @@ extern M2C_UNK tyrant_slot_c_sleep_direction_frames;
                 if (mode_or_roll & 1) {
                     object_state->flags1C = (object_state->flags1C | 0x200);
                     set_or_clear_actor_status_slot(object_state, 1, (generate_random_value() & 0x3F) | 0x20);
-                    placement->frameTable = &tyrant_slot_c_sleep_direction_frames;
+                    placement->frameTable = tyrant_slot_c_sleep_direction_frames;
                 }
             }
         }

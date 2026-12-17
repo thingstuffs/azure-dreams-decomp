@@ -2,6 +2,7 @@
 #define DUNGEON_RESOURCE16_SLOT0_H
 
 #include "shared/dungeon_effect_status.h"
+#include "dungeon/monster/action_entries.h"
 #include "shared/sound_state.h"
 #include "dungeon/globals.h"
 #include "engine/node/registration.h"
@@ -136,7 +137,7 @@ void advance_clown_path_step(ActorRecord *motion_state, ObjectPosition *unused, 
 void choose_clown_move(ActorRecord *move_data, ObjectPosition *context, SpriteFrameState *position_data, ActorRecord *actor_data);
 s32 try_clown_attack(ActorRecord *action_state, ObjectPosition *action_id, SpriteFrameState *source_obj, ActorRecord *actor);
 void begin_clown_attack(ActorRecord *action_state, ObjectPosition *context, SpriteFrameState *animation, ActorRecord *actor);
-s32 relink_clown_path(ActorRecord *entity_arg, ObjectPosition *primary_context_arg, void *secondary_context_arg, s32 force_state_arg);
+s32 relink_clown_path(ActorRecord *entity_arg, ObjectPosition *primary_context_arg, SpriteFrameState *secondary_context_arg, s32 force_state_arg);
 void finish_clown_tile_move(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *source, ActorRecord *target);
 void finish_clown_linked_motion(ActorRecord *state, ObjectPosition *entity, SpriteFrameState *position, ActorRecord *graphic);
 
@@ -155,13 +156,12 @@ void finish_clown_spinning_fall(ActorRecord *state, ObjectPosition *motion, Spri
 void finish_clown_action_flag(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
 void finish_clown_fade_in(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
 void finish_clown_floor_trap(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
-s32 project_clown_sprite_chain(void *initial_payload, ObjectPosition *position, SpriteFrameState *entry, s32 unused);
+s32 project_clown_sprite_chain(MonsterTintTransition *initial_payload, ObjectPosition *position, SpriteFrameState *entry, s32 unused);
 void update_expanding_spiral_effect(AngledSourceEffectBody *effect, ObjectPosition *position, struct SpriteFrameState *primitive);
 void create_angled_source_effect(
     ActorRecord *source, struct ObjectPosition *origin, SpriteFrameState *unused_sprite, ActorRecord *subject, s16 angle, u16 depth_offset);
 void wait_for_clown_action_slot(ActorRecord *entity_data, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *other);
 void fade_entity_colors_to_neutral(MonsterTintTransition *entity, ObjectPosition *unused, SpriteFrameState *source_data);
-void advance_clown_cd_cue_effect(ActorRecord *state, struct ObjectPosition *position, struct SpriteFrameState *actor, void *model);
 
 
 void finish_actor_action_animation(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *anim, ActorRecord *actor);

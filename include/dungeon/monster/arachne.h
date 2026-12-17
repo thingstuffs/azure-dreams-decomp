@@ -3,6 +3,7 @@
 struct ActorRecord;
 
 #include "dungeon/effect/particle/vertex_transform.h"
+#include "dungeon/monster/action_entries.h"
 #include "shared/dungeon_effect_status.h"
 #include "shared/sound_state.h"
 #include "dungeon/globals.h"
@@ -38,7 +39,6 @@ struct ObjectPosition;
 #include "sdk/abs.h"
 struct ObjectPosition;
 
-typedef s32 R12_8017087C_M2C_UNK;
 
 
 
@@ -168,7 +168,6 @@ void *spawn_arachne_slot_g(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c);
 void update_arachne_motion_and_facing(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *part);
 void update_arachne_turn_action(ActorRecord *entity, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_actor_path_script_step(ActorRecord *controller, ObjectPosition *context, SpriteFrameState *entity, ActorRecord *state);
-void choose_arachne_move(ActorRecord *move_data, ObjectPosition *context, SpriteFrameState *position_data, ActorRecord *actor_data);
 void begin_arachne_directional_animation(ActorRecord *object, ObjectPosition *unused, SpriteFrameState *display, ActorRecord *orientation);
 s32 try_arachne_attack(ActorRecord *action_state, ObjectPosition *motion_param, SpriteFrameState *sprite, ActorRecord *actor);
 void begin_arachne_attack(ActorRecord *action_state, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *actor);
@@ -192,7 +191,7 @@ void finish_arachne_spinning_fall(ActorRecord *state, ObjectPosition *motion, Sp
 void finish_arachne_fade_in(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
 void dim_effect_after_delay(ArachneActionEffectBody *effect);
 s32 build_linked_curved_wireframe_grid(ArachneActionEffectBody *node, ObjectPosition *position, SpriteFrameState *unused_sprite);
-s32 project_arachne_sprite_chain(void *initial_payload, ObjectPosition *entry_data, SpriteFrameState *entry, s32 unused);
+s32 project_arachne_sprite_chain(MonsterTintTransition *initial_payload, ObjectPosition *entry_data, SpriteFrameState *entry, s32 unused);
 void transform_and_queue_line_packets(ArachneLineSegmentBody *endpoints, ObjectPosition *position, SpriteFrameState *render_params, s16 depth_bias);
 s32 queue_line_packets_for_node_chain(ArachneLineSegmentBody *initial_state, ObjectPosition *position, SpriteFrameState *data);
 void count_down_lifetime_and_flag_removal(ArachneLineSegmentBody *segment);

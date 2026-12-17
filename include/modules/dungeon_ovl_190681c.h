@@ -26,5 +26,4 @@ void unlink_node(void *);
 void initialize_timed_motion_step(u16, u32);
 #include "dungeon/effect/sprite/offset_parent.h"
 extern u8 D_800249DC[];
-s32 project_linked_vertical_point_quads(void *sprite_data, struct ObjectPosition *position);
 #endif

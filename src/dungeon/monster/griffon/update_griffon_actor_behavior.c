@@ -681,7 +681,7 @@ void choose_griffon_move(ActorRecord *move_data, ObjectPosition *context, Sprite
         if (blocker != 0 &&
             (blocker->flags1C & ACTOR_PLAYER_SIDE) &&
             (s16)((s16)get_actor_height_difference(blocker, actor_data)) < 0x81) {
-            if (((s16)check_diagonal_side_height(
+            if ((check_diagonal_side_height(
                     (actor_data->facing >> 9) & 0xFFFF,(s16)position_data->tile_x,(s16)position_data->tile_y,(s16)((s16)(actor_data->ground_height - 0x20)))) != 0) {
                 actor_data->movement_queue_state &= 0x7F;
                 return;
@@ -695,7 +695,7 @@ void choose_griffon_move(ActorRecord *move_data, ObjectPosition *context, Sprite
                     position_data->tile_x, position_data->tile_y,
                     target_position->tile_x, target_position->tile_y)) != 0) {
                 if (((s16)get_actor_height_difference(primary_actor_record, actor_data)) < 0x81) {
-                    if (((s16)check_diagonal_side_height(
+                    if ((check_diagonal_side_height(
                             (actor_data->facing >> 9) & 0xFFFF,(s16)position_data->tile_x,(s16)position_data->tile_y,(s16)((s16)(actor_data->ground_height - 0x20)))) != 0) {
                         actor_data->movement_queue_state &= 0x7F;
                         return;
@@ -1866,7 +1866,7 @@ void finish_griffon_fade_in(ActorRecord *state, ObjectPosition *motion, SpriteFr
 }
 
 /* Projects visible sprites in the linked effect chain using the shared depth adjustment. */
-s32 project_griffon_sprite_chain(void *initial_payload, ObjectPosition *entry_data, SpriteFrameState *entry, s32 unused)
+s32 project_griffon_sprite_chain(MonsterTintTransition *initial_payload, ObjectPosition *entry_data, SpriteFrameState *entry, s32 unused)
 {
     void *payload = initial_payload;
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
@@ -2082,7 +2082,7 @@ void advance_griffon_replacement(ActorRecord *effect_state, ObjectPosition *posi
 
     case 2:
         direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
-        mode = ((u8 *)griffon_transition_sprite_source)[-4];
+        mode = griffon_image_load_done[0];
         angle = actor->facing;
         if ((mode == 0) || (direction != 2)) {
             if (direction == 2) {
@@ -2091,7 +2091,7 @@ void advance_griffon_replacement(ActorRecord *effect_state, ObjectPosition *posi
             actor->facing = angle + 0x200;
             return;
         }
-        run_cd_image_commands((u32 *)griffon_cd_effect_resource_offsets - 2, (u8 *)griffon_transition_sprite_source - 4, 1);
+        run_cd_image_commands(griffon_image_commands, griffon_image_load_done, 1);
         sound_set_cd_cue_parameters(0, cd_cue_base, 0x04000AD4, 0x05000CC4);
         effect_id = read_stream_cue_start_offset();
         Control_CD(0x15, effect_id, 0);

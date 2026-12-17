@@ -19,7 +19,6 @@ struct ObjectPosition;
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "shared/tile_object.h"
-#include "m2c_compat.h"
 #include "shared/dungeon_floor.h"
 #include "shared/entity.h"
 #include "shared/record_ptrs.h"
@@ -278,7 +277,7 @@ extern u8 block_hop_start_direction_frames[8];
 extern u8 block_hop_direction_frames[];
 extern u8 block_landing_direction_frames[];
 extern u8 block_attack_direction_frames[];
-extern M2C_UNK block_defeat_direction_frames;
+extern u8 block_defeat_direction_frames[];
 extern u8 block_spell_direction_frames[8];
 extern u8 block_frame_set[8];
 extern u8 block_frame_set_1[];
@@ -352,7 +351,7 @@ void choose_and_step_actor_path(ActorRecord *move_data, ObjectPosition *context,
 void begin_directional_actor_animation(ActorRecord *state, ObjectPosition *unused_position, SpriteFrameState *render_state, ActorRecord *entity);
 s32 try_begin_adjacent_actor_attack(ActorRecord *action_state, ObjectPosition *motion_param, SpriteFrameState *sprite_arg, ActorRecord *actor);
 void begin_unchecked_directional_attack(ActorRecord *state, ObjectPosition *position, SpriteFrameState *render_state, ActorRecord *entity);
-s32 resolve_actor_action_readiness(ActorRecord *entity_arg, ObjectPosition *primary_context_arg, void *secondary_context_arg, s32 force_state_arg);
+s32 resolve_actor_action_readiness(ActorRecord *entity_arg, ObjectPosition *primary_context_arg, SpriteFrameState *secondary_context_arg, s32 force_state_arg);
 void finish_actor_step_and_status(ActorRecord *state_arg, ObjectPosition *position, SpriteFrameState *render_state, ActorRecord *entity);
 
 void finish_linked_motion_and_trap(ActorRecord *state, ObjectPosition *position, SpriteFrameState *render_state, ActorRecord *entity);

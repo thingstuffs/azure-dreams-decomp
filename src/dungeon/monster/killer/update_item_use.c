@@ -1,4 +1,6 @@
 #include "shared/vec3s.h"
+#include "shared/entity.h"
+#include "dungeon/monster/action_continuations.h"
 #include "dungeon/monster/sentinel_sprite.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/audio_commands.h"
@@ -21,7 +23,7 @@
 
 typedef struct S_func_80FDD1A0_1 {
     u8 pad_00[0x8C];
-    void *unk_8C;
+    ActorActionHandler unk_8C;
     u8 pad_90[0x08];
     u16 unk_98;
     u8 pad_9A[0x01];
@@ -54,7 +56,6 @@ typedef struct S_func_80FDD1A0_2 {
 extern void register_node(void *, void *);
 
 extern u8 effect_update_tag[];
-extern u8 killer_action_resume_address;
 #include "dungeon/monster/killer.h"
 #include "dungeon/item.h"
 #include "dungeon/actor.h"
@@ -233,7 +234,7 @@ void update_item_use(S_func_80FDD1A0_1 *actor, ObjectPosition *motion, SpriteFra
         primary_actor_record->unk_A4.halves.high--;
         advance_status_timers(actor_data);
         actor_data->pending_turn_updates--;
-        actor->unk_8C = &killer_action_resume_address;
+        actor->unk_8C = killer_action_resume_address;
         actor_data->target_tile_y = 0;
         actor_data->target_tile_x = 0;
         actor_data->action_flags &= 0x7FFF;
@@ -280,7 +281,7 @@ void update_item_use(S_func_80FDD1A0_1 *actor, ObjectPosition *motion, SpriteFra
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         sprite->flags &= 0xF7FF;
-        actor->unk_8C = &killer_action_resume_address;
+        actor->unk_8C = killer_action_resume_address;
         advance_status_timers(actor_data);
         if (actor_data->pending_turn_updates > 0) {
             actor_data->pending_turn_updates--;

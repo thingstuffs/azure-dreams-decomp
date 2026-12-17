@@ -1,4 +1,5 @@
 #include "dungeon/monster/sentinel_sprite.h"
+#include "dungeon/monster/dragon.h"
 #include "sdk/libc.h"
 #include "shared/audio_commands.h"
 #include "shared/actor_status_flags.h"
@@ -40,7 +41,6 @@ typedef struct S_801728B4_0 {
 
 
 extern u8 effect_update_tag[];
-void dispatch_dragon_actions(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
 
 /* Updates an actor action, its visual effect, and completion cleanup. */
 /* Starts a targeted spell with a child sprite on frame 45, releases the child after animation, and
@@ -209,7 +209,7 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *actor, ObjectPosition *mo
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        if (sprite->frameTable != &maximum_frame_set_4) {
+        if (sprite->frameTable != maximum_frame_set_4) {
             sprite->frameTable = maximum_frame_set_4;
             select_sprite_entry(sprite, maximum_frame_set_4[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + action->facing + 0x100) >> 9) & 7], 0);
         }

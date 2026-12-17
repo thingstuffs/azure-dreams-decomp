@@ -1,4 +1,5 @@
 #include "shared/entity.h"
+#include "dungeon/monster/ghosh/entries.h"
 #include "shared/sprite_frame_state.h"
 #include "common.h"
 #include "dungeon/actor.h"
@@ -6,7 +7,6 @@
 #include "dungeon/monster/ghosh.h"
 
 
-extern void ghosh_action_resume_address();
 
 
 /* Runs the follow-up handler and assigns the shared record data when the check succeeds. */

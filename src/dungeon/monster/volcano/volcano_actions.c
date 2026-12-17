@@ -441,7 +441,7 @@ void update_actor_targeting_and_movement(ActorRecord *object, ObjectPosition *en
     s16 angle;
     u16 state_flags;
     ActorRecord *target_record;
-    u8 *target_tile;
+    SpriteFrameState *target_tile;
     state_flags = state->flags;
     limit_turn = 0;
     if ((state_flags & 0x4000) || (s8)actor->movement_queue_state >= 0) {
@@ -470,9 +470,9 @@ void update_actor_targeting_and_movement(ActorRecord *object, ObjectPosition *en
             if (target_record != 0) {
                 u8 path_length;
 
-                target_tile = *((void **) (((u8 *) target_record) + (-0x14)));
-                actor->facing = get_rounded_facing_and_rounding_flag(tile->tile_x, tile->tile_y, *(target_tile
-                    + 0x24), *(target_tile + 0x25), &object->action_state_flags);
+                target_tile = NODE_HEADER(target_record)->sprite;
+                actor->facing = get_rounded_facing_and_rounding_flag(tile->tile_x, tile->tile_y,
+                    target_tile->tile_x, target_tile->tile_y, &object->action_state_flags);
                 path_length = actor->movement_queue_state & 0x7F;
                 actor->movement_queue_state = path_length;
                 return;

@@ -3,8 +3,7 @@
 #include "shared/game_work.h"
 #include "engine/camera.h"
 #include "engine/camera/interpolation.h"
-
-extern CameraRotationTarget ghosh_camera_rotation_target;
+#include "dungeon/monster/ghosh/entries.h"
 
 /* Initializes the destination state from the source and submits it for processing. */
 void reapply_dungeon_camera_targets(void)

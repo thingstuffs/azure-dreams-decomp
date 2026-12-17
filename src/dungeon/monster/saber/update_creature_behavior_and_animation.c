@@ -1,4 +1,5 @@
 #include "dungeon/monster/kewne.h"
+#include "dungeon/monster/action_entries.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/object_node.h"
 #include "shared/actor_status_flags.h"
@@ -18,7 +19,6 @@
 
 #include "dungeon/monster/dragon/transition_effect.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-extern void choose_griffon_move(ActorRecord *move_data, ObjectPosition *context, SpriteFrameState *position_data, ActorRecord *actor_data);
 
 #include "dungeon/monster/saber.h"
 #include "dungeon/item.h"

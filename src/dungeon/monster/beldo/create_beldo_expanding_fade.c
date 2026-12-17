@@ -8,14 +8,12 @@
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
 #include "shared/game_work.h"
-#include "m2c_compat.h"
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/monster/beldo.h"
 #include "engine/node.h"
 #include "dungeon/data.h"
 
 
-extern M2C_UNK D_80170D44;
 
 
 /* Creates an effect using the supplied sprite data, transform, and facing. */
@@ -35,7 +33,7 @@ void create_beldo_expanding_fade(ActorRecord *unused, ObjectPosition *source_tra
         effect_state = NODE_BODY(effect);
         effect_state->ticks_left = 7;
         effect_state->duration = 7;
-        effect->update_callback = &D_80170D44;
+        effect->update_callback = D_80170D44;
         effect_state->source_position = source_transform;
         sprite = effect->sprite;
         src = sprite_data;

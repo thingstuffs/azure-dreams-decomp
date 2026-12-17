@@ -135,7 +135,6 @@ void *spawn_zu_actor(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
 struct ActorRecord;
 struct ObjectPosition;
 #include "dungeon/actor/lifecycle.h"
-extern ActorActionHandler zu_callbacks[];
 
    /* arg1 in update_zu_movement */
 
@@ -1781,7 +1780,6 @@ extern s32 get_tile_chebyshev_distance(void *, void *);
 
 extern void update_actor_status_and_mp(ActorRecord *entity);
 extern void begin_actor_move_to_target_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-extern u8 zu_wake_direction_frames[];
 
 /* Updates actor state, animation, and transition counters. */
 void update_sleeping_zu(ActorRecord *controller, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {

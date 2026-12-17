@@ -1,4 +1,6 @@
 #include "sdk/libgpu.h"
+#include "dungeon/effect/sprite/advance_timed_visual_effect.h"
+#include "shared/vector.h"
 #include "shared/sprite_source.h"
 #include "dungeon/effect/motion.h"
 #include "shared/record_ptrs.h"
@@ -19,14 +21,8 @@
 #include "dungeon/item/message.h"
 #include "sdk/libc.h"
 
-typedef struct {
-    s16 x;
-    s16 y;
-} Position2;
-
 #include "dungeon/actor/spend_actor_mp_api.h"
 #include "dungeon/effect/sprite/rotating_entries.h"
-extern void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void *screen_pos, s32 clear_bg, s16 draw_flags);
 
 extern RECT D_8017086C;
 #include "shared/dungeon_floor.h"
@@ -43,7 +39,7 @@ extern RECT D_8017086C;
 void cast_mandara_spin_spell(ActorRecord *effect, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     RECT spawn = D_8017086C;
-    Position2 center;
+    ScreenPoint16 center;
     s32 state;
     ActorRecord *spawned_object;
     ActorRecord *rotating_object;
@@ -96,8 +92,8 @@ void cast_mandara_spin_spell(ActorRecord *effect, ObjectPosition *motion, Sprite
         tile = NODE_HEADER(actor->target)->sprite;
         actor->target_tile_x = tile->tile_x;
         actor->target_tile_y = tile->tile_y;
-        center.x = spawn.x + (spawn.w >> 1);
-        center.y = spawn.y + (spawn.h >> 1);
+        center.vx = spawn.x + (spawn.w >> 1);
+        center.vy = spawn.y + (spawn.h >> 1);
         draw_transformed_sprite_with_clip_rect(effect, &spawn, &center, 1, 0);
 
         effect_alloc = allocate_list_node(0x201, &scene_object_list_anchor.next);

@@ -10,7 +10,7 @@ struct ObjectPosition;
  * register_node writes that link; dispatch_registered_draw_callbacks supplies payload and +8/+C. */
 
 /* Projects depth-sliced quads for each linked node using its position and rendering state. */
-s32 draw_linked_depth_sliced_quads(void *payload, struct ObjectPosition *position, struct SpriteFrameState *render_state)
+s32 draw_linked_depth_sliced_quads(struct RadialEffectSegmentBody *payload, struct ObjectPosition *position, struct SpriteFrameState *render_state)
 {
     ObjectNodeHeader *next;
     do {

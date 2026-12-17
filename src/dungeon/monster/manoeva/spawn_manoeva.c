@@ -1,4 +1,5 @@
 #include "dungeon/entity_spawn_variant_data.h"
+#include "dungeon/monster/manoeva/direction_frames.h"
 #include "dungeon/monster/manoeva.h"
 #include "dungeon/system/random.h"
 #include "shared/object_node.h"
@@ -23,7 +24,6 @@ typedef union SpawnState {
     } fields;
 } SpawnState;
 
-extern u8 manoeva_frame_set_1[], manoeva_sleep_frames[], manoeva_action_resume_address[];
 
 /* Allocate Manoeva, set its spawn state, frames and strength variant, and try a valid tile. */
 ActorRecord *spawn_manoeva(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
@@ -82,7 +82,7 @@ ActorRecord *spawn_manoeva(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
         initialize_actor_sprite_and_animation(obj, position, sprite, spawn_flags);
         actor->actor.action_id = 0xFF;
         actor->actor.route_room = -1;
-        actor->actor.unk_8C.address = manoeva_action_resume_address;
+        actor->actor.unk_8C.handler = manoeva_action_resume_address;
         create_terrain_scaled_actor_effect(obj, &work->actor.facing, &actor->actor.action_id,
                                            &actor->actor.action_state_flags);
         try_move_actor_to_valid_position(&actor->actor, position, sprite, &work->actor);

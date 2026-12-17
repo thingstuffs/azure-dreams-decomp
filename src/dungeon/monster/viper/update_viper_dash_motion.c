@@ -1,4 +1,5 @@
 #include "dungeon/monster/viper_frames.h"
+#include "dungeon/monster/action_continuations.h"
 #include "shared/actor_status_flags.h"
 #include "common.h"
 #include "shared/sprite_frame_state.h"
@@ -10,7 +11,6 @@
 #include "dungeon/player/object.h"
 #include "dungeon/monster/viper.h"
 
-extern u8 viper_action_continuation_address;
 
 /* Updates directional motion and returns the entity to its tile when the timer expires. */
 void update_viper_dash_motion(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *tile, ActorRecord *entity) {
@@ -106,7 +106,7 @@ void update_viper_dash_motion(ActorRecord *action, ObjectPosition *motion, Sprit
         if (tracked_entity == (s32)NODE_HEADER(entity)) {
             g_dungeon_status.pending_display_owner = tracked_entity & 0x7FFFFFFF;
         }
-        action->unk_8C.address = &viper_action_continuation_address;
+        action->unk_8C.handler = viper_action_continuation_address;
         return;
 
     default:

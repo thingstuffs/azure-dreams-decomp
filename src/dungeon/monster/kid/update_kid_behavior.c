@@ -26,7 +26,6 @@
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/actor/callback.h"
 
-extern u8 kid_frame_set_2[];
 
 /* Updates a dungeon actor's state, animation, and facing direction. */
 void update_kid_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite_in, ActorRecord *entity) {

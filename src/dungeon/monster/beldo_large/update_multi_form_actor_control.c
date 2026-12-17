@@ -119,33 +119,33 @@ void update_multi_form_actor_control(ActorRecord *actor, ObjectPosition *context
             clear_mask = 0xFFFB0000U;
             state_changed = 1;
             actor->action_id = flagged_pose;
-            goto block_32;
+            goto commit_sleep_pose;
         case 0xE:
             if (sprite->frameTable == &beldo_large_frame_set_4) {
-                goto block_31;
+                goto select_sleep_pose;
             }
             break;
         case 0xF:
             if (sprite->frameTable != &beldo_large_frame_set_4) {
                 break;
             }
-block_31:
+select_sleep_pose:
             clear_mask = 0xFFFB0000U;
             actor->action_id = 0xDU;
             state_changed = 1;
-block_32:
+commit_sleep_pose:
             actor->action_phase = (s8)state_changed;
             actor->unk_8C.word = 0;
             entity->flags1C = (entity->flags1C & (clear_mask | 0xFFFFU));
             return;
         default:
-            goto block_37;
+            goto check_idle_state;
         }
         if (reset_actor_action_state(actor, context, sprite, beldo_large_frame_set_13) != 0) {
             return;
         }
     }
-block_37:
+check_idle_state:
     if (!(g_dungeon_status.flags & 0x2000)) {
         s16 idle_state;
 

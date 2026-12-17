@@ -16,7 +16,6 @@ struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
 extern s16 sample_terrain_surface_height(u16, u16, s16);
 
-extern u8 manoeva_action_resume_address[];
 
 
    /* monster in update_manoeva_actor_callbacks_and_floor_motion */
@@ -37,7 +36,7 @@ void update_manoeva_actor_callbacks_and_floor_motion(ActorRecord *body, ObjectPo
         ActorActionHandler early_callback;
 
         early_callback = body->unk_8C.handler;
-        if (early_callback == (ActorActionHandler)manoeva_action_resume_address) {
+        if (early_callback == manoeva_action_resume_address) {
             early_callback(body, position, sprite, body);
         } else {
             body->movement_queue_state &= 0x7F;

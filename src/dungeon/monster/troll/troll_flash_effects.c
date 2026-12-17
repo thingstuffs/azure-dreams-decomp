@@ -553,7 +553,7 @@ void update_tracked_attachment_sprite(TrackedAttachmentSpriteBody *object, Objec
 }
 
 /* Creates a render object at the supplied position with an optional owner offset. */
-void create_tracked_attachment_sprite(ActorRecord *body, ObjectPosition *base_position)
+void create_tracked_attachment_sprite(ActorRecord *body, ObjectPosition *base_position, SpriteFrameState *unused_sprite)
 {
     SVECTOR offset;
     ObjectNodeHeader *object;

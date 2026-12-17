@@ -67,4 +67,6 @@ struct SpriteFrameState;
 /* Linked copy of check_movement_and_initialize_action. */
 s32 func_80174BCC(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 
+extern u8 nyuel_fade_object_sprite_source_template[12];
+
 #endif

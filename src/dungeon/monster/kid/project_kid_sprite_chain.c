@@ -7,17 +7,16 @@
 #include "engine/graphics.h"
 #include "dungeon/monster/kid.h"
 
-extern s16 kid_effect_depth_offset[];
 
 /* Projects visible entries in the linked sprite chain using the current transition depth adjustment. */
-s32 project_kid_sprite_chain(void *initial_payload, ObjectPosition *entry_data, SpriteFrameState *entry, s32 unused)
+s32 project_kid_sprite_chain(MonsterTintTransition *initial_payload, ObjectPosition *entry_data, SpriteFrameState *entry, s32 unused)
 {
     void *payload = initial_payload;
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
     ObjectNodeHeader *next_entry;
 
     for (;;) {
-        scratch->vertex_y_offset = kid_effect_depth_offset[0];
+        scratch->vertex_y_offset = kid_effect_depth_offset;
 
         if (!(entry->flags & 0x80)) {
             project_sprite_commands(payload, entry_data, entry, entry->depth_bias);

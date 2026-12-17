@@ -2,6 +2,7 @@
 #define DUNGEON_MONSTER_BALOON_H
 
 #include "common.h"
+#include "dungeon/data.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
@@ -67,7 +68,10 @@ void wait_for_baloon_activity(ActorRecord *body, ObjectPosition *unused_1, Sprit
 s32 try_baloon_attack(ActorRecord *action_state, ObjectPosition *action_param, SpriteFrameState *sprite, ActorRecord *actor);
 void begin_baloon_fall(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *unused, ActorRecord *actor);
 
-extern s32 D_800D707C[];
+struct SpriteDecayState;
+void D_800D707C(struct SpriteDecayState *state, ObjectPosition *motion, SpriteFrameState *sprite);
+
+extern ActorDirectionStep baloon_motion_direction_vectors[8];
 extern u8 baloon_hurt_direction_frames[];
 extern u8 baloon_hop_start_direction_frames[];
 extern u8 baloon_landing_direction_frames[];

@@ -24,7 +24,6 @@
 
 
 
-extern u8 golem_direction_frames[];
 extern u8 golem_frame_set_2[];
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"

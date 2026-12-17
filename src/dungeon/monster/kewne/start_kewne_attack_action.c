@@ -1,4 +1,5 @@
 #include "common.h"
+#include "dungeon/monster/kewne_frames.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
@@ -11,7 +12,6 @@
 
 typedef struct Ent Ent;
 ActorRecord *prepare_directional_attack(ActorRecord *, SpriteFrameState *, u32, s32, ActorRecord *);
-extern u8 kewne_frame_set_3[];
 
 /* Clears the actor flag and conditionally updates its state and directional animation. */
 void start_kewne_attack_action(ActorRecord *controller, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *actor) {

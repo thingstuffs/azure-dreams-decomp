@@ -33,7 +33,6 @@ struct ActorRecord;
 #include "sdk/abs.h"
 #include "sdk/rand.h"
 
-typedef s32 R03_80170854_M2C_UNK;
 
 s32 generate_random_value(void);
 

@@ -7,7 +7,7 @@
 
 
 /* Projects two vertical points per linked node and queues a textured quad using the node's tile index. */
-s32 project_linked_vertical_point_quads(void *sprite_data, ObjectPosition *position)
+s32 project_linked_vertical_point_quads(DirectionalEffectWork *sprite_data, ObjectPosition *position)
 {
     SVECTOR world_pos;
     ScreenPoint16 screen_points[2];

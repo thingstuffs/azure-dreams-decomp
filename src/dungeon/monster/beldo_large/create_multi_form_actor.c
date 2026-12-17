@@ -5,14 +5,12 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
-#include "m2c_compat.h"
 #include "dungeon/actor/animation.h"
 #include "engine/node.h"
 #include "engine/node/allocation.h"
 #include "dungeon/actor.h"
 #include "dungeon/effect/sprite.h"
 
-extern M2C_UNK beldo_initial_direction_frames;
 
 
 /* Creates Beldo's multi-form actor when the center-tile check allows it, then initializes its hidden
@@ -48,7 +46,7 @@ u8 *create_multi_form_actor(s16 init_flags, s32 value24, s32 value25, s32 value0
             second = obj->sprite;
             mode = saved_init_flags & 3;
             second->tile_x = saved_value24;
-            second->frameTable = &beldo_initial_direction_frames;
+            second->frameTable = beldo_initial_direction_frames;
             second->tile_y = saved_value25;
             if (mode == 1) {
                 child->flags14 = child->flags14 | 0x6000;

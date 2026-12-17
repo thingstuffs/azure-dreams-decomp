@@ -11,4 +11,6 @@ extern u8 zu_frame_set_7[];
 
 extern u8 zu_slot_a_sleep_direction_frames[];
 
+extern u8 zu_wake_direction_frames[];
+
 #endif

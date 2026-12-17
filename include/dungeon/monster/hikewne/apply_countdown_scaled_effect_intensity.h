@@ -9,17 +9,14 @@
 #include "engine/node.h"
 #include "engine/node/allocation.h"
 
-typedef struct S_809750E8_0 {
+/* These four color updates divide the remaining ticks by the original
+ * duration. Both values are signed halfwords in the node body. */
+typedef struct HikewneCountdownBody {
     u8 pad_00[0x96];
-    s16 unk_96;
+    s16 ticks_left;
     u8 pad_98[0x12];
-    s16 unk_AA;
-} S_809750E8_0;   /* arg0 in func_801708E8 */
-
-
-/* Applies countdown-scaled intensity and sets completion flags when the countdown expires. */
-
-   /* the 0x2 bytes before arg0 in func_80170970, addressed as arg0[-1] */
+    s16 duration;
+} HikewneCountdownBody;
 
 /* The template effect follows its source transform as the sprite expands and fades. */
 typedef struct HikewneExpandingFadeBody {

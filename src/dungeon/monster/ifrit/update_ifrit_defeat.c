@@ -1,4 +1,5 @@
 #include "shared/vector.h"
+#include "dungeon/effect/sprite/advance_timed_visual_effect.h"
 #include "common.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "dungeon/monster/ifrit.h"
@@ -27,7 +28,6 @@ extern Rect ifrit_texture_rects;
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
-extern void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void *screen_pos, s32 clear_bg, s16 draw_flags);
 
 /* Updates an entity's particles, projectile, and fade-out sequence before removing it. */
 /* Animates Ifrit's defeat with particles and a projectile, fades the sprite, awards experience, and

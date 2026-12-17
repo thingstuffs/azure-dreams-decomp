@@ -13,7 +13,6 @@
 struct ObjectNodeHeader;
 struct S_80170A98_2;
 
-typedef s32 M2C_UNK;
 
    /* work in func_8015E854 */
 

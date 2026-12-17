@@ -1,4 +1,5 @@
 #include "shared/actor_status_flags.h"
+#include "dungeon/monster/action_continuations.h"
 #include "common.h"
 #include "dungeon/monster/dreamin.h"
 #include "shared/sprite_frame_state.h"
@@ -12,7 +13,6 @@
 #include "dungeon/player/object.h"
 #include "dungeon/monster/dreamin_frames.h"
 
-extern u8 dreamin_action_continuation_address;
 
 /* Updates timed directional movement and settles the entity at its grid position. */
 void damp_dreamin_motion_and_recenter(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity)
@@ -145,7 +145,7 @@ void damp_dreamin_motion_and_recenter(ActorRecord *body, ObjectPosition *motion,
         if (tracked_entity == (s32)NODE_HEADER(entity)) {
             g_dungeon_status.pending_display_owner = tracked_entity & 0x7FFFFFFF;
         }
-        body->unk_8C.address = &dreamin_action_continuation_address;
+        body->unk_8C.handler = dreamin_action_continuation_address;
         break;
     default:
         return;

@@ -16,7 +16,7 @@ void try_lower_actor_level(struct ActorRecord *target, s32 threshold_arg, struct
 struct PointRecord; struct EntityRec; struct ObjectPosition;
 s32 draw_dimmed_height_effect_points(struct PointRecord *,struct ObjectPosition *);
 struct EffectRecord; struct EntityRec;
-void raise_effect_toward_terrain_height(struct EffectRecord *,struct ObjectPosition *);
+void raise_effect_toward_terrain_height(struct PointRecord *,struct ObjectPosition *);
 void spawn_rising_effect_under_parent(ObjectNodeHeader *,s16,s32,s16,s16,s16,s16);
 s32 random_below_limit(s32);
 struct ShuffledSpriteClearBody;

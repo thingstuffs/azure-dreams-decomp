@@ -18,7 +18,6 @@
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
-extern ActorDirectionStep baloon_motion_direction_vectors[8];
 
 
 

@@ -1,6 +1,7 @@
 #ifndef DUNGEON_OVL_7F43F800_P06_H
 #define DUNGEON_OVL_7F43F800_P06_H
 #include "common.h"
+#include "dungeon/monster/noise/behavior.h"
 #include "dungeon/monster/direction_offset.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_node.h"
@@ -38,5 +39,4 @@ extern NoiseAttackSteps noise_attack_direction_steps;
 extern u8 noise_frame_set_1[];
 extern u8 noise_particle_frames;
 void advance_action_and_spawn_random_effects(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void update_noise_behavior(ActorRecord *motion, ObjectPosition *render_ctx, SpriteFrameState *map_entity, ActorRecord *actor);
 #endif

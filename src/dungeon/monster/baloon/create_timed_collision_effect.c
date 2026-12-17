@@ -10,7 +10,6 @@
 #include "engine/node.h"
 #include "dungeon/monster/baloon.h"
 
-typedef s32 M2C_UNK;
 
 /* Creates an effect relative to the origin and initializes its motion and appearance. */
 void create_timed_collision_effect(ActorRecord *unused_0, ObjectPosition *origin_ptr_in, SpriteFrameState *unused_2, s16 offset_x, s16 offset_y, s16 offset_z) {

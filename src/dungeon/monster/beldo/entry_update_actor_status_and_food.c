@@ -9,7 +9,6 @@
 
 #include "dungeon/actor/state.h"
 
-extern void func_80171BE0(); /* Slot contract: loading images do not establish one callee contract. */
 
 /* Advance the repeated command stream and apply its direction and action to the actor. */
 s32 replay_actor_direction_commands(ActorRecord *actor, ObjectPosition *action_context, SpriteFrameState *sprite) {

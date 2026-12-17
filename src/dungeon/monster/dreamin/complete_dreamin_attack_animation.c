@@ -1,4 +1,5 @@
 #include "common.h"
+#include "dungeon/monster/action_continuations.h"
 #include "shared/record_ptrs.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/game_work.h"
@@ -12,7 +13,6 @@
 #include "dungeon/effect/screen.h"
 #include "dungeon/monster/dreamin.h"
 
-extern u8 dreamin_action_continuation_address;
 
 /* Advances an actor action through animation setup, a delay, and completion. */
 void complete_dreamin_attack_animation(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
@@ -62,7 +62,7 @@ void complete_dreamin_attack_animation(ActorRecord *body, ObjectPosition *motion
         }
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, 0x100);
-        body->unk_8C.address = &dreamin_action_continuation_address;
+        body->unk_8C.handler = dreamin_action_continuation_address;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
         if (actor->pending_turn_updates == 0) {

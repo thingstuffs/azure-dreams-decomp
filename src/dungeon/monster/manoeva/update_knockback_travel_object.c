@@ -1,4 +1,5 @@
 #include "dungeon/actor/actor_page.h"
+#include "dungeon/monster/manoeva/direction_frames.h"
 #include "common.h"
 #include "dungeon/entity_spawn_variant_data.h"
 #include "slus/imports.h"
@@ -15,7 +16,6 @@
 #include "engine/entity.h"
 #include "sdk/libgte.h"
 
-extern u8 manoeva_frame_set_2[];
 
 /* Advances the motion arc and creates a linked object when the arrival effect completes. */
 void update_knockback_travel_object(KnockbackTravelObjectBody *motion, ObjectPosition *position, SpriteFrameState *record)

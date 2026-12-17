@@ -1,4 +1,5 @@
 #include "engine/node.h"
+#include "dungeon/monster/ghosh/entries.h"
 #include "common.h"
 #include "dungeon/monster/ghosh.h"
 #include "engine/graphics.h"
@@ -6,7 +7,7 @@
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor/animation.h"
 #include "slus/data.h"
-extern s32 D_801714B0, ghosh_frame_set;
+extern s32 D_801714B0;
 struct ObjectNodeHeader;
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
@@ -38,7 +39,7 @@ void create_ghosh_pulunpa_actor(u16 x, u16 y, s32 z) {
         position = object->position;
         position->z.w.i = z_offset;
         sprite = object->sprite;
-        sprite->frameTable = &ghosh_frame_set;
+        sprite->frameTable = ghosh_frame_set;
         sprite->tile_x = saved_x;
         sprite->tile_y = saved_y;
         sprite->depth_bias = -4;

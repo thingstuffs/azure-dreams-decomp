@@ -1,4 +1,5 @@
 #include "common.h"
+#include "dungeon/monster/action_continuations.h"
 #include "shared/record_ptrs.h"
 #include "dungeon/monster/killer.h"
 #include "shared/actor_action_flags.h"
@@ -15,7 +16,6 @@
 #include "dungeon/effect/screen.h"
 #include "dungeon/player/object.h"
 
-extern u8 killer_action_resume_address;
 
 /* Advances a timed directional animation and updates the actor when it completes. */
 void advance_killer_attack_animation(ActorRecord *action_state, ObjectPosition *actor_id, SpriteFrameState *animation, ActorRecord *actor) {
@@ -49,7 +49,7 @@ void advance_killer_attack_animation(ActorRecord *action_state, ObjectPosition *
         if (animation->flags & 0xE000) {
             set_record_integer_tile_center(actor_id, animation->tile_x, animation->tile_y);
             spend_actor_mp(actor, 0x100);
-            action_state->unk_8C.address = &killer_action_resume_address;
+            action_state->unk_8C.handler = killer_action_resume_address;
             g_dungeon_status.active_actor = 0;
             advance_status_timers(actor);
             if (actor->pending_turn_updates == 0) {

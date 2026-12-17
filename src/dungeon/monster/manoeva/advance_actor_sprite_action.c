@@ -1,4 +1,5 @@
 #include "common.h"
+#include "dungeon/monster/manoeva/direction_frames.h"
 #include "dungeon/monster/manoeva.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/game_work.h"
@@ -15,8 +16,6 @@
 
 #include "dungeon/monster/manoeva/action_sprite_effect.h"
 
-extern u8 manoeva_action_resume_address[];
-extern u8 manoeva_frame_set_2[];
 
 /* Advances an actor's animation sequence and handles its completion. */
 void advance_actor_sprite_action(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -76,7 +75,7 @@ void advance_actor_sprite_action(ActorRecord *action, ObjectPosition *motion, Sp
     case 3:
         if (sprite->flags & 0xE000) {
             spend_actor_mp(actor, 0x100);
-            action->unk_8C.address = manoeva_action_resume_address;
+            action->unk_8C.handler = manoeva_action_resume_address;
             g_dungeon_status.active_actor = 0;
             (actor->action_flags) &= 0x7FFF;
             advance_status_timers(actor);

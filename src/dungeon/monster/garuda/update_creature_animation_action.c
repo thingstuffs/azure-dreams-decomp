@@ -1,4 +1,5 @@
 #include "engine/graphics/select_sprite_entry_api.h"
+#include "dungeon/monster/action_entries.h"
 #include "dungeon/item.h"
 #include "shared/object_node.h"
 #include "shared/dungeon_floor.h"
@@ -26,8 +27,6 @@
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/actor/callback.h"
 #include "dungeon/monster/garuda/actor_status_events_g00019.h"
-extern void begin_flame_attack(ActorRecord *action_state, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor);
-extern u8 garuda_walk_direction_frames[];
 
 /* Update creature animation and dispatch its dungeon action. */
 void update_creature_animation_action(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite_arg, ActorRecord *creature) {

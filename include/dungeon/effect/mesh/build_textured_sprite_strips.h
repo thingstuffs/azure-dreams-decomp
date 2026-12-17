@@ -58,7 +58,6 @@ extern s32 RotTransPers(void *, void *, void *, void *);
 extern s16 traveling_strip_effect_updated[5];
 extern s32 rsin(s32);
 extern void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void *screen_pos, s32 clear_bg, s16 draw_flags);
-extern u8 D_80026820[];
 extern SpritePartTexture traveling_strip_control_command;
 extern SpritePartTexture traveling_strip_mask_command;
 extern SpritePartTexture traveling_strip_pulse_command;

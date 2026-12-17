@@ -2,6 +2,7 @@
 #define MODULE_DUNGEON_OVL_E0365C_H
 
 #include "dungeon/player/object/pending_activity.h"
+#include "dungeon/monster/action_effects.h"
 struct ActorRecord;
 #include "dungeon/level/tile_flags.h"
 #include "engine/node/registration.h"
@@ -162,7 +163,6 @@ extern u8 volcano_frame_set_3[8],volcano_frame_set_2[8];
 
 /* Update object motion unless its flags trigger termination. */
 
-typedef s32 E_80174084_M2C_UNK;
 
 
 
@@ -289,7 +289,6 @@ void finish_volcano_spinning_fall(ActorRecord *state, ObjectPosition *motion, Sp
 void finish_volcano_fade_in(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_volcano_floor_trap(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_volcano_flag_propagation(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void advance_actor_state_with_child(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *creature);
 void advance_actor_state_when_allowed(ActorRecord *state_ctx, ObjectPosition *entity_id, SpriteFrameState *action, ActorRecord *entity);
 s32 select_actor_relation_state(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, s32 force_state_arg);
 void update_gray_sprite_burst_effect(void *state_data, ObjectPosition *motion, SpriteFrameState *object);

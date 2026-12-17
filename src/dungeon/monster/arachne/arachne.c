@@ -623,7 +623,7 @@ void choose_arachne_move(ActorRecord *move_data, ObjectPosition *context, Sprite
         if (blocker != 0 &&
             (blocker->flags1C & ACTOR_PLAYER_SIDE) &&
             (s16)((s16)get_actor_height_difference(blocker, actor_data)) < 0x81) {
-            if (((s16)check_diagonal_side_height(
+            if ((check_diagonal_side_height(
                     (actor_data->facing >> 9) & 0xFFFF,(s16)position_data->tile_x,(s16)position_data->tile_y,(s16)((s16)(actor_data->ground_height - 0x20)))) != 0) {
                 actor_data->movement_queue_state &= 0x7F;
                 return;
@@ -637,7 +637,7 @@ void choose_arachne_move(ActorRecord *move_data, ObjectPosition *context, Sprite
                     position_data->tile_x, position_data->tile_y,
                     target_position->tile_x, target_position->tile_y)) != 0) {
                 if (((s16)get_actor_height_difference(primary_actor_record, actor_data)) < 0x81) {
-                    if (((s16)check_diagonal_side_height(
+                    if ((check_diagonal_side_height(
                             (actor_data->facing >> 9) & 0xFFFF,(s16)position_data->tile_x,(s16)position_data->tile_y,(s16)((s16)(actor_data->ground_height - 0x20)))) != 0) {
                         actor_data->movement_queue_state &= 0x7F;
                         return;
@@ -2070,7 +2070,7 @@ grid_loop:
 }
 
 /* Projects visible sprites in the linked effect chain using the shared depth adjustment. */
-s32 project_arachne_sprite_chain(void *initial_payload, ObjectPosition *entry_data, SpriteFrameState *entry, s32 unused)
+s32 project_arachne_sprite_chain(MonsterTintTransition *initial_payload, ObjectPosition *entry_data, SpriteFrameState *entry, s32 unused)
 {
     void *payload = initial_payload;
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;

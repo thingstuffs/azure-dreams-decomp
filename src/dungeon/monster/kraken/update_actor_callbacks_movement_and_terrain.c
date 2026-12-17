@@ -1,7 +1,6 @@
 #include "shared/sprite_frame_state.h"
 #include "common.h"
 #include "slus/imports.h"
-#include "m2c_compat.h"
 #include "shared/dir_step.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
@@ -21,7 +20,6 @@ struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
-extern M2C_UNK kraken_hop_direction_frames[];
 
    /* arg1 in update_actor_callbacks_movement_and_terrain */
 

@@ -1,4 +1,5 @@
 #include "dungeon/monster/kewne.h"
+#include "dungeon/monster/action_continuations.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/object_node.h"
 #include "shared/actor_status_flags.h"
@@ -20,7 +21,6 @@
 #include "dungeon/monster/grineut/path_motion.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 
-extern u8 killer_action_resume_address;
 #include "dungeon/monster/killer.h"
 #include "dungeon/item.h"
 #include "dungeon/actor.h"
@@ -168,7 +168,7 @@ void update_killer_behavior(ActorRecord *actor, ObjectPosition *context, SpriteF
                 global_actor = primary_actor_record;
                 entity->facing = direction;
                 if (global_actor->action_id == 0x11) {
-                    begin_actor_spell_action(actor, context, sprite, killer_spell_direction_frames, &killer_action_resume_address);
+                    begin_actor_spell_action(actor, context, sprite, killer_spell_direction_frames, killer_action_resume_address);
                     return;
                 }
             }
@@ -179,7 +179,7 @@ void update_killer_behavior(ActorRecord *actor, ObjectPosition *context, SpriteF
         case 1:
         case 2:
         case 3:
-            begin_actor_spell_action(actor, context, sprite, killer_spell_direction_frames, &killer_action_resume_address);
+            begin_actor_spell_action(actor, context, sprite, killer_spell_direction_frames, killer_action_resume_address);
             return;
         default:
             choose_block_move_slot_a(actor, context, sprite, entity);

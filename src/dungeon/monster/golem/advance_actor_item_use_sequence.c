@@ -1,4 +1,5 @@
 #include "dungeon/effect/screen.h"
+#include "dungeon/monster/golem_frames.h"
 #include "shared/audio_commands.h"
 #include "shared/actor_status_flags.h"
 #include "common.h"
@@ -20,7 +21,6 @@
 #include "dungeon/monster/golem.h"
 #include "dungeon/player/object.h"
 
-extern u8 golem_direction_frames[8];
 
    /* entity in advance_actor_item_use_sequence */
 

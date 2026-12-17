@@ -15,7 +15,8 @@ struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
-extern ActorActionHandler kewne_callbacks[16];
+#include "dungeon/monster/kewne_frames.h"
+
 /* Update actor callbacks, movement, facing, animation, and ground height. */
 void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite)
 {

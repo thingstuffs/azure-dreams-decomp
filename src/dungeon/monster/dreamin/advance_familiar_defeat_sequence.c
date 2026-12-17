@@ -1,4 +1,5 @@
 #include "common.h"
+#include "dungeon/monster/action_continuations.h"
 #include "shared/object_node.h"
 #include "shared/record_ptrs.h"
 #include "shared/sprite_frame_state.h"
@@ -18,7 +19,6 @@ extern void try_apply_action_by_chance(void *, s32, s32);
 
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
-extern u8 dreamin_action_continuation_address;
 
 /*
  * Runs the familiar's two-step defeat: shows its defeat message and animation, then spends its MP,
@@ -59,7 +59,7 @@ void advance_familiar_defeat_sequence(ActorRecord *work, ObjectPosition *part_a,
             return;
         }
         spend_actor_mp(actor, 0xC00);
-        work->unk_8C.address = &dreamin_action_continuation_address;
+        work->unk_8C.handler = dreamin_action_continuation_address;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
         if (actor->pending_turn_updates == 0) {

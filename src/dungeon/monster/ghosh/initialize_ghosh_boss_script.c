@@ -1,4 +1,5 @@
 #include "dungeon/level/unlink_entity_node_api.h"
+#include "dungeon/monster/unaligned_word.h"
 #include "shared/game_state.h"
 #include "common.h"
 #include "dungeon/monster/ghosh.h"
@@ -10,10 +11,6 @@ typedef struct {
     s16 boss_active;
     s16 script_active;
 } StateData;
-
-typedef struct {
-    u32 value;
-} __attribute__((packed)) Unaligned32;
 
 extern Unaligned32 ghosh_boss_script_log_data;
 

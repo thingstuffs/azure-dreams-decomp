@@ -108,7 +108,9 @@ extern u8 D_801755B4[];
 extern ActorRecord D_80175660;
 
 extern u8 D_8016B6F4[];
-extern u8 D_80171030[];
+/* Particle updater and its entry in the spawning image. */
+void tick_effect_scale_ramp(BarongScaleRampBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
+void D_80171030(BarongScaleRampBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 void update_barong_motion_and_facing(ActorRecord *, ObjectPosition *, SpriteFrameState *);
 extern u8 barong_action_resume_address[];
 

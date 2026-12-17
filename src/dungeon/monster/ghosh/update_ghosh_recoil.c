@@ -1,4 +1,5 @@
 #include "common.h"
+#include "dungeon/monster/ghosh/entries.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
@@ -10,7 +11,6 @@
 
 #include "dungeon/monster/ghosh.h"
 #include "engine/graphics.h"
-extern u8 ghosh_action_resume_address[];
 
 /* Updates timed movement, returns the entity to its tile, and restores its animation. */
 /* Applies Ghosh's pending HP change, animates damped recoil, then recenters it and updates its action
@@ -48,7 +48,7 @@ void update_ghosh_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             motion->velocity_x.v = 0;
             if (body->unk_B4.parts.mode != 0) {
                 body->action_phase = 0;
-                body->unk_8C.address = ghosh_action_resume_address;
+                body->unk_8C.handler = ghosh_action_resume_address;
                 return;
             }
             body->action_phase = 0;
@@ -143,9 +143,9 @@ void update_ghosh_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
                 begin_actor_display_action(body, motion, sprite, ghosh_defeat_direction_frames);
                 return;
             } else {
-                u8 *result_bits = ghosh_action_resume_address;
+                ActorActionHandler resume = ghosh_action_resume_address;
                 body->action_phase = 0;
-                body->unk_8C.address = result_bits;
+                body->unk_8C.handler = resume;
                 return;
             }
         }
@@ -165,7 +165,7 @@ void update_ghosh_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         if ((g_dungeon_status.pending_display_owner) == NODE_HEADER(actor)) {
             *(s32 *)&g_dungeon_status.pending_display_owner &= 0x7FFFFFFF;
         }
-        body->unk_8C.address = ghosh_action_resume_address;
+        body->unk_8C.handler = ghosh_action_resume_address;
         return;
     }
 }

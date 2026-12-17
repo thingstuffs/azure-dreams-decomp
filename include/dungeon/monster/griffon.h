@@ -3,6 +3,8 @@
 struct ActorRecord;
 
 #include "shared/dungeon_effect_status.h"
+#include "dungeon/monster/sprite_callbacks.h"
+#include "dungeon/monster/action_entries.h"
 #include "shared/sound_state.h"
 #include "dungeon/globals.h"
 #include "engine/node/registration.h"
@@ -38,7 +40,6 @@ struct ObjectPosition;
 struct SpriteFrameState;
 struct ObjectPosition;
 
-typedef s32 R08_8017087C_M2C_UNK;
 
 
 
@@ -98,7 +99,6 @@ s32 lookup_masked_byte_table(ActorRecord *actor);
 extern u8 griffon_direction_frames[];
 extern u8 griffon_frame_set_3[];
 extern ActorActionHandler griffon_behavior_handlers[];
-extern u8 griffon_object_callback[];
 extern u8 griffon_frame_set_4[];
 extern u8 griffon_frame_set_6[];
 extern u8 griffon_frame_set_1[];
@@ -123,7 +123,6 @@ void *spawn_griffon_slot_g(s16 kind_flags, s16 tile_x, s16 tile_y, s16 part_id);
 void update_griffon_motion_and_facing(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite);
 void update_griffon_actor_behavior(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *object, ActorRecord *actor_data);
 void advance_griffon_stored_path(ActorRecord *action, ObjectPosition *action_id, SpriteFrameState *entity, ActorRecord *move_state);
-void choose_griffon_move(ActorRecord *move_data, ObjectPosition *context, SpriteFrameState *position_data, ActorRecord *actor_data);
 void begin_griffon_step_animation(ActorRecord *object, ObjectPosition *unused_position, SpriteFrameState *display, ActorRecord *orientation);
 s32 try_griffon_attack(ActorRecord *action_state, ObjectPosition *motion_param, SpriteFrameState *sprite, ActorRecord *actor);
 void begin_griffon_attack(ActorRecord *action_state, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *actor);
@@ -145,7 +144,7 @@ void finish_griffon_thrown_travel(ActorRecord *state, ObjectPosition *entity, Sp
 void finish_griffon_terrain_settle(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
 void finish_griffon_spinning_fall(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
 void finish_griffon_fade_in(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
-s32 project_griffon_sprite_chain(void *initial_payload, ObjectPosition *entry_data, SpriteFrameState *entry, s32 unused);
+s32 project_griffon_sprite_chain(MonsterTintTransition *initial_payload, ObjectPosition *entry_data, SpriteFrameState *entry, s32 unused);
 void spin_and_grow_sprite(u16 *record_data, ObjectPosition *unused_position, SpriteFrameState *object);
 void create_tinted_rotated_sprite(PositionedSpriteEffectBody *unused_0, ObjectPosition *source_pos, SpriteFrameState *unused_sprite, s8 green, u8 red_blue);
 void expand_tinted_sprite_and_expire(PositionedSpriteEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);

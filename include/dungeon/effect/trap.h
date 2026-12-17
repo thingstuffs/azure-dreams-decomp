@@ -100,6 +100,9 @@ typedef struct FourOwnerSpriteEffectsBody {
     u16 frame_count;
 } FourOwnerSpriteEffectsBody;
 
+void advance_falling_trap_effect(FourOwnerSpriteEffectsBody *effect, ObjectPosition *motion,
+                                 SpriteFrameState *sprite);
+
 /* Both retail callers pass 0x10 in the second register; the helper ignores it. */
 void apply_mode_selected_trap_mask(ActorRecord *target, s32 unused_mask);
 

@@ -14,6 +14,6 @@ void set_action_sprite_frame(ActorRecord *body, ObjectPosition *position, Sprite
     sprite->frameTable = D_801760B4;
     select_sprite_entry(
         sprite,
-        *(D_801760B4 + (((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)),
+        D_801760B4[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
         0);
 }

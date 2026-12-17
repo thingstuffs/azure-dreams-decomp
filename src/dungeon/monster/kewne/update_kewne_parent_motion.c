@@ -1,4 +1,5 @@
 #include "dungeon/actor/motion.h"
+#include "dungeon/monster/kewne_frames.h"
 #include "shared/entity.h"
 #include "common.h"
 #include "dungeon/monster/kewne.h"
@@ -9,7 +10,6 @@
 
 struct SpriteFrameState;
 
-extern u8 kewne_frame_set_1[9];
 
 /* Update actor and entity state after checking the map object. */
 void update_kewne_parent_motion(ActorRecord *actor, ObjectPosition *action, SpriteFrameState *entity, ActorRecord *map_object)

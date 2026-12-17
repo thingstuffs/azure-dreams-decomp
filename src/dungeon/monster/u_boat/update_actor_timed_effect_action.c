@@ -19,10 +19,7 @@
 #include "engine/node.h"
 #include "dungeon/data.h"
 #include "dungeon/actor/spell_resource_ids_g01008.h"
-
-
-
-extern u8 clipped_sprite_renderer_address[];
+#include "dungeon/item/begin_familiar_restoration_effects_g01015.h"
 #include "dungeon/monster/u_boat.h"
 
 /* Update the actor action sequence, including its effect, animations, and position restoration. */

@@ -1,4 +1,5 @@
 #include "dungeon/actor/lifecycle.h"
+#include "shared/object_node.h"
 #include "shared/dungeon_height_query.h"
 #include "shared/entity.h"
 #include "dungeon/level/tile_flags.h"
@@ -33,7 +34,7 @@ void update_actor_movement_and_tile_position(ActorRecord *object, ObjectPosition
     s16 angle;
     u16 state_flags;
     ActorRecord *target_record;
-    u8 *target_tile;
+    SpriteFrameState *target_tile;
     state_flags = state->flags;
     limit_turn = 0;
     if ((state_flags & 0x4000) || (s8)actor->movement_queue_state >= 0) {
@@ -60,9 +61,9 @@ void update_actor_movement_and_tile_position(ActorRecord *object, ObjectPosition
 
             target_record = find_adjacent_actor(actor, tile->tile_x, tile->tile_y);
             if (target_record != 0) {
-                target_tile = *((void **) (((u8 *) target_record) + (-0x14)));
-                actor->facing = get_rounded_facing_and_rounding_flag(tile->tile_x, tile->tile_y, *(target_tile
-                    + 0x24), *(target_tile + 0x25), &object->action_state_flags);
+                target_tile = NODE_HEADER(target_record)->sprite;
+                actor->facing = get_rounded_facing_and_rounding_flag(tile->tile_x, tile->tile_y,
+                    target_tile->tile_x, target_tile->tile_y, &object->action_state_flags);
                 actor->movement_queue_state = (actor->movement_queue_state & 0x7F);
                 return;
             }

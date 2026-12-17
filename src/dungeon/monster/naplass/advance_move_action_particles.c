@@ -1,4 +1,5 @@
 #include "engine/graphics/select_sprite_entry_api.h"
+#include "dungeon/monster/action_continuations.h"
 #include "shared/audio_commands.h"
 #include "shared/actor_status_flags.h"
 #include "common.h"
@@ -26,8 +27,6 @@
 
 extern s32 resolve_record_orientation_or_fallback(s32, void *, u16 *, s32);
 
-extern u8 naplass_action_continuation_address[];
-extern u8 naplass_frame_set_1[0x10];
 
 /* Updates a move action, spawning particles and resetting state when it ends. */
 /* Starts a targeted spell, emits batches of ten particles ahead during casting, then restores movement and
@@ -162,7 +161,7 @@ void advance_move_action_particles(ActorRecord *action, ObjectPosition *position
         primary_actor_record->unk_A4.halves.high--;
         advance_status_timers(actor);
         actor->pending_turn_updates--;
-        action->unk_8C.address = naplass_action_continuation_address;
+        action->unk_8C.handler = naplass_action_continuation_address;
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;
         actor->action_flags &= 0x7FFF;
@@ -280,7 +279,7 @@ void advance_move_action_particles(ActorRecord *action, ObjectPosition *position
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         sprite->flags &= 0xF7FF;
-        action->unk_8C.address = naplass_action_continuation_address;
+        action->unk_8C.handler = naplass_action_continuation_address;
         advance_status_timers(actor);
         if (actor->pending_turn_updates > 0) {
             actor->pending_turn_updates--;

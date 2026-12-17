@@ -51,7 +51,7 @@ extern u8 D_80170ED8[];
 extern u8 D_801712C4[];
 
 /* Functions defined in this translation unit. */
-void steer_effect_toward_target(SteeringEffectWork *motion, ObjectPosition *position, void *unused);
-void update_weadog_steered_fading_effect(SteeringEffectWork *effect, ObjectPosition *position, s32 update_param);
+void steer_effect_toward_target(SteeringEffectWork *motion, ObjectPosition *position, struct SpriteFrameState *sprite);
+void update_weadog_steered_fading_effect(SteeringEffectWork *effect, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 #endif

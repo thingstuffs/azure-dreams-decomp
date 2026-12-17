@@ -1,4 +1,5 @@
 #include "dungeon/actor.h"
+#include "dungeon/monster/spawn_slots.h"
 #include "shared/entity.h"
 #include "shared/actor_status_flags.h"
 #include "shared/actor_property_flags.h"
@@ -14,15 +15,7 @@
 #include "engine/node/allocation.h"
 #include "dungeon/actor/status.h"
 
-typedef s32 M2C_UNK;
-
-
-
-
-
-
 #include "dungeon/monster/ifrit.h"
-extern M2C_UNK ifrit_slot_d_action_resume_address;
 
 /* The row begins with a 132-byte data bank; the executable body follows it. */
 
@@ -88,7 +81,7 @@ void *spawn_ifrit_slot_d(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
         initialize_actor_sprite_and_animation(obj, part_a, part_b, spawn_flags);
         actor->action_id = 0xFF;
         actor->route_room = -1;
-        actor->unk_8C.address = &ifrit_slot_d_action_resume_address;
+        actor->unk_8C.handler = ifrit_slot_d_action_resume_address;
         try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }
     return work;

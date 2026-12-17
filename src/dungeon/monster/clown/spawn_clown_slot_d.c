@@ -1,4 +1,5 @@
 #include "shared/entity.h"
+#include "dungeon/monster/spawn_slots.h"
 #include "shared/actor_status_flags.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_ids.h"
@@ -8,19 +9,12 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
-#include "m2c_compat.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/animation.h"
 #include "engine/node/allocation.h"
 #include "engine/node.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/monster/clown.h"
-extern M2C_UNK D_8015F014;
-extern M2C_UNK clown_slot_d_direction_frames;
-extern M2C_UNK clown_slot_d_alt_direction_frames;
-
-
-
 
 /* Create a dungeon actor and initialize its placement, flags, and behavior. */
 /* Creates Clown with default frames at clown_slot_d_direction_frames, applies spawn flags, and attempts valid tile placement. */
@@ -45,6 +39,7 @@ void *spawn_clown_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_valu
     saved_x = tile_x;
     saved_value = spawn_value;
     saved_y = tile_y;
+    /* BYTES: Both signed byte loads precede allocation. Neither feeds the spawn state. */
     unused_byte_21d8 = (s32) *(s8 *)0x21D8;
     unused_byte_neg_ba0 = (s32) *(s8 *)-0xBA0;
     object = allocate_list_node(0x112, &scene_object_list_anchor.next);
@@ -60,7 +55,7 @@ void *spawn_clown_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_valu
         placement = object->sprite;
         kind_or_bits = spawn_flags & 3;
         placement->tile_y = saved_y;
-        placement->frameTable = &clown_slot_d_direction_frames;
+        placement->frameTable = clown_slot_d_direction_frames;
         placement->tile_x = saved_x;
         if (kind_or_bits == 1) {
             flags_14 = actor_state->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
@@ -80,7 +75,7 @@ void *spawn_clown_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_valu
                     kind_or_bits = generate_random_value();
                     if (kind_or_bits & 1) {
                         set_or_clear_actor_status_slot(actor_state, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
-                        placement->frameTable = &clown_slot_d_alt_direction_frames;
+                        placement->frameTable = clown_slot_d_alt_direction_frames;
                     }
                 }
             }
@@ -88,7 +83,7 @@ void *spawn_clown_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_valu
         initialize_actor_sprite_and_animation(object, attributes, placement, spawn_flags);
         actor->action_id = 0xFF;
         actor->route_room = -1;
-        actor->unk_8C.word_ptr = &D_8015F014;
+        actor->unk_8C.handler = D_8015F014;
         actor_state->flags1C = (actor_state->flags1C | 0x40000);
         actor->height_offset.parts.high = -0x20;
         try_move_actor_to_valid_position(actor, attributes, placement, actor_state);

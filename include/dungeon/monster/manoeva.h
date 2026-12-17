@@ -4,6 +4,7 @@ struct ActorRecord;
 
 /* Function contracts owned by src/dungeon/monster/manoeva/ (decision 74; maintained by tools/headers). */
 #include "common.h"
+#include "dungeon/monster/manoeva/offset_motion_object.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_moving_views.h"
@@ -71,9 +72,9 @@ void create_knockback_travel_object(ActorRecord *owner_data, ObjectPosition *pos
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 void spawn_manoeva_particle_burst(ObjectPosition *origin, SpriteFrameState *source_sprite);
 
-s32 draw_linked_record_chain(u8 *record_data, ObjectPosition *position, SpriteFrameState *sprite);
+s32 draw_linked_record_chain(OffsetMotionObjectBody *record_data, ObjectPosition *position, SpriteFrameState *sprite);
 
-void update_actor_item_use_animation(ActorRecord *action, void *item, SpriteFrameState *sprite, ActorRecord *actor);
+void update_actor_item_use_animation(ActorRecord *action, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void update_actor_target_effect_action(ActorRecord *body, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor);
 
@@ -84,11 +85,15 @@ void update_terrain_scaled_actor_effect(struct ManoevaTerrainEffectBody *effect,
 
 
 extern u8 dungeon_manoeva_transform_refused_period_message[];
-extern s32 D_80175C60;
-extern s32 D_80175D74;
+void D_80175C60(OffsetMotionObjectBody *object, ObjectPosition *motion, SpriteFrameState *sprite);
+s32 D_80175D74(OffsetMotionObjectBody *object, ObjectPosition *motion, SpriteFrameState *sprite);
 
 extern ActorActionHandler manoeva_callbacks[];
 
 void begin_manoeva_action_23(ActorRecord *action, ObjectPosition *unused, SpriteFrameState *animation, ActorRecord *entity);
+
+void manoeva_action_resume_address(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *state);
+
+s32 D_80175540(ManoevaTerrainEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
 #endif

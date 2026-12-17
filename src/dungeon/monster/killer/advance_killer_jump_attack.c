@@ -1,4 +1,5 @@
 #include "shared/actor_status_flags.h"
+#include "dungeon/monster/action_continuations.h"
 #include "shared/object_node.h"
 #include "shared/record_ptrs.h"
 #include "common.h"
@@ -20,7 +21,6 @@
 #include "dungeon/actor/spend_actor_mp_api.h"
 
 #include "shared/dungeon_floor.h"
-extern u8 killer_action_resume_address;
 
 /* Displays a directional message, animates a rising attack, applies damage, spends MP, and restores actor
  * state. */
@@ -94,7 +94,7 @@ void advance_killer_jump_attack(ActorRecord *action_record, ObjectPosition *moti
             motion_data->velocity_y.v = 0;
             motion_data->velocity_x.v = 0;
             spend_actor_mp(entity_data, 0x1000);
-            action_record->unk_8C.address = &killer_action_resume_address;
+            action_record->unk_8C.handler = killer_action_resume_address;
             g_dungeon_status.active_actor = 0;
             advance_status_timers(entity_data);
 

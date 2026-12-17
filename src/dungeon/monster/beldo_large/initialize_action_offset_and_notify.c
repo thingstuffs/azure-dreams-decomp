@@ -6,7 +6,6 @@
 #include "dungeon/monster/beldo_large.h"
 #include "dungeon/player.h"
 
-extern s16 beldo_large_direction_offsets[];
 
 /* Initializes an offset position and sends a message at action phase three. */
 void initialize_action_offset_and_notify(ActionOffsetObjectBody *action, ObjectPosition *position)

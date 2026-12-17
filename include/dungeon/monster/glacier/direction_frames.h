@@ -12,6 +12,6 @@ extern u8 glacier_recoil_display_frames;
 extern u8 glacier_spell_direction_frames[];
 extern u8 glacier_zero_mp_direction_frames[];
 extern u8 glacier_spell_effect_frames[];
-extern SpritePartTexture D_8017612C;
+extern SpritePartTexture glacier_push_effect_sprite_source;
 
 #endif

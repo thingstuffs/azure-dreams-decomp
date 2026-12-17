@@ -142,7 +142,7 @@ void cast_blume_targeted_spell(ActorRecord *controller, ObjectPosition *motion, 
         g_dungeon_status.active_actor = 0;
         primary_actor_record->unk_A4.halves.high--;
         advance_status_timers(actor_body);
-        (*((u8 *)actor_body + 0x6D))--;
+        actor_body->pending_turn_updates--;
         controller->unk_8C.handler = dispatch_blume_actions;
         actor_body->target_tile_y = 0;
         actor_body->target_tile_x = 0;
@@ -272,7 +272,7 @@ void cast_blume_targeted_spell(ActorRecord *controller, ObjectPosition *motion, 
         advance_status_timers(actor_body);
         actor_body->target_tile_y = 0;
         actor_body->target_tile_x = 0;
-        (*((u8 *)actor_body + 0x6D))--;
+        actor_body->pending_turn_updates--;
         actor_body->action_flags &= 0x7FFF;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
 

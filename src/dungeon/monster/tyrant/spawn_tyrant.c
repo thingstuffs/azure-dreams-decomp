@@ -1,4 +1,6 @@
 #include "shared/entity.h"
+#include "dungeon/monster/tyrant/update_tyrant_actor.h"
+#include "dungeon/monster/tyrant_frames.h"
 #include "dungeon/system/random.h"
 #include "shared/actor_property_flags.h"
 
@@ -7,19 +9,11 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
-#include "m2c_compat.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/animation.h"
 #include "engine/node/allocation.h"
 #include "engine/node.h"
 #include "dungeon/actor/status.h"
-
-
-
-extern M2C_UNK D_8014CAA4;
-extern M2C_UNK D_8014CF68;
-extern M2C_UNK tyrant_slot_a_direction_frames;
-extern M2C_UNK tyrant_slot_a_sleep_direction_frames;
 
 /* Creates a Tyrant actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */
@@ -46,7 +40,7 @@ void *spawn_tyrant_in_slot_a(s16 input0, s16 input1, s16 input2, s16 input3) {
     if (allocation != NULL) {
         body = NODE_BODY(allocation);
         record = body;
-        allocation->update_callback = &D_8014CAA4;
+        allocation->update_callback = D_8014CAA4;
         record->species = MONSTER_TYRANT;
         register_node(allocation, project_sprite_chain);
         child_08 = allocation->position;
@@ -55,7 +49,7 @@ void *spawn_tyrant_in_slot_a(s16 input0, s16 input1, s16 input2, s16 input3) {
         value = input0 & 3;
         child_0C->tile_y = saved_input2;
         record_alias = body;
-        child_0C->frameTable = &tyrant_slot_a_direction_frames;
+        child_0C->frameTable = tyrant_slot_a_direction_frames;
         child_0C->tile_x = saved_input1;
         if (value == 1) {
             flags98 = record->action_state_flags;
@@ -73,7 +67,7 @@ void *spawn_tyrant_in_slot_a(s16 input0, s16 input1, s16 input2, s16 input3) {
                 if (value & 1) {
                     record->flags1C = (record->flags1C | 0x200);
                     set_or_clear_actor_status_slot(record, 1, (generate_random_value() & 0x3F) | 0x20);
-                    child_0C->frameTable = &tyrant_slot_a_sleep_direction_frames;
+                    child_0C->frameTable = tyrant_slot_a_sleep_direction_frames;
                 }
             }
         }
@@ -81,7 +75,7 @@ void *spawn_tyrant_in_slot_a(s16 input0, s16 input1, s16 input2, s16 input3) {
         initialize_actor_sprite_and_animation(allocation_arg, child_08, child_0C, input0);
         record_alias->action_id = 0xFF;
         record_alias->route_room = -1;
-        record_alias->unk_8C.word_ptr = &D_8014CF68;
+        record_alias->unk_8C.handler = D_8014CF68;
         child_0C->flags = (u16) (child_0C->flags | 0xC);
         record_alias->unk_AA = (s16) ((u16) record->flags14 & ACTOR_ELEMENT_MASK);
         try_move_actor_to_valid_position(record_alias, child_08, child_0C, record);

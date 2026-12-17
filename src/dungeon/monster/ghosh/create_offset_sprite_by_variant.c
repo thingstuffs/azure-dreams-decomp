@@ -1,4 +1,5 @@
 #include "shared/object_node.h"
+#include "dungeon/monster/ghosh/entries.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "common.h"
@@ -8,29 +9,7 @@
 #include "dungeon/monster/ghosh.h"
 #include "slus.h"
 
-typedef s32 M2C_UNK;
-struct Dst;
-struct Elem;
-
-
-typedef struct {
-    u8 unk00[6];
-    s16 field_06;
-    u8 unk08[4];
-    u8 field_0C;
-    u8 field_0D;
-    u8 field_0E;
-    u8 unk0F;
-    s16 field_10;
-    u8 unk12[2];
-    u16 flags_14;
-    u8 unk16[6];
-    s16 field_1C;
-    s16 field_1E;
-} Sub;
-
 #include "dungeon/effect/sprite/rising_entries.h"
-extern M2C_UNK D_80170D60[3];
 
 /* Creates a node at an offset from the origin and configures its display variant. */
 /* Creates an offset gray sprite at scale 0x1400, choosing effect_sprite_sources or rising_sprite_entries from the

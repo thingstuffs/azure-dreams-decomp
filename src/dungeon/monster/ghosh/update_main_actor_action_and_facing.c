@@ -1,4 +1,5 @@
 #include "dungeon/item.h"
+#include "dungeon/monster/ghosh/entries.h"
 #include "shared/game_state.h"
 #include "dungeon/level/tile.h"
 #include "engine/graphics.h"
@@ -28,7 +29,6 @@ typedef struct S_8016B778_3 {
 
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-extern u8 ghosh_action_resume_address[];
 struct ActorRecord;
 
 /* Update the actor's dungeon action, animation, and facing direction. */
@@ -188,8 +188,7 @@ void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *con
         case 1:
         case 2:
         case 3:
-            action_data = ghosh_action_resume_address;
-            begin_actor_spell_action(actor, context, map_actor, ghosh_spell_direction_frames, (action_data));
+            begin_actor_spell_action(actor, context, map_actor, ghosh_spell_direction_frames, ghosh_action_resume_address);
             return;
         case 11:
         default:

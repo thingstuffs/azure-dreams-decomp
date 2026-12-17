@@ -14,7 +14,6 @@
 #include "dungeon/monster/beldo.h"
 #include "sdk/libc.h"
 
-typedef s32 M2C_UNK;
 
 
 /* UNION: update_actor_movement_and_height multiplies into local product.value and uses product.word.high to
@@ -31,7 +30,6 @@ struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
 
 
-extern M2C_UNK beldo_effect_pool_script[];
 
 /* Updates actor behavior, movement, facing, and height. */
 void update_actor_movement_and_height(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite)

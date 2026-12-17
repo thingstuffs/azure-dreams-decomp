@@ -179,7 +179,7 @@ void update_nyuel_behavior(ActorRecord *entity, ObjectPosition *context, SpriteF
             }
         }
     }
-block_59:
+check_sprite_update:
     if (g_dungeon_status.flags & 0x2000) {
         return;
     }

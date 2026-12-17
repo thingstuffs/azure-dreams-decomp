@@ -126,7 +126,6 @@ extern u8 homing_effect_frame_particle_counts[];
 #include "dungeon/player/actor_sprite_sources.h"
 extern LauncherAnimationSlot linked_homing_part_animation_slots[];
 extern u8 linked_homing_part_parent_indices[];
-extern u8 D_80080010[];
 extern void draw_linked_model_chain(void);
 extern s32 has_enough_available_nodes(s32 limit);
 extern ObjectNodeHeader *allocate_list_node(s32, void *);

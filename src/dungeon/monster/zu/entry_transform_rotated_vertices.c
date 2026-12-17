@@ -78,7 +78,7 @@ draw_object:
     effect = object;
     left_offset = -half_width;
     endpoint = &points[1];
-loop_0:
+set_endpoint:
     endpoint->vx = half_width;
     if (side != 0) {
         endpoint->vx = left_offset;
@@ -89,7 +89,7 @@ loop_0:
     endpoint->vy = 0;
     side--;
     endpoint--;
-    if (side >= 0) goto loop_0;
+    if (side >= 0) goto set_endpoint;
     transform = &transform_rec;
     view_angle = gw->view.camera_rotation.parts.viewAngle;
     transform_rec.rotation.vy = 0;
@@ -110,7 +110,7 @@ loop_0:
     max_xy |= 0x8AD00000;
     max_xy &= hi_mask;
     max_xy |= 0x8AD0;
-loop_1:
+project_endpoint:
     /* RotTransPers writes both screen coordinates through one word output. */
     depth = RotTransPers(&points[side], (s32 *)&screen.xy, z_ptr, z_ptr);
     depth -= 4;
@@ -139,7 +139,7 @@ loop_1:
         min_xy |= upper;
     }
     side--;
-    if (side >= 0) goto loop_1;
+    if (side >= 0) goto project_endpoint;
     if (depth < 0x1E0U) {
         GpuContext *entry;
 

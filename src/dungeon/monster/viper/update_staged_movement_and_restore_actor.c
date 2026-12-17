@@ -1,4 +1,5 @@
 #include "dungeon/actor.h"
+#include "dungeon/monster/action_continuations.h"
 #include "shared/record_ptrs.h"
 #include "engine/graphics.h"
 #include "common.h"
@@ -22,21 +23,14 @@
 #include "dungeon/data.h"
 #include "dungeon/effect/particle.h"
 #include "dungeon/monster/viper.h"
-
-typedef struct {
-    ViperTrailWave item[3];
-} Vec3sTable;
-
-extern Vec3sTable viper_attack_trail_vertical_waves;
-extern Vec3sTable viper_attack_trail_horizontal_waves;
-extern u8 viper_action_continuation_address[];
+#include "dungeon/monster/viper/attack_trail.h"
 
 /* Updates a staged movement animation, emits effects, and restores the actor at its starting position. */
 /* Animates Viper's backward leap and forward strike, draws its attack trail, then returns, spends MP, and
  * rolls a split. */
 void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
-    Vec3sTable effect_vectors_a;
-    Vec3sTable effect_vectors_b;
+    ViperTrailWaveTable effect_vectors_a;
+    ViperTrailWaveTable effect_vectors_b;
     s32 reverse_facing;
     ActorRecord *actor_handle;
     s32 facing;
@@ -222,7 +216,7 @@ void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition 
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, 0x100);
-        body->unk_8C.byte_ptr = viper_action_continuation_address;
+        body->unk_8C.handler = viper_action_continuation_address;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
         if (actor->pending_turn_updates == 0) {

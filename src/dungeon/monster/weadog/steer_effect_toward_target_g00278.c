@@ -7,7 +7,7 @@
 /* Advance position, clamp velocity, and steer acceleration toward the target. */
 /* Clamps the effect's speed on all three axes and steers it toward stored coordinates, reducing
  * acceleration near the target. */
-void steer_effect_toward_target(SteeringEffectWork *motion, ObjectPosition *position, void *unused)
+void steer_effect_toward_target(SteeringEffectWork *motion, ObjectPosition *position, struct SpriteFrameState *sprite)
 {
     s32 target_delta;
     position->x.v += motion->velocity_x;
@@ -90,7 +90,7 @@ void steer_effect_toward_target(SteeringEffectWork *motion, ObjectPosition *posi
 }
 
 /* Advance the effect, then move and fade it until its timer expires. */
-void update_weadog_steered_fading_effect(SteeringEffectWork *effect, ObjectPosition *position, s32 update_param)
+void update_weadog_steered_fading_effect(SteeringEffectWork *effect, ObjectPosition *position, struct SpriteFrameState *sprite)
 {
     s32 state;
 
@@ -98,8 +98,8 @@ void update_weadog_steered_fading_effect(SteeringEffectWork *effect, ObjectPosit
     effect->timer = effect->timer - 1;
     switch (state) {
     case 0:
-        steer_effect_toward_target(effect, position, update_param);
-        steer_effect_toward_target(effect, position, update_param);
+        steer_effect_toward_target(effect, position, sprite);
+        steer_effect_toward_target(effect, position, sprite);
         if (effect->timer == 0) {
             effect->timer = 0x10;
             effect->fade_length = 0x10;

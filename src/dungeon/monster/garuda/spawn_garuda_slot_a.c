@@ -1,4 +1,5 @@
 #include "shared/entity.h"
+#include "dungeon/monster/spawn_slots.h"
 #include "shared/actor_status_flags.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_ids.h"
@@ -9,7 +10,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
-#include "m2c_compat.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/animation.h"
 #include "engine/node/allocation.h"
@@ -21,8 +21,6 @@ typedef struct ActionState ActionState;
 typedef struct ActorSprite ActorSprite;
 typedef struct CreatureState CreatureState;
 
-extern M2C_UNK garuda_slot_a_direction_frames;
-extern M2C_UNK garuda_slot_a_sleep_direction_frames;
 
 /* Spawn this overlay's effect object: allocate it, fill its two parts from the attributes and arm its handlers. */
 /* Creates Garuda with default frames at garuda_slot_a_direction_frames, applies spawn flags, and attempts valid tile
@@ -58,7 +56,7 @@ void *spawn_garuda_slot_a(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c) {
         kind = spawn_flags & 3;
         part_b->tile_y = held_b;
         actor = body;
-        part_b->frameTable = &garuda_slot_a_direction_frames;
+        part_b->frameTable = garuda_slot_a_direction_frames;
         part_b->tile_x = held_a;
         if (kind == 1) {
             work->flags14 |= (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
@@ -74,7 +72,7 @@ void *spawn_garuda_slot_a(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c) {
                         work->flags1C |= ACTOR_ASLEEP;
                         set_or_clear_actor_status_slot(work, STATUS_SLEEP,
                                       (generate_random_value() & 0x3F) | 0x20);
-                        part_b->frameTable = &garuda_slot_a_sleep_direction_frames;
+                        part_b->frameTable = garuda_slot_a_sleep_direction_frames;
                     }
                 }
             }

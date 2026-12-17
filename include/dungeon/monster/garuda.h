@@ -48,4 +48,7 @@ void func_8014CA78(struct ActorRecord *, struct ObjectPosition *, struct SpriteF
 /* update_creature_animation_action at 0x8014D058. */
 void update_creature_animation_and_action(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 
+extern u8 garuda_walk_direction_frames[9];
+extern u8 garuda_walk_infix_text[16];
+
 #endif

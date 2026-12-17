@@ -34,7 +34,7 @@ void spawn_angled_random_velocity_effect(ObjectNodeHeader *source, u32 angle, s3
     effect = allocate_list_node(0x211, &source->next);
     if (effect != NULL) {
         base = NODE_BODY(effect);
-        effect->update_callback = &D_800D707C;
+        effect->update_callback = D_800D707C;
         effect->position->x.w.i = source->position->x.w.i;
         effect->position->y.w.i = source->position->y.w.i;
         effect->position->z.w.i = source->position->z.w.i - 0x58;

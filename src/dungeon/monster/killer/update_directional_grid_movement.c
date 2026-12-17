@@ -1,4 +1,5 @@
 #include "shared/actor_status_flags.h"
+#include "dungeon/monster/action_continuations.h"
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_status.h"
@@ -9,7 +10,6 @@
 #include "dungeon/player/object.h"
 #include "dungeon/monster/killer.h"
 
-extern u8 killer_action_resume_address;
 
 /* Updates directional movement, then stops or returns the entity to its grid position. */
 void update_directional_grid_movement(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *entity, ActorRecord *source) {
@@ -105,7 +105,7 @@ void update_directional_grid_movement(ActorRecord *action, ObjectPosition *motio
         if (tracked_addr == (s32)NODE_HEADER(source)) {
             g_dungeon_status.pending_display_owner = tracked_addr & 0x7FFFFFFF;
         }
-        action->unk_8C.address = &killer_action_resume_address;
+        action->unk_8C.handler = killer_action_resume_address;
         return;
 
     default:

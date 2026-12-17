@@ -1,4 +1,5 @@
 #include "common.h"
+#include "dungeon/monster/ghosh/entries.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/record_ptrs.h"
@@ -12,10 +13,8 @@
 #include "dungeon/effect/screen.h"
 #include "dungeon/monster/ghosh.h"
 #include "dungeon/system.h"
-extern u8 ghosh_action_resume_address[];
 
 struct SpriteFrameState;
-extern void func_8016D11C(void) __attribute__((noreturn));
 
 /* Advances the dungeon transition animation and resets entry resources when it completes. */
 void advance_transition_animation(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *actor) {
@@ -57,7 +56,7 @@ void advance_transition_animation(ActorRecord *state, ObjectPosition *motion, Sp
 
                 create_scene_brighten_effect();
                 effect = ghosh_player_low_hp_script;
-                state->unk_8C.address = ghosh_action_resume_address;
+                state->unk_8C.handler = ghosh_action_resume_address;
                 g_dungeon_status.active_actor = 0;
                 g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count + 1;
                 {
@@ -87,7 +86,7 @@ void advance_transition_animation(ActorRecord *state, ObjectPosition *motion, Sp
                     }
                 }
             } else {
-                state->unk_8C.address = ghosh_action_resume_address;
+                state->unk_8C.handler = ghosh_action_resume_address;
                 g_dungeon_status.active_actor = 0;
                 advance_status_timers(actor);
                 actor->action_flags = actor->action_flags & 0x7FFF;

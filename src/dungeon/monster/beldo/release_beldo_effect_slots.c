@@ -7,7 +7,6 @@ struct ObjectNodeHeader;
 #include "dungeon/monster/beldo/command_ticks_data.h"
 #include "dungeon/level.h"
 
-extern void func_80173A48(void);
 
 /* Clear the state flag, run the shared update, and process both occupied object slots. */
 void release_beldo_effect_slots(void)

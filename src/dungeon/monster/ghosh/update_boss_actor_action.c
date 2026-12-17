@@ -1,4 +1,5 @@
 #include "shared/actor_status_flags.h"
+#include "dungeon/monster/ghosh/entries.h"
 #include "common.h"
 #include "shared/actor_action_flags.h"
 #include "shared/sprite_frame_state.h"
@@ -17,9 +18,7 @@ struct ActorRecord;
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/actor/state.h"
 struct Rec_func_800A9E70_arg0;
-void func_8016FA84(void *actor, void *action, SpriteFrameState *entity, void *path_arg);
 struct Rec_func_800A9E70_arg0;
-void func_8017092C(ActorRecord *object, ObjectPosition *unused_1, SpriteFrameState *unused_2, ActorRecord *flag_owner);
 #include "dungeon/monster/ghosh.h"
 
 /* Updates actor state, directional animation, and action handling. */
