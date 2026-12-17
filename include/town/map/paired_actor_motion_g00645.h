@@ -75,16 +75,18 @@ typedef struct MotionSource {
 #include "engine/node.h"
 extern s32 tori_descend_sprite_entries[];
 extern s32 tori_land_sprite_entries[];
-extern u8 paired_actor_sprite_entries[];
+extern s32 paired_actor_sprite_entries[];
 extern s32 tori_takeoff_sprite_entries[];
 struct ObjectPosition;
 #include "town/scene.h"
 #include "slus.h"
-extern s32 D_800D2130;
+extern s32 paired_actor_interaction_script_pointer;
 
 struct Dst;
 struct Elem;
 struct ObjectNodeHeader;
 extern s32 tori_ascend_sprite_entries[];
+
+extern struct SpriteSourceEntry *random_wander_direction_sprite_sources[4];
 
 #endif

@@ -1,7 +1,6 @@
 #include "common.h"
 #include "town/player.h"
-
-extern s32 pending_record_value[];
+#include "town/player/pending_record_values_g00577.h"
 
 /* Read and clear the stored value, returning its lower 31 bits. */
 s32 read_and_clear_stored_value(void) {

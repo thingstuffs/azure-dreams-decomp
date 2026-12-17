@@ -8,12 +8,9 @@
 #include "town/menu/line_effects.h"
 
 /* Project and enqueue a shaded quad, then enqueue its draw mode packet. */
-/* C89 promotes the u16 parameter object to the shared s32 prototype. */
-void project_and_enqueue_shaded_quad(vertex_0, vertex_1, vertex_2, vertex_3, shade)
-    SVECTOR vertex_0, vertex_1;
-    SVECTOR vertex_2, vertex_3;
-    u16 shade;
+void project_and_enqueue_shaded_quad(SVECTOR vertex_0, SVECTOR vertex_1, SVECTOR vertex_2, SVECTOR vertex_3, s32 shade_word)
 {
+    u16 shade = shade_word;
     GpuContext *quad_ctx;
     OutputPair screen_0;
     OutputPair screen_1;
@@ -83,7 +80,7 @@ static __inline__ s16 scale_trig(s32 trig, s32 radius)
 }
 
 /* Adds the offset to the base coordinate and returns the signed low halfword. */
-static __inline__ s16 offset_coord(s16 base, s32 offset)
+static __inline__ s16 offset_ring_coordinate(s16 base, s32 offset)
 {
     return base + offset;
 }
@@ -108,10 +105,10 @@ void draw_segmented_menu_ring(struct ObjectPosition *center_source, s32 radius_a
     copy_menu_point(start_a, &center);
     start_b = &point_b;
     copy_menu_point(start_b, &center);
-    point_a.vx = offset_coord(point_a.vx, scale_trig(rsin(0), radius_a));
-    point_a.vy = offset_coord(point_a.vy, scale_trig(rcos(0), radius_a));
-    point_b.vx = offset_coord(point_b.vx, scale_trig(rsin(0), radius_b));
-    point_b.vy = offset_coord(point_b.vy, scale_trig(rcos(0), radius_b));
+    point_a.vx = offset_ring_coordinate(point_a.vx, scale_trig(rsin(0), radius_a));
+    point_a.vy = offset_ring_coordinate(point_a.vy, scale_trig(rcos(0), radius_a));
+    point_b.vx = offset_ring_coordinate(point_b.vx, scale_trig(rsin(0), radius_b));
+    point_b.vy = offset_ring_coordinate(point_b.vy, scale_trig(rcos(0), radius_b));
     angle = 0;
     segment_count = 0;
     point_a_ptr = start_a;
@@ -126,11 +123,11 @@ void draw_segmented_menu_ring(struct ObjectPosition *center_source, s32 radius_a
             angle += 0x100;
             copy_menu_point(point_a_ptr, &center);
             copy_menu_point(point_b_ptr, &center);
-            point_a.vx = offset_coord(point_a.vx, scale_trig(rsin(angle), radius_a));
-            point_a.vy = offset_coord(point_a.vy, scale_trig(rcos(angle), radius_a));
-            point_b.vx = offset_coord(point_b.vx, scale_trig(rsin(angle), radius_b));
+            point_a.vx = offset_ring_coordinate(point_a.vx, scale_trig(rsin(angle), radius_a));
+            point_a.vy = offset_ring_coordinate(point_a.vy, scale_trig(rcos(angle), radius_a));
+            point_b.vx = offset_ring_coordinate(point_b.vx, scale_trig(rsin(angle), radius_b));
             segment_count++;
-            point_b.vy = offset_coord(point_b.vy, scale_trig(rcos(angle), radius_b));
+            point_b.vy = offset_ring_coordinate(point_b.vy, scale_trig(rcos(angle), radius_b));
             project_and_enqueue_shaded_quad(prev_a, prev_b,
                           point_a,
                           point_b,

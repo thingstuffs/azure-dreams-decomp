@@ -3,13 +3,6 @@
 #include "frontend/card/menu_default_words.h"
 #include "frontend/card.h"
 
-extern s32 D_8002D694[1];
-extern s32 D_8002D698[1];
-extern s32 D_8002D69C[1];
-
-extern s32 D_8002D6A4[1];
-extern s32 D_8002D6A8[1];
-
 /* Initialize the state with default configuration blocks and fixed main settings. */
 void card_dev_init_view_defaults(MenuDisplayNode *state, MenuDisplayBlock *main_config, DisplayPositionWords *aux_config) {
     s32 aux_default;

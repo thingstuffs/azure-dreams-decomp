@@ -3,9 +3,9 @@
 #include "engine/node/allocation.h"
 #include "engine/node.h"
 #include "town/minigame/object.h"
+#include "main/data.h"
 
 
-extern s32 text_sprite_builder_address[4];
 
 /* Creates a text object from an update callback and a 48-byte initialization block. */
 void create_text_sprite_object(TownCollectionTextUpdate update_callback, TownTextSpriteInit *init_data)

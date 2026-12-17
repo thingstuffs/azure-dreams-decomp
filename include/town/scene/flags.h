@@ -26,8 +26,8 @@ void set_indexed_flag_bit(s32 flag_id);
 
 /* Callback entry points. */
 void reset_catalog_lookup_count(void);
-struct TownCollectionPanel;
-void fade_panel_after_linked_flag(struct TownCollectionPanel *panel);
+struct SceneTileObject;
+void fade_panel_after_linked_flag(struct SceneTileObject *panel);
 
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */

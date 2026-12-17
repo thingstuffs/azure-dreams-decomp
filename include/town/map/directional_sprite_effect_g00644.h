@@ -35,12 +35,13 @@ struct Elem;
 
 
 
-extern void D_800BC6CC();
+struct TownObjectRecord;
+extern void D_800BC6CC(void *, ObjectPosition *, SpriteFrameState *);
 #include "shared/sprite_source.h"
 extern SpriteSourceEntry town_directional_sprite_entries[];
 
-extern void D_800BC764();
-extern s32 D_800D20E4;
+extern void D_800BC764(struct TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
+extern s32 directional_sprite_loop_interaction_script_pointer;
 
 
 #endif

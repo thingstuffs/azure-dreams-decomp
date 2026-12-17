@@ -8,12 +8,6 @@
 #include "town/scene/secondary_probe_samples_data.h"
 
 typedef struct {
-    u32 x;
-    s32 y;
-    s32 z;
-} Vec3i;
-
-typedef struct {
     s32 x;
     s32 y;
     s32 z;
@@ -29,7 +23,7 @@ extern TownProbeSample *town_upper_bound_probe_samples_pointer;
 
 extern s8 D_800CFCE8;
 
-extern s32 D_800FE5D4;
+extern s32 position_upper_bound_z_offset;
 
 /* Functions defined in this translation unit. */
 s32 query_position_upper_bound(ObjectPosition *position);

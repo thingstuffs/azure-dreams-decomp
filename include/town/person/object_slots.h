@@ -56,4 +56,14 @@ extern u8 weedy_animation_lists[];
 extern u8 weedy_descriptor[];
 extern u8 weedy_script_action_handlers[];
 extern u8 weedy_state_handlers[];
+extern u8 town_actor_slots_70_to_73_shared_animation_tables[];
+extern u8 town_actor_slots_70_to_73_shared_descriptor[];
+extern u8 town_actor_slots_70_to_73_shared_state_handlers[];
+extern u8 town_actor_slots_70_to_73_shared_indexed_handlers[];
+
+extern s32 town_actor_response_animation_tables[];
+extern PersonDescriptor town_actor_response_descriptor;
+extern s32 town_actor_response_state_handlers[];
+extern TownIndexedHandler town_actor_response_indexed_handlers[];
+
 #endif

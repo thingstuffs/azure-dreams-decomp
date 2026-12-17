@@ -127,8 +127,8 @@ void initialize_movie_frame_buffers(MovieBuffer *movie, s32 frame_x, s32 frame_y
     movie->frame_buffer_index = 0;
     movie->screen_index = 0;
     movie->ready = 0;
-    movie->frame_buffers[0] = buffer_base + buffer_words;
-    movie->frame_buffers[1] = buffer_base + next_buffer_words;
+    movie->mdec_input_buffers[0] = buffer_base + buffer_words;
+    movie->mdec_input_buffers[1] = buffer_base + next_buffer_words;
     movie->output = buffer_base + work_words;
     if (movie_flags & 1) {
         movie->screen[0].w = 0x1E0;
@@ -212,7 +212,7 @@ s32 decode_next_movie_frame(MovieBuffer *buffer_state) {
     }
     buffer_index = buffer_state->frame_buffer_index == 0;
     buffer_state->frame_buffer_index = buffer_index;
-    func_80177E6C(result, buffer_state->frame_buffers[buffer_index]);
+    func_80177E6C(result, buffer_state->mdec_input_buffers[buffer_index]);
     func_80063734(result);
     return 1;
 }
@@ -331,7 +331,7 @@ s32 play_movie_frames_with_skip_fade(s32 unused,s32 frame_limit,s32 stream,s32 m
         }
         previous_buttons = 0;
         while (1) {
-            configure_decoder_command_flags(active_movie->buffers.frame_buffers[active_movie->buffers.frame_buffer_index],(movie_rgb24_mode & 1) | 2);
+            configure_decoder_command_flags(active_movie->buffers.mdec_input_buffers[active_movie->buffers.frame_buffer_index],(movie_rgb24_mode & 1) | 2);
             request_decoder_output_dma((s32)active_movie->buffers.output,(active_movie->buffers.strip.w * active_movie->buffers.strip.h) / 2);
             if (!decode_next_movie_frame(&active_movie->buffers)) break;
             wait_for_movie_strip_completion(&active_movie->buffers,0);

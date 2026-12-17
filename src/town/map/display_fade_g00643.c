@@ -5,6 +5,7 @@
 #include "shared/object_flags.h"
 #include "town/map.h"
 #include "engine/audio/sequence.h"
+#include "main/data.h"
 
 /* Advances a timed color fade and sets completion flags when it finishes. */
 void fade_timed_color_object(TimedColorFadeObject *fade_state, s32 unused, SpriteFrameState *visual)

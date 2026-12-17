@@ -52,9 +52,9 @@ void update_motion_spawn_particles(EffectPhaseTimer16 *state, ObjectPosition *mo
                 particle->update_callback = set_linked_object_and_global_flags;
                 register_node(particle, project_sprite_chain);
                 sprite = particle->sprite;
-                (*(IntVector3 * *)&particle->position)->x = motion->x.v + ((rand() & 0x1FF) - 0x100) * 0x2000;
-                (*(IntVector3 * *)&particle->position)->y = motion->y.v + ((rand() & 0x1FF) - 0x100) * 0x2000;
-                (*(IntVector3 * *)&particle->position)->z = motion->z.v;
+                particle->position->x.v = motion->x.v + ((rand() & 0x1FF) - 0x100) * 0x2000;
+                particle->position->y.v = motion->y.v + ((rand() & 0x1FF) - 0x100) * 0x2000;
+                particle->position->z.v = motion->z.v;
                 sprite->tpage_abr = 0x60;
                 sprite->scale_y = 0x1000;
                 sprite->scale_x = 0x1000;

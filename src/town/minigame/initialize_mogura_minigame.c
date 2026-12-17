@@ -9,9 +9,9 @@
 #include "slus.h"
 #include "town/map.h"
 #include "town/minigame.h"
+#include "main/data.h"
 
 
-extern s32 text_sprite_builder_address[4];
 
 /* Initializes shared state and three columns of linked display objects. */
 s32 initialize_mole_minigame(void *unused_arg0, void *unused_arg1, void *unused_arg2, void *unused_arg3)

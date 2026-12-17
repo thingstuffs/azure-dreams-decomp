@@ -8,19 +8,9 @@
 #include "frontend/libcard.h"
 #include "frontend/card/server_aliases.h"
 
-typedef struct {
-    u8 pad_00[0xC];
-    MenuDisplayNode *template_node;
-    void *update_callback;
-    u8 pad_14[0xA];
-    u16 flags;
-} Root;
-
-extern Root card_dev_info_object;
-
 /* Initializes the memory card information object and its working state. */
 void *init_card_info_object(ObjectNodeHeader *owner, s32 info_value) {
-    Root *base;
+    CardDevInfoNode *base;
     CardDevSlotDetails *card_state;
 
     base = &card_dev_info_object;

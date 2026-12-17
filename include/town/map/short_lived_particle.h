@@ -2,6 +2,10 @@
 #define TOWN_MAP_SHORT_LIVED_PARTICLE_H
 
 #include "common.h"
+#include "shared/sprite_source.h"
+
+struct ShortLivedSpawnerObject;
+struct ObjectPosition;
 
 /* The short-lived object creator installs update_effect_motion_and_fade.
  * Its countdown starts at ten; the cleared phase selects motion before fading. */
@@ -11,5 +15,8 @@ typedef struct ShortLivedParticleBody {
     u8 pad_4A[2];
     s16 phase;
 } ShortLivedParticleBody;
+
+extern SpriteSourceEntry short_lived_particle_sprite_sources[];
+void spawn_short_lived_objects_around_origin(struct ShortLivedSpawnerObject *self, struct ObjectPosition *origin);
 
 #endif

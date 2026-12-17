@@ -3,8 +3,12 @@
 
 #include "common.h"
 
-void initialize_projected_sprite_chain_a(void *object, s32 unused, s32 context);
-void initialize_projected_sprite_chain_b(void *object, s32 unused, s32 context);
-void initialize_projected_sprite_chain_c(void *object, s32 unused, s32 context);
+struct TownObjectRecord;
+struct ObjectPosition;
+struct SpriteFrameState;
+
+void initialize_projected_sprite_chain_a(struct TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void initialize_projected_sprite_chain_b(struct TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void initialize_projected_sprite_chain_c(struct TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 #endif

@@ -10,16 +10,15 @@ struct SpriteFrameState;
 
 /* The factory installs the initializer in the first body word. The initializer
  * installs the fade update there and seeds both radii and their per-frame increments. */
-struct S_800A32F0_0 {
-    void (*update)(struct S_800A32F0_0 *, struct ObjectPosition *);
+typedef struct MenuRingAnimationState {
+    void (*update)(struct MenuRingAnimationState *, struct ObjectPosition *);
     u8 pad_04[4];
     s16 timer;
     u8 pad_0A[6];
     s32 radius_a, delta_a;
     s32 radius_b, delta_b;
     s16 shade;
-};
-typedef struct S_800A32F0_0 MenuRingAnimationState;
+} MenuRingAnimationState;
 struct ObjectNodeHeader;
 
 /* The entrance door uses this same state for its textured quad and the two
@@ -55,7 +54,7 @@ typedef struct MenuAnimationPhaseObject {
     /* 0x16 */ s16 value;
 } MenuAnimationPhaseObject;
 
-void invoke_menu_motion_handler(void *obj, struct ObjectPosition *position, void *sprite);
+void invoke_menu_motion_handler(void *obj, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void tick_menu_motion_fade(MenuRingAnimationState *obj, struct ObjectPosition *center);
 void advance_animation_phase_and_frame(MenuAnimationPhaseObject *anim, struct ObjectPosition *unused);
 

@@ -6,10 +6,7 @@
 #include "town/person/state.h"
 #include "town/person/object.h"
 #include "town/data.h"
-extern s32 town_actor_response_animation_tables[];
-extern PersonDescriptor town_actor_response_descriptor;
-extern s32 town_actor_response_state_handlers[];
-extern TownIndexedHandler town_actor_response_indexed_handlers[];
+#include "town/person/object_slots.h"
 
 /* Resets menu state and switches handlers when the input flags request it. */
 void reset_menu_state(TownObjectRecord *menu, ObjectPosition *update_arg, SpriteFrameState *input) {

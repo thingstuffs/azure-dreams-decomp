@@ -13,7 +13,7 @@
 
 extern CollisionBounds transform_collision_bounds[];
 extern void D_800C2A10(void *object);
-extern s16 D_800FE4A6;
+extern s16 transform_reference_angle;
 
 /* Functions defined in this translation unit. */
 CollisionBounds *get_transform_entry_by_index(s32 entry_index);

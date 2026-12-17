@@ -4,16 +4,11 @@
 #include "town/player.h"
 #include "town/map/variant_data.h"
 #include "shared/game_state.h"
-
-typedef struct {
-    u8 bytes[8];
-} ByteBlock8;
-
-extern ByteBlock8 enabled_record_type_weights;
+#include "town/map/building_display_data.h"
 
 /* Sum the weights selected by type flags for enabled records. */
 s32 sum_enabled_record_weights(void) {
-    ByteBlock8 weights;
+    TownBuildingTypeWeights weights;
     s32 record_index;
     s32 total_weight;
     u8 flags;
@@ -30,7 +25,7 @@ s32 sum_enabled_record_weights(void) {
         game = (GameState *)town_scene_root->town_state;
         flags = type_table[game->building_slots[record_index][0]].type_flags;
         if (flags & 1) {
-            total_weight += weights.bytes[(flags >> 3) & 7];
+            total_weight += weights.by_type[(flags >> 3) & 7];
         }
         record_index++;
     } while (record_index < 0x22);

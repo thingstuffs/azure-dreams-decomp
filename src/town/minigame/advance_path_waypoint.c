@@ -4,19 +4,6 @@
 #include "shared/entity.h"
 #include "shared/minigame_body.h"
 
-
-
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 width;
-    s16 height;
-} WaypointBounds;
-
-
-extern WaypointBounds minigame_path_waypoints[14];
-
-
 /* Advance the entry index when the point is inside its bounds, counting completed cycles. */
 void advance_path_waypoint(ObjectPosition *bounds_data, MinigameProgressPair16 *progress) {
     s16 next_index;

@@ -9,22 +9,15 @@
 #include "town/data.h"
 #include "shared/game_state.h"
 #include "slus.h"
-#include "shared/object_node.h"
+#include "town/shop/display_objects.h"
 #include "town/shop/object.h"
 #include "town/minigame/object.h"
 #include "town/minigame/position.h"
 
-typedef struct {
-    u16 value[6];
-} __attribute__((packed)) HalfTable0C;
-
-extern HalfTable0C race_track_pair_bet_masks;
 extern u8 D_800203D8[];
-extern u8 race_selection_second_panel_data[];
 extern s32 town_money;
 
 extern void return_zero_variadic(void *, s32);
-extern ObjectNodeHeader *create_floating_number_widget(ObjectNodeHeader *owner, s32 x, s32 y);
 
 /* Updates the selection menu, quantity, payment, and closing state. */
 void update_race_track_selection_menu(KeimaSelectionMenu *menu)
@@ -33,7 +26,7 @@ void update_race_track_selection_menu(KeimaSelectionMenu *menu)
     TownTextSpriteInit text_record;
     SceneTileObject panel_record;
     KeimaOptionLabels options = race_track_pair_bet_option_labels;
-    HalfTable0C option_ids = race_track_pair_bet_masks;
+    KeimaPairBetMasks option_ids = race_track_pair_bet_masks;
     KeimaFactorTable factor_pairs = race_track_pair_bet_factor_indices;
     s32 option_index;
     s32 total_factor;

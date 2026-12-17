@@ -43,7 +43,7 @@ void spawn_cursor_animation_object(TownObjectRecord *caller_data, ObjectPosition
         position = object->position;
         position->x.v = 0x02C00000;
         position->y.v = 0x02300000;
-        transform_value = D_800D2344[0];
+        transform_value = cursor_animation_interaction_script_pointer[0];
         position->z.v = 0xFFC00000;
         transform->setup_value = transform_value;
         init_scene_node_mode_1(transform, position, cursor_animation_object_bounds);

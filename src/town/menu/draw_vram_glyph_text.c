@@ -6,11 +6,6 @@
 #include "sdk/libgpu_types.h"
 #include "town/menu.h"
 
-typedef struct S_80123928_0 {
-    u8 unk_00;
-    u8 unk_01;
-} S_80123928_0;
-
 /* Outputs two-byte character codes, advancing the position by two per character. */
 void draw_vram_glyph_text(u8 *text, s16 start_x, s16 y) {
     RECT glyph;
@@ -23,8 +18,8 @@ void draw_vram_glyph_text(u8 *text, s16 start_x, s16 y) {
     x = start_x;
     if (*cursor != 0) {
         do {
-            code_hi = ((S_80123928_0 *)cursor)->unk_00;
-            code_lo = ((S_80123928_0 *)cursor)->unk_01;
+            code_hi = cursor[0];
+            code_lo = cursor[1];
             cursor += 2;
             get_glyph_vram_rectangle(map_fullwidth_character_to_glyph_byte(code_lo | (code_hi << 8)) & 0xFF, &glyph);
             MoveImage(&glyph, x, y);

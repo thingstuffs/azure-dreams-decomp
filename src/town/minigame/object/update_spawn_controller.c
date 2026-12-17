@@ -13,10 +13,10 @@
 #include "town/minigame/object.h"
 #include "town/data.h"
 
-extern s32 text_sprite_builder_address[4];
 
 
 #include "slus.h"
+#include "main/data.h"
 
 /* Advances object spawning, result displays, and high-score handling. */
 void update_spawn_controller(MoleGameController *controller)

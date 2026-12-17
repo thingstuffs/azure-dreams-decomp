@@ -8,13 +8,6 @@
 #include "town/player/input.h"
 #include "town/scene/collision.h"
 
-typedef struct {
-    u8 pad0[0x14];
-    s32 field14;
-} TownObject;
-
-
-
 /* Updates the town object and dispatches its action based on input and state. */
 void update_town_object_from_input(TownPlayerRecord *player, ObjectPosition *object, SpriteFrameState *sprite)
 {

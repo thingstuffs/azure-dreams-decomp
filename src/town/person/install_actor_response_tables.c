@@ -1,14 +1,7 @@
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/town_object.h"
-
-
-extern s32 town_actor_response_animation_tables[];
-extern PersonDescriptor town_actor_response_descriptor;
-extern s32 town_actor_response_state_handlers[];
-extern TownIndexedHandler town_actor_response_indexed_handlers[];
-
-
+#include "town/person/object_slots.h"
 
 #include "town/person/object_setup.h"
 #include "town/person.h"

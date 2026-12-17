@@ -16,7 +16,7 @@ void initialize_shop_window_layout(ShopWindow *ui) {
     s32 row;
     void *header;
 
-    ui->widgets->unk_00->handler = &shop_window_sprite_commands;
+    ui->widgets->unk_00->handler = shop_window_sprite_commands;
     header = ui->header_record;
     ui->widgets->record_widget->handler = header;
     ui->widgets->record_widget->position->y = 0x2F;
@@ -27,7 +27,7 @@ void initialize_shop_window_layout(ShopWindow *ui) {
     lower_y = 0xC8;
     right_y = 0x55;
     left_y = 0x58;
-    ui->widgets->row_highlight->handler = &shop_row_highlight_commands;
+    ui->widgets->row_highlight->handler = shop_row_highlight_commands;
     do {
         ui->widgets->rows[0][row]->position->x = -0x50;
         ui->widgets->rows[0][row]->position->y = left_y;

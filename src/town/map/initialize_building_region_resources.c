@@ -20,7 +20,7 @@ void initialize_building_region_resources(void) {
     TownBuildingSlotRectangle *region;
 
     reset_script_rect_list();
-    append_scaled_rect_to_script_list(0x3FU, 0U, 0x10U, 0x10U, &D_800D43F0);
+    append_scaled_rect_to_script_list(0x3FU, 0U, 0x10U, 0x10U, &default_building_region_rectangle);
     slot_counter = 0;
     state_base = (void *)0x80010000;
     resources = town_building_records;

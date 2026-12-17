@@ -5,7 +5,7 @@
 
 /* Looks up a table value using the signed low 16 bits of the index. */
 TownRecord *get_town_record_by_index(s32 index) {
-    TownRecord **table = **D_80082EA8.p;
+    TownRecord **table = **D_80082EA8.records;
     index = (s16)index;
     return table[index];
 }

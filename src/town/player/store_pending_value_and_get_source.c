@@ -2,8 +2,7 @@
 #include "shared/tile_object.h"
 #include "town/player.h"
 #include "shared/sprite_frame_state.h"
-
-extern s32 pending_record_value[3];
+#include "town/player/pending_record_values_g00577.h"
 
 /*
  * Stores the supplied word in pending_record_value and returns the sprite-source offset minus 12 with its

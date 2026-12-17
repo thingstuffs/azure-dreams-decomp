@@ -11,4 +11,6 @@ void initialize_lit_mesh_object_with_phase(DoorDisplayBody *object, ObjectPositi
 struct TownObjectRecord;
 void follow_linked_position_or_retire(struct TownObjectRecord *object, ObjectPosition *position);
 
+extern s32 door_display_mesh_indices[];
+
 #endif

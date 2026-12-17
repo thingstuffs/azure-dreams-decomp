@@ -21,6 +21,8 @@
 #include "town/minigame/object_setup.h"
 #include "town/map/object_setup.h"
 #include "town/player/object_setup.h"
+#include "town/player/scene_action_setup.h"
+#include "town/shop/projected_sprite_setup.h"
 #include "town/event/object_setup.h"
 #include "town/menu/object_setup.h"
 #include "town/scene/object.h"
@@ -1055,19 +1057,6 @@ void init_pulsing_item_entity(TownObjectRecord *entity, ObjectPosition *placemen
 }
 
 /* Initializers selected by the low callback id in scene object records. */
-extern void initialize_optional_scene_state_a(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
-extern void initialize_optional_scene_state_b(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
-extern void initialize_optional_scene_state_c(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
-extern void initialize_flagged_actor_action_a(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
-extern void initialize_flagged_actor_action_b(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
-extern void initialize_flagged_actor_action_c(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
-extern void initialize_flagged_actor_action_d(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
-extern void initialize_projected_sprite_chain_a(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
-extern void initialize_projected_sprite_chain_b(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
-extern void initialize_projected_sprite_chain_c(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
-extern void func_800C620C(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
-extern void func_800C83F0(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
-
 TownObjectCallback town_object_callbacks[172] = {
     set_actor_flag_copy_global, /* 0 */
     init_mother_person, /* 1 */

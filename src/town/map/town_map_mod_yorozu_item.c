@@ -21,7 +21,6 @@ typedef union
     s16 h[10];
 }
 SpBuf;
-extern struct SpriteSourceEntry *yorozu_toggle_prop_sprite_sources[][2];
 
 /* town_map_mod_yorozu_item: Creates a town object by type and initializes its position and display data. */
 void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 spawn_value)

@@ -16,8 +16,7 @@
 #include "town/person/object.h"
 #include "town/person/timed_actor_motion_g00677_api.h"
 #include "town/person.h"
-
-extern s32 mia_storker_heading_entries[];
+#include "town/person/action_heading_tables.h"
 /* mia_storker_set: Creates a node and initializes its header and work data. */
 void mia_storker_set(ARG0_TYPE work_value, ARG1_TYPE work_byte, ARG2_TYPE header_value_02, ARG3_TYPE header_value_06)
 {

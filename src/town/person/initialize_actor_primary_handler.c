@@ -3,9 +3,7 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/town_object.h"
 #include "town/person/state_updates.h"
-
-extern s32 primary_reaction_entries[];
-
+#include "town/person/action_heading_tables.h"
 
 /* Initializes entries from primary_reaction_entries and installs D_800CA020 as the actor handler. */
 void initialize_actor_primary_handler(TownObjectRecord *actor, ObjectPosition *unused, SpriteFrameState *sprite) {

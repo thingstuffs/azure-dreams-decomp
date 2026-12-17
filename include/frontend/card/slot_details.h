@@ -23,6 +23,17 @@ typedef struct CardDevSlotDetails {
     MenuDisplayBlock blocks[21];
 } CardDevSlotDetails;
 
+/* The panel constructor links the template node before clearing the update callback. */
+typedef struct CardDevInfoNode {
+    u8 pad_00[0xC];
+    MenuDisplayNode *template_node;
+    void *update_callback;
+    u8 pad_14[0xA];
+    u16 flags;
+} CardDevInfoNode;
+
+extern CardDevInfoNode card_dev_info_object;
+
 void initialize_menu_primitive_entries(CardDevSlotDetails *panel, s32 count);
 void initialize_menu_item_positions(CardDevSlotDetails *panel);
 void initialize_menu_primitive_settings(MenuDisplayNode *node, MenuDisplayBlock *block, DisplayPositionWords *position);

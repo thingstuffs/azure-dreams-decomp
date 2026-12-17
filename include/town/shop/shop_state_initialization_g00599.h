@@ -4,14 +4,13 @@
 /* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800B0888, CL:town/func_800B0994, CL:town/func_800B09E8, CL:town/func_800B0B44. */
 
 #include "common.h"
-#include "shared/object_node.h"
+#include "town/shop/display_objects.h"
 #include "shared/object_flags.h"
 #include "town/shop.h"
 #include "town/shop/object.h"
 
 #include "town/shop/paged_selection_refresh_g00598.h"
 
-ObjectNodeHeader *create_floating_number_widget(ObjectNodeHeader *owner, s32 x, s32 y);
 
 void advance_dispatch_when_countdown_expires(GridMenuObject *state_data);
 

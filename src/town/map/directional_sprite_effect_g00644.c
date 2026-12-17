@@ -106,7 +106,7 @@ void init_directional_sprite_loop(TownObjectRecord *record, ObjectPosition *init
     NODE_HEADER(record)->update_callback = &D_800BC764;
     record->state_callback.as_s32 = 0;
     register_node(NODE_HEADER(record), project_sprite_chain);
-    record->creation_argument = (s32) D_800D20E4;
+    record->creation_argument = (s32) directional_sprite_loop_interaction_script_pointer;
     select_record_entry_and_value(resource_target, &town_directional_sprite_entries, 0);
     init_scene_node_mode_1(record, init_context, town_map_motion_defaults);
 }

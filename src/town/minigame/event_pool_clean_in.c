@@ -1,7 +1,7 @@
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 #include "common.h"
-#include "m2c_compat.h"
+#include "town/minigame/pool_palette_data.h"
 #include "shared/entity_objects.h"
 #include "shared/slus_callbacks.h"
 #include "shared/entity.h"
@@ -9,7 +9,6 @@
 #include "engine/node.h"
 #include "slus.h"
 #include "town/minigame.h"
-extern M2C_UNK pool_clean_effect_sprite_source;
 
 
 
@@ -44,7 +43,7 @@ s32 event_pool_clean_in(void)
         object_part = object->sprite;
         object_part->scale_y = 0x1000;
         object_part->scale_x = 0x1000;
-        object_part->source = &pool_clean_effect_sprite_source;
+        object_part->source = pool_clean_effect_sprite_source;
         object_part->color.word = color;
     }
     return 0;

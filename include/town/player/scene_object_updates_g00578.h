@@ -48,7 +48,7 @@ extern void create_shrinking_white_fade_effect(struct IntVector3 *position);
 
 extern void set_flagged_entry_values(u32 *record_lists, s32 value);
 extern s32 bike_saved_position[];
-extern u8 bicycle_flagged_entry_lists[];
+extern u32 bicycle_flagged_entry_lists[];
 extern void *bicycle_update_entries;
 extern void *bicycle_start_entries[1];
 

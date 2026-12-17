@@ -39,4 +39,6 @@ extern PtrSet snowball_target_launch_animations;
 /* Eight target slots for each round, immediately before the column labels. */
 extern SnowballTargetPosition snowball_target_spawn_positions[8][8];
 
+extern struct CollisionBounds snowball_actor_collision_bounds;
+
 #endif

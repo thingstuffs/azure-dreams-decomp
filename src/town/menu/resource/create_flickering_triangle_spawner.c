@@ -2,7 +2,6 @@
 #include "engine/scene.h"
 #include "town/menu/view_effect_state_g00567.h"
 
-extern ObjectNodeHeader flickering_triangle_spawner_node;
 
 /* Create the spawner object in its static node buffer, install its update, and clear its spawn countdown. */
 void create_flickering_triangle_spawner(void) {

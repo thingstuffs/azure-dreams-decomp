@@ -6,8 +6,6 @@
 #include "town/player.h"
 #include "town/player/effect.h"
 
-extern RadialSpreadPair paired_radial_effect_spreads;
-
 /* Process a position and its raised copy using a local vector pair. */
 void spawn_paired_radial_effects(struct TownObjectRecord *unused_owner, ObjectPosition *position) {
     RadialSpreadPair pair;

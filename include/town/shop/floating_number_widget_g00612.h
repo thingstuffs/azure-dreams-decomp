@@ -8,7 +8,7 @@ struct ObjectNodeHeader;
 #include "common.h"
 #include "shared/menu_display.h"
 #include "engine/node/registration.h"
-#include "shared/object_node.h"
+#include "town/shop/display_objects.h"
 #include "shared/object_flags.h"
 #include "shared/item_menu.h"
 
@@ -44,6 +44,5 @@ void initialize_panel_content_and_positions(FloatingNumberWidgetBody *widget);
 void store_pair_values(FloatingNumberWidgetBody *widget, ObjectNodeHeader *owner, s32 target_x);
 void initialize_floating_number_widget_part(FloatingNumberWidgetBody *widget, ObjectNodeHeader *owner, s32 x, s32 y);
 void initialize_four_anchored_nodes(FloatingNumberWidgetBody *widget);
-ObjectNodeHeader *create_floating_number_widget(ObjectNodeHeader *owner, s32 x, s32 y);
 
 #endif

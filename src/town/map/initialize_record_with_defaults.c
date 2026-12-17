@@ -2,12 +2,11 @@
 #include "shared/object_node.h"
 #include "town/scene/list_setup.h"
 #include "shared/sprite_frame_state.h"
-#include "m2c_compat.h"
+#include "town/map/motion_defaults_data.h"
 #include "shared/dungeon_effect_views.h"
 #include "town/map.h"
 #include "town/player/object.h"
 #include "town/scene.h"
-extern M2C_UNK town_default_node_bounds;
 
    /* arg1 in initialize_record_with_defaults */
 

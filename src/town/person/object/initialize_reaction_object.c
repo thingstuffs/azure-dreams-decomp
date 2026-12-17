@@ -6,8 +6,7 @@
 
 #include "town/person/object/initialize_object_entries_api.h"
 extern M2C_UNK D_800C9864;
-extern s32 primary_reaction_entries[];
-
+#include "town/person/action_heading_tables.h"
 
 /* Initialize the object and set its handler. */
 void initialize_reaction_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {

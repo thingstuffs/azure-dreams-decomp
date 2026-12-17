@@ -39,9 +39,10 @@ extern u8 D_8009EE9C[];
 extern u32 D_8009EF88;
 /* arg2 in bob_entity_and_wait_for_event */
 struct ObjectNodeHeader *create_animated_menu_ring(ObjectPosition *source);
-extern void D_800935BC();
+struct TownPlayerRecord;
+extern void D_800935BC(struct TownPlayerRecord *, ObjectPosition *, struct SpriteFrameState *);
 #include "engine/node.h"
-extern void D_8009F2A8();
+extern void D_8009F2A8(TownObjectRecord *, struct SceneCollider *, ObjectPosition *, struct SpriteFrameState *);
 
 void *get_mode_table_entry(s32 mode); /* The result is used as a pointer; the definition returns an integer. */
 

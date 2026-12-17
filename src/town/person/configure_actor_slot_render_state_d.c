@@ -3,18 +3,12 @@
 #include "shared/sprite_frame_state.h"
 #include "town/person.h"
 #include "town/person/object.h"
-
-extern u8 town_actor_slots_70_to_73_shared_animation_tables[];
-extern u8 town_actor_slots_70_to_73_shared_descriptor[];
-extern u8 town_actor_slots_70_to_73_shared_state_handlers[];
-extern u8 town_actor_slots_70_to_73_shared_indexed_handlers[];
-
+#include "town/person/object_slots.h"
 
 /*
  * Configures scene slot 70 with the four local tables, stores 4 in render halfword 9, and clears
  * flag 0x100 in halfword 10.
  */
-#include "town/person/object_slots.h"
 
 void configure_actor_slot_70_and_render_state(TownObjectRecord *context, ObjectPosition *unused, struct SpriteFrameState *stateWords) {
     register_object_slot_with_tables(context, 0x46, town_actor_slots_70_to_73_shared_state_handlers, town_actor_slots_70_to_73_shared_indexed_handlers, town_actor_slots_70_to_73_shared_animation_tables,

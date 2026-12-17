@@ -9,7 +9,6 @@
 #include "town/map.h"
 #include "town/map/paired_actor_motion_g00645.h"
 
-extern struct SpriteSourceEntry *random_wander_direction_sprite_sources[4];
 
 /* Initialize the object state, motion, and animation. */
 void init_random_wander_object(TownWanderBody *object, ObjectPosition *motion, struct SpriteFrameState *anim) {

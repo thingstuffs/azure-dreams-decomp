@@ -194,4 +194,6 @@ typedef struct {
 extern KeimaGridHeadings race_track_runner_header_labels;
 extern KeimaPayoutBuffers race_track_payout_cell_text_buffers;
 
+void func_80023DA0(KeimaState *owner);
+
 #endif

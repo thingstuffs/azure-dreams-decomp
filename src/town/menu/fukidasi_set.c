@@ -10,17 +10,7 @@
 #include "town/event/state.h"
 #include "town/menu.h"
 #include "town/menu/object.h"
-
-
-   /* entry in fukidasi_set */
-
-   /* part_data in fukidasi_set */
-
-   /* part in fukidasi_set */
-
-
-extern s32 fukidasi_sprite_sources[];
-extern s32 fukidasi_callbacks[];
+#include "town/menu/effect.h"
 
 /* fukidasi_set: create a speech bubble object and initialize its part and body from indexed data. */
 void fukidasi_set(s32 entry_index, s32 part_index, s32 body_index, s32 body_value) {
@@ -31,7 +21,7 @@ void fukidasi_set(s32 entry_index, s32 part_index, s32 body_index, s32 body_valu
     ObjectNodeHeader *object;
     TownObjectRecord *body;
     ObjectPosition *part;
-    s32 *value_slot;
+    void (**callbacks)(TownObjectRecord *);
     SpriteFrameState *part_data;
 
     entry_or_body = NULL;
@@ -57,7 +47,7 @@ void fukidasi_set(s32 entry_index, s32 part_index, s32 body_index, s32 body_valu
         body->timer = body_value;
         body->item_slot = part_index;
         body->variant = body_index;
-        value_slot = fukidasi_callbacks;
-        body->state_callback.as_s32 = value_slot[body_index];
+        callbacks = fukidasi_callbacks;
+        body->state_callback.as_pm = callbacks[body_index];
     }
 }

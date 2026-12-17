@@ -6,14 +6,14 @@
 #include "town/shop/position.h"
 #include "dungeon/system.h"
 
-extern s32 D_800892C0[3];
+extern s32 status_name_line_prefix_text[3];
 #include "town/data.h"
 
 /* Builds a string from fixed fragments and selected text, then passes it to set_display_entry_text_and_position. */
 void build_display_entry_string(struct ActorRecord *actor, ItemMenuPart **parts) {
     char text[64];
 
-    memcpy(text, D_800892C0, 5);
+    memcpy(text, status_name_line_prefix_text, 5);
     strcat(text, primary_actor_record->name);
     strcat(text, player_name_title_separator);
     strcat(text, town_monster_tamer_title_label_message);

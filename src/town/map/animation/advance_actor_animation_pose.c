@@ -7,11 +7,7 @@
 
 #include "shared/sprite_source.h"
 
-typedef struct YorozuPoseSources {
-    SpriteSourceEntry *entries[9];
-} YorozuPoseSources;
-
-extern const YorozuPoseSources yorozu_pose_sprite_sources;
+#include "town/map/resource.h"
 #include "town/map/animation.h"
 #include "engine/script.h"
 

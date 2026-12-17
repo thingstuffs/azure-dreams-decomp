@@ -60,7 +60,7 @@ s32 compare_values_to_display_code(s32 left, s32 right) {
 
 /* Formats two pairs of stat values with comparison indicators. */
 void *format_compared_stat_pairs(void *text, ActorRecord *stats) {
-    s32 format_buf[3];
+    char format_buf[12];
     s32 first_indicator;
     s32 second_indicator;
     Vec3s *prefix;
@@ -70,30 +70,30 @@ void *format_compared_stat_pairs(void *text, ActorRecord *stats) {
     first_indicator = compare_values_to_display_code(stats->base_attack, stats->current_attack);
     if (first_indicator != 0) {
         strcat(text, stat_text_format_separator);
-        strcat(text, func_8004E634(first_indicator, (char *)(&format_buf)));
+        strcat(text, func_8004E634(first_indicator, format_buf));
     }
     strcat(text, compared_attack_value_prefix);
-    func_8004E5A0(stats->current_attack, 3, (char *)(&format_buf));
-    strcat(text, &format_buf);
+    func_8004E5A0(stats->current_attack, 3, format_buf);
+    strcat(text, format_buf);
     strcat(text, stat_text_format_separator);
-    strcat(text, func_8004E634(0, (char *)(&format_buf)));
+    strcat(text, func_8004E634(0, format_buf));
     strcat(text, attack_defense_value_separator);
     second_indicator = compare_values_to_display_code(stats->base_defense, stats->current_defense);
     if (second_indicator != 0) {
         strcat(text, stat_text_format_separator);
-        strcat(text, func_8004E634(second_indicator, (char *)(&format_buf)));
+        strcat(text, func_8004E634(second_indicator, format_buf));
     }
-    func_8004E5A0(stats->current_defense, 3, (char *)(&format_buf));
-    strcat(text, &format_buf);
+    func_8004E5A0(stats->current_defense, 3, format_buf);
+    strcat(text, format_buf);
     strcat(text, stat_text_format_separator);
-    strcat(text, func_8004E634(0, (char *)(&format_buf)));
+    strcat(text, func_8004E634(0, format_buf));
     strcat(text, stat_text_newline);
-    strcat(text, &D_80089304);
-    func_8004E5A0(stats->base_attack, 3, (char *)(&format_buf));
-    strcat(text, &format_buf);
+    strcat(text, &stat_value_default_prefix_text);
+    func_8004E5A0(stats->base_attack, 3, format_buf);
+    strcat(text, format_buf);
     strcat(text, attack_defense_value_separator);
-    func_8004E5A0(stats->base_defense, 3, (char *)(&format_buf));
-    strcat(text, &format_buf);
+    func_8004E5A0(stats->base_defense, 3, format_buf);
+    strcat(text, format_buf);
     return text;
 }
 
@@ -154,7 +154,7 @@ void collect_selected_record_values(DungeonItemEntry **output, ActorRecord *reco
 u8 *format_optional_signed_value(DungeonItemEntry *input, u8 *text) {
     s8 value;
 
-    memcpy(text, D_80089304, 4);
+    memcpy(text, stat_value_default_prefix_text, 4);
     value = input->amount;
     if (value != 0) {
         text[0] = value > 0 ? 0x6B : 0x6C;

@@ -14,7 +14,7 @@
 void *create_and_invoke_render_object(TownObjectRecord *owner, s32 resource_index) {
     ObjectPosition *position;
     SpriteFrameState *render_data;
-    TownVariantSpriteBody *state;
+    TownObjectRecord *state;
     ObjectNodeHeader *object;
 
     object = allocate_list_node(0x136, &scene_object_list_anchor.next);
@@ -24,7 +24,7 @@ void *create_and_invoke_render_object(TownObjectRecord *owner, s32 resource_inde
     state = NODE_BODY(object);
     position = object->position;
     render_data = object->sprite;
-    state->owner = owner;
+    state->parent = owner;
     object->update_callback = update_entity_relative_position;
     render_data->scale_y = 0x1000;
     render_data->scale_x = 0x1000;
@@ -32,18 +32,18 @@ void *create_and_invoke_render_object(TownObjectRecord *owner, s32 resource_inde
     state->slot = resource_index;
     render_data->source = variant_object_sprite_sources[resource_index];
     register_node(object, project_sprite_chain);
-    ((void (*)(TownVariantSpriteBody *, ObjectPosition *, SpriteFrameState *))object->update_callback)(state, position, render_data);
+    ((void (*)(TownObjectRecord *, ObjectPosition *, SpriteFrameState *))object->update_callback)(state, position, render_data);
     return object;
 }
 
 /* Compute an entity-relative position, or run fallback updates if its state check fails. */
-void update_entity_relative_position(TownVariantSpriteBody *entity, ObjectPosition *out_pos) {
+void update_entity_relative_position(TownObjectRecord *entity, ObjectPosition *out_pos) {
     TownObjectRecord *owner;
     ObjectPosition *base_pos;
     SpriteFrameState *height_info;
     ObjectNodeHeader *state_header;
 
-    owner = entity->owner;
+    owner = entity->parent;
     state_header = NODE_HEADER(owner);
     base_pos = state_header->position;
     height_info = state_header->sprite;
@@ -52,14 +52,17 @@ void update_entity_relative_position(TownVariantSpriteBody *entity, ObjectPositi
         clear_object_slot_and_mark_removed(entity);
         return;
     }
-    out_pos->x.v = base_pos->x.v + (rsin(entity->owner->heading) * 0x140);
-    out_pos->y.v = base_pos->y.v + (rcos(entity->owner->heading) * 0x140);
+    out_pos->x.v = base_pos->x.v + (rsin(entity->parent->heading) * 0x140);
+    out_pos->y.v = base_pos->y.v + (rcos(entity->parent->heading) * 0x140);
     out_pos->z.v = base_pos->z.v + (((SpritePartCommand *)(height_info->source))->offset_y << 0x11) + 0x100000;
 }
 
 /* Invoke the object handler with the object and forwarded arguments. */
-void invoke_object_handler(S_800CBAAC_0 *object, ObjectPosition *position, SpriteFrameState *sprite) {
-    object->unk_50(object, object, position, sprite);
+void invoke_object_handler(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
+    void (*handler)(TownObjectRecord *, TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
+
+    handler = object->state_callback.as_pm;
+    handler(object, object, position, sprite);
 }
 
 /* Initializes record state using its stored table index and setup routines. */

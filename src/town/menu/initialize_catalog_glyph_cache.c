@@ -6,8 +6,6 @@
 
 #include "town/menu/catalog_glyph_data.h"
 
-extern Entry catalog_cache_nodes[32];
-
 /* Initializes the entry list with cleared states and values spaced by 48. */
 void initialize_catalog_glyph_cache(void) {
     s16 entry_index;

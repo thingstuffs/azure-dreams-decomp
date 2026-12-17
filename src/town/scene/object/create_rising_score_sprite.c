@@ -11,11 +11,11 @@
 
 
 /* Creates an object and initializes its position and sprite data. */
-void create_rising_score_sprite(const RisingScoreSpawn *init_data, s32 y_position)
+void create_rising_score_sprite(const RisingEffectObject *init_data, s32 y_position)
 {
     ObjectPosition *position;
     ObjectNodeHeader *object;
-    RisingScoreSpawn *body;
+    RisingEffectObject *body;
     SpriteFrameState *sprite;
 
     object = func_800373DC(0x136);

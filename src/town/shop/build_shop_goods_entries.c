@@ -2,8 +2,7 @@
 #include "script_symbols.h"
 #include "common.h"
 #include "town/player/state.h"
-
-extern DungeonItemEntry monster_shop_goods_list_header;
+#include "town/shop/item_menu_scene_state_data.h"
 
 /* Copy the header, initialize 32 entries with conditional flags, append a terminator, and return the original buffer. */
 u8 *build_shop_goods_entries(u8 *entries) {

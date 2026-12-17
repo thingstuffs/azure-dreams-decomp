@@ -5,6 +5,6 @@
 void copy_contiguous_display_blocks(SpritePartTexture *commands) {
     ShopDisplayShortList *dst = (ShopDisplayShortList *)commands;
 
-    dst->strip = D_800D16E4;
+    dst->strip = shop_short_strip_sprite_commands;
     dst->end = shop_second_display_template;
 }

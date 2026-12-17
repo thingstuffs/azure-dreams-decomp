@@ -28,4 +28,13 @@ typedef struct KeimaState {
 void advance_path_waypoint(struct ObjectPosition *bounds_data, struct MinigameProgressPair16 *progress);
 void fill_eligible_negative_slots(KeimaState *record, struct MinigameProgressPair16 *progress, short new_value);
 
+typedef struct WaypointBounds {
+    short x;
+    short y;
+    short width;
+    short height;
+} WaypointBounds;
+
+extern WaypointBounds minigame_path_waypoints[14];
+
 #endif

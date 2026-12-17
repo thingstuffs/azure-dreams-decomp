@@ -7,8 +7,8 @@
 struct TownObjectSet;
 
 /* advance_delayed_panel_line.c */
-struct TownCollectionPanel;
-void advance_delayed_panel_line(struct TownCollectionPanel *panel);
+struct SceneTileObject;
+void advance_delayed_panel_line(struct SceneTileObject *panel);
 
 struct TownCollectionText;
 void retire_older_panel_text_on_completion(struct TownCollectionText *text);

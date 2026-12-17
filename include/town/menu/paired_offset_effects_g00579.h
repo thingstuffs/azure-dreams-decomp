@@ -30,7 +30,7 @@ typedef struct S_800A6F48_0 {
 #include "shared/entity.h"
 
 
-extern void D_800A70EC();
+extern void D_800A70EC(struct TownObjectRecord *, s32, s32, struct SpriteFrameState *);
 extern PairedEffectOffsets paired_effect_spawn_offsets;
 
 void create_paired_offset_effects(struct TownObjectRecord *owner, S_800A6F48_0 *spawn_state, IntVector3 *origin, struct SpriteFrameState *color);

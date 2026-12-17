@@ -5,8 +5,7 @@
 #include "engine/node/allocation.h"
 #include "town/map/object.h"
 #include "town/map/animation.h"
-
-extern void spawn_short_lived_objects_around_origin(struct ShortLivedSpawnerObject *self, struct ObjectPosition *origin);
+#include "town/map/short_lived_particle.h"
 
 typedef struct S_800BB798_0 {
     u8 pad_00[0xC];

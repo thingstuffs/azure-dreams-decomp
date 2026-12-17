@@ -50,7 +50,7 @@ case 0:
         action_choice -= quotient * 4;
         switch (action_choice) {
         case 0:
-            sequence = (s32 *)paired_actor_sprite_entries;
+            sequence = paired_actor_sprite_entries;
             actor->phase = 0x10;
             actor->timer = (rand() % 2) + 2;
             break;
@@ -145,7 +145,7 @@ case 0x10:
             if ((s16)timer <= 0) {
                 actor->phase = 0;
             }
-            sequence = (s32 *)paired_actor_sprite_entries;
+            sequence = paired_actor_sprite_entries;
         }
         break;
     }
@@ -313,7 +313,7 @@ case 0x34:
         motion->z.w.i =
             (u16)motion->z.w.i + ((floor - motion->z.w.i) >> 1);
         if (sprite->flags & 0x6000) {
-            sequence = (s32 *)paired_actor_sprite_entries;
+            sequence = paired_actor_sprite_entries;
             actor->phase = 0;
         }
         break;
@@ -366,7 +366,7 @@ void init_paired_actor_motion(TownObjectRecord *object, ObjectPosition *params, 
         init_scene_node_mode_1(object, params, town_map_motion_defaults);
         select_record_entry_and_value((dispatch_context), (paired_actor_sprite_entries), 0);
         object->phase = 0;
-        object->creation_argument = D_800D2130;
+        object->creation_argument = paired_actor_interaction_script_pointer;
         return;
 
     case 1:

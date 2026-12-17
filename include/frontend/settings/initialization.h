@@ -28,4 +28,6 @@ typedef union SettingsInitializationFrame {
     } fields;
 } SettingsInitializationFrame;
 
+void func_80089c24(void);
+
 #endif

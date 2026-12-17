@@ -3,8 +3,7 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/town_object.h"
 #include "town/data.h"
-
-extern s32 mother_event_object_entries[];
+#include "town/person/mother_event_motion_g00670.h"
 
 void initialize_actor_slot_four_countdown(TownObjectRecord *actor, ObjectPosition *unused_position, SpriteFrameState *output) {
     initialize_object_entries(actor, output, mother_event_object_entries);

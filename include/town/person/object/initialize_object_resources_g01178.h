@@ -6,7 +6,7 @@ struct TownObjectRecord;
 
 #include "common.h"
 #include "shared/entity_objects.h"
-#include "m2c_compat.h"
+#include "shared/town_object.h"
 #include "shared/entity.h"
 #include "records/Rec_D_80100D98.h"
 #include "shared/vector.h"
@@ -15,17 +15,11 @@ struct TownObjectRecord;
 #include "shared/sprite_frame_state.h"
 
 
-/* ((S_800C4F6C_5 *)arg0)->unk_80 in initialize_camera_chase_object */
-/* arg1 in initialize_camera_chase_object */
-
-
-
-
-extern M2C_UNK camera_chase_heading_entries;
-extern M2C_UNK camera_chase_animation_lists;
-extern M2C_UNK camera_chase_descriptor;
-extern M2C_UNK camera_chase_state_handlers;
-extern M2C_UNK camera_chase_script_action_handlers;
+extern s32 camera_chase_heading_entries[];
+extern s32 *camera_chase_animation_lists[];
+extern PersonDescriptor camera_chase_descriptor;
+extern TownIndexedHandler camera_chase_state_handlers[];
+extern TownIndexedHandler camera_chase_script_action_handlers[];
 extern Rec_D_80100D98 town_position_reference_state;
 extern IntVector3 camera_chase_override_target;
 extern void D_800C5100(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
@@ -38,7 +32,6 @@ extern u8 D_800C52D0[];
 /* Shared import declarations; data casts preserve each measured view. */
 #include "town/person/object_setup.h"
 #include "town/person.h"
-#include "shared/town_object.h"
 
 /* Functions defined in this translation unit. */
 

@@ -4,8 +4,7 @@
 #include "town/shop.h"
 #include "town/shop/object.h"
 #include "town/data.h"
-
-extern void func_800B3558(void *ptr);
+#include "town/person/four_slot_object_owner_g00628.h"
 
 /* Initialize slot data pointers and offsets, then set up the object. */
 void initialize_storage_menu_slots(AlternateStorageOwner *object) {

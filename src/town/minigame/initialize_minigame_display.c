@@ -7,10 +7,9 @@
 #include "town/minigame.h"
 #include "town/minigame/object.h"
 #include "town/map/display_fade_g00643.h"
+#include "main/data.h"
 
 
-extern TownBannerPositions minigame_banner_entry_positions;
-extern s32 text_sprite_builder_address[4];
 
 /* Initializes display resources and creates rectangle and image objects. */
 void initialize_minigame_display(void *context)

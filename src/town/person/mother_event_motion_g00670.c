@@ -57,7 +57,7 @@ void reset_mother_event_callback_on_expiry(TownObjectRecord *object, ObjectPosit
 void initialize_mother_event_actor(TownObjectRecord *actor, ObjectPosition *state, SpriteFrameState *init_param) {
     state->velocity_y.v = 0;
     state->velocity_x.v = 0;
-    initialize_object_entries(actor, init_param, (s32 *)mother_event_idle_heading_entries);
+    initialize_object_entries(actor, init_param, mother_event_idle_heading_entries);
     actor->state_callback.as_pv = D_800C7604;
     actor->timer = (s16) (scale_random_by_limit(0x3F) + 0x15);
 }
@@ -132,7 +132,7 @@ void choose_mother_event_direction(TownObjectRecord *entity, ObjectPosition *bou
         attempts++;
     } while (attempts < 0x10);
 
-    initialize_object_entries(entity, context, &mother_event_object_entries);
+    initialize_object_entries(entity, context, mother_event_object_entries);
     entity->state_callback.as_pv = advance_mother_event_bounded_motion;
 }
 
@@ -140,7 +140,7 @@ void choose_mother_event_direction(TownObjectRecord *entity, ObjectPosition *bou
 void start_mother_event_ticks(TownObjectRecord *object, ObjectPosition *unused, SpriteFrameState *init_data) {
     Timer *timer;
 
-    initialize_object_entries(object, init_data, &mother_event_object_entries);
+    initialize_object_entries(object, init_data, mother_event_object_entries);
     object->state_callback.as_pm = D_800C78A8;
     timer = &mother_event_ticks;
     timer->value = 0x10;

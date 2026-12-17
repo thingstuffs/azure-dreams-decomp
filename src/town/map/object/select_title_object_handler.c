@@ -10,13 +10,9 @@
 #include "town/map/object.h"
 #include "town/data.h"
 
-typedef struct {
-    u8 pad0[0x0C];
-    s32 velocity_x;
-    s32 velocity_y;
-} TownState;
+#include "records/Rec_D_80100D98.h"
 
-extern TownState town_position_reference_state;
+extern Rec_D_80100D98 town_position_reference_state;
 
 /* Pick the title-screen object's next handler and timing from the current scene and progress flags. */
 void select_title_object_handler(MapSecondaryCallbackState *obj)
@@ -33,8 +29,8 @@ void select_title_object_handler(MapSecondaryCallbackState *obj)
         return;
     }
 
-    if ((estimate_vector_length(town_position_reference_state.velocity_x,
-                       town_position_reference_state.velocity_y) > 0xDFFFF) &&
+    if ((estimate_vector_length(town_position_reference_state.unk_0C,
+                       town_position_reference_state.unk_10) > 0xDFFFF) &&
         (map_runtime_state.scene_selector != 0xC)) {
         obj->current_z = 0x448;
         obj->select_title = (MapSecondaryCallback)&D_800A549C;

@@ -52,9 +52,6 @@ typedef struct TownEntryStatus {
 
 void decrement_entry_counter_if_flag(void);
 
-/* Both scene choice callbacks return the start of a terminated spawn list. */
-typedef TownSpawnEntry TownSceneCopiedState;
-
 TownSpawnEntry *copy_indexed_entry_to_state(s32 entry_index);
 
 struct TownObjectSet;
@@ -67,6 +64,6 @@ extern s16 scene_request_flag_id;
 extern s32 D_80019A70[];
 
 /* Linked copy of copy_indexed_entry_to_state. */
-struct TownSceneCopiedState *func_80017F5C(s32);
+TownSpawnEntry *func_80017F5C(s32);
 
 #endif

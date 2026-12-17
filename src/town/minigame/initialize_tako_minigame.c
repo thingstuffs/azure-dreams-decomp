@@ -16,12 +16,12 @@
 #include "town/minigame/position.h"
 #include "town/minigame/state.h"
 #include "town/minigame/tako_child_body.h"
+#include "main/data.h"
 
 
 
 
 
-extern s32 text_sprite_builder_address[4];
 
 extern u8 tako_minigame_sprites[];
 

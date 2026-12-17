@@ -3,9 +3,10 @@
 #include "shared/object_node.h"
 #include "town/scene/dialogue.h"
 #include "town/data.h"
+#include "town/minigame/position.h"
 
 /* Clears panel flag 2 after a delay, then marks the panel for removal when the linked flag is set. */
-void advance_delayed_panel_line(TownCollectionPanel *panel) {
+void advance_delayed_panel_line(SceneTileObject *panel) {
     s16 state;
     u16 remaining;
     u16 next_state;
@@ -13,17 +14,17 @@ void advance_delayed_panel_line(TownCollectionPanel *panel) {
     TownCollectionSequence *sequence;
 
     state = panel->state;
-    sequence = panel->sequence;
+    sequence = panel->linked;
     switch (state) {
     case 0:
-        remaining = panel->timer - 1;
-        panel->timer = remaining;
+        remaining = panel->delay - 1;
+        panel->delay = remaining;
         if ((remaining << 0x10) <= 0) {
             next_state = panel->state;
-            flags = panel->flags;
+            flags = panel->panel.flags;
             next_state++;
             flags &= 0xFFFD;
-            panel->flags = flags;
+            panel->panel.flags = flags;
             panel->state = next_state;
             return;
         }

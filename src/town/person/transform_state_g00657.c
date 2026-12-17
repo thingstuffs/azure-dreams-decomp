@@ -27,7 +27,7 @@ void update_transform_state_value(TownObjectRecord *object) {
     CollisionBounds *bounds;
     s32 result;
 
-    result = is_angle_within_tolerance(D_800FE4A6, object->angle);
+    result = is_angle_within_tolerance(transform_reference_angle, object->angle);
     if (result != 0) {
         bounds = get_transform_entry_by_index(0);
     } else {

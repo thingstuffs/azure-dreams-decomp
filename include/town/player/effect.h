@@ -19,7 +19,7 @@ void create_colored_scaled_effect(IntVector3 *position);
 #include "town/player/effect/random_spawns.h"
 
 /* fade_and_grow_effect.c */
-void fade_and_grow_effect(void *record, s32 unused, struct SpriteFrameState *effect);
+void fade_and_grow_effect(TownObjectRecord *record, s32 unused, struct SpriteFrameState *effect);
 
 /* initialize_effect_and_adjust_value_g01140.c */
 void initialize_effect_and_adjust_value(struct TownPlayerRecord *object, ObjectPosition *record, struct SpriteFrameState *sprite);
@@ -41,5 +41,6 @@ typedef struct RadialSpreadPair {
 } RadialSpreadPair;
 
 extern RadialSpreadPair radial_spawn_spread_extents;
+extern RadialSpreadPair paired_radial_effect_spreads;
 
 #endif

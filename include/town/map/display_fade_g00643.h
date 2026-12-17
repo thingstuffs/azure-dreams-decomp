@@ -35,9 +35,9 @@ typedef struct TownBannerPositions {
 extern void noop_release_notification(void *); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 extern u8 banner_decoded_glyph_buffer[8];
 void create_positioned_callback_object(SignedPair16 *position, void *callback, void *source);
-extern s32 display_registration_tag;
 extern u8 banner_sprite_commands[8];
 extern TownBannerPositions text_banner_entry_positions;
+extern TownBannerPositions minigame_banner_entry_positions;
 extern u8 D_800BC290[8];
 
 

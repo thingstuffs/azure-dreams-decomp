@@ -8,8 +8,6 @@
 
 #include "shared/dungeon_item_entries.h"
 
-extern u8 *town_item_list[];
-
 /* Functions defined in this translation unit. */
 s32 find_value_index_or_count(DungeonItemEntry **values, DungeonItemEntry *target_value, s32 count);
 void del_t_item_w_ptr(DungeonItemEntry *item_ptr);

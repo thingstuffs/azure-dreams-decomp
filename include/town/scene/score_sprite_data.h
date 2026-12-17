@@ -4,6 +4,7 @@
 #include "common.h"
 #include "shared/minigame_body.h"
 #include "shared/object_node.h"
+#include "town/scene/animation.h"
 
 /* Ten timed steps for each area. Each panel uses the launch data of its column. */
 typedef struct ScoreColumnMotion {
@@ -72,18 +73,9 @@ typedef struct RisingScoreFade {
 
 struct ObjectPosition;
 struct SpriteFrameState;
-/* Five words laid out by the panel before the sprite factory copies them.
- * The callback subsequently interprets these bytes as its mutable effect body. */
-typedef struct RisingScoreSpawn {
-    RisingScorePanel *root;
-    s32 velocity_x;
-    s32 accel_x;
-    u16 mode;
-    u16 timer;
-    u16 flags;
-} RisingScoreSpawn;
 void advance_shop_item_panel(RisingScorePanel *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void create_rising_score_sprite(const RisingScoreSpawn *init_data, s32 y_position);
+void create_object_initializes_position_sprite(const RisingEffectObject *init_data, s32 y_position, s32 unused);
+void create_rising_score_sprite(const RisingEffectObject *init_data, s32 y_position);
 
 void run_scheduled_three_actor_display(TownScoreCounterView *controller);
 void set_record_flags_when_linked(RisingScoreTextDisplay *record);

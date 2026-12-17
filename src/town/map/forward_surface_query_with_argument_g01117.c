@@ -523,11 +523,11 @@ s16 find_smallest_surface_x_across_tiles(s32 query_x, s32 query_y, s32 query_z)
 }
 
 /* Finds the greatest cell-plane intersection within the query position's search limit. */
-s32 find_greatest_cell_intersection(query_x, query_y, query_z)
-s16 query_x;
-u16 query_y;
-u16 query_z;
+s32 find_greatest_cell_intersection(s32 x, s32 y, s32 z)
 {
+    s16 query_x = x;
+    u16 query_y = y;
+    u16 query_z = z;
     MapSurfaceXScratch *scratch = (MapSurfaceXScratch *)0x1F800000;
     s16 scan_z;
     s16 scan_x;
@@ -708,11 +708,9 @@ u16 query_z;
 }
 
 /* Find the lowest qualifying surface height among neighboring map cells. */
-s32 find_lowest_surface_height(world_x, world_y, world_z)
-s32 world_x;
-s32 world_y;
-u16 world_z;
+s32 find_lowest_surface_height(s32 world_x, s32 world_y, s32 z)
 {
+    u16 world_z = z;
     MapSurfaceHeightScratch *scratch = (MapSurfaceHeightScratch *)0x1F800000;
     u16 *grid;
     TownMapVector *vertices;

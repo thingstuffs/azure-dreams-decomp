@@ -1,6 +1,5 @@
 #include "common.h"
 #include "town/shop/shop_window_layout_g00610.h"
-#include "m2c_compat.h"
 #include "sdk/libc.h"
 #include "engine/item.h"
 #include "engine/menu.h"
@@ -11,7 +10,6 @@
 #include "town/shop/item.h"
 #include "town/shop/state.h"
 
-extern M2C_UNK shop_price_suffix_text;
 
 /* Populate up to five shop item rows with item details and buy or sell prices. */
 void populate_shop_item_rows(ShopWindow *ctx) {
@@ -43,7 +41,7 @@ void populate_shop_item_rows(ShopWindow *ctx) {
             }
             format_int_space_padded(item_value, 8, price_text);
             remap_flagged_string_bytes((u8 *)price_text);
-            strcat(price_text, &shop_price_suffix_text);
+            strcat(price_text, shop_price_suffix_text);
             widget_data = alloc_parsed_string(price_text, 0);
             ctx->widgets->rows[3][row]->handler = widget_data;
         }

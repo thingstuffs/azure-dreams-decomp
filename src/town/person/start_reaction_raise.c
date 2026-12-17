@@ -5,8 +5,7 @@
 #include "town/person.h"
 #include "town/person/object.h"
 #include "town/person_callbacks_api.h"
-
-extern s32 primary_reaction_entries[];
+#include "town/person/action_heading_tables.h"
 
 #include "town/data.h"
 

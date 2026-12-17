@@ -12,7 +12,7 @@ s32 query_position_upper_bound(ObjectPosition *position) {
 
     pos.x = (u32)position->x.v;
     pos.y = position->y.v;
-    pos.z = position->z.v - D_800FE5D4;
+    pos.z = position->z.v - position_upper_bound_z_offset;
     return max_position_minus_z(&pos, town_upper_bound_probe_samples_pointer, 4);
 }
 
@@ -28,7 +28,7 @@ void set_player_z_and_sync_collision(ObjectPosition *record, s32 value) {
 void update_position_upper_bound(ObjectPosition *record) {
     s32 upper_bound;
 
-    if (D_800FE5D4 < 0) {
+    if (position_upper_bound_z_offset < 0) {
         upper_bound = (query_position_upper_bound((record)) << 0x10) - 1;
         if (upper_bound >= record->z.v) {
             set_player_z_and_sync_collision(record, upper_bound);

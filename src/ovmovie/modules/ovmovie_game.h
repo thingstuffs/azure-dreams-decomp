@@ -5,9 +5,9 @@
 #include "shared/runtime_dispatch.h"
 #include "sdk/libgpu_types.h"
 
-/* Frame buffers and strip state used by the decoder callback and playback loop. */
+/* MDEC input buffers and strip state used by the decoder callback and playback loop. */
 typedef struct {
-    u32 *frame_buffers[2];
+    u32 *mdec_input_buffers[2];
     s32 frame_buffer_index;
     void *output;
     RECT screen[2];
@@ -64,5 +64,5 @@ extern void func_800678E0(void *);
 /* The unregistered VLC routine is an external platform boundary. */
 extern s32 func_80177E6C(s32, void *);
 
-void play_selected_movie_and_restore_display(void);
+#include "ovmovie.h"
 #endif

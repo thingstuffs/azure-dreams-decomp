@@ -39,7 +39,7 @@ void initialize_actor_with_visual_child(TownObjectRecord *object, ObjectPosition
     position->z.v = 0;
     init_scene_node_mode_1(object, position, &nearby_activation_actor_bounds[0]);
     select_record_entry_and_value(resource_context, &nearby_activation_actor_sprite_sources[0], 0);
-    object->creation_argument = D_800D237C[0];
+    object->creation_argument = nearby_activation_interaction_script_pointer[0];
     child = allocate_flagged_object_node(0x136);
     if (child != 0) {
         child_data = NODE_BODY(child);

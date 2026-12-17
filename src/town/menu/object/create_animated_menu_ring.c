@@ -4,6 +4,7 @@
 #include "shared/dungeon_effect_views.h"
 #include "engine/node.h"
 #include "town/menu/object.h"
+#include "town/shop/position/update_position_displacement_dispatch_active_entity_handler_g01131.h"
 
 /* Allocate an object, copy its initial data, and set its callbacks. */
 ObjectNodeHeader *create_animated_menu_ring(ObjectPosition *source)

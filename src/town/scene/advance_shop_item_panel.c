@@ -10,13 +10,12 @@
 #include "town/devkit/old_minigame_imports.h"
 
 extern void create_object_position_configures_color(u32, s32, s32, u32);
-extern void create_object_initializes_position_sprite(const RisingScoreSpawn *, s32, s32);
 
 /* Per-frame shop-panel step: advance the panel's mode machine and spawn its sparkle particles. */
 void advance_shop_item_panel(RisingScorePanel *object, ObjectPosition *position, SpriteFrameState *sprite)
 {
     TownScoreCounterView *base;
-    RisingScoreSpawn local;
+    RisingEffectObject local;
     ScoreTimingStep *cell;
     ScoreColumnMotion *record;
     u16 bits;

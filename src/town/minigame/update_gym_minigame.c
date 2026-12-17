@@ -21,12 +21,12 @@
 #include "town/minigame/position.h"
 #include "town/minigame/object.h"
 #include "town/data.h"
+#include "main/data.h"
 
 
 
 
 
-extern s32 text_sprite_builder_address[4];
 
 /* Update the gym targets, score displays and finish sequence. */
 void update_gym_minigame(GymState *state_obj) {

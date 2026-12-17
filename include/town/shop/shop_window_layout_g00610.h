@@ -4,7 +4,7 @@
 /* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800B3A28, CL:town/func_800B3C30. */
 
 #include "common.h"
-#include "m2c_compat.h"
+#include "shared/sprite_part_command.h"
 #include "shared/timed_stream.h"
 #include "shared/object_node.h"
 #include "shared/dungeon_item_entries.h"
@@ -49,10 +49,11 @@ typedef struct ShopWindow {
     /* 0xD0 */ s32 part_buffers[6]; /* part table, two buffers in each bank and the terminator */
 } ShopWindow;
 
-extern M2C_UNK shop_window_sprite_commands;
+extern SpritePartTexture shop_window_sprite_commands[];
 extern FrameNode shop_cursor_template;
-extern M2C_UNK shop_row_highlight_commands;
+extern SpritePartTexture shop_row_highlight_commands[];
 extern s32 D_800B0824[];
+extern char shop_price_suffix_text[];
 void initialize_shop_parts(ItemMenuDisplayLinks *owner, ItemMenuDisplayBlock *display, ItemMenuDisplayPosition *position);
 
 /* Functions defined in this translation unit. */

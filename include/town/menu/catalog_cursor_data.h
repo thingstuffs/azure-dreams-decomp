@@ -15,4 +15,6 @@ extern void *catalog_normal_digits[];
 
 extern s8 catalog_cursor_commands[];
 
+extern u8 catalog_entry_flag_indices[];
+
 #endif

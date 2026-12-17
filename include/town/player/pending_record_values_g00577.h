@@ -5,18 +5,14 @@
 
 #include "common.h"
 
-
-
-
-
 typedef struct {
     u16 active;
     u16 pad;
     u32 data;
 } TownRecord;
 
-extern struct S_80082EA8 {
-    TownRecord ****p;
+extern struct TownRecordDirectory {
+    TownRecord ****records;
     s32 pad[2];
 } D_80082EA8;
 

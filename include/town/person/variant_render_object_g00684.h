@@ -19,22 +19,6 @@
 #include "town/person/position.h"
 #include "engine/node.h"
 
-typedef struct TownVariantSpriteBody {
-    u8 pad_00[0x60];
-    s32 slot;
-    u8 pad_64[0x38];
-    TownObjectRecord *owner;
-} TownVariantSpriteBody;
-
-
-
-/* arg1 in update_entity_relative_position */
-
-typedef struct S_800CBAAC_0 {
-    u8 pad_00[0x50];
-    void (*unk_50)(void *, void *, ObjectPosition *, SpriteFrameState *);
-} S_800CBAAC_0;
-
 struct Rec_D_800CFCB4;
 
 
@@ -46,13 +30,13 @@ struct IntVector3;
 
 
 
-extern void D_800CBAAC(S_800CBAAC_0 *, ObjectPosition *, SpriteFrameState *);
+extern void D_800CBAAC(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 
 extern void *variant_object_sprite_sources[];
 
 /* Functions defined in this translation unit. */
-void update_entity_relative_position(TownVariantSpriteBody *entity, struct ObjectPosition *out_pos);
-void invoke_object_handler(S_800CBAAC_0 *object, ObjectPosition *position, SpriteFrameState *sprite);
+void update_entity_relative_position(TownObjectRecord *entity, struct ObjectPosition *out_pos);
+void invoke_object_handler(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 #include "town/person.h"
 
 #endif

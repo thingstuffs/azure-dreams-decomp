@@ -25,8 +25,8 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
     ObjectNodeHeader *object;
     SpriteFrameState *sprite;
     TownBurstParticleBody *motion;
-    s32 *position;
-    s32 *velocity;
+    ObjectPosition *position;
+    ObjectPosition *velocity;
     u8 *object_type_2;
     SpriteSourceEntry *sprite_type_2;
 
@@ -47,14 +47,14 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
             motion = NODE_BODY(object);
 
             rand_value = rand();
-            position = *(s32 * *)&object->position;
-            position[0] = origin->x.v + (((rand_value & 0x1FF) - 0x100) << 13);
+            position = object->position;
+            position->x.v = origin->x.v + (((rand_value & 0x1FF) - 0x100) << 13);
             rand_value = rand();
-            position = *(s32 * *)&object->position;
-            position[1] = origin->y.v + (((rand_value & 0x1FF) - 0x100) << 13);
+            position = object->position;
+            position->y.v = origin->y.v + (((rand_value & 0x1FF) - 0x100) << 13);
             rand_value = rand();
-            position = *(s32 * *)&object->position;
-            position[2] = origin->z.v + (((rand_value & 0x1FF) - 0x100) << 13);
+            position = object->position;
+            position->z.v = origin->z.v + (((rand_value & 0x1FF) - 0x100) << 13);
 
             motion->target_x = origin->x.w.i;
             motion->target_y = origin->y.w.i;
@@ -95,23 +95,23 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
                 sprite = object->sprite;
 
                 rand_value = rand();
-                position = *(s32 * *)&object->position;
-                position[0] = origin->x.v + (((rand_value & 0x1FF) - 0x100) << 10);
+                position = object->position;
+                position->x.v = origin->x.v + (((rand_value & 0x1FF) - 0x100) << 10);
                 rand_value = rand();
-                position = *(s32 * *)&object->position;
-                position[1] = origin->y.v + (((rand_value & 0x1FF) - 0x100) << 10);
+                position = object->position;
+                position->y.v = origin->y.v + (((rand_value & 0x1FF) - 0x100) << 10);
                 rand_value = rand();
-                position = *(s32 * *)&object->position;
-                position[2] = origin->z.v + (((rand_value & 0x1FF) - 0x100) << 10);
+                position = object->position;
+                position->z.v = origin->z.v + (((rand_value & 0x1FF) - 0x100) << 10);
                 rand_value = rand();
-                velocity = *(s32 * *)&object->position;
-                velocity[3] = ((rand_value & 0x1FF) - 0x100) << 14;
+                velocity = object->position;
+                velocity->velocity_x.v = ((rand_value & 0x1FF) - 0x100) << 14;
                 rand_value = rand();
-                velocity = *(s32 * *)&object->position;
-                velocity[4] = ((rand_value & 0x1FF) - 0x100) << 14;
+                velocity = object->position;
+                velocity->velocity_y.v = ((rand_value & 0x1FF) - 0x100) << 14;
                 rand_value = rand();
-                velocity = *(s32 * *)&object->position;
-                velocity[5] = ((rand_value & 0x1FF) - 0x100) << 12;
+                velocity = object->position;
+                velocity->velocity_z.v = ((rand_value & 0x1FF) - 0x100) << 12;
 
                 sprite->scale_y = 0x200;
                 sprite->scale_x = 0x200;

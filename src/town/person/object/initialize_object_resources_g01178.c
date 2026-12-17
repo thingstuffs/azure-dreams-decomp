@@ -14,10 +14,10 @@
 void initialize_camera_chase_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *display_state) {
     ObjectPosition *shared_position;
 
-    register_object_slot_with_tables(object, 0x1D, &camera_chase_state_handlers, &camera_chase_script_action_handlers,
-                  &camera_chase_animation_lists, &camera_chase_descriptor);
+    register_object_slot_with_tables(object, 0x1D, camera_chase_state_handlers, camera_chase_script_action_handlers,
+                  camera_chase_animation_lists, &camera_chase_descriptor);
     position->z.v = 0xFF800000;
-    object->descriptor->entries[1] = &camera_chase_heading_entries;
+    object->descriptor->entries[1] = camera_chase_heading_entries;
     NODE_HEADER(object)->update_callback = &set_camera_chase_data;
     display_state->tpage_abr = 0;
     display_state->flags = (u16) (display_state->flags | 0xC);

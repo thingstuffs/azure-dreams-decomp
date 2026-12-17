@@ -12,7 +12,6 @@
 #include "town/minigame/position.h"
 #include "town/minigame/state.h"
 
-extern struct CollisionBounds snowball_actor_collision_bounds;
 
 #include "slus.h"
 

@@ -27,7 +27,7 @@ typedef struct {
     ShopDisplayTemplateBlock end;
 } ShopDisplayLongList;
 
-extern ShopDisplayPair D_800D16E4;
+extern ShopDisplayPair shop_short_strip_sprite_commands;
 extern ShopDisplayQuad D_800D16FC;
 
 /* The second 12-byte display template at 0x800D16D8. */

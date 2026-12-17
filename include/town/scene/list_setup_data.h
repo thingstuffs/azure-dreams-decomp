@@ -7,4 +7,15 @@
 extern TownSceneListOwner *devkit_indexed_list_owner_pointer[];
 extern TownSceneListOwner *devkit_setup_list_owner_ptr[];
 
+/* Both list loaders report a repeated setup and then request exit. */
+typedef struct TownState {
+    u8 pad_00[0x64];
+    void (*report)(const u8 *, const u8 *, s32);
+    u8 pad_68[8];
+    void (*request_exit)(s32);
+} TownState;
+
+extern TownState *D_00000E68[];
+extern TownState *D_00001040[];
+
 #endif

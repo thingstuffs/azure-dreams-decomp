@@ -204,7 +204,7 @@
       "placement": "stat_display",
       "bindings": {
         "primary_actor_record": "0x800814a8",
-        "D_80089304": "0x8001605c",
+        "stat_value_default_prefix_text": "0x8001605c",
         "bzero": "0x80069ec8",
         "lookup_item_category_mapped_value": "0x8004a658",
         "select_item_data": "0x8004ac3c",
@@ -248,7 +248,7 @@
       "bindings": {
         "runtime_dispatch_state": "0x80082e60",
         "display_resource_cache_keys": "0x80083d78",
-        "D_800892C0": "0x80016018",
+        "status_name_line_prefix_text": "0x80016018",
         "D_8008933C": "0x80016094",
         "shop_mode_one_status_labels": "0x80024790",
         "DrawSync": "0x80067014",

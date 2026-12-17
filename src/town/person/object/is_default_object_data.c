@@ -1,12 +1,9 @@
 #include "common.h"
 #include "shared/town_object.h"
-#include "m2c_compat.h"
 #include "town/person/object.h"
-extern M2C_UNK D_800D68E8;
-
-
+#include "town/person/actor_data_references_g00663.h"
 
 /* Checks whether the object's referenced value is the address of D_800D68E8. */
 s32 is_default_object_data(TownObjectRecord *object) {
-    return *object->animation_tables.as_pps32 == &D_800D68E8;
+    return *object->animation_tables.as_pps32 == D_800D68E8;
 }

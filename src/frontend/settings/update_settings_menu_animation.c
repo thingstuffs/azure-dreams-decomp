@@ -10,11 +10,11 @@
 #include "engine/resource.h"
 #include "engine/scene.h"
 #include "slus.h"
+#include "frontend/settings/initialization.h"
 
 
 extern u8 animation_tick_scale[];
 
-extern void func_80089c24();
 
 /* Updates menu animation, selection, and idle demo transitions. */
 void update_settings_menu_animation(SettingsMenuBody *obj, ObjectPosition *position) {

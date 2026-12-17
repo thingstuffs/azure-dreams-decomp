@@ -65,7 +65,7 @@ void initialize_enabled_scene_object(void) {
             initialize_optional_object_state(state, position, object_resource, bicycle_object_state_handlers);
             initialize_object_entries(state, object_resource, (s32 *)D_80100E24_R);
             NODE_HEADER(state)->update_callback = D_800A6684;
-            set_flagged_entry_values((u32 *)bicycle_flagged_entry_lists, 0);
+            set_flagged_entry_values(bicycle_flagged_entry_lists, 0);
         }
     }
 }
@@ -143,7 +143,7 @@ void start_bicycle_at_view_reference(TownObjectRecord *object, TownObjectRecord 
     motion->y.v = view_reference_entity.y.v;
     motion->z.v = view_reference_entity.z.v;
     apply_pending_indexed_value(0xE5, (s32)read_and_clear_stored_value);
-    set_flagged_entry_values((u32 *)bicycle_flagged_entry_lists, (s32)store_pending_value_and_get_source);
+    set_flagged_entry_values(bicycle_flagged_entry_lists, (s32)store_pending_value_and_get_source);
     update_bicycle_position_and_heading(object, state, motion, sprite);
 }
 
@@ -156,7 +156,7 @@ void update_bicycle_position_and_heading(TownObjectRecord *object, TownObjectRec
 
     state = &scene_object_list_anchor;
     if (state->update_callback != D_800A5638) {
-        set_flagged_entry_values((u32 *)&bicycle_flagged_entry_lists, 0);
+        set_flagged_entry_values(bicycle_flagged_entry_lists, 0);
         *bike_saved_position = position->x.v;
         saved_position = bike_saved_position;
         saved_position[1] = position->y.v;

@@ -1,6 +1,5 @@
 #include "common.h"
 #include "shared/object_node.h"
-#include "m2c_compat.h"
 #include "shared/sprite_frame_state.h"
 #include "town/scene/list_setup.h"
 #include "town/player/object_setup.h"
@@ -8,7 +7,6 @@
 #include "town/player/object.h"
 #include "town/scene.h"
 
-extern M2C_UNK bookshelf_effect_object_bounds;
 
 /* Initializes object callbacks and state, then sets unit scale. */
 void initialize_unit_scale_object(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *transform) {

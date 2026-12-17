@@ -1,4 +1,0 @@
-#ifndef REC_FUNC_800B1DCC_ARG0_H
-#define REC_FUNC_800B1DCC_ARG0_H
-
-#endif

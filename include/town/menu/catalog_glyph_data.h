@@ -21,4 +21,6 @@ typedef struct Entry {
     s16 state;
 } Entry;
 
+extern Entry catalog_cache_nodes[32];
+
 #endif

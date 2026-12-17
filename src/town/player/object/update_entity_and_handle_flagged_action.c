@@ -4,7 +4,6 @@
 #include "common.h"
 #include "town/player/initialize_shared_scene_data.h"
 #include "shared/game_work.h"
-#include "records/Rec_func_80090C68_arg0.h"
 #include "town/player/object.h"
 #include "town/player/state.h"
 #include "shared/entity.h"

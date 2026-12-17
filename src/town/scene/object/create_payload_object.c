@@ -3,14 +3,15 @@
 #include "town/scene/collection.h"
 #include "town/scene/object.h"
 #include "town/devkit/old_minigame_imports.h"
+#include "town/minigame/position.h"
 
 /* Creates an object for the supplied panel, installs its update, and registers its draw callback. */
-void create_payload_object(TownCollectionPanelUpdate callback, const TownCollectionPanel *payload)
+void create_payload_object(TownCollectionPanelUpdate callback, const SceneTileObject *payload)
 {
     ObjectNodeHeader *object = func_800374FC(1, &scene_object_factory_data);
 
     if (object != 0) {
-        TownCollectionPanel *body = NODE_BODY(object);
+        SceneTileObject *body = NODE_BODY(object);
         *body = *payload;
         object->update_callback = callback;
         func_8003BC18(object, func_8005888C);

@@ -9,12 +9,13 @@
 #include "shared/sprite_frame_state.h"
 #include "town/devkit/old_minigame_imports.h"
 #include "town/scene/object/menu_visual_data.h"
+#include "town/minigame/position.h"
 
 
 
 
 
-extern void D_805268D4(TownCollectionPanel *);
+extern void D_805268D4(SceneTileObject *);
 
 
 /* Initializes the town display nodes, panel lines, and content entries. */
@@ -24,7 +25,7 @@ s32 init_panel_display_nodes(void) {
     s32 color_or_content;
     char *content;
     TownCollectionText content_record;
-    TownCollectionPanel rect_record;
+    SceneTileObject rect_record;
     s16 *clear_entry;
     s16 *offset_entry;
     s32 remaining;
@@ -81,45 +82,45 @@ s32 init_panel_display_nodes(void) {
     } while (remaining >= 0);
 
     color_or_flags = 0x00404040;
-    rect_record.color = color_or_flags;
-    color_or_flags = rect_record.flags;
+    rect_record.panel.color = color_or_flags;
+    color_or_flags = rect_record.panel.flags;
     initial_state = 0x3020;
     state_page = 0x80530000;
     *(s32 *)(state_page + 0x6D8) = initial_state;
-    rect_record.x = 0x30;
-    rect_record.y = 0xA0;
+    rect_record.panel.x = 0x30;
+    rect_record.panel.y = 0xA0;
     panel_width = 0xE0;
-    rect_record.width = panel_width;
-    rect_record.height = 0x22;
-    rect_record.style = 2;
+    rect_record.panel.width = panel_width;
+    rect_record.panel.height = 0x22;
+    rect_record.panel.blend_mode = 2;
     rect_record.state = 0;
-    rect_record.timer = 0x10;
-    rect_record.sequence = root;
+    rect_record.delay = 0x10;
+    rect_record.linked = root;
     color_or_flags |= 3;
-    rect_record.flags = color_or_flags;
+    rect_record.panel.flags = color_or_flags;
     create_object_payload_registers_callback(fade_panel_after_linked_flag, &rect_record);
 
-    rect_record.y = 0xA2;
-    rect_record.width = 1;
-    rect_record.height = 0x1E;
-    rect_record.style = 0;
-    rect_record.color = 0x00808080;
+    rect_record.panel.y = 0xA2;
+    rect_record.panel.width = 1;
+    rect_record.panel.height = 0x1E;
+    rect_record.panel.blend_mode = 0;
+    rect_record.panel.color = 0x00808080;
     rect_record.state = 0;
-    rect_record.sequence = root;
-    rect_record.flags |= 0xFFFD;
+    rect_record.linked = root;
+    rect_record.panel.flags |= 0xFFFD;
     remaining = 8;
     line_x = 0xE0;
     do {
-        rect_record.x = line_x;
+        rect_record.panel.x = line_x;
         create_object_payload_registers_callback(D_805268D4, &rect_record);
         remaining--;
         line_x -= 0x10;
     } while (remaining >= 0);
 
-    rect_record.x = 0x32;
-    rect_record.y = 0xB0;
-    rect_record.width = 0xDC;
-    rect_record.height = 1;
+    rect_record.panel.x = 0x32;
+    rect_record.panel.y = 0xB0;
+    rect_record.panel.width = 0xDC;
+    rect_record.panel.height = 1;
     create_object_payload_registers_callback(D_805268D4, &rect_record);
 
     color_or_content = 0x00808080;

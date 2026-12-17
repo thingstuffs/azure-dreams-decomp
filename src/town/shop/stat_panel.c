@@ -86,7 +86,7 @@ char *get_monster_status_label(ActorRecord *entry) {
 void draw_formatted_monster_status_text(ActorRecord *entry, ItemMenuPart **display) {
     u8 text[64];
 
-    memcpy(text, D_800892C0, 5);
+    memcpy(text, status_name_line_prefix_text, 5);
     strcat(text, entry->name);
     strcat(text, D_8008933C);
     strcat(text, get_monster_status_label(entry));

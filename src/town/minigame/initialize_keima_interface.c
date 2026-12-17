@@ -34,7 +34,6 @@ typedef struct {
 
 extern void func_8002108C();
 extern void func_80021120();
-extern void func_80023DA0();
 
 /* Initializes the interface owner, widgets, and sprite objects. */
 s32 initialize_race_track_interface(void) {
@@ -52,7 +51,7 @@ s32 initialize_race_track_interface(void) {
     Init40 panel_init;
     RaceTrackTimeLabels widget_data = race_track_time_row_labels[0];
     RaceTrackSpriteFrames sprite_frames = race_track_grid_mesh_indices[0];
-    Word4 sprite_images = race_track_projected_sprite_source_pointers[0];
+    RaceTrackSpriteSources sprite_images = race_track_projected_sprite_source_pointers[0];
     ObjectNodeHeader *obj;
     SpriteFrameState *sprite;
     KeimaPathActor *child_data;
@@ -170,7 +169,7 @@ s32 initialize_race_track_interface(void) {
             sprite->scale_y = 0x1000;
             sprite->scale_x = 0x1000;
             sprite->color.word = 0x808080;
-            select_record_entry_and_value(sprite, (void *)sprite_images.v[index], 0);
+            select_record_entry_and_value(sprite, sprite_images.entries[index], 0);
             sprite->clut = 0xFFC0;
             obj->position->x.v = ((index >> 2) << 22) + 0x0FD00000;
             obj->position->y.v = ((index % 4) << 22) + 0x04100000;

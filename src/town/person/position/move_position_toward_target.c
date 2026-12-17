@@ -3,6 +3,7 @@
 #include "town/person.h"
 #include "town/person/object_setup.h"
 #include "town/person/object.h"
+#include "town/person/position.h"
 
 /* Moves the position toward the object's target over the remaining steps, then lowers its height by 0x40
  * and clamps it with get_clamped_transform_coordinate. */

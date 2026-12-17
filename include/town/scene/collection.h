@@ -107,25 +107,11 @@ typedef struct TownCollectionActor {
     /* 0xAC */ TownCollectionSequence *sequence;
 } TownCollectionActor;
 
-/* The panel initializer passes these forty bytes to the rectangle factory.
- * Its main panel and delayed lines both retain the sequence at +4. */
-typedef struct TownCollectionPanel {
-    s16 state;
-    u16 timer;
-    TownCollectionSequence *sequence;
-    s32 color;
-    s16 x;
-    s16 y;
-    s16 width;
-    s16 height;
-    s16 style;
-    u16 flags;
-    u8 pad_18[0x10];
-} TownCollectionPanel;
+struct SceneTileObject;
 
-typedef void (*TownCollectionPanelUpdate)(TownCollectionPanel *);
-void create_payload_object(TownCollectionPanelUpdate callback, const TownCollectionPanel *payload);
-void create_object_payload_registers_callback(TownCollectionPanelUpdate callback, const TownCollectionPanel *payload);
+typedef void (*TownCollectionPanelUpdate)(struct SceneTileObject *);
+void create_payload_object(TownCollectionPanelUpdate callback, const struct SceneTileObject *payload);
+void create_object_payload_registers_callback(TownCollectionPanelUpdate callback, const struct SceneTileObject *payload);
 
 void run_collection_round_sequence(TownCollectionSequence *sequence);
 

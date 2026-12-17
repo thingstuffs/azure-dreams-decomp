@@ -12,7 +12,7 @@ struct TownObjectRecord;
 
 #include "town/map/object.h"
 #include "town/person/object_setup.h"
-extern u8 brighten_object_heading_entries[];
+extern s32 brighten_object_heading_entries[];
 
 /* Functions defined in this translation unit. */
 void create_object_and_brighten(struct TownObjectRecord *object, struct ObjectPosition *position, SpriteFrameState *callback_arg);

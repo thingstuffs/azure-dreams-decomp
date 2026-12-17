@@ -38,7 +38,7 @@ extern char attack_defense_value_separator[];
 extern char *strcat(char *dst, const char *src);
 extern char *func_8004E5A0(s32 value, u16 width, char *dst);
 extern char *func_8004E634(u32 value, char *dst);
-extern u8 D_80089304[];
+extern u8 stat_value_default_prefix_text[];
 
 s32 compare_values_to_display_code(s32 left, s32 right);
 u8 *format_optional_signed_value(DungeonItemEntry *input, u8 *text);

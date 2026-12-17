@@ -1,8 +1,8 @@
 #include "common.h"
 #include "town/menu.h"
 #include "shared/game_state.h"
+#include "town/menu/catalog_cursor_data.h"
 
-extern u8 catalog_entry_flag_indices[];
 
 /* Return the low bit of the packed two-bit flag selected by the lookup table. */
 u8 is_catalog_entry_available(s32 index) {

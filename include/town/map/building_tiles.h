@@ -5,6 +5,6 @@
 #include "town/map/variant_data.h"
 
 extern u16 *town_building_tile_variants[];
-extern TownRectangle D_800D43F0;
+extern TownRectangle default_building_region_rectangle;
 
 #endif

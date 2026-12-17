@@ -6,17 +6,9 @@
 #include "town/map/animation.h"
 #include "town/map/short_lived_particle.h"
 
-
-typedef struct {
-    u8 pad00[4];
-    void *word;
-} Resource;
-
 #include "engine/node.h"
 #include "sdk/libc.h"
 #include "town/map/motion.h"
-
-extern Resource short_lived_particle_sprite_sources[];
 
 /* Spawn short-lived objects around the origin and set expiry flags when the timer ends. */
 void spawn_short_lived_objects_around_origin(ShortLivedSpawnerObject *self, ObjectPosition *origin) {
@@ -25,7 +17,7 @@ void spawn_short_lived_objects_around_origin(ShortLivedSpawnerObject *self, Obje
 
     if (remaining >= 0) {
         void *callback = update_effect_motion_and_fade;
-        Resource *resource;
+        SpriteSourceEntry *resource;
 
         do {
             ObjectNodeHeader *object;
@@ -54,7 +46,7 @@ void spawn_short_lived_objects_around_origin(ShortLivedSpawnerObject *self, Obje
                 }
                 resource = short_lived_particle_sprite_sources;
                 primitive->frame_entry = resource;
-                primitive->source = resource->word;
+                primitive->source = resource->source;
                 primitive->frame_index = 0;
                 primitive->frame_ticks = 0;
                 primitive->color.word = 0x808080;
