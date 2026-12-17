@@ -4,6 +4,7 @@
 #include "shared/record_ptrs.h"
 
 
+#include "town/scene/event/home_responses.h"
 #include "town/scene.h"
 #include "town/scene/attach_scene_event_data_and_run_callback.h"
 #include "town/player/state.h"
@@ -15,7 +16,7 @@
 
 
 /* Dispatches requests by mode, refreshing the state code before selecting a response. */
-void *dispatch_event_request(s32 request, void *data, s32 mode) {
+void *dispatch_event_request(s32 request, s32 choice_index, s32 mode) {
     u8 new_code;
     s32 status;
     TownEventState *event;
@@ -43,7 +44,7 @@ void *dispatch_event_request(s32 request, void *data, s32 mode) {
     }
     if (mode == 1) {
         advance_event_dispatch_state();
-        return resolve_event_response_key(request, data, 1);
+        return resolve_event_response_key(request, choice_index, 1);
     }
     if (mode == 5) {
         return scene_mode_event_data;
@@ -51,5 +52,5 @@ void *dispatch_event_request(s32 request, void *data, s32 mode) {
     if (mode == 4) {
         return scene_event_data;
     }
-    return resolve_event_response_key(request, data, mode);
+    return resolve_event_response_key(request, choice_index, mode);
 }

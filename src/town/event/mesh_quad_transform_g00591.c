@@ -6,6 +6,7 @@
 #include "shared/gpu_packets.h"
 #include "town/event.h"
 #include "town/menu.h"
+#include "town/menu/line_effects.h"
 
 /* Copies three spaced halfwords into contiguous fields. */
 void narrow_vector_to_svector(SVECTOR *dst, VECTOR *src) {
@@ -42,7 +43,7 @@ void transform_and_queue_mesh_quads(MeshQuadRecord *mesh, Fixed1616 origin[3])
     VECTOR *vertex_work;
     GpuContext *render_state;
     GameWork *render_state_ptr;
-    S_func_800AC9AC_3 *quad;
+    MenuLineG4 *quad;
     u32 *draw_mode;
     s32 random_factor;
     u32 address_mask;
@@ -70,13 +71,13 @@ void transform_and_queue_mesh_quads(MeshQuadRecord *mesh, Fixed1616 origin[3])
             render_state->packetCursor = (u8 *)quad + 0x28;
 
             random_factor = rand();
-            quad->unk_04 = (random_factor * rand()) & color_masks[0];
+            quad->vertices[0].color.word = (random_factor * rand()) & color_masks[0];
             random_factor = rand();
-            quad->unk_0C = (random_factor * rand()) & color_masks[1];
+            quad->vertices[1].color.word = (random_factor * rand()) & color_masks[1];
             random_factor = rand();
-            quad->unk_14 = (random_factor * rand()) & color_masks[2];
+            quad->vertices[2].color.word = (random_factor * rand()) & color_masks[2];
             random_factor = rand();
-            quad->unk_1C = (random_factor * rand()) & color_masks[3];
+            quad->vertices[3].color.word = (random_factor * rand()) & color_masks[3];
 
             SetLineG4(quad);
             SetSemiTrans(quad, 1);
@@ -104,14 +105,14 @@ void transform_and_queue_mesh_quads(MeshQuadRecord *mesh, Fixed1616 origin[3])
                 (s32 *)&scratch->screen[2], (s32 *)&scratch->screen[3],
                 &scratch->depth_cue, &scratch->gte_flag) - 0x30;
 
-            quad->unk_08 = scratch->screen[0].x;
-            quad->unk_0A = scratch->screen[0].y;
-            quad->unk_10 = scratch->screen[1].x;
-            quad->unk_12 = scratch->screen[1].y;
-            quad->unk_18 = scratch->screen[2].x;
-            quad->unk_1A = scratch->screen[2].y;
-            quad->unk_20 = scratch->screen[3].x;
-            quad->unk_22 = scratch->screen[3].y;
+            quad->vertices[0].x = scratch->screen[0].x;
+            quad->vertices[0].y = scratch->screen[0].y;
+            quad->vertices[1].x = scratch->screen[1].x;
+            quad->vertices[1].y = scratch->screen[1].y;
+            quad->vertices[2].x = scratch->screen[2].x;
+            quad->vertices[2].y = scratch->screen[2].y;
+            quad->vertices[3].x = scratch->screen[3].x;
+            quad->vertices[3].y = scratch->screen[3].y;
 
             if (scratch->ordering_depth >= 0x1E0)
                 scratch->ordering_depth = 0x1DF;
@@ -129,7 +130,7 @@ void transform_and_queue_mesh_quads(MeshQuadRecord *mesh, Fixed1616 origin[3])
                 (scratch->ordering_table[scratch->ordering_depth] & address_mask);
             scratch->ordering_table[scratch->ordering_depth] =
                 (scratch->ordering_table[scratch->ordering_depth] & length_mask) | ((u32)draw_mode & address_mask);
-            quad->unk_00 = (quad->unk_00 & length_mask) |
+            quad->tag = (quad->tag & length_mask) |
                 (scratch->ordering_table[scratch->ordering_depth] & address_mask);
             scratch->ordering_table[scratch->ordering_depth] =
                 (scratch->ordering_table[scratch->ordering_depth] & length_mask) | ((u32)quad & address_mask);

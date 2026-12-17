@@ -3,8 +3,6 @@
 #include "town/scene/indexed_values_data.h"
 #include "town/scene/state_data.h"
 
-extern TownSpawnEntry scene_copied_entry_state[5];
-
 /* Set the second spawn's callback and offsets, then return the complete list. */
 TownSpawnEntry *copy_indexed_entry_to_state(s32 entry_index) {
     TownSpawnEntry *state = scene_copied_entry_state;

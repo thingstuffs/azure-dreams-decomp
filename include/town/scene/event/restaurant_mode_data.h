@@ -5,4 +5,6 @@
 
 extern s32 restaurant_mode_response_or_none_pointers[];
 
+extern s32 restaurant_selected_event_address;
+
 #endif

@@ -26,7 +26,7 @@ void process_history_entries_by_mode(void);
 
 void func_8001E578(s32);
 
-extern void *D_8001E95C[0x10];
+extern void *home_event_opcode_results[0x10];
 
 /* Shared import declarations; data casts preserve each measured view. */
 extern void func_8001E5F0(s32 event_flag_id);

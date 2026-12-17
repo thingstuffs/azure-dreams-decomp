@@ -12,8 +12,6 @@
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 
-
-extern void create_object_position_configures_color(s32 color, s32 x, s32 y, s32 z);
 extern void D_8052F8C4();
 
 /* Per-frame step for the town scene object: dispatch its mode and update the sprite it draws. */

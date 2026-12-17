@@ -13,8 +13,6 @@ s32 set_sbs24_pad04_if_ready(void);
 s32 set_taiin_if_ready(void);
 
 extern u16 D_00003F5A[];
-extern s8 *D_80018880[];
-extern s16 D_8001888C[];
 extern u8 D_80018CC0[9];
 extern u8 D_80018D9F[9];
 extern u8 D_80018E42[9];
@@ -26,8 +24,6 @@ extern char D_80022694[];
 extern u8 D_00000DC4[];
 extern u8 D_00000F48[];
 extern u8 D_8001897D[];
-extern u8 D_8001E259[];
-extern u8 D_8001E405[];
 extern u8 town_map_selfi_kenka_override_response[];
 extern u8 D_80700714[];
 struct InputRecord;

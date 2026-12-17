@@ -4,7 +4,7 @@
 #include "town/scene.h"
 #include "town/devkit.h"
 
-extern OvWork overlay_work_state;
+#include "town/devkit/work_trace_data.h"
 
 /* Call func_80003BCC and return the base value plus its adjustment. */
 s32 call_adjustment_and_add_base(void) {

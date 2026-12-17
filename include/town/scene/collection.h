@@ -33,6 +33,7 @@ typedef struct TownRoundAnimation {
     u8 pad_12[2];
 } TownRoundAnimation;
 
+void advance_accumulator_reset_lowering_stored(s32 unused, void *position);
 extern TownRoundAnimation collection_round_work;
 
 /* Interior Y coordinate imported independently at 0x80132AEC. */

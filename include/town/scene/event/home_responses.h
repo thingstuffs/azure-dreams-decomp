@@ -3,6 +3,9 @@
 
 #include "common.h"
 
+void *resolve_event_response_key(s32 unused_a, s32 unused_choice_index, s32 key);
+void *dispatch_event_request(s32 request, s32 choice_index, s32 mode);
+
 extern s32 town_first_response_values[];
 extern void *home_first_event_response_pointers[];
 extern void *home_repeat_event_response_pointers[];

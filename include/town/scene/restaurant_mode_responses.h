@@ -11,4 +11,11 @@ extern u8 restaurant_active_cue_response[];
 extern u8 scene_selector_one_default_data[9];
 extern u8 scene_selector_one_mode_three_data[9];
 
+extern s32 town_selector_44_default_response;
+extern s32 town_selector_44_alternate_response;
+extern s32 town_selector_49_default_response;
+extern s32 town_selector_49_alternate_response;
+extern s32 town_selector_52_default_response;
+extern s32 town_selector_52_alternate_response;
+
 #endif

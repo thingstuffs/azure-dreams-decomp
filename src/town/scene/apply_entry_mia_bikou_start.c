@@ -2,6 +2,7 @@
 #include "town/player/script_flags.h"
 #include "town/scene/record_actions.h"
 #include "town/scene/flags.h"
+#include "town/scene/hooks/entry_buffer_data.h"
 #include "town/scene/hooks.h"
 
 

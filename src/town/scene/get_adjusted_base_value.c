@@ -5,7 +5,7 @@
 #include "town/devkit.h"
 #include "town/scene/captured_selection_data.h"
 
-extern OvWork overlay_work_state;
+#include "town/devkit/work_trace_data.h"
 
 /* Return the base value plus the signed-index table adjustment. */
 s32 get_adjusted_base_value(void) {

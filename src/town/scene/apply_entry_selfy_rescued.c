@@ -3,6 +3,7 @@
 #include "town/scene/record_actions.h"
 #include "town/scene/event.h"
 #include "town/scene/flags.h"
+#include "town/scene/hooks/entry_buffer_data.h"
 #include "town/scene/hooks.h"
 
 extern void *select_response_checking_free_slots(SquareSceneEntry *, s32, s32);

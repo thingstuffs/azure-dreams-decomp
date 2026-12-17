@@ -5,4 +5,6 @@
 
 extern char bar_address_input_fallback_message[];
 
+extern s32 *bar_top_response_slot;
+
 #endif

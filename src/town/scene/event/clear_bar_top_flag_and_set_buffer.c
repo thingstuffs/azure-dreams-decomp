@@ -1,4 +1,5 @@
 #include "town/scene/event_buffer_data.h"
+#include "town/scene/event/bar_messages.h"
 #include "town/scene/event/dispatch_resources.h"
 #include "script_symbols.h"
 #include "common.h"
@@ -8,5 +9,5 @@
 /* Clears F_bar_top and points the response slot at the fixed buffer. */
 void clear_bar_top_flag_and_set_buffer(void) {
     clear_script_flag_bit(F_bar_top);
-    D_8001B170 = &bar_top_reset_response;
+    bar_top_response_slot = &bar_top_reset_response;
 }

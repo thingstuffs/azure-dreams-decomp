@@ -3,6 +3,7 @@
 
 #include "town/scene/motion.h"
 #include "shared/vector.h"
+s16 func_8025E01C(ObjectPosition *position);
 short query_position_with_first_component_offset(void *position);
 short query_position_with_second_component_offset(void *position);
 

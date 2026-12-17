@@ -68,4 +68,8 @@ typedef struct CollisionOverlap {
 
 void apply_collision_entry_adjustment(MovingCollider *collider, ObjectPosition *position, CollisionScratch *entry);
 
+void apply_collider_y_response(MovingCollider *collider, ObjectPosition *position, CollisionScratch *entry);
+
+void apply_collider_z_response(MovingCollider *collider, ObjectPosition *position, CollisionScratch *entry);
+
 #endif

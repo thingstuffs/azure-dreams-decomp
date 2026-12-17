@@ -1,4 +1,5 @@
 #include "town/scene/entry_flag_queries.h"
+#include "town/scene/flags/home_pattern_data.h"
 #include "common.h"
 #include "town/map/variant_data.h"
 #include "shared/record_ptrs.h"
@@ -26,14 +27,14 @@ void apply_selected_values_for_matching_flags(void) {
     UseFunc apply_value;
 
     context = town_scene_root;
-    table = D_80018880;
+    table = scene_flag_matched_value_tables;
     selected_values = table[context->services->callback_2D4(0)];
     entry_index = 0;
     /* The list pointer is at 0x80018A1C, loaded relative to the next page. */
     entry_page = (TownSpawnEntry **)0x80020000;
     if ((entry_page[-0x1D79]->flags & 0xC0) != 0x80) {
         entry_offset = entry_index;
-        value_id = D_8001888C;
+        value_id = scene_flag_matched_value_ids;
         do {
             do {
                 entry = (TownSpawnEntry *)(entry_offset + (s32)entry_page[-0x1D79]);

@@ -7,8 +7,7 @@
 #include "town/data.h"
 
 /* Check the record flag only when the global flag is clear. */
-s32 check_flag_test_record(void *object) {
-    TownObjectSet *record = object;
+s32 check_flag_test_record(TownObjectSet *record) {
     s32 flag_set;
 
     flag_set = 0;

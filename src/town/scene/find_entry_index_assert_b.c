@@ -4,27 +4,17 @@
 #include "town/scene.h"
 #include "town/scene/entry_lookup_diagnostics.h"
 
-typedef struct S_800195B8_0 {
-    s32 unk_00;
-} S_800195B8_0;
-
-
-
-
-
-
-
 /* Find the index of an entry by ID, reporting an error if it is missing. */
-s32 find_entry_28_index_or_assert(void *entries, s32 entry_id) {
+s32 find_entry_28_index_or_assert(s32 *entries, s32 entry_id) {
     s32 entry_index;
 
-    for (entry_index = 0; ((TownEventEntryValueView *)(((entry_index * 0x1C) + entries)))->value != 0; entry_index++) {
-        if (((S_800195B8_0 *)((((entry_index * 8) - entry_index) * 4) + entries))->unk_00 == entry_id) {
+    for (entry_index = 0; entries[entry_index * 7 + 2] != 0; entry_index++) {
+        if (entries[entry_index * 7] == entry_id) {
             break;
         }
     }
 
-    if (((TownEventEntryValueView *)(((((entry_index * 8) - entry_index) * 4) + entries)))->value == 0) {
+    if (entries[entry_index * 7 + 2] == 0) {
         TownResidentPage *page = (TownResidentPage *)0x80010000;
         int (*report_missing)();
         report_missing = page->scene_root->services->callback_168;

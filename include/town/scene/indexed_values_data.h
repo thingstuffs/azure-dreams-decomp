@@ -14,8 +14,6 @@ typedef struct TownIndexedValueRecord {
 extern TownIndexedValueRecord town_indexed_values[8];
 extern TownIndexedValueRecord town_selection_records[8];
 
-extern s32 D_80018054[];
-extern s32 D_80019144[];
 
 extern u8 enabled_entry_priority_ids[];
 

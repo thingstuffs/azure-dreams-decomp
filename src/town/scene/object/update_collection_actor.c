@@ -1,4 +1,5 @@
 #include "common.h"
+#include "town/scene/motion/offset_queries.h"
 #include "shared/sprite_frame_state.h"
 #include "town/scene/collection.h"
 #include "shared/entity.h"
@@ -10,7 +11,6 @@
 #include "town/devkit/old_minigame_imports.h"
 #include "town/scene/object/menu_visual_data.h"
 
-s16 func_8025E01C(void *position);
 extern s16 D_80132AF2;
 /* Advances the object's motion sequence, switches animations, spawns effects, and handles its exit. */
 void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, SpriteFrameState *in2) {

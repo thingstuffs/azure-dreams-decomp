@@ -2,5 +2,5 @@
 #include "town/scene/hooks.h"
 #include "town/scene/clinic_scene_data.h"
 
-/* Stores D_80017EFC in D_80017FC0. */
-void point_shared_buffer_at_data(void) { D_80017FC0 = D_80017EFC; }
+/* Stores clinic_shared_buffer_data in clinic_shared_buffer_pointer. */
+void point_shared_buffer_at_data(void) { clinic_shared_buffer_pointer = clinic_shared_buffer_data; }

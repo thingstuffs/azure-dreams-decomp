@@ -9,6 +9,8 @@ struct TownCollectionSequence;
 struct ObjectPosition;
 struct SpriteFrameState;
 
+void draw_wrapped_tile_column_vertical(s32 column, s32 symbol, s32 angle);
+
 struct MinigameImageAnimationObject;
 void animate_image_strips_signal_completion(struct MinigameImageAnimationObject *callback);
 

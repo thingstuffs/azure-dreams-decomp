@@ -1,4 +1,5 @@
 #include "common.h"
+#include "town/scene/motion/offset_queries.h"
 #include "town/scene/collection.h"
 #include "town/minigame/snowball.h"
 #include "shared/position_views.h"
@@ -17,9 +18,7 @@
 
 void func_80058F88();         /* Unprototyped: JP identity SD_Call(int); the surplus source arguments preserve the retail instruction stream. */
 void func_802441A4();                        /* Unprototyped: this site's argument count or types differ from the foreign program's import prototype */
-short func_8025E01C(void *position);
 extern u8 D_80095AA0[];
-void advance_accumulator_reset_lowering_stored(s32 unused, void *position);
 typedef struct CollectionLineSpawnData {
     CollectionLineVector points[2];
     s32 colors[2];

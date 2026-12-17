@@ -1,4 +1,5 @@
 #include "town/scene/record_actions.h"
+#include "town/scene/condition_responses.h"
 #include "script_symbols.h"
 #include "common.h"
 #include "town/player/script_flags.h"
@@ -15,10 +16,10 @@ void *select_action_data_and_process(s32 unused_1, s32 unused_2, s32 action) {
         set_script_flag_bit(Ftt_pad73);
         result = scene_event_buffer;
     } else if (action != 3) {
-        result = D_8001DD86;
+        result = scene_other_action_response;
     } else {
         set_current_entry_script_flag();
-        result = D_8001DDA1;
+        result = scene_action_three_response;
     }
     return result;
 }

@@ -61,7 +61,7 @@ void draw_wrapped_tile_column(s16 column, s16 row, s16 scroll_y);
 void enable_position_offset(void);
 
 /* get_box_overlap_axis.c */
-struct CollisionOverlap *get_box_overlap_axis(void *first_box, void *second_box);
+struct CollisionOverlap *get_box_overlap_axis(void *first_box, struct MovingCollider *second_box);
 
 /* min_sampled_position_minus_x_offset.c */
 s16 min_sampled_position_minus_x_offset(ObjectPosition *position);
@@ -97,15 +97,9 @@ void submit_player_position_record(void);
 /* submit_position_record_copy.c */
 void submit_position_record_copy(void);
 
-/* apply_collider_y_response.c */
-void apply_collider_y_response(struct MovingCollider *collider, ObjectPosition *position, struct CollisionScratch *entry);
-
 /* update_motion_and_brightness.c */
 struct SpriteFrameState;
 void update_motion_and_brightness(void *object, ObjectPosition *motion, struct SpriteFrameState *visual);
-
-/* apply_collider_z_response.c */
-void apply_collider_z_response(struct MovingCollider *collider, ObjectPosition *position, struct CollisionScratch *entry);
 
 void shift_scene_position_left_down(void);
 

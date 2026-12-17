@@ -5,6 +5,6 @@
 
 void start_gym_minigame(void) {
     town_scene_root->services->callback_2C0();
-    D_80017698 = &D_800175E4;
+    gym_current_scene_value = &gym_initial_scene_value;
     clear_script_flag_bit(F_sbs08_pad04);
 }

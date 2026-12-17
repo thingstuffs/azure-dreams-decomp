@@ -1,4 +1,5 @@
 #include "town/scene/record_queries.h"
+#include "town/scene/condition_responses.h"
 #include "script_symbols.h"
 #include "common.h"
 #include "town/player/script_flags.h"
@@ -10,9 +11,9 @@ void *select_data_for_pad82_flag(s32 unused_value, s32 unused_special_value, s32
     void *dispatch_result;
 
     if (get_script_flag_mask(Ftt_pad82) != 0) {
-        dispatch_result = D_8001EC6A;
+        dispatch_result = town_pad82_action_set_response;
     } else {
-        dispatch_result = D_8001EB20;
+        dispatch_result = town_pad82_action_clear_response;
     }
     return dispatch_result;
 }

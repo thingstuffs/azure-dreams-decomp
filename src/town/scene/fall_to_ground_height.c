@@ -1,7 +1,7 @@
 #include "common.h"
+#include "town/scene/motion/offset_queries.h"
 #include "town/scene.h"
 
-short func_8025E01C(void *position);
 
 
 /* Advance the accumulator and reset it when lowering the stored value. */

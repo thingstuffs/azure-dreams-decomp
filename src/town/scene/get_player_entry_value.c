@@ -2,6 +2,7 @@
 #include "shared/town_event_state.h"
 #include "common.h"
 #include "town/scene/indexed_values_data.h"
+#include "town/scene/event/home_dispatch_data.h"
 #include "town/scene.h"
 #include "town/player/state.h"
 
@@ -21,5 +22,5 @@ s32 get_player_entry_value(void) {
     updated_player = *player_ptr;
     updated_index = updated_player->selected_entry;
 
-    return D_80018054[updated_index];
+    return town_selected_player_entry_values[updated_index];
 }

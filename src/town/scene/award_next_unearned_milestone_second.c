@@ -40,7 +40,7 @@ void *award_next_unearned_milestone(s32 counter_id)
     if (*slot == 0) {
         count = get_town_state_count();
         less = count < 5;
-        if (less || (event_base = (MilestoneFlags *)((u8 *)milestone_response_table - 0x14),
+        if (less || (event_base = milestone_flag_ids,
                      events = event_base[index].ids,
                      get_script_flag_mask(events[0])) == 0) {
             award_base = milestone_flag_ids;
@@ -73,7 +73,7 @@ void *award_next_unearned_milestone(s32 counter_id)
 
     reward_base = milestone_response_table;
     row_offset = index * sizeof(MilestoneResponses);
-    fresh_base = (s32 *)((u8 *)milestone_flag_ids + 0x708);
+    fresh_base = bar_milestone_award_levels;
     reward = fresh_base[index];
     result_base = (MilestoneResponses *)((u8 *)reward_base + row_offset);
     return result_base->rewards[reward - 1];

@@ -1,4 +1,5 @@
 #include "town/scene/animation.h"
+#include "town/scene/motion/offset_queries.h"
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"
@@ -13,7 +14,6 @@ typedef struct Copy12 {
     s32 word[3];
 } Copy12;
 
-extern s16 func_8025E01C(void *position);
 
 /* Per-frame step for the town cutscene actor: dispatch its state and drive its motion, colour fade and timers. */
 void step_cutscene_actor(SnowballTargetBody *obj, ObjectPosition *motion, SpriteFrameState *part) {

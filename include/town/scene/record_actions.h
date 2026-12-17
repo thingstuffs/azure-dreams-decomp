@@ -4,6 +4,7 @@
 #include "common.h"
 struct TownObjectSet;
 
+void *func_8001793C(struct TownObjectSet *entry, s32 entry_index, s32 context);
 s32 check_record_flag_if_unblocked(const struct TownObjectSet *record);
 /* Placed entry points for apply_selected_entry_values. */
 s32 func_800173CC(struct TownObjectSet *record, s32 entry_index);
@@ -20,8 +21,6 @@ s32 set_entry_flag_if_s24_door_open(struct TownObjectSet *record, s32 entry_inde
 struct TownSpawnEntry;
 struct TownSpawnEntry *populate_records_and_normalize_kind(void);
 
-extern u8 D_8001DD86[];
-extern u8 D_8001DDA1[];
 extern u8 D_8001ADE7[16];
 extern u8 D_8001AE39[16];
 extern u8 D_8001E240[];

@@ -6,4 +6,6 @@
 extern u8 town_map_sero_end_first_response[];
 extern u8 town_map_sero_end_repeat_response[];
 
+extern u8 town_map_sero_code_68_response[];
+
 #endif

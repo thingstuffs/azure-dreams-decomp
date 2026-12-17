@@ -29,8 +29,6 @@
 
 #include "town/scene/score_sprite_data.h"
 
-extern void create_object_position_configures_color(u32, s32, s32, s32);
-
 extern u16 D_801328F8;
 
 /* Per-frame town-state step: run the arrival/idle/departure machine and drive its actors. */

@@ -1,7 +1,7 @@
 #include "common.h"
+#include "town/scene/motion/offset_queries.h"
 #include "town/scene.h"
 
-extern s16 func_8025E01C(void *);
 
 /* Advances the accumulator and resets it when clamping the stored value to a nonpositive bound. */
 void fall_to_height_capped_at_zero(void *unused, ObjectPosition *state)

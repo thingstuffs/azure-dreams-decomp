@@ -34,9 +34,6 @@ s32 check_progress_against_callback(void);
 
 
 
-void *resolve_event_response_key(s32 unused_a, void *unused_b, s32 key);
-void *dispatch_event_request(s32 request, void *data, s32 mode);
-
 void *select_first_or_later_use_value(s32 unused_0, s32 unused_1, s32 selector);
 void *return_zero_event_value(s32 unused);
 extern void *scene_choice_first_use_pointers[];
@@ -260,7 +257,7 @@ void advance_town_events_and_dispatch_entry(void);
 s32 apply_record_value_when_enabled(struct TownObjectSet *entry, s32 entry_index);
 void blit_default_rectangle(void);
 s32 is_bar_top_flag_set(void);
-void init_scene_node_mode_4(void *record, struct ObjectPosition *position, void *bounds);
+void init_scene_node_mode_4(void *record, struct ObjectPosition *position, struct CollisionBounds *bounds);
 void set_dispatch_mode_two(s32 state_input);
 s32 find_eligible_entry(struct TownObjectSet *set, s32 unused_group_bits);
 s32 get_linked_record_value(void);

@@ -2,6 +2,7 @@
 #include "common.h"
 #include "town/scene/event.h"
 
+#include "town/scene/event/home_responses.h"
 #include "town/scene.h"
 #include "town/data.h"
 

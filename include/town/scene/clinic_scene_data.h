@@ -8,7 +8,7 @@ extern ScenePositionEntry hospital_default_entries[];
 extern ScenePositionEntry hospital_event_override_entries[];
 extern ScenePositionEntry hospital_built_entries[];
 extern u8 hospital_entry_context[];
-extern u8 D_80017EFC[];
-extern void *D_80017FC0;
+extern u8 clinic_shared_buffer_data[];
+extern void *clinic_shared_buffer_pointer;
 
 #endif

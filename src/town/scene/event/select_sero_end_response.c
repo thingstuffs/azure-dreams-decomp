@@ -19,7 +19,7 @@ void *select_sero_end_response(struct TownObjectSet *object, s32 unused, s32 eve
         return town_map_sero_end_first_response;
     }
     if (eventCode == 0x44) {
-        return D_8001F4CD;
+        return town_map_sero_code_68_response;
     }
     return 0;
 }

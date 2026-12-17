@@ -6,7 +6,7 @@
 #include "town/devkit.h"
 #include "town/scene/captured_selection_data.h"
 
-extern OvWork overlay_work_state;
+#include "town/devkit/work_trace_data.h"
 
 /* Return the selected table value plus the global offset after mode-two calls. */
 s32 get_mode_two_adjusted_value(void) {

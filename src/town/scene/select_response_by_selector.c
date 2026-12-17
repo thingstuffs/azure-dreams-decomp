@@ -1,5 +1,6 @@
 #include "common.h"
 #include "town/scene/record_queries.h"
+#include "town/scene/restaurant_mode_responses.h"
 #include "town/scene.h"
 
 
@@ -22,23 +23,23 @@ s32 *select_response_by_selector(struct TownObjectSet *unused_0, s32 unused_1, s
     } else if (selector == 0x2C) {
         status = get_current_nested_record_value();
         if (status == -0x30 || (status = get_current_nested_record_value()) == -0x38) {
-            result = &D_8001A2E7;
+            result = &town_selector_44_alternate_response;
         } else {
-            result = &D_8001A20C;
+            result = &town_selector_44_default_response;
         }
     } else if (selector == 0x31) {
         status = get_current_nested_record_value();
         if (status == -0x30 || (status = get_current_nested_record_value()) == -0x38) {
-            result = &D_8001A526;
+            result = &town_selector_49_alternate_response;
         } else {
-            result = &D_8001A348;
+            result = &town_selector_49_default_response;
         }
     } else if (selector == 0x34) {
         status = get_current_nested_record_value();
         if (status == -0x30 || (status = get_current_nested_record_value()) == -0x38) {
-            result = &D_8001A685;
+            result = &town_selector_52_alternate_response;
         } else {
-            result = &D_8001A5E8;
+            result = &town_selector_52_default_response;
         }
     }
     return result;

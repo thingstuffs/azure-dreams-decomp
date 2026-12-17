@@ -1,8 +1,8 @@
 #include "town/scene/casino_scene_data.h"
 #include "town/scene/start_casino_scene.h"
 
-/* Select D_800174BC and invoke the state callback with zero. */
+/* Select casino_initial_scene_data and invoke the state callback with zero. */
 void start_casino_scene(void) {
-    D_8001758C = D_800174BC;
+    casino_current_scene_data = casino_initial_scene_data;
     town_scene_root->services->callback_190(0);
 }

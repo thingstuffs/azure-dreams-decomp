@@ -1,6 +1,7 @@
 /* Check development flag test records and require all listed flags. */
 
 #include "town/system.h"
+#include "town/scene/flags/bitmap_test.h"
 #include "common.h"
 #include "town/scene/flags/event_checks.h"
 #include "town/scene/flags.h"
@@ -18,8 +19,6 @@ s32 apply_flag_test_entry(TownObjectSet *set, s32 choice_index) {
     }
     return 0;
 }
-
-extern s32 test_object_bitmap_bit(s16);
 
 /* Check whether every flag in the zero-terminated list is set. */
 s32 check_all_flags_set(s16 *flag_ids) {

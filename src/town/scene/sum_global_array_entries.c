@@ -3,7 +3,7 @@
 #include "town/scene.h"
 #include "town/devkit.h"
 
-extern OvWork overlay_work_state;
+#include "town/devkit/work_trace_data.h"
 
 /* Return the sum of the first entries in the two global arrays. */
 s32 sum_global_array_entries(void) {

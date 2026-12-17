@@ -87,7 +87,7 @@ void run_event_opcode_script(s32 setup_arg0, s32 setup_arg1, s32 setup_arg2, s32
         state_page_addr = opcode_handlers[**(u8 **)(state_page - 0x16B0)]();
         opcode_result = state_page_addr;
     } while (opcode_result == 0);
-    D_8001E95C[0] = opcode_result;
+    home_event_opcode_results[0] = opcode_result;
     if (get_script_flag_mask(home_event_opcode_reset_flag[0]) == 0) {
         reset_dispatch_state_and_flags();
     }

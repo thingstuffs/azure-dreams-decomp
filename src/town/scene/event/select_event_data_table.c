@@ -11,13 +11,13 @@ u8 *select_event_data_table(s32 unused, s32 selector)
     u8 *table;
 
     if (selector == 9) {
-        return D_800178FC;
+        return home_dispatch_selector_nine_ten_data;
     }
     if (selector == 10) {
-        return D_800178FC;
+        return home_dispatch_selector_nine_ten_data;
     }
     if ((u32)(selector - 3) < 6U) {
-        return D_80017918;
+        return home_dispatch_selector_three_to_eight_data;
     }
     if (selector != 2) {
         table = home_event_dispatch_argument_pairs;

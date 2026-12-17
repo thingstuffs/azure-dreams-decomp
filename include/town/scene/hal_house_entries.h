@@ -6,4 +6,6 @@
 extern ScenePositionEntry hal_house_slot_override_response_entries;
 extern ScenePositionEntry hal_house_entry_flag_response_entries;
 
+extern s32 *scene_active_component_values;
+
 #endif

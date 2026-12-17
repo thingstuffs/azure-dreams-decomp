@@ -48,9 +48,6 @@ s32 forward_pair_to_handler_b(struct TownObjectSet *object, s32 entry_index);
 /* match_request_input_to_state.c */
 s32 match_request_input_to_state(void *request_value);
 
-/* dispatch_scene_request_with_template.c */
-s32 dispatch_scene_request_with_template(s32 first_value, s32 unused, s32 second_value);
-
 /* forward_request_with_local_words.c */
 s32 dispatch_scene_request_with_local_words(struct TownObjectSet *request, s32 unused, s32 value);
 
@@ -65,9 +62,6 @@ void forward_selected_entry_to_callback(void);
 
 /* forward_shared_data.c */
 void forward_shared_data(void);
-
-/* get_shared_entry_buffer.c */
-s32 *get_shared_entry_buffer(void);
 
 /* get_shared_entry_buffer_aa.c */
 void *get_scene_shared_buffer_aa(void);

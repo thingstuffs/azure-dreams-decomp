@@ -6,5 +6,4 @@
 /* Three word values used by the town scene entry callbacks. */
 extern s32 scene_first_component_values[3];
 
-extern s32 *D_80017B6C;
 #endif

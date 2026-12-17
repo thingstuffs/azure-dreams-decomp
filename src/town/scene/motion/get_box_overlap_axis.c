@@ -5,14 +5,13 @@
 
 
 /* Returns the smallest signed overlap axis and amount for two intersecting object boxes. */
-CollisionOverlap *get_box_overlap_axis(void *first_box, void *second_box)
+CollisionOverlap *get_box_overlap_axis(void *first_box, struct MovingCollider *second_box)
 {
     SceneCollider *box_a = first_box;
-    SceneCollider *box_b = second_box;
     register s32 *a_bounds = &box_a->bounds->offset_x;
-    register s32 *b_bounds = &box_b->bounds->offset_x;
+    register s32 *b_bounds = &second_box->head.bounds->offset_x;
     register s32 *a_position = &box_a->position->x.v;
-    register s32 *b_position = &box_b->position->x.v;
+    register s32 *b_position = &second_box->head.position->x.v;
     s32 *a_offset = a_bounds;
     s32 *a_coords = a_position;
     s32 *b_coords = b_position;

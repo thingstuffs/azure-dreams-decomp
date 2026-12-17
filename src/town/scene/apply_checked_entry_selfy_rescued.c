@@ -1,3 +1,4 @@
+#include "town/scene/hooks/entry_buffer_data.h"
 #include "town/scene/record_actions.h"
 #include "town/scene.h"
 #include "town/player/script_flags.h"
@@ -8,10 +9,8 @@
 
 extern void *select_response_with_override(SquareSceneEntry *, s32, s32);
 extern void *is_pair_result_valid_b(SquareSceneEntry *, s32, s32); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
-extern void *func_8001793C(SquareSceneEntry *, s32, s32);
 extern void *select_response_setting_slefy_talk(SquareSceneEntry *, s32, s32);
 extern void *invoke_handler_with_code_798(SquareSceneEntry *, s32, s32);
-extern s32 *get_shared_entry_buffer(void);
 extern s32 return_zero_fn(void);
 
 s32 apply_checked_entry_selfi_rescued(TownObjectSet *entry, s32 entry_index) {

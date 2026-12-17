@@ -1,6 +1,5 @@
 #include "town/scene.h"
-
-extern void draw_wrapped_tile_column_vertical(s32 x, s32 y, s32 angle);
+#include "town/scene/animation.h"
 
 /* Advance the reel and draw its column at the current angle. */
 void step_tile_column_animation(SlotReelBody *reel)

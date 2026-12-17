@@ -26,23 +26,6 @@ typedef struct MeshQuadRecord {
     /* 0x20 */ u32 *color_masks;
 } MeshQuadRecord;
 
-typedef struct S_func_800AC9AC_3 {
-    u32 unk_00;
-    u32 unk_04;
-    u16 unk_08;
-    u16 unk_0A;
-    u32 unk_0C;
-    u16 unk_10;
-    u16 unk_12;
-    u32 unk_14;
-    u16 unk_18;
-    u16 unk_1A;
-    u32 unk_1C;
-    u16 unk_20;
-    u16 unk_22;
-} S_func_800AC9AC_3;
-
-
 extern s32 mesh_transform_translation[4];
 extern void add_entity_position_to_menu_vector(SVECTOR *components, Fixed1616 increments[3]);
 
