@@ -40,10 +40,10 @@ void update_glacier_hop_animation(ActorRecord *action, ObjectPosition *motion, S
         if (!(sprite->flags & 0x6000)) {
             break;
         }
-        sprite->frameTable = &glacier_hop_takeoff_frames;
+        sprite->frameTable = glacier_hop_takeoff_frames;
         select_sprite_entry(
             sprite,
-            *(&glacier_hop_takeoff_frames +
+            *(glacier_hop_takeoff_frames +
               (((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)),
             0);
         action->action_state_flags |= 8;
@@ -95,10 +95,10 @@ void update_glacier_hop_animation(ActorRecord *action, ObjectPosition *motion, S
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             sprite->scale_x = 0x1400;
             sprite->scale_y = 0xC00;
-            sprite->frameTable = &glacier_hop_landing_frames;
+            sprite->frameTable = glacier_hop_landing_frames;
             select_sprite_entry(
                 sprite,
-                *(&glacier_hop_landing_frames +
+                *(glacier_hop_landing_frames +
                   (((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)),
                 0);
             action->action_phase++;

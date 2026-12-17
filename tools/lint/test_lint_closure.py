@@ -162,6 +162,46 @@ class GateTests(unittest.TestCase):
         self.assertIn('NEW COMPILE FAILURE', out.getvalue())
 
 
+class M64OnlyCastTests(unittest.TestCase):
+    """A pointer/integer cast group seen only at -m64 is reported, not failed: the port builds -m32."""
+
+    @staticmethod
+    def group(warning, modes):
+        row = finding('src/a.c', 'a', warning, ['src/a.c:5:9'])
+        row['modes'] = modes
+        return row
+
+    def gate(self, head):
+        with redirect_stdout(io.StringIO()) as out:
+            code = C.report([], [head], [], [], {}, 0)
+        return code, out.getvalue()
+
+    def test_m64_only_cast_groups_are_reported_and_pass(self):
+        for warning in ('-Wpointer-to-int-cast', '-Wint-to-pointer-cast'):
+            code, out = self.gate(self.group(warning, 'm64'))
+            self.assertEqual(code, 0, out)
+            self.assertIn('REPORTED (m64 only', out)
+            self.assertIn('1 m64-only cast groups reported', out)
+            self.assertNotIn('NEW ' + warning, out)
+
+    def test_cast_group_with_an_m32_site_still_fails(self):
+        for modes in ('m32,m64', 'm32'):
+            code, out = self.gate(self.group('-Wpointer-to-int-cast', modes))
+            self.assertEqual(code, 1, out)
+            self.assertIn('NEW -Wpointer-to-int-cast src/a.c a', out)
+
+    def test_other_classes_seen_only_at_m64_still_fail(self):
+        for warning in ('-Wint-conversion', '-Wincompatible-pointer-types', '-Wshadow'):
+            code, out = self.gate(self.group(warning, 'm64'))
+            self.assertEqual(code, 1, out)
+            self.assertNotIn('REPORTED', out)
+
+    def test_increases_carries_head_modes(self):
+        rising = C.increases([], [self.group('-Wint-to-pointer-cast', 'm64')])
+        self.assertEqual(rising[0]['modes'], 'm64')
+        self.assertTrue(C.m64_only(rising[0]))
+
+
 class AcceptedSitesTests(unittest.TestCase):
     """tools/lint/accepted_warning_sites.tsv: groups a change records are accepted once, by that change."""
 

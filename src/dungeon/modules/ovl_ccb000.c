@@ -1297,7 +1297,7 @@ void update_block_value_reaction_slot_c(ActorRecord *state, ObjectPosition *moti
                 state->action_phase = 2;
                 return;
             }
-            wait_ticks = -1U;
+            wait_ticks = -1;
             if (entity->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP))
                 wait_ticks = 8;
             state->action_timer = wait_ticks;

@@ -1,0 +1,127 @@
+# clang_semantic baseline: open sites keyed by class, file, function, message; lines are informational
+# compiler: Ubuntu clang version 18.1.3 (1ubuntu1)
+class	file	function	message	sites	lines
+-Wcomma	src/dungeon/actor/ability_eligibility.c	check_active_object_state_567	possible misuse of comma operator here	1	467
+-Wcomma	src/dungeon/actor/advance_go_up_trap_sequence.c	advance_go_up_trap_sequence	possible misuse of comma operator here	1	46
+-Wcomma	src/dungeon/actor/effect/effect.c	update_dropped_object_motion	possible misuse of comma operator here	1	957
+-Wcomma	src/dungeon/actor/object/select_object_by_flags_and_keys.c	select_object_by_flags_and_keys	possible misuse of comma operator here	2	44,45
+-Wcomma	src/dungeon/actor/run_actor_timed_step_action.c	run_actor_timed_step_action	possible misuse of comma operator here	2	37,38
+-Wcomma	src/dungeon/actor/state/update_actor_status_and_food.c	update_actor_status_and_mp	possible misuse of comma operator here	1	25
+-Wcomma	src/dungeon/actor/update_actor_defeat_removal.c	update_actor_defeat_removal	possible misuse of comma operator here	2	61,80
+-Wcomma	src/dungeon/effect/mesh/create_shrinking_arc_effect.c	queue_perimeter_vertical_quads	possible misuse of comma operator here	5	492,493,572,573,574
+-Wcomma	src/dungeon/effect/mesh/render_map_cell_mesh.c	render_map_cell_mesh	possible misuse of comma operator here	1	701
+-Wcomma	src/dungeon/effect/motion/update_directional_actor_effect.c	update_spiral_spawner	possible misuse of comma operator here	1	306
+-Wcomma	src/dungeon/effect/particle/create_display_spawner_effect.c	update_palette_particle_transition	possible misuse of comma operator here	2	609,609
+-Wcomma	src/dungeon/effect/particle/create_eight_part_textured_ribbon.c	create_eight_part_textured_ribbon	possible misuse of comma operator here	2	132,133
+-Wcomma	src/dungeon/effect/particle/impact.c	advance_rotating_ballistic_particle_and_expire	possible misuse of comma operator here	2	707,708
+-Wcomma	src/dungeon/effect/particle/impact.c	update_owner_following_effect	possible misuse of comma operator here	1	1082
+-Wcomma	src/dungeon/effect/particle/project_textured_quad_or_callback.c	draw_textured_sphere_mesh	possible misuse of comma operator here	1	372
+-Wcomma	src/dungeon/effect/particle/update_staged_color_flash_effect.c	draw_layered_vertical_sprite_chain	possible misuse of comma operator here	1	521
+-Wcomma	src/dungeon/effect/particle/view_parameter_transition.c	advance_rotating_fading_effect	possible misuse of comma operator here	1	286
+-Wcomma	src/dungeon/effect/screen/change.c	resolve_attack_damage_and_effects	possible misuse of comma operator here	1	247
+-Wcomma	src/dungeon/effect/shade/draw_adjacent_row_quads.c	draw_adjacent_row_quads	possible misuse of comma operator here	3	81,82,83
+-Wcomma	src/dungeon/effect/shade/update_directional_actor_effect.c	update_circling_offset_effect	possible misuse of comma operator here	4	221,222,222,223
+-Wcomma	src/dungeon/effect/sprite/create_radial_effect_from_source.c	queue_glow_grid_quads	possible misuse of comma operator here	3	657,658,659
+-Wcomma	src/dungeon/effect/sprite/create_radial_effect_from_source.c	queue_shaded_line_chain	possible misuse of comma operator here	1	879
+-Wcomma	src/dungeon/effect/sprite/route.c	advance_damped_ground_sliding_sprite	possible misuse of comma operator here	2	324,324
+-Wcomma	src/dungeon/effect/sprite/update_linked_object_chain.c	update_linked_object_chain	possible misuse of comma operator here	2	135,136
+-Wcomma	src/dungeon/effect/trap.c	apply_chance_based_trap_effect	possible misuse of comma operator here	1	1303
+-Wcomma	src/dungeon/effect/trap.c	attempt_random_status_effect	possible misuse of comma operator here	1	245
+-Wcomma	src/dungeon/effect/update_oriented_offset_effect_position.c	update_oriented_offset_effect_position	possible misuse of comma operator here	2	60,60
+-Wcomma	src/dungeon/item/advance_monster_timed_sequence.c	advance_monster_timed_sequence	possible misuse of comma operator here	2	44,45
+-Wcomma	src/dungeon/item/append_packed_action_record.c	append_packed_action_record	possible misuse of comma operator here	3	42,43,44
+-Wcomma	src/dungeon/item/copy_fullwidth_vowel_bytes.c	copy_fullwidth_vowel_bytes	possible misuse of comma operator here	1	13
+-Wcomma	src/dungeon/item/direction_matches.c	select_actor_route_target	possible misuse of comma operator here	8	74,74,90,90,101,101,117,117
+-Wcomma	src/dungeon/item/monster_resource_slots_g00325.c	decrement_monster_entry_count	possible misuse of comma operator here	1	192
+-Wcomma	src/dungeon/level/render_active_sprite_parts_and_shadows.c	render_active_sprite_parts_and_shadows	possible misuse of comma operator here	19	199,199,200,201,202,202,306,306,307,308,309,309,433,434,435,435,435,436,436
+-Wcomma	src/dungeon/level/tile.c	can_push_adjacent_actor	possible misuse of comma operator here	1	722
+-Wcomma	src/dungeon/level/tile.c	check_directional_move_and_terrain	possible misuse of comma operator here	2	561,564
+-Wcomma	src/dungeon/level/tile.c	find_valid_nearby_position	possible misuse of comma operator here	6	1184,1184,1216,1216,1218,1218
+-Wcomma	src/dungeon/menu/cache_actor_choice.c	poll_familiar_behavior_panel	possible misuse of comma operator here	1	621
+-Wcomma	src/dungeon/monster/beldo_large/update_actor_callbacks_and_motion.c	update_actor_callbacks_and_motion	possible misuse of comma operator here	1	156
+-Wcomma	src/dungeon/monster/block/block.c	dispatch_actor_turn_and_motion	possible misuse of comma operator here	2	381,382
+-Wcomma	src/dungeon/monster/cyclone/advance_source_adjusted_motion_action.c	advance_source_adjusted_motion_action	possible misuse of comma operator here	1	44
+-Wcomma	src/dungeon/monster/dreamin/begin_dreamin_attack.c	begin_dreamin_attack	possible misuse of comma operator here	1	21
+-Wcomma	src/dungeon/monster/ghosh/advance_tile.c	advance_boss_actor_movement_state	possible misuse of comma operator here	1	175
+-Wcomma	src/dungeon/monster/glacier/find_eligible_actor_on_tile.c	find_eligible_actor_on_tile	possible misuse of comma operator here	1	35
+-Wcomma	src/dungeon/monster/glacier/find_species_actor_on_tile.c	find_species_actor_on_tile	possible misuse of comma operator here	1	24
+-Wcomma	src/dungeon/monster/griffon/update_griffon_actor_behavior.c	advance_griffon_replacement	possible misuse of comma operator here	2	2149,2149
+-Wcomma	src/dungeon/monster/kewne_uncached/create_entity_at_tile_center.c	update_actor_scripts_and_motion	possible misuse of comma operator here	19	189,189,269,271,272,285,287,288,415,418,420,434,437,439,461,462,507,510,512
+-Wcomma	src/dungeon/monster/killer/begin_killer_attack_action.c	begin_killer_attack_action	possible misuse of comma operator here	1	20
+-Wcomma	src/dungeon/monster/kraken/create_actor_child_display_c.c	spawn_kraken	possible misuse of comma operator here	1	46
+-Wcomma	src/dungeon/monster/kraken/spawn_configured_overlay_effect.c	spawn_kraken	possible misuse of comma operator here	1	45
+-Wcomma	src/dungeon/monster/kraken/spawn_kraken.c	spawn_kraken	possible misuse of comma operator here	1	45
+-Wcomma	src/dungeon/monster/kraken/spawn_mode_dependent_object_variant.c	spawn_kraken	possible misuse of comma operator here	1	46
+-Wcomma	src/dungeon/monster/kraken/update_actor_action_controller.c	update_actor_action_controller	possible misuse of comma operator here	1	62
+-Wcomma	src/dungeon/monster/mandara/reset_action_and_select_facing_animation.c	reset_action_and_select_facing_animation	possible misuse of comma operator here	1	21
+-Wcomma	src/dungeon/monster/mandara/update_mandara_behavior.c	update_mandara_behavior	possible misuse of comma operator here	2	305,306
+-Wcomma	src/dungeon/monster/manoeva/project_depth_sorted_sprite_quads.c	project_depth_sorted_sprite_quads	possible misuse of comma operator here	1	57
+-Wcomma	src/dungeon/monster/manoeva/spawn_offset_motion_object.c	spawn_offset_motion_object	possible misuse of comma operator here	20	39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,57,58,59
+-Wcomma	src/dungeon/monster/picket/create_picket_held_item_sprite.c	create_picket_held_item_sprite	possible misuse of comma operator here	1	41
+-Wcomma	src/dungeon/monster/saber/saber_attack_actors_on_target_tile.c	saber_attack_actors_on_target_tile	possible misuse of comma operator here	1	33
+-Wcomma	src/dungeon/monster/snowman/move_and_shrink_fading_effect.c	prepare_directional_attacks_for_neighbor_entities	possible misuse of comma operator here	1	2051
+-Wcomma	src/dungeon/monster/u_boat/choose_and_execute_actor_step.c	choose_and_execute_actor_step	possible misuse of comma operator here	2	158,158
+-Wcomma	src/dungeon/monster/u_boat/leave_actor_aura_mode.c	leave_actor_aura_mode	possible misuse of comma operator here	1	45
+-Wcomma	src/dungeon/player/check_familiar_deployment_placement.c	check_familiar_deployment_placement	possible misuse of comma operator here	5	46,48,48,50,52
+-Wcomma	src/dungeon/player/motion/try_move_player.c	try_move_player	possible misuse of comma operator here	2	133,134
+-Wcomma	src/dungeon/player/object/can_entity_gain_level.c	distribute_experience_and_report_gains	possible misuse of comma operator here	1	985
+-Wcomma	src/dungeon/player/update_map_world_extents.c	animate_and_display_item_use	possible misuse of comma operator here	2	161,162
+-Wcomma	src/dungeon/player/update_player_random_warp.c	update_player_random_warp	possible misuse of comma operator here	1	61
+-Wcomma	src/dungeon/system/resource.c	submit_object_resource_data	possible misuse of comma operator here	1	219
+-Wcomma	src/dungeon/system/util.c	check_action_boundary_and_set_flag	possible misuse of comma operator here	1	717
+-Wcomma	src/engine/graphics/sprite_projection.c	project_sprite_commands	possible misuse of comma operator here	3	123,237,242
+-Wcomma	src/engine/resource/advance_timed_entity_motion.c	apply_camera_shake	possible misuse of comma operator here	1	29
+-Wcomma	src/engine/resource/has_table_entry.c	has_table_entry	possible misuse of comma operator here	1	11
+-Wcomma	src/frontend/card/init_card_background_object.c	init_card_background_object	possible misuse of comma operator here	2	55,56
+-Wcomma	src/frontend/libcard/create_card_dev_slot_screen_effect.c	create_card_dev_slot_screen_effect	possible misuse of comma operator here	1	17
+-Wcomma	src/town/devkit/init_card_dev_slot_screen_object.c	init_card_dev_slot_screen_object	possible misuse of comma operator here	1	21
+-Wcomma	src/town/event/item_query_checks_g01145.c	select_response_text	possible misuse of comma operator here	1	235
+-Wcomma	src/town/event/motion/update_actor_with_controlled_motion.c	update_actor_with_controlled_motion	possible misuse of comma operator here	3	36,37,38
+-Wcomma	src/town/map/building.c	CheckBuildBuildingLandNo	possible misuse of comma operator here	1	90
+-Wcomma	src/town/map/flagged_tile_scan_g00593.c	count_flagged_tiles_along_direction	possible misuse of comma operator here	1	222
+-Wcomma	src/town/map/shaded_tile_rendering_g00594.c	render_shaded_map_tiles	possible misuse of comma operator here	3	437,437,439
+-Wcomma	src/town/map/state/fill_wrapped_tile_pair.c	fill_wrapped_tile_pair	possible misuse of comma operator here	2	35,35
+-Wcomma	src/town/person/count_down_and_select_next_setup.c	count_down_and_select_next_setup	possible misuse of comma operator here	3	19,20,21
+-Wcomma	src/town/player/effect/initialize_effect_and_adjust_value_g01140.c	update_actor_effect_transition	possible misuse of comma operator here	2	336,336
+-Wcomma	src/town/player/effect/initialize_effect_and_adjust_value_g01140.c	update_object_view_transition	possible misuse of comma operator here	2	175,175
+-Wcomma	src/town/player/step_x_toward_fixed_target.c	step_x_toward_fixed_target	possible misuse of comma operator here	4	19,20,22,23
+-Wcomma	src/town/scene/active_object_overlap_g00529.c	offset_boxes_overlap	possible misuse of comma operator here	6	16,16,18,18,20,20
+-Wcomma	src/town/scene/award_next_unearned_milestone_second.c	award_next_unearned_milestone	possible misuse of comma operator here	2	43,44
+-Wcomma	src/town/scene/step_cutscene_actor.c	step_cutscene_actor	possible misuse of comma operator here	2	145,146
+-Wcomma	src/town/scene/update_entry_state_and_clear.c	update_entry_state_and_clear	possible misuse of comma operator here	1	22
+-Wcomma	src/town/scene/update_slot_machine.c	update_slot_machine	possible misuse of comma operator here	2	382,383
+-Wcomma	src/town/shop/floating_number_widget_g00612.c	initialize_four_anchored_nodes	possible misuse of comma operator here	1	66
+-Wcomma	src/town/shop/resource_entry_initialization_g01156.c	open_twin_souko	possible misuse of comma operator here	6	114,115,117,118,120,121
+-Wconditional-uninitialized	src/dungeon/actor/state/merge_creature_abilities_and_state.c	merge_creature_abilities_and_state	variable 'ability_data' may be uninitialized when used here	1	287
+-Wconditional-uninitialized	src/dungeon/actor/state/merge_creature_abilities_and_state.c	merge_creature_abilities_and_state	variable 'match_index' may be uninitialized when used here	1	288
+-Wconditional-uninitialized	src/dungeon/actor/state/merge_creature_abilities_and_state.c	merge_creature_abilities_and_state	variable 'other_data' may be uninitialized when used here	1	288
+-Wconditional-uninitialized	src/dungeon/actor/state/merge_creature_abilities_and_state.c	merge_creature_abilities_and_state	variable 'result_index' may be uninitialized when used here	1	206
+-Wconditional-uninitialized	src/dungeon/effect/particle/project_and_queue_visible_shaded_quad.c	pulse_timed_visual_brightness	variable 'field_value' may be uninitialized when used here	1	475
+-Wconditional-uninitialized	src/dungeon/effect/particle/update_timed_sprite_effect.c	draw_animated_projectile_quads	variable 'depth' may be uninitialized when used here	1	324
+-Wconditional-uninitialized	src/dungeon/level/generate.c	generate_floor_layout	variable 'dirv' may be uninitialized when used here	1	1614
+-Wconditional-uninitialized	src/dungeon/level/generate.c	generate_floor_layout	variable 'jr' may be uninitialized when used here	1	1642
+-Wconditional-uninitialized	src/dungeon/menu/callback_position_updates_g00373.c	slide_menu_cursor_to_index	variable 'coord' may be uninitialized when used here	1	98
+-Wconditional-uninitialized	src/dungeon/menu/draw_hud_number_short.c	draw_hud_number_short	variable 'char_code' may be uninitialized when used here	1	31
+-Wconditional-uninitialized	src/dungeon/menu/draw_hud_number_tall.c	draw_hud_number_tall	variable 'character' may be uninitialized when used here	1	29
+-Wconditional-uninitialized	src/dungeon/monster/baloon/update_monster_staged_motion.c	update_monster_staged_motion	variable 'random_x' may be uninitialized when used here	1	219
+-Wconditional-uninitialized	src/dungeon/monster/dreamin/dispatch_dreamin_actions.c	dispatch_dreamin_actions	variable 'entry' may be uninitialized when used here	1	191
+-Wconditional-uninitialized	src/dungeon/monster/tyrant/choose_tyrant_move_direction.c	choose_tyrant_move_direction	variable 'room' may be uninitialized when used here	1	130
+-Wconditional-uninitialized	src/dungeon/monster/zu/entry_transform_rotated_vertices.c	draw_linked_gradient_quads	variable 'max_xy' may be uninitialized when used here	1	105
+-Wconditional-uninitialized	src/dungeon/monster/zu/entry_transform_rotated_vertices.c	draw_linked_gradient_quads	variable 'min_xy' may be uninitialized when used here	1	104
+-Wconditional-uninitialized	src/engine/effect/play_timed_animation_sequence.c	play_timed_animation_sequence	variable 'cleanup_flags' may be uninitialized when used here	1	77
+-Wconditional-uninitialized	src/town/shop/item_menu_object_lifecycle_g00600.c	create_item_menu_object	variable 'result' may be uninitialized when used here	1	43
+-Wconditional-uninitialized	src/town/shop/item_menu_object_lifecycle_g00600.c	create_item_menu_object	variable 'state' may be uninitialized when used here	1	46
+-Wnull-dereference	src/dungeon/level/render_active_sprite_parts_and_shadows.c	render_active_sprite_parts_and_shadows	indirection of non-volatile null pointer will be deleted, not trap	3	202,309,436
+-Wreturn-type	src/dungeon/player/dispatch_dungeon_category_action.c	dispatch_dungeon_category_action	non-void function 'dispatch_dungeon_category_action' should return a value	1	39
+-Wreturn-type	src/dungeon/player/object/can_entity_gain_level.c	raise_entity_level	non-void function does not return a value	1	411
+-Wreturn-type	src/engine/audio/sequence/sound_tick_guarded_periodic_update.c	sound_tick_guarded_periodic_update	non-void function does not return a value	1	25
+-Wsometimes-uninitialized	src/dungeon/effect/screen/menu.c	draw_textured_ellipse_segments	variable 'state_slot' is used uninitialized whenever 'if' condition is false	1	156
+-Wtautological-bitwise-compare	src/dungeon/effect/particle/create_randomly_rotated_sprite_object.c	update_launched_projectile_effect	bitwise comparison always evaluates to false	1	526
+-Wtautological-bitwise-compare	src/dungeon/effect/particle/create_randomly_rotated_sprite_object.c	update_launched_projectile_effect	bitwise comparison always evaluates to true	1	490
+-Wtautological-bitwise-compare	src/dungeon/effect/travel/random_rotation_sprite_effects.c	advance_launched_effect	bitwise comparison always evaluates to true	2	325,378
+-Wtautological-bitwise-compare	src/dungeon/effect/update_transform_spell.c	update_transform_spell	bitwise comparison always evaluates to true	2	87,122
+-Wtautological-bitwise-compare	src/dungeon/monster/cyclone/advance_source_adjusted_motion_action.c	advance_source_adjusted_motion_action	bitwise comparison always evaluates to false	1	59
+-Wuninitialized	src/dungeon/effect/sprite/endpoint_delta.c	draw_animated_shaded_lines	variable 'fixed_delta' is uninitialized when used here	1	133
+-Wuninitialized	src/dungeon/monster/volcano/volcano_actions.c	try_begin_action_on_tile_ahead	variable 'next_x' is uninitialized when used here	1	921
+-Wuninitialized	src/dungeon/monster/volcano/volcano_actions.c	try_begin_action_on_tile_ahead	variable 'next_y' is uninitialized when used here	1	922
+compile-failure	src/town/system/actor_display_resource.c			1	

@@ -1477,7 +1477,7 @@ void ease_launcher_camera(TrackedCameraWork *tracker) {
 s32 set_camera_track_target(ObjectNodeHeader *unused, ObjectPosition *state_key, s32 value, s16 secondary_value) {
     GameView *state = &g_game_work.view;
     TrackedCameraWork *substate = (TrackedCameraWork *)&state->slot[0].unk_04;
-    void *next_field = ((u8 *)&state->slot[0].unk_04 + 4);
+    void *next_field = &substate->target_x;
     s16 saved_value;
     ObjectPosition *previous_key;
     s32 change_flags;

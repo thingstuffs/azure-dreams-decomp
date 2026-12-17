@@ -223,7 +223,11 @@ s32 _spu_t(s32 command, ...)
     s32 transfer_mode;
     s32 dma_control;
 
-    args = (char *)&command + sizeof(s32);
+    /* NOTE: the variadic arguments are found with NEXT_ARG, not by walking off &command: gcc -m32 copies command
+     * to a local, and the walk then read stale stack slots for commands 2 and 3.  The address is still taken
+     * so the a0 home store retail has stays. */
+    args = NEXT_ARG(command);
+    (void)&command;
 
     switch (command) {
     case 2:

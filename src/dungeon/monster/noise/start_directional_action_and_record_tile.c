@@ -20,10 +20,10 @@ void start_directional_action_and_record_tile(ActorRecord *action_state, ObjectP
             action_state->action_timer = 0xF;
             action_state->unk_8C.word = 0;
             action_state->action_phase = 0;
-            (sprite->frameTable) = &noise_action_23_direction_frames;
+            (sprite->frameTable) = noise_action_23_direction_frames;
             select_sprite_entry(
                 sprite,
-                *(&noise_action_23_direction_frames + (((s32)(g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)),
+                *(noise_action_23_direction_frames + (((s32)(g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)),
                 0);
             sprite->flags = (u16)(sprite->flags | 0x800);
             advance_status_timers(actor);

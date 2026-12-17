@@ -647,7 +647,8 @@ void initialize_dungeon_region_records(void) {
     record->factory = 0;
 }
 
-/* Clears seven bytes in the dungeon actor-anchor block starting at offset 0x24. */
+/* Clears monster_resource_cache_ids[0..6], the cached sprite id of each monster resource slot; the anchor plus
+ * 0x24 is that table's address. */
 void clear_dungeon_state_bytes(void) {
     s32 byte_index;
     long clear_base;

@@ -19,10 +19,10 @@ void *select_response_and_set_sbs32_flags(void) {
         set_script_flag_bit(F_sbs32_pad05);
         set_script_flag_bit(F_sbs32_pad06);
         clear_script_flag_bit(F_sbs32_pad25);
-        return &bar_okami_give_cape_event;
+        return bar_okami_give_cape_event;
     }
     if (get_script_flag_mask(F_sbs32_pad06) != 0) {
-        return ((s8 *)&bar_okami_give_cape_event + 0x21A);
+        return bar_okami_give_cape_event + 0x21A;
     }
     return 0;
 }

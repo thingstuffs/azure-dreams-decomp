@@ -5,8 +5,8 @@
 #include "shared/sprite_part_command.h"
 
 extern u8 glacier_ready_action_frames[];
-extern u8 glacier_hop_takeoff_frames;
-extern u8 glacier_hop_landing_frames;
+extern u8 glacier_hop_takeoff_frames[];
+extern u8 glacier_hop_landing_frames[];
 extern u8 glacier_attack_direction_frames[];
 extern u8 glacier_recoil_display_frames;
 extern u8 glacier_spell_direction_frames[];

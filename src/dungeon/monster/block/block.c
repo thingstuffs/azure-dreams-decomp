@@ -1318,7 +1318,7 @@ void update_block_value_reaction(ActorRecord *state, ObjectPosition *motion, Spr
                 state->action_phase = 2;
                 return;
             }
-            wait_ticks = -1U;
+            wait_ticks = -1;
             if (entity->flags1C & 0x228)
                 wait_ticks = 8;
             state->action_timer = wait_ticks;

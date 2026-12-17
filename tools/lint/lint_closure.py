@@ -54,6 +54,12 @@ earlier whose group no longer rises, and keeps BASE's rows.  Per-site messages c
 `site_messages` column; a BASE census written before that column bounds BASE's other-message sites by its site
 count less its SDK message kinds (a note says so).
 
+m64-only pointer/integer casts: a rising group of -Wpointer-to-int-cast or -Wint-to-pointer-cast whose every
+site was seen only in the m64 mode (the group's modes are exactly m64) is printed as reported but does not fail the
+closure.  The native port builds -m32 only and refuses other widths, and there a pointer and an int are both 32 bits,
+so the conversion is lossless.  The rule is narrow: such a group with any m32 site still fails, and every other
+warning class (int-conversion included) is gated as before, in either mode.
+
 After the warning gate, decl_agreement checks every declaration of each function whose
 declaration or definition changed (block-scope externs and other headers included)
 against the HEAD definition and fails on a newly disagreeing one; GCC's census cannot
@@ -98,6 +104,8 @@ DEFAULT_CAP = 300
 ACCEPTED = 'tools/lint/accepted_warning_sites.tsv'
 ACCEPTED_HEADER = 'warning\tfile\tfunction\tsites\tcallees'
 ACCEPTABLE_CLASSES = frozenset({'-Wincompatible-pointer-types'})
+# Classes whose groups seen only at -m64 are reported, not failed: lossless on the -m32 port (see the docstring).
+M64_ONLY_CLASSES = frozenset({'-Wpointer-to-int-cast', '-Wint-to-pointer-cast'})
 CALLEE = re.compile(r"argument \d+ of .([A-Za-z_]\w*).")
 SDK_PASSING = re.compile(r"^passing argument \d+ of '([A-Za-z_]\w*)' from incompatible pointer type$")
 SDK_PROTOTYPE = re.compile(r'\b([A-Za-z_]\w*)\s*\([^;{}]*\)\s*;')
@@ -533,10 +541,16 @@ def increases(base_findings, head_findings, renames=None):
             out.append(dict(file=key[0], function=key[1], warning=key[2], base_sites=was_sites,
                             head_sites=sites, base_count=was_count, head_count=count,
                             sites=row['sites'], messages=row['messages'],
-                            site_messages=row.get('site_messages'),
+                            site_messages=row.get('site_messages'), modes=row.get('modes', ''),
                             base_messages=base_row.get('messages') if base_row else None,
                             base_site_messages=base_row.get('site_messages') if base_row else None))
     return out
+
+
+def m64_only(row):
+    """A rising group the -m32 port cannot see: a pointer/integer cast class with every site in m64 only."""
+    modes = {m for m in (row.get('modes') or '').split(',') if m}
+    return row['warning'] in M64_ONLY_CLASSES and modes == {'m64'}
 
 
 def format_increase(row):
@@ -997,6 +1011,10 @@ def report(base_findings, head_findings, base_failures, head_failures, renames, 
         else:
             kept.append(row)
     rising = kept
+    reported = [r for r in rising if m64_only(r)]
+    for row in reported:
+        print('REPORTED (m64 only, lossless on the -m32 port; not failing) ' + format_increase(row))
+    rising = [r for r in rising if not m64_only(r)]
     if any(r.get('base_sites') and not r.get('base_site_messages') for r in rising):
         print('note: the BASE census has no per-site messages; BASE sites of other messages are bounded by the '
               'site count less the SDK message kinds')
@@ -1036,6 +1054,7 @@ def report(base_findings, head_findings, base_failures, head_failures, renames, 
     status = 'FAIL' if rising or new_failures or refused or unlinted else 'PASS'
     print(f'lint closure {status}: {len(rising)} groups with new sites ({summary}), '
           f'{len(new_failures)} new compile failures, {len(refused)} refused accepted rows'
+          + (f', {len(reported)} m64-only cast groups reported' if reported else '')
           + (f', {len(unlinted)} changed sources under src/ that no registered TU compiles' if unlinted else '')
           + f'; {time.time() - started:.1f}s total')
     return 1 if status == 'FAIL' else 0

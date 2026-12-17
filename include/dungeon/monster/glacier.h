@@ -84,7 +84,7 @@ extern u8 glacier_object_callback_2[];
 extern u8 D_801708D4;
 extern u8 D_80170A0C[];
 extern u8 D_80170B48[];
-extern u8 D_801760B4;
+extern u8 D_801760B4[];
 
 extern ActorActionHandler glacier_callbacks[];
 

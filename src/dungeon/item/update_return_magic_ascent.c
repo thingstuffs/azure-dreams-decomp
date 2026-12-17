@@ -117,7 +117,7 @@ void update_return_magic_ascent(ReturnMagicAscentBody *obj, ObjectPosition *moti
                 reference_tile_object.frameTable = return_magic_frames;
                 set_sprite_animation_frame(
                     ((u8 *)(&reference_tile_object)),
-                    return_magic_frames[((s32)(g_game_work.view.camera_rotation.parts.viewAngle + dungeon_state->facing) + 0x100 >> 9) & 7],
+                    return_magic_frames[(((s32)(g_game_work.view.camera_rotation.parts.viewAngle + dungeon_state->facing) + 0x100) >> 9) & 7],
                     1,
                     1);
             }

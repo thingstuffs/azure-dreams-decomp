@@ -30,7 +30,8 @@ or header repairs are applied. Diagnostics use the C locale.
 
 Checks: pointer/integer conversions and casts, incompatible pointers, return
 values, shadowing, uninitialized reads, implicit function declarations, array
-bounds and suspicious `sizeof(pointer)` memory operations. These are warning
+bounds, suspicious `sizeof(pointer)` memory operations and unsequenced modification
+and access of one object in an expression (`-Wsequence-point`). These are warning
 detectors, not a proof of correct types, callback arity, table extents or retail
 byte identity. Findings still need source/retail triage before changing C.
 
@@ -124,6 +125,13 @@ file, class and site count vanished; a confirmed rename is not a regression.
 The gate itself passes a hinted group when `config/names.tsv` records both names at one
 address and the BASE sites, carried through unchanged lines of `git diff -U0 BASE` (and
 from the BASE path of a file renamed since BASE), are the HEAD sites.
+
+**m64-only pointer/integer casts** are reported, not failed: a rising `-Wpointer-to-int-cast` or
+`-Wint-to-pointer-cast` group whose every site the census saw only in the m64 mode (its `modes` column is
+exactly `m64`) prints as `REPORTED (m64 only, ...)` and does not fail the closure. The native port builds
+`-m32` only, where a pointer and an `int` are both 32 bits and the conversion is lossless. A group of those
+classes with any m32 site still fails, and every other class (`-Wint-conversion` included) is gated in
+either mode as before.
 
 A change that adopts a stricter contract on purpose (the typed Psy-Q prototypes in `include/sdk`)
 records the warning groups it raises in `tools/lint/accepted_warning_sites.tsv` with `--write-accepted`
@@ -312,6 +320,39 @@ commit, history covers seed..HEAD, which is the staleness the batch itself intro
 3. `lint_build.py --check` against `baseline.json` is the long-term ratchet. It
    fails until a reviewed `--write-baseline` records the current counts; until then
    the per-landing no-increase gates above are what stop warning growth.
+
+## Compiler-dependent semantics (report only)
+
+Byte-exact matching proves the C compiles to retail's bytes under gcc 2.x; it cannot see C whose meaning another
+compiler may choose differently (argument evaluation order, stack frame layout, plain `char` signedness,
+undefined shifts or reads). The native port compiles the same sources with a modern compiler at `-m32`, so these
+lints look for that C. They live in `tools/semantics/`, are report only (no landing gate runs them), and each has a
+committed baseline in `tools/semantics/baselines/`. Baseline rows are keyed without line numbers (class, file,
+function and the site's text) with a site count, so moving a site does not fail `--check`; a key whose count
+rises, or a new key, does. Outputs go to `--out` (default `work/semantics/<lint>`). Review a new site, fix it or
+comment it (`BUG:`/`NOTE:`), then re-record with `--write-baseline` and review the baseline diff.
+
+| Lint | Catches | Run time |
+| --- | --- | --- |
+| `clang_pass.py` | `clang -fsyntax-only -m32` with the census flags and a semantic warning set: unsequenced side effects, tautological bitwise compares (`(f \| 0x2000) != 0` meant `&`), uninitialized and conditionally uninitialized reads, constant conversion, shifts out of range, division by zero, array bounds, missing returns, comma operators, null dereference. Every class clang prints is kept except those the gcc census or other ratchets own (`COVERED`: pointer/integer conversions, incompatible pointers, K&R prototypes, pointer sign and similar), so subgroup tags such as `-Wtautological-bitwise-compare` are never lost. A TU clang cannot compile is a `compile-failure` row. | about 1 min at 8 jobs |
+| `seq_scan.py` | An out-parameter read in the same full expression without a sequence point: `create_label(select_item(&info), info)`. The callee writes `info`, and C does not order the evaluation of the arguments. Lexical: `&&`, `\|\|`, `?:`, a comma operator and a plain `=` target sequence; argument commas do not. gcc's `-Wsequence-point` (now in `lint_build.WARNINGS`) cannot see a write inside a callee. | about 10 s |
+| `frame_ptr.py` | Cast address arithmetic off an object, `(u8 *)&obj - 0x24`, `((u8 *)&obj)[-4]`, `(unsigned long)&obj - 0x3C`, `(u8 *)&obj + idx - 0x28`, `(s8 *)&obj + i * 4`. Each site is classed as `local`/`local-part` (stack frame), `global`/`global-part` (data) or `member` (through `->`). The object's `sizeof` is measured by a clang probe of the TU. `outside` (a negative offset, or an offset at or past the size) and `unknown` (a variable term, or no size) are baselined; `inside` is listed only. A frame walk depends on how the compiler laid out the stack; a data walk depends on the link order. | about 15 s |
+| `char_diff.py` | Functions whose code changes between `-fsigned-char` and `-funsigned-char` (clang `-m32 -O1 -S`, hashed per function), i.e. plain `char` reads whose meaning depends on the host's char signedness (ARM/PowerPC hosts make it unsigned). Granularity is (TU, function). | several minutes at 8 jobs (about 12,000 compiles) |
+
+```sh
+# PORT: the private port clone's directory holding tools/build.py and include/ (as for lint_build.py)
+nice -n 10 python3 tools/semantics/clang_pass.py --check
+nice -n 10 python3 tools/semantics/seq_scan.py --check
+nice -n 10 python3 tools/semantics/frame_ptr.py --check
+nice -n 10 python3 tools/semantics/char_diff.py --check
+python3 -m unittest tools.semantics.test_semantics
+```
+
+`--only FILE ...` narrows a run (it cannot check or write a baseline), `--jobs N` sets the compile pool
+(default 8), and `--write-baseline` records the current sites. `seq_scan.py` needs no port. The others take the
+census flags from the port builder exactly as `lint_build.py` does, minus its gcc `-W` selection.
+The static analyzer pass of the audit (`clang --analyze`, about 18 CPU-minutes, mostly null-dereference false
+positives) is not one of these tools; run it occasionally by hand.
 
 ## Readability debt ratchet
 

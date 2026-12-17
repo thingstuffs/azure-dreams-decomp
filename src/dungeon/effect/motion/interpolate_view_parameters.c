@@ -60,7 +60,7 @@ void interpolate_view_parameters(TrackedCameraWork *tracker) {
 s32 begin_view_parameter_transition(ObjectNodeHeader *unused, ObjectPosition *request_id, s32 request_value, s16 request_param) {
     GameView *state = &g_game_work.view;
     TrackedCameraWork *dispatch = (TrackedCameraWork *)&state->slot[0].unk_04;
-    void *payload_start = ((u8 *)&state->slot[0].unk_04 + 4);
+    void *payload_start = &dispatch->target_x;
     s16 saved_value;
     ObjectPosition *prev_request_id;
     s32 change_flags;

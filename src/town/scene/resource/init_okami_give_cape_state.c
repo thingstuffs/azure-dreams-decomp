@@ -27,6 +27,6 @@ void init_okami_give_cape_state(void) {
         set_script_flag_bit(F_sbs32_pad06);
         set_script_flag_bit(F_okami_give_cape);
         clear_script_flag_bit(F_sbs32_pad25);
-        town_scene_root->position->default_script = &bar_okami_give_cape_event;
+        town_scene_root->position->default_script = bar_okami_give_cape_event;
     }
 }

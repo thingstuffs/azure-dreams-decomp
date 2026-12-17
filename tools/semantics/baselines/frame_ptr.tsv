@@ -1,0 +1,72 @@
+# frame_ptr baseline: open sites keyed by file, function, expression; lines are informational
+file	function	expression	verdict	kind	sites	lines
+src/dungeon/actor/ability_eligibility.c	choose_usable_ability_or_attack	( u8 * ) item_action_definitions + offset	unknown	global	1	255
+src/dungeon/effect/motion/update_nine_effect_launcher.c	create_nine_linked_effects	( unsigned long ) linked_homing_part_parent_indices + object_index	unknown	global	1	1228
+src/dungeon/effect/particle/advance_object_spawning_displays_high.c	spawn_free_slot_display_effect	( u8 * ) & rect_table + rect_offset	unknown	local	1	100
+src/dungeon/effect/particle/create_display_spawner_effect.c	spawn_free_slot_display_effect	( u8 * ) & rect_table + rect_offset	unknown	local	1	101
+src/dungeon/effect/particle/fade_effect_sprite_to_black.c	update_ranged_projectile_spell	( u8 * ) dir_step_y + direction_offset	unknown	global	1	130
+src/dungeon/effect/particle/impact.c	func_80025CE8	( u8 * ) & D_80028630 + 0x79D0	outside	global	1	1221
+src/dungeon/effect/particle/propagate_target_flags_effect.c	create_timed_rectangle_effect	( u8 * ) & slot_rects + rect_offset	unknown	local	1	616
+src/dungeon/effect/particle/update_timed_sprite_effect.c	draw_animated_projectile_quads	( u8 * ) & render_state -> draw_buffer -> orderTag [ GPU_ORDER_DEPTH_BASE ] + ot_offset	unknown	member	3	353,355,356
+src/dungeon/effect/screen/menu.c	create_timed_model_effect	( unsigned long ) & shared_effect_ellipse_parameters - 0x3C	outside	global	1	420
+src/dungeon/effect/screen/menu.c	draw_textured_ellipse_segments	( ( u8 * ) ( & g_game_work ) ) - 0x3160	outside	global	1	143
+src/dungeon/effect/sprite/offset_parent.c	project_linked_vertical_point_quads	( u8 * ) & table_state -> orderTag [ GPU_ORDER_DEPTH_BASE ] + table_offset	unknown	member	3	92,95,96
+src/dungeon/func_8100E664.c	restore_bank_actor_callback	( u8 * ) dir_step_x + return_step_offset	unknown	global	1	349
+src/dungeon/func_8100E664.c	restore_bank_actor_callback	( u8 * ) dir_step_y + return_step_offset	unknown	global	1	350
+src/dungeon/item/create_positioned_view_marker.c	move_actor_beside_player	( s16 * ) & offsets + direction * 2	unknown	local	1	1126
+src/dungeon/item/load_monster_resource_data.c	load_monster_code_module	( u32 ) monster_slot_g_module_base - ( entry -> cache_index * 0x6000 )	unknown	global	1	89
+src/dungeon/item/load_monster_resource_data.c	load_monster_code_module	( u32 ) monster_slot_g_module_base - ( slot_base << 13 )	unknown	global	1	57
+src/dungeon/level/find_first_free_map_entry.c	find_first_free_map_entry	& D_800E0000 + 0x3648	outside	global	1	12
+src/dungeon/level/setup.c	clear_dungeon_state_bytes	( u8 * ) & dungeon_actor_ring_anchor + 0x24	outside	global	1	656
+src/dungeon/level/setup.c	initialize_floor_generation_state	( u8 * ) generation_cells - 0x9C14	outside	global	1	106
+src/dungeon/level/spawn.c	build_cumulative_item_weights	( u8 * ) item_category_groups + ( ( category_index << 3 ) + ( category_index << 1 ) ) * 2	unknown	global	1	362
+src/dungeon/menu/cache_familiar_slot_status.c	<global>	( ( SpritePartCommand * ) score_sprite_initial_value ) [ 1 ]	unknown	global	1	9
+src/dungeon/menu/callback_position_updates_g00373.c	move_value_toward_target	( u8 * ) dungeon_menu_slot_callbacks + ( flags & 2 )	unknown	global	1	21
+src/dungeon/menu/panel.c	update_fading_effect_scale	( u8 * ) effect -> slots - ( u8 * ) effect	unknown	member	1	462
+src/dungeon/menu/select.c	update_selection_menu_controller	( unsigned long ) & dungeon_actor_ring_anchor -> unk_AC . address + source_slot * sizeof ( dungeon_actor_ring_anchor -> unk_AC )	unknown	member	1	863
+src/dungeon/modules/ovl_cb9000.c	update_block_replacement_slot_f	( s32 * ) & block_slot_f_replacement_effect_offsets + ( s16 ) effect_index	unknown	global	1	2309
+src/dungeon/modules/ovl_cc5000.c	update_block_replacement_slot_d	( s32 * ) & block_slot_d_replacement_effect_offsets + ( s16 ) effect_index	unknown	global	1	2309
+src/dungeon/modules/ovl_ccb000.c	update_block_replacement_slot_c	( s32 * ) & block_slot_c_replacement_effect_offsets + ( s16 ) effect_index	unknown	global	1	2305
+src/dungeon/modules/ovl_cd7000.c	update_block_replacement_slot_a	( s32 * ) & block_slot_a_replacement_effect_offsets + ( s16 ) effect_index	unknown	global	1	2306
+src/dungeon/monster/arachne/arachne.c	build_animated_spherical_wireframe	( s8 * ) vertices + ( ( ( meridian + 1 ) * 6 ) + vertex_base_or_offset )	unknown	local	1	2467
+src/dungeon/monster/arachne/arachne.c	build_animated_spherical_wireframe	( s8 * ) vertices + ( ( meridian * 6 ) + vertex_base_or_offset )	unknown	local	1	2477
+src/dungeon/monster/arachne/arachne.c	build_animated_spherical_wireframe	( s8 * ) vertices + ( sector_offset + ( ( segment_index + 1 ) * 0x24 ) )	unknown	local	1	2420
+src/dungeon/monster/arachne/arachne.c	build_animated_spherical_wireframe	( s8 * ) vertices + ( sector_offset + ( segment_index * 0x24 ) )	unknown	local	1	2424
+src/dungeon/monster/arachne/arachne.c	build_animated_spherical_wireframe	( s8 * ) vertices + vertex_base_or_offset	unknown	local	1	2472
+src/dungeon/monster/flame/flame_actions.c	advance_flame_transition	( ( u8 * ) & flame_transition_object ) [ - 4 ]	outside	global	1	2659
+src/dungeon/monster/flame/flame_actions.c	advance_flame_transition	( u32 * ) flame_transition_effect_offsets - 2	outside	global	1	2666
+src/dungeon/monster/flame/flame_actions.c	advance_flame_transition	( u8 * ) & flame_transition_object - 4	outside	global	1	2666
+src/dungeon/monster/garuda/update_garuda_actor.c	update_garuda_actor	( ( u8 * ) ( & g_dungeon_status ) ) - 0x238	outside	global	1	89
+src/dungeon/monster/garuda/update_garuda_paired_move.c	update_garuda_paired_move	( u8 * ) dir_step_x + return_step_offset	unknown	global	1	332
+src/dungeon/monster/garuda/update_garuda_paired_move.c	update_garuda_paired_move	( u8 * ) dir_step_y + return_step_offset	unknown	global	1	333
+src/dungeon/monster/ghosh/get_y_step.c	advance_actor_path	( u8 * ) & reference_tile_position_alias - 0x24	outside	global	2	153,158
+src/dungeon/monster/golem/scan_forward_tiles_for_target.c	scan_forward_tiles_for_target	( u8 * ) dir_step_x + direction_offset	unknown	global	2	62,72
+src/dungeon/monster/golem/scan_forward_tiles_for_target.c	scan_forward_tiles_for_target	( u8 * ) dir_step_y + direction_offset	unknown	global	1	84
+src/dungeon/monster/griffon/update_griffon_actor_behavior.c	advance_griffon_attack	( u8 * ) & dir_step_y + ( direction_offset & 0xE )	unknown	global	1	1178
+src/dungeon/monster/griffon/update_griffon_actor_behavior.c	advance_griffon_replacement	( ( u8 * ) griffon_transition_sprite_source ) [ - 4 ]	outside	global	1	2085
+src/dungeon/monster/griffon/update_griffon_actor_behavior.c	advance_griffon_replacement	( u32 * ) griffon_cd_effect_resource_offsets - 2	outside	global	1	2094
+src/dungeon/monster/griffon/update_griffon_actor_behavior.c	advance_griffon_replacement	( u8 * ) griffon_transition_sprite_source - 4	outside	global	1	2094
+src/dungeon/monster/hikewne/advance_item_use_and_cleanup.c	advance_item_use_and_cleanup	( u32 ) hikewne_frame_set_17 - 8	outside	global	2	319,322
+src/dungeon/monster/ifrit/divide_tex.c	render_linked_textured_strips	( u8 * ) & context -> orderTag [ 16 ] + ot_offset	unknown	member	1	299
+src/dungeon/monster/ifrit/divide_tex.c	render_linked_textured_strips	( u8 * ) & context2 -> orderTag [ 16 ] + ot_offset	unknown	member	2	301,302
+src/dungeon/monster/ifrit/divide_tex.c	render_linked_textured_strips	( u8 * ) & storage + i * 2 - 0x10	unknown	local	1	220
+src/dungeon/monster/picket/update_picket_dash_and_retreat.c	update_picket_dash_and_retreat	( ( u8 * ) ( & reference_tile_object ) ) + 0x3A8	outside	global	1	86
+src/dungeon/monster/pulunpa/choose_heading_and_advance_actor.c	choose_heading_and_advance_actor	( u8 * ) & reference_tile_position_alias - 0x24	outside	global	1	110
+src/dungeon/monster/tyrant/choose_tyrant_move_direction.c	choose_tyrant_move_direction	( u8 * ) & reference_tile_position_alias - 0x24	outside	global	3	106,112,163
+src/dungeon/player/begin_familiar_command_selection.c	begin_familiar_command_selection	( u8 * ) & player -> actor . unk_AC . address + slot_offset	unknown	member	1	26
+src/engine/audio/sequence/start_channel_voice.c	start_voice_on_channel	( u8 * ) bank_data -> programs + program_offset	unknown	member	1	64
+src/engine/node/unlink_node.c	unlink_node	( u8 * ) registered_draw_objects + 0x80	outside	global	1	15
+src/frontend/card/service/process_selection.c	process_selection	( s32 * ) D_800A0000 - 1820	outside	global	1	35
+src/main/func_8000E68C.c	card_boot_debounce_card_status_events	( s8 * ) & card_filtered_status + count_offset	unknown	global	1	50
+src/main/func_8000E68C.c	card_boot_debounce_card_status_events	( s8 * ) & card_last_status + count_offset	unknown	global	1	52
+src/slus/w_8003F2A4.c	update_cd_queue_head_entry	& runtime_saved_state_byte_04_alias + 4	outside	global	1	24
+src/town/minigame/fill_eligible_negative_slots.c	fill_eligible_negative_slots	( u8 * ) & record -> finishers [ 0 ] - ( u8 * ) record	unknown	member	1	18
+src/town/minigame/update_keima_minigame.c	update_race_track_minigame	( unsigned long ) game -> runner_zone - ( unsigned long ) game	unknown	member	1	149
+src/town/scene/award_next_unearned_milestone_second.c	award_next_unearned_milestone	( u8 * ) milestone_flag_ids + 0x708	outside	global	1	76
+src/town/scene/award_next_unearned_milestone_second.c	award_next_unearned_milestone	( u8 * ) milestone_response_table - 0x14	outside	global	1	43
+src/town/scene/flags/set_current_entry_script_flag.c	set_current_entry_script_flag	( unsigned long ) D_80020000 - 0x3C90	outside	global	1	14
+src/town/scene/options.c	update_enabled_event_cells	( u8 * ) grandpa_house_event_cell_group_slots + count_offset	unknown	global	1	68
+src/town/scene/service/run_scene_service_230_by_index.c	run_scene_service_230_by_index	( s8 * ) & D_800179FC + scene_selection_index * 4	unknown	global	1	13
+src/town/scene/update_slot_machine.c	update_slot_machine	( unsigned long ) self -> reels - ( unsigned long ) self	unknown	member	1	227
+src/town/shop/object/ease_paired_objects_to_presets.c	ease_paired_objects_to_presets	( ( u8 * ) coords ) + coord_offset	unknown	local	1	50
+src/town/shop/write_choice_template_value.c	write_choice_template_value	( ( s32 * ) values . bytes ) [ entry_index - 2 ]	outside	local-part	1	14

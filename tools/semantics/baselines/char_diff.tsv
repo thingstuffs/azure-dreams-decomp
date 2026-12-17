@@ -1,0 +1,4 @@
+# char_diff baseline: open sites keyed by file, function; lines are informational
+# compiler: Ubuntu clang version 18.1.3 (1ubuntu1)
+file	function	sites	lines
+src/town/system/actor_display_resource.c	compile-failure	1	

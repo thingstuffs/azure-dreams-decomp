@@ -39,6 +39,7 @@
     "-Wimplicit-function-declaration",
     "-Warray-bounds",
     "-Wsizeof-pointer-memaccess",
+    "-Wsequence-point",
     "-fdiagnostics-color=never",
     "-fdiagnostics-show-option",
     "-fmessage-length=0",
@@ -55,7 +56,8 @@
     "-Wincompatible-pointer-types": 590,
     "-Wimplicit-function-declaration": 6,
     "-Warray-bounds": 0,
-    "-Wsizeof-pointer-memaccess": 0
+    "-Wsizeof-pointer-memaccess": 0,
+    "-Wsequence-point": 0
   },
   "by_subsystem": {
     "dungeon": {
@@ -69,7 +71,8 @@
       "-Wincompatible-pointer-types": 308,
       "-Wimplicit-function-declaration": 3,
       "-Warray-bounds": 0,
-      "-Wsizeof-pointer-memaccess": 0
+      "-Wsizeof-pointer-memaccess": 0,
+      "-Wsequence-point": 0
     },
     "engine": {
       "-Wint-conversion": 19,
@@ -82,7 +85,8 @@
       "-Wincompatible-pointer-types": 66,
       "-Wimplicit-function-declaration": 0,
       "-Warray-bounds": 0,
-      "-Wsizeof-pointer-memaccess": 0
+      "-Wsizeof-pointer-memaccess": 0,
+      "-Wsequence-point": 0
     },
     "frontend": {
       "-Wint-conversion": 20,
@@ -95,7 +99,8 @@
       "-Wincompatible-pointer-types": 15,
       "-Wimplicit-function-declaration": 0,
       "-Warray-bounds": 0,
-      "-Wsizeof-pointer-memaccess": 0
+      "-Wsizeof-pointer-memaccess": 0,
+      "-Wsequence-point": 0
     },
     "main": {
       "-Wint-conversion": 0,
@@ -108,7 +113,8 @@
       "-Wincompatible-pointer-types": 1,
       "-Wimplicit-function-declaration": 0,
       "-Warray-bounds": 0,
-      "-Wsizeof-pointer-memaccess": 0
+      "-Wsizeof-pointer-memaccess": 0,
+      "-Wsequence-point": 0
     },
     "movie": {
       "-Wint-conversion": 1,
@@ -121,7 +127,8 @@
       "-Wincompatible-pointer-types": 1,
       "-Wimplicit-function-declaration": 0,
       "-Warray-bounds": 0,
-      "-Wsizeof-pointer-memaccess": 0
+      "-Wsizeof-pointer-memaccess": 0,
+      "-Wsequence-point": 0
     },
     "ovmovie": {
       "-Wint-conversion": 0,
@@ -134,7 +141,8 @@
       "-Wincompatible-pointer-types": 1,
       "-Wimplicit-function-declaration": 0,
       "-Warray-bounds": 0,
-      "-Wsizeof-pointer-memaccess": 0
+      "-Wsizeof-pointer-memaccess": 0,
+      "-Wsequence-point": 0
     },
     "shared": {
       "-Wint-conversion": 0,
@@ -147,7 +155,8 @@
       "-Wincompatible-pointer-types": 1,
       "-Wimplicit-function-declaration": 0,
       "-Warray-bounds": 0,
-      "-Wsizeof-pointer-memaccess": 0
+      "-Wsizeof-pointer-memaccess": 0,
+      "-Wsequence-point": 0
     },
     "slus": {
       "-Wint-conversion": 3,
@@ -160,7 +169,8 @@
       "-Wincompatible-pointer-types": 2,
       "-Wimplicit-function-declaration": 0,
       "-Warray-bounds": 0,
-      "-Wsizeof-pointer-memaccess": 0
+      "-Wsizeof-pointer-memaccess": 0,
+      "-Wsequence-point": 0
     },
     "town": {
       "-Wint-conversion": 169,
@@ -173,7 +183,8 @@
       "-Wincompatible-pointer-types": 195,
       "-Wimplicit-function-declaration": 3,
       "-Warray-bounds": 0,
-      "-Wsizeof-pointer-memaccess": 0
+      "-Wsizeof-pointer-memaccess": 0,
+      "-Wsequence-point": 0
     }
   },
   "by_mode": {
@@ -188,7 +199,8 @@
       "-Wincompatible-pointer-types": 590,
       "-Wimplicit-function-declaration": 6,
       "-Warray-bounds": 0,
-      "-Wsizeof-pointer-memaccess": 0
+      "-Wsizeof-pointer-memaccess": 0,
+      "-Wsequence-point": 0
     },
     "m64": {
       "-Wint-conversion": 446,
@@ -201,7 +213,8 @@
       "-Wincompatible-pointer-types": 590,
       "-Wimplicit-function-declaration": 6,
       "-Warray-bounds": 0,
-      "-Wsizeof-pointer-memaccess": 0
+      "-Wsizeof-pointer-memaccess": 0,
+      "-Wsequence-point": 0
     }
   },
   "normalized_findings": 2071,

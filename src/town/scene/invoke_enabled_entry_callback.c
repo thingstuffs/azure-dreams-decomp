@@ -21,7 +21,6 @@ void invoke_enabled_entry_callback(s32 slot_id)
     s32 x;
     s32 y;
 
-    0 >> 0;
     entry_index = scene_callback_entry_indices[slot_id];
     if (entry_index != 0x1C) {
         u8 *entries = scene_callback_coordinate_entries;

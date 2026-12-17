@@ -23,7 +23,7 @@ from decoded_images import rows as decoded_rows
 WARNINGS = (
     'int-conversion', 'pointer-to-int-cast', 'int-to-pointer-cast', 'return-type',
     'shadow', 'uninitialized', 'maybe-uninitialized', 'incompatible-pointer-types',
-    'implicit-function-declaration', 'array-bounds', 'sizeof-pointer-memaccess',
+    'implicit-function-declaration', 'array-bounds', 'sizeof-pointer-memaccess', 'sequence-point',
 )
 MODES = ('m32', 'm64')
 PHASES = ('syntax', 'flow')
