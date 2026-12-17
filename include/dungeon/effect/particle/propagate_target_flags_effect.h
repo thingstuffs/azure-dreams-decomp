@@ -7,6 +7,7 @@ struct ObjectPosition;
 #include "shared/dungeon_effect_views.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/sprite_part_command.h"
+#include "shared/vector.h"
 #include "modules/dungeon_native_abi.h"
 
 /* Motion and lifetime fields shared by lingering terrain-colliding sprites. */
@@ -80,12 +81,8 @@ typedef struct TimedRectangleChildBody {
     StagedRectangleSpriteBody *owner;
 } TimedRectangleChildBody;
 typedef struct {
-    s16 x;
-    s16 y;
-} OffsetPair;
-typedef struct {
-    OffsetPair p[8];
-} OffsetTable;
+    SignedPair16 p[8];
+} StagedParticleDirectionTable;
 typedef struct StagedParticleSpell {
     SpellEffectHeader spell;
     s16 x;
@@ -104,7 +101,7 @@ typedef struct StagedParticleSpell {
     u8 pad28[4];
     u16 counter;
 } StagedParticleSpell;
-typedef union NativeOffsets58 { s16 pairs[8][2]; LocalPoints raw; OffsetTable signed_pairs; } NativeOffsets58;
+typedef union NativeOffsets58 { s16 pairs[8][2]; LocalPoints raw; StagedParticleDirectionTable signed_pairs; } NativeOffsets58;
 extern const NativeOffsets58 target_effect_direction_steps;
 extern const RectTable target_particle_texture_rects;
 extern s16 particle_activity;

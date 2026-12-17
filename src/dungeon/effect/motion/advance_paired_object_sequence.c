@@ -428,7 +428,7 @@ case 4:
         object_index_m = 0;
         restore_scene = &g_game_work;
         row_x = dir_step_x;
-loop_7:
+update_familiar_slot:
         familiar = (&sequence->unk_AC.address)[object_index_m];
         if (familiar != 0) {
             s32 index;
@@ -455,7 +455,7 @@ loop_7:
         }
         object_index_m++;
         if (object_index_m < 2)
-            goto loop_7;
+            goto update_familiar_slot;
         coord_delta = 64;
         state = sequence->action_phase;
         sequence->action_timer = coord_delta;

@@ -27,7 +27,6 @@
 s32 try_apply_action_by_chance(void *actor, s32 chance, s32 action);
 
 /* Set by the spell and by its child callbacks while they run; the spell retires once it stays clear. */
-extern DungeonParameters pulsing_bolt_ellipse_parameters;
 #include "dungeon/effect.h"
 
 void (*const dungeon_1912800_entry)(TravelingSpellBody *, ObjectPosition *, SpriteFrameState *) =

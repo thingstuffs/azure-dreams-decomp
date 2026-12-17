@@ -430,14 +430,14 @@ void update_chasing_star_effect(ChasingStarMotionBody *star_body, ObjectPosition
         s32 rv;
 
         loop_count = 0;
-        loop_0:
+        spawn_jittered_star_point:
         rv = rand();
         node_or_body = NODE_HEADER(star_body);
         point_color = 0xC0C0C0;
         a3v = (rv & 0xFF) | 0x80;
         create_jittered_terrain_seeking_point(node_or_body, star_body->direction, point_color, a3v, 0, 0, 0);
         loop_count += 1;
-         if (loop_count < 4) goto loop_0;
+         if (loop_count < 4) goto spawn_jittered_star_point;
         if ((check_adjacent_tile_height_clearance(pos->x.w.i, pos->y.w.i,
                            pos->z.w.i, star_body->target) << 0x10) != 0) {
             star_body->spell_state->child_finished = 1;
@@ -787,7 +787,6 @@ void update_chasing_star_effect(ChasingStarMotionBody *star_body, ObjectPosition
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
 
-extern SpritePartTexture chasing_star_sprite_commands_template;
 
 /* Spawns and follows an entity effect, then completes its delayed cleanup. */
 void follow_entity_effect_and_cleanup(ChasingStarSpellBody *state, ObjectPosition *position, SpriteFrameState *graphic)

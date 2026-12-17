@@ -51,7 +51,7 @@ typedef struct DampedParticleBurstBody {
     u8 pad_0E[0x2];
     s16 remaining_ticks;
     u8 pad_12[0xA];
-    s16 unk_1C;
+    s16 skip_action_release;
 } DampedParticleBurstBody;
 
 /* The central effect creator places this state at object +0x20. The item

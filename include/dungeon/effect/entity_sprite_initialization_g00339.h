@@ -14,7 +14,6 @@ struct SpriteFrameState;
 #include "shared/slus_callbacks.h"
 #include "shared/object_node.h"
 
-typedef s32 M2C_UNK;
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/player/object/set_record_integer_tile_center_api.h"

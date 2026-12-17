@@ -12,21 +12,6 @@ struct ObjectNodeHeader;
 #include "dungeon/effect/spell_effect.h"
 #include "sdk/libgte.h"
 #include "dungeon/effect/particle/display_copy_records.h"
-typedef struct {
-    u8 pad0[6];
-    s16 field6;
-    void *ptr8;
-    u8 byteC;
-    u8 byteD;
-    u8 byteE;
-    u8 padF;
-    s16 field10;
-    u8 pad12[2];
-    u16 flags14;
-    u8 pad16[6];
-    s16 field1C;
-    s16 field1E;
-} Part;
 typedef struct RotatingCountdownSpriteBody {
     u8 pad_00[0x2A];
     s16 ticks_remaining;

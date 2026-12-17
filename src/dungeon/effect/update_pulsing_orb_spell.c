@@ -28,7 +28,6 @@
 s32 try_apply_action_by_chance(void *actor, s32 chance, s32 action);
 
 /* The ellipse parameter block is local to the selector 37 bank. */
-extern DungeonParameters pulsing_orb_ellipse_parameters;
 /* The absolute operand at DUNGEON +0x190e704 selects the fading child texture. */
 #include "dungeon/effect.h"
 /* The absolute operand at DUNGEON +0x190e590 selects the ramp child textures. */

@@ -266,27 +266,12 @@ typedef struct WarpTrailMotion {
     s16 phase;
 } WarpTrailMotion;
 
-typedef struct Position {
-    u8 pad0[2];
-    s16 x;
-    u8 pad4[2];
-    s16 y;
-    u8 pad8[2];
-    s16 z;
-    u8 padC[2];
-    s16 next_x;
-    u8 pad10[2];
-    s16 next_y;
-    u8 pad14[2];
-    s16 next_z;
-} Position;
-
 #include "dungeon/player/actor_sprite_sources.h"
 
 extern void spawn_blinking_sprite_flash(s16, s16, s16);
 
 /* Per trail sprite: pick a point by the player's facing, ease this sprite to it, fade out and fire the arrival effects. */
-void run_warp_cutscene(WarpTrailMotion *motion, Position *position, u8 *color)
+void run_warp_cutscene(WarpTrailMotion *motion, ObjectPosition *position, SpriteFrameState *color)
 {
     SVECTOR delta;
     SVECTOR base;
@@ -319,33 +304,33 @@ void run_warp_cutscene(WarpTrailMotion *motion, Position *position, u8 *color)
         motion->state++;
 
     case 1:
-        position->next_x +=
+        position->velocity_x.w.i +=
             (motion->current_x +
              ((motion->target_x - motion->current_x) / 8) *
                      (motion->phase + 1) -
-             position->next_x) /
+             position->velocity_x.w.i) /
             motion->timer;
 
-        position->next_y +=
+        position->velocity_y.w.i +=
             (motion->current_y +
              ((motion->target_y - motion->current_y) / 8) *
                      (motion->phase + 1) -
-             position->next_y) /
+             position->velocity_y.w.i) /
             motion->timer;
 
-        position->next_z +=
+        position->velocity_z.w.i +=
             (motion->current_z +
              ((motion->target_z - motion->current_z) / 8) *
                      (motion->phase + 1) -
-             position->next_z) /
+             position->velocity_z.w.i) /
             motion->timer;
 
-        motion->current_x += (position->next_x - motion->current_x) >> 2;
-        position->x = motion->current_x;
-        motion->current_y += (position->next_y - motion->current_y) >> 2;
-        position->y = motion->current_y;
-        motion->current_z += (position->next_z - motion->current_z) >> 2;
-        position->z = motion->current_z;
+        motion->current_x += (position->velocity_x.w.i - motion->current_x) >> 2;
+        position->x.w.i = motion->current_x;
+        motion->current_y += (position->velocity_y.w.i - motion->current_y) >> 2;
+        position->y.w.i = motion->current_y;
+        motion->current_z += (position->velocity_z.w.i - motion->current_z) >> 2;
+        position->z.w.i = motion->current_z;
 
         motion->timer--;
         if (motion->timer > 0) {
@@ -357,13 +342,13 @@ void run_warp_cutscene(WarpTrailMotion *motion, Position *position, u8 *color)
         motion->state = final_state + 1;
         return;
     case 2:
-        color[0xD] -= color[0xD] / motion->timer;
+        color->color.c.g -= color->color.c.g / motion->timer;
         motion->timer--;
         if (motion->timer > 0) {
             return;
         }
         if (motion->phase == 0) {
-            color[0xD] = 0;
+            color->color.c.g = 0;
             motion->effect_timer = 4;
             warp_trail_spawn_counter = 0;
             motion->state++;
@@ -408,7 +393,7 @@ void run_warp_cutscene(WarpTrailMotion *motion, Position *position, u8 *color)
 void *spawn_nine_warp_trail_sprites(ObjectPosition *src)
 {
     s32 i;
-    void (*handler)(WarpTrailMotion *, Position *, u8 *);
+    void (*handler)(WarpTrailMotion *, ObjectPosition *, SpriteFrameState *);
     u8 *sub_handler;
     register s32 last_index;
     ObjectNodeHeader *obj;
@@ -1273,22 +1258,12 @@ void fade_warp_color_by_quarter(void *record, ObjectPosition *unused, SpriteFram
 
 
 
-typedef struct Coord {
-    s16 unk0;
-    s16 x;
-    s16 unk4;
-    s16 y;
-    s16 unk8;
-    s16 z;
-} Coord;
-
 /* Body of the trail sprite node: only the word at +0x30 is written. */
 typedef struct WarpTrailSpriteBody {
     u8 pad_00[0x30];
     s16 unk_30;
 } WarpTrailSpriteBody;
 
-extern Coord warp_motion_target;
 
 
 /* Spawns an effect actor or builds a curved trail toward the saved position. */

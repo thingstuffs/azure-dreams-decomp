@@ -12,16 +12,6 @@
 
 #include "shared/sprite_frame_state.h"
 
-/* The creator saves the color at +0. The update fades it into the word drawn at +8. */
-typedef struct DecayingPointBody {
-    SpriteColor initial;
-    SpriteColor faded;
-    SpriteColor display;
-    u8 pad_0C[0x26];
-    s16 ticks_left;
-    s16 lifetime;
-} DecayingPointBody;
-
 /* Functions defined in this translation unit. */
 void create_offset_sprite_effect(ObjectNodeHeader *parent, s32 state_value, s16 x_offset, s16 y_offset, s32 z_offset, s32 motion_scale);
 void update_expiring_sprite_effect(RadialEffectSegmentBody *effect, ObjectPosition *size_state);

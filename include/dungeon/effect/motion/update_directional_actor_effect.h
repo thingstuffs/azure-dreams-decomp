@@ -25,8 +25,7 @@ void create_spiral_spawner(ObjectNodeHeader *, s16, s16, ActorRecord *);
 #include "dungeon/effect/screen.h"
 #include "sdk/libgte.h"
 #include "shared/sprite_part_command.h"
-extern struct DungeonParameters shared_effect_ellipse_parameters;
-extern u8 linked_mesh_processor_address[];
+#include "dungeon/effect/mesh/linked_mesh_processor.h"
 extern u8 directional_actor_effect_ellipse_parameters[];
 extern SpritePartCommand directional_effect_sprite_data[];
 extern s16 spiral_effect_stop_flag;

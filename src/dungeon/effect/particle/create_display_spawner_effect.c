@@ -182,7 +182,6 @@ void create_display_spawner_effect(SpellEffectHeader *parent, ObjectPosition *un
     }
 }
 
-typedef struct PackedResource { u32 words[3]; } __attribute__((packed)) PackedResource;
 /* Object-system views recovered from all six allocation paths. */
 typedef union TransitionResource {
     PackedResource packed;
@@ -229,11 +228,6 @@ void fade_primitive_effect(TransitionParticlePayload *particle, ObjectPosition *
 #include "shared/dungeon_status.h"
 #include "dungeon/effect/spell_effect.h"
 
-typedef struct PaletteControl {
-    u8 reserved_00[0x10];
-    u8 low_r, low_g, low_b, reserved_13;
-    u8 high_r, high_g, high_b;
-} PaletteControl;
 #define TINT_NEUTRAL 0x808080
 #define TINT_FLASH_BRIGHT 0x80E080
 #define TINT_FLASH_DIM 0x709070
@@ -251,8 +245,6 @@ enum TransitionPhase {
     PHASE_FINISH
 };
 
-extern PackedResource linked_particle_resource_template, linked_particle_alt_resource_template;
-extern PaletteControl ellipse_palette_channel_limits;
 extern u16 D_80082E94;
 
 #include "dungeon/effect/screen.h"

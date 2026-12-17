@@ -19,4 +19,6 @@ typedef struct ShuffledSpriteClearBody {
     struct S_func_8190B2D0_0 *parent;
 } ShuffledSpriteClearBody;
 
+extern SpritePartTexture rising_capture_child_source;
+
 #endif

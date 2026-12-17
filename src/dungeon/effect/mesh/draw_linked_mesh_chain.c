@@ -4,12 +4,13 @@
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/effect.h"
+#include "dungeon/item/effect.h"
 
 /*
  * Transforms and queues each linked mesh using its payload kind, follows the chain headers, and
  * returns zero at the end.
  */
-s32 draw_linked_mesh_chain(void *body, ObjectPosition *value, SpriteFrameState *payload) {
+s32 draw_linked_mesh_chain(OrbitingTeleportEffectBody *body, ObjectPosition *value, SpriteFrameState *payload) {
     ObjectNodeHeader *next;
     do {
         transform_mesh_and_append_draw_packets(body, value, payload, payload->depth_bias);

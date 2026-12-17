@@ -13,7 +13,7 @@
 
 
 
-extern Table32 beldo_direction_steps;
+#include "dungeon/effect/sprite/beldo_pulse_data.h"
 
 
 

@@ -43,14 +43,14 @@ typedef struct Row_819A0FC0_S_func_819A0FC0_1 {
     s8 unk_0E;
 } Row_819A0FC0_S_func_819A0FC0_1;
 
-/* The steps are shifted into velocity words. The last three Y steps store -1 as 0xFFFF. */
-typedef struct {
+/* Eight-way direction with Y stored as an unsigned halfword and used in wraparound arithmetic. */
+typedef struct OctantStep {
     s16 x;
     u16 y;
-} Row_819A1450_LocalEntry;
+} OctantStep;
 
 typedef struct {
-    Row_819A1450_LocalEntry entries[8];
+    OctantStep entries[8];
 } SpriteDirectionSteps;
 
 typedef struct EntityEffectSequencePrefix {
@@ -90,13 +90,8 @@ typedef struct Row_819A1654_Entity {
     s16 base[3];
 } Row_819A1654_Entity;
 
-typedef struct TrailOctantOffset {
-    s16 x;
-    u16 y;
-} TrailOctantOffset;
-
 typedef struct TrailOctantTable {
-    TrailOctantOffset point[8];
+    OctantStep point[8];
 } TrailOctantTable;
 
 /* Advance the entity effect sequence, spawning particles and trails before cleanup. */

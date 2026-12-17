@@ -10,6 +10,7 @@
 #include "shared/gpu_packets.h"
 #include "dungeon/effect/rotating_quad.h"
 #include "sdk/libgpu_types.h"
+#include "engine/graphics/sprite_scratch.h"
 
 ObjectNodeHeader *create_mesh_fade_effect(ObjectPosition *, SpriteFrameState *);
 void *create_offset_particle_emitter(ObjectPosition *, s16, s16, s16, ObjectNodeHeader *);
@@ -37,6 +38,9 @@ extern u8 D_80026474[];
 struct RadialColorEffectBody;
 void create_radial_effect_from_source(struct RadialColorEffectBody *, ObjectPosition *);
 s32 queue_glow_grid_quads(void);
+
+/* Row beginning sixteen points into staged_glow_data. */
+extern PackedQuadVertex staged_glow_lower_row_vertices[];
 
 
 extern u8 dungeon_magic_reflect_gained_tail_message[9];

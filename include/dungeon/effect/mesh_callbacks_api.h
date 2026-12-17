@@ -8,6 +8,7 @@ struct ObjectPosition;
 struct PointRecord;
 struct SpriteFrameState;
 s32 draw_linked_brightness_points(struct PointRecord *start_node, struct ObjectPosition *start_coords);
-int draw_linked_mesh_chain(void *body, struct ObjectPosition *value, struct SpriteFrameState *payload);
+struct OrbitingTeleportEffectBody;
+int draw_linked_mesh_chain(struct OrbitingTeleportEffectBody *body, struct ObjectPosition *value, struct SpriteFrameState *payload);
 
 #endif

@@ -15,9 +15,9 @@ typedef struct {
     u16 lifetime;
     s16 acceleration_step;
     u8 pad_12[2];
-    s16 red;
-    s16 green;
-    s16 blue;
+    s16 red_step;
+    s16 green_step;
+    s16 blue_step;
 } OppositeOffsetEffectBody;
 
 

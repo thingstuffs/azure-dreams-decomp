@@ -26,4 +26,11 @@ typedef struct BallisticTileFragmentBody {
     s16 ticks_left;
 } BallisticTileFragmentBody;
 
+struct ObjectPosition;
+struct SpriteFrameState;
+s32 draw_linked_object_chain(BallisticTileFragmentBody *payload, struct ObjectPosition *position,
+                            struct SpriteFrameState *sprite);
+
+extern u8 terrain_effect_height_steps[][8];
+
 #endif

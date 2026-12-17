@@ -10,7 +10,7 @@
 #include "dungeon/item.h"
 
 #include "modules/dungeon_ovl_7f43f800_p01.h"
-extern u8 uboat_aura_cancel_frames[];
+#include "dungeon/effect/sprite/fading_entries.h"
 
 /* Updates entity appearance, position, and facing from its owner and effect state. */
 void update_owner_sprite_facing(OwnerFacingEffectBody *owner_data, ObjectPosition *position_data, SpriteFrameState *entity)

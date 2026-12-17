@@ -7,14 +7,11 @@
 #include "engine/runtime.h"
 #include "engine/node.h"
 #include "dungeon/effect/sprite.h"
+#include "dungeon/effect/sprite/fixed_tile_resources.h"
 #include "engine/scene.h"
-
-typedef s32 M2C_UNK;
 
 
  /* overlays/dungeon/first_pass_matched/func_80D403A8.c */
-extern M2C_UNK fixed_tile_effect_resource_desc;
-extern M2C_UNK fixed_tile_effect_sprite_commands;
 
 /* Conditionally creates and initializes a type 0x12 object. */
 void create_fixed_tile_effect_if_available(void) {
@@ -35,7 +32,7 @@ void create_fixed_tile_effect_if_available(void) {
             animation = object->sprite;
             animation->scale_y = 0x1000;
             animation->scale_x = 0x1000;
-            animation->source = &fixed_tile_effect_sprite_commands;
+            animation->source = fixed_tile_effect_sprite_commands;
             animation->tpage_abr = 0x20;
             animation->flags = 0xC;
             animation->depth_bias = 6;

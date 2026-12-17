@@ -4,7 +4,7 @@
 #include "sdk/libgte.h"
 #include "dungeon/effect/sprite.h"
 
-extern u8 beldo_pulse_fade_trigger;
+#include "dungeon/effect/sprite/beldo_pulse_data.h"
 
 /* Pulses the actor color, then fades it out and marks completion. */
 void update_pulsing_actor_color(FixedTileEffectIfAvailableBody *state_data, ObjectPosition *unused, SpriteFrameState *actor_data) {

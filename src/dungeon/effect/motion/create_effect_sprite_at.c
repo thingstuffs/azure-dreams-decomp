@@ -10,7 +10,6 @@
 #include "dungeon/effect/spell_effect.h"
 #include "slus.h"
 
-typedef s32 M2C_UNK;
 
    /* arg0 in create_effect_sprite_at */
 

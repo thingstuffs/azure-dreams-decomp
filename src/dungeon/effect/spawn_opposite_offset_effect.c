@@ -56,9 +56,9 @@ void spawn_opposite_offset_effect(void *source_data, u32 direction_bits) {
         sprite->scale_x = 0x1000;
         sprite->tpage_abr = 0x60;
         sprite->flags |= 0xC;
-        effect_params->blue = 0x10;
-        effect_params->green = 0x10;
-        effect_params->red = 0x10;
+        effect_params->blue_step = 0x10;
+        effect_params->green_step = 0x10;
+        effect_params->red_step = 0x10;
         effect_params->lifetime = (rand() & 3) | 4;
         effect_params->acceleration_z = 0x800;
     }

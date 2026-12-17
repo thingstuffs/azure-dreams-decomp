@@ -7,7 +7,7 @@
 #include "dungeon/effect/particle.h"
 
 
-extern u8 ribbon_texture_command[];
+#include "dungeon/effect/sprite/ribbon_entries.h"
 
 /* Returns the signed 16-bit value at step/7 along the supplied delta from the start value. */
 static __inline__ s16 interpolate_value(s32 delta, s32 step, u16 start)

@@ -96,9 +96,9 @@ void spawn_randomized_radial_burst(ObjectPosition *origin)
                 sprite->clut = 0x7E80;
                 sprite->flags |= 0x10C;
                 effect_state->lifetime = (rand() & 3) | 0x10;
-                effect_state->green = 0x10;
-                effect_state->red = 0x10;
-                effect_state->blue = 8;
+                effect_state->green_step = 0x10;
+                effect_state->red_step = 0x10;
+                effect_state->blue_step = 8;
             }
             particle_index++;
             angle += angle_step;

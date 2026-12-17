@@ -1,6 +1,8 @@
 #include "modules/dungeon_ovl_197e800.h"
 #include "dungeon/effect/shaded_quad_scratch.h"
 #include "dungeon/level.h"
+#include "dungeon/level/generation_cell.h"
+#include "dungeon/effect/screen/menu.h"
 #include "shared/scratchpad.h"
 #include "engine/graphics/sprite_scratch.h"
 #include "shared/dungeon_height_query.h"
@@ -229,8 +231,6 @@ void update_brightening_fading_effect(BrighteningFadeBody *effect, ObjectPositio
 
 
 
-extern s32 brightening_effect_ellipse_parameters;
-extern struct DungeonParameters shared_effect_ellipse_parameters;
 
 /* Creates an object, initializes its parts, and loads its graphics. */
 void *create_brightening_fading_effect(ObjectPosition *source, ActorRecord *source_body)
@@ -319,7 +319,7 @@ void *create_settling_tile_object(s16 world_x, s16 world_y, s16 world_z, s16 coo
 {
     ObjectNodeHeader *obj;
     LitMeshSprite *mesh;
-    TerrainMapCell *cells;
+    DungeonGenerationCell *cells;
     MapGrid *map;
     SettlingTileMeshBody *coord;
     ObjectPosition *render;
@@ -334,7 +334,7 @@ void *create_settling_tile_object(s16 world_x, s16 world_y, s16 world_z, s16 coo
         cell_x = world_x / 64;
         cell_y = world_y / 64;
         cells = map->cells;
-        cell = cells[cell_x + (cell_y << map->shiftX)].face_index;
+        cell = cells[cell_x + (cell_y << map->shiftX)].kind;
         mesh->mesh_index = cell;
         if (cell == 0) {
             u16 obj_flags = obj->flags | 0x8000;
@@ -365,8 +365,6 @@ void *create_settling_tile_object(s16 world_x, s16 world_y, s16 world_z, s16 coo
     }
     return obj;
 }
-
-extern u8 terrain_effect_height_steps[][8];
 
 /* Animate nearby tile heights and fade the color, then finalize the dungeon transition. */
 void animate_tile_heights_and_transition(DungeonState *state, ObjectPosition *origin) {
@@ -957,7 +955,7 @@ void draw_depth_biased_textured_quad(s32 unused, ObjectPosition *position, Sprit
 /* Draw each payload in the linked object chain: the payload follows its node
  * header, and the header's link leads to the next object's header.
  */
-s32 draw_linked_object_chain(void *payload, ObjectPosition *position, SpriteFrameState *sprite)
+s32 draw_linked_object_chain(BallisticTileFragmentBody *payload, ObjectPosition *position, SpriteFrameState *sprite)
 {
     ObjectNodeHeader *next;
     while (1) {
@@ -1036,7 +1034,7 @@ void flag_nearby_seven_by_seven_tiles(s32 input_x, s32 center_y) {
     s16 tile_x;
     s32 signed_y;
     s32 tile_y;
-    u8 *sample_row;
+    u16 *sample_row;
     s32 world_y;
     s32 sample_y;
     u16 *sample_ptr;
@@ -1062,7 +1060,7 @@ void flag_nearby_seven_by_seven_tiles(s32 input_x, s32 center_y) {
         world_y = signed_y;
         world_y <<= 6;
         sample_y = world_y + 0x20;
-        sample_ptr = (u16 *)sample_row;
+        sample_ptr = sample_row;
         do {
             tile_sample = get_surface_height_at_coordinates((tile_x << 6) & 0xFFC0, (u16)world_y);
             map = (dungeon_actor_ring_anchor);
@@ -1089,7 +1087,7 @@ void flag_nearby_seven_by_seven_tiles(s32 input_x, s32 center_y) {
             col += 1;
             tile_x += 1;
         } while (col < 7U);
-        sample_row += 16;
+        sample_row += 8;
         row += 1;
         tile_y += 1;
     } while (row < 7U);
@@ -1130,7 +1128,7 @@ void restore_saved_map_tile_region(void)
         do {
             tile_value = *source_tile++;
             columns_copied++;
-            ((TerrainMapCell *)map->cells)[column + (row_index << map->shiftX)].height_offset = tile_value;
+            ((DungeonGenerationCell *)map->cells)[column + (row_index << map->shiftX)].value = tile_value;
             column++;
             if (columns_copied >= 7) {
                 break;
@@ -1150,7 +1148,7 @@ void *select_containing_cell_surface(s32 world_x, s32 world_y, s16 min_height) {
     u8 *vertices;
     u8 *planes;
     S_81960530_4 *best_polygon;
-    TerrainMapCell *map_entry;
+    DungeonGenerationCell *map_entry;
     S_81960530_5 *vertex;
     S_81960530_7 *plane_vertex;
     MapGrid *map_data;
@@ -1171,13 +1169,13 @@ void *select_containing_cell_surface(s32 world_x, s32 world_y, s16 min_height) {
     map_data = &g_game_work.map;
     cell_index += ((u16)world_y >> 6) << map_data->shiftX;
     scratch->query.cell_index = cell_index;
-    map_entry = (TerrainMapCell *)((long)cell_index * 6 + (unsigned long)map_data->cells);
+    map_entry = (DungeonGenerationCell *)((long)cell_index * 6 + (unsigned long)map_data->cells);
     vertices = map_data->vertices;
     planes = map_data->surface_planes;
     best_polygon = 0;
-    if (map_entry->face_index != 0) {
-        scratch->query.face_offset = -(u16)map_entry->height_offset;
-        best_polygon = (S_81960530_4 *)map_data->cell_faces[map_entry->face_index];
+    if (map_entry->kind != 0) {
+        scratch->query.face_offset = -(u16)map_entry->value;
+        best_polygon = (S_81960530_4 *)map_data->cell_faces[map_entry->kind];
         polygon = best_polygon;
         if (((S_81960530_6 *)(planes + best_polygon->unk_10 * 8))->unk_04 < -0x7FF) {
             do {
@@ -1916,7 +1914,7 @@ void interpolate_target_and_finish_transition(State *state, Target *target, Spri
 }
 
 
-extern u8 linked_mesh_processor_address[];
+#include "dungeon/effect/mesh/linked_mesh_processor.h"
 
 /* Allocates and initializes objects at the supplied position across nine slots. */
 void *allocate_nine_position_objects(ObjectPosition *position)

@@ -546,7 +546,7 @@ void update_mesh_fade_color(void *effect, ObjectPosition *unused, SpriteFrameSta
 }
 #include "shared/sprite_frame_state.h"
 
-extern u8 linked_mesh_processor_address[];
+#include "dungeon/effect/mesh/linked_mesh_processor.h"
 
 /* Creates a fade object (updated each frame by update_mesh_fade_color) whose start point is the position
  * and whose end point is the position minus its velocity. Store the end point in the
@@ -1216,9 +1216,6 @@ s32 queue_linked_shaded_quads(RadialQuadBody *quad) {
     return 0;
 }
 
-
-/* Row beginning sixteen points into staged_glow_data. */
-extern PackedQuadVertex staged_glow_lower_row_vertices[];
 
 /* Create quad fragments from the vertex grid with randomized motion and rotation. */
 void create_quad_fragment_effects(void) {

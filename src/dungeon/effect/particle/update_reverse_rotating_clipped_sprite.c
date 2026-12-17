@@ -3,11 +3,9 @@
 #include "shared/object_node.h"
 #include "shared/object_flags.h"
 #include "dungeon/effect/particle.h"
+#include "dungeon/effect/screen.h"
 
 #include "dungeon/effect/particle/display_copy_records.h"
-
-extern Rect reverse_rotating_sprite_clip_rect;
-extern void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void *screen_pos, s32 clear_bg, s16 draw_flags);
 
 /* Updates effect rotation and rectangle, then flags timer expiration. */
 void update_reverse_rotating_clipped_sprite(RotatingClippedSpriteBody *effect, ObjectPosition *unused, SpriteFrameState *rotation)

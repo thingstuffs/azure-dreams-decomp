@@ -39,7 +39,6 @@ const Rect rising_effect_texture_rect = {832,256,2,2};
 #include "dungeon/system/random_range.h"
 
 /* Runs action 0x53 on the target after state and threshold checks. */
-extern SpritePartTexture rising_capture_child_source;
 extern Packed12 rising_capture_source;
 
 /* Attempts to lower the target's level after a random threshold check and displays the fallback result

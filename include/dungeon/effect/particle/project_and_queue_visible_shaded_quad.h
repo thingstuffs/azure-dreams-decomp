@@ -2,6 +2,7 @@
 #define DUNGEON_OVL_1990800_H
 
 #include "common.h"
+#include "shared/sprite_part_command.h"
 #include "dungeon/effect/spell_effect.h"
 
 /* Each sampled attachment supplies two corners of the next shaded quad. */
@@ -45,5 +46,11 @@ typedef struct OriginFollowingFadeSpriteBody {
 
 void run_fading_sprite_sequence(FadingSpriteSequenceBody *, ObjectPosition *, SpriteFrameState *);
 void follow_origin_and_fade_sprite(OriginFollowingFadeSpriteBody *state, ObjectPosition *position, SpriteFrameState *sprite);
+
+/* Bank flag: scalar declaration matches retail scheduling. */
+extern s16 fading_quad_effect_updated;
+extern SpritePartTexture fading_sprite_sequence_source;
+extern SpritePartTexture visible_quad_payload_template;
+extern SpritePartCommand origin_following_fade_sprite_source[];
 
 #endif

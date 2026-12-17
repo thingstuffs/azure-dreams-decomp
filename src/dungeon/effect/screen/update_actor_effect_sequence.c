@@ -6,7 +6,7 @@
 
 
 #include "dungeon/effect/screen.h"
-extern struct DungeonParameters shared_effect_ellipse_parameters;
+#include "dungeon/effect/screen/menu.h"
 
 /* Allocate and initialize an effect object from the supplied part data. */
 ScreenTransitionEffectBody *create_screen_ellipse_effect(ObjectPosition *source_part, ActorRecord *caster) {

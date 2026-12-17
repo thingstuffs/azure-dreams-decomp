@@ -883,7 +883,7 @@ void advance_entity_effect_sequence(Row_819A1654_Entity *entity, ObjectPosition 
                                         s32 interp_base;
                                         s32 out_x;
                                         saved_timer = 0;
-loop_1:
+emit_interpolated_trail_sample:
                                         interp_base = entity->path[18];
                                         interp_work = entity->path[6] - interp_base;
                                         trail_fraction = saved_timer << 1;
@@ -916,7 +916,7 @@ loop_1:
                                             (s16)(interp_base + (interp_z >> 4)));
                                         saved_timer++;
                                         if (saved_timer < 16)
-                                            goto loop_1;
+                                            goto emit_interpolated_trail_sample;
                                     }
                                 }
                             }

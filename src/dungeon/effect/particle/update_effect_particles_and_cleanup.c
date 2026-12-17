@@ -19,7 +19,8 @@
 #include "sdk/libgpu.h"
 #include "dungeon/system.h"
 
-typedef struct { u8 bytes[32]; } Packed32 __attribute__((packed));
+#include "dungeon/effect/particle/particle_update_flag.h"
+
 typedef union {
     Packed32 packed;
     struct {
@@ -30,21 +31,13 @@ typedef union {
 
 
 #include "dungeon/effect/particle.h"
-#include "dungeon/effect/particle/particle_update_flag.h"
+#include "dungeon/effect/screen.h"
 #include "dungeon/actor.h"
 #include "dungeon/effect/sprite.h"
 #include "dungeon/effect/sprite_callbacks_api.h"
 #include "dungeon/actor/value_adjustment.h"
 #include "engine/node/registration.h"
-void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void *screen_pos, s32 clear_bg, s16 draw_flags);
-extern Packed32 particle_cleanup_direction_steps;
 extern M2C_UNK D_800245EC;
-
-extern SpritePartTexture particle_cleanup_tiled_fade_command;
-extern SpritePartTexture particle_cleanup_still_child_command;
-extern SpritePartTexture particle_cleanup_bobbing_child_command;
-extern SpritePartTexture particle_cleanup_animated_child_command;
-extern SpritePartTexture particle_cleanup_main_sprite_command;
 
 /* Updates an effect's movement, particles, target effects, and cleanup state. */
 void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosition *motion, SpriteFrameState *sprite) {

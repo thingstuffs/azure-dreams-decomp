@@ -1074,7 +1074,6 @@ typedef struct {
 } PointTable __attribute__((packed));
 
 const PointTable projectile_direction_steps = {{{32,0},{32,32},{0,32},{-32,32},{-32,0},{-32,65504},{0,65504},{32,65504}}};
-extern SpritePartTexture projectile_trail_sprite_source;
 
 /* Update a projectile effect, its trail, and the target hit animation. */
 void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
@@ -1363,7 +1362,7 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
             }
 
             particle_index = 0;
-loop_0:
+spawn_burst_particle:
             particle_color = rand();
             target = NODE_HEADER(effect);
             base_color = 0x0020E0E0;
@@ -1372,7 +1371,7 @@ loop_0:
             create_terrain_seeking_colored_point(target, effect->direction, base_color, brightness, 0, 0, 0);
             particle_index += 1;
             if (particle_index < 4)
-                goto loop_0;
+                goto spawn_burst_particle;
             return;
 
         }

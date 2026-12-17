@@ -288,7 +288,7 @@ void transform_mesh_and_append_draw_packets(OrbitingTeleportEffectBody *body, Ob
 
 
 /* Advance and damp effect motion, fade its primitive, and mark it expired when its lifetime ends. */
-void damp_effect_motion_and_fade(DampedParticleBurstBody *body, ObjectPosition *motion, SpriteFrameState *primitive)
+void damp_effect_motion_and_fade(DampedParticleBurstBody *body, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     s16 remaining;
 
@@ -298,17 +298,17 @@ void damp_effect_motion_and_fade(DampedParticleBurstBody *body, ObjectPosition *
     motion->velocity_x.v -= motion->velocity_x.v >> 3;
     motion->velocity_y.v -= motion->velocity_y.v >> 3;
 
-    advance_sprite_animation_and_textures(primitive);
+    advance_sprite_animation_and_textures(sprite);
 
-    primitive->color.c.r -= primitive->color.c.r / body->remaining_ticks;
-    primitive->color.c.g -= primitive->color.c.g / body->remaining_ticks;
-    primitive->color.c.b -= primitive->color.c.b / body->remaining_ticks;
+    sprite->color.c.r -= sprite->color.c.r / body->remaining_ticks;
+    sprite->color.c.g -= sprite->color.c.g / body->remaining_ticks;
+    sprite->color.c.b -= sprite->color.c.b / body->remaining_ticks;
 
     remaining = (u16)body->remaining_ticks - 1;
     body->remaining_ticks = remaining;
     if ((remaining << 16) <= 0) {
         if ((body->effect_index == 0) &&
-            (body->unk_1C == 0)) {
+            (body->skip_action_release == 0)) {
             g_dungeon_status.activity_counts.parts.pending_action_count--;
         }
         NODE_HEADER(body)->flags |= NODE_REMOVE;

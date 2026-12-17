@@ -535,7 +535,7 @@ void update_radial_effect_toward_target(RadialTargetSpellBody *state_arg, Object
     index = 7;
     angle_update = (s16 *)state_arg + 7;
     entity = state_arg->spell.caster;
-loop_0:
+advance_ring_point_angle:
     angle_raw = angle_update[RING_HEIGHT_OFFSET] + (u16)state_arg->angleStep;
     angle_signed = (s16)angle_raw;
     angle_adjusted = angle_signed;
@@ -545,7 +545,7 @@ loop_0:
     index--;
     angle_update--;
     if (index >= 0)
-        goto loop_0;
+        goto advance_ring_point_angle;
 
     timer_value = (u16)state_arg->timer;
     timer_value++;

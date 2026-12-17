@@ -60,4 +60,7 @@ struct ObjectPosition;
 /* Linked copy of update_spark_emitter_effect. */
 void func_800246DC(struct DirectionalParticleChainBody *, struct ObjectPosition *);
 
+
+extern AttachedParticleSteps attached_particle_points;
+
 #endif

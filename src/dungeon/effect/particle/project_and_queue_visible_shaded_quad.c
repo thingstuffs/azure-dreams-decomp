@@ -255,9 +255,6 @@ s32 project_scaled_colored_point(RisingPointEffectBody *record, ObjectPosition *
 #include "shared/object_flags.h"
 #include "modules/dungeon_native_abi.h"
 
-/* Bank flag: scalar declaration matches retail scheduling. */
-extern s16 fading_quad_effect_updated;
-
 /* Adjust height conditionally and set flags when the countdown reaches zero or below. */
 void advance_rising_quad_countdown(RisingPointEffectBody *state, ObjectPosition *position)
 {
@@ -552,10 +549,7 @@ void create_fading_jittered_sprite(FadingSpriteSequenceBody *source, ObjectPosit
     }
 }
 
-#include "m2c_compat.h"
-
 s32 rand();
-extern M2C_UNK origin_following_fade_sprite_source;
 
 typedef struct {
     s32 y;
@@ -615,7 +609,7 @@ void create_origin_following_fade_sprite(FadingSpriteSequenceBody *unused_0, Obj
         render_data->color.c.b = 0x80;
         render_data->color.c.g = 0x80;
         render_data->color.c.r = 0x80;
-        memcpy(effect_state->sprite_source, &origin_following_fade_sprite_source, sizeof(effect_state->sprite_source));
+        memcpy(effect_state->sprite_source, origin_following_fade_sprite_source, sizeof(effect_state->sprite_source));
         render_data->source = effect_state->sprite_source;
     }
 }
@@ -626,9 +620,6 @@ void create_origin_following_fade_sprite(FadingSpriteSequenceBody *unused_0, Obj
 #include "shared/record_ptrs.h"
 #include "shared/dungeon_status.h"
 
-
-extern SpritePartTexture fading_sprite_sequence_source;
-extern SpritePartTexture visible_quad_payload_template;
 
 extern s32 rand(void);
 

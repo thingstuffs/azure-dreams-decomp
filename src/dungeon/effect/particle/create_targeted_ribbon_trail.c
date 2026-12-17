@@ -9,11 +9,7 @@
 #include "slus.h"
 
 
-typedef struct {
-    s16 values[8][3][3];
-} LocalPositionTable;
-
-extern LocalPositionTable ribbon_trail_start_offsets;
+#include "dungeon/effect/sprite/ribbon_entries.h"
 
 /* Create a direction- and color-selected effect and initialize its vertices. */
 void create_targeted_ribbon_trail(ActorRecord *source, ObjectPosition *origin, SpriteFrameState *unused,

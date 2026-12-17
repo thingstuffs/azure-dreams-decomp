@@ -1,5 +1,6 @@
 /* Creates an offset sprite effect and advances it until it expires. */
 #include "dungeon/effect/expiring_sprite_effect_g00370.h"
+#include "dungeon/effect/sprite.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "shared/object_flags.h"
@@ -15,7 +16,7 @@ void create_offset_sprite_effect(ObjectNodeHeader *parent, s32 state_value, s16 
     s32 saved_z_offset = *z_argument;
     s32 saved_motion_scale = *motion_argument;
     s32 scaled_motion;
-    DecayingPointBody *object_state;
+    SpriteDecayState *object_state;
     ObjectNodeHeader *object;
     ObjectPosition *motion;
     ObjectPosition *x_position;
@@ -47,8 +48,8 @@ void create_offset_sprite_effect(ObjectNodeHeader *parent, s32 state_value, s16 
         motion->velocity_x.v = 0;
         (object->position)->velocity_z.v =
             (0xFFFA0000 - scaled_motion);
-        object_state->ticks_left = 0x14;
-        object_state->lifetime = 0x14;
+        object_state->life = 0x14;
+        object_state->initial_life = 0x14;
         register_node(object, queue_projected_mesh_points_and_texture_packets);
         object_state->initial.word = state_value;
         object_state->display.word = state_value;

@@ -61,11 +61,6 @@ typedef struct VerticalSpriteProjection {
     Scratch work;
 } VerticalSpriteProjection;
 
-typedef struct {
-    s32 x, y, z;
-    s32 vx, vy, vz;
-} VecState;
-
 extern s32 get_spell_range(s16 entry_index);
 extern void *resolve_record_orientation_or_fallback(void *, void *, Vec3 *, s32);
 void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosition *motion, SpriteFrameState *source_render);

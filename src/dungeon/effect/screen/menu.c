@@ -36,8 +36,11 @@ struct ObjectPosition;
 
 extern void SetDrawArea(void *, void *);
 extern void AddPrim(void *, void *, ...);
-struct DungeonPosition;
-extern void draw_textured_ellipse_segments(struct DungeonPosition *position, struct DungeonParameters *parameters, s32 draw_order, s32 blend_mode);
+typedef struct Position {
+    u16 x;
+    s16 y;
+} Position;
+extern void draw_textured_ellipse_segments(Position *position, struct DungeonParameters *parameters, s32 draw_order, s32 blend_mode);
 
 /* Draw at the rectangle center and optionally emit a filled rectangle. */
 void draw_textured_ellipse(void *draw_value, GpuRect *rect, u16 fill_rect, u16 draw_mode) {
@@ -47,7 +50,7 @@ void draw_textured_ellipse(void *draw_value, GpuRect *rect, u16 fill_rect, u16 d
     u32 *draw_list;
     u8 *command_cursor;
     EllipseFillPacket *fill_packet;
-    s16 center[2];
+    Position center;
     s32 center_y;
     s32 packet_y;
     s16 offset_y;
@@ -60,13 +63,13 @@ void draw_textured_ellipse(void *draw_value, GpuRect *rect, u16 fill_rect, u16 d
     SetDrawArea(command_cursor, &g_game_work.draw_buffer->draw.clip);
     AddPrim(draw_list, command_cursor);
 
-    center[0] = rect->x + ((s32)(rect->data.half.z << 0x10) >> 0x11);
+    center.x = rect->x + ((s32)(rect->data.half.z << 0x10) >> 0x11);
     center_y = (s32)rect->y + ((s32)(rect->data.half.w << 0x10) >> 0x11);
     if (offset_y) {
         center_y -= 0xE0;
     }
-    center[1] = center_y;
-    draw_textured_ellipse_segments(center, draw_value, draw_list, draw_mode & 0xFFFF);
+    center.y = center_y;
+    draw_textured_ellipse_segments(&center, draw_value, draw_list, draw_mode & 0xFFFF);
 
     if ((fill_rect & 0xFFFF) != 0) {
         active_state = g_game_work.draw_buffer;
@@ -91,13 +94,6 @@ void draw_textured_ellipse(void *draw_value, GpuRect *rect, u16 fill_rect, u16 d
     AddPrim(draw_list, command_cursor);
 }
 
-typedef struct DungeonPosition
-{
-    u16 x;
-    u16 y;
-}
-DungeonPosition;
-
 typedef struct
 {
     u8 pad0[8];
@@ -120,7 +116,7 @@ extern s32 rcos(s32, ...);
 extern void AddPrim(void *, void *, ...);
 extern void SetPolyGT4(u8 *);
 /* Emit textured ellipse segments around the given position. */
-void draw_textured_ellipse_segments(DungeonPosition *position, DungeonParameters *parameters, s32 draw_order, s32 blend_mode)
+void draw_textured_ellipse_segments(Position *position, DungeonParameters *parameters, s32 draw_order, s32 blend_mode)
 {
     EllipseWork *scratchpad;
     u8 *cursor;
@@ -157,7 +153,7 @@ void draw_textured_ellipse_segments(DungeonPosition *position, DungeonParameters
         blend_setting = blend_mode & 0xFFFF;
         packet_code = cursor + 7;
         angle_step = segment;
-loop_0:
+draw_ellipse_segment:
         state_slot = &g_game_work.draw_buffer;
         scratchpad->prev = scratchpad->cur.xy;
         center_u = (u8)scratchpad->tex_u
@@ -232,7 +228,7 @@ loop_0:
         packet_code += 52;
         cursor += 52;
         if (segment < parameters->count)
-            goto loop_0;
+            goto draw_ellipse_segment;
     }
     /* NOTE: state_slot is assigned only inside the segment loop, so it is uninitialised when the count is 0.
      * Every compiler folds it to &g_game_work.draw_buffer, which is what retail stores through; all the defined
@@ -383,7 +379,6 @@ void update_arcing_effect(ArcingEffectBody *motion, ObjectPosition *coords, Spri
 }
 #include "shared/dungeon_status.h"
 
-extern DungeonParameters shared_effect_ellipse_parameters;
 
 /* Create an object with default child and tail data when none are supplied. */
 void create_timed_model_effect(ObjectNodeHeader *owner, u16 *context, SpritePartCommand *child_data, SpritePartCommand *tail_data)
@@ -536,11 +531,6 @@ void create_attenuating_moving_effect(ObjectNodeHeader **alloc_arg, s32 child_x,
         trail->decay_rate = object_tag;
     }
 }
-
-typedef struct Position {
-    u16 x;
-    s16 y;
-} Position;
 
 extern void AddPrim(void *, void *, ...);
 extern void SetDrawArea(void *, void *);
@@ -2026,11 +2016,6 @@ void update_pulsing_color_fade(void *effect_data, register S_800BB14C *effect, S
     return;
 }
 
-typedef struct {
-    s16 x;
-    s16 y;
-} CoordPair;
-
 extern void AddPrim(void *, void *, ...);
 extern void SetDrawArea(void *, void *);
 extern void SetPriority(void *, s32, s32);
@@ -2040,7 +2025,7 @@ struct Position;
 /* Queues a line or filled rectangle with optional content and drawing state commands. */
 void draw_sprite_or_fill_rect(s32 *line_start, s32 *line_end, GpuRect *rect, s16 fill, void *content_id)
 {
-    CoordPair bottom_center;
+    Position bottom_center;
     GpuContext **state_addr;
     GpuContext *state;
     GpuContext *buf;

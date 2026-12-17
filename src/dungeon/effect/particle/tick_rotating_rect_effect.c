@@ -3,11 +3,9 @@
 #include "shared/object_node.h"
 #include "shared/object_flags.h"
 #include "dungeon/effect/particle.h"
+#include "dungeon/effect/screen.h"
 
 #include "dungeon/effect/particle/display_copy_records.h"
-
-extern Rect rotating_rect_effect_clip_rect;
-extern void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void *screen_pos, s32 clear_bg, s16 draw_flags);
 
 /* Updates a timed effect around the rectangle's center and flags its expiration. */
 void tick_rotating_rect_effect(RotatingClippedSpriteBody *effect, ObjectPosition *unused, SpriteFrameState *phase_state)

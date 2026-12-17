@@ -927,7 +927,6 @@ extern Copy12 wave_target_hit_sprite_source;
 extern Copy12 wave_projectile_impact_sprite_source;
 extern Copy12 wave_target_flash_sprite_source;
 extern Copy12 wave_projectile_sprite_source;
-extern DungeonParameters wave_projectile_ellipse_parameters;
 
 #include "dungeon/effect/screen.h"
 extern void try_apply_action_by_chance(void *, s32, s32);

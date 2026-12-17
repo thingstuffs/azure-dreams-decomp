@@ -22,6 +22,18 @@ typedef struct SpriteClipFillPacket {
     s32 size;
 } SpriteClipFillPacket;
 
+/* Color words shared by the angled sprite producer, its decay callback and the mesh renderer. */
+typedef struct SpriteDecayState {
+    SpriteColor initial;
+    SpriteColor faded;
+    SpriteColor display;
+    u8 pad_0C[8];
+    u16 angle;
+    u8 pad_16[0x1C];
+    s16 life;
+    s16 initial_life;
+} SpriteDecayState;
+
 /* Owner and saved angle for the sprite that follows its source node. */
 typedef struct OwnerPositionedSpriteBody {
     u8 pad_00[0x8];

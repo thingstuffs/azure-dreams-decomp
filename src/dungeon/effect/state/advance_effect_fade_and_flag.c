@@ -33,7 +33,7 @@ void advance_effect_fade_and_flag(OppositeOffsetEffectBody *effect, ObjectPositi
     advance_sprite_animation_and_textures(primitive);
     red = primitive->color.c.r;
     if (red != 0) {
-        faded_red = red - effect->red;
+        faded_red = red - effect->red_step;
         primitive->color.c.r = faded_red;
         if ((u32) (faded_red & 0xFF) >= 0x81U) {
             primitive->color.c.r = 0x80U;
@@ -41,7 +41,7 @@ void advance_effect_fade_and_flag(OppositeOffsetEffectBody *effect, ObjectPositi
     }
     green = primitive->color.c.g;
     if (green != 0) {
-        faded_green = green - effect->green;
+        faded_green = green - effect->green_step;
         primitive->color.c.g = faded_green;
         if ((u32) (faded_green & 0xFF) >= 0x81U) {
             primitive->color.c.g = 0x80U;
@@ -49,7 +49,7 @@ void advance_effect_fade_and_flag(OppositeOffsetEffectBody *effect, ObjectPositi
     }
     blue = primitive->color.c.b;
     if (blue != 0) {
-        faded_blue = blue - effect->blue;
+        faded_blue = blue - effect->blue_step;
         primitive->color.c.b = faded_blue;
         if ((u32) (faded_blue & 0xFF) >= 0x81U) {
             primitive->color.c.b = 0x80U;

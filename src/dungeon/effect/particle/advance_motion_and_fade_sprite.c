@@ -776,38 +776,28 @@ void animate_jittering_five_point_effect(JitteringFivePointEffect *effect)
     }
 }
 
-typedef struct S_80024F40_0 {
-    FadingProjectileSpellBody *unk_00;
-    u8 pad_04[0x30];
-    s32 unk_34;
-    u8 pad_38[0xA];
-    s16 unk_42;
-    u8 pad_44[0x6];
-    u16 unk_4A;
-} S_80024F40_0;   /* arg0 in fade_packed_object_color_to_zero */
 
 
 
 /* Fades the object's packed color to zero, then sets completion flags. */
-void fade_packed_object_color_to_zero(void *object_arg) {
-    S_80024F40_0 *object = object_arg;
+void fade_packed_object_color_to_zero(JitteringFivePointEffect *object) {
     s16 fade_state;
     FadingProjectileSpellBody *linked_object;
 
-    linked_object = object->unk_00;
+    linked_object = object->owner;
     linked_object->flags =
         (u16)(linked_object->flags | 0x8000);
-    object->unk_42 =
+    object->clut =
         GetClut((rand() & 0xF) * 0x10, 0x1F8);
-    fade_state = object->unk_4A;
+    fade_state = object->state4A;
     switch (fade_state) {
     case 0:
-        if ((u8)object->unk_34 < 0x31U) {
-            object->unk_34 = 0;
-            object->unk_4A++;
+        if ((u8)object->value34 < 0x31U) {
+            object->value34 = 0;
+            object->state4A++;
             return;
         }
-        object->unk_34 = object->unk_34 - 0x303030;
+        object->value34 = object->value34 - 0x303030;
         break;
     case 1:
         NODE_HEADER(object)->flags |= NODE_REMOVE;

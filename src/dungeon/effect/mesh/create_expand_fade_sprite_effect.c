@@ -3,6 +3,7 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/sprite_source.h"
+#include "dungeon/effect/sprite/fading_entries.h"
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
 #include "sdk/libc.h"
@@ -11,7 +12,6 @@
 #include "dungeon/effect/mesh.h"
 #include "engine/node/registration.h"
 
-extern SpriteSourceEntry expand_fade_sprite_source[];
 
 /*
  * Allocates a type-0x212 sprite with a random 12-bit angle, radius 0x20, and nonpositive random Z

@@ -412,7 +412,7 @@ s32 draw_layered_vertical_sprite_chain(StagedColorFlashBody *first_node)
             world_pos.vz += 0xB0;
         } while (index_or_jitter < 2);
 
-        scratch_or_height = (ProjectedXY *)(projection.endpoints[0].y - projection.endpoints[1].y);
+        scratch_or_height = (void *)(projection.endpoints[0].y - projection.endpoints[1].y);
 
         if ((u32)depth_bucket < 0x1E0) {
             u32 ot_tag;

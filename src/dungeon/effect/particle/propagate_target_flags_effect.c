@@ -926,7 +926,7 @@ void shrink_particle_emitting_projectile(StagedParticleEffectBody *effect, Objec
 /* Update the staged particle effect and clear its actor state when it finishes. */
 void update_staged_particle_effect(StagedParticleSpell *work, s32 position_arg, s32 sprite_arg)
 {
-    OffsetTable offsets;
+    StagedParticleDirectionTable offsets;
     ObjectNodeHeader *effect;
     SpriteFrameState *sprite;
     StagedParticleEffectBody *motion;

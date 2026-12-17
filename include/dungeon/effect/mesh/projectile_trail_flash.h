@@ -18,4 +18,6 @@ typedef struct ProjectileTrailFlashBody {
     SpritePartTexture texture;
 } ProjectileTrailFlashBody;
 
+extern SpritePartTexture projectile_trail_sprite_source;
+
 #endif

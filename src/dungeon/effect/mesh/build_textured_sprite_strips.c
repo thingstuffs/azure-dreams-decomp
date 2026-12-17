@@ -82,7 +82,7 @@ void try_halve_actor_counter(ActorRecord *entity, s32 chance, ActorRecord *caste
 
 
 /* Build textured sprite strips and append their packets to the ordering table. */
-void build_textured_sprite_strips(void *screen_pos, TravelingSpriteEffectBody *sprite, u32 *ordering_table, s32 draw_mode) {
+void build_textured_sprite_strips(u16 screen_pos[2], TravelingSpriteEffectBody *sprite, u32 *ordering_table, s32 draw_mode) {
     s32 view_x;
     s32 view_y;
     s32 view_z;
@@ -128,7 +128,7 @@ void build_textured_sprite_strips(void *screen_pos, TravelingSpriteEffectBody *s
     u8 bottom_v;
     SpriteFrameState *frame;
     SpritePartCommand *part;
-    S_func_81904990_6 *setup_arg;
+    void *setup_arg;
     MATRIX *view_matrix;
     s16 quad_words;
     s32 tail_value;
@@ -153,8 +153,8 @@ void build_textured_sprite_strips(void *screen_pos, TravelingSpriteEffectBody *s
     packet = render_state->packetCursor;
     scratch->ordering_table = ordering_table;
     scratch->sort_depth = 0;
-    scratch->screen_origin.x = (s16) (setup_arg->unk_00 - 0xA0);
-    scratch->screen_origin.y = setup_arg->unk_02 - 0x78;
+    scratch->screen_origin.x = (s16) (screen_pos[0] - 0xA0);
+    scratch->screen_origin.y = screen_pos[1] - 0x78;
     saved_draw_mode = (u16) draw_mode;
     mode_bits = draw_mode << 0x10;
     matrix_arg = 0;
@@ -467,7 +467,7 @@ void draw_clipped_sprite_strips(TravelingSpriteEffectBody *draw_data, ScreenRect
     GpuContext *draw_page;
     GpuContext *packet_page;
     s16 offset_y;
-    void *call_pos;
+    u16 *call_pos;
     TravelingSpriteEffectBody *call_data;
     u32 *call_order_table;
     s32 call_param;

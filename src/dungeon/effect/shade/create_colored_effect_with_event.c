@@ -10,7 +10,6 @@
 #include "dungeon/effect/shade.h"
 #include "dungeon/effect/particle.h"
 
-typedef s32 M2C_UNK;
 
 #include "shared/sprite_source.h"
 #include "dungeon/system.h"

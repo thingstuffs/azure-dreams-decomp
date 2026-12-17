@@ -120,4 +120,7 @@ void *func_8003DF74(void *, void *, void *, s32);
 #include "dungeon/actor/state.h"
 extern void drain_audio_commands_and_service_channels(void);
 extern s32 generate_random_value(void);
+
+extern SpritePartTexture chasing_star_sprite_commands_template;
+
 #endif

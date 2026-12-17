@@ -115,6 +115,12 @@ typedef struct DungeonParameters {
     SpriteColor outer_color;
 } DungeonParameters;
 
+extern DungeonParameters shared_effect_ellipse_parameters;
+extern DungeonParameters wave_projectile_ellipse_parameters;
+extern DungeonParameters pulsing_bolt_ellipse_parameters;
+extern DungeonParameters pulsing_orb_ellipse_parameters;
+extern DungeonParameters brightening_effect_ellipse_parameters;
+
 /* Flat line with two packed endpoints. The renderer adjusts both Y halves on the second page. */
 typedef struct ScreenLinePacket {
     GpuLinkTag tag;

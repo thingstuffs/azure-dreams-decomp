@@ -228,7 +228,7 @@ void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPo
         /* BYTES: Indexing the removal loop changes the slot load and tail branch. */
         /* Step the biased address as an integer and convert only actual child slot addresses. */
         displaced_child_address = (u32)&ctrl->children[1];
-loop_3:
+retire_child_slot:
         next_child_slot = (ObjectNodeHeader **)(displaced_child_address + 6 * sizeof(ObjectNodeHeader *));
         child = *next_child_slot;
         if (child != 0) {
@@ -246,7 +246,7 @@ loop_3:
         index--;
         displaced_child_address -= sizeof(ObjectNodeHeader *);
         if (index >= 0)
-            goto loop_3;
+            goto retire_child_slot;
         break;
 
     case 5:

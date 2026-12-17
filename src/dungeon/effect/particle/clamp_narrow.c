@@ -210,7 +210,7 @@ update_positions:
     history_index = 7;
     table_base = (s32)ribbon_vertices;
     limit_offset = 0x54;
-loop_2:
+shift_ribbon_history_row:
     copy_pair = 0;
     copy_row_offset = (u8 *)limit_offset;
     copy_pair_stride = copy_pair;
@@ -236,7 +236,7 @@ copy_pairs:
     history_index -= 1;
     limit_offset -= 0xC;
     if (history_index > 0)
-        goto loop_2;
+        goto shift_ribbon_history_row;
     particle_count = 0xA;
     interp_base = ribbon_vertices;
     trail_row = interp_base[effect_data->ribbon_index];

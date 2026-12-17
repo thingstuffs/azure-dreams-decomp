@@ -4,5 +4,5 @@
 struct ObjectPosition;
 struct SpriteFrameState;
 /* Registered draw callback: payload, position, rendering state; returns zero. */
-s32 draw_linked_object_chain(void *payload, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+#include "dungeon/effect/particle/brightening_fade.h"
 #endif

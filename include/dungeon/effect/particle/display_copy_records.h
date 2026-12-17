@@ -29,4 +29,19 @@ typedef struct {
 
 typedef Rect16 Rect __attribute__((aligned(1)));
 
+extern Rect rotating_rect_effect_clip_rect;
+extern Rect reverse_rotating_sprite_clip_rect;
+
+typedef struct PackedResource { u32 words[3]; } __attribute__((packed)) PackedResource;
+
+typedef struct PaletteControl {
+    u8 reserved_00[0x10];
+    u8 low_r, low_g, low_b, reserved_13;
+    u8 high_r, high_g, high_b;
+} PaletteControl;
+
+extern PackedResource linked_particle_resource_template;
+extern PackedResource linked_particle_alt_resource_template;
+extern PaletteControl ellipse_palette_channel_limits;
+
 #endif

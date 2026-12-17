@@ -18,23 +18,11 @@
 #include "dungeon/effect/spell_effect.h"
 #include "sdk/libgte_matrix.h"
 
-typedef struct { s32 w0, w1; } Blk8;
-
-
-typedef struct S_func_81904990_6 {
-    u16 unk_00;
-    u16 unk_02;
-} S_func_81904990_6;
-
 typedef struct ScreenRect {
     u16 x;
     s16 y;
     s32 size;
 } ScreenRect;
-
-typedef struct {
-    u8 bytes[0x20];
-} LocalPoints;
 
 typedef struct {
     u16 x;
@@ -77,7 +65,7 @@ extern SpritePartTexture traveling_strip_pulse_command;
 extern SpritePartTexture traveling_strip_animation_slot_commands[2];
 extern SpritePartTexture traveling_strip_main_command;
 void try_halve_actor_counter(ActorRecord *entity, s32 chance, ActorRecord *caster);
-void build_textured_sprite_strips(void *screen_pos, struct TravelingSpriteEffectBody *sprite, u32 *ordering_table, s32 draw_mode);
+void build_textured_sprite_strips(u16 screen_pos[2], struct TravelingSpriteEffectBody *sprite, u32 *ordering_table, s32 draw_mode);
 void draw_clipped_sprite_strips(TravelingSpriteEffectBody *draw_data, ScreenRect *clip_rect, StripScreenPoint *screen_pos, u16 clear_rect, s16 draw_param);
 s32 draw_linked_brightness_points(PointRecord *first_point, ObjectPosition *first_position);
 void raise_effect_to_height_limit(PointRecord *object, ObjectPosition *source);
