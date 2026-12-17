@@ -81,6 +81,6 @@ extern u8 blume_spell_direction_frames[];
 extern u8 blume_wait_direction_frames[];
 
 extern u8 D_80170FD8[];
-extern u8 D_80171A18[];
+void D_80171A18(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
 
 #endif

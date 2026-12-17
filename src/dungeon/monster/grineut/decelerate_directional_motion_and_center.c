@@ -12,7 +12,6 @@
 
 
 
-extern u8 D_80164E54;
 #include "shared/gpu_packets.h"
 
 /* Update directional motion, decelerate, and settle the entity at its tile center. */
@@ -135,7 +134,7 @@ void decelerate_directional_motion_and_center(ActorRecord *body, ObjectPosition 
         if (entity_ref == (s32)NODE_HEADER(entity)) {
             g_dungeon_status.pending_display_owner = entity_ref & 0x7FFFFFFF;
         }
-        body->unk_8C.address = &D_80164E54;
+        body->unk_8C.handler = D_80164E54;
         return;
     }
 }

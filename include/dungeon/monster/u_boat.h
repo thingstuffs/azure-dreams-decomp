@@ -76,10 +76,10 @@ void advance_aura_actor_turn_path(ActorRecord *actor, ObjectPosition *actor_slot
 void complete_actor_action(ActorRecord *actor, ObjectPosition *unused_1, SpriteFrameState *unused_2, ActorRecord *entity);
 
 extern u8 u_boat_timed_effect_update_address[];
-extern u8 D_800D58D8[];
+void D_800D58D8(ActorItemActionEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 extern u8 u_boat_item_action_effect_direction_frames[];
 extern u8 u_boat_spell_direction_frames[];
-extern u8 D_80170CEC[];
+void D_80170CEC(UBoatAuraEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
 extern ActorActionHandler uboat_callbacks[];
 

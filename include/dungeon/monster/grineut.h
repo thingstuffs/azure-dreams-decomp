@@ -64,7 +64,6 @@ s32 update_actor_hop_and_shrink(struct ActorRecord *animation, struct ObjectPosi
 
 s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);
 s32 func_80042900(ActorRecord *entry, s32 effect_id);
-void func_80042B68(ActorRecord *owner, s8 match_type);
 s32 get_tile_chebyshev_distance(void *, void *);
 
 s32 update_actor_transform_from_parent(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
@@ -131,6 +130,8 @@ extern u8 grineut_slot_b_defeat_direction_frames[];
 extern u8 grineut_slot_e_defeat_direction_frames[];
 extern u8 grineut_slot_e_direction_frames[];
 extern u8 grineut_slot_e_sleep_direction_frames[];
-extern u8 D_80164A28[];
+void D_80164A28(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
+
+void D_80164E54(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 #endif

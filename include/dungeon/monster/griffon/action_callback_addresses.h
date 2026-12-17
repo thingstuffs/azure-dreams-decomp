@@ -9,4 +9,7 @@ void griffon_slot_a_action_callback(ActorRecord *actor, ObjectPosition *position
 void griffon_slot_d_action_callback(ActorRecord *actor, ObjectPosition *position,
                                     struct SpriteFrameState *sprite, ActorRecord *actor_data);
 
+struct SpriteFrameState;
+void D_80158A50(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite);
+
 #endif

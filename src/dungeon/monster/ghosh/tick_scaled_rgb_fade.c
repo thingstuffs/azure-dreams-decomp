@@ -1,4 +1,5 @@
 #include "common.h"
+#include "dungeon/monster/ghosh/entries.h"
 #include "shared/object_flags.h"
 #include "dungeon/monster/ghosh.h"
 

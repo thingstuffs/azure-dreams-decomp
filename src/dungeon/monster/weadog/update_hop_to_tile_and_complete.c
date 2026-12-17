@@ -140,7 +140,7 @@ void update_hop_to_tile_and_complete(ActorRecord *action, ObjectPosition *motion
     }
 
     if ((check_actor_floor_trap(sprite, actor) << 16) > 0) {
-        action->unk_8C.word_ptr = &D_8016BCE8;
+        action->unk_8C.handler = D_8016BCE8;
         on_actor_status_updated(actor);
     }
 }

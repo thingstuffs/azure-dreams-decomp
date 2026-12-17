@@ -3,6 +3,7 @@
 struct ActorRecord;
 
 #include "common.h"
+#include "dungeon/monster/ghosh/entries.h"
 #include "shared/object_node.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
@@ -110,7 +111,6 @@ struct S_8016E528_2;
 void update_object_motion_and_landing(ConditionalSourceEffectBody *motion, ObjectPosition *position, SpriteFrameState *object);
 
 /* begin_ghosh_front_attack.c and its imports. */
-s32 begin_ghosh_front_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 s32 get_actor_height_difference(ActorRecord *left_record, ActorRecord *right_record); /* callers here use the full return register */
 ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, u32 facing, s32 distance, ActorRecord *target);
 void install_boss_action_handler(ActorRecord *object, ObjectPosition *unused_1, SpriteFrameState *unused_2, ActorRecord *flag_owner);
@@ -121,7 +121,6 @@ void spawn_rising_trail_emitter(void);
 struct GhoshTrailEmitterBody;
 void update_rising_trail_emitter(struct GhoshTrailEmitterBody *record_data, ObjectPosition *state);
 
-void advance_actor_path(ActorRecord *motion, ObjectPosition *context, SpriteFrameState *position, ActorRecord *actor);
 void begin_ghosh_directional_attack(ActorRecord *action_state, ObjectPosition *action_context, SpriteFrameState *effect_context, ActorRecord *actor);
 void clear_actor_pending_update_markers(ActorRecord *state);
 void clear_actor_action_markers(ActorRecord *state);
@@ -188,11 +187,13 @@ extern u8 ghosh_dropped_item_sprite_source;
 extern u8 dungeon_ghosh_fight_banner_message[];
 extern ActorActionHandler ghosh_callbacks[256];
 
-extern u8 D_8016E300[];
+struct GhoshSideSpriteBody;
+void D_8016E300(struct GhoshSideSpriteBody *body, ObjectPosition *position);
 extern u8 D_8016EEBC[];
-extern u8 D_80171CC0[];
-extern u8 D_80171E60[];
-extern s32 D_801723D0;
+void D_80171CC0(GhoshTrailFade *fade, ObjectPosition *position);
+void D_80171E60(GhoshTrailFade *fade, ObjectPosition *position);
+struct GhoshOverheadBurstBody;
+void D_801723D0(struct GhoshOverheadBurstBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 extern ActorActionHandler ghosh_action_handlers[];
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */

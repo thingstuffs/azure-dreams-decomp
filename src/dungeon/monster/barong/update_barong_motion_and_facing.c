@@ -37,7 +37,7 @@ void update_barong_motion_and_facing(ActorRecord *body, ObjectPosition *motion, 
         ActorActionHandler first_callback;
 
         first_callback = body->unk_8C.handler;
-        if (first_callback == (ActorActionHandler)barong_action_resume_address) {
+        if (first_callback == barong_action_resume_address) {
             first_callback(body, motion, sprite, body);
         } else {
             body->movement_queue_state &= 0x7F;

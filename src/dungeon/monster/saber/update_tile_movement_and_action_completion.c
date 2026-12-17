@@ -146,7 +146,7 @@ void update_tile_movement_and_action_completion(ActorRecord *action, ObjectPosit
         }
     }
     if ((check_actor_floor_trap(map_entity, actor) << 16) > 0) {
-        action->unk_8C.address = &D_8016B728;
+        action->unk_8C.handler = D_8016B728;
         on_actor_status_updated(actor);
     }
 }

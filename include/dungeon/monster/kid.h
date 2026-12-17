@@ -74,7 +74,11 @@ extern s32 kid_fade_effect_image_offsets[];
 extern u8 kid_ray_sprite_source[12];
 extern u8 kid_hurt_direction_frames[];
 
-extern u8 D_801743EC[];
+/* Trail update and its entry in the movement image. */
+struct MovingPosition;
+void update_effect_trajectory_and_sprite(KidTrailParticleBody *effect, struct MovingPosition *position,
+                                         SpriteFrameState *sprite);
+void D_801743EC(KidTrailParticleBody *effect, struct MovingPosition *position, SpriteFrameState *sprite);
 
 s32 project_kid_sprite_chain(MonsterTintTransition *initial_payload, ObjectPosition *entry_data, SpriteFrameState *entry, s32 unused);
 

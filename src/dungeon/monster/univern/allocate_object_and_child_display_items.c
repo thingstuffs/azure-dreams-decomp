@@ -93,7 +93,7 @@ void *allocate_object_and_child_display_items(s32 kind, s32 part_x, s32 part_y, 
         outer_index = 0;
         stable_object->action_id = 0xFF;
         stable_object->route_room = -1;
-        stable_object->unk_8C.address = D_8016B3A8;
+        stable_object->unk_8C.handler = D_8016B3A8;
         object->flags1C |= 0x40000;
         stable_object->height_offset.parts.high = -48;
         stable_object->unk_A8 = 0;

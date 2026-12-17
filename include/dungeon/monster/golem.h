@@ -6,6 +6,10 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"
 
+/* The two placed move selectors return a status. The parent motion step returns no value. */
+s32 func_801727D8(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 force_move);
+void func_80174698(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *owner);
+
 /* The Golem overlay dispatches this address through the actor action handler. */
 void golem_action_continuation_address(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
@@ -74,7 +78,7 @@ extern u8 D_80175F30[];
 
 extern u8 golem_particle_update_address[];
 
-extern u8 D_80175018;
+void D_80175018(RandomizedOffsetObjectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
 extern ActorActionHandler golem_behavior_handlers[];
 

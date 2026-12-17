@@ -9,7 +9,6 @@
  * sleeping set).  They are the shared dragon/grineut code and data at this bank's
  * own addresses; the canonical names sit at 0x80170800-based addresses and the
  * home bank does not rebind them, so the address names stay. */
-extern u8 D_80164E54[];
 #include "shared/gpu_packets.h"
 
 /* Allocate Grineut, set its spawn state and frames, and try a valid tile. */
@@ -70,7 +69,7 @@ void *spawn_grineut(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
         initialize_actor_sprite_and_animation(obj, position, sprite, spawn_flags);
         actor->action_id = 0xFF;
         actor->route_room = -1;
-        actor->unk_8C.address = D_80164E54;
+        actor->unk_8C.handler = D_80164E54;
         try_move_actor_to_valid_position(actor, position, sprite, work);
     }
     return work;

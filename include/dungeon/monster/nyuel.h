@@ -56,7 +56,8 @@ extern u8 func_80174F00[];
 extern u8 nyuel_action_resume_address[];
 
 extern u8 D_801740B4[];
-extern u8 D_80174108[];
+struct FlameStripPiece;
+void D_80174108(struct FlameStripPiece *effect);
 
 extern ActorActionHandler nyuel_callbacks[];
 

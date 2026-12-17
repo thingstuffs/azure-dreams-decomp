@@ -39,7 +39,7 @@ void update_entity_callbacks_and_floor_motion(ActorRecord *body, ObjectPosition 
         ActorActionHandler early_callback;
 
         early_callback = body->unk_8C.handler;
-        if (early_callback == (ActorActionHandler)&saber_behavior_entry) {
+        if (early_callback == saber_behavior_entry) {
             early_callback(body, motion, sprite, body);
         } else {
             body->movement_queue_state &= 0x7F;

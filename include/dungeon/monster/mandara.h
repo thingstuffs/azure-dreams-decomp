@@ -66,9 +66,9 @@ void *spawn_mandara_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s32 heading)
 
 void *create_mandara_actor(s16 mode, s32 value1, s16 value2, s16 value3);
 
-extern u8 D_80158B40[];
-extern u8 D_8015EB40[];
-extern u8 D_8016AB40[];
+void D_80158B40(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
+void D_8015EB40(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
+void D_8016AB40(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
 
 extern u8 dungeon_mandara_merry_dance_tail_message[];
 extern u8 mandara_attack_direction_frames[];

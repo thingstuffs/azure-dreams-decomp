@@ -11,7 +11,6 @@
 #include "dungeon/monster/beldo_large_data.h"
 #include "dungeon/data.h"
 
-extern void func_80164BA4(void *);
 
 /* Set up the active object's handler and direction, then update its two linked entries. */
 void begin_multi_form_directional_script(void)

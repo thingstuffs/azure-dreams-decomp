@@ -79,7 +79,7 @@ void update_pulunpa_behavior(ActorRecord *actor, ObjectPosition *context, Sprite
             return;
         }
         if (actor->action_id != 14) {
-            if (sprite->frameTable != (void *)pulunpa_frame_set_2) {
+            if (sprite->frameTable != pulunpa_frame_set_2) {
                 set_map(sprite, creature, pulunpa_frame_set_2);
             }
             actor->action_id = 14;
@@ -173,7 +173,7 @@ void update_pulunpa_behavior(ActorRecord *actor, ObjectPosition *context, Sprite
     if (sprite->flags & 0x40) {
         return;
     }
-    if (sprite->frameTable == (void *)pulunpa_frame_set_2) {
+    if (sprite->frameTable == pulunpa_frame_set_2) {
         return;
     }
     set_map(sprite, creature, pulunpa_frame_set_2);

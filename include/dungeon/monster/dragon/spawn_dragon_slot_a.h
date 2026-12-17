@@ -17,7 +17,10 @@ struct ObjectNodeHeader;
 
 
 extern s32 generate_random_value(void);
-extern u8 D_8014CA28[];
+struct ActorRecord;
+struct ObjectPosition;
+struct SpriteFrameState;
+void D_8014CA28(struct ActorRecord *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern u8 dragon_slot_a_action_callback;
 extern u8 dragon_slot_a_direction_frames[];
 extern u8 dragon_slot_a_sleep_direction_frames[];

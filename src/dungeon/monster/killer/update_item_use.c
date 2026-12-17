@@ -55,7 +55,6 @@ typedef struct S_func_80FDD1A0_2 {
 
 extern void register_node(void *, void *);
 
-extern u8 effect_update_tag[];
 #include "dungeon/monster/killer.h"
 #include "dungeon/item.h"
 #include "dungeon/actor.h"

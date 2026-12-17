@@ -91,7 +91,7 @@ extern void register_node(void *, void *);
 #include "dungeon/player/object/set_record_integer_tile_center_api.h"
 #include "dungeon/effect/particle.h"
 
-extern u8 effect_update_tag[];
+#include "dungeon/monster/sentinel_sprite.h"
 #include "dungeon/data.h"
 
 /* Updates item use, its visual effect, and the actor's return to idle. */

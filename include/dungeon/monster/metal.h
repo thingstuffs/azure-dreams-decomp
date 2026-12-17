@@ -16,7 +16,7 @@ void advance_metal_attack_animation(ActorRecord *action, ObjectPosition *motion,
 extern u8 metal_attack_direction_frames[];
 extern u8 metal_sleep_direction_frames[];
 
-extern u8 D_80171248[];
+void D_80171248(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
 extern u8 metal_action_resume_address[];
 
 #endif

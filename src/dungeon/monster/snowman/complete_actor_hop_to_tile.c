@@ -17,7 +17,6 @@
 #include "dungeon/item.h"
 #include "sdk/libgte.h"
 
-extern s32 D_801597F4;
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
 
@@ -150,7 +149,7 @@ void finish_snowman_tile_hop(ActorRecord *body, ObjectPosition *motion, SpriteFr
     }
 
     if ((check_actor_floor_trap(sprite, actor) << 16) > 0) {
-        body->unk_8C.address = &D_801597F4;
+        body->unk_8C.handler = D_801597F4;
         on_actor_status_updated(actor);
     }
 }

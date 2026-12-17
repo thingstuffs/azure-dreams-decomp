@@ -18,7 +18,10 @@ struct ObjectNodeHeader;
    /* part_b in func_8014C854 */
 
 extern s32 generate_random_value(void);
-extern u8 D_8014CA30[];
+struct ActorRecord;
+struct ObjectPosition;
+struct SpriteFrameState;
+void D_8014CA30(struct ActorRecord *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void D_8014CE5C(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 extern u8 battnel_slot_a_direction_frames[];
 extern u8 battnel_slot_a_sleep_direction_frames[];

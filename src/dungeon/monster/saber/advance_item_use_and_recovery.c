@@ -141,7 +141,7 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
         primary_actor_record->unk_A4.halves.high--;
         advance_status_timers(actor);
         actor->pending_turn_updates = actor->pending_turn_updates - 1;
-        body->unk_8C.address = &saber_behavior_entry;
+        body->unk_8C.handler = saber_behavior_entry;
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;
         actor->action_flags &= 0x7FFF;
@@ -272,7 +272,7 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
                 return;
             }
             g_dungeon_status.activity_counts.parts.pending_action_count--;
-            body->unk_8C.address = &saber_behavior_entry;
+            body->unk_8C.handler = saber_behavior_entry;
             advance_status_timers(actor);
             actor->target_tile_y = 0;
             actor->target_tile_x = 0;

@@ -111,7 +111,7 @@ void advance_directional_effect_action(ActorRecord *action, ObjectPosition *moti
 
     case 3:
         spend_actor_mp(actor, 0x400);
-        action->unk_8C.address = &saber_behavior_entry;
+        action->unk_8C.handler = saber_behavior_entry;
         g_dungeon_status.active_actor = 0;
         actor->action_flags &= 0x7FFF;
         break;

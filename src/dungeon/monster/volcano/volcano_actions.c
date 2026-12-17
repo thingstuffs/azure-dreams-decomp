@@ -1,4 +1,5 @@
 #include "engine/graphics/sprite_animation.h"
+#include "dungeon/monster/action_effects.h"
 #include "dungeon/player/object/experience.h"
 #include "dungeon/level/tile_flags.h"
 #include "shared/object_node.h"

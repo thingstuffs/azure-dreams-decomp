@@ -64,7 +64,6 @@ void spend_actor_mp(ActorRecord *entity, s32 base_reduction);
 
 s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);
 s32 func_80042900(ActorRecord *entry, s32 effect_id);
-void func_80042B68(ActorRecord *owner, s8 match_type);
 s32 get_tile_chebyshev_distance(void *, void *);
 
 s32 interpolate_actor_to_terrain_tile(ActorRecord *move_state, ObjectPosition *motion, SpriteFrameState *target_tile, ActorRecord *height_state);
@@ -78,7 +77,6 @@ extern u8 dragon_frame_set_5[];
 extern u8 dragon_path_step_direction_frames[];
 extern u8 dragon_frame_set_2[];
 extern u8 dragon_frame_set_3[];
-extern u8 effect_update_tag[];
 extern u8 dragon_frame_set_1[];
 extern u8 dragon_attack_during_effect_direction_frames[];
 extern u8 dragon_attack_effect_direction_frames[];

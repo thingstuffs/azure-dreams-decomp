@@ -15,7 +15,7 @@ void *spawn_stealth(s16 mode, s16 value24, s16 value25, s16 value0A)
 {
     s32 modeBits;
     s32 optionValue;
-    void *objectBaseForCallbacks;
+    ObjectNodeHeader *objectBaseForCallbacks;
     SpriteFrameState *data0C;
     ObjectPosition *data08;
     ActorRecord *objectState;
@@ -64,7 +64,7 @@ void *spawn_stealth(s16 mode, s16 value24, s16 value25, s16 value0A)
         if (optionValue != 0) {
             objectState->unk_A4.halves.high = 0;
         } else {
-            objectBaseForCallbacks = (u8 *)objectState - 0x20;
+            objectBaseForCallbacks = NODE_HEADER(objectState);
             objectState->unk_A4.halves.high = 1;
             data0C->tpage_abr = 0x60;
             data0C->flags |= 0xC;

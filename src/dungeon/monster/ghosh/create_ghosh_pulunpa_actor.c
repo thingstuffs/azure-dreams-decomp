@@ -7,7 +7,6 @@
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor/animation.h"
 #include "slus/data.h"
-extern s32 D_801714B0;
 struct ObjectNodeHeader;
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"

@@ -9,7 +9,6 @@
 #include "engine/object.h"
 #include "dungeon/data.h"
 
-extern void func_80164BA4(void *);
 
 /* Update shared state and the controller callback, then process and mark linked objects. */
 void resume_multi_form_actor_control(ActorRecord *controller, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *active_object)

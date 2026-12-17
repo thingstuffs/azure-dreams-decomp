@@ -44,9 +44,6 @@ struct SpriteFrameState;
 struct ObjectPosition;
 
 
-typedef void (*R06_80170BB8_Callback)(void *, void *, void *, void *);
-
-
 
 
 
@@ -155,7 +152,6 @@ void spend_actor_mp(ActorRecord *entity, s32 base_reduction);
 
 s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);
 s32 func_80042900(ActorRecord *entry, s32 effect_id);
-void func_80042B68(ActorRecord *owner, s8 match_type);
 s32 get_tile_chebyshev_distance(void *, void *);
 
 s32 interpolate_actor_to_terrain_tile(ActorRecord *move_state, ObjectPosition *motion, SpriteFrameState *target_tile, ActorRecord *height_state);
@@ -169,7 +165,7 @@ extern u8 child_texture_entries[];
 extern u8 flame_direction_frames[];
 extern u8 flame_alt_direction_frames[];
 extern u8 resident_globals_page[];
-extern u8 flame_callbacks[];
+extern ActorActionHandler flame_callbacks[];
 extern u8 flame_hurt_direction_frames[];
 extern u8 flame_spell_direction_frames[];
 extern u8 flame_frame_set_1[];

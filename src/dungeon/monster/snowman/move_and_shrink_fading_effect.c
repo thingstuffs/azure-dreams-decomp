@@ -1260,7 +1260,7 @@ void hop_snowman_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFram
         }
     }
     if ((check_actor_floor_trap(map_entity, actor) << 16) > 0) {
-        action->unk_8C.address = &update_snowman_behavior;
+        action->unk_8C.handler = update_snowman_behavior;
         on_actor_status_updated(actor);
     }
 }

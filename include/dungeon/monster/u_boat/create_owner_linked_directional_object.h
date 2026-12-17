@@ -13,7 +13,8 @@
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "dungeon/effect/tracked_sprite.h"
 
-extern u8 D_800D5594[];
+struct OwnerFacingEffectBody;
+void D_800D5594(struct OwnerFacingEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 #include "shared/view_direction_depth_data.h"
 extern u8 u_boat_linked_effect_direction_frames[];
 

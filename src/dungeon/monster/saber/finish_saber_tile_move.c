@@ -19,7 +19,7 @@ void finish_saber_tile_move(ActorRecord *entity_arg, ObjectPosition *motion, Spr
         spend_actor_mp(actor, 4);
         advance_status_timers(actor);
         if ((check_actor_floor_trap(check_value, actor) << 16) > 0) {
-            entity->unk_8C.word_ptr = &saber_behavior_entry;
+            entity->unk_8C.handler = saber_behavior_entry;
             entity->height_offset.value = 0;
         }
     }

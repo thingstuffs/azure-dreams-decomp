@@ -22,7 +22,7 @@ s16 test_neighbor_position_relation(s32 src_x, s32 src_y, s32 dst_x, s32 dst_y);
 #include "dungeon/item/position.h"
 #include "dungeon/actor/state.h"
 
-extern SpriteFrameState D_80082E80_b __asm__("D_80082E80");
+#include "dungeon/effect.h"
 
 /* Add one signed direction step, retaining the low tile byte. */
 static __inline__ u8 advance_tile(u8 tile, const s16 *table, u16 direction)
@@ -111,11 +111,11 @@ void advance_boss_actor_movement_state(ActorRecord *move_state, ObjectPosition *
                         if ((check_movement_clearance_and_height(target_heading, sprite, actor, 0x20) << 0x10) <= 0) {
                             actor->facing =
                                 get_rounded_facing_and_rounding_flag(sprite->tile_x,
-                                sprite->tile_y, D_80082E80_b.tile_x, D_80082E80_b.tile_y,
+                                sprite->tile_y, D_80082E80.tile_x, D_80082E80.tile_y,
                                 heading_state);
                         }
                         move_result = test_neighbor_position_relation(sprite->tile_x,
-                            sprite->tile_y, D_80082E80_b.tile_x, D_80082E80_b.tile_y);
+                            sprite->tile_y, D_80082E80.tile_x, D_80082E80.tile_y);
                         if ((move_result << 0x10) != 0) {
                             limit_turns = 1;
                         }

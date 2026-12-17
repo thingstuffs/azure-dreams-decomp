@@ -1,5 +1,6 @@
 /* Ghosh direction-step lookup and queued path movement. */
 #include "common.h"
+#include "dungeon/monster/ghosh/entries.h"
 #include "dungeon/level/tile_flags.h"
 #include "dungeon/level.h"
 #include "shared/dungeon_height_query.h"
@@ -29,7 +30,6 @@ s16 test_neighbor_position_relation(s32 src_x, s32 src_y, s32 dst_x, s32 dst_y);
 #include "dungeon/item/position.h"
 s32 update_actor_proximity_flag(struct SpriteFrameState *, ActorRecord *, s32, s32, s8 *);
 #include "dungeon/actor/state.h"
-s32 begin_ghosh_front_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 
 /* Returns the unsigned byte at the supplied byte offset in dir_step_y. */

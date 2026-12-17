@@ -130,8 +130,11 @@ extern u8 death_slot_f_hurt_direction_frames[8];
 extern u8 death_slot_f_leap_land_direction_frames[8];
 extern u8 death_slot_f_leap_launch_direction_frames[8];
 extern u8 death_slot_f_leap_recover_direction_frames[8];
-extern u8 D_80171080[];
-extern u8 D_801713A8[];
+/* Shrinking particle update and its entry in the item use image. */
+void update_shrinking_fading_death_effect(DeathShrinkFadeBody *effect, ObjectPosition *position,
+                                          SpriteFrameState *sprite);
+void D_80171080(DeathShrinkFadeBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
+void D_801713A8(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
 
 extern ActorActionHandler death_callbacks[];
 extern ActorActionHandler death_slot_a_callbacks[];

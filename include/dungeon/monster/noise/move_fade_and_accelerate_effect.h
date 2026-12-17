@@ -49,7 +49,7 @@ struct ObjectNodeHeader;
 
 
 extern s32 generate_random_value(void);
-extern u8 D_80171358[];
+void D_80171358(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
 #include "dungeon/monster/noise_frames.h"
 
 void move_fade_and_accelerate_effect(NoiseDriftingPointBody *effect, ObjectPosition *position);

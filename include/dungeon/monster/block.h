@@ -299,7 +299,6 @@ extern ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_h
 void initialize_timed_motion_step(unsigned short countdown, unsigned int amount);
 extern s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);
 extern s32 func_80042900(ActorRecord *entry, s32 effect_id);
-extern void func_80042B68(ActorRecord *owner, s8 match_type);
 extern void unlink_node(ObjectNodeHeader *node);
 extern void select_sprite_entry(void *, s16, s16);
 extern s32 lookup_masked_byte_table(ActorRecord *actor);

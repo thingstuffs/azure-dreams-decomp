@@ -2,7 +2,7 @@
 
 **Azure Dreams (PlayStation, NTSC-U `SLUS-006.14`) rebuilt as readable C that compiles to the retail game's exact bytes.** This page is generated from the ledger by `tools/status.py`; every figure is computed, none is typed in.
 
-Generated 2026-12-17T20:24:00Z. Baseline: first-pass text frozen 2026-09-07.
+Generated 2026-12-17T23:34:57Z. Baseline: first-pass text frozen 2026-09-07.
 
 
 ## At a glance
@@ -89,12 +89,12 @@ Defects still present in the current tree (files = source files, bytes = image b
 | defect still in the clean tree | files | bytes | % of bytes |
 |---|---:|---:|---:|
 | goto | 122 | 366,760 | 4.4% |
-| inline asm outside macros | 6 | 7,608 | 0.1% |
+| inline asm outside macros | 5 | 6,280 | 0.1% |
 | any fidelity site | 1 | 84 | 0.0% |
 | any live audit site, unnarrowed | 1,595 | 2,673,912 | 32.3% |
 | do{}while(0) scheduling barrier | 18 | 146,736 | 1.8% |
 | fake dependency x=(e)+a;x-=a / arg+v-v | 1 | 408 | 0.0% |
-| local address-named struct | 180 | 247,448 | 3.0% |
+| local address-named struct | 179 | 246,012 | 3.0% |
 | clean shape | 7,873 | 7,918,680 | 95.6% |
 
 <details><summary>pinned first-pass text vs current tree, every defect</summary>
@@ -107,7 +107,7 @@ Defects still present in the current tree (files = source files, bytes = image b
 | ASM_ pins | 2134 | 1,455,988 | 17.6% | 0 | 0 | 0.0% |
 | goto | 1545 | 1,312,068 | 15.8% | 122 | 366,760 | 4.4% |
 | computed-goto jump table | 316 | 436,488 | 5.3% | 0 | 0 | 0.0% |
-| inline asm outside macros (clean: minus the composite-row carve debt, counted on its own line below) | 360 | 242,072 | 2.9% | 6 | 7,608 | 0.1% |
+| inline asm outside macros (clean: minus the composite-row carve debt, counted on its own line below) | 360 | 242,072 | 2.9% | 5 | 6,280 | 0.1% |
 | fidelity blocking site, LABEL_AS_CALL/PASSTHRU_NO_ARGS (pin: baseline audit of the frozen text; clean: live, L5 predicate) | 1489 | 676,096 | 8.2% | 0 | 0 | 0.0% |
 | any fidelity site (pin: any baseline audit class; clean: live L5 `fidelity_site` predicate, = levels.py) | 2654 | 1,280,740 | 15.5% | 1 | 84 | 0.0% |
 | any live audit site, unnarrowed (clean column only; pin column repeats the row above) | 2654 | 1,280,740 | 15.5% | 1595 | 2,673,912 | 32.3% |
@@ -115,7 +115,7 @@ Defects still present in the current tree (files = source files, bytes = image b
 | maspsx marker pins (scaffolding) | 394 | 347,664 | 4.2% | 0 | 0 | 0.0% |
 | do{}while(0) scheduling barrier (scaffolding, pure C) | 227 | 156,008 | 1.9% | 18 | 146,736 | 1.8% |
 | fake dependency x=(e)+a;x-=a / arg+v-v (scaffolding, pure C) | 1 | 408 | 0.0% | 1 | 408 | 0.0% |
-| local address-named struct | 633 | 346,824 | 4.2% | 180 | 247,448 | 3.0% |
+| local address-named struct | 633 | 346,824 | 4.2% | 179 | 246,012 | 3.0% |
 | clean shape (none of boiler/M2C_FIELD/pins/goto/m2c names) | 630 | 154,292 | 1.9% | 7873 | 7,918,680 | 95.6% |
 
 </details>
@@ -186,7 +186,7 @@ Choices the tree keeps on purpose and tracks; none is an assembler pin. The comp
 | one-trip barrier rows | 2 | `ledger/onetrip_barrier_rows.jsonl` |
 | load-bearing one-trip rows | 77 | `ledger/onetrip_loadbearing.jsonl` |
 | carve debt: composite rows | 0 statements in 0 rows | `tools/pin_census.py composite_asm_spans` |
-| hidden scaffolding (not pins) | 8 sites (6 symbol aliases) | `pin_census.hidden_asm` |
+| hidden scaffolding (not pins) | 7 sites (5 symbol aliases) | `pin_census.hidden_asm` |
 | per-row optimization flags | 2,043 rows with one, 0 with two or more | `ledger/rows.jsonl` |
 | site-for-pin trades | 27 | `ledger/recipe_trades.jsonl` |
 | dead-initializer trades | 24 | `ledger/recipe_trades.jsonl` |
@@ -201,7 +201,7 @@ Choices the tree keeps on purpose and tracks; none is an assembler pin. The comp
 
 Tracked, not pins (decision 2026-10-06): oddities 0 (ledger/oddities.jsonl - zero-byte fences retail needs, curiosities, not removal targets: -); one-trip barrier rows 2 (ledger/onetrip_barrier_rows.jsonl); load-bearing one-trip rows 77 (ledger/onetrip_loadbearing.jsonl, statement-macro bodies, not counted in the do{}while(0) row above).
 Carve debt - composite rows (a recorded decision kept the spelling for bytes; it is an artifact of one-row-per-function carving, owned by module placement): the `asm("func_X")` data prefix (another function's jump table / overlay data that retail places before this row's code) and its `.globl/.type/.size func_X` stamp (`pin_census.composite_asm_spans`), 0 statements in 0 rows - counted here, not in the inline-asm row above; still L5 `inline_asm` residue in levels.py until the module TU owns the data.
-Hidden scaffolding, not in the pin count (`pin_census.hidden_asm`): raw asm statements 0, calls of local asm wrappers 0, hand-written asm in function bodies 0 (C that is missing); symbol aliases 6 (a second typed name for one symbol: a missing type); file-scope asm directives 2; file-scope global register variables 0 (`register T g asm("$R")`).
+Hidden scaffolding, not in the pin count (`pin_census.hidden_asm`): raw asm statements 0, calls of local asm wrappers 0, hand-written asm in function bodies 0 (C that is missing); symbol aliases 5 (a second typed name for one symbol: a missing type); file-scope asm directives 2; file-scope global register variables 0 (`register T g asm("$R")`).
 
 Per-row optimization flags (weak evidence about the real build; each switch is undone from the `t30_cellpins` journal's `cell_from`): 2,043 rows carry one flag, 0 carry two or more.
 

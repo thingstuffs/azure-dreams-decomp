@@ -1,4 +1,5 @@
 #include "common.h"
+#include "dungeon/monster/ghosh/entries.h"
 #include "dungeon/monster/ghosh.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/dir_step.h"

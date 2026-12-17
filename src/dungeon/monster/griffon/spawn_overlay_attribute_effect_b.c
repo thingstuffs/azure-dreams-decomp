@@ -1,4 +1,5 @@
 #include "shared/entity.h"
+#include "dungeon/monster/griffon/action_callback_addresses.h"
 #include "dungeon/monster/spawn_slots.h"
 #include "shared/actor_status_flags.h"
 #include "shared/actor_property_flags.h"
@@ -18,7 +19,6 @@
 
 
 
-extern u8 D_80158A50[];
 extern u8 griffon_slot_c_action_callback;
 
 /*

@@ -144,7 +144,7 @@ void advance_timed_hop_and_recover(ActorRecord *action, ObjectPosition *motion, 
     }
 
     if ((check_actor_floor_trap(sprite, actor) << 16) > 0) {
-        action->unk_8C.word_ptr = &D_80165CE8;
+        action->unk_8C.handler = D_80165CE8;
         on_actor_status_updated(actor);
     }
 }

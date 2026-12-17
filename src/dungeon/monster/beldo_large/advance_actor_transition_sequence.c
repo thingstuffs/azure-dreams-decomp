@@ -17,7 +17,6 @@
 
 typedef struct SystemFlagWord { u16 flags; } SystemFlagWord;
 
-extern void func_80164BA4(void *);
 
 #include "dungeon/monster/beldo_large_data.h"
 

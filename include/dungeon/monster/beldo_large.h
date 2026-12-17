@@ -183,10 +183,12 @@ extern SpritePartTexture beldo_overlay_texture_command;
 extern u8 beldo_large_frame_set_12[];
 extern u8 beldo_large_frame_set_9[];
 
-extern u8 D_8016F99C[];
-extern u8 D_8016FC4C[];
-extern u8 D_80170BB0[];
-extern s32 D_801717A8;
+void D_8016F99C(EncounterOverlayBody *overlay, ObjectPosition *position);
+void D_8016FC4C(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite);
+struct TimedOffsetMotionBody;
+void D_80170BB0(struct TimedOffsetMotionBody *body, ObjectPosition *position, SpriteFrameState *sprite);
+struct EncounterCameraBody;
+void D_801717A8(struct EncounterCameraBody *camera);
 
 extern ActorActionHandler beldo_large_callbacks[];
 
@@ -208,5 +210,8 @@ void update_phase_driven_motion_offset(struct ActorRecord *state, struct ObjectP
 
 /* update_multi_form_actor_control at 0x8016A36C. */
 void beldo_large_action_resume_address(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
+
+/* Called on the two linked actors before their node updates are disabled. */
+void func_80164BA4(ActorRecord *actor);
 
 #endif

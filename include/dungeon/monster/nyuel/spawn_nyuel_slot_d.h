@@ -13,7 +13,7 @@
 extern u8 nyuel_slot_d_action_callback[9];
 extern u8 nyuel_frame_set_7[9];
 extern u8 nyuel_slot_d_sleep_direction_frames[9];
-extern u8 D_8015EA98[9];
+void D_8015EA98(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
 
 extern ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
 extern s32 generate_random_value(void);

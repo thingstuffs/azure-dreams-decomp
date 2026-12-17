@@ -35,7 +35,6 @@ s16 get_tile_chebyshev_distance(void *, void *);
 
 #include "dungeon/actor/state.h"
 
-extern u8 effect_update_tag[];
 #include "dungeon/monster/naplass/allocate_actor_effect_object.h"
 #include "dungeon/monster/naplass.h"
 

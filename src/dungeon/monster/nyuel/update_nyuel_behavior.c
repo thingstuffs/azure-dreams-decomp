@@ -186,7 +186,7 @@ check_sprite_update:
     if (sprite->flags & 0x40) {
         return;
     }
-    if (sprite->frameTable == (void *)nyuel_frame_set_2) {
+    if (sprite->frameTable == nyuel_frame_set_2) {
         return;
     }
     (sprite->frameTable) = nyuel_frame_set_2;

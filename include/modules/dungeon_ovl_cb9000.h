@@ -333,7 +333,7 @@ extern ObjectNodeHeader *allocate_list_node(s32, void *);
 extern void initialize_timed_motion_step(u16, u32);
 extern s32 get_entity_effect_value(void *, s32);
 extern void clear_slots_of_type(struct ActorRecord *owner, s8 match_type);
-extern void func_80042B68(void *, s32);
+#include "dungeon/monster/action_entries.h"
 extern s32 register_node(ObjectNodeHeader *, void *);
 extern void unlink_node(void *node);
 extern void select_sprite_entry(void *, s16, s16);

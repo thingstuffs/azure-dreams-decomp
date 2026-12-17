@@ -28,9 +28,9 @@ void begin_killer_attack_action(ActorRecord *action_state, ObjectPosition *conte
 void update_killer_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
 s32 validate_direction_and_initialize_action(ActorRecord *action_state, ObjectPosition *action_id, SpriteFrameState *sprite, ActorRecord *actor);
 
-extern u8 D_80152A7C[];
-extern u8 D_8015EA7C[];
-extern u8 D_8016AA7C[];
+void D_80152A7C(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
+void D_8015EA7C(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
+void D_8016AA7C(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
 
 extern u8 dungeon_killer_psyched_up_tail_message[];
 extern u8 dungeon_killer_true_power_tail_message[];
@@ -45,7 +45,7 @@ extern u8 killer_landing_direction_frames[];
 extern u8 killer_hurt_direction_frames[];
 extern u8 killer_spell_direction_frames[];
 
-extern u8 D_80170A7C[];
+void D_80170A7C(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
 
 void *spawn_killer_slot_a(s16 flags, s32 kind_id, s32 variant, s32 spawn_value);
 void *spawn_killer_slot_e(s16 flags, s32 kind_id, s32 variant, s32 spawn_value);

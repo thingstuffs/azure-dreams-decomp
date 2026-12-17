@@ -22,12 +22,6 @@
 #include "dungeon/actor/motion.h"
 #include "dungeon/monster/ghosh_frames.h"
 
-typedef struct S_8016B778_3 {
-    u8 pad_00[0x58];
-    s32 unk_58;
-} S_8016B778_3;   /* *D_800814A8 in update_main_actor_action_and_facing */
-
-
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 struct ActorRecord;
 
@@ -140,7 +134,7 @@ void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *con
         }
         if (!(entity->action_flags & ACTOR_ACTION_PENDING)) {
             if (g_dungeon_status.flags & 0x2000) {
-                if ((check_entity_relation(entity, ((S_8016B778_3 *)((primary_actor_record)))->unk_58 + 0x20) << 0x10) != 0) {
+                if ((check_entity_relation(entity, NODE_BODY(primary_actor_record->previous_actor_header)) << 0x10) != 0) {
                     return;
                 }
             }

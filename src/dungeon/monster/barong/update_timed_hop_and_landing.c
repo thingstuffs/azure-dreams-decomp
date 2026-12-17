@@ -159,7 +159,7 @@ void update_timed_hop_and_landing(ActorRecord *action, ObjectPosition *motion, S
     }
 
     if ((check_actor_floor_trap(sprite, actor) << 16) > 0) {
-        action->unk_8C.address = D_8016B6F4;
+        action->unk_8C.handler = D_8016B6F4;
         on_actor_status_updated(actor);
     }
 }

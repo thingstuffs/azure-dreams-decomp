@@ -80,7 +80,7 @@ void advance_timed_animation_and_cleanup(ActorRecord *sequence, ObjectPosition *
     case 4:
         if (sprite->flags & 0xE000) {
             spend_actor_mp(actor, 0x100);
-            sequence->unk_8C.address = &saber_behavior_entry;
+            sequence->unk_8C.handler = saber_behavior_entry;
             g_dungeon_status.active_actor = 0;
             advance_status_timers(actor);
             actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;

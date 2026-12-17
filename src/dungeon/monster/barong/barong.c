@@ -157,7 +157,7 @@ void hop_actor_and_restore_scale(ActorRecord *action, ObjectPosition *motion, Sp
     }
 
     if ((check_actor_floor_trap(sprite, actor) << 16) > 0) {
-        action->unk_8C.address = D_801596F4;
+        action->unk_8C.handler = D_801596F4;
         on_actor_status_updated(actor);
     }
 }

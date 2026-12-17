@@ -132,7 +132,7 @@ extern SpritePartTexture troll_rotating_flash_sprite_source;
 
 
 extern SpritePartTexture troll_tracked_attachment_sprite_source;
-extern u8 D_801720B4[];
+void D_801720B4(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
 
 
 

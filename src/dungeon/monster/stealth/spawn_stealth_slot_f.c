@@ -15,7 +15,7 @@ void *spawn_stealth(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
 {
     s32 kind;
     s32 variant;
-    void *obj_alt;
+    ObjectNodeHeader *obj_alt;
     SpriteFrameState *part_b;
     ObjectPosition *part_a;
     ActorRecord *work_copy;
@@ -64,7 +64,7 @@ void *spawn_stealth(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
         if (variant != 0) {
             work_copy->unk_A4.halves.high = 0;
         } else {
-            obj_alt = (u8 *)work_copy - 0x20;
+            obj_alt = NODE_HEADER(work_copy);
             work_copy->unk_A4.halves.high = 1;
             part_b->tpage_abr = 0x60;
             part_b->flags |= 0xC;

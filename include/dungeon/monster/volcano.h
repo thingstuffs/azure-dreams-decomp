@@ -200,7 +200,6 @@ typedef struct GrowingGraySpriteBody {
 
 /* Build an encoded message from the record and this bank's suffix. */
 
-extern s32 wall_of_ice_sprite_sources;
 extern u8 volcano_frame_set_3[];
 extern u8 volcano_frame_set_1[];
 extern u8 volcano_hop_start_direction_frames[8];
@@ -219,7 +218,6 @@ extern ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_h
 extern void func_80042640(void *, s32);
 extern s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);
 extern s32 func_80042900(ActorRecord *entry, s32 effect_id);
-extern void func_80042B68(ActorRecord *owner, s8 match_type);
 
 void select_sprite_entry(void *object_data, s16 table_index, s16 entry_index);
 

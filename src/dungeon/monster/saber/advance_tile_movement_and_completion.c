@@ -146,7 +146,7 @@ void advance_tile_movement_and_completion(ActorRecord *action, ObjectPosition *m
         }
     }
     if ((check_actor_floor_trap(map_entity, actor) << 16) > 0) {
-        action->unk_8C.address = &saber_behavior_entry;
+        action->unk_8C.handler = saber_behavior_entry;
         on_actor_status_updated(actor);
     }
 }

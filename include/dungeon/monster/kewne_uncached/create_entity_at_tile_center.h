@@ -32,7 +32,6 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
 #include "sdk/abs.h"
 
 #include "engine/entity/effect_slots.h"
-void func_80042B68(ActorRecord *owner, s8 match_type);
 #include "engine/graphics/sprite_animation.h"
 #include "dungeon/player/object/action_state.h"
 struct ObjectNodeHeader;

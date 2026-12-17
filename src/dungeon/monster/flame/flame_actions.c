@@ -112,7 +112,7 @@ void *spawn_flame_slot_g(s16 kind_flags, s16 tile_x, s16 tile_y, s16 part_id)
         slot = (u8 *)slot_base;
         slot_base->action_id = 0xFF;
         slot_base->route_room = -1;
-        slot_base->unk_8C.address = dispatch_flame_actions;
+        slot_base->unk_8C.handler = dispatch_flame_actions;
         work->flags1C |= 0x40000;
         slot_base->height_offset.parts.high = -24;
         slot_base->unk_9E = 3;
@@ -180,7 +180,7 @@ void update_flame_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, 
     u32 global_flags;
     DungeonGlobalStatus *status = (DungeonGlobalStatus *)(resident_globals_page + 0x3460);
     ObjectNodeHeader *part_base;
-    R06_80170BB8_Callback callback;
+    ActorActionHandler callback;
     u16 entity_flags;
     s32 subject_flags;
     s16 ground_height;
@@ -202,8 +202,8 @@ void update_flame_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, 
 
     sprite_data = model_state->entries;
     if (global_flags & 0x2000) {
-        callback = actor->unk_8C.run;
-        if (callback == (R06_80170BB8_Callback)dispatch_flame_actions) {
+        callback = actor->unk_8C.handler;
+        if (callback == dispatch_flame_actions) {
             callback(actor, motion, entity, actor);
         } else {
             actor->movement_queue_state &= 0x7F;
@@ -214,13 +214,13 @@ void update_flame_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, 
         raw_state = (u8)actor->pending_turn_updates;
         state_index = (s8)raw_state;
         if (refresh_actor_facing_and_lifecycle(actor, motion, entity, actor) == 0) {
-            R06_80170BB8_Callback actor_callback;
+            ActorActionHandler actor_callback;
 
-            actor_callback = actor->unk_8C.run;
+            actor_callback = actor->unk_8C.handler;
             if (actor_callback != 0) {
                 actor_callback(actor, motion, entity, actor);
             }
-            ((R06_80170BB8_Callback *)flame_callbacks)[actor->action_id](actor, motion, entity, actor);
+            flame_callbacks[actor->action_id](actor, motion, entity, actor);
 
             if ((s16)state_index != actor->pending_turn_updates) {
                 try_move_actor_to_valid_position(actor, motion, entity, actor);
@@ -1090,7 +1090,7 @@ void finish_flame_tile_move(ActorRecord *state, ObjectPosition *motion, SpriteFr
         spend_actor_mp(target, 4);
         advance_status_timers(target);
         if ((check_actor_floor_trap(source, target) << 16) > 0) {
-            state->unk_8C.address = dispatch_flame_actions;
+            state->unk_8C.handler = dispatch_flame_actions;
             if (g_dungeon_status.flags & 0x80) {
                 state->height_offset.parts.high = -0x20;
             }

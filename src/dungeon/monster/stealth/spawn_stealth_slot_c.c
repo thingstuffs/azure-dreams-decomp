@@ -15,7 +15,7 @@ void *spawn_stealth(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     s32 mode;
-    void *object_base;
+    ObjectNodeHeader *object_base;
     SpriteFrameState *part1;
     ObjectPosition *part0;
     ActorRecord *actor;
@@ -62,7 +62,7 @@ void *spawn_stealth(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
         if (mode != 0) {
             actor->unk_A4.halves.high = 0;
         } else {
-            object_base = (u8 *)actor - 0x20;
+            object_base = NODE_HEADER(actor);
             actor->unk_A4.halves.high = 1;
             part1->tpage_abr = 0x60;
             part1->flags |= 0xC;

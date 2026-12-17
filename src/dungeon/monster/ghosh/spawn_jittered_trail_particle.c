@@ -1,4 +1,5 @@
 #include "common.h"
+#include "dungeon/monster/ghosh/entries.h"
 #include "dungeon/monster/ghosh.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
@@ -21,7 +22,7 @@ void spawn_jittered_trail_particle(ObjectNodeHeader *parent, s32 state_value, s1
     void *init_data;
     GhoshTrailFade *fade;
     register s32 resource_addr;
-    void *callback;
+    void (*callback)(GhoshTrailFade *, ObjectPosition *);
     s32 mode_index;
     register s16 tail_value;
     s16 mode_value;
@@ -43,7 +44,7 @@ void spawn_jittered_trail_particle(ObjectNodeHeader *parent, s32 state_value, s1
     resource_addr = ((s32)mode_value) << 16;
     mode_index = resource_addr >> 16;
     if (mode_index == 0) {
-        callback = &D_80171CC0;
+        callback = D_80171CC0;
     } else {
         if (mode_index == 1) {
             callback = advance_ghosh_trail_fade;

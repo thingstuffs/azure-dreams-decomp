@@ -131,7 +131,6 @@ s32 update_actor_hop_and_shrink(struct ActorRecord *animation, struct ObjectPosi
 
 s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);
 s32 func_80042900(ActorRecord *entry, s32 effect_id);
-void func_80042B68(ActorRecord *owner, s8 match_type);
 s32 get_tile_chebyshev_distance(void *, void *);
 
 s32 update_actor_transform_from_parent(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
@@ -204,8 +203,8 @@ void finish_arachne_floor_trap(ActorRecord *state, ObjectPosition *motion, Sprit
 void finish_arachne_action_flag(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
 void *spawn_arachne(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
-extern u8 D_80164A44[];
-extern u8 D_80164E70[];
+void D_80164A44(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
+void D_80164E70(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 extern u8 D_80169A54[];
 extern u8 D_80169A9C[];
 

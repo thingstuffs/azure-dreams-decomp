@@ -20,7 +20,7 @@ struct ObjectNodeHeader;
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 
 extern u8 actor_default_action_address;
-extern s32 wall_of_ice_sprite_sources;
+#include "dungeon/monster/action_effects.h"
 
 /* Creates an object at the given tile and height, initializing its sprite and tile flags. */
 void *create_actor_with_tile_flags(s16 variant, u16 tile_x, u16 tile_y, s16 spawn_height)

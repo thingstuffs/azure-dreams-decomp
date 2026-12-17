@@ -160,7 +160,7 @@ void advance_arcing_actor_move(ActorRecord *action, ObjectPosition *motion, Spri
     }
 
     if ((check_actor_floor_trap(sprite, actor) << 16) > 0) {
-        action->unk_8C.address = barong_action_resume_address;
+        action->unk_8C.handler = barong_action_resume_address;
         on_actor_status_updated(actor);
     }
 }

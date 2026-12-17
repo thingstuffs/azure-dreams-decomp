@@ -83,7 +83,6 @@ s32 update_actor_hop_and_shrink(struct ActorRecord *animation, struct ObjectPosi
 
 s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);
 s32 func_80042900(ActorRecord *entry, s32 effect_id);
-void func_80042B68(ActorRecord *owner, s8 match_type);
 s32 get_tile_chebyshev_distance(void *, void *);
 
 s32 update_actor_transform_from_parent(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
@@ -166,7 +165,7 @@ void update_directional_motion_and_center_variant(ActorRecord *controller, Objec
 void update_directional_motion(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
 void update_griffon_recoil(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
 
-extern u8 D_8014CA50[];
+void D_8014CA50(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
 
 extern u8 griffon_slot_a_defeat_direction_frames[];
 extern u8 griffon_slot_b_action_callback;
@@ -181,7 +180,7 @@ extern u8 griffon_slot_f_action_callback;
 extern u8 griffon_slot_f_direction_frames[];
 extern u8 griffon_slot_f_sleep_direction_frames[];
 
-extern u8 D_8015EA50[];
-extern u8 D_8016AA50[];
+void D_8015EA50(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
+void D_8016AA50(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
 
 #endif

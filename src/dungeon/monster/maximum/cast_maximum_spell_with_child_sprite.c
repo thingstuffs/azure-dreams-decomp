@@ -40,7 +40,6 @@ typedef struct S_801728B4_0 {
 } S_801728B4_0;   /* arg0 in cast_maximum_spell_with_child_sprite */
 
 
-extern u8 effect_update_tag[];
 
 /* Updates an actor action, its visual effect, and completion cleanup. */
 /* Starts a targeted spell with a child sprite on frame 45, releases the child after animation, and

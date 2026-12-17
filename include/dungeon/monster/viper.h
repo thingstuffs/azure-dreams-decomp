@@ -6,9 +6,12 @@
 
 void update_timed_effect_size_and_position(struct ViperTimedEffectBody *effect, ObjectPosition *position, SpriteFrameState *visual, void *unused_actor);
 
-extern u8 D_8015EA68[];
+struct ActorRecord;
+struct ObjectPosition;
+struct SpriteFrameState;
+void D_8015EA68(struct ActorRecord *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern u8 D_80162A7C[];
-extern u8 D_80170A68[];
+void D_80170A68(struct ActorRecord *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern u8 D_80174A74[];
 extern u8 D_80174A8C[8];
 extern u8 D_80174A94[8];

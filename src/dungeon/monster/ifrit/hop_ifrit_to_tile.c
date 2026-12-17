@@ -1,4 +1,5 @@
 #include "shared/actor_status_flags.h"
+#include "dungeon/monster/ifrit_frames.h"
 #include "common.h"
 #include "dungeon/actor.h"
 #include "shared/actor_action_flags.h"
@@ -24,7 +25,6 @@ typedef struct {
     HopScalePair point[8];
 } HopScaleTable;
 
-extern const u32 ifrit_hop_scale_pairs[8];
 #include "dungeon/monster/ifrit.h"
 
 /* Updates an actor's jump motion, landing animation, and completion state. */

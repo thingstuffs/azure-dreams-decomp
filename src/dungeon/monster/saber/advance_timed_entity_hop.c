@@ -146,7 +146,7 @@ void advance_timed_entity_hop(ActorRecord *action, ObjectPosition *motion, Sprit
         }
     }
     if ((check_actor_floor_trap(map_entity, actor) << 16) > 0) {
-        action->unk_8C.address = &D_80165728;
+        action->unk_8C.handler = D_80165728;
         on_actor_status_updated(actor);
     }
 }

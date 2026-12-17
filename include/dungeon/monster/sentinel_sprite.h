@@ -10,4 +10,8 @@ typedef struct SentinelSpriteNode {
     SentinelSpriteEffectBody body;
 } SentinelSpriteNode;
 
+/* The updater checks the removal sentinel before advancing the sprite. */
+void effect_update_tag(SentinelSpriteEffectBody *body, struct ObjectPosition *position,
+                       struct SpriteFrameState *sprite);
+
 #endif

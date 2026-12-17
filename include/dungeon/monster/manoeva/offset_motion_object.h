@@ -10,4 +10,9 @@ typedef struct OffsetMotionObjectBody {
     u16 remaining_ticks;
 } OffsetMotionObjectBody;
 
+struct ObjectPosition;
+struct SpriteFrameState;
+void update_offset_motion_object(OffsetMotionObjectBody *object, struct ObjectPosition *motion,
+                                 struct SpriteFrameState *sprite);
+
 #endif

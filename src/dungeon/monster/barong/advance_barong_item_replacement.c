@@ -166,7 +166,7 @@ void advance_barong_item_replacement(ActorRecord *body, ObjectPosition *position
             barong_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
         spend_actor_mp(actor, 0x1000);
-        body->unk_8C.byte_ptr = barong_action_resume_address;
+        body->unk_8C.handler = barong_action_resume_address;
         g_dungeon_status.active_actor = 0;
         actor->action_flags &= 0x7FFF;
     }

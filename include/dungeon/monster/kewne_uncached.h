@@ -59,9 +59,9 @@ extern u8 kewne_uncached_slot_f_sleep_direction_frames[];
 extern u8 kewne_uncached_slot_f_spell_direction_frames[];
 extern u8 kewne_uncached_slot_f_turn_direction_frames[];
 
-extern u8 D_8014DFA4[];
-extern u8 D_80159FA4[];
-extern u8 D_8016BFA4[];
+void D_8014DFA4(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void D_80159FA4(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void D_8016BFA4(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 extern u8 D_80175CA0[];
 extern u8 kewne_uncached_turn_direction_frames[];
 extern u8 kewne_uncached_hurt_direction_frames[];

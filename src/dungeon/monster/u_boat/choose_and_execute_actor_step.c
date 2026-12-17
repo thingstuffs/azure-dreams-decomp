@@ -75,15 +75,13 @@ void choose_and_execute_actor_step(ActorRecord *work_data, ObjectPosition *actio
         if (movement_flags & 0x400) {
             node = find_adjacent_actor(actor, position->tile_x, position->tile_y);
             if (node != NULL) {
-                u8 *node_work;
                 s32 history_index;
 
                 parent = NODE_HEADER(node)->sprite;
-                node_work = (u8 *)work_data + 0x98;
                 actor->facing = get_rounded_facing_and_rounding_flag(
                     position->tile_x, position->tile_y,
                     parent->tile_x, parent->tile_y,
-                    node_work);
+                    &work_data->action_state_flags);
                 history_index = actor->movement_queue_state;
                 history_index &= 0x7F;
                 actor->movement_queue_state = history_index;
@@ -110,7 +108,6 @@ void choose_and_execute_actor_step(ActorRecord *work_data, ObjectPosition *actio
             if (movement_flags & 0x20000) {
             s16 path_angle;
             SpriteFrameState *path_center;
-            u8 *path_work;
 
             path_center = &reference_tile_object;
             direction = (actor->approach_direction + (primary_actor_record->facing >> 9)) & 7;
@@ -125,17 +122,16 @@ void choose_and_execute_actor_step(ActorRecord *work_data, ObjectPosition *actio
                 return;
             }
 
-            path_work = (u8 *)work_data + 0x98;
             path_angle = get_rounded_facing_and_rounding_flag(
                 position->tile_x, position->tile_y,
-                (s16)target_x, (s16)target_y, path_work);
+                (s16)target_x, (s16)target_y, &work_data->action_state_flags);
             actor->facing = path_angle;
             call_result = check_directional_move_and_terrain(path_angle, position, actor, 0x20);
             if ((call_result << 16) <= 0) {
                 actor->facing = get_rounded_facing_and_rounding_flag(
                     position->tile_x, position->tile_y,
                     reference_tile_object.tile_x,
-                    reference_tile_object.tile_y, path_work);
+                    reference_tile_object.tile_y, &work_data->action_state_flags);
             }
 
             work_value = test_neighbor_position_relation(

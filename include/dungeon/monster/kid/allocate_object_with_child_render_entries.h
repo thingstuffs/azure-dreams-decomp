@@ -25,8 +25,8 @@ struct SpriteFrameState;
 
 extern u8 child_texture_entries[];
 extern u8 child_object_update_address[];
-extern u8 D_8014CBF8[];
-extern u8 D_8014D400[];
+void D_8014CBF8(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite);
+void D_8014D400(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite, ActorRecord *actor);
 extern u8 kid_slot_a_direction_frames[];
 extern u8 kid_slot_a_sleep_direction_frames[];
 

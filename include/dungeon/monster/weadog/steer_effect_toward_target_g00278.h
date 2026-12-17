@@ -48,7 +48,7 @@ typedef struct SteeringEffectWork {
 
 ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
 extern u8 D_80170ED8[];
-extern u8 D_801712C4[];
+void D_801712C4(SteeringEffectWork *effect, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* Functions defined in this translation unit. */
 void steer_effect_toward_target(SteeringEffectWork *motion, ObjectPosition *position, struct SpriteFrameState *sprite);

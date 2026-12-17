@@ -134,7 +134,7 @@ void update_actor_activity_state(ActorRecord *task, ObjectPosition *task_id, Spr
                 return;
             }
             if ((has_pending_actor_or_turn_action(actor) << 16) != 0) {
-                if ((check_entity_relation(actor, *(u8 **)(((u8 *)primary_actor_record) + 0x58) + 0x20) << 16) != 0) {
+                if ((check_entity_relation(actor, NODE_BODY(primary_actor_record->previous_actor_header)) << 16) != 0) {
                     return;
                 }
             }

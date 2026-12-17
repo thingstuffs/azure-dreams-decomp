@@ -126,7 +126,7 @@ void update_barong_recoil(ActorRecord *action_arg, ObjectPosition *motion_arg, S
         if (display_owner_addr == (s32)NODE_HEADER(entity)) {
             g_dungeon_status.pending_display_owner = display_owner_addr & 0x7FFFFFFF;
         }
-        action->unk_8C.address = barong_action_resume_address;
+        action->unk_8C.handler = barong_action_resume_address;
         action->action_id = 0xE;
         return;
 

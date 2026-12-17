@@ -47,7 +47,7 @@ void update_shrinking_sprite_effect(ReturningSpriteEffect *effect, ObjectPositio
 extern SaberTileOffsets saber_direction_tile_offsets;
 
 /* Monster-owned imports; preserve their registered declaration contracts. */
-extern s32 saber_behavior_entry;
+void saber_behavior_entry(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 extern u8 saber_direction_frames[];
 extern u8 saber_direction_frames_2[];
 
@@ -91,20 +91,19 @@ extern u8 D_80174E04;
 extern u8 saber_frame_set_1[];
 extern u8 saber_action_direction_frames[];
 
-extern s32 D_8014D728;
+void D_8014D728(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 extern u8 D_80150E0C[];
 extern u8 D_80150E14[];
-extern s32 D_80159728;
+void D_80159728(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 extern u8 D_8015CE0C[];
 extern u8 D_8015CE14[];
-extern s32 D_80165728;
+void D_80165728(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 extern u8 D_80168E0C[];
 extern u8 D_80168E14[];
-extern s32 D_8016B728;
+void D_8016B728(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 extern u8 D_8016EE0C[];
 extern u8 D_8016EE14[];
-extern u8 D_80171020[];
-extern u8 D_80171320[];
+void D_80171320(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
 extern u8 D_80174E0C[];
 extern u8 D_80174E14[];
 
@@ -142,5 +141,11 @@ struct SpriteFrameState;
 
 /* Linked copy of initialize_actor_facing_sprite. */
 void func_8016C698(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
+
+/* Item effect update and its entry in the item use image. */
+struct MovingPosition;
+void update_saber_effect_depth_and_lifetime(SelectedItemActionEffectBody *effect, struct MovingPosition *position,
+                                            SpriteFrameState *sprite);
+void D_80171020(SelectedItemActionEffectBody *effect, struct MovingPosition *position, SpriteFrameState *sprite);
 
 #endif

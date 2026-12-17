@@ -17,7 +17,6 @@
 #include "dungeon/item.h"
 #include "sdk/libgte.h"
 
-extern s32 D_801537F4;
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
 
@@ -149,7 +148,7 @@ void update_timed_movement_arc(ActorRecord *action, ObjectPosition *motion, Spri
         }
     }
     if ((check_actor_floor_trap(map_entity, actor) << 16) > 0) {
-        action->unk_8C.address = &D_801537F4;
+        action->unk_8C.handler = D_801537F4;
         on_actor_status_updated(actor);
     }
 }

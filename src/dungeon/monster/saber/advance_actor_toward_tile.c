@@ -133,7 +133,7 @@ void finish_saber_tile_hop(ActorRecord *action, ObjectPosition *motion, SpriteFr
         }
     }
     if ((check_actor_floor_trap(sprite, entity) << 16) > 0) {
-        action->unk_8C.address = &D_80159728;
+        action->unk_8C.handler = D_80159728;
         on_actor_status_updated(entity);
     }
 }

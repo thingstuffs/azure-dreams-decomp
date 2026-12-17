@@ -17,4 +17,9 @@ struct ObjectNodeHeader;
 struct ObjectPosition;
 void initialize_depth_sprite_object(struct ObjectNodeHeader *object, void *state_value, struct ObjectPosition *source_params);
 
+struct SpriteFrameState;
+void apply_relative_projected_depth(GlacierProjectedDepthBody *effect, ObjectPosition *position,
+                                    struct SpriteFrameState *sprite);
+void D_80170A0C(GlacierProjectedDepthBody *effect, ObjectPosition *position, struct SpriteFrameState *sprite);
+
 #endif

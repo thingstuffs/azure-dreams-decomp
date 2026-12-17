@@ -159,7 +159,7 @@ void update_barong_jump_to_tile(ActorRecord *action, ObjectPosition *motion, Spr
     }
 
     if ((check_actor_floor_trap(sprite, actor) << 16) > 0) {
-        action->unk_8C.address = D_801536F4;
+        action->unk_8C.handler = D_801536F4;
         on_actor_status_updated(actor);
     }
 }

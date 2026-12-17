@@ -87,10 +87,10 @@ extern u8 D_800E1F65[9];
 extern u8 cyclone_anorexia_inflicted_suffix_text[];
 extern u8 cyclone_anorexia_resisted_lead_text[];
 extern u8 D_800E1FB9[9];
-extern u8 D_80170AE8[];
-extern u32 D_801751C4;
-extern u32 D_80175480;
-extern u8 D_8017573C;
+void D_80170AE8(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
+void D_801751C4(DirectionalClutEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
+void D_80175480(DirectionalClutEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
+void D_8017573C(DirectionalRenderObjectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 extern u8 cyclone_wait_direction_frames[];
 
 void show_entity_message(s32 alternate_message, ActorRecord *entity);

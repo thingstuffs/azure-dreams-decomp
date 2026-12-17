@@ -29,8 +29,6 @@ extern u8 golem_frame_set_2[];
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/monster/grineut/path_motion.h"
 #include "dungeon/monster/nyuel.h"
-extern s32 func_801727D8(); /* Slot contract: loading images do not establish one callee contract. */
-extern s32 func_80174698();
 
 /* Update an actor's dungeon actions, status, facing, and animation. */
 /* Dispatches Golem's movement, attacks, spells, and turn processing, creating a sprite copy for its

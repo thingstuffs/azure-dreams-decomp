@@ -16,4 +16,6 @@ typedef struct GhoshSideSpriteBody {
     GhoshSpriteTemplate sprite_data;
 } GhoshSideSpriteBody;
 
+void lower_entity_in_timed_stages(GhoshSideSpriteBody *entity, ObjectPosition *position);
+
 #endif

@@ -33,7 +33,7 @@ extern s32 resolve_record_orientation_or_fallback(s32, void *, u16 *, s32);
  * status. */
 void advance_move_action_particles(ActorRecord *action, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    void *particle_callback = D_80173EC0;
+    void (*particle_callback)(NaplassHomingParticleBody *, ObjectPosition *, SpriteFrameState *) = D_80173EC0;
     s32 direction_offset;
     u8 *move_slot;
     s32 phase;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "dungeon/monster/ifrit_frames.h"
 
 
 
