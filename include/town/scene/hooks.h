@@ -49,10 +49,10 @@ s32 forward_pair_to_handler_b(struct TownObjectSet *object, s32 entry_index);
 s32 match_request_input_to_state(void *request_value);
 
 /* dispatch_scene_request_with_template.c */
-void dispatch_scene_request_with_template(s32 first_value, s32 unused, s32 second_value);
+s32 dispatch_scene_request_with_template(s32 first_value, s32 unused, s32 second_value);
 
 /* forward_request_with_local_words.c */
-void dispatch_scene_request_with_local_words(struct TownObjectSet *request, s32 unused, s32 value);
+s32 dispatch_scene_request_with_local_words(struct TownObjectSet *request, s32 unused, s32 value);
 
 /* forward_request_with_tables_d.c */
 s32 dispatch_scene_alt_tables(struct TownObjectSet *request, s32 unused, s32 mode);
@@ -144,7 +144,7 @@ void shared_script_no_op(void);
 
 void set_saved_choice_entry_flag(void);
 
-void dispatch_scene_request_with_flag_20_template(struct TownObjectSet *request, s32 unused, s32 value);
+s32 dispatch_scene_request_with_flag_20_template(struct TownObjectSet *request, s32 unused, s32 value);
 
 extern u8 D_80016094[];
 extern void *D_80016DC8;

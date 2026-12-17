@@ -12,7 +12,7 @@ s32 process_current_cell_and_clear(struct TownObjectSet *object, s32 entry_index
 s32 update_entry_state_and_clear(struct TownObjectSet *object, s32 entry_index);
 s32 load_entry_value_and_handle_followup(struct TownObjectSet *object, s32 entry_index);
 void select_based_parameters(struct TownObjectSet *context, s32 entry_index);
-void apply_naoruru_hospital_position(struct TownObjectSet *callerValue, s32 unused, s32 callerData);
+s32 apply_naoruru_hospital_position(struct TownObjectSet *callerValue, s32 unused, s32 callerData);
 s32 *set_entry_flag_and_get_response(struct TownObjectSet *first_input, s32 second_input);
 s32 process_entry_unless_sbs22_pad28(struct TownObjectSet *handler_arg_a, s32 handler_arg_b);
 s32 process_entry_if_pad28_set(struct TownObjectSet *handler_arg_a, s32 handler_arg_b);
@@ -36,7 +36,7 @@ s32 *run_scene_helper_and_get_result(void);
 u8 *get_shared_scene_result(void);
 void *lookup_scene_entry_with_kind_overrides(struct TownObjectSet *key, s32 unused, s32 kind);
 s32 apply_scene_entry_values(struct TownObjectSet *entry, s32 entry_index);
-void apply_scene_record_value(struct TownObjectSet *context, s32 unused, s32 lookup_key);
+s32 apply_scene_record_value(struct TownObjectSet *context, s32 unused, s32 lookup_key);
 void dispatch_scene_entry_table(void);
 void forward_scene_entry_index_a(struct TownObjectSet *object, s32 entry_index);
 void forward_scene_entry_index_b(struct TownObjectSet *object, s32 entry_index);

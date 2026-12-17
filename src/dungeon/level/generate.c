@@ -10,6 +10,7 @@
 #include "shared/dungeon_status.h"
 #include "dungeon/level/floor_object_position_entry.h"
 #include "dungeon/level/generate.h"
+#include "engine/scene/cd_read_request.h"
 #include "shared/item_ids.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor/state.h"
@@ -1151,12 +1152,12 @@ s32 setup_dungeon_floor_encounters(void)
 /* Loads the floor's monster spawn tables and terrain resource variant from CD. */
 void load_floor_spawn_tables(s16 resource_index)
 {
-    s32 load_result;
+    ResourceChunkRequest request;
     u8 *resource_data;
 
     resource_data = dungeon_resource_buffer;
-    pack_tagged_resource_descriptor(1, resource_data, &load_result, resource_index + 0x3F5E);
-    Control_CD(6, &load_result, 0);
+    pack_tagged_resource_descriptor(1, resource_data, request.words, resource_index + 0x3F5E);
+    Control_CD(6, request.words, 0);
     drain_cd_command_queue();
     *(floor_generate_isolated_802864C4_Copy32 *)g_dungeon_status.monster_spawn_table = *(floor_generate_isolated_802864C4_Copy32 *)dungeon_resource_buffer;
     (*(floor_generate_isolated_802864C4_Copy32 *)floor_species_pool) = *(floor_generate_isolated_802864C4_Copy32 *)(resource_data + 0x20);

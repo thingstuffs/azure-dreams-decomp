@@ -12,7 +12,7 @@
 #include "town/data.h"
 
 /* Refresh the active entry value and apply its corresponding table record. */
-void refresh_scene_active_entry(TownObjectSet *update_arg, s32 unused, s32 entry_arg)
+s32 refresh_scene_active_entry(TownObjectSet *update_arg, s32 unused, s32 entry_arg)
 {
     TownEntryStatus *entries;
     Rec_D_80016000 *context;
@@ -29,7 +29,7 @@ void refresh_scene_active_entry(TownObjectSet *update_arg, s32 unused, s32 entry
         }
     }
     context = town_scene_root;
-    apply_entry_position(
+    return apply_entry_position(
         &library_active_entry_response_entries[((TownEntryStatus *)context->event_data)[context->entry_index].countdown],
         &library_lookup_context,
         update_arg,

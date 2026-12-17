@@ -8,7 +8,7 @@
 #include "shared/town_root.h"
 
 /* Calls func_800181C8 with the selected 24-byte entry and two forwarded values. */
-void apply_selected_entry_position(TownObjectSet *firstValue, s32 unusedValue, s32 secondValue) {
+s32 apply_selected_entry_position(TownObjectSet *firstValue, s32 unusedValue, s32 secondValue) {
     s32 entryIndex;
     s32 twiceEntryIndex;
     s32 thriceEntryIndex;
@@ -17,7 +17,7 @@ void apply_selected_entry_position(TownObjectSet *firstValue, s32 unusedValue, s
     twiceEntryIndex = entryIndex << 1;
     thriceEntryIndex = entryIndex + twiceEntryIndex;
 
-    apply_entry_position(
+    return apply_entry_position(
         hospital_random_response_entries + thriceEntryIndex,
         &scene_request_context,
         firstValue,

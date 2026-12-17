@@ -11,6 +11,7 @@
 #include "dungeon/item/monster_resource_slots_g00325.h"
 #include "dungeon/menu/state.h"
 #include "engine/scene.h"
+#include "engine/scene/cd_read_request.h"
 #include "modules/dungeon_dungeon_setup.h"
 #include "dungeon/item.h"
 #include "dungeon/level.h"
@@ -170,7 +171,7 @@ void reset_dungeon_runtime_state(void) {
  * The resource request is drained before timed sequence data is reset.
  */
 void initialize_dungeon_floor_state(void) {
-    s32 floor_data;
+    ResourceChunkRequest floor_request;
     s32 floor_index;
     u32 saved_init_value;
     RuntimeDispatchState *dungeon_state;
@@ -208,9 +209,9 @@ void initialize_dungeon_floor_state(void) {
     if (dungeon_state->current_entry >= 0x12) {
         floor_index = dungeon_state->current_entry - 0x12;
         request_scene_dispatch_state(0x11);
-        pack_tagged_resource_descriptor(0xC, GAME_STATE, &floor_data,
+        pack_tagged_resource_descriptor(0xC, GAME_STATE, floor_request.words,
                       (floor_index * 0xC) + 0x399D);
-        Control_CD(6, &floor_data, 0);
+        Control_CD(6, floor_request.words, 0);
         drain_cd_command_queue();
         D_800E3D1C = 0x384;
         globals->log.head.flags |= 5;

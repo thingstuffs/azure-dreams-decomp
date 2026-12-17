@@ -12,7 +12,7 @@
 
 
 /* Handles the conditional callback and selects data according to flag 0x1460. */
-void select_isaku_scene01_response(TownObjectSet *context, s32 unused, s32 event_code) {
+s32 select_isaku_scene01_response(TownObjectSet *context, s32 unused, s32 event_code) {
     void *selected_data;
 
     if ((event_code == 0x1E) && (check_callback_record_bytes(0xD, 1) != 0)) {
@@ -26,5 +26,5 @@ void select_isaku_scene01_response(TownObjectSet *context, s32 unused, s32 event
     } else {
         selected_data = &town_map_isaku_scene01_not_ok_response_entries;
     }
-    apply_entry_position(selected_data, scene_dispatch_context, context, event_code);
+    return apply_entry_position(selected_data, scene_dispatch_context, context, event_code);
 }

@@ -12,7 +12,7 @@
 
 
 /* Selects a table entry from flag 0xFCB or callback 4 and passes it to func_800182E4. */
-void select_event_table_entry(TownObjectSet *forwarded_first, s32 unused, s32 forwarded_last)
+s32 select_event_table_entry(TownObjectSet *forwarded_first, s32 unused, s32 forwarded_last)
 {
     s32 entry_index;
 
@@ -21,5 +21,5 @@ void select_event_table_entry(TownObjectSet *forwarded_first, s32 unused, s32 fo
     } else {
         entry_index = (town_scene_root->services->rand_sn(4) & 3) * 2;
     }
-    apply_entry_position(scene_event_entries_by_index + (entry_index * 8), &scene_state_dispatch_context, forwarded_first, forwarded_last);
+    return apply_entry_position(scene_event_entries_by_index + (entry_index * 8), &scene_state_dispatch_context, forwarded_first, forwarded_last);
 }

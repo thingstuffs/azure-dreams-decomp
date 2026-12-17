@@ -266,7 +266,7 @@ s32 find_eligible_entry(struct TownObjectSet *set, s32 unused_group_bits);
 s32 get_linked_record_value(void);
 s32 get_min_surface_probe_capped(ObjectPosition *source, struct TownVec **out_detail);
 s32 is_angle_within_tolerance(s32 value_a, s32 value_b);
-void lookup_entry_after_grid_match(struct TownObjectSet *dispatch_context, s32 unused, s32 dispatch_arg);
+s32 lookup_entry_after_grid_match(struct TownObjectSet *dispatch_context, s32 unused, s32 dispatch_arg);
 s32 apply_entry_and_write_flag_range(struct TownObjectSet *entry, s32 entry_index);
 char *select_address_based_input(void);
 void *select_data_for_pad82_flag(s32 unused_value, s32 unused_special_value, s32 unused_code);

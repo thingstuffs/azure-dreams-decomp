@@ -4,8 +4,8 @@
 #include "town/scene.h"
 
 /* Applies the Jacof house position table and checks its required flags. */
-void lookup_fixed_entry_position(struct TownObjectSet *context, s32 unused, s32 selection)
+s32 lookup_fixed_entry_position(struct TownObjectSet *context, s32 unused, s32 selection)
 {
     (void)unused;
-    apply_entry_position(jacof_house_entry_response_entries, jacof_house_required_entry_flags, context, selection);
+    return apply_entry_position(jacof_house_entry_response_entries, jacof_house_required_entry_flags, context, selection);
 }
