@@ -7,9 +7,8 @@
 #include "town/scene/event.h"
 #include "town/scene/flags.h"
 #include "town/scene/position_entries.h"
+#include "town/scene/map_entry_responses.h"
 
-extern ScenePositionEntry town_map_isaku_scene01_ok_response_entries[];
-extern ScenePositionEntry town_map_isaku_scene01_not_ok_response_entries[];
 
 
 /* Handles the conditional callback and selects data according to flag 0x1460. */

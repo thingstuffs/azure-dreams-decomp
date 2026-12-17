@@ -1,13 +1,6 @@
 #include "slus/map_state.h"
 #include "town/map.h"
-
-typedef struct MapDisplayEntry {
-    s32 map_index;
-    u8 *text;
-    s16 position_offset;
-} MapDisplayEntry;
-
-extern MapDisplayEntry map_display_entries[];
+#include "town/scene/map_display_data.h"
 
 /* Creates the display entries for the first row matching the active map. */
 void build_display_entries_for_map_state(void)

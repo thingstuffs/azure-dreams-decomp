@@ -8,11 +8,11 @@
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 #include "town/devkit/old_minigame_imports.h"
+#include "town/scene/object/menu_visual_data.h"
 
 
 
 
-extern u8 collection_actor_jump_frames[];
 
 extern void D_805268D4(TownCollectionPanel *);
 

@@ -5,9 +5,9 @@
 #include "town/scene/flags.h"
 #include "town/scene/dialogue.h"
 #include "town/scene.h"
+#include "town/scene/dialogue/close_dialogue_data.h"
 
 extern ScenePositionEntry D_80017A18;
-extern u8 hal_house_entry_required_flags[9];
 
 
 /* Selects a result for the context, applying an override when both checks pass. */

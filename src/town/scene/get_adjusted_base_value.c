@@ -3,11 +3,11 @@
 #include "common.h"
 #include "town/scene.h"
 #include "town/devkit.h"
+#include "town/scene/captured_selection_data.h"
 
-extern s32 scene_captured_flags[];
 extern OvWork overlay_work_state;
 
 /* Return the base value plus the signed-index table adjustment. */
 s32 get_adjusted_base_value(void) {
-    return overlay_work_state.unk_00 + D_00004134[D_00004140[scene_captured_flags[0]]];
+    return overlay_work_state.unk_00 + D_00004134[D_00004140[scene_captured_flags]];
 }

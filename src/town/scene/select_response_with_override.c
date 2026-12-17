@@ -4,8 +4,8 @@
 #include "town/scene.h"
 #include "town/scene/flags.h"
 
-extern ScenePositionEntry town_map_override_response_entries;
 #include "town/data.h"
+#include "town/scene/map_entry_responses.h"
 
 /* Process the selected entry and return its result or the override pointer. */
 s32 select_response_with_override(struct TownObjectSet *context, s32 unused, s32 entry_id) {

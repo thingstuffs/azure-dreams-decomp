@@ -5,8 +5,8 @@
 #include "town/scene/event.h"
 #include "town/player/state.h"
 #include "town/scene.h"
+#include "town/scene/event_lookup_data.h"
 
-extern ScenePositionEntry cherrl_house_oyako_genka_response_entries;
 
 // Returns the applied entry position result while F_oyako_genka is set, or zero otherwise.
 s32 select_response_if_oyako_genka(TownObjectSet *firstInput, s32 unusedInput, s32 secondInput) {

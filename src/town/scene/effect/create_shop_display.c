@@ -7,6 +7,7 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "town/scene/score_sprite_data.h"
+#include "town/scene/object/menu_visual_data.h"
 #define AZ_FOREIGN_LOCAL_FUNC_80034A1C
 #include "town/devkit/old_minigame_imports.h"
 #undef AZ_FOREIGN_LOCAL_FUNC_80034A1C
@@ -14,8 +15,6 @@
 
 extern s32 func_80034A1C(); /* Unprototyped: this site's argument count or types differ from the foreign program's import prototype */
 
-extern u8 menu_entry_draw_callback_address[];
-extern u8 menu_cursor_object_template[];
 
 
 /* Build the shop display: the root object plus three item panels and their sprites. */

@@ -3,7 +3,7 @@
 #include "town/scene/flags.h"
 #include "town/system.h"
 
-extern s32 test_object_bitmap_bit(s32 flagIndex);
+#include "town/scene/flags/bitmap_test.h"
 #include "town/data.h"
 
 /* Run callbacks until one returns zero, then return its index. */

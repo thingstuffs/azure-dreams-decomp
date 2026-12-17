@@ -6,7 +6,7 @@
 #include "town/scene/position_entry.h"
 #include "shared/object_flags.h"
 
-s32 test_object_bitmap_bit(s32 flagIndex);
+#include "town/scene/flags/bitmap_test.h"
 
 /* Look up an entry and query its associated flag. */
 void query_entry_flag_by_key(ScenePositionEntry *entries, TownObjectSet *context, s32 entry_key) {

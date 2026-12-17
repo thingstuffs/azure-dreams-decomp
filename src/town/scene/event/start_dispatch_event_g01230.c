@@ -7,7 +7,7 @@
 #include "shared/town_root.h"
 
 /* Initializes the town event once, invokes its callback, and reports whether it ran. */
-s32 start_dispatch_event(void *init_arg) {
+s32 start_dispatch_event(struct TownObjectSet *unused_set) {
     s16 *event;
     TownServiceTable *town;
     int (*callback)();

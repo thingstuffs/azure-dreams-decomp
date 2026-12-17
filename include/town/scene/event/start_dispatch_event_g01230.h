@@ -18,7 +18,7 @@ extern void func_8001E5F0(s32 id);
 /* Shared import declarations; data casts preserve each measured view. */
 
 /* Functions defined in this translation unit. */
-s32 start_dispatch_event(void *init_arg);
+s32 start_dispatch_event(struct TownObjectSet *unused_set);
 s32 continue_town_event_dispatch(void);
 s32 is_dispatch_state_two(void);
 void select_next_event_state(void);

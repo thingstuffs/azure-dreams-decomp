@@ -1,7 +1,7 @@
 #include "town/scene/attach_scene_event_data_and_run_callback.h"
 #include "town/scene.h"
 #include "town/scene/hooks.h"
-extern s32 func_800161E4(void);
+#include "town/scene/terminal_choice_hook.h"
 
 /* Attach the global data pointers and invoke the state callback with mode 2. */
 void attach_scene_event_data_and_run_callback(void)

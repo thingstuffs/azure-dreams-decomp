@@ -4,7 +4,6 @@
 #include "engine/item.h"
 #include "shared/record_ptrs.h"
 
-extern DungeonItemEntry coordinate_entry_list_header;
 
 /* Copy the header and active items, flag zero secondary values and terminate the list. */
 u8 *copy_and_terminate_coordinate_entries(u8 *buffer)

@@ -3,7 +3,9 @@
 #include "shared/town_root.h"
 #include "town/scene.h"
 #include "town/scene/motion.h"
-extern u8 D_800189EC[], nico_house_low_id_required_flags[];
+#include "town/scene/flags/low_id_required_data.h"
+
+extern u8 D_800189EC[];
 
 /*
  * Calls apply_entry_position with the two local tables, request, and selector only when the selector has

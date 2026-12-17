@@ -3,8 +3,8 @@
 #include "town/player/state.h"
 #include "town/scene/indexed_values_data.h"
 #include "town/scene.h"
+#include "town/scene/event/active_entry_data.h"
 
-extern u8 *scene_progress_event_entry;
 
 /* Selects and returns the next eligible entry in the wrapping order list. */
 s32 select_next_eligible_wrapped_entry(void)

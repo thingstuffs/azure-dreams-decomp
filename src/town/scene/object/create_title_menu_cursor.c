@@ -2,6 +2,7 @@
 #include "town/scene/collection.h"
 #include "town/scene/animation.h"
 #include "town/scene/object.h"
+#include "town/scene/object/menu_visual_data.h"
 #define AZ_FOREIGN_LOCAL_FUNC_80050BFC
 #include "town/devkit/old_minigame_imports.h"
 #undef AZ_FOREIGN_LOCAL_FUNC_80050BFC
@@ -12,8 +13,6 @@ typedef struct Triple {
 
 extern Triple D_80526670;
 extern Triple D_80526688;
-extern u8 menu_entry_draw_callback_address[];
-extern u8 menu_cursor_object_template[];
 
 extern void func_80050BFC(s32, void *); /* Unprototyped: this site's argument count or types differ from the foreign program's import prototype */
 

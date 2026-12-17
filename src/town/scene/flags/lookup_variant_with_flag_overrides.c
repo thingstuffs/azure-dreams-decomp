@@ -7,7 +7,6 @@
 #include "town/scene.h"
 
 extern u8 D_800189D8[];
-extern u8 grandpa_house_required_entry_flags[];
 extern u8 D_8001ABCC[];
 extern u8 D_80019397[];
 

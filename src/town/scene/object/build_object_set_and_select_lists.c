@@ -82,8 +82,7 @@ void build_object_set_and_select_lists(TownObjectSet *records, TownSpawnEntry *o
     }
 
     callbacks = town_scene_root->services;
-    (*(TownCallback *)((u8 *)callbacks + 0x168))
-    (object_count_trace_format, object_set_count_expression_label,
+    callbacks->callback_168(object_count_trace_format, object_set_count_expression_label,
         (u32)((u8 *)p - (u8 *)ost_w) / 20);
 
     previous_group = 0;

@@ -10,4 +10,6 @@ extern s32 town_resource_request;
 extern s32 loaded_town_resource_attributes[];
 extern u32 town_scene_resource_descriptor[2];
 
+void town_movie3_call(void);
+
 #endif

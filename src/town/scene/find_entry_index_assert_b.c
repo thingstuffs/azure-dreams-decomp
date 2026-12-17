@@ -2,6 +2,7 @@
 #include "common.h"
 #include "shared/town_event_state.h"
 #include "town/scene.h"
+#include "town/scene/entry_lookup_diagnostics.h"
 
 typedef struct S_800195B8_0 {
     s32 unk_00;
@@ -12,8 +13,6 @@ typedef struct S_800195B8_0 {
 
 
 
-extern s32 scene_entry_assert_format[];
-extern s32 scene_entry_assert_filename[];
 
 /* Find the index of an entry by ID, reporting an error if it is missing. */
 s32 find_entry_28_index_or_assert(void *entries, s32 entry_id) {

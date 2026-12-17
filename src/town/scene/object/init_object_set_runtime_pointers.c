@@ -7,8 +7,8 @@
 #include "town/map/variant_data.h"
 #include "shared/town_root.h"
 #include "town/data.h"
+#include "town/scene/object/active_sets.h"
 
-extern TownObjectSet *active_object_sets;
 
 /* Initializes town resources and stores their pointers in the runtime. */
 void init_object_set_runtime_pointers(void) {

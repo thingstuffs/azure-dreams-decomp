@@ -5,8 +5,8 @@
 #include "town/scene/entry_requests.h"
 #include "town/scene/flags.h"
 #include "town/scene.h"
+#include "town/scene/event_lookup_data.h"
 
-extern ScenePositionEntry scene_override_fallback_response_entries;
 extern M2C_UNK scene_override_fallback_response;
 
 /* Return the lookup result, or the fallback when the override check succeeds. */

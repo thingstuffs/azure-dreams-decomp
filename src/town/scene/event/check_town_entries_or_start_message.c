@@ -7,8 +7,6 @@
 #include "town/player/state.h"
 #include "town.h"
 
-typedef void (*TownCallback)(s32, s32);
-
 /* Checks town event conditions and invokes the town callback if they allow it. */
 s32 check_town_entries_or_start_message(void) {
     TownServiceTable *callback_object;
@@ -25,6 +23,6 @@ s32 check_town_entries_or_start_message(void) {
     }
 
     callback_object = town_scene_root->services;
-    (*(TownCallback *)((u8 *)callback_object + 0x2F8))(0xF, 0x200);
+    callback_object->callback_2F8(0xF, 0x200);
     return 0;
 }

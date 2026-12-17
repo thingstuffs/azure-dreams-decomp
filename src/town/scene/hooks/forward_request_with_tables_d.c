@@ -3,6 +3,7 @@
 #include "town/scene/entry_requests.h"
 #include "town/scene/position_entries.h"
 #include "town/scene.h"
+#include "town/scene/hooks.h"
 
 extern ScenePositionEntry D_80018E34[];
 

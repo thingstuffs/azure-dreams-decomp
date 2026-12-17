@@ -5,8 +5,8 @@
 #include "town/scene/flags.h"
 #include "town/scene.h"
 #include "town/shop.h"
+#include "town/scene/map_entry_responses.h"
 
-extern ScenePositionEntry town_map_free_slot_check_response_entries[];
 
 /* Processes a request by mode, returning a fallback pointer if the mode 7 check fails. */
 s32 select_response_checking_free_slots(struct TownObjectSet *request, s32 unused, s32 mode) {

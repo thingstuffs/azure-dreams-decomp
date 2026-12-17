@@ -12,7 +12,7 @@ extern char D_8001C8AF[];
 extern char D_8001C8DC[];
 
 /* Select dialogue from event state and update flags for the selected interaction. */
-char *select_message_text_by_pad14(void *unused_0, s32 unused_1, s32 dialogue_id)
+char *select_message_text_by_pad14(struct TownObjectSet *unused_set, s32 unused_1, s32 dialogue_id)
 {
     s32 dialogue_selector = dialogue_id;
 

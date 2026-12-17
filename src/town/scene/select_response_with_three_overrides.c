@@ -5,7 +5,7 @@
 #include "town/scene.h"
 
 #include "shared/object_node.h"
-extern u8 grandpa_house_required_entry_flags[];
+#include "town/scene/entry_flag_queries.h"
 extern u8 D_8001ABCC[];
 extern u8 D_80019397[];
 

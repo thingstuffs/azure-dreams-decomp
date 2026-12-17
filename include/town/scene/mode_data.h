@@ -14,4 +14,8 @@ void set_scene_dispatch_mode_zero(void);
 extern u8 D_80020C9C[];
 extern s16 restaurant_entry_dispatch_guard_flag_id;
 extern void *D_80019698[3];
+
+extern s32 scene_mode_lookup_response_entries[];
+extern s32 scene_mode_lookup_required_flags[];
+
 #endif

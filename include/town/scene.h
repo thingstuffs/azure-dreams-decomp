@@ -307,7 +307,7 @@ void update_dependent_entry_ids(s16 checked_id, s16 first_id, s16 second_id);
 void initialize_circular_list_head(void);
 void init_town_motion_list(void);
 void pass_pair_table_values(void);
-void *populate_and_dispatch_entry_records(void *records, void *entries, s32 flags, s32 tag);
+TownSpawnEntry *populate_and_dispatch_entry_records(TownSpawnEntry *records, void *entries, s32 flags, s32 tag);
 s32 select_first_unmet_table_entry(void);
 
 void remove_scene_runtime_callback(void);

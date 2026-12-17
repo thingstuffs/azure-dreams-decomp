@@ -4,8 +4,7 @@
 #include "town/scene.h"
 
 #include "modules/town_ovl_3fe0d0_p00.h"
-extern s32 scene_entry_assert_format[];
-extern s32 scene_entry_assert_filename[];
+#include "town/scene/entry_lookup_diagnostics.h"
 
 /* Finds an entry by ID and invokes error callbacks if it is missing. */
 s32 find_eight_byte_entry_or_assert(ScenePositionEntry *entries, s32 entry_id) {

@@ -7,9 +7,8 @@
 #include "town/scene/score_sprite_data.h"
 #include "town/devkit/old_minigame_imports.h"
 #include "shared/game_state.h"
+#include "town/scene/object/menu_visual_data.h"
 
-extern u8 menu_entry_draw_callback_address[16];
-extern u8 menu_cursor_object_template[16];
 
 /* Updates timed object spawning, result displays, and the stored best value. */
 void run_menu_entry_animation(FallingSceneController *self) {

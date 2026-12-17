@@ -3,9 +3,8 @@
 #include "town/player/script_flags.h"
 #include "town/scene.h"
 #include "town/scene/event.h"
+#include "town/scene/object/active_sets.h"
 
-extern TownObjectSet town_map_object_sets[];
-extern TownObjectSet *active_object_sets;
 
 /* Initializes the active data pointer and refreshes two status flags. */
 void initialize_active_event_data(void) {

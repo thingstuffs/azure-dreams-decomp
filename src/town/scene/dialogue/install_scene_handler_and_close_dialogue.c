@@ -4,9 +4,9 @@
 #include "town/scene/dialogue.h"
 #include "shared/town_root.h"
 #include "town/scene/service.h"
+#include "town/scene/dialogue/close_dialogue_data.h"
 
 
-extern char dialogue_close_default_script[];
 
 /* Scene entry: install the D_8001BCB4 handler, close the dialogue and post event 0xE. */
 s32 install_scene_handler_and_close_dialogue(void) {

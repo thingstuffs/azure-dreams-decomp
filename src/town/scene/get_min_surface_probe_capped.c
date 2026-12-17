@@ -3,9 +3,9 @@
 #include "shared/entity.h"
 #include "town/scene.h"
 #include "town/scene/motion/offset_queries.h"
+#include "town/scene/motion/probe_sample_storage.h"
 
 s16 find_min_qualifying_plane_height_at(); /* Unprototyped: two or three arguments; the third register argument is ignored. */
-extern Vec4i surface_probe_sample_offsets[4];
 
 /* Returns the smaller query result capped at 0x80 and writes its associated output. */
 s32 get_min_surface_probe_capped(ObjectPosition *source, struct TownVec **out_detail) {

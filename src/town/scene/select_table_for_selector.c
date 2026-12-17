@@ -5,8 +5,6 @@
 #include "town/scene.h"
 #include "town/scene/restaurant_mode_responses.h"
 
-extern u8 scene_selector_one_mode_three_data[];
-extern u8 scene_selector_one_default_data[];
 
 /* Return the table for the selector: 8 plays a cue and resolves by state, 1 picks one of two blobs. */
 s32 select_table_for_selector(s32 unused_a, s32 unused_b, s32 selector) {

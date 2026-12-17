@@ -6,7 +6,6 @@
 
 /* Advance the group counter and prepend the entry to its twelve-entry history. */
 void prepend_entry_to_group_history(s32 entry_index, s32 lookup_arg1, s32 lookup_arg2, s32 lookup_arg3) {
-    extern Lookup group_history_slots[][3];
     s32 group_id;
     s32 state_base;
     s32 variant;
@@ -58,7 +57,6 @@ void prepend_entry_to_group_history(s32 entry_index, s32 lookup_arg1, s32 lookup
 
 /* Select a vertex relative to the list head, print its coordinates, and return its address. */
 void *get_indexed_vertex_and_trace(s32 group, s32 n, s32 lookup_variant) {
-    extern Lookup group_history_slots[][3];
     s32 lookup_flag;
     s32 head;
     Entry *ptr;

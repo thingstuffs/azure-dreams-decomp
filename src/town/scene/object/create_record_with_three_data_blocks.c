@@ -3,8 +3,8 @@
 #include "town/scene/collection.h"
 #include "town/scene/object.h"
 #include "town/devkit/old_minigame_imports.h"
+#include "town/scene/object/menu_visual_data.h"
 
-extern u8 menu_entry_draw_callback_address[];
 
 /* Allocate a text node, copy its body and register the shared draw callback. */
 void create_record_with_three_data_blocks(TownCollectionTextUpdate callback, const TownCollectionText *data_blocks)

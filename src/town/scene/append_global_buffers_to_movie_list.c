@@ -2,9 +2,9 @@
 #include "slus/data.h"
 #include "engine/movie.h"
 #include "shared/game_work.h"
+#include "town/scene/movie_callback_data.h"
 
 
-extern MovieListNode town_movie_buffer_callback_node;
 /* Append the first town movie callback node. */
 void append_global_buffers_to_movie_list(void)
 {

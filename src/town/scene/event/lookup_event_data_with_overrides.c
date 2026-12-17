@@ -15,7 +15,6 @@
  * Event 0x1c uses selector 1 and returns 0x8001a6bc.
  * Event 0x0b uses selector 0 and returns 0x8001a238.
  */
-extern ScenePositionEntry nico_house_event_position_entries[2];
 #include "town/data.h"
 extern u8 D_8001A495[];
 

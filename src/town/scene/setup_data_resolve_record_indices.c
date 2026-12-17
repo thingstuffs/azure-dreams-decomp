@@ -2,6 +2,7 @@
 #include "common.h"
 #include "town/scene.h"
 #include "town/devkit/flag_test_imports.h"
+#include "town/scene/list_setup_data.h"
 
 typedef void (*TownFunc3)(const u8 *, const u8 *, s32);
 typedef void (*TownFunc1)(s32);
@@ -12,7 +13,6 @@ typedef struct {
     TownFunc1 func_70;
 } TownState;
 extern TownState *D_00001040[];
-extern TownSceneListOwner *devkit_setup_list_owner_ptr[];
 
 /* Sets up town data and resolves record indices through the lookup table. */
 void setup_data_and_resolve_record_indices(s32 unused_list_length, s32 unused_record_value) {

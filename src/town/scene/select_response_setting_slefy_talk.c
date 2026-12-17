@@ -9,8 +9,8 @@
 #include "town/scene/flags.h"
 
 
-extern ScenePositionEntry town_map_selfi_talk_response_entries;
 #include "town/data.h"
+#include "town/scene/map_entry_responses.h"
 
 /* Resolve a table result and apply the conditional override or fallback action. */
 s32 select_response_setting_slefy_talk(struct TownObjectSet *context, s32 unused, s32 entry_key) {

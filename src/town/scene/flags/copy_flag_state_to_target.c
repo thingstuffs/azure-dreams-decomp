@@ -1,7 +1,7 @@
 #include "common.h"
 #include "town/scene/flags.h"
 
-extern s32 test_object_bitmap_bit(s32 flagIndex);
+#include "town/scene/flags/bitmap_test.h"
 
 /* Updates the target based on the source's state, then updates the source. */
 void copy_flag_state_to_target(s16 sourceId, s16 targetId) {

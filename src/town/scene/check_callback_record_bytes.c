@@ -4,21 +4,15 @@
 #include "town/scene.h"
 
 
-typedef struct S_80019A34_0 {
-    u8 unk_00;
-    u8 unk_01;
-} S_80019A34_0;
-
-
-/* Checks whether the callback's record matches the two expected bytes. */
+/* Checks the carried item's kind and subtype. */
 s32 check_callback_record_bytes(s32 expected_second, s32 expected_first) {
-    S_80019A34_0 *record;
+    const u8 *item_key;
 
-    record = town_scene_root->services->callback_074(0);
-    if (record == NULL) {
+    item_key = town_scene_root->services->callback_074(0);
+    if (item_key == NULL) {
         return 0;
     } else {
-        return record->unk_01 == expected_second &&
-               record->unk_00 == expected_first;
+        return item_key[1] == expected_second &&
+               item_key[0] == expected_first;
     }
 }

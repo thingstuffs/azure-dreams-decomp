@@ -36,10 +36,10 @@ void set_current_entry_script_flag(void);
 void clear_indexed_flag_unless_identifier(s32 flag_id);
 /* The same flag operation in the 0x80016000 scene copy. */
 void func_80016BDC(s32 flag_id);
-s32 *get_flag_test_table_address(void *unused_table_a, void *unused_table_b, s32 unused_value, s32 unused_line);
 void set_object_bitmap_bit(s32 bit_index);
 
 struct TownObjectSet;
+s32 *get_flag_test_table_address(struct TownObjectSet *unused_table_a, void *unused_table_b, s32 unused_value, s32 unused_line);
 s32 run_flag_test_callbacks(struct TownObjectSet *context);
 
 void dispatch_flag_test_state(void);

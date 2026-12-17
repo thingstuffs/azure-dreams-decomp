@@ -1,0 +1,8 @@
+#ifndef TOWN_SCENE_EVENT_MAP_CHANGE_DATA_H
+#define TOWN_SCENE_EVENT_MAP_CHANGE_DATA_H
+
+struct InputRecord;
+extern struct InputRecord restaurant_patty_kuinige_map_change_input;
+extern struct InputRecord theater_map_change_input;
+
+#endif

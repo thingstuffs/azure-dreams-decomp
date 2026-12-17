@@ -7,6 +7,7 @@
 #include "town/data.h"
 #include "town/scene/score_sprite_data.h"
 #include "town/devkit/old_minigame_imports.h"
+#include "town/scene/animation/score_motion_data.h"
 
 #define COUNT_VALUE (scene_value_total)
 #define COUNT_STORE(x) (scene_value_total = (x))
@@ -19,7 +20,6 @@
 extern u16 D_801328F8[];
 extern u8 D_80526704[];
 extern u8 D_80530154[];
-extern u8 falling_object_update_address[];
 
 /* Updates slot machine bets, reels, winning lines, and payout effects. */
 void update_slot_machine(SlotMachineBody *self, ObjectPosition *position)

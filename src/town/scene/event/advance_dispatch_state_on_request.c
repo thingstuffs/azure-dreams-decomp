@@ -3,7 +3,7 @@
 #include "town/scene/event.h"
 
 
-/* Forward both inputs to advance_event_dispatch_state. */
-void advance_dispatch_state_on_request(void *first_input, s32 second_input) {
+/* Advance event dispatch when called by the map transition. */
+void advance_dispatch_state_on_request(struct MapRuntimeState *unused_transition, s32 unused_request) {
     advance_event_dispatch_state();
 }

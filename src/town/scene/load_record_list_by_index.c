@@ -4,7 +4,7 @@
 #include "town/devkit.h"
 #include "town/scene.h"
 #include "town/devkit/page_trace_methods_data.h"
-extern TownSceneListOwner *devkit_indexed_list_owner_pointer[];
+#include "town/scene/list_setup_data.h"
 
 /* Selects a record list and resolves its indices through the global lookup table. */
 void load_record_list_by_index(s32 list_index) {

@@ -6,7 +6,7 @@
 #include "town/scene/event.h"
 #include "town/scene/state_data.h"
 
-extern struct InputRecord theater_map_change_input;
+#include "town/scene/event/map_change_data.h"
 
 /* Starts the current theater entry's countdown and requests the map change. */
 void set_sbs11_pad37_and_entry_state(void) {

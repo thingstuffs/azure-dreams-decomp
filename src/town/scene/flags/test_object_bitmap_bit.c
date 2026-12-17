@@ -1,4 +1,4 @@
-#include "common.h"
+#include "town/scene/flags/bitmap_test.h"
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
 

@@ -2,6 +2,7 @@
 #define INCLUDE_TOWN_SCENE_MILESTONE_REWARDS_H
 
 #include "common.h"
+#include "shared/dungeon_item_entries.h"
 
 /* Each counter selects three success flags and five possible responses. */
 typedef struct MilestoneFlags {
@@ -38,4 +39,7 @@ extern char D_80021386[];
 extern char D_80021484[];
 extern s32 town_map_gift_item_response;
 extern s32 town_map_gift_unavailable_response;
+
+extern DungeonItemEntry town_map_gift_item_descriptor;
+
 #endif

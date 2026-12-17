@@ -2,9 +2,8 @@
 #include "common.h"
 #include "town/scene.h"
 #include "town/data.h"
+#include "town/scene/captured_selection_data.h"
 
-extern s32 scene_captured_value;
-extern s32 scene_captured_flags;
 
 /* Print kind, mode, and scene/sequence number (sno) with their labels. */
 void print_scene_sequence_number_sno(s32 kind)

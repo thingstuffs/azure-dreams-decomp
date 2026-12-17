@@ -5,8 +5,6 @@
 
 #include "common.h"
 
-extern void func_80018FDC(void *entries, s32 entry_mode);
-
 /* Functions defined in this translation unit. */
 void process_lshop_entries_default(void *entries);
 void process_lshop_entries_after_header(u8 *entries);

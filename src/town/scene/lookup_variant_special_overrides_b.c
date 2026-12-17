@@ -3,8 +3,8 @@
 #include "town/scene/flags.h"
 #include "town/scene/motion.h"
 #include "town/scene.h"
+#include "town/scene/entry_flag_queries.h"
 
-extern u8 grandpa_house_required_entry_flags[];
 extern u8 D_80019397[];
 extern u8 D_800197D0[];
 

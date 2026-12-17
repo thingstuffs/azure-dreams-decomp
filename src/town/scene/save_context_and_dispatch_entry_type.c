@@ -3,10 +3,10 @@
 #include "shared/town_root.h"
 #include "town/scene.h"
 #include "town/data.h"
+#include "town/scene/object/active_sets.h"
 
 typedef void (*TownEntryAction)(TownObjectSet *, s32, s32);
 
-extern TownObjectSet *active_object_sets;
 
 /* Save the scene context and invoke the action for the selected choice. */
 void save_context_and_dispatch_entry_type(void) {

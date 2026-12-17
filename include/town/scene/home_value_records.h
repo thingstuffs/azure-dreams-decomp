@@ -19,4 +19,6 @@ extern TownSpawnEntry *D_80017D4C;
 extern TownSpawnOffset *D_80018868[3];
 extern u8 *D_80018874[];
 
+extern const TownSpawnOffset scene_copied_entry_pairs[8];
+
 #endif

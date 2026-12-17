@@ -10,4 +10,6 @@ typedef struct SceneFlagListLink {
 
 extern SceneFlagListLink D_00000F28[];
 
+void shift_index_and_add_offset(void);
+
 #endif

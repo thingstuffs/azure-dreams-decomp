@@ -1,9 +1,8 @@
 #include "common.h"
 #include "town/scene.h"
 #include "town/scene/flags.h"
+#include "town/scene/captured_selection_data.h"
 
-extern s32 scene_captured_value;
-extern s32 scene_captured_flags;
 
 
 /* Captures a value and its associated result, applies both, and returns the stored value. */

@@ -8,8 +8,8 @@
 #include "town/data.h"
 #include "town/scene/score_sprite_data.h"
 #include "town/devkit/old_minigame_imports.h"
+#include "town/scene/animation/score_motion_data.h"
 
-extern u8 score_bounce_motion_data[];
 #include "town/scene/value_total_data.h"
 
 /* Bounces a pickup, applies its reward on a successful position test, and handles blinking and removal. */

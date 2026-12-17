@@ -6,8 +6,8 @@
 #include "town/scene/entry_requests.h"
 #include "town/scene/object.h"
 #include "town/player/state.h"
+#include "town/scene/event/active_entry_data.h"
 
-extern u8 *scene_progress_event_entry;
 
 /* Shop slot fill: take the next entry (or the default record) into slot arg1 and redraw. */
 s32 fill_shop_slot_and_redraw(TownObjectSet *owner, s32 slot_index)

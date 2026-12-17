@@ -35,4 +35,7 @@ extern u8 D_8001E405[];
 extern u8 town_map_selfi_kenka_override_response[];
 extern u8 D_80700714[];
 struct InputRecord;
+
+extern u8 grandpa_house_required_entry_flags[];
+
 #endif

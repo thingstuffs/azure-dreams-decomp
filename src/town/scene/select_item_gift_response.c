@@ -6,7 +6,6 @@
 #include "town/shop.h"
 #include "town/shop/object.h"
 
-extern DungeonItemEntry town_map_gift_item_descriptor;
 
 /* Select the response and set flag 0xD80 when its prerequisite passes. */
 s32 *select_item_gift_response(s32 unused_first_value, s32 unused_second_value, s32 unused_code) {

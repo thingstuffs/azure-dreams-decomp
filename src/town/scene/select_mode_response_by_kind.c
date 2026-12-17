@@ -1,10 +1,9 @@
 #include "common.h"
 #include "town/scene/mode_data.h"
 #include "town/scene.h"
+#include "town/scene/restaurant_mode_responses.h"
 
 
-extern u8 scene_selector_one_mode_three_data[9];
-extern u8 scene_selector_one_default_data[9];
 
 /* Returns data selected by kind and the current global index. */
 void *select_mode_response_by_kind(s32 unused_0, s32 unused_1, s32 data_kind) {

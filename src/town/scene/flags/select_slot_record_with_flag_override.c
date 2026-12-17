@@ -8,9 +8,9 @@
 #include "town/scene/motion.h"
 #include "town/scene.h"
 #include "town/player.h"
+#include "town/scene/dialogue/close_dialogue_data.h"
 
 extern ScenePositionEntry D_80017A20;
-extern u8 hal_house_entry_required_flags[9];
 
 
 /* Look up the slot's record, substituting fixed records when it is claimed or the 7-flag is set. */

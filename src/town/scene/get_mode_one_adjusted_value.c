@@ -3,9 +3,8 @@
 #include "common.h"
 #include "town/scene.h"
 #include "town/devkit.h"
+#include "town/scene/captured_selection_data.h"
 
-extern s32 scene_captured_value;
-extern s32 scene_captured_flags;
 extern OvWork overlay_work_state;
 
 /* Picks the selected table value (or a fixed table's address) and returns it plus the global offset after a mode-one call. */

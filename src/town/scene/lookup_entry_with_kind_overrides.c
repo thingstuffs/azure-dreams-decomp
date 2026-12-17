@@ -2,8 +2,8 @@
 #include "town/scene/entry_requests.h"
 #include "town/scene/flags.h"
 #include "town/scene.h"
+#include "town/scene/entry_flag_queries.h"
 
-extern u8 grandpa_house_required_entry_flags[];
 extern u8 D_800197D0[];
 
 /* Look up the entry for (key, kind); kinds 0x2D and 0x2E have override records when func_80017A54 accepts them. */

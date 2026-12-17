@@ -5,7 +5,6 @@
 #include "town/scene.h"
 #include "town.h"
 
-extern Lookup group_history_slots[][3];
 
 /* Invoke the callback for nonzero row entries using the selected mode and bounds. */
 #include "town/scene/flags/call_reset_dispatch_state_flags_g01229.h"

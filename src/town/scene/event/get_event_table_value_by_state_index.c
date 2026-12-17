@@ -2,7 +2,7 @@
 typedef unsigned char u8;
 typedef int s32;
 
-extern s32 town_saved_entry_values[];
+#include "town/scene/event/saved_entry_data.h"
 
 /* Returns the table entry indexed by town_event_state->saved_entry. */
 s32 get_event_table_value_by_state_index(void)

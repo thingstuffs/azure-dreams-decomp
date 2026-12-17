@@ -5,6 +5,7 @@
  * PD:town/ll34_5b2000_80016000:80017788
  */
 #include "town/scene.h"
+#include "town/scene/service/price_threshold_data.h"
 
 /* Private declarations retained from the member sources. */
 /* Threshold counter test and subtraction */
@@ -14,8 +15,7 @@
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
 
-extern u32 scene_item_price_threshold;
 
-s32 check_counter_threshold(void) { return town_scene_root->town_state->money >= scene_item_price_threshold; }
+s32 check_counter_threshold(void) { return town_scene_root->town_state->money >= scene_item_price_threshold[0]; }
 
-void subtract_threshold_from_counter(void) { town_scene_root->town_state->money -= scene_item_price_threshold; }
+void subtract_threshold_from_counter(void) { town_scene_root->town_state->money -= scene_item_price_threshold[0]; }

@@ -3,7 +3,6 @@
 #include "town/scene.h"
 #include "town/player/state.h"
 
-extern u8 enabled_entry_priority_ids[];
 
 /* Return the first listed entry ID whose value passes the check, or zero. */
 s32 find_first_enabled_entry_id(void) {

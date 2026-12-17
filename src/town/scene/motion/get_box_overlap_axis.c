@@ -1,8 +1,8 @@
 #include "common.h"
 #include "town/scene/collision.h"
 #include "town/scene/motion.h"
+#include "town/scene/motion/overlap_data.h"
 
-extern CollisionOverlap box_overlap[];
 
 /* Returns the smallest signed overlap axis and amount for two intersecting object boxes. */
 CollisionOverlap *get_box_overlap_axis(void *first_box, void *second_box)

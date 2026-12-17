@@ -4,7 +4,7 @@
 #include "town/scene/dispatch.h"
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
-extern s32 func_800161E4(void);
+#include "town/scene/terminal_choice_hook.h"
 extern void *D_800174E0;
 extern s32 D_80016084;
 extern u8 scene_event_data[];

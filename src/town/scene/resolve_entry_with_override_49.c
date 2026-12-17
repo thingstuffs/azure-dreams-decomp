@@ -3,7 +3,6 @@
 #include "town/scene.h"
 #include "town/scene/casino_scene_data.h"
 
-extern ScenePositionEntry casino_room_response_entries[];
 
 long resolve_entry_with_override_49(TownObjectSet *context, s32 unused, s32 selection) {
     ScenePositionEntry *entries = casino_room_response_entries;

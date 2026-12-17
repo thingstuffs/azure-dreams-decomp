@@ -6,8 +6,8 @@
 #include "town/scene/position_entries.h"
 #include "town/scene/event.h"
 #include "town/scene.h"
+#include "town/scene/map_entry_responses.h"
 
-extern ScenePositionEntry town_map_nico_ghosh_response_entries;
 
 /*
  * Sets F_05_niko_and_gosh and applies town_map_nico_ghosh_response_entries entry positions using

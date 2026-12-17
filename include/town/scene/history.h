@@ -31,4 +31,7 @@ void prepend_entry_to_group_history(s32 entry_index, s32 lookup_arg1, s32 lookup
 void *get_indexed_vertex_and_trace(s32 group, s32 n, s32 lookup_variant);
 
 extern s32 D_80019548[];
+
+extern Lookup group_history_slots[][3];
+
 #endif

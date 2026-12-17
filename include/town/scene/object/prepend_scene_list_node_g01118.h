@@ -7,9 +7,6 @@
 #include "town/scene/list_setup.h"
 
 
-/* Legacy link-only sentinel alias for append. */
-extern TownSceneListNode D_800CFCB4[];
-
 /* Functions defined in this translation unit. */
 
 

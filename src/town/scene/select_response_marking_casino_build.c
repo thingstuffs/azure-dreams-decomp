@@ -3,8 +3,8 @@
 #include "town/player/state.h"
 #include "town/scene/motion.h"
 #include "town/scene.h"
+#include "town/scene/position_entries.h"
 
-extern s16 sbs18_choice_position_flags[];
 
 /* Set the casino-build flag, then apply the selected entry position. */
 void select_response_marking_casino_build(TownObjectSet *input_value, s32 unused, s32 extra_value) {

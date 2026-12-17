@@ -10,7 +10,7 @@
 
 typedef s32 (*Callback)(s8 *);
 
-extern u32 scene_item_price_threshold;
+#include "town/scene/service/price_threshold_data.h"
 
 /* Functions defined in this translation unit. */
 u32 invoke_state_callback(void);

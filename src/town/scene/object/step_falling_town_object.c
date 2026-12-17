@@ -7,6 +7,7 @@
 #include "town/scene/object.h"
 #include "town/data.h"
 #include "town/devkit/old_minigame_imports.h"
+#include "town/scene/animation/score_motion_data.h"
 
 typedef struct {
     s32 v[3];
@@ -14,9 +15,7 @@ typedef struct {
 
 
 #include "town/scene/value_total_data.h"
-extern u8 score_bounce_motion_data[16];
 extern Copy12 falling_object_kind_values;
-extern u8 falling_object_update_address[16];
 
 /* Per-frame step for the falling town object: integrate its motion and bounce it when it reaches the ground. */
 void step_falling_town_object(SlotPayoutBody *obj, ObjectPosition *motion, SpriteFrameState *part) {

@@ -4,12 +4,9 @@
 #include "town/data.h"
 #include "town/scene/corrected_probe_samples_data.h"
 #include "town/scene/secondary_probe_samples_data.h"
+#include "town/scene/motion/probe_sample_storage.h"
 
-extern Vec4i town_corrected_probe_sample_offsets[4];
-extern TownProbeSample town_upper_bound_probe_sample_offsets[4];
-extern TownProbeSample town_primary_probe_sample_offsets[6];
 extern M2C_UNK town_probe_adjustment_sample_offsets;
-extern TownProbeSample town_secondary_probe_sample_entries[6];
 extern M2C_UNK town_position_entry_sample_offsets;
 #include "town/player/position_upper_bound_g00540.h"
 

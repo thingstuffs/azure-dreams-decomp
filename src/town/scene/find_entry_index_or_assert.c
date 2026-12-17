@@ -4,9 +4,8 @@
 #include "town/scene.h"
 
 #include "town/scene/position_entry.h"
+#include "town/scene/entry_lookup_diagnostics.h"
 
-extern char scene_entry_lookup_assert_format[];
-extern char scene_entry_lookup_assert_filename[];
 
 /* Return the index of the matching key, or assert and terminate if absent. */
 s32 find_entry_index_or_assert(ScenePositionEntry *entries, s32 key)

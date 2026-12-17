@@ -5,7 +5,7 @@
 typedef void (*EntryCallback)(void *);
 
 /* Copy each packed spawn entry, or let its source callback amend the current destination. */
-void *populate_and_dispatch_entry_records(void *records, void *entries, s32 flags, s32 tag)
+TownSpawnEntry *populate_and_dispatch_entry_records(TownSpawnEntry *records, void *entries, s32 flags, s32 tag)
 {
     TownSpawnEntry *record;
     TownSpawnEntry *entry;
