@@ -2,11 +2,12 @@
 #define TOWN_SCENE_MAP_SCENE_DATA_H
 
 #include "common.h"
+#include "town/scene/position_entry.h"
 #include "shared/vector.h"
 
-extern char D_8001610C[8];
-extern u8 D_8001BDB4[16];
-extern u8 D_8001E20F[16];
+extern char town_map_blend_position_trace_format[8];
+extern ScenePositionEntry town_map_theater_build_response_entries[2];
+extern u8 town_map_theater_build_repeat_response[16];
 
 /* Each placed callback supplies its own source array and rectangle. */
 typedef struct TownBlitRect {

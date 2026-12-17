@@ -4,6 +4,7 @@
  * PD:town/ll34_5db800_80016000:800183D0
  */
 #include "town/scene.h"
+#include "town/scene/service/selected_building_data.h"
 
 /* Private declarations retained from the member sources. */
 /* Handler state and command requests */
@@ -18,7 +19,6 @@ extern DungeonItemEntry D_80016020;
 
 /* Set the state to 9 and cache the callback result using a copy of the global arguments. */
 void request_handler_state_9(void) {
-    extern s32 D_800183D0;
     DungeonItemEntry callback_args;
     Rec_D_80016000 *context;
     TownServiceTable *callback_table;
@@ -26,15 +26,14 @@ void request_handler_state_9(void) {
     callback_args = D_80016020;
     context = town_scene_root;
     callback_table = context->services;
-    D_800183D0 = 9;
+    carpenter_selected_building_id = 9;
     scene_command_result = callback_table->get_item_buy_money(&callback_args);
 }
 
 /* Submit the global value and command 0x17, and save the callback result. */
 void request_handler_command_17(void) {
-    extern s32 D_800183D0;
     s8 command_args[2];
-    void *state_word = &D_800183D0;
+    void *state_word = &carpenter_selected_building_id;
     u8 *state_byte = state_word;
 
     command_args[1] = 0x17;

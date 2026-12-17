@@ -1,4 +1,5 @@
 #include "town/scene/record_queries.h"
+#include "town/scene/map_event_position_data.h"
 #include "script_symbols.h"
 #include "common.h"
 #include "town/player/script_flags.h"
@@ -12,7 +13,7 @@
 void *select_response_by_object_active_flag(TownObjectSet *lookupValue, s32 unused, s32 lookupOption) {
     void *lookupResult;
 
-    lookupResult = apply_entry_position(&D_8001BB3C, scene_dispatch_context, lookupValue, lookupOption);
+    lookupResult = apply_entry_position(&town_map_object_active_response_entries, scene_dispatch_context, lookupValue, lookupOption);
     if (get_referenced_object_active_flag() != 0) {
         if (get_script_flag_mask(Ftt_pad34) == 0) {
             return &D_8001E3B0;

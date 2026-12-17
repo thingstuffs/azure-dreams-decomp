@@ -100,7 +100,6 @@ s32 append_scene_list_node(struct SceneCollider *node);
 extern s32 D_80018BEC;
 extern s32 D_80018FEC;
 extern s32 *D_800190D8;
-extern s32 D_80019A74;
 extern u8 D_8052FF84[];
 extern s16 D_80530000[];
 extern char *collection_header_label_ptrs_tail[];

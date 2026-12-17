@@ -13,7 +13,7 @@
 
 
 
-extern void update_expiring_sprite_effect(RadialEffectSegmentBody *effect, ObjectPosition *size_state);
+#include "dungeon/effect/expiring_sprite_effect_g00370.h"
 
    /* arg3 in create_radial_effect_segments */
 

@@ -1,9 +1,6 @@
 #include "common.h"
+#include "town/devkit/scene_copy.h"
 #include "town/devkit.h"
-
-typedef struct CopyBlock {
-    s32 words[4];
-} CopyBlock;
 
 extern u8 devkit_globals_page[];
 

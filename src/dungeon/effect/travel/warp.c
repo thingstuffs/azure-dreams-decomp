@@ -1,6 +1,7 @@
 #include "modules/dungeon_ovl_19cc800.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/effect/travel.h"
+#include "dungeon/effect/travel/warp_event.h"
 #include "shared/gpu_packets.h"
 #include "shared/sprite_source.h"
 #include "engine/graphics/sprite_scratch.h"
@@ -24,17 +25,6 @@ void (*const dungeon_19cc800_entry)(struct EventState *event) = run_warp_effect_
 #include "shared/object_flags.h"
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
-
-typedef struct EventState {
-    SpellEffectHeader spell;
-    struct WarpPhaseEffectBody *result;
-    u8 pad10[0xA];
-    s16 timer1A;
-    s16 timer1C;
-    u8 pad1E[2];
-    s16 mode20;
-    s16 timer22;
-} EventState;
 
 
 extern void upload_vram_row_and_cache(void *, s32, s32, s32); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
@@ -247,28 +237,7 @@ void *create_warp_phase_effect(ObjectPosition *source_pos, ActorRecord *caster) 
 #include "shared/tile_object.h"
 #include "shared/entity_objects.h"
 
-typedef struct WarpTrailMotion {
-    u8 pad0[0x14];
-    s16 target_x;
-    s16 target_y;
-    s16 target_z;
-    u8 pad1A[2];
-    s16 current_x;
-    s16 current_y;
-    s16 current_z;
-    u8 pad22[0xA];
-    s16 state;
-    u8 pad2E[2];
-    s16 timer;
-    u8 pad32[2];
-    s16 effect_timer;
-    u8 pad36[2];
-    s16 phase;
-} WarpTrailMotion;
-
 #include "dungeon/player/actor_sprite_sources.h"
-
-extern void spawn_blinking_sprite_flash(s16, s16, s16);
 
 /* Per trail sprite: pick a point by the player's facing, ease this sprite to it, fade out and fire the arrival effects. */
 void run_warp_cutscene(WarpTrailMotion *motion, ObjectPosition *position, SpriteFrameState *color)
@@ -1022,7 +991,7 @@ void set_effect_gte_matrix(AnimFrame *base_matrix, ObjectPosition *position, Spr
 
 
 /* Fade RGB toward black and set flags when red falls below eight. */
-void fade_warp_color_by_half(void *owner, ObjectPosition *unused, SpriteFrameState *sprite) {
+void fade_warp_color_by_half(AnimFrame *owner, ObjectPosition *unused, SpriteFrameState *sprite) {
     u8 red;
     u8 green;
     u8 blue;
@@ -1236,7 +1205,7 @@ void *create_positioned_linked_mesh_effect(s16 x, s16 y, s16 z, s16 effect_param
 
 /* Colour bytes of the effect's render data. */
 /* Fade the effect color and set flags when red falls below four. */
-void fade_warp_color_by_quarter(void *record, ObjectPosition *unused, SpriteFrameState *color) {
+void fade_warp_color_by_quarter(WarpTrailSpriteBody *record, ObjectPosition *unused, SpriteFrameState *color) {
     u8 red;
     u8 green;
     u8 blue;
@@ -1255,14 +1224,6 @@ void fade_warp_color_by_quarter(void *record, ObjectPosition *unused, SpriteFram
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
-
-
-
-/* Body of the trail sprite node: only the word at +0x30 is written. */
-typedef struct WarpTrailSpriteBody {
-    u8 pad_00[0x30];
-    s16 unk_30;
-} WarpTrailSpriteBody;
 
 
 

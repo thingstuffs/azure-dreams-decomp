@@ -272,7 +272,7 @@ void select_memory_task_exit(struct CardDevSlotDetails *panel);
 void set_devkit_value_to_nine(void);
 
 /* set_global_object_field_f.c */
-int set_overlay_mode_to_nine(void);
+#include "town/devkit/mode.h"
 
 /* set_overlay_kind_from_callback.c */
 void set_overlay_kind_from_callback(void);

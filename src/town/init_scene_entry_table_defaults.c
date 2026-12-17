@@ -1,9 +1,9 @@
 #include "common.h"
+#include "town/scene/shop_header_data.h"
 #include "sdk/memory.h"
 #include "town.h"
 #include "shared/town_dispatch_data.h"
 
-extern DungeonItemEntry weapon_shop_registered_scene_entries_default_header[3];
 
 /* Initialize a record with the default header and field values. */
 TownFlaggedSceneEntryTable *init_scene_entry_table_defaults(TownFlaggedSceneEntryTable *table) {

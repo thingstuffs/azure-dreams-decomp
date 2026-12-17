@@ -22,9 +22,9 @@ void *resolve_event_response_key(s32 unused_a, void *unused_b, s32 key)
     state0 = town_event_state;
     if (state0->response_latch == 0) {
         state0->response_latch = 1;
-        table = D_80018094;
+        table = home_first_event_response_pointers;
     } else {
-        table = D_800180B4;
+        table = home_repeat_event_response_pointers;
     }
 
     if (key == 1) {

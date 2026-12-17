@@ -9,6 +9,7 @@ struct ObjectPosition;
 struct RotatingFadeQuadBody;
 struct SpriteFrameState;
 struct SpriteDecayState;
+void advance_damped_effect_motion_and_color(struct SpriteDecayState *state, ObjectPosition *motion, SpriteFrameState *unused_render);
 void advance_decaying_effect_state(struct SpriteDecayState *effect, ObjectPosition *state_data);
 struct AttachedEffectBody;
 void update_attached_effect(struct AttachedEffectBody *effect, struct ObjectPosition *position_arg, SpriteFrameState *appearance);

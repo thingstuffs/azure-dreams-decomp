@@ -1,6 +1,7 @@
 #ifndef DUNGEON_OVL_18B8824_H
 #define DUNGEON_OVL_18B8824_H
 #include "dungeon/effect/spell_effect.h"
+#include "dungeon/effect/launched_effect_scratch.h"
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
@@ -49,13 +50,6 @@ typedef struct CountedSpriteEffectBody {
 typedef struct SpriteEffectWithDataBody {
     LaunchedEffectBody *owner;
 } SpriteEffectWithDataBody;
-typedef struct LaunchedEffectScratch {
-    ObjectPosition target;
-    s16 probe[3]; /* attachment XYZ, then per-axis travel distances */
-    u8 result_gap[2];
-    s16 result;
-    u16 map_flags;
-} LaunchedEffectScratch;
 extern void register_node(void *, void *);
 extern u8 random_rotation_particle_source[];
 #include "shared/sprite_source.h"

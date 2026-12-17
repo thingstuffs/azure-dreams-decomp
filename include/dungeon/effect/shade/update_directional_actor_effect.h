@@ -2,6 +2,7 @@
 #define DUNGEON_OVL_7E6B7800_H
 #include "sdk/libc.h"
 #include "dungeon/effect/screen.h"
+#include "dungeon/effect/screen/direction_angles.h"
 #include "sdk/libgte.h"
 #include "dungeon/system.h"
 #include "engine/node/allocation.h"
@@ -109,8 +110,6 @@ extern M2C_UNK D_8002455C[];
 extern M2C_UNK D_80024918;
 extern M2C_UNK three_way_target_effect_sprite_source;
 
-void compute_direction_angles_between_points(s16 start_x, s16 start_y, s16 start_z, s16 end_x, s16 end_y,
-                   s16 end_z, s16 *angles);
 void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
 void allocate_effect_and_initialize_sprite(ObjectNodeHeader *effect_data, u16 *effect_param, void *render_param);
 void update_circling_offset_effect(TexturedOffsetObjectBody *effect, struct ObjectPosition *position, struct SpriteFrameState *sprite);

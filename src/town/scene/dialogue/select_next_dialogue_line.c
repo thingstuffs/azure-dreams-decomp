@@ -34,9 +34,9 @@ s8 *select_next_dialogue_line(void) {
             if (get_script_flag_mask(Ftt_fkoya_isaku_scene00_first) == 0) {
                 if (get_script_flag_mask(F_ie_huusya_no_sasoi_once) == 0) {
                     set_script_flag_bit(F_ie_huusya_no_sasoi_once);
-                    return D_80017152;
+                    return home_huusya_first_response;
                 }
-                return D_800172A3;
+                return home_huusya_repeat_response;
             }
         }
 
@@ -45,16 +45,16 @@ s8 *select_next_dialogue_line(void) {
                 if (get_script_flag_mask(F_sbs13_pad02) == 0) {
                     if (get_script_flag_mask(F_ie_pool_no_sasoi_once) == 0) {
                         set_script_flag_bit(F_ie_pool_no_sasoi_once);
-                        return D_800173E4;
+                        return home_pool_first_response;
                     }
-                    return D_80017501;
+                    return home_pool_repeat_response;
                 }
             }
         }
 
         if ((u32)((s32)(town_scene_root->town_state->unk_2D68)) >= 10000U) {
             if (get_script_flag_mask(F_sb22_goods_first) == 0) {
-                return D_800164CC;
+                return home_goods_first_response;
             }
         }
 
@@ -71,7 +71,7 @@ s8 *select_next_dialogue_line(void) {
             if (town[0x33A8] != 0x12 && town[0x33A9] != 0x12) {
                 if (get_script_flag_mask(F_ie_otera_no_sasoi_once) == 0) {
                     set_script_flag_bit(F_ie_otera_no_sasoi_once);
-                    return D_80016E0C;
+                    return home_temple_first_response;
                 }
             }
         }
@@ -129,7 +129,7 @@ s8 *select_next_dialogue_line(void) {
     }
 
     if (get_script_flag_mask(sn_mam_pan_give) != 0) {
-        return D_80016359;
+        return home_mam_pan_give_response;
     }
-    return D_8001602A;
+    return home_default_dialogue_response;
 }

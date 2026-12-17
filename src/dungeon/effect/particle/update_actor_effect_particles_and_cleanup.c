@@ -4,7 +4,7 @@
 /* Shaded particle drawing, accelerating return particles, and staged actor effect cleanup. */
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor/spell_resource_ids_data.h"
-#include "modules/dungeon_ovl_18f4800.h"
+#include "dungeon/effect/particle/actor_particle_images.h"
 #include "shared/object_node.h"
 #include "common.h"
 #include "dungeon/system/random.h"
@@ -21,6 +21,7 @@
 #include "dungeon/actor/effect.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/effect/particle.h"
+#include "dungeon/effect/particle/returning_particle.h"
 #include "sdk/libc.h"
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"
@@ -33,23 +34,6 @@ const PackedOffsets dungeon_18f4800_offsets = { {
 } };
 
 /* Queue a shaded tile and draw mode packet, then continue the object chain. */
-extern Packed12 actor_particle_images;
-
-/* The constructor initializes the source position and acceleration used by the update and draw callbacks. */
-typedef struct ReturningParticleBody {
-    u8 pad_00[8];
-    s32 color;
-    u8 pad_0C[8];
-    s16 direction;
-    u8 pad_16[0x1C];
-    s16 intensity;
-    s16 origin_x;
-    u16 origin_y;
-    u16 origin_z;
-    u8 pad_3A[2];
-    s32 velocity_x, velocity_y, velocity_z;
-    s32 acceleration_x, acceleration_y, acceleration_z;
-} ReturningParticleBody;
 
 /* Projects linked points and queues visible square particles with color scaled by each point's intensity. */
 s32 draw_actor_effect_points(ReturningParticleBody *object, ObjectPosition *position)

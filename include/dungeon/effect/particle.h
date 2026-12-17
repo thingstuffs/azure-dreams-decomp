@@ -420,7 +420,6 @@ extern u8 D_80025308[];
 extern u8 D_80165580;
 extern u8 tint_particle_display_a_source[16];
 extern u8 tint_particle_display_b_source[16];
-extern u8 tint_particle_sprite_source[16];
 
 void create_rotating_clipped_sprite(u32 *source_pos, s16 variant);
 void create_targeted_ribbon_trail(ActorRecord *source, ObjectPosition *origin, SpriteFrameState *unused, ObjectPosition *target, s32 input_color_mode);

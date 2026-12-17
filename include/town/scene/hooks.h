@@ -148,10 +148,7 @@ void dispatch_scene_request_with_flag_20_template(struct TownObjectSet *request,
 
 extern u8 D_80016094[];
 extern void *D_80016DC8;
-extern s16 D_80017A6C;
-extern s16 D_80017A74;
 struct InputRecord;
-extern struct InputRecord *D_800186B4[3];
 extern s16 devkit_clearable_flag_bits[];
 
 extern u8 scene_template_required_flags[];

@@ -1,4 +1,5 @@
 #include "script_symbols.h"
+#include "town/scene/map_selection_data.h"
 #include "common.h"
 #include "town/player/script_flags.h"
 #include "town/player/state.h"
@@ -12,7 +13,7 @@ s32 cycle_selection_unless_flag(void)
     s32 table[4];
     s32 selection;
 
-    memcpy(table, D_80016024, sizeof(table));
+    memcpy(table, town_map_cycled_selection_values, sizeof(table));
     selection = read_script_flag_range(Ftt_pad61, 2);
     if (get_script_flag_mask(Ftt_pad128) == 0) {
         selection++;

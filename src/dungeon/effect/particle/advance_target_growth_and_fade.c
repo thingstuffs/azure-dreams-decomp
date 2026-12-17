@@ -12,6 +12,7 @@
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/actor/effect.h"
 #include "dungeon/effect/particle.h"
+#include "dungeon/effect/particle/growing_target_burst.h"
 #include "dungeon/actor/ability_eligibility.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/item.h"
@@ -21,14 +22,6 @@
 
 
 #include "shared/sprite_source.h"
-
-typedef struct Unk818DAD38Owner {
-    GrowingTargetSpellBody *parent_effect;
-    u8 pad4[0x44];
-    u16 timer;
-    s16 unk4A;
-    u16 state;
-} Unk818DAD38Owner;
 
 /* The module's entry pointer: the first word of its read-only data, at the row's own address
  * (retail 0x80024000, the row symbol add_flag_adjusted_target_value).  The phase table of the switch below follows
@@ -42,13 +35,13 @@ void run_growing_target_effect(GrowingTargetSpellBody *effect_state, ObjectPosit
     SpriteFrameState *actor_data;
     ActorRecord *target_actor;
     s16 height;
-    void (*update)(Unk818DAD38Owner *, ObjectPosition *, SpriteFrameState *);
+    void (*update)(GrowingTargetBurstBody *, ObjectPosition *, SpriteFrameState *);
     void *resource_base;
     s32 actor_or_corner;
     SpriteFrameState *prim;
     ObjectNodeHeader *actor_header;
     void *body;
-    Unk818DAD38Owner *child_state;
+    GrowingTargetBurstBody *child_state;
     s16 timer;
     s32 phase;
     s32 tile_coord;
@@ -253,7 +246,7 @@ void run_growing_target_effect(GrowingTargetSpellBody *effect_state, ObjectPosit
 }
 
 /* Advance the target's growth animation, then fade its color and mark completion. */
-void advance_target_growth_and_fade(Unk818DAD38Owner *owner, ObjectPosition *unused,
+void advance_target_growth_and_fade(GrowingTargetBurstBody *owner, ObjectPosition *unused,
                    SpriteFrameState *target) {
     s16 state;
     u16 next_scale;

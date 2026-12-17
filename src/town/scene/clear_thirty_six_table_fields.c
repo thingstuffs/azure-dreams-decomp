@@ -1,4 +1,5 @@
 #include "town/player/state.h"
+#include "town/scene/event/counter_callback.h"
 #include "script_symbols.h"
 #include "shared/town_root.h"
 #include "shared/town_state.h"
@@ -7,8 +8,6 @@
 #include "town/scene.h"
 #include "town/data.h"
 
-
-extern void (*D_80017618)(void);
 
 extern void clear_thirty_six_table_fields(void);
 
@@ -19,7 +18,7 @@ void init_town_event_counter(void)
     TownStateRecord *town = town_scene_root->town_state;
 
     current_town_value = town->unk_35BE;
-    D_80017618 = clear_thirty_six_table_fields;
+    scene_counter_clear_callback = clear_thirty_six_table_fields;
     if (current_town_value < 40) {
         town->unk_35BE = 40;
     }

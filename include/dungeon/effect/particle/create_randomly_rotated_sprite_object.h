@@ -3,6 +3,7 @@
 #include "common.h"
 #include "sdk/libgte_matrix.h"
 #include "dungeon/effect/spell_effect.h"
+#include "dungeon/effect/launched_effect_scratch.h"
 #include "shared/sprite_frame_state.h"
 #include "records/Rec_D_80082E80.h"
 #include "shared/dir_step.h"
@@ -33,19 +34,6 @@ typedef struct LaunchedProjectileSpellBody {
     u8 status;
 } LaunchedProjectileSpellBody;
 
-/* Target coordinates passed to terrain helpers; the original work area is
- * sixteen bytes, followed by the independent orientation probe and flags. */
-typedef struct EffectTargetPosition {
-    Fixed1616 x, y, z;
-    u8 pad_0C[4];
-} EffectTargetPosition;
-typedef struct LaunchedProjectileScratch {
-    EffectTargetPosition work;
-    u8 gap[8];
-    SVECTOR probe;
-    s16 result;
-    u16 map_flags;
-} LaunchedProjectileScratch;
 typedef struct AnimatedSpriteBurstBody {
     LaunchedProjectileSpellBody *counter_state;
     u16 update_count;

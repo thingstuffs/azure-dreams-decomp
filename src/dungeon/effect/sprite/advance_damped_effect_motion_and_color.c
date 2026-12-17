@@ -3,6 +3,7 @@
 #include "shared/object_flags.h"
 #include "shared/object_node.h"
 #include "dungeon/effect/sprite.h"
+#include "dungeon/effect/shade_callbacks_api.h"
 
 /* Moves a particle while halving its velocity and fading its saved color over the remaining lifetime. */
 void advance_damped_effect_motion_and_color(SpriteDecayState *state, ObjectPosition *motion, SpriteFrameState *unused_render)

@@ -1,10 +1,8 @@
 #include "common.h"
-#include "m2c_compat.h"
+#include "town/scene_entry_sources.h"
 #include "town.h"
 
-extern M2C_UNK D_80017928;
-
-/* Returns the address of D_80017928. */
+/* Returns the address of scene_entry_f_buffer. */
 s32 *get_scene_entry_buffer_f(void) {
-    return &D_80017928;
+    return &scene_entry_f_buffer;
 }

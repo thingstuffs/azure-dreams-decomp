@@ -19,7 +19,6 @@ typedef void *(*EventOpcodeHandler)(void);
 
 
 extern s32 func_8001E82C(void);
-extern u8 D_80018A30[];
 extern void *D_80018448[];
 extern void *D_800186A8[];
 
@@ -27,8 +26,6 @@ void process_history_entries_by_mode(void);
 
 void func_8001E578(s32);
 
-extern s16 D_800178BA[0x10];
-extern EventOpcodeHandler D_800178E8[4];
 extern void *D_8001E95C[0x10];
 
 /* Shared import declarations; data casts preserve each measured view. */

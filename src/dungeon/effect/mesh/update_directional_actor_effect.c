@@ -1,6 +1,7 @@
 #include "modules/dungeon_ovl_19ba800.h"
 #include "dungeon/data.h"
 #include "dungeon/effect/mesh.h"
+#include "dungeon/effect/jittering.h"
 #include "shared/audio_commands.h"
 /* Timed target tinting, source-relative arcing motion, and linked effect setup. */
 #include "shared/sprite_frame_state.h"
@@ -154,10 +155,6 @@ typedef struct S_8199AAD4_5 {
 
 
 #include "dungeon/player/actor_sprite_sources.h"
-
-/* Ordinary declaration: the private selector authenticates this one
- * returning tail by qid/geometry/context instead of using an asm symbol alias. */
-extern ObjectNodeHeader *create_jittering_effect(void *, s32, s32, s32, ObjectPosition *, SpritePartCommand *, s16, ObjectPosition *, s32);
 
 /* Updates source-relative position, delays movement, and advances an arc toward the target. */
 void update_delayed_arc_effect(LinkedEffectControllerBody *self, ObjectPosition *coords)

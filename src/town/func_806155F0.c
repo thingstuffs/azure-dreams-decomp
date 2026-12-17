@@ -1,11 +1,9 @@
 #include "common.h"
+#include "town/scene_entry_sources.h"
 #include "town/scene/data_access.h"
-#include "m2c_compat.h"
 #include "town.h"
 
-extern M2C_UNK D_800190F0;
-
-/* Point D_80019270 at D_800190F0. */
+/* Point D_80019270 at scene_entry_a_initial_word. */
 void initialize_scene_entry_data_a(void) {
-    D_80019270 = &D_800190F0;
+    D_80019270 = &scene_entry_a_initial_word;
 }

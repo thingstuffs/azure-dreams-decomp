@@ -9,7 +9,7 @@
 #include "town/scene/mode_data.h"
 
 extern void func_80018570(void);
-extern s32 D_8001970C[];
+extern s32 restaurant_marked_mode_response_pointers[];
 extern s32 select_mode_response_or_none(s32, s32, s32, s32);
 extern s32 process_event_ids_and_succeed(void);
 

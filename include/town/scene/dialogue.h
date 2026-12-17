@@ -60,9 +60,6 @@ typedef struct DialogueTextWord {
 } DialogueTextWord;
 
 extern DialogueTextWord dialogue_packed_text_word;
-/* The label reader uses one word at this address. A separate scene image
- * places four selection values there. */
-extern s32 D_80016024[];
 
 typedef struct {
     u8 character;

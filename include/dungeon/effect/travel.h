@@ -107,4 +107,42 @@ extern u8 condition_projectile_ellipse_parameters[];
 extern u8 condition_projectile_sprite_source[];
 extern s16 D_800287A0;
 
+typedef struct WarpTrailMotion {
+    u8 pad0[0x14];
+    s16 target_x;
+    s16 target_y;
+    s16 target_z;
+    u8 pad1A[2];
+    s16 current_x;
+    s16 current_y;
+    s16 current_z;
+    u8 pad22[0xA];
+    s16 state;
+    u8 pad2E[2];
+    s16 timer;
+    u8 pad32[2];
+    s16 effect_timer;
+    u8 pad36[2];
+    s16 phase;
+} WarpTrailMotion;
+
+
+/* Body of the trail sprite node created by spawn_warp_trail_sprites. */
+typedef struct WarpTrailSpriteBody {
+    u8 pad_00[0x30];
+    s16 unk_30;
+} WarpTrailSpriteBody;
+
+void fade_warp_color_by_quarter(WarpTrailSpriteBody *record, ObjectPosition *unused, SpriteFrameState *color);
+
+/* Work initialized by create_tinted_travel_sprite for its motion and fade callback. */
+typedef struct TravelSpriteEffectBody {
+    u8 pad_00[0x14];
+    s16 height_limit;
+    u8 pad_16[0x8];
+    s16 unk_1E;
+    u8 pad_20[0x4];
+    s16 direction_index;
+} TravelSpriteEffectBody;
+
 #endif

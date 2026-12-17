@@ -1,4 +1,5 @@
 #include "common.h"
+#include "town/devkit/scene_selection.h"
 #include "town/scene/flags.h"
 #include "town/devkit/flag_test_imports.h"
 #include "town/devkit.h"
@@ -6,8 +7,6 @@
 /* Copy of the devkit scene step reset_cursor_and_redraw_list (src/town/devkit/reset_cursor_and_redraw_list.c) in the image linked at
  * file 0x802800; here the latched length (0x8070070C) and the redraw argument (0x80700710) are separate words. */
 
-extern s32 devkit_scene_list_length;
-extern s32 devkit_scene_mode;
 
 /* Devkit scene step: reset the cursor, rebuild the list, latch its length and redraw. */
 s32 copy_devkit_scene_step_reset(void) {

@@ -1,4 +1,5 @@
 #include "town/scene/entry_flag_queries.h"
+#include "town/scene/map_selfi_kenka_data.h"
 #include "script_symbols.h"
 #include "common.h"
 #include "town/player/script_flags.h"
@@ -15,7 +16,7 @@ u8 *select_kenka_override_data(TownObjectSet *dispatch_arg, s32 unused, s32 disp
     s32 fourth_arg = dispatch_option;
 
 
-    result = apply_entry_position(&D_8001BB6C, scene_dispatch_context, first_arg, fourth_arg);
+    result = apply_entry_position(&town_map_selfi_kenka_response_entries, scene_dispatch_context, first_arg, fourth_arg);
     if (get_script_flag_mask(F_selfy_dungeon_kenka_b) != 0) {
         return town_map_selfi_kenka_override_response;
     }

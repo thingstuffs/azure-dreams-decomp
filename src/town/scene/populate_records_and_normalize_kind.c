@@ -1,4 +1,5 @@
 #include "town/scene/home_value_records.h"
+#include "town/scene/home_spawn_data.h"
 #include "common.h"
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
@@ -10,8 +11,8 @@
 TownSpawnEntry *populate_records_and_normalize_kind(void)
 {
     s32 index;
-    TownSpawnOffset **source_table = D_80018868;
-    u8 **value_table = D_80018874;
+    TownSpawnOffset **source_table = home_record_list_spawn_offsets;
+    u8 **value_table = home_record_list_facing_indices;
     TownSpawnOffset *source;
     u8 *values;
 

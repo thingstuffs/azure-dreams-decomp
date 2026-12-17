@@ -24,7 +24,6 @@ s32 get_item_buy_money_from_scene_record(void);
 void call_service_2cc_with_zero(void);
 
 extern u8 D_80017AD0;
-extern u8 D_80018348[];
 extern struct InputRecord town_overlay_map_change_input;
 
 typedef struct TownServiceSlot2DC {

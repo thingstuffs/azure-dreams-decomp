@@ -23,21 +23,6 @@ void (* const dungeon_1990800_entry)(FadingSpriteSequenceBody *, ObjectPosition 
 #include "dungeon/effect/shaded_quad_scratch.h"
 #include "engine/graphics/sprite_scratch.h"
 
-/* The pulse and shaded-quad children share the countdown and inline sprite source.
- * The shaded-quad renderer also consumes all four vertex colors and coordinates. */
-typedef struct FadingSequenceChildBody {
-    u8 pad_00[0x0C];
-    SpriteColor colors[4];
-    SpriteColor initial_colors[4];
-    u8 pad_2C[0x0C];
-    s16 ticks_left;
-    s16 duration;
-    u8 pad_3C[0x10];
-    FadingSequenceVertex vertices[4];
-    u8 pad_64[0x1E];
-    SpritePartTexture sprite_source;
-} FadingSequenceChildBody;
-
 typedef s32 (*FadingSequenceDrawCallback)(FadingSequenceChildBody *record, ObjectPosition *transform,
                                          SpriteFrameState *object);
 
@@ -353,13 +338,6 @@ void follow_origin_and_fade_sprite(OriginFollowingFadeSpriteBody *state, ObjectP
     }
 }
 
-
-typedef struct {
-    u8 pad[0x38];
-    s16 timer;
-    s16 divisor;
-    u16 phase;
-} QuarterColorFadeBody;
 
 /* Advance a timed effect, update its intensity and motion, and flag completion. */
 void update_fading_quad_effect(QuarterColorFadeBody *effect, ObjectPosition *motion, SpriteFrameState *render_data)

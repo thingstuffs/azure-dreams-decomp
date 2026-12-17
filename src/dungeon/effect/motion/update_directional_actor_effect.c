@@ -244,7 +244,7 @@ void update_spiraling_effect_growth_and_fade(SpiralingBody *effect, ObjectPositi
  * The third ABI argument is unused in retail. The final argument mirrors
  * the direction and is retained in the spawned state.
  */
-void spawn_spiral_effect(void *anchor, s16 angle, s16 unused, ActorRecord *target, s32 mirrored)
+void spawn_spiral_effect(ObjectNodeHeader *anchor, s16 angle, s16 unused, ActorRecord *target, s32 mirrored)
 {
     ObjectNodeHeader *node;
     SpiralingBody *state;
@@ -258,7 +258,7 @@ void spawn_spiral_effect(void *anchor, s16 angle, s16 unused, ActorRecord *targe
     s32 offset;
 
     if (spiral_effect_stop_flag != 0) return;
-    node = allocate_list_node(0x212, anchor);
+    node = allocate_list_node(0x212, &anchor->next);
     if (node == 0) return;
     node->update_callback = update_spiraling_effect_growth_and_fade;
     register_node(node, linked_mesh_processor_address);

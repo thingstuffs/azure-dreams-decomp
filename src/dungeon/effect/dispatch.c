@@ -17,6 +17,8 @@ struct ObjectPosition;
 #include "sdk/libc.h"
 /* One native TU; source order follows the complete ledger cohort. */
 #include "dungeon/effect/dispatch.h"
+#include "dungeon/effect/special_floor_callbacks.h"
+#include "dungeon/effect/screen/timed_tile_effect.h"
 #include "shared/gpu_packets.h"
 #include "common.h"
 #include "shared/runtime_dispatch.h"
@@ -1221,7 +1223,6 @@ void draw_sprite_parts_as_quad_grid(ActorRecord *context, ObjectPosition *positi
     render_globals->draw_buffer->packetCursor = packet_next;
 }
 
-extern void update_timed_tile_effect();
 extern void update_pulsing_color_fade();
 
 /* Creates a dungeon effect with a central object and up to eleven surrounding children. */
@@ -1275,7 +1276,7 @@ ObjectNodeHeader *create_central_and_child_effects(s16 tile_x, s16 tile_y, s16 z
             child = allocate_list_node(0x12, &parent->next);
             if (child != NULL) {
                 ObjectNodeHeader *init_child;
-                s32 (*child_draw)(void *, ObjectPosition *, SpriteFrameState *);
+                s32 (*child_draw)(CentralChildEffectState *, ObjectPosition *, SpriteFrameState *);
                 init_child = child;
                 child_draw = draw_linked_sprite_parts_as_quads;
                 child->update_callback = callback_fn;
@@ -1486,7 +1487,8 @@ s32 apply_camera_offset_and_select_target(void *object_addr, struct ObjectPositi
 }
 
 /* Process the midpoint of two objects when it is near the reference position. */
-void process_nearby_object_midpoint(u8 *start_obj, u8 *end_obj, s16 start_height, s16 end_height, s16 call_param, s32 call_arg) {
+void process_nearby_object_midpoint(SpriteFrameState *start_obj, SpriteFrameState *end_obj,
+    s16 start_height, s16 end_height, s16 call_param, s32 call_arg) {
     s32 frame_pad[2];
     s32 coord;
     s32 mid_coord;
@@ -1494,8 +1496,8 @@ void process_nearby_object_midpoint(u8 *start_obj, u8 *end_obj, s16 start_height
     s32 y_adjust;
     s16 *midpoint;
 
-    coord = (start_obj[0x24] << 6) + 0x20;
-    mid_coord = (end_obj[0x24] << 6) + 0x20;
+    coord = (start_obj->tile_x << 6) + 0x20;
+    mid_coord = (end_obj->tile_x << 6) + 0x20;
     mid_coord = mid_coord - coord;
     mid_coord = mid_coord >> 1;
     coord = coord + mid_coord;
@@ -1507,8 +1509,8 @@ void process_nearby_object_midpoint(u8 *start_obj, u8 *end_obj, s16 start_height
     if (x_distance < 0xC1) {
         midpoint = effect_saved_position;
         midpoint[1] = mid_coord;
-        coord = (start_obj[0x25] << 6) + 0x20;
-        mid_coord = (end_obj[0x25] << 6) + 0x20;
+        coord = (start_obj->tile_y << 6) + 0x20;
+        mid_coord = (end_obj->tile_y << 6) + 0x20;
         mid_coord = mid_coord - coord;
         y_adjust = (u32)mid_coord >> 31;
         mid_coord = mid_coord + y_adjust;
@@ -1576,8 +1578,6 @@ typedef struct IndexedEffectCallbackEntry {
     s16 stored_arg2;
     s16 stored_arg3;
 } IndexedEffectCallbackEntry;
-
-extern IndexedEffectCallbackEntry *special_floor_callback_lists[4];
 
 /* Runs the selected callback list (after submitting its CD entry) with each entry's stored arguments. */
 void run_indexed_callback_list(s16 list_index) {

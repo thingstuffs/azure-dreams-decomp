@@ -1,4 +1,4 @@
-#include "modules/dungeon_ovl_1918800.h"
+#include "dungeon/effect/mesh/wave_sprite_sources.h"
 #include "dungeon/effect.h"
 #include "dungeon/effect/screen/menu.h"
 #include "dungeon/effect/sprite.h"
@@ -13,6 +13,7 @@
 #include "dungeon/system/random.h"
 #include "dungeon/actor.h"
 #include "dungeon/effect/mesh.h"
+#include "dungeon/effect/mesh/timed_wave_particle.h"
 #include "engine/graphics.h"
 #include "sdk/libc.h"
 #include "sdk/libgpu.h"
@@ -627,12 +628,6 @@ void create_random_jitter_child(ObjectNodeHeader *parent, s16 field_34, s32 fiel
 }
 
 
-/* The effect's record; its ObjectNodeHeader sits right before it. */
-typedef struct CountdownRecord {
-    u16 pad_00;
-    u16 counter;
-} CountdownRecord;
-
 /* Decrement the record counter and set completion flags when it reaches zero. */
 void tick_wave_effect_countdown(CountdownRecord *record)
 {
@@ -923,10 +918,6 @@ typedef struct OutPair {
     GpuRectBuffer pair;
 } OutPair;
 
-extern Copy12 wave_target_hit_sprite_source;
-extern Copy12 wave_projectile_impact_sprite_source;
-extern Copy12 wave_target_flash_sprite_source;
-extern Copy12 wave_projectile_sprite_source;
 
 #include "dungeon/effect/screen.h"
 extern void try_apply_action_by_chance(void *, s32, s32);

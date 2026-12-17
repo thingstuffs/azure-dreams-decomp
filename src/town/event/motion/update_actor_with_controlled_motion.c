@@ -1,4 +1,5 @@
 #include "town.h"
+#include "town/event/face_motion_data.h"
 #include "shared/position_query.h"
 #include "town/scene/collision.h"
 #include "common.h"
@@ -40,9 +41,9 @@ void update_actor_with_controlled_motion(TownObjectRecord *actor, struct MovingC
         select_object_value_by_height_band(actor, subject, motion, context);
     } else {
         scene_node = &scene_object_list_anchor;
-        x_deltas = D_800CFDF0;
+        x_deltas = selected_face_motion_x_deltas;
         motion->x.w.i += x_deltas[control_index].x;
-        y_deltas = D_800CFE08;
+        y_deltas = selected_face_motion_y_deltas;
         motion->y.w.i += y_deltas[control->selected_face].x;
         scene_node->position->x.w.i += x_deltas[control->selected_face].x;
         scene_node->position->y.w.i += y_deltas[control->selected_face].x;

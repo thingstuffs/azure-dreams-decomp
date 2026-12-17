@@ -12,11 +12,7 @@
 #include "shared/town_event_buffer.h"
 #include "town/scene.h"
 
-typedef struct TownShopHandle {
-    u8 pad_00[0x20];
-    s32 unk_20;
-    s32 unk_24;
-} TownShopHandle;
+#include "town/scene/shop_registration_data.h"
 
 #include "modules/town_ovl_3ef1c8.h"
 extern DungeonItemEntry fur_shop_event_list_seed_record;

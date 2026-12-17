@@ -1,4 +1,5 @@
 #include "town/scene/position_entries.h"
+#include "town/scene/casino_override_data.h"
 #include "script_symbols.h"
 #include "common.h"
 #include "town/player/state.h"
@@ -14,7 +15,7 @@ s32 lookup_entry_and_apply_override(TownObjectSet *lookup_key, s32 unused, s32 e
 {
     s32 entry_data;
 
-    entry_data = apply_entry_position(&casino_override_response_entries, D_800179CC, lookup_key, entry_id);
+    entry_data = apply_entry_position(&casino_override_response_entries, casino_override_required_entry_flags, lookup_key, entry_id);
 
     if (entry_id == 50 && resolve_entry_flag(&casino_override_response_entries, lookup_key, 50)) {
         return (s32)D_80018481;

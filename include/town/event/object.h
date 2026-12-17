@@ -8,11 +8,10 @@ struct TownPlayerRecord;
 #include "shared/town_object.h"
 #include "shared/entity.h"
 
-struct S_8009B120_0;
 struct SpriteFrameState;
 
 /* check_object_type_and_data_tag.c */
-s32 check_object_type_and_data_tag(struct S_8009B120_0 *record);
+s32 check_object_type_and_data_tag(u8 *item_tag);
 
 /* dispatch_object_event_or_retire.c */
 void dispatch_object_event_or_retire(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);

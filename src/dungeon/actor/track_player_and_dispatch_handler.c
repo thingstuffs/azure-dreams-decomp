@@ -26,7 +26,7 @@ extern CollisionBounds view_reference_bounds;
 
 #include "town/data.h"
 
-extern s32 check_object_type_and_data_tag(void *);
+#include "town/event/object.h"
 #include "town/map.h"
 
 /* Adjusts the position and dispatches the current state handler for the owner. */

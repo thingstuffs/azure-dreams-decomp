@@ -344,7 +344,6 @@ extern u8 D_8001C33C[];
 extern s32 devkit_scene_list_cursor_index;
 extern u8 D_8001A730[9];
 extern char D_8001B9E8[];
-extern u8 D_8001C354[];
 extern u8 D_8001EEA7[];
 extern char scene_sno_trace_format[];
 extern char scene_sno_trace_kind_label[];

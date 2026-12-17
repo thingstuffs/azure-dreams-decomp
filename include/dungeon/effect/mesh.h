@@ -171,13 +171,14 @@ void mark_tiles_in_view_direction(void);
 #include "shared/resident_resources.h"
 
 /* Callback entry points. */
-s32 draw_linked_sprite_parts_as_quads(void *payload, ObjectPosition *position, SpriteFrameState *render_state);
+struct CentralChildEffectState;
+s32 draw_linked_sprite_parts_as_quads(struct CentralChildEffectState *payload, ObjectPosition *position, SpriteFrameState *render_state);
 s32 queue_projected_mesh_points_and_texture_packets(u8 *node_data, u16 *position);
 void build_visible_tile_quads(MeshEffectObjectBody *tiles);
 void update_owner_linked_sprite_effect(OwnerLinkedSpriteEffectBody *object, ObjectPosition *unused, SpriteFrameState *state);
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
-void transform_sprite_parts_to_quads(void *payload, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
+void transform_sprite_parts_to_quads(struct CentralChildEffectState *payload, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
 void render_map_cell_mesh(void);
 
 #include "shared/dungeon_effect_views.h"

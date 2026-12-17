@@ -1,14 +1,13 @@
 #include "script_symbols.h"
+#include "town/scene/event/dispatch_resources.h"
 #include "common.h"
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
-#include "m2c_compat.h"
 #include "town/scene.h"
 #include "town/scene/event/home_bath_script.h"
 #include "town/player/state.h"
 
 extern u8 scene_event_data[];
-extern M2C_UNK D_800162A4;
 extern s32 *D_80017760;
 
 
@@ -21,7 +20,7 @@ void toggle_active_scene_event(void) {
     TownPositionState *dispatch_base_2;
 
     state = town_scene_root;
-    D_80017760 = &D_800162A4;
+    D_80017760 = &scene_toggle_event_data;
     toggle = ((s32)state->event_data) + (state->entry_index * 8);
     if (*toggle != 0) {
         dispatch_base_2 = state->position;

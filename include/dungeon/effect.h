@@ -51,7 +51,8 @@ void *create_actor_value_popup(s32 flags, struct ActorRecord *actor, s16 value, 
 void advance_actor_hop_and_dispatch(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *render, ActorRecord *context);
 void dispatch_target_action(ActorRecord *actor, ObjectPosition *action_context, SpriteFrameState *destination, ActorRecord *target);
 void emit_scattered_effects_unless_blocked(ObjectPosition *source);
-void process_nearby_object_midpoint(u8 *start_obj, u8 *end_obj, s16 start_height, s16 end_height, s16 call_param, s32 call_arg);
+void process_nearby_object_midpoint(SpriteFrameState *start_obj, SpriteFrameState *end_obj,
+    s16 start_height, s16 end_height, s16 call_param, s32 call_arg);
 void run_indexed_callback_list(s16 list_index);
 void spawn_directed_and_scattered_particles(s32 x, s32 y, s32 z);
 void *spawn_randomized_particle_burst(s16 x, s16 y, s16 z, s32 sprite_data, u16 sprite_id, s16 play_sound);

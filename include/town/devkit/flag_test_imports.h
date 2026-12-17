@@ -22,7 +22,6 @@ void func_80000C18(s32);
 void func_80000DC8(void);
 void func_807001B4(s32);
 #ifndef AZ_FOREIGN_LOCAL_FUNC_80700244
-void func_80700244(s32);
 #endif
 s32 func_80700304(s32, s32, s32, s32);
 s32 func_8070042C(void);
@@ -39,7 +38,6 @@ s32 func_80700928(s32);
 s32 func_80700A78(void);
 void func_80700BC4(s32);
 #ifndef AZ_FOREIGN_LOCAL_FUNC_80700C54
-void func_80700C54(s32);
 #endif
 s32 func_80700D74(s32);
 #ifndef AZ_FOREIGN_LOCAL_FUNC_80700D84

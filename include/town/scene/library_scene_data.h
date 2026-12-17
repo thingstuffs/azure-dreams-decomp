@@ -4,10 +4,12 @@
 #include "town/scene/position_entry.h"
 #include "common.h"
 
-extern u8 D_80018B10[];
+extern ScenePositionEntry library_entry_fallback_response_entries[];
 extern s32 *D_80018E50;
 
 extern ScenePositionEntry library_mia_bikou_position_entries;
 extern ScenePositionEntry library_active_entry_response_entries[];
 extern s32 library_lookup_context;
+extern ScenePositionEntry library_conditional_response_entries;
+
 #endif

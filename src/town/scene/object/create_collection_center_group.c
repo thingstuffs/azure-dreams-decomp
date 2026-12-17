@@ -1,4 +1,5 @@
 #include "common.h"
+#include "town/scene/object/center_upload_data.h"
 #include "shared/object_node.h"
 #include "town/scene/animation.h"
 #include "shared/entity.h"
@@ -14,7 +15,6 @@ extern void *func_800373DC(); /* Unprototyped: this site's argument count or typ
 extern void func_8023FA58(); /* Unprototyped: this site's argument count or types differ from the foreign program's import prototype */
 
 extern u8 D_8052643C[];
-extern RECT D_80526440[];
 
 extern u8 D_805300C4[];
 
@@ -33,9 +33,9 @@ void create_collection_center_group(void)
     game = 0;
     /* BYTES: sched1/sched2 region barrier or tie: unwrap reorders independent insns (no memory dependence) (ledger/onetrip_loadbearing.jsonl: town/func_8080E59C). */
     do {
-        upload_rect = D_80526440[0];
+        upload_rect = collection_center_upload_rectangles[0];
     } while (0);
-    object = func_800373DC(2, D_80526440);
+    object = func_800373DC(2, collection_center_upload_rectangles);
     shared_state = D_8052643C;
     if (object != 0) {
         game = NODE_BODY(object);

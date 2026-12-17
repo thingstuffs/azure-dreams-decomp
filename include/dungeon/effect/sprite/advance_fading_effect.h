@@ -30,8 +30,7 @@ extern s32 generate_random_value(void);
 #include "dungeon/effect/sprite/rising_entries.h"
 #include "engine/graphics/sprite_animation.h"
 extern s16 get_surface_height_at_record(void *);
-static __inline__ s32 first_delta_s32_s32(s32 end, s32 start);
-void apply_status_to_nearby_actors(s32 x, s32 y, ActorRecord *caster, s32 flags);
+#include "dungeon/effect/fading_motion_helpers.h"
 void fade_sprite_and_replay_once(RisingReplaySpriteBody *state, ObjectPosition *unused, SpriteFrameState *effect);
 void spawn_rising_sprite_at_source(LinkedTargetEffectBody *owner, ObjectPosition *source);
 void animate_and_spawn_rising_sprite(RadiusDirectionalEffectsBody *state, ObjectPosition *context,struct SpriteFrameState *target);

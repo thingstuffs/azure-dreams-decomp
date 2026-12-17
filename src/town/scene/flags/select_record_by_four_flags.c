@@ -1,4 +1,5 @@
 #include "town/scene/entry_flag_queries.h"
+#include "town/scene/flags/home_pattern_data.h"
 #include "common.h"
 #include "shared/town_root.h"
 #include "shared/record_ptrs.h"
@@ -23,7 +24,7 @@ extern TownRecord home_flag_pattern_records[];
 void select_record_by_four_flags(void)
 {
     if (home_flag_pattern_records[0].next != 0) {
-        s16 *check_values = D_80018740;
+        s16 *check_values = home_flag_pattern_check_flags;
         s32 ri = 0;
         TownRecord *record;
         s16 *check_value;
@@ -52,6 +53,6 @@ void select_record_by_four_flags(void)
         } while (home_flag_pattern_records[ri].next != 0);
     }
 
-    ((S_8001C7A0_1 *)town_scene_root->position)->unk_10 = D_80018748;
+    ((S_8001C7A0_1 *)town_scene_root->position)->unk_10 = home_flag_pattern_fallback_value;
 }
 

@@ -1,4 +1,5 @@
 #include "town/scene/home_value_records.h"
+#include "town/scene/home_spawn_data.h"
 #include "common.h"
 #include "town/scene.h"
 #include "town/scene/motion.h"
@@ -7,7 +8,7 @@
 
 /* Apply three value tables to consecutive destinations and return their base. */
 TownSpawnEntry *build_three_value_block(void) {
-    TownSpawnEntry **base_ptr = D_80017CA0;
+    TownSpawnEntry **base_ptr = home_triple_slot_spawn_pointer;
 
     copy_callback_value_to_destination(base_ptr[0], home_leading_component_values);
     copy_callback_value_to_destination(base_ptr[0] + 1, scene_first_component_values);

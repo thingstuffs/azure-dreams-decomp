@@ -4,7 +4,7 @@
 #include "town/player/script_flags.h"
 #include "town/scene.h"
 #include "town/scene/flags.h"
-#include "town/scene/theater_scene_entries.h"
+#include "town/scene/service.h"
 
 extern u8 D_80010000[];
 
@@ -21,5 +21,5 @@ void enter_scene(void) {
     dispatch->callback_340(0);
 
     dispatch = (*root)->services;
-    dispatch->change_map(&D_800190B8);
+    dispatch->change_map(&sbs11_pad29_service_record);
 }

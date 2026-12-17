@@ -1,4 +1,4 @@
-#include "common.h"
+#include "dungeon/effect/jittering.h"
 #include "dungeon/effect.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"

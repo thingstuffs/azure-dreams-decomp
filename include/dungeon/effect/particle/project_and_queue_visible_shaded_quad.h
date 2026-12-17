@@ -53,4 +53,34 @@ extern SpritePartTexture fading_sprite_sequence_source;
 extern SpritePartTexture visible_quad_payload_template;
 extern SpritePartCommand origin_following_fade_sprite_source[];
 
+/* The pulse and shaded-quad children share the countdown and inline sprite source.
+ * The shaded-quad renderer also consumes all four vertex colors and coordinates. */
+typedef struct FadingSequenceChildBody {
+    u8 pad_00[0x0C];
+    SpriteColor colors[4];
+    SpriteColor initial_colors[4];
+    u8 pad_2C[0x0C];
+    s16 ticks_left;
+    s16 duration;
+    u8 pad_3C[0x10];
+    FadingSequenceVertex vertices[4];
+    u8 pad_64[0x1E];
+    SpritePartTexture sprite_source;
+} FadingSequenceChildBody;
+
+s32 draw_linked_records_zero_depth_bias(struct FadingSequenceChildBody *record, ObjectPosition *transform, SpriteFrameState *object);
+void pulse_timed_visual_brightness(struct FadingSequenceChildBody *effect, ObjectPosition *position, SpriteFrameState *visual);
+
+
+/* Countdown initialized by create_fading_jittered_sprite. */
+typedef struct QuarterColorFadeBody {
+    u8 pad[0x38];
+    s16 timer;
+    s16 divisor;
+    u16 phase;
+} QuarterColorFadeBody;
+
+void update_fading_quad_effect(QuarterColorFadeBody *effect, ObjectPosition *motion, SpriteFrameState *render_data);
+void project_and_queue_visible_shaded_quad(FadingSequenceChildBody *quad, ObjectPosition *position, SpriteFrameState *object, s16 depth_bias);
+
 #endif

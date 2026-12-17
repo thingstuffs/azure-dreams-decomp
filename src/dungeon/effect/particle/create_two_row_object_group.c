@@ -3,6 +3,7 @@
 #include "shared/dungeon_sprite_data.h"
 #include "sdk/libc.h"
 #include "dungeon/effect/particle.h"
+#include "dungeon/effect/particle/group_callback_bodies.h"
 /* One native TU; source order follows the complete ledger cohort. */
 #include "dungeon/effect/particle/create_two_row_object_group.h"
 #include "shared/object_node.h"
@@ -269,13 +270,6 @@ void update_rotating_effect_vertices(TwoRowObjectGroupBody *effect_data) {
 #include "shared/entity.h"
 #include "shared/dungeon_moving_views.h"
 
-typedef struct ScatteredObjectSpawnerBody {
-    u8 pad_00[0x10];
-    s16 ground_height;
-    u8 pad_12[0x36];
-    s16 ticks_left;
-} ScatteredObjectSpawnerBody;
-
 /* Create an object at the source position and initialize its data. */
 void create_source_positioned_object(ObjectPosition *source_pos, s16 initial_value) {
     ScatteredObjectSpawnerBody *object_data;
@@ -433,15 +427,6 @@ void update_timed_effect_animation(ScatteredTimedEffectBody *effect, ObjectPosit
         advance_sprite_animation_and_textures(visual);
     }
 }
-
-/* The parent position, facing and lifetime are set by create_two_effect_groups. */
-typedef struct JitteredGroupEffectBody {
-    ObjectPosition *origin;
-    s16 mode;
-    s16 ticks_left;
-    u8 pad08[0x22];
-    s16 facing;
-} JitteredGroupEffectBody;
 
 /* Creates two groups of four effects using the source position and visual state. */
 void create_two_effect_groups(ObjectPosition *position, SpriteFrameState *source_visual, ActorRecord *source_arg, s16 effect_param) {

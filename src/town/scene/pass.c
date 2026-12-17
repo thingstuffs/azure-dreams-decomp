@@ -1,4 +1,5 @@
 #include "town/scene/record_actions.h"
+#include "town/scene/hospital_grid_responses.h"
 #include "script_symbols.h"
 #include "common.h"
 #include "shared/record_ptrs.h"
@@ -20,10 +21,10 @@ void lookup_entry_after_grid_match(TownObjectSet *dispatch_context, s32 unused, 
         set_script_flag_bit(F_sbs16_pad07);
     } else {
         if (get_script_flag_mask(F_sbs16_pad07) == 0) {
-            apply_entry_position(&D_80018EAC, &scene_request_context, dispatch_context, dispatch_arg);
+            apply_entry_position(&hospital_grid_unmatched_response_entries, &scene_request_context, dispatch_context, dispatch_arg);
             return;
         }
     }
 
-    apply_entry_position(&D_80018EC4, &scene_request_context, dispatch_context, dispatch_arg);
+    apply_entry_position(&hospital_grid_matched_response_entries, &scene_request_context, dispatch_context, dispatch_arg);
 }

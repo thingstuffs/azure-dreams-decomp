@@ -17,5 +17,5 @@ s32 select_response_after_name_to_cherrl(TownObjectSet *primary_input, s32 unuse
         (get_script_flag_mask(F_cheriru_first_nadia2) == 0)) {
         return 0;
     }
-    return apply_entry_position(&D_80018DFC, &scene_state_dispatch_context, primary_input, secondary_input);
+    return apply_entry_position(&cherrl_house_name_response_entries, &scene_state_dispatch_context, primary_input, secondary_input);
 }

@@ -1,4 +1,5 @@
 #include "town/scene/event_lookup_data.h"
+#include "town/scene/event/home_dispatch_data.h"
 #include "shared/town_event_state.h"
 #include "common.h"
 #include "town/scene/event.h"
@@ -14,6 +15,6 @@ void *select_event_data_by_mode(s32 unused_value, s32 unused_option, s32 mode)
     } else if (mode == 5) {
         return scene_mode_event_data;
     } else {
-        return D_80018034[town_event_state->saved_entry];
+        return home_saved_entry_event_data_pointers[town_event_state->saved_entry];
     }
 }

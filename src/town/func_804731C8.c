@@ -1,10 +1,8 @@
 #include "common.h"
-#include "m2c_compat.h"
+#include "town/scene_entry_sources.h"
 #include "town.h"
 
-extern M2C_UNK D_8001B1DC;
-
-/* Returns a pointer to D_8001B1DC. */
+/* Returns a pointer to scene_entry_d_buffer. */
 s32 *get_scene_entry_buffer_d(void) {
-    return &D_8001B1DC;
+    return &scene_entry_d_buffer;
 }

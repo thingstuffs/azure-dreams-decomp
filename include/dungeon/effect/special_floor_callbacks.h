@@ -1,0 +1,7 @@
+#ifndef DUNGEON_EFFECT_SPECIAL_FLOOR_CALLBACKS_H
+#define DUNGEON_EFFECT_SPECIAL_FLOOR_CALLBACKS_H
+
+struct IndexedEffectCallbackEntry;
+extern struct IndexedEffectCallbackEntry *special_floor_callback_lists[4];
+
+#endif

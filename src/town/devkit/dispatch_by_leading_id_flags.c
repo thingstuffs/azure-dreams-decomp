@@ -1,14 +1,11 @@
 #include "common.h"
+#include "town/devkit/flag_callbacks.h"
 #include "town/devkit.h"
 
-typedef s32 (*Callback)(s32);
-
-typedef struct CallbackTable { Callback entry[3]; } CallbackTable;
-extern CallbackTable devkit_leading_flag_callbacks;
 
 /* Dispatch a callback based on the number of leading set flags in the ID list. */
 s32 dispatch_by_leading_id_flags(void) {
-    CallbackTable callbacks;
+    DevkitFlagCallbacks callbacks;
     s16 *flag_cursor;
     s32 set_count;
     u8 *flag_bits;

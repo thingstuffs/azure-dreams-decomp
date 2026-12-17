@@ -579,15 +579,6 @@ void *spawn_ring_effects(ObjectPosition *source_pos, s16 effect_param) {
 }
 
 
-typedef struct TravelSpriteEffectBody {
-    u8 pad_00[0x14];
-    s16 height_limit;
-    u8 pad_16[0x8];
-    s16 unk_1E;
-    u8 pad_20[0x4];
-    s16 direction_index;
-} TravelSpriteEffectBody;
-
 /* Moves and fades an effect, marking it inactive when its brightness falls below the cutoff. */
 void move_and_fade_effect(TravelSpriteEffectBody *effect, ObjectPosition *position_data, SpriteFrameState *visual_data) {
     ObjectPosition *position;

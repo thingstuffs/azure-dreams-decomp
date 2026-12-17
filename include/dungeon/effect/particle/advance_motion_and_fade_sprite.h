@@ -16,4 +16,7 @@ typedef struct EffectRecord {
 
 void advance_motion_and_fade_sprite(EffectRecord *, ObjectPosition *, SpriteFrameState *);
 s32 project_linked_shape_quads(void *);
+struct JitteringFivePointEffect;
+void animate_jittering_five_point_effect(struct JitteringFivePointEffect *effect);
+
 #endif

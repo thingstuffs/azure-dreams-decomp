@@ -13,7 +13,7 @@
 typedef void (*MeshPartCallback)(void *, ObjectPosition *, SpriteFrameState *, SpritePartCommand *);
 
 /* Transform sprite parts into textured quads, queue visible quads, and invoke part callbacks. */
-void transform_sprite_parts_to_quads(void *payload, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias) {
+void transform_sprite_parts_to_quads(struct CentralChildEffectState *payload, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias) {
     MATRIX matrix;
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
     SpritePartCommand *part;

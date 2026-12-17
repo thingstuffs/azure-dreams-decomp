@@ -10,7 +10,7 @@ s32 select_mode_response_and_mark_entry(s32 unused_context, s32 unused_arg, s32 
     s32 result = 0;
 
     if (event_kind == 8) {
-        result = select_fallback_when_below_threshold(D_8001970C[scene_dispatch_mode_index]);
+        result = select_fallback_when_below_threshold(restaurant_marked_mode_response_pointers[scene_dispatch_mode_index]);
     }
     func_80018570();
     return result;

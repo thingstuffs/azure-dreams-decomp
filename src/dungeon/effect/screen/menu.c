@@ -18,6 +18,7 @@
 struct ObjectPosition;
 /* One native TU; source order follows the complete ledger cohort. */
 #include "dungeon/effect/screen/menu.h"
+#include "dungeon/effect/screen/timed_tile_effect.h"
 #include "shared/gpu_packets.h"
 #include "common.h"
 #include "dungeon/item/familiar_restore_sprite_data.h"
@@ -40,7 +41,6 @@ typedef struct Position {
     u16 x;
     s16 y;
 } Position;
-extern void draw_textured_ellipse_segments(Position *position, struct DungeonParameters *parameters, s32 draw_order, s32 blend_mode);
 
 /* Draw at the rectangle center and optionally emit a filled rectangle. */
 void draw_textured_ellipse(void *draw_value, GpuRect *rect, u16 fill_rect, u16 draw_mode) {
@@ -446,7 +446,6 @@ void update_blinking_sprite_flash(BlinkingFlashBody *state, ObjectPosition *unus
 }
 
 
-extern void update_blinking_sprite_flash(BlinkingFlashBody *state, ObjectPosition *unused, SpriteFrameState *primitive);
 
 /* Create and initialize an effect at the given position. */
 void spawn_blinking_sprite_flash(s16 x, s16 y, s16 z) {
@@ -1898,22 +1897,11 @@ void create_actor_linked_effect(ActorRecord *source_data) {
     }
 }
 
-typedef struct {
-    u8 pad00[0x10];
-    s16 tile_x;
-    s16 tile_y;
-    u8 pad14[6];
-    u16 unk1A;
-    s16 tile_flag_mode;
-    u16 ticks_left;
-    s16 slot_index;
-} Func800B5948Object;
-
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 
 /* Updates the object's countdown and triggers an effect when it expires. */
-void update_timed_tile_effect(Func800B5948Object *object, ObjectPosition *unused, SpriteFrameState *related_object) {
+void update_timed_tile_effect(TimedTileEffectBody *object, ObjectPosition *unused, SpriteFrameState *related_object) {
     u16 ticks_left;
 
     if (g_dungeon_status.flags & 0x10) {
@@ -2256,7 +2244,6 @@ s32 draw_linked_menu_sprites(u8 *buffer, ObjectPosition *position, SpriteFrameSt
     return 0;
 }
 
-extern void update_five_point_effect(FivePointEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* Creates an effect at the tile center and initializes its rendering and five angles. */
 void *create_five_point_effect(s16 tile_x, s16 tile_y, s16 pos_z, void *transform_data, s16 scale, s32 setup_word_5c,
@@ -2452,7 +2439,6 @@ void draw_shaded_vertical_quad(OrbitingColorParticleBody *object, ObjectPosition
     (*render_ctx)->packetCursor = prim;
 }
 
-extern void draw_shaded_vertical_quad(struct OrbitingColorParticleBody *object, ObjectPosition *position, SpriteFrameState *appearance, s32 unused_draw_value);
 
 /* Process each linked state using the signed halfword at data offset 6. */
 s32 draw_shaded_quad_chain(OrbitingColorParticleBody *initial_state, ObjectPosition *context, SpriteFrameState *data) {
@@ -2471,7 +2457,6 @@ s32 draw_shaded_quad_chain(OrbitingColorParticleBody *initial_state, ObjectPosit
     }
 }
 
-extern void update_orbiting_color_particle(struct OrbitingColorParticleBody *state, ObjectPosition *output, SpriteFrameState *interp);
 
 /* Creates an object and initializes its position, angle, and state. */
 void *create_orbiting_color_particle(s16 x, s16 y, s16 z, s16 angle, s16 vertical_extent, s16 angle_delta, s32 state_word, s16 shift) {

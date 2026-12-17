@@ -15,4 +15,6 @@
 #include "shared/tile_object.h"
 #include "modules/dungeon_engine_transition_effects_abi_views.h"
 #include "modules/dungeon_engine_transition_effects_fragment_b7c20.h"
+void draw_fullscreen_fade(void *effect, ObjectPosition *unused, SpriteFrameState *fade);
+
 #endif

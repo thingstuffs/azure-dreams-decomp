@@ -10,9 +10,9 @@
 char *resolve_scene_entry_text(TownObjectSet *context, s32 unused, s32 selection)
 {
     char *result;
-    u8 *entries = D_8001759C;
+    ScenePositionEntry *entries = gym_entry_response_entries;
 
-    result = apply_entry_position(entries, D_8001768C, context, selection);
+    result = apply_entry_position(entries, gym_required_entry_flags, context, selection);
     if (resolve_entry_flag(entries, context, selection)) {
         switch (selection) {
         case 52:

@@ -23,6 +23,6 @@ void toggle_player_mizugi_flag(void)
         set_script_flag_bit(F_player_mizugi);
     }
 
-    callback_arg = &D_800190D4;
+    callback_arg = &pool_mizugi_toggle_map_change_input;
     town_scene_root->services->change_map(callback_arg);
 }

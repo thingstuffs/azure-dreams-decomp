@@ -123,17 +123,17 @@ void update_timed_object_to_height_limit(TownObjectRecord *object, ObjectPositio
 }
 
 /* Dims the primitive by six per tick, then unlinks and marks the object for removal at zero brightness. */
-void fade_object_primitive(void *object, ObjectPosition *unusedContext, u8 *primitive)
+void fade_object_primitive(void *object, ObjectPosition *unusedContext, SpriteFrameState *primitive)
 {
     s32 brightness;
 
-    brightness = primitive[0xE] - 6;
+    brightness = primitive->color.c.b - 6;
     if (brightness < 0) {
         brightness = 0;
     }
-    primitive[0xE] = brightness;
-    primitive[0xD] = brightness;
-    primitive[0xC] = brightness;
+    primitive->color.c.b = brightness;
+    primitive->color.c.g = brightness;
+    primitive->color.c.r = brightness;
     if (brightness != 0) {
         return;
     }

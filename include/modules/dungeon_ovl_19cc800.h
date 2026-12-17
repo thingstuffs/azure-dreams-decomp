@@ -48,14 +48,14 @@ void copy_anim_entry_and_widen_fields(AnimFrame *dst, AnimEntry *src);
 void advance_animation_index_within_bounds(SpriteFrameState *sprite, s16 *index_step, s32 min_index, s32 max_index);
 void set_animation_entry_address(SpriteFrameState *sprite, s16 entry_index);
 void set_effect_gte_matrix(AnimFrame *base_matrix, ObjectPosition *position, SpriteFrameState *rotation);
-void fade_warp_color_by_half(void *owner, ObjectPosition *unused, SpriteFrameState *sprite);
+void fade_warp_color_by_half(AnimFrame *owner, ObjectPosition *unused, SpriteFrameState *sprite);
 s32 draw_warp_pieces(AnimFrame *frame, ObjectPosition *position, SpriteFrameState *sprite);
 void *create_fading_copy_effect(AnimFrame *source_frame, ObjectPosition *source_position, SpriteFrameState *source_state);
 struct Rec_func_80025D28_arg0;
 struct SpriteFrameState;
 void animate_waving_point_pair_and_fade(struct Rec_func_80025D28_arg0 *state, ObjectPosition *points, struct SpriteFrameState *appearance);
 void *create_positioned_linked_mesh_effect(s16 x, s16 y, s16 z, s16 effect_param);
-void fade_warp_color_by_quarter(void *record, ObjectPosition *unused, SpriteFrameState *color);
+#include "dungeon/effect/travel.h"
 void *spawn_warp_trail_sprites(s16 x, s16 y, s16 z, s16 angle, s16 spawn_actor);
 s32 resolve_record_orientation_or_fallback(void *, void *, void *, s32);
 s32 draw_linked_model_chain(void *, s32, void *);

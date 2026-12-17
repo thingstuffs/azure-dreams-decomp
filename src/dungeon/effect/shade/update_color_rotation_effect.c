@@ -6,8 +6,8 @@
 #include "records/Rec_D_80082E80.h"
 #include "sdk/libc.h"
 #include "dungeon/effect/shade.h"
+#include "dungeon/effect/shade/color_cycling_sprite_burst.h"
 
-s32 create_dimmed_copy_effect(ColorCyclingBurstEffect *source, ObjectPosition *source_data, SpriteFrameState *visual_template);
 
 /* Update the effect's color, rotation, growth, motion, and phase transitions. */
 void animate_color_cycling_sprite_burst(ColorCyclingBurstEffect *effect, struct ObjectPosition *motion_arg, SpriteFrameState *visual) {

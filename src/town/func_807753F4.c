@@ -1,5 +1,5 @@
 #include "common.h"
+#include "town/scene_entry_sources.h"
 #include "town.h"
 
-extern s32 D_800174E0;
-void set_scene_entry_flag_aa(void) { D_800174E0 = 1; }
+void set_scene_entry_flag_aa(void) { scene_entry_aa_flag = 1; }

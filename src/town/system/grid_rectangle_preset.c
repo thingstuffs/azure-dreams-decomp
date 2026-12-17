@@ -30,6 +30,9 @@ static u32 is_position_near_grid_cell(s32 target_x, s32 target_y)
     return points_within_squared_threshold(&current_rect, &target_rect, 0x20);
 }
 
+/* Include the public prototypes after the file-private definition to keep its internal linkage. */
+#include "town/scene/grid_queries.h"
+
 /* Calls is_position_near_grid_cell with 0x10, 7. */
 u32 is_position_near_fixed_grid_cell(void) {
     return is_position_near_grid_cell(0x10, 7);

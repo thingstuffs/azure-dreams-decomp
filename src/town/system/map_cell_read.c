@@ -19,6 +19,9 @@ static s16 *map_cell_address_at_tile(s32 tile_x, s32 tile_y)
     return cells + cell_index;
 }
 
+/* Include the public prototypes after the file-private definition to keep its internal linkage. */
+#include "town.h"
+
 /*
  * Divides signed world X/Y by 64 with truncation toward zero and returns the map cell at the
  * resulting tile coordinates (map_cell_address_at_tile).

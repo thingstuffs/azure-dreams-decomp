@@ -1,4 +1,5 @@
 #include "town/scene/record_queries.h"
+#include "town/scene/shop_gym_entries.h"
 #include "script_symbols.h"
 #include "common.h"
 #include "town/scene.h"
@@ -13,9 +14,9 @@ s32 *lookup_slot_record_with_substitute(TownObjectSet *slot, s32 unused, s32 con
     s32 *record;
     s32 *result;
 
-    record = apply_entry_position(&D_80018974, &D_80018AD0, slot, context);
+    record = apply_entry_position(&weapon_shop_gym_build_response_entries, &D_80018AD0, slot, context);
     result = record;
-    if (resolve_entry_flag(&D_80018974, slot, context) != 0) {
+    if (resolve_entry_flag(&weapon_shop_gym_build_response_entries, slot, context) != 0) {
         if (town_pair_table_has_first(8) != 0) {
             result = &D_8001A0A1;
         } else {

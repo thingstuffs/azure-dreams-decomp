@@ -3,7 +3,7 @@
 #include "dungeon/actor/spell_resource_ids_data.h"
 #include "shared/audio_commands.h"
 /* Level reduction attempts, terrain-seeking particles, randomized drawing, and target effects. */
-#include "modules/dungeon_ovl_192a800.h"
+#include "dungeon/effect/motion/rising_capture_source.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "common.h"
@@ -39,11 +39,9 @@ const Rect rising_effect_texture_rect = {832,256,2,2};
 #include "dungeon/system/random_range.h"
 
 /* Runs action 0x53 on the target after state and threshold checks. */
-extern Packed12 rising_capture_source;
-
 /* Attempts to lower the target's level after a random threshold check and displays the fallback result
    on failure. */
-void try_lower_actor_level(ActorRecord *target, s32 threshold_arg, void *owner_context) {
+void try_lower_actor_level(ActorRecord *target, s32 threshold_arg, ActorRecord *owner_context) {
     s32 value_index;
     s32 threshold;
 

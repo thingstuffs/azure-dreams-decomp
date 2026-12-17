@@ -10,6 +10,9 @@ static void clear_indexed_table_flag(DungeonItemEntry *record) {
     page->item_monsters[record->flags & 0x1F].species = 0;
 }
 
+/* Include the public prototypes after the file-private definition to keep its internal linkage. */
+#include "town.h"
+
 /* Clears the selected item, releases its type-0x13 table flag, and compacts the pointer list. */
 void remove_selected_entry_from_list(DungeonItemEntry **list, s32 index) {
     DungeonItemEntry **slot;

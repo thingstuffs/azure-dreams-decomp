@@ -1,4 +1,5 @@
 #include "slus/data.h"
+#include "town/scene/event/bar_messages.h"
 #include "slus/event_string_fallback_data.h"
 #include "script_symbols.h"
 #include "common.h"
@@ -10,7 +11,6 @@
 #include "town/scene/hooks.h"
 
 
-extern char D_8001B9E0[];
 extern char D_80020E44[];
 
 extern char *select_address_based_input(long long); /* Unprototyped: retail call passes more arguments than the callee reads */
@@ -27,7 +27,7 @@ char *select_scene_event_text(long long lookup, s32 text_selector)
         if (text != 0) {
             return text;
         }
-        return D_8001B9E0;
+        return bar_address_input_fallback_message;
     }
     case 6:
     {

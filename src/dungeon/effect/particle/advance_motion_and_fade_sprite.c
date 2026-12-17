@@ -118,7 +118,6 @@ typedef struct JitteringFivePointEffect {
     s16 state4A;
 } JitteringFivePointEffect;
 
-extern void animate_jittering_five_point_effect(JitteringFivePointEffect *effect);
 
 /* Native module entry pointer: the first word of its read-only data, at the row's own address
  * (retail 0x80024000, the row symbol add_flag_adjusted_target_value).  The state table of the switch below follows

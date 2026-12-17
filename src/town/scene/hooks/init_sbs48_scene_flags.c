@@ -1,4 +1,5 @@
 #include "script_symbols.h"
+#include "town/scene/hooks/outing_state_data.h"
 #include "common.h"
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
@@ -19,8 +20,8 @@ void init_sbs48_scene_flags(void) {
 
     state = town_scene_root->services->callback_330(0);
     slot = 0;
-    label_cursor = &D_80017A6C;
-    state_cursor = &D_80017A74;
+    label_cursor = vivian_outing_state_script_flags;
+    state_cursor = vivian_outing_state_match_values;
     do {
         if (state == *state_cursor) {
             set_script_flag_bit(*label_cursor++);

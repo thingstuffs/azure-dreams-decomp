@@ -1,11 +1,9 @@
 #include "common.h"
+#include "town/scene_entry_sources.h"
 #include "town/scene/data_access.h"
-#include "m2c_compat.h"
 #include "town.h"
 
-extern M2C_UNK D_80018310;
-
-/* Return a pointer to D_80018310. */
+/* Return a pointer to scene_entry_e_resource. */
 s32 *get_scene_entry_data_e(void) {
-    return &D_80018310;
+    return &scene_entry_e_resource;
 }

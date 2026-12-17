@@ -3,7 +3,7 @@
 
 #include "common.h"
 
-extern s32 D_80018DFC;
+extern s32 cherrl_house_name_response_entries;
 extern s8 scene_event_entries_by_index[];
 
 #endif

@@ -1,13 +1,11 @@
 #include "common.h"
+#include "town/scene/hooks/entry_buffer_data.h"
 #include "town/scene/milestone_rewards.h"
-#include "m2c_compat.h"
 #include "town/scene.h"
 #include "town/scene/library_scene_data.h"
 
-extern M2C_UNK D_80018CE8;
-
-/* Set D_80018E50 to D_80018CE8 and return its address. */
+/* Set D_80018E50 to library_entry_pointer_target and return its address. */
 void *point_d_80018e50_at_d_80018ce8(s32 unused) {
-    D_80018E50 = &D_80018CE8;
-    return &D_80018CE8;
+    D_80018E50 = &library_entry_pointer_target;
+    return &library_entry_pointer_target;
 }

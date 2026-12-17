@@ -1,4 +1,5 @@
 #include "town/scene/record_queries.h"
+#include "town/scene/theater_first_response.h"
 #include "script_symbols.h"
 #include "common.h"
 #include "town/player/script_flags.h"
@@ -20,7 +21,7 @@ u8 *select_scene_result_address(TownObjectSet *object, s32 check_input_b, s32 ch
 
     if (get_script_flag_mask(F_sbs11_pad30) == 0) {
         set_script_flag_bit(F_sbs11_pad30);
-        return D_80019DBC;
+        return theater_first_entry_response;
     }
 
     pos = object->flag_dependencies;

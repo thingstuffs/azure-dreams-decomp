@@ -1,4 +1,5 @@
 #include "shared/game_work.h"
+#include "town/devkit/mode.h"
 
 extern unsigned char D_000012F4[];
 typedef unsigned char u8;

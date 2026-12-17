@@ -1,0 +1,11 @@
+#ifndef DUNGEON_EFFECT_MESH_WAVE_SPRITE_SOURCES_H
+#define DUNGEON_EFFECT_MESH_WAVE_SPRITE_SOURCES_H
+
+#include "modules/dungeon_ovl_1918800.h"
+
+extern Copy12 wave_target_hit_sprite_source;
+extern Copy12 wave_projectile_impact_sprite_source;
+extern Copy12 wave_target_flash_sprite_source;
+extern Copy12 wave_projectile_sprite_source;
+
+#endif

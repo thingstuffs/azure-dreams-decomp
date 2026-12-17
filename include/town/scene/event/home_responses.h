@@ -4,16 +4,16 @@
 #include "common.h"
 
 extern s32 town_first_response_values[];
-extern void *D_80018094[];
-extern void *D_800180B4[];
+extern void *home_first_event_response_pointers[];
+extern void *home_repeat_event_response_pointers[];
 
-extern s8 D_8001602A[];
-extern s8 D_80016359[];
-extern s8 D_800164CC[];
+extern s8 home_default_dialogue_response[];
+extern s8 home_mam_pan_give_response[];
+extern s8 home_goods_first_response[];
 extern s8 D_80016D77[];
-extern s8 D_80016E0C[];
-extern s8 D_80017152[];
-extern s8 D_800172A3[];
-extern s8 D_800173E4[];
-extern s8 D_80017501[];
+extern s8 home_temple_first_response[];
+extern s8 home_huusya_first_response[];
+extern s8 home_huusya_repeat_response[];
+extern s8 home_pool_first_response[];
+extern s8 home_pool_repeat_response[];
 #endif

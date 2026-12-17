@@ -156,10 +156,10 @@ void update_random_particle_field(FallingParticleFieldSpellBody *self, ObjectPos
     if (countdown > 0) {
         return;
     }
-    value = (s16)self->unk_0E;
+    value = (s16)self->particle_flags;
     if ((value & 0x8000) != 0) {
-        value = self->unk_0E & 0x7FFF;
-        self->unk_0E = value;
+        value = self->particle_flags & 0x7FFF;
+        self->particle_flags = value;
         return;
     }
     g_dungeon_status.active_actor = 0;
@@ -180,11 +180,11 @@ void drop_particle_to_terrain_and_spawn_impact(FallingParticleEffectBody *effect
     SpriteFrameState *impact_sprite;
     ObjectNodeHeader *impact_effect;
     FallingParticleImpactBody *impact_body;
-    S_81934C5C_1 *owner;
+    FallingParticleFieldSpellBody *owner;
 
     owner = effect->owner;
     effect->unk_48 = (u16) (effect->unk_48 - 1);
-    owner->unk_0E = (u16) (owner->unk_0E | 0x8000);
+    owner->particle_flags = (u16) (owner->particle_flags | 0x8000);
     state = effect->unk_4C;
     switch (state) {
     case 0:

@@ -13,11 +13,6 @@ typedef struct TownSpawnOffset {
 void fill_records_from_selection_kinds(TownSpawnEntry *records, TownSpawnOffset **value_sets);
 
 extern TownSpawnEntry D_80017BD8[];
-extern TownSpawnEntry *D_80017CA0[];
-extern TownSpawnEntry *D_80017CE0[];
-extern TownSpawnEntry *D_80017D4C;
-extern TownSpawnOffset *D_80018868[3];
-extern u8 *D_80018874[];
 
 extern const TownSpawnOffset scene_copied_entry_pairs[8];
 

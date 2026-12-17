@@ -1,4 +1,5 @@
 #include "slus/data.h"
+#include "town/scene/event/bar_messages.h"
 #include "slus/event_string_fallback_data.h"
 #include "script_symbols.h"
 #include "common.h"
@@ -7,7 +8,6 @@
 #include "town/player/state.h"
 
 
-extern char D_8001B9E0[];
 
 extern void *select_address_based_input(s32, s32); /* Unprototyped: retail call passes more arguments than the callee reads */
 
@@ -26,7 +26,7 @@ void *select_message_text_marking_pad25(s32 handler_arg_a, s32 handler_arg_b, s3
         if (result != 0) {
             return result;
         }
-        return D_8001B9E0;
+        return bar_address_input_fallback_message;
     case 6:
         result = select_response_and_set_sbs32_flags();
         scene_event_results[0] = result;

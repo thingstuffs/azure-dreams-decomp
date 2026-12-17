@@ -1,5 +1,6 @@
 #include "sdk/libgte.h"
 #include "dungeon/effect.h"
+#include "dungeon/effect/screen/direction_angles.h"
 
 /* Compute direction angles between two points, with the third angle set to zero. */
 void compute_direction_angles_between_points(s16 start_x, s16 start_y, s16 start_z, s16 end_x, s16 end_y,

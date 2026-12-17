@@ -1,4 +1,5 @@
 #include "town/scene/position_entries.h"
+#include "town/scene/jacof_house_entries.h"
 
 #include "town/scene.h"
 
@@ -6,5 +7,5 @@
 void lookup_fixed_entry_position(struct TownObjectSet *context, s32 unused, s32 selection)
 {
     (void)unused;
-    apply_entry_position(D_8001770C, D_80017850, context, selection);
+    apply_entry_position(jacof_house_entry_response_entries, jacof_house_required_entry_flags, context, selection);
 }

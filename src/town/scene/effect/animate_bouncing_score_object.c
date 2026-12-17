@@ -1,11 +1,12 @@
 #include "common.h"
+#include "town/data.h"
 #include "shared/object_node.h"
 #include "town/scene/animation.h"
 #include "town/scene/effect.h"
 #include "town/scene/score_sprite_data.h"
 #include "town/devkit/old_minigame_imports.h"
 
-extern u8 D_8052643C[], score_bounce_update_address[];
+extern u8 D_8052643C[];
 
 /* Create an object, copy its two records, and initialize rendering state. */
 void create_bouncing_score_sprite(BouncingScoreBody *source_data, ObjectPosition *initial_data)

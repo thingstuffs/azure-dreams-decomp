@@ -23,6 +23,8 @@ typedef struct TownUserDataBody {
 void create_user_data_object(s32 user_data);
 
 /* flag_test_conditions.c */
+struct TownObjectSet;
+s32 apply_flag_test_entry(struct TownObjectSet *set, s32 choice_index);
 s32 check_all_flags_set(s16 *flag_ids);
 
 /* flag_test_pair_actions.c */

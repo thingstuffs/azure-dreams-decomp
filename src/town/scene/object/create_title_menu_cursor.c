@@ -1,4 +1,5 @@
 #include "common.h"
+#include "town/scene/object/menu_label_data.h"
 #include "town/scene/collection.h"
 #include "town/scene/animation.h"
 #include "town/scene/object.h"
@@ -7,21 +8,14 @@
 #include "town/devkit/old_minigame_imports.h"
 #undef AZ_FOREIGN_LOCAL_FUNC_80050BFC
 
-typedef struct Triple {
-    char *e[3];
-} Triple;
-
-extern Triple D_80526670;
-extern Triple D_80526688;
-
 extern void func_80050BFC(s32, void *); /* Unprototyped: this site's argument count or types differ from the foreign program's import prototype */
 
 /* Build the title-screen menu: the cursor object plus the two rows of three entries, linked to the shared anchor. */
 s32 create_title_menu_cursor(void)
 {
     FallingSceneController *anchor = 0;
-    Triple positions0 = D_80526670;
-    Triple positions1 = D_80526688;
+    FallingSceneLabelTexts header_texts = falling_scene_header_label_texts;
+    FallingSceneLabelTexts counter_texts = falling_scene_counter_label_texts;
     ObjectNodeHeader *object;
     FallingSceneLabel *label;
     FallingScenePanel *panel;
@@ -29,7 +23,7 @@ s32 create_title_menu_cursor(void)
     s32 i;
     s32 y_second;
 
-    func_80050BFC(0x552, &D_80526688);
+    func_80050BFC(0x552, &falling_scene_counter_label_texts);
     func_8003F8A8(7);
     func_800351A8(0x3E, 0);
 
@@ -55,7 +49,7 @@ s32 create_title_menu_cursor(void)
             label->clut = 0x7C80;
             label->x = shared_part_y;
             label->color = 0x00808080;
-            label->text = positions0.e[i];
+            label->text = header_texts.text[i];
             label->owner = anchor;
         }
         i--;
@@ -75,7 +69,7 @@ s32 create_title_menu_cursor(void)
             label->clut = 0x7C80;
             label->x = y_second;
             label->color = 0x00808080;
-            label->text = positions1.e[i];
+            label->text = counter_texts.text[i];
 
             switch (i) {
             case 0:

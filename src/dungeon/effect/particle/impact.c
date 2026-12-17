@@ -140,14 +140,6 @@ Primitive *find_impact_surface_polygon(s32 world_x, s32 world_y, s16 min_height)
 
 #include "shared/object_flags.h"
 
-typedef struct ScalingImpactBody {
-    u8 pad_00[0x20];
-    ObjectNodeHeader *scale_target;
-    u8 pad_24[4];
-    s16 ticks_left;
-    s16 unk_2A;
-} ScalingImpactBody;
-
 /* Adjusts node scale by countdown phase, restoring unity and setting completion flags at the end. */
 void scale_effect_by_phase(ScalingImpactBody *effect)
 {
@@ -341,14 +333,6 @@ void update_impact_particle_slow_shrink(ImpactParticleWork *effect, ObjectPositi
 #include "shared/record_ptrs.h"
 #include "shared/dungeon_status.h"
 
-
-typedef struct ShrinkingEntryEffectBody {
-    u8 pad_00[0x20];
-    ObjectNodeHeader *target;
-    u8 pad_24[4];
-    s16 ticks_left;
-    s16 initial_ticks;
-} ShrinkingEntryEffectBody;
 
 
 /* Shrink the effect, spawn inward-moving particles, and finish when its timer expires. */
@@ -946,25 +930,6 @@ void spawn_shrinking_particles_at_tile(void *list_head, s32 x, s32 y, s16 upper_
     }
 }
 
-
-/* The leading 0x20 bytes receive the expanded sprite-entry transform. */
-typedef struct OwnerFollowingWork {
-    AnimFrame transform;
-    ObjectNodeHeader *owner;
-    u8 pad_24[8];
-    u16 state;
-    u8 pad_2E[2];
-    u16 move_ticks;
-    u16 anim_ticks;
-    s16 entry_step;
-    u16 spawn_angle; /* the angle its creator spawned it at */
-    s16 max_index;
-    s16 min_index;
-    u8 pad_3C[0x14];
-    s32 rise_speed;
-    u8 pad_54[8];
-    s32 rise_accel;
-} OwnerFollowingWork;
 
 /* Updates an owner-following effect or its fade, wait, and rising phases. */
 void update_owner_following_effect(OwnerFollowingWork *effect_in, ObjectPosition *position_in, SpriteFrameState *visual_in)

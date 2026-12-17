@@ -1,4 +1,5 @@
 #include "script_symbols.h"
+#include "town/scene/event/dispatch_resources.h"
 #include "shared/town_pointees.h"
 #include "shared/town_root.h"
 #include "town/scene/event_state_dispatch_g00731.h"
@@ -9,7 +10,6 @@
 
 
 #include "modules/town_ovl_3fe0d0_p00.h"
-extern M2C_UNK D_80018EE4;
 extern M2C_UNK D_80019148[3];
 
 
@@ -33,5 +33,5 @@ void restore_pending_town_event(void) {
         state->position->default_script = pending;
         *(s32 **)((s8 *)state->event_data + (state->entry_index * 8)) = 0;
     }
-    *(s32 **)&D_80019148[0] = &D_80018EE4;
+    *(s32 **)&D_80019148[0] = &scene_pending_event_reset_data;
 }

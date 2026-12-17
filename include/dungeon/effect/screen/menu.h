@@ -183,4 +183,15 @@ s32 draw_linked_quad_chain(PulsingTileSpriteBody *node_payload, ObjectPosition *
 void draw_projected_quad_with_depth_bias(PulsingTileSpriteBody *unused, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
 s32 draw_shaded_quad_chain(OrbitingColorParticleBody *initial_state, ObjectPosition *context, SpriteFrameState *data);
 
+struct Position;
+void draw_textured_ellipse_segments(struct Position *position, DungeonParameters *parameters, s32 draw_order, s32 blend_mode);
+void update_blinking_sprite_flash(BlinkingFlashBody *state, ObjectPosition *unused, SpriteFrameState *primitive);
+void update_five_point_effect(FivePointEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
+void draw_shaded_vertical_quad(OrbitingColorParticleBody *object, ObjectPosition *position, SpriteFrameState *appearance, s32 unused_draw_value);
+void update_orbiting_color_particle(OrbitingColorParticleBody *state, ObjectPosition *output, SpriteFrameState *interp);
+void update_arcing_effect(ArcingEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
+void attenuate_effect_scale_and_brightness(AttenuatingTrailBody *effect, ObjectPosition *unused, SpriteFrameState *sprite);
+void update_item_target_marker(ItemTargetMarkerBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
+void update_pulsing_sprite_color(PulsingTileSpriteBody *effect, ObjectPosition *unused, SpriteFrameState *sprite);
+
 #endif

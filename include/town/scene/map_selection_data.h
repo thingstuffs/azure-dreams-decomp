@@ -1,0 +1,8 @@
+#ifndef TOWN_SCENE_MAP_SELECTION_DATA_H
+#define TOWN_SCENE_MAP_SELECTION_DATA_H
+
+#include "common.h"
+
+extern s32 town_map_cycled_selection_values[4];
+
+#endif

@@ -38,6 +38,14 @@ typedef struct PackedSpriteEffectBody {
 void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void *screen_pos, s32 clear_bg, s16 draw_flags);
 extern s16 tint_particle_effect_updated;
 extern PackedVec3 tint_particle_sprite_data;
+
+/* The tint spawner copies the texture command. The import also holds four bytes beyond it. */
+typedef struct TintParticleSpriteSource {
+    SpritePartTexture part;
+    u8 trailing_bytes[4];
+} TintParticleSpriteSource;
+
+extern const TintParticleSpriteSource tint_particle_sprite_source;
 void spawn_free_slot_display_effect(DisplaySpawnerEffectBody *owner);
 void create_free_slot_display_spawner(SpellEffectHeader *source, ObjectPosition *unused_position, SpriteFrameState *unused_sprite);
 s32 draw_brightness_scaled_point_chain(PointRecord *first_point, ObjectPosition *first_position);

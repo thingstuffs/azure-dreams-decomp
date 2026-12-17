@@ -422,14 +422,14 @@ void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state
     ObjectNodeHeader *owner_data;
     SpriteFrameState *owner_node;
     ObjectPosition *owner_motion;
-    LaunchedProjectileScratch scratch;
+    LaunchedEffectScratch scratch;
     register SpriteFrameState *origin;
     s32 target_z;
     s32 direction_bits;
     s32 state_id;
     s32 source_z;
     s32 adjusted_z;
-    EffectTargetPosition *target_pos;
+    ObjectPosition *target_pos;
     ActorRecord *spawned_effect;
     SpriteFrameState *node;
     u32 offset;
@@ -464,7 +464,7 @@ void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state
     case 1:
         owner_data = NODE_HEADER(owner);
         owner_node = owner_data->sprite;
-        if (resolve_record_orientation_or_fallback(owner_node->source, owner_node, &scratch.probe, 0) == 0) {
+        if (resolve_record_orientation_or_fallback(owner_node->source, owner_node, scratch.probe, 0) == 0) {
             if (!(owner_data->sprite->flags & 0x8000)) {
                 break;
             }
@@ -475,16 +475,16 @@ void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state
         source_z = (u16)owner_motion->z.w.i;
         motion->z.w.i = source_z;
         if (!(owner_data->sprite->flags & 0x8000)) {
-            motion->x.w.i += scratch.probe.vx;
-            motion->y.w.i += scratch.probe.vy;
-            motion->z.w.i += scratch.probe.vz;
+            motion->x.w.i += scratch.probe[0];
+            motion->y.w.i += scratch.probe[1];
+            motion->z.w.i += scratch.probe[2];
         } else {
             motion->z.w.i = source_z - 0x40;
         }
         if (!(*state->spell.context & 0x80)) {
             break;
         }
-        target_pos = &scratch.work;
+        target_pos = &scratch.target;
         /* BUG: `|` where `&` was meant, so the test is always true and the flag is never
          * consulted. Retail compiles it as written. */
         if ((owner_data->flags | 0x2000) != 0) {
@@ -533,15 +533,15 @@ void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state
 
         delta_x = target_pos->x.w.i - motion->x.w.i;
         delta_x = abs(delta_x);
-        scratch.probe.vx = delta_x;
+        scratch.probe[0] = delta_x;
         delta_y = target_pos->y.w.i - motion->y.w.i;
         delta_y = abs(delta_y);
-        scratch.probe.vy = delta_y;
+        scratch.probe[1] = delta_y;
 
         delta_z = target_pos->z.w.i;
         delta_z -= motion->z.w.i;
         delta_z = abs(delta_z);
-        scratch.probe.vz = delta_z;
+        scratch.probe[2] = delta_z;
         state->duration = 12;
         motion->velocity_x.v = (target_pos->x.v - motion->x.v) / state->duration;
         motion->velocity_y.v = (target_pos->y.v - motion->y.v) / state->duration;

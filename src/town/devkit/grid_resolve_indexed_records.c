@@ -1,10 +1,10 @@
 #include "town/devkit/list_methods_data.h"
+#include "town/devkit/grid_list_data.h"
 #include "common.h"
 #include "town/devkit.h"
 #include "town/data.h"
 #include "town/scene.h"
 
-extern TownSceneListOwner *devkit_grid_list_owner_ptr[];
 
 /* Selects a record list and resolves its indices through the global lookup table. */
 void grid_resolve_indexed_records(s32 list_index) {

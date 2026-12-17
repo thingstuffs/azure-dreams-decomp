@@ -1,4 +1,5 @@
 #include "common.h"
+#include "town/scene/restaurant_dialogue_data.h"
 #include "town/scene/dialogue.h"
 
 /* Copy the packed text into initialized entries and append a terminator. */
@@ -7,7 +8,7 @@ DialogueTextCell *copy_packed_text_to_entries_alt(DialogueTextCell *entries)
     DialogueTextWord packed_text;
     s32 char_index;
 
-    packed_text = *(const DialogueTextWord *)D_80016024;
+    packed_text = restaurant_packed_dialogue_text;
     char_index = 0;
     while (packed_text.characters[char_index] != 0) {
         entries[char_index].character = packed_text.characters[char_index];

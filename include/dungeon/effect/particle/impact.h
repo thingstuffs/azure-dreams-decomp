@@ -43,7 +43,25 @@ Primitive *find_impact_surface_polygon(s32, s32, s16);
 s32 random_below_limit(s32);
 void create_shrinking_entry_particle_effect(struct ObjectNodeHeader *target, ObjectPosition *position);
 void project_visible_textured_quad(struct ImpactParticleWork *quad, struct ObjectPosition *position, struct SpriteFrameState *render_state, s16 depth_bias);
-struct OwnerFollowingWork;
+/* The leading transform receives the expanded sprite entry for the owner-following effect. */
+typedef struct OwnerFollowingWork {
+    AnimFrame transform;
+    ObjectNodeHeader *owner;
+    u8 pad_24[8];
+    u16 state;
+    u8 pad_2E[2];
+    u16 move_ticks;
+    u16 anim_ticks;
+    s16 entry_step;
+    u16 spawn_angle; /* the angle its creator spawned it at */
+    s16 max_index;
+    s16 min_index;
+    u8 pad_3C[0x14];
+    s32 rise_speed;
+    u8 pad_54[8];
+    s32 rise_accel;
+} OwnerFollowingWork;
+
 void spawn_randomized_textured_particles(struct OwnerFollowingWork *source, s32 center_x, s16 center_y, s16 center_z);
 /* Retail callers pass promoted scalar words; the callee reads their low halves. */
 s32 func_80025CE8(s32, s32, s32, s32);
@@ -90,10 +108,26 @@ typedef struct ImpactParticleWork {
     s32 accel_z;
 } ImpactParticleWork;
 
-struct ScalingImpactBody;
+/* Countdown and scale target written by create_scaling_impact_sprite. */
+typedef struct ScalingImpactBody {
+    u8 pad_00[0x20];
+    ObjectNodeHeader *scale_target;
+    u8 pad_24[4];
+    s16 ticks_left;
+    s16 unk_2A;
+} ScalingImpactBody;
+
 void scale_effect_by_phase(struct ScalingImpactBody *effect);
 void update_impact_particle_slow_shrink(ImpactParticleWork *, struct ObjectPosition *, struct SpriteFrameState *);
-struct ShrinkingEntryEffectBody;
+/* Countdown and target written by create_shrinking_entry_particle_effect. */
+typedef struct ShrinkingEntryEffectBody {
+    u8 pad_00[0x20];
+    ObjectNodeHeader *target;
+    u8 pad_24[4];
+    s16 ticks_left;
+    s16 initial_ticks;
+} ShrinkingEntryEffectBody;
+
 void shrink_effect_and_spawn_particles(struct ShrinkingEntryEffectBody *, ObjectPosition *);
 s32 draw_linked_meshes(ImpactParticleWork *, struct ObjectPosition *, struct SpriteFrameState *);
 void advance_rotating_ballistic_particle_and_expire(ImpactParticleWork *, struct ObjectPosition *, struct SpriteFrameState *);

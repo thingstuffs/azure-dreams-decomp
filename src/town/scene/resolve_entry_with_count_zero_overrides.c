@@ -1,15 +1,15 @@
 #include "town/scene/position_entries.h"
+#include "town/scene/monster_shop_entries.h"
 #include "town/scene/flags.h"
 #include "modules/town_ovl_5ff1d0.h"
 #include "town/player.h"
 #include "town/scene.h"
 
-extern ScenePositionEntry D_80018750[];
 
 long resolve_entry_with_count_zero_overrides(TownObjectSet *context, s32 unused, s32 selection) {
-    long result = apply_entry_position(D_80018750, &D_800188BC, context, selection);
+    long result = apply_entry_position(monster_shop_count_zero_response_entries, &D_800188BC, context, selection);
 
-    if (resolve_entry_flag(D_80018750, context, selection) && selection == 0x26) {
+    if (resolve_entry_flag(monster_shop_count_zero_response_entries, context, selection) && selection == 0x26) {
         result = (long)D_8001A41C;
     }
     if (get_town_state_count() == 0) {

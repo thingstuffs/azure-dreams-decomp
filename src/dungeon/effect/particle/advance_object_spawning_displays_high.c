@@ -734,7 +734,7 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
         sprite->color.c.b = 0x80;
         sprite->color.c.g = 0x80;
         sprite->color.c.r = 0x80;
-        countdown->part = *(const SpritePartTexture *)tint_particle_sprite_source;
+        countdown->part = tint_particle_sprite_source.part;
         sprite->source = &countdown->part;
         return;
 

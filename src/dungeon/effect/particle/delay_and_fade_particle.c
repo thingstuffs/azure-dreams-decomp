@@ -20,16 +20,6 @@
 #include "dungeon/data.h"
 #include "engine/node.h"
 
-typedef struct ParticleEffect {
-    TimedSpellBody *owner;
-    u8 pad_04[0x44];
-    s16 delay;
-    s16 fade_step;
-    s16 state;
-    s16 lifetime;
-} ParticleEffect;
-
-
 void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *motion, SpriteFrameState *sprite);
 void (*const dungeon_1870800_entry)(TimedSpellBody *, ObjectPosition *, SpriteFrameState *) = update_ground_trail_strike_spell;
 
@@ -41,7 +31,7 @@ void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *mot
     s32 step_y;
     s32 state;
     s32 mode;
-    void (*update_particle)(void *, void *, void *);
+    void (*update_particle)(ParticleEffect *, ObjectPosition *, SpriteFrameState *);
     s32 tiles_ahead;
     s32 off_x;
     s32 off_y;
@@ -381,11 +371,8 @@ struct SpriteFrameState;
 /* Delay a spawned particle, then integrate its motion and fade until deletion.
  * Retail: [file 0x1870FDC,0x1871178), [RAM 0x800247DC,0x80024978).
  */
-void delay_and_fade_particle(void *effect, void *position, void *primitive)
+void delay_and_fade_particle(ParticleEffect *p, ObjectPosition *motion, SpriteFrameState *sprite)
 {
-    ParticleEffect *p = effect;
-    ObjectPosition *motion = position;
-    SpriteFrameState *sprite = primitive;
 
     p->owner->particle_flags |= 0x8000;
     switch (p->state) {

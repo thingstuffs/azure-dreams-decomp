@@ -1,5 +1,6 @@
 #include "common.h"
 #include "dungeon/effect.h"
+#include "dungeon/effect/screen/direction_angles.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
@@ -17,7 +18,6 @@
 
 /* In this image the call at 0x800249A8 enters build_offset_transform. */
 extern void draw_ball_effect_points(void *, s16, VECTOR *);
-extern void compute_direction_angles_between_points(s16 from_x, s16 from_y, s16 from_z, s16 to_x, s16 to_y, s16 to_z, s16 *angles);
 extern s32 create_random_spin_effect(s16, s16, s16, s16);
 
 #include "dungeon/effect/sprite_effect_count_data.h"

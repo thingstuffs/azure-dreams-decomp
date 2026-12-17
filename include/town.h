@@ -12,7 +12,8 @@ struct TownObjectSet;
 /* func_806D6800.c */
 
 /* Callback entry points. */
-void fade_effect_and_mark_cleanup(void *record, s32 unused, struct SpriteFrameState *effect);
+struct TownObjectRecord;
+void fade_effect_and_mark_cleanup(struct TownObjectRecord *record, s32 unused, struct SpriteFrameState *effect);
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 void *set_item_w0(s8 item_byte_0, s8 item_byte_1, s8 item_byte_2, s8 item_byte_3);

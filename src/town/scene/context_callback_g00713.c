@@ -21,6 +21,6 @@ void install_entry_tables_and_next_step(s32 unused_a, s32 unused_b) {
 
     birth_step_data_slot.record._0 = &D_80017720[0];
     context = town_scene_root;
-    context->position->default_script = &D_80017B88[0];
+    context->position->default_script = &birth_default_script[0];
     ((CallbackEntry *)context->event_data)[context->entry_index].callback = install_floor_event_counter_context;
 }

@@ -5,6 +5,7 @@
 #include "slus.h"
 #include "engine/node.h"
 #include "dungeon/effect/shade.h"
+#include "dungeon/effect/shade/color_cycling_sprite_burst.h"
 #include "dungeon/data.h"
 
 /* Creates an object with the supplied identifier, data, and visual template. */

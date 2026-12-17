@@ -21,7 +21,7 @@
 typedef struct FallingParticleFieldSpellBody {
     SpellEffectHeader spell;
     u16 unk_0C;
-    u16 unk_0E;
+    u16 particle_flags;
     s16 unk_10;
     s16 unk_12;
     u16 unk_14;
@@ -34,7 +34,7 @@ extern s32 D_80024740[];
 
 
 typedef struct FallingParticleEffectBody {
-    void * owner;
+    FallingParticleFieldSpellBody *owner;
     u8 pad_04[0x8];
     u16 tail_x;
     s16 unk_0E; /* initialized by the falling-particle creator */
@@ -51,11 +51,6 @@ typedef struct FallingParticleEffectBody {
     u8 pad_4A[0x2];
     s16 unk_4C;
 } FallingParticleEffectBody;   /* particle node body passed to drop_particle_to_terrain_and_spawn_impact */
-
-typedef struct S_81934C5C_1 {
-    u8 pad_00[0xE];
-    u16 unk_0E;
-} S_81934C5C_1;   /* temp_v1 in func_8002445C */
 
 /* Body of the impact node a falling particle leaves on the ground: the owner whose flags the node's update callback sets. */
 typedef struct FallingParticleImpactBody {

@@ -7,5 +7,5 @@
 
 /* Functions defined in this translation unit. */
 
-extern s32 D_80017B88[3];
+extern s32 birth_default_script[3];
 #endif

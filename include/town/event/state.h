@@ -40,7 +40,7 @@ void unlink_and_remove_scene_object(void *object, void *unused_owner, void *unus
 struct ObjectNodeHeader *create_town_effect_object(struct ObjectNodeHeader *parent, IntVector3 *position, void *update_callback, void *state_callback);
 void run_object_secondary_callback(struct TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *context);
 void update_timed_object_to_height_limit(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *appearance);
-void fade_object_primitive(void *object, ObjectPosition *unusedContext, u8 *primitive);
+void fade_object_primitive(void *object, ObjectPosition *unusedContext, SpriteFrameState *primitive);
 void spawn_randomized_effect_parts(struct TownObjectRecord *source_data, IntVector3 *origin);
 
 extern s32 selector_object_sprite_source[];

@@ -2,6 +2,7 @@
  * Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - CL:town/func_804686A4.
  */
 #include "town/scene/flags/call_reset_dispatch_state_flags_g01229.h"
+#include "town/scene/event/home_opcodes.h"
 #include "town/scene/flags.h"
 #include "town/player.h"
 #include "town/player/state.h"
@@ -16,7 +17,7 @@ void *advance_event_state_after_reset(void) {
 /* Shop tick: on an idle counter, run the 0x1E82C check and bump the pending count. */
 void *tick_shop_event_state(void) {
     if (get_script_flag_mask(sn_open_sekkyo_end) == 0) {
-        return D_80018A30;
+        return home_open_sekkyo_pending_result;
     }
     if (get_town_state_count() != 0) {
         reset_dispatch_state_and_flags();
@@ -80,14 +81,14 @@ void run_event_opcode_script(s32 setup_arg0, s32 setup_arg1, s32 setup_arg2, s32
         state_page_addr = (u8 *)0x80020000;
     }
     state_page = state_page_addr;
-    opcode_handlers = D_800178E8;
+    opcode_handlers = home_event_opcode_handlers;
     *(u8 **)(state_page - 0x16B0) = (u8 *)town_scene_root->event_data + 8;
     do {
         state_page_addr = opcode_handlers[**(u8 **)(state_page - 0x16B0)]();
         opcode_result = state_page_addr;
     } while (opcode_result == 0);
     D_8001E95C[0] = opcode_result;
-    if (get_script_flag_mask(D_800178BA[0]) == 0) {
+    if (get_script_flag_mask(home_event_opcode_reset_flag[0]) == 0) {
         reset_dispatch_state_and_flags();
     }
 }

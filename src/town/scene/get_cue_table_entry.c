@@ -12,7 +12,7 @@ s32 get_cue_table_entry(void) {
 
     indexp = &selected_scene_row_index;
     if (get_script_flag_mask(*indexp + 0x147A) != 0) {
-        result = (s32)D_80019A6C;
+        result = (s32)restaurant_active_cue_response;
     } else {
         set_script_flag_bit(*indexp + 0x147A);
         result = scene_rows[*indexp].cue;

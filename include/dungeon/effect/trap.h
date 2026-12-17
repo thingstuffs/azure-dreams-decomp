@@ -26,6 +26,8 @@ typedef struct BouncingTrapEffectBody {
     s16 floor_height;
 } BouncingTrapEffectBody;
 
+void update_bouncing_trap_effect(BouncingTrapEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
+
 /* Delay, state, and entry index for the monster-den sequence callback. */
 typedef struct ClampEntryAndCreateEffectNodeBody {
     u8 pad_00[0x4];
@@ -56,7 +58,7 @@ typedef struct TrapFadeWork {
     s16 value;
     s16 mode;
 } TrapFadeWork;
-void fade_trap_color_to_black(TrapFadeWork *fade, void *unused, SpriteFrameState *color);
+void fade_trap_color_to_black(TrapFadeWork *fade, ObjectPosition *unused, SpriteFrameState *color);
 
 typedef struct TrapOwnedTimedEffectBody {
     ActorRecord *owner;

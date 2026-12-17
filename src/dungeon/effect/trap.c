@@ -467,7 +467,7 @@ void *create_tile_center_quad_effect(s16 tile_x, s16 tile_y, s16 z, s16 tail_val
 }
 
 /* Fade the color toward 0xE0, then to black, and flag completion. */
-void fade_trap_color_to_black(TrapFadeWork *fade, void *unused, SpriteFrameState *color) {
+void fade_trap_color_to_black(TrapFadeWork *fade, ObjectPosition *unused, SpriteFrameState *color) {
     s16 steps;
     s16 brighten_left;
     s16 darken_left;
@@ -943,22 +943,12 @@ s32 attempt_poison_trap(ActorRecord *object) {
 }
 
 
-typedef struct S_800CD474_2 {
-    u8 pad_00[0xC];
-    union {
-        struct { s32 v; } at00;
-        struct { u8 v; } at00u;
-        struct { u8 pad[0x1]; u8 v; } at01;
-        struct { u8 pad[0x2]; u8 v; } at02;
-    } unk_0C;   /* overlapping accesses */
-} S_800CD474_2;   /* arg2 in advance_falling_trap_effect */
-
    /* global_base in advance_falling_trap_effect */
 
 extern void initialize_timed_motion_step(u16 countdown, u32 amount);
 
 /* Advance a falling effect through impact, flashing, and fade-out. */
-void advance_falling_trap_effect(FourOwnerSpriteEffectsBody *effect, ObjectPosition *motion, S_800CD474_2 *primitive) {
+void advance_falling_trap_effect(FourOwnerSpriteEffectsBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     s16 state;
     s32 color;
     u16 sound_timer;
@@ -987,30 +977,30 @@ void advance_falling_trap_effect(FourOwnerSpriteEffectsBody *effect, ObjectPosit
         if (effect->frame_count & 1) {
             color = 0x808080;
         }
-        primitive->unk_0C.at00.v = color;
+        sprite->color.word = color;
     } else if (state == 1) {
         color = 0x404040;
         if (effect->frame_count & 1) {
             color = 0x808080;
         }
-        primitive->unk_0C.at00.v = color;
+        sprite->color.word = color;
         hold_timer = effect->timer - 1;
         effect->timer = hold_timer;
         if ((hold_timer << 16) <= 0) {
             effect->timer = 0x10;
-            primitive->unk_0C.at00.v = 0x808080;
+            sprite->color.word = 0x808080;
             effect->state = (u16)effect->state + 1;
             if (effect->mode == 0) {
                 apply_mode_selected_trap_mask(effect->target, 0x10);
             }
         }
     } else {
-        primitive->unk_0C.at00u.v = primitive->unk_0C.at00u.v -
-                               (primitive->unk_0C.at00u.v / (s16)effect->timer);
-        primitive->unk_0C.at01.v = primitive->unk_0C.at01.v -
-                               (primitive->unk_0C.at01.v / (s16)effect->timer);
-        primitive->unk_0C.at02.v = primitive->unk_0C.at02.v -
-                               (primitive->unk_0C.at02.v / (s16)effect->timer);
+        sprite->color.c.r = sprite->color.c.r -
+                               (sprite->color.c.r / (s16)effect->timer);
+        sprite->color.c.g = sprite->color.c.g -
+                               (sprite->color.c.g / (s16)effect->timer);
+        sprite->color.c.b = sprite->color.c.b -
+                               (sprite->color.c.b / (s16)effect->timer);
         fade_timer = effect->timer - 1;
         effect->timer = fade_timer;
         if ((fade_timer << 16) <= 0) {
@@ -1039,7 +1029,7 @@ void apply_mode_selected_trap_mask(ActorRecord *target, s32 unused_mask)
 extern s32 generate_random_value(void);
 
 
-typedef void (*FallingTrapCallback)(FourOwnerSpriteEffectsBody *, ObjectPosition *, S_800CD474_2 *);
+typedef void (*FallingTrapCallback)(FourOwnerSpriteEffectsBody *, ObjectPosition *, SpriteFrameState *);
 
 /* Conditionally creates four sprites around the source owner. */
 s32 create_four_owner_sprite_effects(ActorRecord *source, s16 slot_index, s32 slot_bits) {

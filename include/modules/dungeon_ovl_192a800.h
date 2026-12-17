@@ -12,7 +12,7 @@ extern const Rect rising_capture_clip_rect, rising_effect_texture_rect;
 extern const CoordTable rising_effect_octant_offsets;
 extern s16 rising_capture_update_flag;
 struct ActorRecord;
-void try_lower_actor_level(struct ActorRecord *,s32,void *);
+void try_lower_actor_level(struct ActorRecord *target, s32 threshold_arg, struct ActorRecord *owner_context);
 struct PointRecord; struct EntityRec; struct ObjectPosition;
 s32 draw_dimmed_height_effect_points(struct PointRecord *,struct ObjectPosition *);
 struct EffectRecord; struct EntityRec;
