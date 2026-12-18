@@ -14,7 +14,10 @@ offsets that locate bytes (TOWN 0xBBA8, offset 0x..), file paths, bank and image
 spelled as `kind 0x..` words.  Only rows absent from the base revision are checked; older rows are not.  A row
 whose only change from a base row is a line citation after a src/ or include/ path (`path.c:12` -> `path.c:15`,
 `path.c:7-19` -> `path.c:7-21`, as ledger_refresh.py carries them) counts as the base row: its text was checked
-when it was added.
+when it was added.  So does a row whose cited paths, each mapped back through the exact move set P of BASE..HEAD
+(tools/lint/exact_moves.py: a file of the reviewed move table moved whole with its bytes unchanged), give the base row
+exactly (`src/town/func_8001.c:9` -> `src/town/scene/set_flag.c:9` for an exact move).  Any other path change (a path
+to another existing file, a move with an edit, a rename git would detect by similarity) or any text change is checked.
 
     python3 tools/lint/evidence_values.py BASE [--root DIR]     # exit 1 on any finding
 """
@@ -85,6 +88,23 @@ def without_line_cites(line):
     return LINE_CITE.sub(r'\1', line)
 
 
+CITED_PATH = re.compile(r'(?<![\w/.-])(?:src|include)/[\w/.+-]*?[\w+-]+\.(?:c|h|inc|s)(?![\w])')
+
+
+def moved_back(line, back):
+    """The line with each cited path that is the new side of an exact move spelled as its old path (back: {new: old})."""
+    return CITED_PATH.sub(lambda m: back.get(m.group(0), m.group(0)), line) if back else line
+
+
+def exact_moves_back(root, base):
+    """{new: old} of the exact move set P of BASE..HEAD."""
+    try:
+        from . import exact_moves as moves
+    except ImportError:
+        import exact_moves as moves
+    return moves.map_back(moves.exact_moves(root, base, 'HEAD'))
+
+
 def _show(root, base, path):
     done = subprocess.run(['git', '-C', str(root), 'show', f'{base}:{path}'], capture_output=True, text=True)
     return done.stdout if done.returncode == 0 else ''
@@ -94,12 +114,14 @@ def added_evidence(root, base):
     """Yield (path, line number, evidence text) for the rows of the two files that BASE does not have (line
     citations ignored)."""
     root = Path(root)
+    back = exact_moves_back(root, base)
+    same = lambda line, old: without_line_cites(moved_back(line, back)) in old
     old_tsv = {without_line_cites(line) for line in _show(root, base, 'config/names.tsv').splitlines()}
     old_jsonl = {without_line_cites(line) for line in _show(root, base, 'ledger/names.jsonl').splitlines()}
     tsv = root / 'config/names.tsv'
     if tsv.is_file():
         for number, line in enumerate(tsv.read_text(errors='surrogateescape').splitlines(), 1):
-            if without_line_cites(line) in old_tsv or line.startswith('#'):
+            if same(line, old_tsv) or line.startswith('#'):
                 continue
             fields = line.split('\t')
             if len(fields) > 3:
@@ -107,7 +129,7 @@ def added_evidence(root, base):
     jsonl = root / 'ledger/names.jsonl'
     if jsonl.is_file():
         for number, line in enumerate(jsonl.read_text(errors='surrogateescape').splitlines(), 1):
-            if not line.strip() or without_line_cites(line) in old_jsonl:
+            if not line.strip() or same(line, old_jsonl):
                 continue
             try:
                 record = json.loads(line)

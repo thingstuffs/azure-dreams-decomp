@@ -382,11 +382,29 @@ def validate_planned_layout(root, row_map, relocated, wrappers, inlined, changes
     owners, inline_owners = {}, {}
     for r in inlined:
         inline_owners.setdefault(r['tu_new'], set()).add(r['member_id'])
+    planned = {rid: relocated.get(rid, old) for old, ids in row_map.items() for rid in ids}
+    current = {rid: old for old, ids in row_map.items() for rid in ids}
+
+    def coowned(rid):
+        # The resolver's rule (gate.source_layout._load): an evidenced function/descriptor table or native prefix data
+        # row may share its owner function's file; it is not a second physical owner of that path. A plan only
+        # PRESERVES such sharing, never creates it: the row and its owner already share one file before the plan
+        # (row_relative at BASE) and the plan puts both in the same place.
+        row = reg[rid]
+        owner = row.get('owner')
+        return (row.get('row_kind') == 'data' and row.get('ownership_status') == 'evidenced'
+                and row.get('data_kind') in ('function_table', 'descriptor_table', 'native_prefix')
+                and owner in reg and owner != rid and reg[owner].get('row_kind') != 'data'
+                and reg[owner]['container'] == row['container']
+                and owner in current and current[owner] == current[rid]
+                and planned[owner] == planned[rid])
+
     for old, ids in row_map.items():
         for rid in ids:
-            new = relocated.get(rid, old)
+            new = planned[rid]
             safe_row_destination(new, reg[rid]['container'])
-            owners.setdefault(new, set()).add(rid)
+            if not coowned(rid):
+                owners.setdefault(new, set()).add(rid)
     for target, ids in owners.items():
         if len(ids) > 1 and ids != inline_owners.get(target):
             raise ValueError('planned rows collide: ' + target)
@@ -449,7 +467,11 @@ def rewrite_references(data, suffix, moves):
         if suffix == '.json':
             value = json.loads(text)
             updated = visit(value)
-            return (json.dumps(updated, indent=2) + '\n').encode() if updated != value else data
+            if updated == value:
+                return data
+            # keep the file's own indent (config/link holds indent-1 files): the move changes the paths only
+            step = re.match(r'[\[{]\n( +)', text)
+            return (json.dumps(updated, indent=len(step.group(1)) if step else 2) + '\n').encode()
         lines = []
         for line in text.splitlines(keepends=True):
             if not line.strip() or line.lstrip().startswith('#'):

@@ -98,6 +98,59 @@ class EvidenceValueTests(unittest.TestCase):
             # the line-cite-only rows count as the base rows; the row whose text changed is checked
             self.assertEqual([p.split(':')[:2] for p in problems], [['config/names.tsv', '2']])
 
+    def test_rows_that_only_follow_an_exact_move_are_not_new(self):
+        # every value below is invented for the test
+        back = {'src/town/scene/a.c': 'src/town/func_80001000.c'}
+        self.assertEqual(evidence_values.moved_back('src/town/scene/a.c:9: x; src/town/scene/ab.c', back),
+                         'src/town/func_80001000.c:9: x; src/town/scene/ab.c')
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+
+            def run(*args):
+                subprocess.run(['git', '-C', temp, '-c', 'user.name=t', '-c', 'user.email=t@invalid', *args],
+                               check=True, capture_output=True)
+
+            def write(rel, text):
+                (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                (root / rel).write_text(text)
+            for name, text in (('func_80001000', 'int a;\n'), ('func_80001004', 'int b;\n'), ('other', 'int c;\n'),
+                               ('func_80001008', 'int d;\n'), ('func_8000100C', 'int e;\n')):
+                write('src/town/%s.c' % name, text)
+            rows = [('moved', 'src/town/func_80001000.c:9: list 1,2,3,4'),
+                    ('to_another_file', 'src/town/func_80001004.c: list 5,6,7,8'),
+                    ('renamed_and_edited', 'src/town/func_80001008.c: list 9,10,11,12'),
+                    ('one_moved_one_swapped', 'src/town/func_80001000.c and src/town/func_8000100C.c: list 13,14,15,16'),
+                    ('text_changed', 'src/town/func_80001000.c: list 17,18,19,20')]
+            tsv = lambda rs: ''.join('0x8000000%d\tfunc_8000000%d\t%s\t%s\n' % (i, i, n, e) for i, (n, e) in enumerate(rs))
+            write('config/names.tsv', tsv(rows))
+            write('ledger/names.jsonl', json.dumps({'addr': '0x8', 'evidence': 'list 1,2,3,4 in src/town/func_80001000.c'}) + '\n')
+            run('init', '-q')
+            run('add', '-A')
+            run('commit', '-q', '-m', 'base')
+            base = subprocess.run(['git', '-C', temp, 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip()
+            (root / 'src/town/scene').mkdir()
+            run('mv', 'src/town/func_80001000.c', 'src/town/scene/a.c')          # exact move
+            run('mv', 'src/town/func_80001008.c', 'src/town/scene/d.c')          # moved, then edited
+            write('src/town/scene/d.c', 'int d2;\n')
+            write('ledger/file_moves.tsv', 'old_path\tnew_path\nsrc/town/func_80001000.c\tsrc/town/scene/a.c\n'
+                  'src/town/func_80001008.c\tsrc/town/scene/d.c\n')
+            write('config/names.tsv', tsv([
+                ('moved', 'src/town/scene/a.c:9: list 1,2,3,4'),
+                ('to_another_file', 'src/town/other.c: list 5,6,7,8'),
+                ('renamed_and_edited', 'src/town/scene/d.c: list 9,10,11,12'),
+                ('one_moved_one_swapped', 'src/town/scene/a.c and src/town/other.c: list 13,14,15,16'),
+                ('text_changed', 'src/town/scene/a.c: list 17,18,19,21')]))
+            write('ledger/names.jsonl', json.dumps({'addr': '0x8', 'evidence': 'list 1,2,3,4 in src/town/scene/a.c'}) + '\n')
+            run('add', '-A')
+            run('commit', '-q', '-m', 'head')
+            problems = evidence_values.check(root, base)
+            self.assertEqual([p.split(':')[:2] for p in problems],
+                             [['config/names.tsv', str(n)] for n in (2, 3, 4, 5)])
+            # without the move table the same move is not exempt
+            run('rm', '-q', 'ledger/file_moves.tsv')
+            run('commit', '-q', '-m', 'no table')
+            self.assertEqual(len(evidence_values.check(root, base)), 6)
+
 
 if __name__ == '__main__':
     unittest.main()

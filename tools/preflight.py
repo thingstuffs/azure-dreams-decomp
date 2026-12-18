@@ -240,6 +240,31 @@ def publish_rises(head, base):
     return sorted((k, base.get(k, 0), v) for k, v in head.items() if v > base.get(k, 0))
 
 
+def exact_moves_module():
+    """tools/lint/exact_moves.py of this tree (the one shared definition of an exact file move)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('preflight_exact_moves', Path(__file__).resolve().parent/'lint/exact_moves.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def rekey_debt_allowances(blob, renamed):
+    """BASE's debt baseline (JSON text) with each exactly moved file's allowance under its new path (renamed:
+    {new path: BASE path}, the exact move set P only). Refused (StepFailure) when a destination already holds a row at
+    BASE and is not itself moved away, or when the result is not BASE's baseline with exactly those keys moved: every
+    part but by_file unchanged, the multiset of rows unchanged (exact_moves.check_debt_rekey)."""
+    if not renamed:
+        return blob
+    em = exact_moves_module()
+    moves = {old: new for new, old in renamed.items()}
+    try:
+        record, _ = em.rekey_debt_baseline(json.loads(blob), moves)
+    except em.DebtRekeyError as e:
+        raise StepFailure('BASE debt allowances cannot follow the file moves: %s' % e)
+    return em.baseline_text(record)
+
+
 class Preflight:
     def __init__(self, args):
         self.args = args
@@ -260,6 +285,25 @@ class Preflight:
 
     def tool(self, *argv, timeout=None, env=None):
         return run([self.py, *argv], self.root, env=env or self.env, timeout=timeout)
+
+    def renamed(self):
+        """{new path: BASE path} of the exact moves BASE..HEAD (tools/lint/exact_moves.py: rows of the reviewed move
+        table, the whole file deleted and added with the same blob); nothing else counts as a move. A row the move
+        table gains that is not an exact move fails."""
+        if getattr(self, '_renamed', None) is None:
+            em = exact_moves_module()
+            try:
+                moves, refused = em.explain(self.root, self.base, 'HEAD')
+                claimed = em.added_rows(self.root, self.base, 'HEAD')
+            except (em.MoveTableError, RuntimeError) as e:
+                raise StepFailure('move table: %s' % e)
+            bad = [r for r in claimed if moves.get(r[0]) != r[1]]
+            if bad:
+                why = {(o, n): w for o, n, w in refused}
+                raise StepFailure('%d move table row(s) of this change are not exact moves, first %s -> %s (%s)'
+                                  % (len(bad), bad[0][0], bad[0][1], why.get(bad[0], 'not in P')))
+            self._renamed = em.map_back(moves)
+        return self._renamed
 
     def changed(self):
         """(status, path) of every file changed between BASE and HEAD (no renames)."""
@@ -401,7 +445,8 @@ class Preflight:
         code, blob, _ = run(['git', 'show', '%s:tools/lint/debt_baseline.json' % self.base], self.root)
         if code:
             raise StepFailure('BASE %s has no tools/lint/debt_baseline.json' % self.base)
-        allowances.write_text(blob)
+        # an exactly moved file keeps its BASE allowance under its new path (pure key moves; anything else strict)
+        allowances.write_text(rekey_debt_allowances(blob, self.renamed()))
         code, out, err = self.tool('tools/lint/debt_check.py', '--root', str(self.root), '--check',
                                    '--baseline', str(allowances), '--out', str(self.tmp/'debt'))
         (self.tmp/'debt.log').write_text(out + '\n--- stderr\n' + err)
@@ -482,17 +527,20 @@ class Preflight:
         # tools/build/land_make.py's own counter (asm, volatile, NON_MATCHING, pragma, goto, M2C_) and privacy scrub,
         # against BASE instead of the landing's HEAD.
         files = [p for s, p in self.changed() if p.endswith(('.c', '.h')) and p.startswith(('src/', 'include/'))]
+        # an exactly moved file is compared with its source at BASE (the same blob); any other added file with an
+        # empty one
+        renames = self.renamed()
         script = (
             'import json,subprocess,sys\nsys.path.insert(0,"tools/build")\nimport land_make as L\n'
-            'base,files=sys.argv[1],json.loads(sys.argv[2]);grown=[]\n'
+            'base,files,renames=sys.argv[1],json.loads(sys.argv[2]),json.loads(sys.argv[3]);grown=[]\n'
             'for f in files:\n'
-            ' old=subprocess.run(["git","show",base+":"+f],capture_output=True,text=True).stdout\n'
+            ' old=subprocess.run(["git","show",base+":"+renames.get(f,f)],capture_output=True,text=True).stdout\n'
             ' try:new=open(f,errors="replace").read()\n'
             ' except FileNotFoundError:new=""\n'
             ' b,a=L.debt_counts(old),L.debt_counts(new)\n'
             ' grown+=[(f,k,b[k],a[k]) for k in L.DEBT if a[k]>b[k]]\n'
             'print(json.dumps(grown))\n')
-        code, out, err = self.tool('-c', script, self.base, json.dumps(files))
+        code, out, err = self.tool('-c', script, self.base, json.dumps(files), json.dumps(renames))
         if code:
             raise StepFailure('debt counter did not run: %s' % last_line(err))
         grown = json.loads(last_line(out) or '[]')

@@ -428,6 +428,70 @@ class DebtTests(Fixture):
         D.validate_baseline(data)
 
 
+class ExactMoveDebtTests(unittest.TestCase):
+    """LL8: a row-homed file moved exactly (a row of the move table, the same blob) keeps its debt row under its new
+    path even though the path resolver answers by row id; a move with an edit is no exact move (row dropped as before)."""
+    OLD, NEW = 'src/town/func_80001000.c', 'src/town/scene/set_flag.c'
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        git(self.root, 'init', '-q')
+
+    def write(self, rel, text):
+        path = self.root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+
+    def build(self, new_text):
+        import debt_check as D
+        row = lambda n: [10, {'<global>': [10, n]}]
+        record = dict(schema_version=D.SCHEMA, classes=list(D.CLASSES),
+                      by_class=dict(dict.fromkeys(D.CLASSES, 0), local_externs=3),
+                      by_file={'src/town': {'func_80001000.c': row(2), 'kept.c': row(1)}}, bad_label_sites=[])
+        self.write('ledger/rows.jsonl', json.dumps({'id': 'town/func_80001000', 'container': 'town',
+                                                    'c_path': 'src/func_80001000.c'}) + '\n')
+        self.write(self.OLD, 'extern int a;\n' + fn('set_flag'))
+        self.write('src/town/kept.c', 'extern int b;\n' + fn('kept'))
+        self.write('config/names.tsv', names_text([('0x80001000', 'func_80001000', 'set_flag', self.OLD + ': sets')]))
+        self.write(R.DEBT, D.baseline_text(record))
+        git(self.root, 'add', '-A')
+        git(self.root, 'commit', '-qm', 'base')
+        base = git(self.root, 'rev-parse', 'HEAD').strip()
+        (self.root / self.NEW).parent.mkdir(parents=True, exist_ok=True)
+        git(self.root, 'mv', self.OLD, self.NEW)
+        self.write(self.NEW, new_text)
+        self.write('ledger/layout.jsonl', json.dumps({'id': 'town/func_80001000', 'path': self.NEW}) + '\n')
+        self.write('ledger/file_moves.tsv', 'old_path\tnew_path\n%s\t%s\n' % (self.OLD, self.NEW))
+        git(self.root, 'add', '-A')
+        git(self.root, 'commit', '-qm', 'move')
+        return base, row
+
+    def refresh(self, base):
+        with redirect_stdout(io.StringIO()):
+            return R.run(self.root, base=base, only=['debt'], write=True)
+
+    def test_exact_move_keeps_its_row(self):
+        import debt_check as D
+        base, row = self.build('extern int a;\n' + fn('set_flag'))
+        self.assertEqual(R.exact_moves(self.root, base), {self.OLD: self.NEW})
+        self.assertEqual(R.Paths(self.root, R.Tree(self.root), None).resolve(self.OLD)[1], 'row id')
+        self.refresh(base)
+        data = json.loads((self.root / R.DEBT).read_text())
+        self.assertEqual(data['by_file'], {'src/town': {'kept.c': row(1)}, 'src/town/scene': {'set_flag.c': row(2)}})
+        self.assertEqual(data['by_class']['local_externs'], 3)
+        D.validate_baseline(data)
+
+    def test_move_with_an_edit_is_no_exact_move(self):
+        base, row = self.build('extern int a;\n/* edited */\n' + fn('set_flag'))
+        self.assertEqual(R.exact_moves(self.root, base), {})
+        self.refresh(base)
+        data = json.loads((self.root / R.DEBT).read_text())
+        self.assertEqual(data['by_file'], {'src/town': {'kept.c': row(1)}})
+        self.assertEqual(data['by_class']['local_externs'], 1)
+
+
 class UnionTests(Fixture):
     def test_union_id_moves_with_its_header_everywhere(self):
         self.write('include/town/old_view.h', 'typedef union { s16 s; u16 u; } V;\n')

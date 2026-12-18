@@ -90,7 +90,10 @@ Coupled keys move together: a union id (`header::Owner.field`) renamed with its 
 ledger/unions.jsonl, tools/lint/union_baseline.json and debt_baseline.json bad_label_sites at once.
 debt_baseline.json by_file rows of files that no longer exist move to the git-renamed file when it has no
 row, otherwise they are dropped and by_class is lowered by their counts (debt_check requires by_class to equal
-the sum of by_file; a dropped row is an allowance no file can use).
+the sum of by_file; a dropped row is an allowance no file can use).  With --base, a row of an exact move (the pair
+(old, new) of tools/lint/exact_moves.py: a row of the reviewed move table that BASE..HEAD deletes and adds whole with
+the same blob) moves to new whatever the path resolver says (a moved row-homed file resolves by its row id, which
+would otherwise drop its row), unless new already has a row.
 
 --check prints the changes it would make and exits 1 if there is any; --write applies them (only the
 changed rows of a file are re-serialized, in the file's own format).  Values that cannot be re-derived
@@ -1563,11 +1566,20 @@ def accepted_ledger(r, files):
         files.set(ACCEPTED, '\n'.join(out))
 
 
+def exact_moves(root, base):
+    """{old: new} of the exact moves BASE..HEAD (tools/lint/exact_moves.py); none without BASE."""
+    if not base:
+        return {}
+    import exact_moves as M
+    return M.exact_moves(root, base, 'HEAD')
+
+
 def debt_ledger(r, files, renamed_ids):
     text = files.read(DEBT)
     if text is None:
         return
     import debt_check as D
+    exact = exact_moves(r.root, r.base)
     data = json.loads(text)
     by_file, dropped = data['by_file'], collections.Counter()
     moves = []
@@ -1584,12 +1596,12 @@ def debt_ledger(r, files, renamed_ids):
                 packed[1] = scopes
             if r.tree.exists(rel):
                 continue
-            new, how, _ = r.paths.resolve(rel)
+            new, how = (exact[rel], 'exact move') if rel in exact else r.paths.resolve(rel)[:2]
             moves.append((directory, name, rel, new, how))
     for directory, name, rel, new, how in moves:
         packed = by_file[directory].pop(name)
         target_dir, _, target_name = (new or '').rpartition('/')
-        if how == 'git rename' and new.endswith('.c') and target_name not in by_file.get(target_dir, {}):
+        if how in ('git rename', 'exact move') and new.endswith('.c') and target_name not in by_file.get(target_dir, {}):
             by_file.setdefault(target_dir, {})[target_name] = packed
             r.note('debt', rel, rel, new, f'by_file row moved ({how})')
         else:

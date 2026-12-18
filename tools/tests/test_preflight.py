@@ -275,5 +275,75 @@ class StepTests(unittest.TestCase):
         self.assertEqual(receipt['steps'][-1]['status'], 'FAIL')
 
 
+class ExactMoveTests(unittest.TestCase):
+    """LL8: debt-scan and debt follow exact moves only (tools/lint/exact_moves.py); anything else stays strict."""
+    GOTO = 'void f(void) {\n    goto done;\ndone:\n    return;\n}\n'
+    TABLE = 'old_path\tnew_path\nsrc/town/func_80001000.c\tsrc/town/f.c\n'
+
+    def scratch(self):
+        s = Scratch()
+        s.commit({'tools/build/land_make.py': (ROOT/'tools/build/land_make.py').read_text(),
+                  'src/town/func_80001000.c': self.GOTO})
+        s.base = git(s.root, 'rev-parse', 'HEAD').strip()
+        return s
+
+    def move(self, s, text=None, table=True):
+        git(s.root, 'mv', 'src/town/func_80001000.c', 'src/town/f.c')
+        files = {'ledger/file_moves.tsv': self.TABLE} if table else {}
+        if text is not None:
+            files['src/town/f.c'] = text
+        s.commit(files)
+
+    def test_exact_move_with_a_goto_passes(self):
+        s = self.scratch()
+        self.move(s)
+        self.assertEqual(s.preflight().renamed(), {'src/town/f.c': 'src/town/func_80001000.c'})
+        self.assertIn('no asm/volatile', s.preflight().step_debt_scan())
+
+    def test_claimed_move_with_an_added_goto_fails(self):
+        s = self.scratch()
+        self.move(s, self.GOTO.replace('    return;', '    goto done;\n    return;'))
+        with self.assertRaisesRegex(P.StepFailure, 'not exact moves, first src/town/func_80001000.c -> src/town/f.c .the bytes differ'):
+            s.preflight().step_debt_scan()
+
+    def test_unclaimed_move_with_an_added_goto_fails(self):
+        s = self.scratch()
+        self.move(s, self.GOTO.replace('    return;', '    goto done;\n    return;'), table=False)
+        with self.assertRaisesRegex(P.StepFailure, 'new debt in changed C .*src/town/f.c goto 0 -> 2'):
+            s.preflight().step_debt_scan()
+
+    def test_move_with_an_unrelated_edit_fails(self):
+        s = self.scratch()
+        self.move(s, '/* a comment */\n' + self.GOTO, table=False)
+        with self.assertRaisesRegex(P.StepFailure, 'new debt in changed C .*src/town/f.c goto 0 -> 1'):
+            s.preflight().step_debt_scan()
+
+    def test_delete_and_a_similar_add_fail(self):
+        # git would call this a rename (60% similar); it is not an exact move
+        s = self.scratch()
+        git(s.root, 'rm', '-q', 'src/town/func_80001000.c')
+        s.commit({'src/town/g.c': self.GOTO.replace('void f(void)', 'void g(int x)').replace('    return;', '    x++;')})
+        self.assertEqual(s.preflight().renamed(), {})
+        with self.assertRaisesRegex(P.StepFailure, 'new debt in changed C .*src/town/g.c goto 0 -> 1'):
+            s.preflight().step_debt_scan()
+
+    def test_debt_allowances_follow_an_exact_move_only(self):
+        row = lambda n: [10, {'<global>': [10, n]}]
+        blob = json.dumps({'by_class': {'local_externs': 4}, 'by_file': {'src/town': {'func_80001000.c': row(3),
+                           'kept.c': row(1)}}, 'classes': ['local_externs'], 'bad_label_sites': [], 'schema_version': 3})
+        record = json.loads(P.rekey_debt_allowances(blob, {'src/town/scene/f.c': 'src/town/func_80001000.c'}))
+        self.assertEqual(record['by_file'], {'src/town': {'kept.c': row(1)}, 'src/town/scene': {'f.c': row(3)}})
+        self.assertEqual({k: v for k, v in record.items() if k != 'by_file'},
+                         {k: v for k, v in json.loads(blob).items() if k != 'by_file'})
+        self.assertEqual(P.rekey_debt_allowances(blob, {}), blob)
+
+    def test_debt_allowances_refuse_an_occupied_destination(self):
+        row = lambda n: [10, {'<global>': [10, n]}]
+        blob = json.dumps({'by_class': {'local_externs': 4}, 'by_file': {'src/town': {'func_80001000.c': row(3),
+                           'kept.c': row(1)}}, 'classes': ['local_externs'], 'bad_label_sites': [], 'schema_version': 3})
+        with self.assertRaisesRegex(P.StepFailure, 'destination src/town/kept.c already has a debt row'):
+            P.rekey_debt_allowances(blob, {'src/town/kept.c': 'src/town/func_80001000.c'})
+
+
 if __name__ == '__main__':
     unittest.main()

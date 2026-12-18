@@ -1175,7 +1175,7 @@ def report(problems, existing=(), out=None, void=(), fail_void=False, unprototyp
 
 
 def check_change(root, base, head_tree, names, renames=None, out=None, base_tree=None, fail_void=False, data=True,
-                 fail_knr=False):
+                 fail_knr=False, head='HEAD'):
     """Entry point for lint_closure: exit code 1 when a changed function has a new stale declaration.
 
     base_tree is an already materialised BASE (lint_closure's); without it BASE is extracted here."""
@@ -1197,7 +1197,7 @@ def check_change(root, base, head_tree, names, renames=None, out=None, base_tree
             new, existing, unproto, unproto_existing, void, knr = [], [], [], [], (), [(), ()]
         code = report(new, existing, out, void, fail_void, unproto, unproto_existing, knr[0], knr[1], fail_knr)
         if data:
-            code |= check_data(root, head_tree, base_tree, out)
+            code |= check_data(root, head_tree, base_tree, out, base=base, head=head)
     return code
 
 
@@ -1392,7 +1392,7 @@ def main(argv=None):
         renames = {new: old for status, old, new in C.changes(root, args.base, args.head) if status == 'R'}
         print(f'{len(names)} changed function declarations checked')
         code = check_change(root, args.base, head_tree, names, renames, fail_void=args.fail_void,
-                            data=not args.no_data, fail_knr=args.fail_knr)
+                            data=not args.no_data, fail_knr=args.fail_knr, head=args.head or 'HEAD')
     return code if args.fail_new or args.fail_void or args.fail_knr else 0
 
 
@@ -1615,6 +1615,37 @@ def name_address(name):
     return address
 
 
+class _TreeReader:
+    """The files RegionModel reads: root's working tree, or (rev) one commit's through git objects."""
+
+    def __init__(self, root, rev=None):
+        self.root, self.rev, self._texts = Path(root), rev, {}
+
+    def text(self, rel):
+        if rel not in self._texts:
+            if self.rev is None:
+                try:
+                    self._texts[rel] = (self.root / rel).read_text(errors='replace')
+                except OSError:
+                    self._texts[rel] = None
+            else:
+                done = subprocess.run(['git', '-C', str(self.root), 'show', '%s:%s' % (self.rev, rel)],
+                                      capture_output=True)
+                self._texts[rel] = done.stdout.decode(errors='replace') if done.returncode == 0 else None
+        return self._texts[rel]
+
+    def glob(self, folder, pattern):
+        """sorted root-relative paths of folder's files matching pattern (no recursion)"""
+        import fnmatch
+        if self.rev is None:
+            d = self.root / folder
+            return [f'{folder}/{p.name}' for p in sorted(d.glob(pattern))] if d.is_dir() else []
+        done = subprocess.run(['git', '-C', str(self.root), 'ls-tree', '--name-only', f'{self.rev}:{folder}'],
+                              capture_output=True, text=True)
+        names = done.stdout.split() if done.returncode == 0 else []
+        return [f'{folder}/{n}' for n in sorted(names) if fnmatch.fnmatch(n, pattern)]
+
+
 class RegionModel:
     """Which declarations of an address-named symbol can be the same object.
 
@@ -1653,19 +1684,21 @@ class RegionModel:
         self._cache = {}
 
     @classmethod
-    def load(cls, root):
+    def load(cls, root, rev=None):
+        """The model of root's working tree, or (rev) of the ledger and link graph one commit holds (git objects)."""
         import json
         root = Path(root)
-        ledger = root / 'ledger/instance_load_regions.jsonl'
-        if not ledger.is_file():
+        reader = _TreeReader(root, rev)
+        text = reader.text('ledger/instance_load_regions.jsonl')
+        if text is None:
             return None
         instances = []
-        for line in ledger.read_text().splitlines():
+        for line in text.splitlines():
             if line.strip():
                 instances.append(json.loads(line))
         offsets = collections.defaultdict(set)
         graph = root / 'config/link_graph'
-        instances += cls.view_images(graph, instances)
+        instances += cls.view_images(graph, instances, reader=reader)
         yaml_cache = {}
 
         def number(value):
@@ -1682,15 +1715,15 @@ class RegionModel:
             return source[1] if len(source) > 1 and source[1] in OVERLAY_CONTAINERS else None
 
         tus = {}
-        for path in sorted(graph.glob('tus.*.jsonl')) if graph.is_dir() else ():
-            for line in path.read_text().splitlines():
+        for path in reader.glob('config/link_graph', 'tus.*.jsonl'):
+            for line in reader.text(path).splitlines():
                 if line.strip():
                     tu = json.loads(line)
                     tus[tu['id']] = tu
         vmas = {}
         placed = collections.defaultdict(list)
-        for path in sorted(graph.glob('entries.*.jsonl')) if graph.is_dir() else ():
-            for line in path.read_text().splitlines():
+        for path in reader.glob('config/link_graph', 'entries.*.jsonl'):
+            for line in reader.text(path).splitlines():
                 if '"kind":"tu"' in line.replace('": "', '":"'):
                     row = json.loads(line)
                     if row.get('kind') == 'tu' and 'foff' in row.get('attributes', {}):
@@ -1706,10 +1739,7 @@ class RegionModel:
             gate = (tu.get('recipe_witness') or {}).get('gate_config')
             if gate and not found:
                 if gate not in yaml_cache:
-                    try:
-                        match = FILE_START.search((root / gate).read_text(errors='replace'))
-                    except OSError:
-                        match = None
+                    match = FILE_START.search(reader.text(gate) or '')
                     yaml_cache[gate] = int(match[1], 0) if match else None
                 if yaml_cache[gate] is not None:
                     found.add((container, yaml_cache[gate]))
@@ -1722,14 +1752,18 @@ class RegionModel:
         return model
 
     @staticmethod
-    def view_images(graph, instances, minimum=0x1000):
+    def view_images(graph, instances, minimum=0x1000, reader=None):
         """Images the instance ledger lacks, from the link graph's views: an image-sized view (engine, bank,
         image, region, selector or xfer view of at least `minimum` bytes with a load address) whose disc range
         no ledger instance of its container overlaps becomes an instance (container, foff, size, vma)."""
         import json
         found = []
-        for path in sorted(graph.glob('views.*.jsonl')) if graph.is_dir() else ():
-            for line in path.read_text().splitlines():
+        if reader is None:
+            paths = [(p, p.read_text) for p in (sorted(graph.glob('views.*.jsonl')) if graph.is_dir() else ())]
+        else:
+            paths = [(p, lambda p=p: reader.text(p)) for p in reader.glob('config/link_graph', 'views.*.jsonl')]
+        for path, read in paths:
+            for line in read().splitlines():
                 if not line.strip():
                     continue
                 row = json.loads(line)
@@ -1749,11 +1783,21 @@ class RegionModel:
                 found.append(dict(container=container, foff=foff, size=size, base=vma, view=view))
         return found
 
-    def at(self, tree):
-        """The same ledger read for another source tree (a materialised src/ and include/ carries no ledger)."""
+    def at(self, tree, aliases=None):
+        """The same ledger read for another source tree (a materialised src/ and include/ carries no ledger).
+        aliases ({BASE path: HEAD path}) places a BASE tree's exactly moved files where this model places their HEAD
+        paths (check_data passes only the pairs the BASE link graph placed exactly there)."""
         other = RegionModel(self.instances_raw, self.file_offsets, tree)
         other.file_vmas = self.file_vmas
         other._cache = self._cache
+        if aliases:
+            offsets, vmas = dict(self.file_offsets), dict(self.file_vmas)
+            for old, new in aliases.items():
+                if new in offsets and old not in offsets:
+                    offsets[old] = offsets[new]
+                if new in vmas and old not in vmas:
+                    vmas[old] = vmas[new]
+            other.file_offsets, other.file_vmas, other._cache = offsets, vmas, {}
         return other
 
     def images_of(self, rel):
@@ -2017,26 +2061,55 @@ def data_census(root, tsv=None, files=None, parse=None, model=None):
     return result, found
 
 
-def check_data(root, head_tree, base_tree, out=None):
-    """Return code for the data pass: 1 when a name's data declarations disagree newly since BASE."""
+def moved_load_regions(root, base, head, model):
+    """{BASE path: HEAD path} of the exact moves BASE..head (tools/lint/exact_moves.py) whose BASE link graph places
+    the old path exactly where the model (HEAD's link graph) places the new one: the same disc offsets and the same
+    named addresses. Only these keep their load regions on BASE; a move into another image, or a moved file whose
+    allocation changed, is compared as it is."""
+    if model is None or base is None:
+        return {}
+    try:
+        from . import exact_moves as em
+    except ImportError:
+        import exact_moves as em
+    moves = em.exact_moves(root, base, head)
+    if not moves:
+        return {}
+    at_base = RegionModel.load(root, rev=base)
+    if at_base is None:
+        return {}
+    kept = {}
+    for old, new in moves.items():
+        placed = model.file_offsets.get(new)
+        if (placed and at_base.file_offsets.get(old) == placed and old not in model.file_offsets
+                and at_base.file_vmas.get(old) == model.file_vmas.get(new)):
+            kept[old] = new
+    return kept
+
+
+def check_data(root, head_tree, base_tree, out=None, base=None, head='HEAD'):
+    """Return code for the data pass: 1 when a name's data declarations disagree newly since BASE. With base, an
+    exactly moved file that the BASE link graph placed where HEAD's places its new path keeps its load regions on BASE
+    (moved_load_regions)."""
     out = out or sys.stdout
     head_parse = parse_data_files(head_tree)
     model = RegionModel.load(root)
-    head, _ = data_census(head_tree, tsv=Path(root) / 'build/decl_data.tsv', parse=head_parse,
-                          model=model and model.at(head_tree))
-    base, _ = data_census(base_tree, parse=parse_data_files(base_tree, reuse=head_parse),
-                          model=model and model.at(base_tree))
-    new = new_data_disagreements(head, base)
+    head_census, _ = data_census(head_tree, tsv=Path(root) / 'build/decl_data.tsv', parse=head_parse,
+                                 model=model and model.at(head_tree))
+    aliases = moved_load_regions(root, base, head, model)
+    base_census, _ = data_census(base_tree, parse=parse_data_files(base_tree, reuse=head_parse),
+                                 model=model and model.at(base_tree, aliases))
+    new = new_data_disagreements(head_census, base_census)
     for name in new:
-        row = head[name]
+        row = head_census[name]
         region = f' [region {row["region"]}]' if row.get('region') else ''
         print(f'DATA DISAGREEMENT {name}: {row["klass"]}{region}', file=out)
         for role, site, shown in row['rows']:
             print(f'    {role} {site}: {shown}', file=out)
-    by_class = collections.Counter(row['klass'] for row in head.values())
+    by_class = collections.Counter(row['klass'] for row in head_census.values())
     print(f'data declaration agreement {"FAIL" if new else "PASS"}: {len(new)} new disagreeing data names '
-          f'({len(head) - len(new)} already disagreed on BASE, not failing; '
-          f'{len(head)} disagreeing names on HEAD: ' + ', '.join(f'{by_class[c]} {c}' for c in CLASS_ORDER) + ')', file=out)
+          f'({len(head_census) - len(new)} already disagreed on BASE, not failing; '
+          f'{len(head_census)} disagreeing names on HEAD: ' + ', '.join(f'{by_class[c]} {c}' for c in CLASS_ORDER) + ')', file=out)
     return 1 if new else 0
 
 

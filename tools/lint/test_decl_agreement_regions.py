@@ -2,6 +2,7 @@
 """Data declaration agreement keyed by load region: synthetic trees with an instance ledger and a link graph."""
 import io
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -167,6 +168,91 @@ class RegionTests(unittest.TestCase):
             header = (root / 'head/build/decl_data.tsv').read_text().splitlines()
             self.assertTrue(header[0].endswith('\ttype\tregion'))
             self.assertTrue(header[1].endswith('\tresident'))
+
+
+class ExactMoveRegionTests(unittest.TestCase):
+    """LL8: an exactly moved file keeps its load region on BASE only when BASE's link graph placed its old path where
+    HEAD's places the new one (decl_agreement.moved_load_regions); anything else is compared as it is."""
+    OLD, NEW = 'src/town/func_80016200.c', 'src/town/scene/moved.c'
+    MOVED = 'extern int D_80016100;\n'
+
+    def git(self, *a):
+        return subprocess.run(['git', '-C', str(self.root), '-c', 'user.name=t', '-c', 'user.email=t@invalid', *a],
+                              check=True, capture_output=True, text=True).stdout.strip()
+
+    def commit(self, files, placements):
+        for path, text in files.items():
+            p = self.root / path
+            if text is None:
+                p.unlink()
+                continue
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(text)
+        tus = [dict(id='town/tu_%d' % n, source=src, allocations=[dict(foff=off, vma=0, size=4, section='.data')])
+               for n, (src, off) in enumerate(sorted(placements.items()))]
+        (self.root / 'config/link_graph/tus.000.jsonl').write_text(''.join(json.dumps(t) + '\n' for t in tus))
+        self.git('add', '-A')
+        self.git('commit', '-qm', 'c')
+        return self.git('rev-parse', 'HEAD')
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name) / 'root'
+        (self.root / 'config/link_graph').mkdir(parents=True)
+        (self.root / 'ledger').mkdir()
+        (self.root / 'config/slus_006.14.symbols.txt').write_text('')
+        (self.root / 'ledger/instance_load_regions.jsonl').write_text(
+            ''.join(json.dumps(dict(schema='x', **i)) + '\n' for i in INSTANCES))
+        self.git('init', '-q')
+        self.base_files = {'src/town/a.c': 'extern u8 D_80016100[4];\n', 'src/town/b.c': 'extern u8 D_80016100[4];\n',
+                           self.OLD: self.MOVED}
+        self.base = self.commit(self.base_files, {'src/town/a.c': IMAGE_A, 'src/town/b.c': IMAGE_B,
+                                                   self.OLD: IMAGE_A + 4})
+        self.base_tree = Path(self.tmp.name) / 'base'
+        for path, text in self.base_files.items():
+            (self.base_tree / path).parent.mkdir(parents=True, exist_ok=True)
+            (self.base_tree / path).write_text(text)
+
+    def run_check(self, base=True):
+        out = io.StringIO()
+        with redirect_stdout(out):
+            code = D.check_data(self.root, self.root, self.base_tree, base=self.base if base else None)
+        return code, out.getvalue()
+
+    def aliases(self):
+        return D.moved_load_regions(self.root, self.base, 'HEAD', D.RegionModel.load(self.root))
+
+    def table(self):
+        return {'ledger/file_moves.tsv': 'old_path\tnew_path\n%s\t%s\n' % (self.OLD, self.NEW)}
+
+    def test_exact_move_in_the_same_allocation_is_not_new(self):
+        self.commit({self.OLD: None, self.NEW: self.MOVED, **self.table()},
+                     {'src/town/a.c': IMAGE_A, 'src/town/b.c': IMAGE_B, self.NEW: IMAGE_A + 4})
+        self.assertEqual(self.aliases(), {self.OLD: self.NEW})
+        code, out = self.run_check()
+        self.assertEqual(code, 0)
+        self.assertIn('0 new disagreeing data names (1 already disagreed on BASE', out)
+        self.assertEqual(self.run_check(base=False)[0], 1)   # without BASE no alias: the move would look new
+
+    def test_similar_rename_into_another_image_is_flagged(self):
+        # 60% the same text, no table row, now built into the other scene image
+        self.commit({self.OLD: None, self.NEW: self.MOVED + 'int moved_extra;\n'},
+                    {'src/town/a.c': IMAGE_A, 'src/town/b.c': IMAGE_B, self.NEW: IMAGE_B + 4})
+        self.assertEqual(self.aliases(), {})
+        self.assertEqual(self.run_check()[0], 1)
+
+    def test_exact_move_with_a_changed_allocation_is_flagged(self):
+        self.commit({self.OLD: None, self.NEW: self.MOVED, **self.table()},
+                    {'src/town/a.c': IMAGE_A, 'src/town/b.c': IMAGE_B, self.NEW: IMAGE_B + 4})
+        self.assertEqual(self.aliases(), {})
+        self.assertEqual(self.run_check()[0], 1)
+
+    def test_old_path_taken_by_another_file_is_no_transplant(self):
+        self.commit({self.OLD: 'int unrelated;\n', self.NEW: self.MOVED, **self.table()},
+                    {'src/town/a.c': IMAGE_A, 'src/town/b.c': IMAGE_B, self.NEW: IMAGE_A + 4})
+        self.assertEqual(self.aliases(), {})
+        self.assertEqual(self.run_check()[0], 1)
 
 
 class ImageReferenceTests(unittest.TestCase):
