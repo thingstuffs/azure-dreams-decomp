@@ -685,7 +685,7 @@
       ]
     },
     {
-      "source": "src/town/func_800B1980.c",
+      "source": "src/town/system/remove_item_menu_entry_objects.c",
       "compiler": "2.7.2-cdk",
       "flags": "-G0",
       "placement": "func_800b1980",

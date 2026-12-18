@@ -88,7 +88,7 @@
     },
     {
       "row": "town/func_806D4E68",
-      "tu": "src/town/func_806D4E68.c",
+      "tu": "src/town/scene/service/call_scene_service_zero.c",
       "home": "town/func_806D4E68",
       "foff": "0x654E68",
       "vma": "0x80016E68",
@@ -169,7 +169,7 @@
     },
     {
       "row": "town/func_806D6800",
-      "tu": "src/town/func_804737B0.c",
+      "tu": "src/town/scene/town_pair_table_has_first.c",
       "home": "town/func_804737B0",
       "foff": "0x656800",
       "vma": "0x80018800",

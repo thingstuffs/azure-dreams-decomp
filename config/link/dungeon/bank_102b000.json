@@ -367,7 +367,7 @@
     },
     {
       "row": "dungeon/func_8100E664",
-      "tu": "src/dungeon/func_8100E664.c",
+      "tu": "src/dungeon/monster/garuda/restore_bank_actor_callback.c",
       "home": "dungeon/func_8100E664",
       "foff": "0x102E664",
       "vma": "0x8016de64",

@@ -13385,7 +13385,7 @@
       "data_members": [
         {
           "id": "dungeon/D_81994800",
-          "source": "src/dungeon/D_81994800.c",
+          "source": "src/dungeon/effect/particle/update_palette_particle_transition_entry.c",
           "foff": 26953728,
           "vma": 2147631104,
           "size": 4,
@@ -13393,7 +13393,7 @@
         },
         {
           "id": "dungeon/D_81994804",
-          "source": "src/dungeon/D_81994804.c",
+          "source": "src/dungeon/effect/particle/create_display_spawner_effect_vram_rects.c",
           "foff": 26953732,
           "vma": 2147631108,
           "size": 64,
@@ -13401,7 +13401,7 @@
         },
         {
           "id": "dungeon/D_81994844",
-          "source": "src/dungeon/D_81994844.c",
+          "source": "src/dungeon/effect/particle/create_display_spawner_effect_padding.c",
           "foff": 26953796,
           "vma": 2147631172,
           "size": 4,
@@ -13409,7 +13409,7 @@
         },
         {
           "id": "dungeon/D_81994848",
-          "source": "src/dungeon/D_81994848.c",
+          "source": "src/dungeon/effect/particle/update_palette_particle_transition_jump_table.c",
           "foff": 26953800,
           "vma": 2147631176,
           "size": 20,
@@ -34054,7 +34054,7 @@
       "data_members": [
         {
           "id": "dungeon/D_80283034",
-          "source": "src/dungeon/D_80283034.c",
+          "source": "src/dungeon/level/init_random_floor_item_parameters_jump_table.c",
           "symbol": "D_80016034",
           "foff": 2764852,
           "vma": 2147573812,
@@ -35364,7 +35364,7 @@
       "data_members": [
         {
           "id": "dungeon/D_80283000",
-          "source": "src/dungeon/D_80283000.c",
+          "source": "src/dungeon/level/choose_random_region_feature_jump_table.c",
           "symbol": "D_80016000",
           "foff": 2764800,
           "vma": 2147573760,
@@ -35960,7 +35960,7 @@
       "data_members": [
         {
           "id": "dungeon/D_80DE3000",
-          "source": "src/dungeon/D_80DE3000.c",
+          "source": "src/dungeon/monster/volcano/spawn_mode_dependent_112_object_entry.c",
           "foff": 14692352,
           "vma": 2148993024,
           "size": 4,
@@ -35968,7 +35968,7 @@
         },
         {
           "id": "dungeon/D_80DE3004",
-          "source": "src/dungeon/D_80DE3004.c",
+          "source": "src/dungeon/monster/volcano/volcano_actions_alignment.c",
           "foff": 14692356,
           "vma": 2148993028,
           "size": 4,
@@ -35976,7 +35976,7 @@
         },
         {
           "id": "dungeon/D_80DE3008",
-          "source": "src/dungeon/D_80DE3008.c",
+          "source": "src/dungeon/monster/volcano/update_volcano_turn_action_jump_table.c",
           "foff": 14692360,
           "vma": 2148993032,
           "size": 48,
@@ -35984,7 +35984,7 @@
         },
         {
           "id": "dungeon/D_80DE3038",
-          "source": "src/dungeon/D_80DE3038.c",
+          "source": "src/dungeon/monster/volcano/update_actor_spell_action_jump_table.c",
           "foff": 14692408,
           "vma": 2148993080,
           "size": 28,
@@ -47367,7 +47367,7 @@
         },
         {
           "id": "dungeon/D_81916804",
-          "source": "src/dungeon/D_81916804.c",
+          "source": "src/dungeon/effect/motion/interpolate_view_parameters_padding.c",
           "symbol": "D_80024004",
           "foff": 26437636,
           "vma": 2147631108,
@@ -47375,7 +47375,7 @@
         },
         {
           "id": "dungeon/D_81916808",
-          "source": "src/dungeon/D_81916808.c",
+          "source": "src/dungeon/effect/motion/launch_effect_to_target_and_apply_damage_jump_table.c",
           "symbol": "D_80024008",
           "foff": 26437640,
           "vma": 2147631112,
@@ -71932,7 +71932,7 @@
       "members": [
         {
           "id": "dungeon/func_8009A590",
-          "source": "src/dungeon/func_8009A590.c",
+          "source": "src/dungeon/system/get_byte_coordinate_chebyshev_distance.c",
           "function": "func_8009FCF0",
           "foff": 763280,
           "vma": 2148138224,
@@ -71940,7 +71940,7 @@
         },
         {
           "id": "dungeon/func_8009A5E0",
-          "source": "src/dungeon/func_8009A5E0.c",
+          "source": "src/dungeon/system/get_tile_chebyshev_distance.c",
           "function": "func_8009FD40",
           "foff": 763360,
           "vma": 2148138304,
@@ -71984,7 +71984,7 @@
       "members": [
         {
           "id": "dungeon/func_800A46D8",
-          "source": "src/dungeon/func_800A46D8.c",
+          "source": "src/dungeon/system/has_direct_actor_sprite_frames.c",
           "function": "func_800A9E38",
           "foff": 804568,
           "vma": 2148179512,
@@ -71992,7 +71992,7 @@
         },
         {
           "id": "dungeon/func_800A4710",
-          "source": "src/dungeon/func_800A4710.c",
+          "source": "src/dungeon/system/refresh_actor_facing_and_lifecycle.c",
           "function": "func_800A9E70",
           "foff": 804624,
           "vma": 2148179568,
@@ -72111,7 +72111,7 @@
       "members": [
         {
           "id": "dungeon/func_800A4F54",
-          "source": "src/dungeon/func_800A4F54.c",
+          "source": "src/dungeon/system/begin_ready_actor_directional_action.c",
           "function": "func_800AA6B4",
           "foff": 806740,
           "vma": 2148181684,
@@ -72119,7 +72119,7 @@
         },
         {
           "id": "dungeon/func_800A4FF4",
-          "source": "src/dungeon/func_800A4FF4.c",
+          "source": "src/dungeon/system/apply_actor_delta_and_cap_value.c",
           "function": "func_800AA754",
           "foff": 806900,
           "vma": 2148181844,
@@ -72194,7 +72194,7 @@
       "members": [
         {
           "id": "dungeon/func_800C47D4",
-          "source": "src/dungeon/func_800C47D4.c",
+          "source": "src/dungeon/system/dispatch_actor_behavior_state.c",
           "function": "func_800C9F34",
           "foff": 935892,
           "vma": 2148310836,
@@ -72202,7 +72202,7 @@
         },
         {
           "id": "dungeon/func_800C497C",
-          "source": "src/dungeon/func_800C497C.c",
+          "source": "src/dungeon/system/advance_actor_along_path_points.c",
           "function": "func_800CA0DC",
           "foff": 936316,
           "vma": 2148311260,
@@ -72297,7 +72297,7 @@
       "members": [
         {
           "id": "dungeon/func_800D7364",
-          "source": "src/dungeon/func_800D7364.c",
+          "source": "src/dungeon/system/initialize_nine_entry_links.c",
           "function": "func_800DCAC4",
           "foff": 1012580,
           "vma": 2148387524,
@@ -72305,7 +72305,7 @@
         },
         {
           "id": "dungeon/func_800D7484",
-          "source": "src/dungeon/func_800D7484.c",
+          "source": "src/dungeon/system/run_object_setup_and_finalize.c",
           "function": "func_800DCBE4",
           "foff": 1012868,
           "vma": 2148387812,
@@ -72370,7 +72370,7 @@
       "members": [
         {
           "id": "main/func_80012B38",
-          "source": "src/main/func_80012B38.c",
+          "source": "src/frontend/card/card_boot_set_slot_menu_request.c",
           "function": "func_80025B38",
           "foff": 2501432,
           "vma": 2147638072,
@@ -72378,7 +72378,7 @@
         },
         {
           "id": "main/func_80012B40",
-          "source": "src/main/func_80012B40.c",
+          "source": "src/frontend/card/card_boot_initialize_slot_menu_request.c",
           "function": "func_80025B40",
           "foff": 2501440,
           "vma": 2147638080,
@@ -72422,7 +72422,7 @@
       "members": [
         {
           "id": "town/func_8008E94C",
-          "source": "src/town/func_8008E94C.c",
+          "source": "src/town/system/map_cell_address_at_tile.c",
           "function": "func_8008C0AC",
           "foff": 59724,
           "vma": 2148057260,
@@ -72430,7 +72430,7 @@
         },
         {
           "id": "town/func_8008E990",
-          "source": "src/town/func_8008E990.c",
+          "source": "src/town/system/town_map_mod_read_p.c",
           "function": "func_8008C0F0",
           "foff": 59792,
           "vma": 2148057328,
@@ -72485,7 +72485,7 @@
       "members": [
         {
           "id": "town/func_80091B34",
-          "source": "src/town/func_80091B34.c",
+          "source": "src/town/system/apply_bound_adjustments.c",
           "function": "func_8008F294",
           "foff": 72500,
           "vma": 2148070036,
@@ -72493,7 +72493,7 @@
         },
         {
           "id": "town/func_80091B74",
-          "source": "src/town/func_80091B74.c",
+          "source": "src/town/system/start_adjustment_at_value_bounds.c",
           "function": "func_8008F2D4",
           "foff": 72564,
           "vma": 2148070100,
@@ -72563,7 +72563,7 @@
       "members": [
         {
           "id": "town/func_800973F8",
-          "source": "src/town/func_800973F8.c",
+          "source": "src/town/system/directional_buttons_to_angle.c",
           "function": "func_80094B58",
           "foff": 95224,
           "vma": 2148092760,
@@ -72571,7 +72571,7 @@
         },
         {
           "id": "town/func_80097468",
-          "source": "src/town/func_80097468.c",
+          "source": "src/town/system/input_angle_with_offset.c",
           "function": "func_80094BC8",
           "foff": 95336,
           "vma": 2148092872,
@@ -72626,7 +72626,7 @@
       "members": [
         {
           "id": "town/func_800A13DC",
-          "source": "src/town/func_800A13DC.c",
+          "source": "src/town/system/remove_object_with_item_data.c",
           "function": "func_8009EB3C",
           "foff": 136156,
           "vma": 2148133692,
@@ -72634,7 +72634,7 @@
         },
         {
           "id": "town/func_800A143C",
-          "source": "src/town/func_800A143C.c",
+          "source": "src/town/system/remove_object_if_item_found.c",
           "function": "func_8009EB9C",
           "foff": 136252,
           "vma": 2148133788,
@@ -72709,7 +72709,7 @@
       "members": [
         {
           "id": "town/func_800A23CC",
-          "source": "src/town/func_800A23CC.c",
+          "source": "src/town/system/copy_item_entry_to_slot.c",
           "function": "func_8009FB2C",
           "foff": 140236,
           "vma": 2148137772,
@@ -72717,7 +72717,7 @@
         },
         {
           "id": "town/func_800A2590",
-          "source": "src/town/func_800A2590.c",
+          "source": "src/town/system/set_item_w0.c",
           "function": "func_8009FCF0",
           "foff": 140688,
           "vma": 2148138224,
@@ -72821,7 +72821,7 @@
       "members": [
         {
           "id": "town/func_800B17FC",
-          "source": "src/town/func_800B17FC.c",
+          "source": "src/town/system/load_item_menu_display_resource.c",
           "function": "func_800AEF5C",
           "foff": 202748,
           "vma": 2148200284,
@@ -72829,7 +72829,7 @@
         },
         {
           "id": "town/func_800B1878",
-          "source": "src/town/func_800B1878.c",
+          "source": "src/town/system/create_item_menu_child_at_position.c",
           "function": "func_800AEFD8",
           "foff": 202872,
           "vma": 2148200408,
@@ -72941,7 +72941,7 @@
       "members": [
         {
           "id": "town/func_800B1980",
-          "source": "src/town/func_800B1980.c",
+          "source": "src/town/system/remove_item_menu_entry_objects.c",
           "function": "func_800AF0E0",
           "foff": 203136,
           "vma": 2148200672,
@@ -72949,7 +72949,7 @@
         },
         {
           "id": "town/func_800B19E8",
-          "source": "src/town/func_800B19E8.c",
+          "source": "src/town/system/release_item_menu_list_object.c",
           "function": "func_800AF148",
           "foff": 203240,
           "vma": 2148200776,
@@ -73014,7 +73014,7 @@
       "members": [
         {
           "id": "town/func_800B2A38",
-          "source": "src/town/func_800B2A38.c",
+          "source": "src/town/system/load_actor_display_resource.c",
           "function": "func_800B0198",
           "foff": 207416,
           "vma": 2148204952,
@@ -73022,7 +73022,7 @@
         },
         {
           "id": "town/func_800B2AB4",
-          "source": "src/town/func_800B2AB4.c",
+          "source": "src/town/system/create_item_menu_child_object.c",
           "function": "func_800B0214",
           "foff": 207540,
           "vma": 2148205076,
@@ -73129,7 +73129,7 @@
       "members": [
         {
           "id": "town/func_800B2CC4",
-          "source": "src/town/func_800B2CC4.c",
+          "source": "src/town/system/dispatch_item_menu_request_result.c",
           "function": "func_800B0424",
           "foff": 208068,
           "vma": 2148205604,
@@ -73137,7 +73137,7 @@
         },
         {
           "id": "town/func_800B2D30",
-          "source": "src/town/func_800B2D30.c",
+          "source": "src/town/system/handle_item_menu_input.c",
           "function": "func_800B0490",
           "foff": 208176,
           "vma": 2148205712,
@@ -73217,7 +73217,7 @@
       "members": [
         {
           "id": "town/func_800B36B8",
-          "source": "src/town/func_800B36B8.c",
+          "source": "src/town/system/format_item_value_and_flag_marker.c",
           "function": "func_800B0E18",
           "foff": 210616,
           "vma": 2148208152,
@@ -73225,7 +73225,7 @@
         },
         {
           "id": "town/func_800B37D0",
-          "source": "src/town/func_800B37D0.c",
+          "source": "src/town/system/allocate_and_initialize_shop_object.c",
           "function": "func_800B0F30",
           "foff": 210896,
           "vma": 2148208432,
@@ -73312,7 +73312,7 @@
       "members": [
         {
           "id": "town/func_800B4A04",
-          "source": "src/town/func_800B4A04.c",
+          "source": "src/town/system/clear_indexed_table_flag.c",
           "function": "func_800B2164",
           "foff": 215556,
           "vma": 2148213092,
@@ -73320,7 +73320,7 @@
         },
         {
           "id": "town/func_800B4A30",
-          "source": "src/town/func_800B4A30.c",
+          "source": "src/town/system/remove_selected_entry_from_list.c",
           "function": "func_800B2190",
           "foff": 215600,
           "vma": 2148213136,
@@ -73372,7 +73372,7 @@
         },
         {
           "id": "town/func_800B4EAC",
-          "source": "src/town/func_800B4EAC.c",
+          "source": "src/town/system/handle_item_move_menu_input.c",
           "function": "func_800B260C",
           "foff": 216748,
           "vma": 2148214284,
@@ -73467,7 +73467,7 @@
       "members": [
         {
           "id": "town/func_800B5A18",
-          "source": "src/town/func_800B5A18.c",
+          "source": "src/town/system/populate_paged_entries_with_brightness.c",
           "function": "func_800B3178",
           "foff": 219672,
           "vma": 2148217208,
@@ -73475,7 +73475,7 @@
         },
         {
           "id": "town/func_800B5B74",
-          "source": "src/town/func_800B5B74.c",
+          "source": "src/town/system/populate_record_page_entries.c",
           "function": "func_800B32D4",
           "foff": 220020,
           "vma": 2148217556,
@@ -73535,7 +73535,7 @@
       "members": [
         {
           "id": "town/func_800B6664",
-          "source": "src/town/func_800B6664.c",
+          "source": "src/town/system/set_paired_entry_brightness.c",
           "function": "func_800B3DC4",
           "foff": 222820,
           "vma": 2148220356,
@@ -73543,7 +73543,7 @@
         },
         {
           "id": "town/func_800B66D0",
-          "source": "src/town/func_800B66D0.c",
+          "source": "src/town/system/update_entry_resources_and_brightness.c",
           "function": "func_800B3E30",
           "foff": 222928,
           "vma": 2148220464,
@@ -73598,7 +73598,7 @@
       "members": [
         {
           "id": "town/func_8032D894",
-          "source": "src/town/func_8032D894.c",
+          "source": "src/town/system/is_position_near_grid_cell.c",
           "function": "func_80018094",
           "foff": 2807956,
           "vma": 2147582100,
@@ -73606,7 +73606,7 @@
         },
         {
           "id": "town/func_8032D93C",
-          "source": "src/town/func_8032D93C.c",
+          "source": "src/town/system/is_position_near_fixed_grid_cell.c",
           "function": "func_8001813C",
           "foff": 2808124,
           "vma": 2147582268,

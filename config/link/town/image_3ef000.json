@@ -450,7 +450,7 @@
     },
     {
       "row": "town/func_804737B0",
-      "tu": "src/town/func_804737B0.c",
+      "tu": "src/town/scene/town_pair_table_has_first.c",
       "home": "town/func_804737B0",
       "foff": "0x3F37B0",
       "vma": "0x8001a7b0",

@@ -25,7 +25,7 @@
     "clear_script_flag_bit::src/town/player/state/clear_script_flag_bit.c::src/town/scene/service/clear_script_flag_sbs48_pad00.c::return_type",
     "copy_camera_position_from_object::src/engine/camera/copy_camera_position_from_object.c::src/slus/code2.c::arity",
     "create_floating_number_widget::src/town/shop/floating_number_widget_g00612.c::include/town/shop/item_menu_object_lifecycle_g00600.h::param_kind",
-    "create_shrinking_white_fade_effect::src/town/func_800A9410.c::include/town/player/scene_object_updates_g00578.h::param_kind",
+    "create_shrinking_white_fade_effect::src/town/player/create_shrinking_white_fade_effect.c::include/town/player/scene_object_updates_g00578.h::param_kind",
     "drain_audio_commands_and_service_channels::src/engine/audio/audio_dispatch_stream_request_second.c::include/engine/effect/cache_afe.h::return_type",
     "file_load_com::src/engine/scene/file_load_com.c::src/engine/scene/load_indexed_resource_package.c::return_type",
     "find_min_qualifying_plane_height_at::src/town/map/forward_surface_query_with_argument_g01117.c::src/town/map/select_lowest_corrected_probe.c::return_type",

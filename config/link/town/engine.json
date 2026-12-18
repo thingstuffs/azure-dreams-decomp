@@ -223,7 +223,7 @@
     {
       "row": "town/func_800B61C4",
       "home": "town/func_800B2AB4",
-      "tu": "src/town/func_800B2AB4.c",
+      "tu": "src/town/system/create_item_menu_child_object.c",
       "foff": "0x000361C4",
       "vma": "0x800B3924",
       "size": 192,

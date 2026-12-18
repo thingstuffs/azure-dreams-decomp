@@ -2,7 +2,7 @@
   "module": "dungeon_floor_spawns",
   "data_row": {
     "id": "dungeon/D_80283034",
-    "source": "src/dungeon/D_80283034.c",
+    "source": "src/dungeon/level/init_random_floor_item_parameters_jump_table.c",
     "symbol": "D_80016034",
     "foff": 2764852,
     "vma": 2147573812,

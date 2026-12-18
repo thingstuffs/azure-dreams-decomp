@@ -19,7 +19,7 @@
     {
       "row": "main/func_8001A53C",
       "home": "main/func_8000E4FC",
-      "tu": "src/main/func_8000E4FC.c",
+      "tu": "src/frontend/libcard/state/card_boot_take_hardware_status.c",
       "foff": "0x26A53C",
       "vma": "0x8040153C",
       "size": 60,

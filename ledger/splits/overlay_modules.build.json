@@ -104571,7 +104571,7 @@
       ]
     },
     {
-      "source": "src/dungeon/func_80FE16A8.c",
+      "source": "src/dungeon/monster/killer/update_dungeon_entity_action_and_facing.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -104681,7 +104681,7 @@
       ]
     },
     {
-      "source": "src/dungeon/func_80FE31A0.c",
+      "source": "src/dungeon/monster/killer/update_item_use_effect_and_idle_return.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -106821,7 +106821,7 @@
       ]
     },
     {
-      "source": "src/dungeon/func_8100E664.c",
+      "source": "src/dungeon/monster/garuda/restore_bank_actor_callback.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -107381,7 +107381,7 @@
       ]
     },
     {
-      "source": "src/dungeon/func_8100E664.c",
+      "source": "src/dungeon/monster/garuda/restore_bank_actor_callback.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -107661,7 +107661,7 @@
       ]
     },
     {
-      "source": "src/dungeon/func_8100E664.c",
+      "source": "src/dungeon/monster/garuda/restore_bank_actor_callback.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -107941,7 +107941,7 @@
       ]
     },
     {
-      "source": "src/dungeon/func_8100E664.c",
+      "source": "src/dungeon/monster/garuda/restore_bank_actor_callback.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -108221,7 +108221,7 @@
       ]
     },
     {
-      "source": "src/dungeon/func_8100E664.c",
+      "source": "src/dungeon/monster/garuda/restore_bank_actor_callback.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -126641,7 +126641,7 @@
       ]
     },
     {
-      "source": "src/dungeon/func_81328A1C.c",
+      "source": "src/dungeon/system/empty_reserved_callback.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -127011,7 +127011,7 @@
       ]
     },
     {
-      "source": "src/dungeon/func_81329928.c",
+      "source": "src/dungeon/system/empty_reserved_callback_alt.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -130521,7 +130521,7 @@
       ]
     },
     {
-      "source": "src/main/func_8000E904.c",
+      "source": "src/frontend/card/no_op_card_stub.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -130781,7 +130781,7 @@
       ]
     },
     {
-      "source": "src/main/func_8000D924.c",
+      "source": "src/frontend/libcard/card_boot_select_channel_mode.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -130791,7 +130791,7 @@
       ]
     },
     {
-      "source": "src/main/func_8000D984.c",
+      "source": "src/frontend/libcard/card_boot_recheck_selected_channel.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -130801,7 +130801,7 @@
       ]
     },
     {
-      "source": "src/main/func_8000D9C4.c",
+      "source": "src/frontend/libcard/card_boot_toggle_channel.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -130811,7 +130811,7 @@
       ]
     },
     {
-      "source": "src/main/func_8000DA0C.c",
+      "source": "src/frontend/libcard/card_boot_reset_operation_and_drain_events.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -130821,7 +130821,7 @@
       ]
     },
     {
-      "source": "src/main/func_8000DA30.c",
+      "source": "src/frontend/libcard/state/card_boot_latch_hw_done.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -130831,7 +130831,7 @@
       ]
     },
     {
-      "source": "src/main/func_8000DA44.c",
+      "source": "src/frontend/libcard/state/card_boot_latch_hw_error.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -130841,7 +130841,7 @@
       ]
     },
     {
-      "source": "src/main/func_8000DA58.c",
+      "source": "src/frontend/libcard/state/card_boot_latch_hw_timeout.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -130851,7 +130851,7 @@
       ]
     },
     {
-      "source": "src/main/func_8000DA6C.c",
+      "source": "src/frontend/libcard/state/card_boot_latch_hw_new_card.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -130861,7 +130861,7 @@
       ]
     },
     {
-      "source": "src/main/func_8000E0E0.c",
+      "source": "src/frontend/libcard/state/card_boot_get_operation_state.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -130871,7 +130871,7 @@
       ]
     },
     {
-      "source": "src/main/func_8000E0F0.c",
+      "source": "src/frontend/libcard/card_advance_selected_operation.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -130881,7 +130881,7 @@
       ]
     },
     {
-      "source": "src/main/func_8000E21C.c",
+      "source": "src/frontend/libcard/state/card_boot_poll_state_two_transition.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -130891,7 +130891,7 @@
       ]
     },
     {
-      "source": "src/main/func_8000E298.c",
+      "source": "src/frontend/libcard/state/card_poll_selected_operation_state.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -130901,7 +130901,7 @@
       ]
     },
     {
-      "source": "src/main/func_8000E37C.c",
+      "source": "src/frontend/card/card_boot_timeout_operation.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -130911,7 +130911,7 @@
       ]
     },
     {
-      "source": "src/main/func_8000E3A0.c",
+      "source": "src/frontend/libcard/card_boot_fail_operation.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -130921,7 +130921,7 @@
       ]
     },
     {
-      "source": "src/main/func_8000E3C4.c",
+      "source": "src/frontend/libcard/card_boot_request_info.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -130931,7 +130931,7 @@
       ]
     },
     {
-      "source": "src/main/func_8000E410.c",
+      "source": "src/frontend/libcard/card_boot_poll_software_events.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -130941,7 +130941,7 @@
       ]
     },
     {
-      "source": "src/main/func_8000E4A4.c",
+      "source": "src/frontend/libcard/card_boot_drain_software_events.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -130951,7 +130951,7 @@
       ]
     },
     {
-      "source": "src/main/func_8000E4FC.c",
+      "source": "src/frontend/libcard/state/card_boot_take_hardware_status.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -130961,7 +130961,7 @@
       ]
     },
     {
-      "source": "src/main/func_8000E538.c",
+      "source": "src/frontend/libcard/card_boot_drain_hardware_events.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -130971,7 +130971,7 @@
       ]
     },
     {
-      "source": "src/main/func_8000E594.c",
+      "source": "src/frontend/libcard/card_boot_dispatch_event_callbacks.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -130981,7 +130981,7 @@
       ]
     },
     {
-      "source": "src/main/func_8000E68C.c",
+      "source": "src/frontend/libcard/state/card_boot_debounce_card_status_events.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -130991,7 +130991,7 @@
       ]
     },
     {
-      "source": "src/main/func_8000E7D4.c",
+      "source": "src/frontend/libcard/card_boot_debounce_card_presence.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -131001,7 +131001,7 @@
       ]
     },
     {
-      "source": "src/main/func_8000E904.c",
+      "source": "src/frontend/card/no_op_card_stub.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -131011,7 +131011,7 @@
       ]
     },
     {
-      "source": "src/main/func_8000E90C.c",
+      "source": "src/frontend/libcard/card_boot_has_selected_channel.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -131021,7 +131021,7 @@
       ]
     },
     {
-      "source": "src/main/func_8000EB98.c",
+      "source": "src/frontend/libcard/card_boot_read_file_units_128.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -131031,7 +131031,7 @@
       ]
     },
     {
-      "source": "src/main/func_8000EC4C.c",
+      "source": "src/frontend/libcard/card_boot_write_file_units_128.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -131041,7 +131041,7 @@
       ]
     },
     {
-      "source": "src/main/func_8000ED38.c",
+      "source": "src/frontend/libcard/card_boot_get_slot_marker.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -131051,7 +131051,7 @@
       ]
     },
     {
-      "source": "src/main/func_8000ED54.c",
+      "source": "src/frontend/libcard/resource/card_boot_load_slot_metadata.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -131061,7 +131061,7 @@
       ]
     },
     {
-      "source": "src/main/func_8000EDF4.c",
+      "source": "src/frontend/libcard/card_boot_cache_save_header.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -131071,7 +131071,7 @@
       ]
     },
     {
-      "source": "src/main/func_8000EEB8.c",
+      "source": "src/frontend/libcard/card_boot_store_save_xor_checksum.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -131081,7 +131081,7 @@
       ]
     },
     {
-      "source": "src/main/func_8000F0DC.c",
+      "source": "src/frontend/libcard/card_boot_refresh_directory_summary.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -131091,7 +131091,7 @@
       ]
     },
     {
-      "source": "src/main/func_8000F138.c",
+      "source": "src/frontend/libcard/card_boot_get_remaining_block_summary.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -131101,7 +131101,7 @@
       ]
     },
     {
-      "source": "src/main/func_8000F160.c",
+      "source": "src/frontend/libcard/card_boot_count_cached_slots.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -131111,7 +131111,7 @@
       ]
     },
     {
-      "source": "src/main/func_8000F19C.c",
+      "source": "src/frontend/libcard/card_boot_erase_slot_file.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -131121,7 +131121,7 @@
       ]
     },
     {
-      "source": "src/main/func_8000F23C.c",
+      "source": "src/frontend/libcard/card_boot_erase_temporary_file.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -132781,7 +132781,7 @@
       ]
     },
     {
-      "source": "src/main/func_8000E4FC.c",
+      "source": "src/frontend/libcard/state/card_boot_take_hardware_status.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -136441,7 +136441,7 @@
       ]
     },
     {
-      "source": "src/town/func_800B2A38.c",
+      "source": "src/town/system/load_actor_display_resource.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -137031,7 +137031,7 @@
       ]
     },
     {
-      "source": "src/town/func_8008E474.c",
+      "source": "src/town/map/lower_town_map_value_and_resume_input.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -137101,7 +137101,7 @@
       ]
     },
     {
-      "source": "src/town/func_8008E8F8.c",
+      "source": "src/town/map/raise_town_map_record_value.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -137131,7 +137131,7 @@
       ]
     },
     {
-      "source": "src/town/func_8008ED68.c",
+      "source": "src/town/map/position/evaluate_summed_vector_minus_base.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -137151,7 +137151,7 @@
       ]
     },
     {
-      "source": "src/town/func_8008EEB0.c",
+      "source": "src/town/map/position/evaluate_summed_position_minus_y_offset.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -137161,7 +137161,7 @@
       ]
     },
     {
-      "source": "src/town/func_8008EF58.c",
+      "source": "src/town/map/position/adjust_summed_vector_by_entry_component.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -137761,7 +137761,7 @@
       ]
     },
     {
-      "source": "src/town/func_8009576C.c",
+      "source": "src/town/player/update_actor_movement_with_radial_effects.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -137771,7 +137771,7 @@
       ]
     },
     {
-      "source": "src/town/func_8009576C.c",
+      "source": "src/town/player/update_actor_movement_with_radial_effects.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -138001,7 +138001,7 @@
       ]
     },
     {
-      "source": "src/town/func_80096630.c",
+      "source": "src/town/player/init_flagged_entity_action.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -138071,7 +138071,7 @@
       ]
     },
     {
-      "source": "src/town/func_80096868.c",
+      "source": "src/town/player/init_input_angle_random_timer_action.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -138091,7 +138091,7 @@
       ]
     },
     {
-      "source": "src/town/func_80096928.c",
+      "source": "src/town/player/init_threshold_countdown_action.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -138121,7 +138121,7 @@
       ]
     },
     {
-      "source": "src/town/func_80096A30.c",
+      "source": "src/town/player/init_countdown_handler_action.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -138131,7 +138131,7 @@
       ]
     },
     {
-      "source": "src/town/func_80096630.c",
+      "source": "src/town/player/init_flagged_entity_action.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -138141,7 +138141,7 @@
       ]
     },
     {
-      "source": "src/town/func_80096AC0.c",
+      "source": "src/town/player/init_height_interpolation_action.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -138151,7 +138151,7 @@
       ]
     },
     {
-      "source": "src/town/func_80096B08.c",
+      "source": "src/town/player/initialize_action_object_type_three.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -138181,7 +138181,7 @@
       ]
     },
     {
-      "source": "src/town/func_80096BD0.c",
+      "source": "src/town/player/initialize_action_object_type_six.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -138191,7 +138191,7 @@
       ]
     },
     {
-      "source": "src/town/func_80096C18.c",
+      "source": "src/town/player/initialize_action_object.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -138221,7 +138221,7 @@
       ]
     },
     {
-      "source": "src/town/func_80096BD0.c",
+      "source": "src/town/player/initialize_action_object_type_six.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -138231,7 +138231,7 @@
       ]
     },
     {
-      "source": "src/town/func_80096D5C.c",
+      "source": "src/town/player/initialize_action_object_with_counter.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -138241,7 +138241,7 @@
       ]
     },
     {
-      "source": "src/town/func_80096C18.c",
+      "source": "src/town/player/initialize_action_object.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -138281,7 +138281,7 @@
       ]
     },
     {
-      "source": "src/town/func_80096C18.c",
+      "source": "src/town/player/initialize_action_object.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -138311,7 +138311,7 @@
       ]
     },
     {
-      "source": "src/town/func_80096FB4.c",
+      "source": "src/town/player/init_sound_threshold_action.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -138321,7 +138321,7 @@
       ]
     },
     {
-      "source": "src/town/func_80097014.c",
+      "source": "src/town/player/init_timed_dispatch_action.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -138351,7 +138351,7 @@
       ]
     },
     {
-      "source": "src/town/func_800970D4.c",
+      "source": "src/town/player/init_linked_position_action.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -138361,7 +138361,7 @@
       ]
     },
     {
-      "source": "src/town/func_80097014.c",
+      "source": "src/town/player/init_timed_dispatch_action.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -139361,7 +139361,7 @@
       ]
     },
     {
-      "source": "src/town/func_8009B660.c",
+      "source": "src/town/player/init_record_target_approach.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -139381,7 +139381,7 @@
       ]
     },
     {
-      "source": "src/town/func_8009B710.c",
+      "source": "src/town/player/init_twenty_one_tick_target_action.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -139391,7 +139391,7 @@
       ]
     },
     {
-      "source": "src/town/func_8009B710.c",
+      "source": "src/town/player/init_twenty_one_tick_target_action.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -139431,7 +139431,7 @@
       ]
     },
     {
-      "source": "src/town/func_8009B8C0.c",
+      "source": "src/town/player/init_seven_tick_record_action.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -139441,7 +139441,7 @@
       ]
     },
     {
-      "source": "src/town/func_8009B924.c",
+      "source": "src/town/player/init_sixteen_tick_record_action.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -139451,7 +139451,7 @@
       ]
     },
     {
-      "source": "src/town/func_8009B988.c",
+      "source": "src/town/player/init_sixty_tick_target_action.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -139491,7 +139491,7 @@
       ]
     },
     {
-      "source": "src/town/func_8009BB34.c",
+      "source": "src/town/player/init_four_tick_target_action.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -139511,7 +139511,7 @@
       ]
     },
     {
-      "source": "src/town/func_8009BB34.c",
+      "source": "src/town/player/init_four_tick_target_action.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -139571,7 +139571,7 @@
       ]
     },
     {
-      "source": "src/town/func_8009BEB4.c",
+      "source": "src/town/player/init_stopped_target_action.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -139631,7 +139631,7 @@
       ]
     },
     {
-      "source": "src/town/func_8009C1C0.c",
+      "source": "src/town/player/motion/step_actor_plus_y_for_timer.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -139641,7 +139641,7 @@
       ]
     },
     {
-      "source": "src/town/func_8009C24C.c",
+      "source": "src/town/player/motion/step_actor_minus_x_for_timer.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -139651,7 +139651,7 @@
       ]
     },
     {
-      "source": "src/town/func_8009C2D8.c",
+      "source": "src/town/player/motion/step_actor_plus_x_for_timer.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -139711,7 +139711,7 @@
       ]
     },
     {
-      "source": "src/town/func_8009C5E4.c",
+      "source": "src/town/player/start_record_action_countdown.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -139721,7 +139721,7 @@
       ]
     },
     {
-      "source": "src/town/func_8009C648.c",
+      "source": "src/town/player/init_twenty_one_tick_record_action.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -139731,7 +139731,7 @@
       ]
     },
     {
-      "source": "src/town/func_8009C6AC.c",
+      "source": "src/town/player/init_half_turn_motion_action.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -139751,7 +139751,7 @@
       ]
     },
     {
-      "source": "src/town/func_8009C770.c",
+      "source": "src/town/player/init_three_quarter_turn_motion_action.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -139761,7 +139761,7 @@
       ]
     },
     {
-      "source": "src/town/func_8009C7D4.c",
+      "source": "src/town/player/init_quarter_turn_motion_action.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -139771,7 +139771,7 @@
       ]
     },
     {
-      "source": "src/town/func_8009C838.c",
+      "source": "src/town/player/init_object_countdown_action.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -139781,7 +139781,7 @@
       ]
     },
     {
-      "source": "src/town/func_8009C89C.c",
+      "source": "src/town/player/init_positive_y_step_action.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -139791,7 +139791,7 @@
       ]
     },
     {
-      "source": "src/town/func_8009C900.c",
+      "source": "src/town/player/init_negative_x_step_action.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -139801,7 +139801,7 @@
       ]
     },
     {
-      "source": "src/town/func_8009C964.c",
+      "source": "src/town/player/init_positive_x_step_action.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -139811,7 +139811,7 @@
       ]
     },
     {
-      "source": "src/town/func_8009C9C8.c",
+      "source": "src/town/player/init_player_countdown_action.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -139961,7 +139961,7 @@
       ]
     },
     {
-      "source": "src/town/func_8009D18C.c",
+      "source": "src/town/player/initialize_entity_handlers_and_position.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -140011,7 +140011,7 @@
       ]
     },
     {
-      "source": "src/town/func_8009D59C.c",
+      "source": "src/town/player/init_player_halfway_move_action.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -140261,7 +140261,7 @@
       ]
     },
     {
-      "source": "src/town/func_8009F19C.c",
+      "source": "src/town/event/initialize_object_resources_and_state.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -140441,7 +140441,7 @@
       ]
     },
     {
-      "source": "src/town/func_800A20D0.c",
+      "source": "src/town/shop/find_item_by_kind_and_type.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -140531,7 +140531,7 @@
       ]
     },
     {
-      "source": "src/town/func_800A20D0.c",
+      "source": "src/town/shop/find_item_by_kind_and_type.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -141221,7 +141221,7 @@
       ]
     },
     {
-      "source": "src/town/func_800A9410.c",
+      "source": "src/town/player/create_shrinking_white_fade_effect.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -141231,7 +141231,7 @@
       ]
     },
     {
-      "source": "src/town/func_800A948C.c",
+      "source": "src/town/player/fade_effect_and_mark_cleanup.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -141421,7 +141421,7 @@
       ]
     },
     {
-      "source": "src/town/func_800AA698.c",
+      "source": "src/town/menu/resource/retire_object_or_animate_sprite.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -141491,7 +141491,7 @@
       ]
     },
     {
-      "source": "src/town/func_800AA698.c",
+      "source": "src/town/menu/resource/retire_object_or_animate_sprite.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -141681,7 +141681,7 @@
       ]
     },
     {
-      "source": "src/town/func_800AC098.c",
+      "source": "src/town/event/state/set_ultima_egg_pickup_flag.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -141731,7 +141731,7 @@
       ]
     },
     {
-      "source": "src/town/func_80096630.c",
+      "source": "src/town/player/init_flagged_entity_action.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -141901,7 +141901,7 @@
       ]
     },
     {
-      "source": "src/town/func_800ADDFC.c",
+      "source": "src/town/person/state/update_timed_state_transition.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -143061,7 +143061,7 @@
       ]
     },
     {
-      "source": "src/town/func_800B2AB4.c",
+      "source": "src/town/system/create_item_menu_child_object.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -148141,7 +148141,7 @@
       ]
     },
     {
-      "source": "src/town/func_80091B34.c",
+      "source": "src/town/system/apply_bound_adjustments.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -149061,7 +149061,7 @@
       ]
     },
     {
-      "source": "src/town/func_8032CFDC.c",
+      "source": "src/town/scene/event/forward_context_request_to_handler_b.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -149081,7 +149081,7 @@
       ]
     },
     {
-      "source": "src/town/func_8032D07C.c",
+      "source": "src/town/scene/event/forward_context_request_to_handler_c.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -149091,7 +149091,7 @@
       ]
     },
     {
-      "source": "src/town/func_8032D11C.c",
+      "source": "src/town/scene/event/forward_context_request_to_handler_d.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -149101,7 +149101,7 @@
       ]
     },
     {
-      "source": "src/town/func_8032D1BC.c",
+      "source": "src/town/scene/event/forward_context_request_to_handler_e.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -149121,7 +149121,7 @@
       ]
     },
     {
-      "source": "src/town/func_8032D264.c",
+      "source": "src/town/scene/event/forward_context_request_to_handler_f.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -149181,7 +149181,7 @@
       ]
     },
     {
-      "source": "src/town/func_8032D4B4.c",
+      "source": "src/town/scene/event/forward_context_request_to_handler_g.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -150281,7 +150281,7 @@
       ]
     },
     {
-      "source": "src/town/func_804737B0.c",
+      "source": "src/town/scene/town_pair_table_has_first.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -150951,7 +150951,7 @@
       ]
     },
     {
-      "source": "src/town/func_806D4E68.c",
+      "source": "src/town/scene/service/call_scene_service_zero.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -151441,7 +151441,7 @@
       ]
     },
     {
-      "source": "src/town/func_806D4E68.c",
+      "source": "src/town/scene/service/call_scene_service_zero.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -151971,7 +151971,7 @@
       ]
     },
     {
-      "source": "src/town/func_8046A9C8.c",
+      "source": "src/town/scene/get_scene_entry_buffer_a.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -152021,7 +152021,7 @@
       ]
     },
     {
-      "source": "src/town/func_8046AB24.c",
+      "source": "src/town/scene/get_scene_entry_buffer_b.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -152071,7 +152071,7 @@
       ]
     },
     {
-      "source": "src/town/func_8046AC54.c",
+      "source": "src/town/scene/get_scene_entry_buffer_c.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -152701,7 +152701,7 @@
       ]
     },
     {
-      "source": "src/town/func_8046CEF0.c",
+      "source": "src/town/scene/request_scene_rescan_d.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -152731,7 +152731,7 @@
       ]
     },
     {
-      "source": "src/town/func_8046D3E4.c",
+      "source": "src/town/scene/set_scene_handler_value_e.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -152741,7 +152741,7 @@
       ]
     },
     {
-      "source": "src/town/func_8046D474.c",
+      "source": "src/town/scene/get_scene_entry_data_c.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -152751,7 +152751,7 @@
       ]
     },
     {
-      "source": "src/town/func_8046D480.c",
+      "source": "src/town/scene/scene_condition_false_e.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -152851,7 +152851,7 @@
       ]
     },
     {
-      "source": "src/town/func_804737B0.c",
+      "source": "src/town/scene/town_pair_table_has_first.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -153091,7 +153091,7 @@
       ]
     },
     {
-      "source": "src/town/func_8046FBA8.c",
+      "source": "src/town/scene/run_scene_record_service_b.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -153841,7 +153841,7 @@
       ]
     },
     {
-      "source": "src/town/func_80472C44.c",
+      "source": "src/town/scene/request_scene_rescan_c.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -153871,7 +153871,7 @@
       ]
     },
     {
-      "source": "src/town/func_80473138.c",
+      "source": "src/town/scene/set_scene_handler_value_d.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -153881,7 +153881,7 @@
       ]
     },
     {
-      "source": "src/town/func_804731C8.c",
+      "source": "src/town/scene/get_scene_entry_buffer_d.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -154021,7 +154021,7 @@
       ]
     },
     {
-      "source": "src/town/func_804737B0.c",
+      "source": "src/town/scene/town_pair_table_has_first.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -154111,7 +154111,7 @@
       ]
     },
     {
-      "source": "src/town/func_804763B8.c",
+      "source": "src/town/scene/scene_condition_false_b.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -154131,7 +154131,7 @@
       ]
     },
     {
-      "source": "src/town/func_806D4E68.c",
+      "source": "src/town/scene/service/call_scene_service_zero.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -154601,7 +154601,7 @@
       ]
     },
     {
-      "source": "src/town/func_80477268.c",
+      "source": "src/town/scene/scene_condition_false_c.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -154791,7 +154791,7 @@
       ]
     },
     {
-      "source": "src/town/func_80478150.c",
+      "source": "src/town/scene/request_scene_rescan_a.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -154821,7 +154821,7 @@
       ]
     },
     {
-      "source": "src/town/func_80478644.c",
+      "source": "src/town/scene/set_scene_handler_value_b.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -154831,7 +154831,7 @@
       ]
     },
     {
-      "source": "src/town/func_804786D4.c",
+      "source": "src/town/scene/get_scene_entry_data_b.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -154841,7 +154841,7 @@
       ]
     },
     {
-      "source": "src/town/func_804786E0.c",
+      "source": "src/town/scene/scene_condition_false_d.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -154941,7 +154941,7 @@
       ]
     },
     {
-      "source": "src/town/func_804737B0.c",
+      "source": "src/town/scene/town_pair_table_has_first.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -154991,7 +154991,7 @@
       ]
     },
     {
-      "source": "src/town/func_8047AA98.c",
+      "source": "src/town/scene/event/run_event_14_second.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -155001,7 +155001,7 @@
       ]
     },
     {
-      "source": "src/town/func_8047AB38.c",
+      "source": "src/town/scene/event/check_open_end_script_flag_second.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -155011,7 +155011,7 @@
       ]
     },
     {
-      "source": "src/town/func_8047ABB8.c",
+      "source": "src/town/scene/scene_condition_false_b_second.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -155021,7 +155021,7 @@
       ]
     },
     {
-      "source": "src/town/func_8047ABC0.c",
+      "source": "src/town/scene/event/set_script_flag_sbs01_pad14_second.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -155251,7 +155251,7 @@
       ]
     },
     {
-      "source": "src/town/func_8047B818.c",
+      "source": "src/town/scene/event/run_event_400_second.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -155371,7 +155371,7 @@
       ]
     },
     {
-      "source": "src/town/func_8047BA68.c",
+      "source": "src/town/scene/scene_condition_false_c_second.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -155471,7 +155471,7 @@
       ]
     },
     {
-      "source": "src/town/func_8047C484.c",
+      "source": "src/town/scene/is_result_valid.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -155561,7 +155561,7 @@
       ]
     },
     {
-      "source": "src/town/func_8047C950.c",
+      "source": "src/town/scene/request_scene_rescan_b.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -155591,7 +155591,7 @@
       ]
     },
     {
-      "source": "src/town/func_8047CE44.c",
+      "source": "src/town/scene/set_scene_handler_value_c.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -155601,7 +155601,7 @@
       ]
     },
     {
-      "source": "src/town/func_8047CED4.c",
+      "source": "src/town/scene/get_scene_entry_buffer_e.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -155611,7 +155611,7 @@
       ]
     },
     {
-      "source": "src/town/func_8047CEE0.c",
+      "source": "src/town/scene/scene_condition_false_d_second.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -155711,7 +155711,7 @@
       ]
     },
     {
-      "source": "src/town/func_804737B0.c",
+      "source": "src/town/scene/town_pair_table_has_first.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -155941,7 +155941,7 @@
       ]
     },
     {
-      "source": "src/town/func_8047EA14.c",
+      "source": "src/town/scene/check_scene_query_result.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -156091,7 +156091,7 @@
       ]
     },
     {
-      "source": "src/town/func_8047F3D4.c",
+      "source": "src/town/scene/set_scene_handler_value_a.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -156101,7 +156101,7 @@
       ]
     },
     {
-      "source": "src/town/func_8047F464.c",
+      "source": "src/town/scene/get_scene_entry_buffer_f.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -156201,7 +156201,7 @@
       ]
     },
     {
-      "source": "src/town/func_80480130.c",
+      "source": "src/town/scene/get_scene_entry_bytes.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -156221,7 +156221,7 @@
       ]
     },
     {
-      "source": "src/town/func_80480148.c",
+      "source": "src/town/scene/get_scene_entry_data_a.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -156811,7 +156811,7 @@
       ]
     },
     {
-      "source": "src/town/func_80481D68.c",
+      "source": "src/town/scene/set_scene_entry_flag_a.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -157031,7 +157031,7 @@
       ]
     },
     {
-      "source": "src/town/func_804737B0.c",
+      "source": "src/town/scene/town_pair_table_has_first.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -157231,7 +157231,7 @@
       ]
     },
     {
-      "source": "src/town/func_80091B34.c",
+      "source": "src/town/system/apply_bound_adjustments.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -157701,7 +157701,7 @@
       ]
     },
     {
-      "source": "src/town/func_804B8EF0.c",
+      "source": "src/town/scene/call_scene_service_pair_b.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -157931,7 +157931,7 @@
       ]
     },
     {
-      "source": "src/town/func_804B99CC.c",
+      "source": "src/town/scene/set_scene_entry_flag_b.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -158441,7 +158441,7 @@
       ]
     },
     {
-      "source": "src/town/func_804D1968.c",
+      "source": "src/town/scene/set_scene_entry_value_a.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -158461,7 +158461,7 @@
       ]
     },
     {
-      "source": "src/town/func_804D19F8.c",
+      "source": "src/town/scene/get_scene_entry_buffer_g.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -158811,7 +158811,7 @@
       ]
     },
     {
-      "source": "src/town/func_804D8D48.c",
+      "source": "src/town/scene/set_scene_entry_flag_c.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -159061,7 +159061,7 @@
       ]
     },
     {
-      "source": "src/town/func_804737B0.c",
+      "source": "src/town/scene/town_pair_table_has_first.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -159311,7 +159311,7 @@
       ]
     },
     {
-      "source": "src/town/func_804F0D6C.c",
+      "source": "src/town/scene/set_scene_entry_flag_d.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -159361,7 +159361,7 @@
       ]
     },
     {
-      "source": "src/town/func_804F1260.c",
+      "source": "src/town/scene/set_scene_entry_value_b.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -159611,7 +159611,7 @@
       ]
     },
     {
-      "source": "src/town/func_80500784.c",
+      "source": "src/town/scene/check_result_predicate_success.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -159721,7 +159721,7 @@
       ]
     },
     {
-      "source": "src/town/func_80500C50.c",
+      "source": "src/town/scene/set_scene_entry_flag_e.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -159771,7 +159771,7 @@
       ]
     },
     {
-      "source": "src/town/func_80501144.c",
+      "source": "src/town/scene/set_scene_entry_value_c.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -159791,7 +159791,7 @@
       ]
     },
     {
-      "source": "src/town/func_805011D4.c",
+      "source": "src/town/scene/get_scene_entry_buffer_h.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -160171,7 +160171,7 @@
       ]
     },
     {
-      "source": "src/town/func_8050ECF8.c",
+      "source": "src/town/scene/set_scene_entry_flag_f.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -160331,7 +160331,7 @@
       ]
     },
     {
-      "source": "src/town/func_8051E8C0.c",
+      "source": "src/town/scene/store_scene_value_pair.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -160421,7 +160421,7 @@
       ]
     },
     {
-      "source": "src/town/func_8051EB8C.c",
+      "source": "src/town/scene/get_scene_entry_data_d.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -160431,7 +160431,7 @@
       ]
     },
     {
-      "source": "src/town/func_8051EB98.c",
+      "source": "src/town/scene/get_shared_scene_result.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -160501,7 +160501,7 @@
       ]
     },
     {
-      "source": "src/town/func_8051EC9C.c",
+      "source": "src/town/scene/scene_condition_false_f.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -161561,7 +161561,7 @@
       ]
     },
     {
-      "source": "src/town/func_8054F9CC.c",
+      "source": "src/town/scene/scene_condition_false_g.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -161581,7 +161581,7 @@
       ]
     },
     {
-      "source": "src/town/func_8054FA0C.c",
+      "source": "src/town/scene/scene_condition_false_h.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -161911,7 +161911,7 @@
       ]
     },
     {
-      "source": "src/town/func_80550698.c",
+      "source": "src/town/scene/set_scene_entry_flag_g.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -162271,7 +162271,7 @@
       ]
     },
     {
-      "source": "src/town/func_80559718.c",
+      "source": "src/town/scene/has_grid_entry_d.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -162381,7 +162381,7 @@
       ]
     },
     {
-      "source": "src/town/func_80559BE4.c",
+      "source": "src/town/scene/set_scene_entry_flag_h.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -162431,7 +162431,7 @@
       ]
     },
     {
-      "source": "src/town/func_8055A0D8.c",
+      "source": "src/town/scene/set_scene_entry_value_d.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -162451,7 +162451,7 @@
       ]
     },
     {
-      "source": "src/town/func_8055A168.c",
+      "source": "src/town/scene/get_scene_entry_buffer_i.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -162821,7 +162821,7 @@
       ]
     },
     {
-      "source": "src/town/func_80579C98.c",
+      "source": "src/town/scene/set_scene_entry_flag_i.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -162871,7 +162871,7 @@
       ]
     },
     {
-      "source": "src/town/func_8057A18C.c",
+      "source": "src/town/scene/set_scene_entry_value_e.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -162891,7 +162891,7 @@
       ]
     },
     {
-      "source": "src/town/func_8057A21C.c",
+      "source": "src/town/scene/get_scene_entry_buffer_j.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -163891,7 +163891,7 @@
       ]
     },
     {
-      "source": "src/town/func_805A0064.c",
+      "source": "src/town/scene/set_scene_entry_flag_j.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -164701,7 +164701,7 @@
       ]
     },
     {
-      "source": "src/town/func_805D3524.c",
+      "source": "src/town/scene/noop_scene_script_call.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -165291,7 +165291,7 @@
       ]
     },
     {
-      "source": "src/town/func_805D4934.c",
+      "source": "src/town/scene/set_scene_entry_flag_k.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -166061,7 +166061,7 @@
       ]
     },
     {
-      "source": "src/town/func_80602780.c",
+      "source": "src/town/scene/set_scene_entry_flag_l.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -166351,7 +166351,7 @@
       ]
     },
     {
-      "source": "src/town/func_80614E28.c",
+      "source": "src/town/scene/scene_condition_false_a.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -166561,7 +166561,7 @@
       ]
     },
     {
-      "source": "src/town/func_806155F0.c",
+      "source": "src/town/scene/initialize_scene_entry_data_a.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -166991,7 +166991,7 @@
       ]
     },
     {
-      "source": "src/town/func_80616B50.c",
+      "source": "src/town/scene/set_scene_entry_flag_m.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -167541,7 +167541,7 @@
       ]
     },
     {
-      "source": "src/town/func_80632D58.c",
+      "source": "src/town/scene/set_scene_entry_flag_n.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -167721,7 +167721,7 @@
       ]
     },
     {
-      "source": "src/town/func_804737B0.c",
+      "source": "src/town/scene/town_pair_table_has_first.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -167981,7 +167981,7 @@
       ]
     },
     {
-      "source": "src/town/func_80647920.c",
+      "source": "src/town/scene/has_town_grid_entry.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -168091,7 +168091,7 @@
       ]
     },
     {
-      "source": "src/town/func_80647DEC.c",
+      "source": "src/town/scene/set_scene_entry_flag_o.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -168141,7 +168141,7 @@
       ]
     },
     {
-      "source": "src/town/func_806482E0.c",
+      "source": "src/town/scene/set_scene_entry_value_f.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -168341,7 +168341,7 @@
       ]
     },
     {
-      "source": "src/town/func_804737B0.c",
+      "source": "src/town/scene/town_pair_table_has_first.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -168561,7 +168561,7 @@
       ]
     },
     {
-      "source": "src/town/func_8065C040.c",
+      "source": "src/town/scene/initialize_scene_entry_data_b.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -168811,7 +168811,7 @@
       ]
     },
     {
-      "source": "src/town/func_8065CB30.c",
+      "source": "src/town/scene/has_matching_grid_entry.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -168921,7 +168921,7 @@
       ]
     },
     {
-      "source": "src/town/func_8065CFFC.c",
+      "source": "src/town/scene/request_scene_rescan_e.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -168971,7 +168971,7 @@
       ]
     },
     {
-      "source": "src/town/func_8065D4F0.c",
+      "source": "src/town/scene/set_scene_handler_value_f.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -168991,7 +168991,7 @@
       ]
     },
     {
-      "source": "src/town/func_8065D580.c",
+      "source": "src/town/scene/get_scene_entry_data_e.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -169001,7 +169001,7 @@
       ]
     },
     {
-      "source": "src/town/func_8065D58C.c",
+      "source": "src/town/scene/scene_condition_false_i.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -169101,7 +169101,7 @@
       ]
     },
     {
-      "source": "src/town/func_804737B0.c",
+      "source": "src/town/scene/town_pair_table_has_first.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -169741,7 +169741,7 @@
       ]
     },
     {
-      "source": "src/town/func_80680C94.c",
+      "source": "src/town/scene/set_scene_entry_flag_p.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -170001,7 +170001,7 @@
       ]
     },
     {
-      "source": "src/town/func_8069723C.c",
+      "source": "src/town/scene/forward_scene_entry_index_a.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -170021,7 +170021,7 @@
       ]
     },
     {
-      "source": "src/town/func_806972F4.c",
+      "source": "src/town/scene/forward_scene_entry_index_b.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -170041,7 +170041,7 @@
       ]
     },
     {
-      "source": "src/town/func_806973AC.c",
+      "source": "src/town/scene/forward_scene_entry_index_c.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -170081,7 +170081,7 @@
       ]
     },
     {
-      "source": "src/town/func_806974BC.c",
+      "source": "src/town/scene/run_scene_helper_and_get_result.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -170101,7 +170101,7 @@
       ]
     },
     {
-      "source": "src/town/func_80697518.c",
+      "source": "src/town/scene/initialize_scene_entry_data_c.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -170231,7 +170231,7 @@
       ]
     },
     {
-      "source": "src/town/func_80697800.c",
+      "source": "src/town/scene/dispatch_scene_entry_table.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -170281,7 +170281,7 @@
       ]
     },
     {
-      "source": "src/town/func_80697908.c",
+      "source": "src/town/scene/call_scene_service_pair_a.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -170681,7 +170681,7 @@
       ]
     },
     {
-      "source": "src/town/func_80698D64.c",
+      "source": "src/town/scene/set_scene_entry_flag_q.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -170901,7 +170901,7 @@
       ]
     },
     {
-      "source": "src/town/func_804737B0.c",
+      "source": "src/town/scene/town_pair_table_has_first.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -171071,7 +171071,7 @@
       ]
     },
     {
-      "source": "src/town/func_806A973C.c",
+      "source": "src/town/scene/has_grid_entry_c.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -171231,7 +171231,7 @@
       ]
     },
     {
-      "source": "src/town/func_806AA0FC.c",
+      "source": "src/town/scene/set_scene_entry_value_g.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -171251,7 +171251,7 @@
       ]
     },
     {
-      "source": "src/town/func_806AA18C.c",
+      "source": "src/town/scene/get_scene_entry_buffer_k.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -172151,7 +172151,7 @@
       ]
     },
     {
-      "source": "src/town/func_806C746C.c",
+      "source": "src/town/scene/set_scene_entry_flag_r.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -172581,7 +172581,7 @@
       ]
     },
     {
-      "source": "src/town/func_806C9970.c",
+      "source": "src/town/scene/check_event_dispatch_success.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -172761,7 +172761,7 @@
       ]
     },
     {
-      "source": "src/town/func_806CA3C0.c",
+      "source": "src/town/scene/get_scene_entry_buffer.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -173111,7 +173111,7 @@
       ]
     },
     {
-      "source": "src/town/func_806CB96C.c",
+      "source": "src/town/scene/has_grid_entry_e.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -173271,7 +173271,7 @@
       ]
     },
     {
-      "source": "src/town/func_806CC32C.c",
+      "source": "src/town/scene/set_scene_entry_value_h.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -173291,7 +173291,7 @@
       ]
     },
     {
-      "source": "src/town/func_806CC3BC.c",
+      "source": "src/town/scene/get_scene_entry_buffer_l.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -174061,7 +174061,7 @@
       ]
     },
     {
-      "source": "src/town/func_806CF778.c",
+      "source": "src/town/scene/check_run_operation_result_success.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -174171,7 +174171,7 @@
       ]
     },
     {
-      "source": "src/town/func_806CFC44.c",
+      "source": "src/town/scene/set_scene_entry_flag_s.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -174221,7 +174221,7 @@
       ]
     },
     {
-      "source": "src/town/func_806D0138.c",
+      "source": "src/town/scene/set_scene_entry_value_i.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -174241,7 +174241,7 @@
       ]
     },
     {
-      "source": "src/town/func_806D01C8.c",
+      "source": "src/town/scene/get_scene_entry_buffer_m.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -174491,7 +174491,7 @@
       ]
     },
     {
-      "source": "src/town/func_806D16E8.c",
+      "source": "src/town/scene/has_grid_entry.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -174601,7 +174601,7 @@
       ]
     },
     {
-      "source": "src/town/func_806D1BB4.c",
+      "source": "src/town/scene/set_scene_entry_flag_t.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -174651,7 +174651,7 @@
       ]
     },
     {
-      "source": "src/town/func_806D20A8.c",
+      "source": "src/town/scene/set_scene_entry_value_j.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -174671,7 +174671,7 @@
       ]
     },
     {
-      "source": "src/town/func_806D2138.c",
+      "source": "src/town/scene/get_scene_entry_buffer_n.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -175281,7 +175281,7 @@
       ]
     },
     {
-      "source": "src/town/func_806D4E68.c",
+      "source": "src/town/scene/service/call_scene_service_zero.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -175571,7 +175571,7 @@
       ]
     },
     {
-      "source": "src/town/func_806D5AE8.c",
+      "source": "src/town/scene/set_scene_entry_flag_u.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -175871,7 +175871,7 @@
       ]
     },
     {
-      "source": "src/town/func_804737B0.c",
+      "source": "src/town/scene/town_pair_table_has_first.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -176341,7 +176341,7 @@
       ]
     },
     {
-      "source": "src/town/func_806D9494.c",
+      "source": "src/town/scene/set_scene_entry_flag_v.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -176591,7 +176591,7 @@
       ]
     },
     {
-      "source": "src/town/func_804737B0.c",
+      "source": "src/town/scene/town_pair_table_has_first.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -176891,7 +176891,7 @@
       ]
     },
     {
-      "source": "src/town/func_806DBC5C.c",
+      "source": "src/town/scene/request_script_rescan.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -178211,7 +178211,7 @@
       ]
     },
     {
-      "source": "src/town/func_8070F718.c",
+      "source": "src/town/scene/money/test_town_counter_threshold.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -178221,7 +178221,7 @@
       ]
     },
     {
-      "source": "src/town/func_8070F718.c",
+      "source": "src/town/scene/money/test_town_counter_threshold.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -178731,7 +178731,7 @@
       ]
     },
     {
-      "source": "src/town/func_80710D4C.c",
+      "source": "src/town/scene/set_scene_entry_flag_w.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -179001,7 +179001,7 @@
       ]
     },
     {
-      "source": "src/town/func_804737B0.c",
+      "source": "src/town/scene/town_pair_table_has_first.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -179921,7 +179921,7 @@
       ]
     },
     {
-      "source": "src/town/func_8074D440.c",
+      "source": "src/town/scene/set_scene_entry_flag_x.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -180131,7 +180131,7 @@
       ]
     },
     {
-      "source": "src/town/func_80091B34.c",
+      "source": "src/town/system/apply_bound_adjustments.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -180211,7 +180211,7 @@
       ]
     },
     {
-      "source": "src/town/func_80761C08.c",
+      "source": "src/town/scene/forward_selected_entry_values.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -180491,7 +180491,7 @@
       ]
     },
     {
-      "source": "src/town/func_8076289C.c",
+      "source": "src/town/scene/set_scene_entry_flag_y.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -180671,7 +180671,7 @@
       ]
     },
     {
-      "source": "src/town/func_804737B0.c",
+      "source": "src/town/scene/town_pair_table_has_first.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -180951,7 +180951,7 @@
       ]
     },
     {
-      "source": "src/town/func_80770C8C.c",
+      "source": "src/town/scene/set_scene_entry_flag_z.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -181351,7 +181351,7 @@
       ]
     },
     {
-      "source": "src/town/func_807753F4.c",
+      "source": "src/town/scene/set_scene_entry_flag_aa.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -181751,7 +181751,7 @@
       ]
     },
     {
-      "source": "src/town/func_80777BF4.c",
+      "source": "src/town/scene/set_scene_entry_flag_ab.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -182581,7 +182581,7 @@
       ]
     },
     {
-      "source": "src/town/func_80785CF0.c",
+      "source": "src/town/scene/set_scene_entry_flag_ac.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -182881,7 +182881,7 @@
       ]
     },
     {
-      "source": "src/town/func_8079A84C.c",
+      "source": "src/town/scene/has_grid_entry_b.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -183041,7 +183041,7 @@
       ]
     },
     {
-      "source": "src/town/func_8079B20C.c",
+      "source": "src/town/scene/set_scene_entry_value_k.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -183061,7 +183061,7 @@
       ]
     },
     {
-      "source": "src/town/func_8079B29C.c",
+      "source": "src/town/scene/get_scene_entry_buffer_o.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -184681,7 +184681,7 @@
       ]
     },
     {
-      "source": "src/town/func_80874E18.c",
+      "source": "src/town/devkit/record_devkit_input_and_advance_slot.c",
       "recipe": {
         "cfg": "2.6.3",
         "row_asflags": "--aspsx-version=2.40"
@@ -188511,7 +188511,7 @@
       ]
     },
     {
-      "source": "src/town/func_80956E64.c",
+      "source": "src/town/system/noop_user_data_object.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""

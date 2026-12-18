@@ -42,7 +42,7 @@
     },
     {
       "row": "town/func_807619A4",
-      "tu": "src/town/func_80091B34.c",
+      "tu": "src/town/system/apply_bound_adjustments.c",
       "home": "town/func_80091B34",
       "foff": "0x6E19A4",
       "vma": "0x800161A4",
@@ -693,7 +693,7 @@
     },
     {
       "row": "town/func_80763190",
-      "tu": "src/town/func_804737B0.c",
+      "tu": "src/town/scene/town_pair_table_has_first.c",
       "home": "town/func_804737B0",
       "foff": "0x6E3190",
       "vma": "0x80017990",

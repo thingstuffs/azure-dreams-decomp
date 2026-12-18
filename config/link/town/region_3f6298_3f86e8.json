@@ -9,7 +9,7 @@
   "entries": [
     {
       "row": "town/func_804763E4",
-      "tu": "src/town/func_806D4E68.c",
+      "tu": "src/town/scene/service/call_scene_service_zero.c",
       "home": "town/func_806D4E68",
       "foff": "0x3F63E4",
       "vma": "0x800173e4",

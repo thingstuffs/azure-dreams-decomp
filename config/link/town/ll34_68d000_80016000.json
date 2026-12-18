@@ -97,7 +97,7 @@
     },
     {
       "row": "town/func_8070F718",
-      "tu": "src/town/func_8070F718.c",
+      "tu": "src/town/scene/money/test_town_counter_threshold.c",
       "home": "town/func_8070F718",
       "foff": "0x68F718",
       "vma": "0x80018718",
@@ -105,7 +105,7 @@
     },
     {
       "row": "town/func_8070F740",
-      "tu": "src/town/func_8070F718.c",
+      "tu": "src/town/scene/money/test_town_counter_threshold.c",
       "home": "town/func_8070F718",
       "foff": "0x68F740",
       "vma": "0x80018740",
@@ -1022,7 +1022,7 @@
     },
     {
       "row": "town/func_807118EC",
-      "tu": "src/town/func_804737B0.c",
+      "tu": "src/town/scene/town_pair_table_has_first.c",
       "home": "town/func_804737B0",
       "foff": "0x6918EC",
       "vma": "0x8001a8ec",

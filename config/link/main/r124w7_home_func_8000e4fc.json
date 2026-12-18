@@ -9,7 +9,7 @@
     {
       "row": "main/func_8000E4FC",
       "home": "main/func_8000E4FC",
-      "tu": "src/main/func_8000E4FC.c",
+      "tu": "src/frontend/libcard/state/card_boot_take_hardware_status.c",
       "foff": "0x25e4fc",
       "vma": "0x800214fc",
       "size": 60,

@@ -59,7 +59,7 @@
     {
       "row": "town/func_80874E18",
       "home": "town/func_80874E18",
-      "tu": "src/town/func_80874E18.c",
+      "tu": "src/town/devkit/record_devkit_input_and_advance_slot.c",
       "foff": "0x7F4E18",
       "vma": "0x80700E18",
       "size": 308,

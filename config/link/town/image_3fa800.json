@@ -36,7 +36,7 @@
     },
     {
       "row": "town/func_803DABE4",
-      "tu": "src/town/func_806D4E68.c",
+      "tu": "src/town/scene/service/call_scene_service_zero.c",
       "home": "town/func_806D4E68",
       "foff": "0x3FABE4",
       "vma": "0x800173E4",
@@ -386,7 +386,7 @@
     },
     {
       "row": "town/func_8047D244",
-      "tu": "src/town/func_804737B0.c",
+      "tu": "src/town/scene/town_pair_table_has_first.c",
       "home": "town/func_804737B0",
       "foff": "0x3FD244",
       "vma": "0x80019A44",

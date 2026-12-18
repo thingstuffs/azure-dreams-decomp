@@ -2,7 +2,7 @@
   "module": "dungeon_floor_generate",
   "data_row": {
     "id": "dungeon/D_80283000",
-    "source": "src/dungeon/D_80283000.c",
+    "source": "src/dungeon/level/choose_random_region_feature_jump_table.c",
     "symbol": "D_80016000",
     "foff": 2764800,
     "vma": 2147573760,

@@ -19,7 +19,7 @@
     {
       "row": "town/func_804686F8",
       "home": "town/func_806D4E68",
-      "tu": "src/town/func_806D4E68.c",
+      "tu": "src/town/scene/service/call_scene_service_zero.c",
       "foff": "0x3e86f8",
       "vma": "0x800196f8",
       "size": 56,

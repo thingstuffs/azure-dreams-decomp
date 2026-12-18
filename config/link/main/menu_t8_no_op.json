@@ -10,7 +10,7 @@
     {
       "row": "main/func_7FDD1968",
       "home": "main/func_8000E904",
-      "tu": "src/main/func_8000E904.c",
+      "tu": "src/frontend/card/no_op_card_stub.c",
       "foff": "0x21968",
       "vma": "0x800888c8",
       "size": 8,

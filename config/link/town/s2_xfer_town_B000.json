@@ -118,7 +118,7 @@
     },
     {
       "row": "town/func_80091B34",
-      "tu": "src/town/func_80091B34.c",
+      "tu": "src/town/system/apply_bound_adjustments.c",
       "home": "town/func_80091B34",
       "foff": "0x11b34",
       "vma": "0x8008f294",
@@ -229,7 +229,7 @@
     },
     {
       "row": "town/func_80095648",
-      "tu": "src/town/func_8009576C.c",
+      "tu": "src/town/player/update_actor_movement_with_radial_effects.c",
       "home": "town/func_8009576C",
       "foff": "0x15648",
       "vma": "0x80092da8",
@@ -258,7 +258,7 @@
     },
     {
       "row": "town/func_8009576C",
-      "tu": "src/town/func_8009576C.c",
+      "tu": "src/town/player/update_actor_movement_with_radial_effects.c",
       "home": "town/func_8009576C",
       "foff": "0x1576C",
       "vma": "0x80092ecc",
@@ -274,7 +274,7 @@
     },
     {
       "row": "town/func_80096630",
-      "tu": "src/town/func_80096630.c",
+      "tu": "src/town/player/init_flagged_entity_action.c",
       "home": "town/func_80096630",
       "foff": "0x16630",
       "vma": "0x80093d90",
@@ -354,7 +354,7 @@
     },
     {
       "row": "town/func_80096A78",
-      "tu": "src/town/func_80096630.c",
+      "tu": "src/town/player/init_flagged_entity_action.c",
       "home": "town/func_80096630",
       "foff": "0x16A78",
       "vma": "0x800941d8",
@@ -372,7 +372,7 @@
     },
     {
       "row": "town/func_80096BD0",
-      "tu": "src/town/func_80096BD0.c",
+      "tu": "src/town/player/initialize_action_object_type_six.c",
       "home": "town/func_80096BD0",
       "foff": "0x16BD0",
       "vma": "0x80094330",
@@ -380,7 +380,7 @@
     },
     {
       "row": "town/func_80096C18",
-      "tu": "src/town/func_80096C18.c",
+      "tu": "src/town/player/initialize_action_object.c",
       "home": "town/func_80096C18",
       "foff": "0x16C18",
       "vma": "0x80094378",
@@ -396,7 +396,7 @@
     },
     {
       "row": "town/func_80096D14",
-      "tu": "src/town/func_80096BD0.c",
+      "tu": "src/town/player/initialize_action_object_type_six.c",
       "home": "town/func_80096BD0",
       "foff": "0x16D14",
       "vma": "0x80094474",
@@ -414,7 +414,7 @@
     },
     {
       "row": "town/func_80096DBC",
-      "tu": "src/town/func_80096C18.c",
+      "tu": "src/town/player/initialize_action_object.c",
       "home": "town/func_80096C18",
       "foff": "0x16DBC",
       "vma": "0x8009451c",
@@ -450,7 +450,7 @@
     },
     {
       "row": "town/func_80096F00",
-      "tu": "src/town/func_80096C18.c",
+      "tu": "src/town/player/initialize_action_object.c",
       "home": "town/func_80096C18",
       "foff": "0x16F00",
       "vma": "0x80094660",
@@ -487,7 +487,7 @@
     },
     {
       "row": "town/func_80097014",
-      "tu": "src/town/func_80097014.c",
+      "tu": "src/town/player/init_timed_dispatch_action.c",
       "home": "town/func_80097014",
       "foff": "0x17014",
       "vma": "0x80094774",
@@ -495,7 +495,7 @@
     },
     {
       "row": "town/func_80097134",
-      "tu": "src/town/func_80097014.c",
+      "tu": "src/town/player/init_timed_dispatch_action.c",
       "home": "town/func_80097014",
       "foff": "0x17134",
       "vma": "0x80094894",
@@ -736,7 +736,7 @@
     },
     {
       "row": "town/func_8009B710",
-      "tu": "src/town/func_8009B710.c",
+      "tu": "src/town/player/init_twenty_one_tick_target_action.c",
       "home": "town/func_8009B710",
       "foff": "0x1B710",
       "vma": "0x80098e70",
@@ -744,7 +744,7 @@
     },
     {
       "row": "town/func_8009B760",
-      "tu": "src/town/func_8009B710.c",
+      "tu": "src/town/player/init_twenty_one_tick_target_action.c",
       "home": "town/func_8009B710",
       "foff": "0x1B760",
       "vma": "0x80098ec0",
@@ -771,7 +771,7 @@
     },
     {
       "row": "town/func_8009BB34",
-      "tu": "src/town/func_8009BB34.c",
+      "tu": "src/town/player/init_four_tick_target_action.c",
       "home": "town/func_8009BB34",
       "foff": "0x1BB34",
       "vma": "0x80099294",
@@ -779,7 +779,7 @@
     },
     {
       "row": "town/func_8009BC30",
-      "tu": "src/town/func_8009BB34.c",
+      "tu": "src/town/player/init_four_tick_target_action.c",
       "home": "town/func_8009BB34",
       "foff": "0x1BC30",
       "vma": "0x80099390",
@@ -1092,7 +1092,7 @@
     },
     {
       "row": "town/func_800A1480",
-      "tu": "src/town/func_800A20D0.c",
+      "tu": "src/town/shop/find_item_by_kind_and_type.c",
       "home": "town/func_800A20D0",
       "foff": "0x21480",
       "vma": "0x8009ebe0",
@@ -1123,7 +1123,7 @@
     },
     {
       "row": "town/func_800A20D0",
-      "tu": "src/town/func_800A20D0.c",
+      "tu": "src/town/shop/find_item_by_kind_and_type.c",
       "home": "town/func_800A20D0",
       "foff": "0x220D0",
       "vma": "0x8009f830",
@@ -1156,7 +1156,7 @@
     },
     {
       "row": "town/func_800AA3B4",
-      "tu": "src/town/func_800AA698.c",
+      "tu": "src/town/menu/resource/retire_object_or_animate_sprite.c",
       "home": "town/func_800AA698",
       "foff": "0x2A3B4",
       "vma": "0x800a7b14",
@@ -1243,7 +1243,7 @@
     },
     {
       "row": "town/func_800AA698",
-      "tu": "src/town/func_800AA698.c",
+      "tu": "src/town/menu/resource/retire_object_or_animate_sprite.c",
       "home": "town/func_800AA698",
       "foff": "0x2A698",
       "vma": "0x800a7df8",
@@ -1251,7 +1251,7 @@
     },
     {
       "row": "town/func_800AD2F8",
-      "tu": "src/town/func_80096630.c",
+      "tu": "src/town/player/init_flagged_entity_action.c",
       "home": "town/func_80096630",
       "foff": "0x2D2F8",
       "vma": "0x800aaa58",
@@ -1286,7 +1286,7 @@
     {
       "row": "town/func_800B2AB4",
       "home": "town/func_800B2AB4",
-      "tu": "src/town/func_800B2AB4.c",
+      "tu": "src/town/system/create_item_menu_child_object.c",
       "foff": "0x00032AB4",
       "vma": "0x800B0214",
       "size": 192

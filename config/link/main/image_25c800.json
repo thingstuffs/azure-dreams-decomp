@@ -202,7 +202,7 @@
     },
     {
       "row": "main/func_8000E904",
-      "tu": "src/main/func_8000E904.c",
+      "tu": "src/frontend/card/no_op_card_stub.c",
       "home": "main/func_8000E904",
       "foff": "0x25E904",
       "vma": "0x80021904",
