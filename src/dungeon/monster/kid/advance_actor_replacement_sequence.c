@@ -108,7 +108,7 @@ void advance_actor_replacement_sequence(ActorRecord *state, ObjectPosition *posi
         Control_CD(0x15, read_stream_cue_start_offset(), NULL);
         kid_effect_load_done = 0;
         Control_CD(0xFF, set_byte_one, &kid_effect_load_done);
-        select_nearby_target_and_initialize_slot((s32)(((u8 *)actor - 0x20)), position, 8, 0x300);
+        select_nearby_target_and_initialize_slot(NODE_HEADER(actor), position, 8, 0x300);
         state->action_timer = 0x10U;
         state->action_phase = (u8) (state->action_phase + 1);
     case 3:

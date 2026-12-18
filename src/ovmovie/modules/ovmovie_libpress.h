@@ -8,7 +8,6 @@ extern u8 movie_iq_luma_bytes[];
 extern u8 movie_iq_chroma_bytes[];
 extern u8 movie_coefficient_table_header;
 extern u8 movie_coefficient_table_bytes;
-extern u8 D_80180000[];
 extern s32 movie_decoder_option_format;
 extern s32 movie_decoder_input_sync_label;
 extern s32 movie_decoder_output_sync_label;

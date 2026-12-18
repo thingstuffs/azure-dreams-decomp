@@ -36,6 +36,9 @@ u8 *reset_event_entry_and_get_resource(void);
 
 extern s8 D_8001ED72;
 extern s8 D_8001F092;
-extern s32 D_800CA0D4;
+struct ObjectPosition;
+struct SpriteFrameState;
+struct TownObjectRecord;
+void D_800CA0D4(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 
 #endif

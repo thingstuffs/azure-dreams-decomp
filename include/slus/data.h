@@ -59,7 +59,6 @@ typedef struct MessageAdvanceBytes {
 extern MessageAdvanceBytes message_advance_lookup_bytes;
 
 extern u8 audio_init_hook_data[ ];
-extern short D_800847F6[ 8 ];
 extern s32 sound_mode_four_pending_state[ 3 ];
 extern int sequence_tempo_step[ 4 ];
 extern u32 creature_default_name_pointers[ 3 ];

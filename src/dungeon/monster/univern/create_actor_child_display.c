@@ -25,7 +25,6 @@ void *spawn_univern_actor(s32 kind, s32 part_byte_24, s32 part_byte_25, s32 copy
     s16 saved_byte_25;
     u16 saved_part_byte_24;
     ActorRecord *object;
-    ActorRecord *child_slot;
     ActorRecord *stable_object;
     s32 kind_copy;
     SpriteFrameState *part;
@@ -92,7 +91,6 @@ void *spawn_univern_actor(s32 kind, s32 part_byte_24, s32 part_byte_25, s32 copy
 
         initialize_actor_sprite_and_animation(root, copy, part, (s16)kind_copy);
 
-        child_slot = stable_object;
         outer_index = 0;
         stable_object->action_id = 0xFF;
         stable_object->route_room = -1;
@@ -106,18 +104,14 @@ void *spawn_univern_actor(s32 kind, s32 part_byte_24, s32 part_byte_25, s32 copy
         do {
 
             allocated = allocate_list_node(0x112, &scene_object_list_anchor.next);
-            child_slot->unk_A4.address = allocated;
+            stable_object->unk_A4.child_nodes[outer_index] = allocated;
             if (allocated != 0) {
                 s32 item_index;
-                register ActorRecord *slot_base;
-                u8 *direction_table;
                 s32 more_items;
 
                 saved_kind = (s32)NODE_BODY(allocated);
                 ((BlockSpriteBody *)saved_kind)->entry_count = 1;
                 item_index = 0;
-                slot_base = child_slot;
-                direction_table = univern_slot_a_direction_frames + 0x50;
                 do {
                     BlockSpriteBody *block;
                     SpriteFrameState *item;
@@ -133,15 +127,15 @@ void *spawn_univern_actor(s32 kind, s32 part_byte_24, s32 part_byte_25, s32 copy
                     item->tpage_abr = 0x20;
                     item->color.word = 0x00808080;
                     item->animation_resource = part_value;
-                    child_root = slot_base->unk_A4.address;
+                    child_root = stable_object->unk_A4.child_nodes[outer_index];
                     height_or_entry = 0;
                     child_root->update_callback = advance_block_sprite_entries;
                     frame_slot = &item->frameTable;
-                    *frame_slot = direction_table;
+                    *frame_slot = univern_slot_a_direction_frames + 0x50;
                     direction_index = ((view_facing_angle_alias +
                         object->facing + 0x100) >> 9) & 7;
                     select_sprite_entry(item,
-                        *(u8 *)((uptr)direction_index + (uptr)direction_table), height_or_entry);
+                        (univern_slot_a_direction_frames + 0x50)[direction_index], height_or_entry);
                     item_index++;
                     block->source_id = 1;
                     set_animation_child_source(part, draw_sprite_effect_quads, 1);
@@ -149,7 +143,6 @@ void *spawn_univern_actor(s32 kind, s32 part_byte_24, s32 part_byte_25, s32 copy
                     block->owner_flags = &root->flags;
                 } while (more_items);
             }
-            child_slot = (ActorRecord *)((u8 *)child_slot + 4);
 
             outer_index++;
             if (outer_index >= stable_object->unk_9E) {

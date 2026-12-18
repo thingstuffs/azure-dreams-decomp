@@ -1601,7 +1601,7 @@ void restore_zu_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFrame
             0);
 
         tracked_entity = ((s32)g_dungeon_status.pending_display_owner);
-        if (tracked_entity == (s32)((u8 *)entity - 0x20)) {
+        if (tracked_entity == (s32)NODE_HEADER(entity)) {
             g_dungeon_status.pending_display_owner = tracked_entity & 0x7FFFFFFF;
         }
         action->unk_8C.handler = update_zu_behavior;

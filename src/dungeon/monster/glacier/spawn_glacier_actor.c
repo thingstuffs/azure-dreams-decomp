@@ -39,8 +39,7 @@ void *spawn_glacier_actor(s16 flags, s16 kind_id, s16 variant, s32 spawn_value)
     if (object != 0) {
         void *handler;
 
-        result = object;
-        result = (ActorRecord *)((u8 *)result + 0x20);
+        result = NODE_BODY(object);
         object->update_callback = update_glacier_actor;
         result->species = MONSTER_GLACIER;
         register_node(object, project_sprite_chain);

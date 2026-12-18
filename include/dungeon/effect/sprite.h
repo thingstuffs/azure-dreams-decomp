@@ -528,14 +528,14 @@ extern u8 owner_positioned_sprite_offset_ellipse_parameters[12];
 
 s32 create_offset_color_effect(ColorCyclingShrinkEffect *source_effect, ObjectPosition *source_data, s16 offset);
 void *create_phase_colored_effect(ColorCyclingShrinkEffect *owner, ObjectPosition *source_coords, s32 phase_index, s32 effect_param);
-extern u8 D_80024088[];
+void D_80024088(OffsetColorEffectBody *);
 extern u8 D_800241CC[];
-extern u8 D_80024BB0[];
-extern u8 D_80024F4C[];
+void D_80024BB0(PhaseColoredOrbitBody *, ObjectPosition *, SpriteFrameState *);
+void D_80024F4C(ColorCyclingShrinkEffect *, ObjectPosition *, SpriteFrameState *);
 extern u8 radial_sequence_ellipse_parameters[];
 extern u8 radial_sequence_sprite_commands[];
 extern s16 radial_emitter_target_height;
-extern u8 D_800D7A78[];
+void D_800D7A78(RadialEffectState *);
 
 extern SpriteSourceEntry D_800263F8[];
 extern LinkedSpriteSource linked_object_chain_sprite_sources[];

@@ -75,8 +75,8 @@ extern u8 D_80089634[];
 extern u8 D_800D0C58[];
 extern u8 D_800D20F4[];
 
-extern s32 D_800A549C;
-extern s32 D_800A54FC;
+void D_800A549C(struct MapSecondaryCallbackState *);
+void D_800A54FC(struct MapSecondaryCallbackState *);
 
 void init_player_spun_object(TownObjectRecord *object, ObjectPosition *render_data, SpriteFrameState *sprite);
 #endif

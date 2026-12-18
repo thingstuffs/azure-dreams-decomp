@@ -48,7 +48,7 @@ s32 select_nearby_target_and_start_action(ActorRecord *action_state, ObjectPosit
     neighbor = probe_directional_neighbor(actor, actor_pos_arg->tile_x, actor_pos_arg->tile_y,
         scan_angle(direction));
     if (neighbor != NULL) {
-        if (neighbor == ((u8 *)dungeon_actor_ring_anchor)) {
+        if (neighbor == dungeon_actor_ring_anchor) {
             reference_found = 1;
         } else {
             neighbor_flags = neighbor->flags14;

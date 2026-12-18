@@ -10,7 +10,6 @@
 
 /* arg2 in update_scale_effect_and_advance */
 
-extern u8 D_800A79F0[12];
 
 /* Functions defined in this translation unit. */
 void initialize_neutral_primitive(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *primitive);

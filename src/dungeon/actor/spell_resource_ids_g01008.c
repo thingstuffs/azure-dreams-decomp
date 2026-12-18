@@ -45,7 +45,7 @@ s16 resolve_alternate_spell_id(s32 tile_index)
     tile = spell_resource_ids + (s16)tile_index;
     tile_code = *tile;
 
-    if (*(*(u8 **)(((u8 *)dungeon_actor_ring_anchor) + 0x4C) + 1) != 0) {
+    if (dungeon_actor_ring_anchor->weapon->kind != 0) {
         if (tile_code == 0x32) {
             return 7;
         }

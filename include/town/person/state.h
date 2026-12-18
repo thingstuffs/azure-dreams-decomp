@@ -130,7 +130,7 @@ void update_person_global_state(TownObjectRecord *object, s32 call_arg, ObjectPo
 
 void step_heading_turn_sequence_reversed(TownObjectRecord *sequence);
 
-extern u8 D_800CDA6C[];
+void D_800CDA6C(struct TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 extern s32 flag_bits_reset_heading_entries[];
 extern s32 update_after_flag_clear_heading_entries[];
 extern s32 actor_state_switch_heading_entries[];
@@ -144,7 +144,7 @@ extern s32 entity_action_state_heading_entries[];
 extern u16 D_80100D62;
 
 extern s8 D_80082710;
-extern u8 D_800CBFAC[];
+void D_800CBFAC(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 extern TownIndexedHandler person_flag_state_callbacks[];
 extern TownIndexedHandler person_state_callbacks[];
 

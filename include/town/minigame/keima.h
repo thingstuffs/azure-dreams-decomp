@@ -146,7 +146,6 @@ void remove_completed_race_track_object(KeimaExitState *effect);
 
 extern u8 path_actor_direction_frames[];
 extern u8 keima_sprite_callback[];
-extern u8 D_80083220[];
 extern u8 race_track_step_format[];
 extern u8 race_track_ticket_label[];
 extern u8 race_track_payout_grid_heading_message[];

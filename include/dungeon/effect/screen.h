@@ -120,7 +120,7 @@ void draw_transformed_sprite_parts(void *position, void *context, unsigned long 
 extern u8 screen_ellipse_effect_sprite_commands[9];
 extern u8 screen_transition_compressed_image[];
 
-extern u8 D_800243C4[9];
+void D_800243C4(ScreenTransitionEffectBody *, ObjectPosition *, struct SpriteFrameState *);
 extern u8 dungeon_shield_damage_suffix_text[];
 extern u8 item_target_selector_sprite_commands[];
 extern u16 menu_effect_cached_selection;

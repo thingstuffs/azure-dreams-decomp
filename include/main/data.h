@@ -23,8 +23,9 @@ void D_800261C0(void *object_data);
 struct Object_800128C8;
 /* Installed address of card_boot_poll_status_and_dismiss_dialog. */
 void D_800261F0(struct Object_800128C8 *record_data);
-extern s32 D_800263C0[ ];
-extern s32 D_8002644C[ ];
+void D_800263C0(struct CardSlotMenuState *);
+struct CardSaveMenuBody;
+void D_8002644C(struct CardSaveMenuBody *);
 
 struct CardChooserBody;
 void D_800274D8(struct CardChooserBody *menu);
@@ -113,7 +114,6 @@ extern u8 card_dev_low_blocks_bottom_message[ ];
 extern u8 card_dev_remaining_saves_suffix_text[ ];
 extern short card_dev_save_title_template[ ];
 extern u8 D_80402F04[ ];
-extern u8 D_80405AB4[ ];
 struct CardSaveOperationBody;
 /* Installed address of finish_save_slot_check. */
 void D_80405CB8(struct CardSaveOperationBody *operation);
@@ -168,9 +168,6 @@ extern s32 dev_card_hw_done_event;
 extern s32 dev_card_hw_error_event;
 extern s32 dev_card_hw_timeout_event;
 extern s32 dev_card_hw_new_event;
-extern s32 D_804094E8_2[ 4 ];
-extern s32 D_804094E8_3[ 4 ];
-extern s32 D_804094E8_4[ 4 ];
 extern s32 D_804094EC_2[ ];
 extern s32 card_stable_slot_state[ ];
 extern s32 card_debounced_channel_flags[ ];

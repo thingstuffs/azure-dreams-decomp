@@ -62,11 +62,11 @@ void *register_item_object_in_free_slot(void *target, void *ptr1, void *ptr2, s1
         global_object = primary_actor_record;
         flags = global_object->flags1C;
         *(u32 *)&held_item_record = 0;
-        *(s32 *)((u8 *)global_object + 0x124) = 0;
+        ((PlayerRecord *)global_object)->unk_124 = 0;
         global_object->flags1C = flags & 0xFFEFFFFF;
     } else {
 
-        found = get_bounded_stride_index((unsigned long)*(void **)(((u8 *)dungeon_actor_ring_anchor) + 0xF0),
+        found = get_bounded_stride_index((unsigned long)((PlayerRecord *)dungeon_actor_ring_anchor)->selected_floor_entry,
                                          (unsigned long)dungeon_ground_items, 4, 0x40);
         if (found >= 0) {
             positions = dungeon_ground_item_positions;

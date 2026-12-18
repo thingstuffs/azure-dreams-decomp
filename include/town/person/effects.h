@@ -5,7 +5,10 @@
 
 void spawn_person_radial_effects(void *source);
 
-extern u8 D_800CC524;
+struct ObjectPosition;
+struct SpriteFrameState;
+struct TownObjectRecord;
+void D_800CC524(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 extern s32 timeout_effect_heading_entries[];
 extern s32 selfi_magic_fade_heading_entries[];
 typedef struct {

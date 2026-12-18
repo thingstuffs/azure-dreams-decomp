@@ -43,7 +43,6 @@ extern u8 carried_object_response_script[];
 extern u8 D_8006C8F7[];
 extern u8 D_8006C982[];
 extern u8 D_8006C9E4[];
-extern u8 D_800C25C0[];
 extern void *D_80100E38[];
 
 /* Functions defined in this translation unit. */

@@ -13,7 +13,7 @@ s16 find_flagged_tile_entry(ActorRecord *body, ObjectPosition *unused, SpriteFra
         sprite->tile_x,
         sprite->tile_y,
         lookup_context->ground_height);
-    *(s16 *)((u8 *)body + 0x100) = entry_index;
+    ((PlayerRecord *)body)->trap_index = entry_index;
 
     if (entry_index < 0) {
         failed = 1;
@@ -21,7 +21,7 @@ s16 find_flagged_tile_entry(ActorRecord *body, ObjectPosition *unused, SpriteFra
         if (floor_objects[entry_index].flags & 0x80) {
             failed = 0;
         } else {
-            *(s16 *)((u8 *)body + 0x100) = -1;
+            ((PlayerRecord *)body)->trap_index = -1;
             failed = 1;
         }
     }

@@ -52,7 +52,6 @@ typedef struct ShopWindow {
 extern SpritePartTexture shop_window_sprite_commands[];
 extern FrameNode shop_cursor_template;
 extern SpritePartTexture shop_row_highlight_commands[];
-extern s32 D_800B0824[];
 extern char shop_price_suffix_text[];
 void initialize_shop_parts(ItemMenuDisplayLinks *owner, ItemMenuDisplayBlock *display, ItemMenuDisplayPosition *position);
 

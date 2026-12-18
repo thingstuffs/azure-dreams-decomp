@@ -27,9 +27,7 @@ void *spawn_kraken(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
     s32 left;
     s32 right;
     s16 held_flags;
-    ActorRecord *current;
-    ActorRecord *base;
-    void *child_obj;
+    ObjectNodeHeader *child_obj;
     SpriteFrameState *elem;
     s32 count;
     register s32 i;
@@ -94,11 +92,10 @@ void *spawn_kraken(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
         actor->unk_9E = 1;
         actor->action_state_flags = flags | 0x4000;
 
-        current = actor;
         count = 0;
         do {
             child_obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
-            current->unk_A4.address = child_obj;
+            actor->unk_A4.child_nodes[count] = child_obj;
             if (child_obj != 0) {
                 BlockSpriteBody *child;
 
@@ -106,7 +103,6 @@ void *spawn_kraken(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
 
                 child->entry_count = 1;
                 i = 0;
-                base = current;
 
                 while (i < child->entry_count) {
                     elem = &child->entries[i];
@@ -120,7 +116,7 @@ void *spawn_kraken(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
 
                     elem->clut = ((s16)(part_b->clut)) - 128;
                     elem->color.word = ((u32)(0x00C0C0C0));
-                    ((ObjectNodeHeader *)base->unk_A4.address)->update_callback = advance_block_sprite_entries;
+                    actor->unk_A4.child_nodes[count]->update_callback = advance_block_sprite_entries;
 
                     select_sprite_entry(elem, 39, 0);
 
@@ -130,7 +126,6 @@ void *spawn_kraken(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
                     child->owner_flags = &obj->flags;
                 }
             }
-            current = (ActorRecord *)((u8 *)current + 4);
             count++;
         } while (count < actor->unk_9E);
         try_move_actor_to_valid_position(actor, part_a, part_b, work);

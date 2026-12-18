@@ -168,7 +168,7 @@ extern char timed_round_finish_label[16];
 extern u8 falling_timed_object_hit_scale_x_table[];
 extern u8 falling_timed_object_hit_scale_y_table[];
 extern u8 D_805266D8[];
-extern u8 D_8052BC80[16];
+void D_8052BC80(FallingSceneLabel *);
 extern u8 D_8053013C[];
 
 extern u8 rising_effect_split_negative_velocity_y_sprite_source[];

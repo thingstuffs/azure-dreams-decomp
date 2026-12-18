@@ -4,7 +4,8 @@
 #include "common.h"
 
 extern const u8 D_8001606C[];
-extern const u8 D_800160C0[];
+struct TownObjectSet;
+s32 D_800160C0(struct TownObjectSet *, s32, s32);
 extern const u8 D_800160F8[];
 extern const u8 D_80016124[];
 extern const u8 D_800173AC[];

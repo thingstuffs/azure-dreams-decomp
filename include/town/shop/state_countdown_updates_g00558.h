@@ -10,7 +10,6 @@
 
 
 extern s32 find_nearest_unflagged_record_result(s32 record_set, ObjectPosition *target);
-extern s32 D_8009ED7C;
 extern u8 D_80100B3B;
 
 

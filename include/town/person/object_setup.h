@@ -26,7 +26,7 @@ void initialize_record_from_table_index(TownObjectRecord *object, ObjectPosition
 
 void initialize_person_resources(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *state);
 
-extern u8 D_800C9AD4[];
+void D_800C9AD4(struct TownObjectRecord *, ObjectPosition *, struct SpriteFrameState *);
 extern s32 person_resource_state_handlers[];
 extern s32 person_resource_heading_entries[];
 extern s32 reaction_movement_heading_entries[];

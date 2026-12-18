@@ -1359,7 +1359,7 @@ void update_block_value_reaction(ActorRecord *state, ObjectPosition *motion, Spr
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, action->tile_x, action->tile_y);
-        if (((s32)g_dungeon_status.pending_display_owner) == ((u8 *)entity - 0x20)) {
+        if (g_dungeon_status.pending_display_owner == NODE_HEADER(entity)) {
             g_dungeon_status.pending_display_owner = ((s32)g_dungeon_status.pending_display_owner) & 0x7FFFFFFF;
         }
         next_script = dispatch_actor_turn_and_motion;

@@ -189,7 +189,7 @@ extern ActorActionHandler ghosh_callbacks[256];
 
 struct GhoshSideSpriteBody;
 void D_8016E300(struct GhoshSideSpriteBody *body, ObjectPosition *position);
-extern u8 D_8016EEBC[];
+s32 D_8016EEBC(void);
 void D_80171CC0(GhoshTrailFade *fade, ObjectPosition *position);
 void D_80171E60(GhoshTrailFade *fade, ObjectPosition *position);
 struct GhoshOverheadBurstBody;

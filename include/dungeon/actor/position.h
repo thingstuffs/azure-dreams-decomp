@@ -68,7 +68,7 @@ void update_attached_effect_position(ActorStatusPanel *object, ObjectPosition *p
 /* update_position_history_and_shading.c */
 void update_position_history_and_shading(struct ActorTrailWork *obj, ObjectPosition *coords_out, SpriteFrameState *rgb);
 
-extern u8 D_800D20D8[];
-extern u8 D_800D4158;
+void D_800D20D8(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
+void D_800D4158(ActorRecord *, ObjectPosition *, SpriteFrameState *);
 
 #endif

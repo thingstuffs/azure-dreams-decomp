@@ -30,11 +30,15 @@ extern u8 D_805301F0[];
 
 extern u8 offset_seed_effect_frames[];
 extern s32 D_802843EC[];
-extern u8 D_8052EA14[];
-extern u8 D_8052EDB8[];
-extern u8 D_8052FA64[];
-extern u8 D_8052FD0C[];
-extern u8 D_8052FD60[];
+struct RisingScorePanel;
+void D_8052EA14(struct RisingScorePanel *, struct ObjectPosition *, struct SpriteFrameState *);
+struct TownScoreCounterView;
+void D_8052EDB8(struct TownScoreCounterView *);
+void D_8052FA64(void *, ObjectPosition *, SpriteFrameState *);
+struct RisingScoreTextDisplay;
+void D_8052FD0C(struct RisingScoreTextDisplay *);
+struct RisingScoreTextDisplay;
+void D_8052FD60(struct RisingScoreTextDisplay *);
 
 extern MovieListNode town_scene_movie_callback_node;
 

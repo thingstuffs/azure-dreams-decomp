@@ -33,7 +33,7 @@ s32 apply_return_magic_item(ActorRecord *entity, DungeonItemEntry *event, s16 ta
     if (target_type == 0xD) {
         return resolve_item_attack(event, target_record);
     }
-    if ((void *)entity == ((u8 *)dungeon_actor_ring_anchor)) {
+    if (entity == dungeon_actor_ring_anchor) {
         ((PlayerRecord *)entity)->pending_item_action = event;
         begin_mode_selected_item_action(entity, ((&view_reference_entity)), ((&reference_tile_object)), 0);
         return 0;

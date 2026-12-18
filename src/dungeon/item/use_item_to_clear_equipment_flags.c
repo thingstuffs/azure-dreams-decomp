@@ -33,7 +33,7 @@ s32 use_item_to_clear_equipment_flags(ActorRecord *target, DungeonItemEntry *ite
         return resolve_item_attack(item, use_context);
     }
 
-    if (target == ((u8 *)dungeon_actor_ring_anchor)) {
+    if (target == dungeon_actor_ring_anchor) {
         ((PlayerRecord *)target)->pending_item_action = item;
         begin_mode_selected_item_action(target, ((&view_reference_entity)), ((&reference_tile_object)), target);
         return 0;
@@ -59,7 +59,7 @@ s32 use_item_to_clear_equipment_flags(ActorRecord *target, DungeonItemEntry *ite
         clear_slots_of_type(target, STATUS_CURSE);
 
         uncursed = 0;
-        equipment = *(DungeonItemEntry **)(((u8 *)dungeon_actor_ring_anchor) + 0x4C);
+        equipment = dungeon_actor_ring_anchor->weapon;
         if (equipment->kind != 0 && (equipment->flags & 0x40) != 0) {
             equipment->flags &= 0xBF;
             message_buf = get_unused_text_buffer();

@@ -44,9 +44,7 @@ void *update_actor_action_controller(s16 mode, s16 value_24, s16 value_25, s16 v
     s32 left;
     s32 right;
     s16 saved_mode;
-    ActorRecord *current;
-    ActorRecord *base;
-    void *child_obj;
+    ObjectNodeHeader *child_obj;
     SpriteFrameState *elem;
     s32 count;
     register s32 i;
@@ -111,11 +109,10 @@ void *update_actor_action_controller(s16 mode, s16 value_24, s16 value_25, s16 v
         actor->unk_9E = 1;
         actor->action_state_flags = flags | 0x4000;
 
-        current = actor;
         count = 0;
         do {
             child_obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
-            current->unk_A4.address = child_obj;
+            actor->unk_A4.child_nodes[count] = child_obj;
             if (child_obj != 0) {
                 BlockSpriteBody *child;
 
@@ -123,7 +120,6 @@ void *update_actor_action_controller(s16 mode, s16 value_24, s16 value_25, s16 v
 
                 child->entry_count = 1;
                 i = 0;
-                base = current;
 
                 while (i < child->entry_count) {
                     elem = &child->entries[i];
@@ -137,7 +133,7 @@ void *update_actor_action_controller(s16 mode, s16 value_24, s16 value_25, s16 v
 
                     elem->clut = part_b->clut - 128;
                     elem->color.word = ((u32)(0x00C0C0C0));
-                    ((ObjectNodeHeader *)base->unk_A4.address)->update_callback = child_object_update_address;
+                    actor->unk_A4.child_nodes[count]->update_callback = child_object_update_address;
 
                     select_sprite_entry(elem, 39, 0);
 
@@ -147,7 +143,6 @@ void *update_actor_action_controller(s16 mode, s16 value_24, s16 value_25, s16 v
                     child->owner_flags = &obj->flags;
                 }
             }
-            current = (ActorRecord *)((u8 *)current + 4);
             count++;
         } while (count < actor->unk_9E);
         try_move_actor_to_valid_position(actor, part_a, part_b, work);

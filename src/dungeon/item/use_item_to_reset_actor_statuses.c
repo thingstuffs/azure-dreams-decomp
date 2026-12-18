@@ -27,7 +27,7 @@ s32 use_item_to_reset_actor_statuses(ActorRecord *actor, DungeonItemEntry *cause
     register void *msg_arg;
     DungeonGlobalStatus *counters;
     s32 slot;
-    if (actor == (((u8 *)dungeon_actor_ring_anchor))) {
+    if (actor == dungeon_actor_ring_anchor) {
         ((PlayerRecord *)actor)->pending_item_action = cause;
         begin_deferred_item_action(actor, ((&view_reference_entity)), ((&reference_tile_object)), actor);
         return 0;

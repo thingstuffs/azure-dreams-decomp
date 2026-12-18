@@ -156,8 +156,10 @@ void advance_multi_form_turn_path(ActorRecord *actor, ObjectPosition *unused, Sp
 void start_actor_attack(ActorRecord *action_state, ObjectPosition *check_arg, SpriteFrameState *sprite, ActorRecord *entity);
 
 extern u8 D_80175DC0;
-extern u8 D_8016E450[];
-extern u8 D_8016E4A4[];
+struct RadialEffectSegmentBody;
+s32 D_8016E450(struct RadialEffectSegmentBody *, struct ObjectPosition *, struct SpriteFrameState *);
+struct RibbonSegmentBody;
+void D_8016E4A4(struct RibbonSegmentBody *);
 extern u8 beldo_final_form_spell_direction_frames[];
 extern u8 beldo_variant_form_hurt_direction_frames[];
 extern u8 beldo_mid_form_hurt_direction_frames[];

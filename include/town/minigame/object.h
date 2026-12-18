@@ -199,7 +199,7 @@ extern u8 spawn_controller_actor_frames[];
 
 extern u8 minigame_display_callback_a[];
 extern u8 spawn_survival_label[];
-extern u8 D_80024B48[];
-extern u8 D_80026748[];
+void D_80024B48(MoleActorBody *, ObjectPosition *, SpriteFrameState *);
+void D_80026748(void *, ObjectPosition *, SpriteFrameState *);
 
 #endif

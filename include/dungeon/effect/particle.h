@@ -412,12 +412,12 @@ extern SpritePartTexture moving_effect_sprite_command;
 extern SpritePartCommand palette_transition_trail_commands[];
 extern s16 D_8002992C;
 extern s32 D_8010AC34;
-extern u8 D_801654F0[];
-extern u8 D_80167C74[];
-extern u8 D_80164DA4[];
+void D_80167C74(TargetedRibbonBody *, ObjectPosition *, SpriteFrameState *);
+struct FadeEffect;
+void D_80164DA4(struct FadeEffect *, ObjectPosition *);
 extern u8 D_80166914[];
 extern u8 D_80025308[];
-extern u8 D_80165580;
+void D_80165580(void *, ObjectPosition *, SpriteFrameState *);
 extern u8 tint_particle_display_a_source[16];
 extern u8 tint_particle_display_b_source[16];
 

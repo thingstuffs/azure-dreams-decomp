@@ -147,11 +147,11 @@ void init_person_slot_81(TownObjectRecord *object, ObjectPosition *unused_positi
 
 extern s32 D_800D61F8[];
 
-extern s32 D_800C283C[];
-extern u8 D_800C7CF0[];
-extern s32 D_800C7E70;
-extern u8 D_800C9F58[];
-extern u8 D_800CA020[];
+void D_800C283C(TownObjectRecord *);
+void D_800C7CF0(TownObjectRecord *, ObjectPosition *, struct SpriteFrameState *);
+void D_800C7E70(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
+void D_800C9F58(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
+void D_800CA020(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 extern TownIndexedHandler reaction_action_handlers[];
 
 void randomize_person_color(TownObjectRecord *object, TownObjectRecord *context, ObjectPosition *position, SpriteFrameState *sprite);

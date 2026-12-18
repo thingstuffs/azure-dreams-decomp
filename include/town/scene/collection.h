@@ -159,9 +159,12 @@ extern s16 slot_machine_payout_multipliers[];
 extern s16 slot_machine_payout_digits[];
 extern RECT collection_center_vram_rect_template;
 
-extern u8 D_8052B054[];
+struct BettingScoreSprite;
+void D_8052B054(struct BettingScoreSprite *, ObjectPosition *);
 extern u8 D_8052B1EC[];
-extern u8 D_8052D770[];
-extern u8 D_8052DC78[];
+struct SlotPayoutBody;
+void D_8052D770(struct SlotPayoutBody *, ObjectPosition *, struct SpriteFrameState *);
+struct MinigameImageAnimationObject;
+void D_8052DC78(struct MinigameImageAnimationObject *);
 
 #endif

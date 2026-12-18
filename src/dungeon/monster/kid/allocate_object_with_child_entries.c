@@ -23,7 +23,6 @@ void *spawn_kid(s32 kind, s32 part_byte_24, s32 part_byte_25, s32 copy_value)
     s16 saved_part_byte_25;
     u16 saved_part_byte_24;
     ActorRecord *object;
-    ActorRecord *slot_base;
     ActorRecord *stable_object;
     s32 kind_copy;
     SpriteFrameState *part;
@@ -91,7 +90,6 @@ void *spawn_kid(s32 kind, s32 part_byte_24, s32 part_byte_25, s32 copy_value)
 
         initialize_actor_sprite_and_animation(root, copy, part, (s16)kind_copy);
 
-        slot_base = stable_object;
         outer_index = 0;
         stable_object->action_id = 0xFF;
         stable_object->route_room = -1;
@@ -105,18 +103,14 @@ void *spawn_kid(s32 kind, s32 part_byte_24, s32 part_byte_25, s32 copy_value)
         do {
 
             allocated = allocate_list_node(0x112, &scene_object_list_anchor.next);
-            slot_base->unk_A4.address = allocated;
+            stable_object->unk_A4.child_nodes[outer_index] = allocated;
             if (allocated != 0) {
                 s32 item_index;
-                register ActorRecord *outer_base;
-                u8 *direction_table;
                 s32 more_items;
 
                 saved_kind = (s32)NODE_BODY(allocated);
                 ((BlockSpriteBody *)saved_kind)->entry_count = 1;
                 item_index = 0;
-                outer_base = slot_base;
-                direction_table = kid_slot_d_direction_frames + 0x28;
                 do {
                     BlockSpriteBody *block;
                     SpriteFrameState *item;
@@ -132,15 +126,15 @@ void *spawn_kid(s32 kind, s32 part_byte_24, s32 part_byte_25, s32 copy_value)
                     item->tpage_abr = 0x20;
                     item->color.word = 0x00808080;
                     item->animation_resource = part_value;
-                    outer_child = outer_base->unk_A4.address;
+                    outer_child = stable_object->unk_A4.child_nodes[outer_index];
                     height_or_entry = 0;
                     outer_child->update_callback = child_object_update_address;
                     frame_slot = &item->frameTable;
-                    *frame_slot = direction_table;
+                    *frame_slot = kid_slot_d_direction_frames + 0x28;
                     direction_index = ((view_facing_angle_alias +
                         object->facing + 0x100) >> 9) & 7;
                     select_sprite_entry(item,
-                        *(u8 *)((uptr)direction_index + (uptr)direction_table), height_or_entry);
+                        (kid_slot_d_direction_frames + 0x28)[direction_index], height_or_entry);
                     item_index++;
                     block->source_id = 1;
                     set_animation_child_source(part, child_texture_entries, 1);
@@ -148,7 +142,6 @@ void *spawn_kid(s32 kind, s32 part_byte_24, s32 part_byte_25, s32 copy_value)
                     block->owner_flags = &root->flags;
                 } while (more_items);
             }
-            slot_base = (ActorRecord *)((u8 *)slot_base + 4);
 
             outer_index++;
             if (outer_index >= stable_object->unk_9E) {

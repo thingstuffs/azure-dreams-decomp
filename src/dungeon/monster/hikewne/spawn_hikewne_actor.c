@@ -38,8 +38,7 @@ void *spawn_hikewne_actor(s16 mask, s16 value_at_24, s16 value_at_25, s32 value_
     actor = 0;
     object = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (object != 0) {
-        actor = object;
-        actor = (ActorRecord *)((u8 *)actor + 0x20);
+        actor = NODE_BODY(object);
         object->update_callback = update_entity_movement_and_ground;
         actor->species = MONSTER_HIKEWNE;
         register_node(object, project_sprite_chain);

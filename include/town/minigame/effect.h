@@ -61,7 +61,8 @@ extern u8 *D_800D0080[];
 extern SpriteSourceEntry randomized_trail_particle_frames[];
 
 extern s32 transition_mode_sources[];
-extern u8 D_800268DC[];
-extern u8 D_80026B00[];
+void D_800268DC(void *, ObjectPosition *, struct SpriteFrameState *);
+struct BriefRandomParticleBody;
+void D_80026B00(struct BriefRandomParticleBody *, ObjectPosition *);
 
 #endif

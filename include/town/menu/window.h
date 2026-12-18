@@ -163,7 +163,6 @@ extern void *monster_status_window;
 extern func_800A0C74_S_8009E3D4_0 *active_item_view;
 extern s32 storage_window_handle;
 extern u8 D_80010000[];
-extern u8 T_80010000[];
 
 void func_800C65C8(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 void initialize_scene_slot_12_context(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);

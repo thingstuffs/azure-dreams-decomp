@@ -30,8 +30,10 @@ extern s32 offset_sprite_object_source;
 extern s32 short_countdown_heading_entries[];
 extern s32 long_countdown_heading_entries[];
 
-extern s32 D_80026E3C;
-extern s32 D_80027164;
+struct AlternatingShadeBody;
+void D_80026E3C(struct AlternatingShadeBody *, s32, struct SpriteFrameState *);
+struct OffsetSpritePulseBody;
+void D_80027164(struct OffsetSpritePulseBody *, ObjectPosition *, struct SpriteFrameState *);
 
 void *create_offset_sprite_object_with_z(s16 pos_x, s16 pos_y, s16 pos_z, ActorRecord *source);
 

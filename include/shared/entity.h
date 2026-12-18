@@ -274,6 +274,7 @@ typedef struct ActorRecord {
         ActorScratchHalves halves;
         unsigned char bytes[4];
         void *address; /* kraken links its child ObjectNodeHeader through this scratch slot */
+        struct ObjectNodeHeader *child_nodes[1]; /* the child node a spawner allocates and keeps here, indexed by its loop below unk_9E, which kid, univern and kraken set to 1. Flame keeps three from this word on, over unk_A8 and unk_AC; those are not read through this member */
         unsigned char *byte_address; /* byte-addressed callback scratch pointer */
     } unk_A4; /* callback scratch with word/halfword/byte views */
     /* 0x0A8 */ short unk_A8; /* action scratch: a halfword (saved species, tile coordinate, move or fade ticks) in the 65 units

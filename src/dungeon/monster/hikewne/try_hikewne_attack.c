@@ -68,7 +68,7 @@ s32 try_hikewne_attack(ActorRecord *action, ObjectPosition *effect, SpriteFrameS
         return -1;
     }
 
-    apply_camera_offset_and_select_target((u8 *)actor - 0x20, effect, 8, 0x300);
+    apply_camera_offset_and_select_target(NODE_HEADER(actor), effect, 8, 0x300);
 
     if (try_claim_dungeon_action_slot(actor) != 0) {
         return -1;

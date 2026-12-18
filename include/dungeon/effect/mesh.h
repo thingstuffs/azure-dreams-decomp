@@ -304,7 +304,7 @@ extern s32 D_8002548C;
 extern SpritePartCommand arc_trail_part_commands[7];
 
 extern SpritePartCommand player_trail_sprite_commands[];
-extern u8 D_80025940[];
+void D_80025940(InterpolatedLineBody *);
 
 void func_80025508(PlacedEffectSpellBody *, ObjectPosition *);
 

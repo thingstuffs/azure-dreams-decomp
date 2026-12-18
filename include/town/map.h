@@ -447,8 +447,8 @@ typedef struct {
     s32 value[5];
 } TownFiveWords;
 
-extern u8 D_8008BC58[];
-extern u8 D_8008BED8[];
+void D_8008BC58(TownMapBody *, ObjectPosition *, SpriteFrameState *);
+void D_8008BED8(TownMapBody *);
 extern TownFiveWords building_pair_indices;
 
 extern SpriteSourceEntry town_burst_particle_sprite_sources[];

@@ -8,8 +8,6 @@
 #include "shared/dungeon_effect_views.h"
 
 extern ObjectNodeHeader *allocate_list_node(s32, ObjectNodeHeader **);
-extern u8 D_800A34E0[];
-extern u8 D_800A3508[];
 
 void *create_scattered_motion_object(ObjectPosition *source_data, s32 initial_value);
 

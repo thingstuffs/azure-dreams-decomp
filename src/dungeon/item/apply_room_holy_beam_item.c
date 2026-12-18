@@ -45,7 +45,7 @@ s32 apply_room_holy_beam_item(ActorRecord *target, DungeonItemEntry *item, s16 a
         return resolve_item_attack(item, action_param);
     }
 
-    if (target == ((u8 *)dungeon_actor_ring_anchor)) {
+    if (target == dungeon_actor_ring_anchor) {
         ((PlayerRecord *)target)->pending_item_action = item;
         begin_mode_selected_item_action(target, ((&view_reference_entity)), ((&reference_tile_object)), target);
         return 0;
