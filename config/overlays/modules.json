@@ -17258,25 +17258,15 @@
         },
         {
           "symbol": "D_800A5D5C",
-          "kind": "data",
+          "kind": "function",
           "vma": 2148162908,
-          "foff": 787964,
-          "view_bytes": 4,
-          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "map": "dungeon_resident",
-          "evidence": "docs/evidence/dungeon_engine_dungeon_util.imports.json"
+          "basis": "code address: D_800A5D5C is declared as the routine entry linked at this address (config/names.tsv); formerly an address-only data view"
         },
         {
           "symbol": "D_800A6B70",
-          "kind": "data",
+          "kind": "function",
           "vma": 2148166512,
-          "foff": 791568,
-          "view_bytes": 4,
-          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "map": "dungeon_resident",
-          "evidence": "docs/evidence/dungeon_engine_dungeon_util.imports.json"
+          "basis": "code address: D_800A6B70 is declared as the routine entry linked at this address (config/names.tsv); formerly an address-only data view"
         },
         {
           "symbol": "func_800B06F0",
@@ -27940,14 +27930,9 @@
         },
         {
           "symbol": "D_80089AA0",
-          "kind": "data",
+          "kind": "function",
           "vma": 2148047520,
-          "foff": 672576,
-          "view_bytes": 1,
-          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "map": "xfer_dungeon_A3000",
-          "evidence": "docs/evidence/dungeon_dungeon_setup.imports.json"
+          "basis": "code address: D_80089AA0 is declared as the routine entry linked at this address (config/names.tsv); formerly an address-only data view"
         },
         {
           "symbol": "D_800C7B38",
@@ -33821,14 +33806,9 @@
         },
         {
           "symbol": "D_800A5AF0",
-          "kind": "data",
+          "kind": "function",
           "vma": 2148162288,
-          "foff": 787344,
-          "view_bytes": 12,
-          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "map": "xfer_dungeon_A3000",
-          "evidence": "docs/evidence/dungeon_floor_spawns.imports.json"
+          "basis": "code address: D_800A5AF0 is declared as the routine entry linked at this address (config/names.tsv); formerly an address-only data view"
         },
         {
           "symbol": "D_800DDC9C",
@@ -44755,14 +44735,9 @@
         },
         {
           "symbol": "D_80024264",
-          "kind": "data",
+          "kind": "function",
           "vma": 2147631716,
-          "foff": 25946724,
-          "view_bytes": 1,
-          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "map": "native_bank_native_ovl_7e765800_map",
-          "evidence": "docs/evidence/dungeon_ovl_7e765800.imports.json"
+          "basis": "code address: D_80024264 is declared as the routine entry linked at this address (config/names.tsv); formerly an address-only data view"
         },
         {
           "symbol": "D_80024C78",
@@ -45156,14 +45131,9 @@
         },
         {
           "symbol": "D_80024288",
-          "kind": "data",
+          "kind": "function",
           "vma": 2147631752,
-          "foff": 26462856,
-          "view_bytes": 1,
-          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "map": "native_bank_native_switch_193c800_map",
-          "evidence": "docs/evidence/dungeon_ovl_193c848.imports.json"
+          "basis": "code address: D_80024288 is declared as the routine entry linked at this address (config/names.tsv); formerly an address-only data view"
         },
         {
           "symbol": "D_80024F74",
@@ -45700,14 +45670,9 @@
       "imports": [
         {
           "symbol": "D_800240F0",
-          "kind": "data",
+          "kind": "function",
           "vma": 2147631344,
-          "foff": 26659056,
-          "view_bytes": 1,
-          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "map": "native_bank_img_196c8f0_800240f0",
-          "evidence": "docs/evidence/dungeon_ovl_7e6b7800.imports.json"
+          "basis": "code address: D_800240F0 is declared as the routine entry linked at this address (config/names.tsv); formerly an address-only data view"
         },
         {
           "symbol": "D_8002455C",
@@ -45722,14 +45687,9 @@
         },
         {
           "symbol": "D_80024918",
-          "kind": "data",
+          "kind": "function",
           "vma": 2147633432,
-          "foff": 26661144,
-          "view_bytes": 1,
-          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "map": "native_bank_img_196c8f0_800240f0",
-          "evidence": "docs/evidence/dungeon_ovl_7e6b7800.imports.json"
+          "basis": "code address: D_80024918 is declared as the routine entry linked at this address (config/names.tsv); formerly an address-only data view"
         },
         {
           "symbol": "D_8006CCD8",
@@ -46072,36 +46032,21 @@
       "imports": [
         {
           "symbol": "D_80024670",
-          "kind": "data",
+          "kind": "function",
           "vma": 2147632752,
-          "foff": 26488432,
-          "view_bytes": 1,
-          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "map": "native_bank_img_1942998_80024198",
-          "evidence": "docs/evidence/dungeon_ovl_7e6e1800.imports.json"
+          "basis": "code address: D_80024670 is declared as the routine entry linked at this address (config/names.tsv); formerly an address-only data view"
         },
         {
           "symbol": "D_800246C4",
-          "kind": "data",
+          "kind": "function",
           "vma": 2147632836,
-          "foff": 26488516,
-          "view_bytes": 1,
-          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "map": "native_bank_img_1942998_80024198",
-          "evidence": "docs/evidence/dungeon_ovl_7e6e1800.imports.json"
+          "basis": "code address: D_800246C4 is declared as the routine entry linked at this address (config/names.tsv); formerly an address-only data view"
         },
         {
           "symbol": "D_800249FC",
-          "kind": "data",
+          "kind": "function",
           "vma": 2147633660,
-          "foff": 26489340,
-          "view_bytes": 1,
-          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "map": "native_bank_img_1942998_80024198",
-          "evidence": "docs/evidence/dungeon_ovl_7e6e1800.imports.json"
+          "basis": "code address: D_800249FC is declared as the routine entry linked at this address (config/names.tsv); formerly an address-only data view"
         },
         {
           "symbol": "D_80024C0C",
@@ -47044,36 +46989,21 @@
         },
         {
           "symbol": "D_800241E4",
-          "kind": "data",
+          "kind": "function",
           "vma": 2147631588,
-          "foff": 26438116,
-          "view_bytes": 1,
-          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "map": "native_bank_native_ovl_1936800_map",
-          "evidence": "docs/evidence/dungeon_ovl_1936800.imports.json"
+          "basis": "code address: D_800241E4 is declared as the routine entry linked at this address (config/names.tsv); formerly an address-only data view"
         },
         {
           "symbol": "D_8002441C",
-          "kind": "data",
+          "kind": "function",
           "vma": 2147632156,
-          "foff": 26438684,
-          "view_bytes": 1,
-          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "map": "native_bank_native_ovl_1936800_map",
-          "evidence": "docs/evidence/dungeon_ovl_1936800.imports.json"
+          "basis": "code address: D_8002441C is declared as the routine entry linked at this address (config/names.tsv); formerly an address-only data view"
         },
         {
           "symbol": "D_8002457C",
-          "kind": "data",
+          "kind": "function",
           "vma": 2147632508,
-          "foff": 26439036,
-          "view_bytes": 1,
-          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "map": "native_bank_native_ovl_1936800_map",
-          "evidence": "docs/evidence/dungeon_ovl_1936800.imports.json"
+          "basis": "code address: D_8002457C is declared as the routine entry linked at this address (config/names.tsv); formerly an address-only data view"
         },
         {
           "symbol": "D_80024C0C",
@@ -47088,14 +47018,9 @@
         },
         {
           "symbol": "D_80025094",
-          "kind": "data",
+          "kind": "function",
           "vma": 2147635348,
-          "foff": 26441876,
-          "view_bytes": 1,
-          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "map": "native_bank_native_ovl_1936800_map",
-          "evidence": "docs/evidence/dungeon_ovl_1936800.imports.json"
+          "basis": "code address: D_80025094 is declared as the routine entry linked at this address (config/names.tsv); formerly an address-only data view"
         },
         {
           "symbol": "D_80025B10",
@@ -50899,14 +50824,9 @@
         },
         {
           "symbol": "D_8014CA98",
-          "kind": "data",
+          "kind": "function",
           "vma": 2148846232,
-          "foff": 12432024,
-          "view_bytes": 1,
-          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "map": "native_resource_14_slot_6",
-          "evidence": "docs/evidence/dungeon_ovl_bdb094.imports.json"
+          "basis": "code address: D_8014CA98 is declared as the routine entry linked at this address (config/names.tsv); formerly an address-only data view"
         },
         {
           "symbol": "D_8014CE9C",
@@ -76640,11 +76560,9 @@
         },
         {
           "symbol": "D_800A3B1C",
-          "kind": "data",
+          "kind": "function",
           "vma": 2148154140,
-          "foff": 156604,
-          "view_bytes": 6,
-          "owner": "retail_asset:town:xfer_town_B000"
+          "basis": "code address: D_800A3B1C is declared as the routine entry linked at this address (config/names.tsv); formerly an address-only data view"
         },
         {
           "symbol": "D_800D0C40",
@@ -77686,11 +77604,9 @@
         },
         {
           "symbol": "D_800BC290",
-          "kind": "data",
+          "kind": "function",
           "vma": 2148254352,
-          "foff": 256816,
-          "view_bytes": 8,
-          "owner": "retail_asset:town:xfer_town_B000"
+          "basis": "code address: D_800BC290 is declared as the routine entry linked at this address (config/names.tsv); formerly an address-only data view"
         },
         {
           "symbol": "D_80111FB0",
@@ -84083,11 +83999,9 @@
       "imports": [
         {
           "symbol": "D_800C7604",
-          "kind": "data",
+          "kind": "function",
           "vma": 2148300292,
-          "foff": 302756,
-          "view_bytes": 6,
-          "owner": "retail_asset:town:xfer_town_B000"
+          "basis": "code address: D_800C7604 is declared as the routine entry linked at this address (config/names.tsv); formerly an address-only data view"
         },
         {
           "symbol": "D_800C78A8",
@@ -87580,11 +87494,9 @@
         },
         {
           "symbol": "D_800A6684",
-          "kind": "data",
+          "kind": "function",
           "vma": 2148165252,
-          "foff": 167716,
-          "view_bytes": 6,
-          "owner": "retail_asset:town:xfer_town_B000"
+          "basis": "code address: D_800A6684 is declared as the routine entry linked at this address (config/names.tsv); formerly an address-only data view"
         },
         {
           "symbol": "D_800D0C60",
@@ -91574,12 +91486,9 @@
       "imports": [
         {
           "symbol": "D_800345B8",
-          "kind": "runtime_data",
+          "kind": "function",
           "vma": 2147698104,
-          "view_bytes": 4,
-          "owner": "resident_runtime:slus",
-          "evidence": "docs/evidence/town_initialize_object_resources_g01178.imports.json",
-          "declaration": "include/town/person/object/initialize_object_resources_g01178.h"
+          "basis": "code address: D_800345B8 is declared as the routine entry linked at this address (config/names.tsv); formerly an address-only runtime_data view"
         },
         {
           "symbol": "D_80082660",
@@ -93566,19 +93475,15 @@
         },
         {
           "symbol": "D_8009C4E8",
-          "kind": "data",
+          "kind": "function",
           "vma": 2148123880,
-          "foff": 126344,
-          "view_bytes": 6,
-          "owner": "retail_asset:town:xfer_town_B000"
+          "basis": "code address: D_8009C4E8 is declared as the routine entry linked at this address (config/names.tsv); formerly an address-only data view"
         },
         {
           "symbol": "D_8009C5D8",
-          "kind": "data",
+          "kind": "function",
           "vma": 2148124120,
-          "foff": 126584,
-          "view_bytes": 6,
-          "owner": "retail_asset:town:xfer_town_B000"
+          "basis": "code address: D_8009C5D8 is declared as the routine entry linked at this address (config/names.tsv); formerly an address-only data view"
         },
         {
           "symbol": "D_800D06C8",
@@ -94194,19 +94099,15 @@
         },
         {
           "symbol": "D_8009EE9C",
-          "kind": "data",
+          "kind": "function",
           "vma": 2148134556,
-          "foff": 137020,
-          "view_bytes": 6,
-          "owner": "retail_asset:town:xfer_town_B000"
+          "basis": "code address: D_8009EE9C is declared as the routine entry linked at this address (config/names.tsv); formerly an address-only data view"
         },
         {
           "symbol": "D_8009EF88",
-          "kind": "data",
+          "kind": "function",
           "vma": 2148134792,
-          "foff": 137256,
-          "view_bytes": 4,
-          "owner": "retail_asset:town:xfer_town_B000"
+          "basis": "code address: D_8009EF88 is declared as the routine entry linked at this address (config/names.tsv); formerly an address-only data view"
         },
         {
           "symbol": "D_8009F2A8",
@@ -96028,11 +95929,9 @@
         },
         {
           "symbol": "D_8008C304",
-          "kind": "data",
+          "kind": "function",
           "vma": 2148057860,
-          "foff": 60324,
-          "view_bytes": 6,
-          "owner": "retail_asset:town:xfer_town_B000"
+          "basis": "code address: D_8008C304 is declared as the routine entry linked at this address (config/names.tsv); formerly an address-only data view"
         },
         {
           "symbol": "D_800CFCA8",
@@ -96290,11 +96189,9 @@
         },
         {
           "symbol": "D_8009BC44",
-          "kind": "data",
+          "kind": "function",
           "vma": 2148121668,
-          "foff": 124132,
-          "view_bytes": 4,
-          "owner": "retail_asset:town:xfer_town_B000"
+          "basis": "code address: D_8009BC44 is declared as the routine entry linked at this address (config/names.tsv); formerly an address-only data view"
         },
         {
           "symbol": "D_800CFCB4",
@@ -96814,11 +96711,9 @@
         },
         {
           "symbol": "D_800AF96C",
-          "kind": "data",
+          "kind": "function",
           "vma": 2148202860,
-          "foff": 205324,
-          "view_bytes": 6,
-          "owner": "retail_asset:town:xfer_town_B000"
+          "basis": "code address: D_800AF96C is declared as the routine entry linked at this address (config/names.tsv); formerly an address-only data view"
         },
         {
           "symbol": "D_800AFD00",

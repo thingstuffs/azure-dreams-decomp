@@ -17,7 +17,7 @@
 #include "shared/dungeon_item_entries.h"
 #include "town/scene/list_setup.h"
 
-extern void *D_8009BC44;
+void D_8009BC44(struct TownObjectRecord *, struct MovingCollider *, struct ObjectPosition *, struct SpriteFrameState *);
 
 /* The queue shifts whole aligned words and fills each item byte separately. */
 typedef struct QueuedTownItem {

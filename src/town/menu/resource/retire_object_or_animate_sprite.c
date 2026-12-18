@@ -7,6 +7,7 @@
 #include "shared/object_node.h"
 #include "town.h"
 #include "town/menu.h"
+#include "engine/node.h"
 
 
 /* Unlinks and marks an object on a nonzero bounds classification; otherwise advances its sprite animation. */

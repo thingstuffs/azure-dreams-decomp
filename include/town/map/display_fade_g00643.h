@@ -38,7 +38,7 @@ void create_positioned_callback_object(SignedPair16 *position, void *callback, v
 extern u8 banner_sprite_commands[8];
 extern TownBannerPositions text_banner_entry_positions;
 extern TownBannerPositions minigame_banner_entry_positions;
-extern u8 D_800BC290[8];
+void D_800BC290(struct TimedColorFadeObject *, s32, SpriteFrameState *);
 
 
 #endif

@@ -1,4 +1,3 @@
-#include "dungeon/monster/golem/spawn_api.h"
 #include "dungeon/system/random.h"
 #include "dungeon/monster/golem.h"
 #include "shared/monster_ids.h"

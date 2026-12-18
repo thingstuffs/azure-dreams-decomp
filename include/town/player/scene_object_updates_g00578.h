@@ -31,7 +31,7 @@ typedef struct {
 typedef void (*EntityCallback)(TownObjectRecord *, TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 
 #include "engine/object.h"
-extern s8 D_800A6684[];
+void D_800A6684(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 extern s32 bike_default_position[];
 extern s8 bicycle_object_state_handlers[];
 extern struct CollisionBounds bicycle_collision_bounds;

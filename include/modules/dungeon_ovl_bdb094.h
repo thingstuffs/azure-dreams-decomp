@@ -14,6 +14,6 @@
 extern u8 nyuel_slot_a_action_callback[];
 extern u8 nyuel_frame_set_5[];
 extern u8 nyuel_slot_a_sleep_direction_frames[];
-extern u8 D_8014CA98[];
+void D_8014CA98(ActorRecord *, ObjectPosition *, SpriteFrameState *);
 
 #endif

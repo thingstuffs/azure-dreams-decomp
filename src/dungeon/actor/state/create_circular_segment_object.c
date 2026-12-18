@@ -10,7 +10,7 @@
 #include "dungeon/actor/depth_strip_projection_g00337.h"
 
 
-extern SpritePartCommand circular_segment_sprite_source[];
+#include "dungeon/data.h"
 
 /* Update the current state and create an object with default color, scale, and mode flags. */
 void create_circular_segment_object(s16 new_state) {

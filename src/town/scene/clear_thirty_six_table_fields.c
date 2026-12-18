@@ -7,9 +7,9 @@
 #include "shared/record_ptrs.h"
 #include "town/scene.h"
 #include "town/data.h"
+#include "dungeon/level.h"
 
 
-extern void clear_thirty_six_table_fields(void);
 
 /* Installs the town callback, enforces a minimum town value of 40, and runs the setup sequence. */
 void init_town_event_counter(void)

@@ -3,6 +3,7 @@
 #include "shared/town_object.h"
 #include "town/menu.h"
 #include "town/menu/effect.h"
+#include "engine/node.h"
 
 
 

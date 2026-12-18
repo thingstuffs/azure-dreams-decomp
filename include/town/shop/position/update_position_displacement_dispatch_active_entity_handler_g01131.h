@@ -34,9 +34,9 @@ typedef struct S_800423C0_Src S_800423C0_Src;
 typedef struct S_800423C0_Obj S_800423C0_Obj;
 
 
-extern u8 D_8009EE9C[];
+void D_8009EE9C(TownObjectRecord *, struct SceneCollider *, ObjectPosition *, struct SpriteFrameState *);
 /* arg1 in start_slot_entity_move_toward_view */
-extern u32 D_8009EF88;
+void D_8009EF88(TownObjectRecord *, TownObjectRecord *, ObjectPosition *, struct SpriteFrameState *);
 /* arg2 in bob_entity_and_wait_for_event */
 struct ObjectNodeHeader *create_animated_menu_ring(ObjectPosition *source);
 struct TownPlayerRecord;

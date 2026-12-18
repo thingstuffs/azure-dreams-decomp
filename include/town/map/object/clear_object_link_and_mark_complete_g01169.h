@@ -12,7 +12,6 @@ struct LitMeshSprite;
 #include "shared/sprite_frame_state.h"
 
 #include "town/menu.h"
-extern void unlink_node_if_registered(void *object);
 #include "engine/node.h"
 #include "shared/town_object.h"
 #include "engine/graphics/lit_mesh_callback_data.h"

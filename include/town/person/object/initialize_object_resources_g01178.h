@@ -25,7 +25,7 @@ extern IntVector3 camera_chase_override_target;
 extern void D_800C5100(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 /* object in create_gray_sprite_user_object */
 extern s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */
-extern u8 D_800345B8[];
+s32 D_800345B8(u8 *, ObjectPosition *, SpriteFrameState *);
 #include "town/data.h"
 
 /* Shared import declarations; data casts preserve each measured view. */

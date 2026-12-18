@@ -5,6 +5,7 @@
 /* Transfers state between linked objects and initializes or resets Manoeva's action state. */
 #include "dungeon/monster/manoeva/linked_entity_state_g00259.h"
 #include "dungeon/monster/manoeva.h"
+#include "dungeon/level.h"
 
 /* Copies linked object data and transfers or releases its state. */
 void transfer_linked_object_state(ActorRecord *owner, ObjectPosition *object_id, SpriteFrameState *dest_object, ActorRecord *dest_state) {

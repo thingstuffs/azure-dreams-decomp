@@ -29,9 +29,9 @@
 #include "dungeon/item.h"
 #include "dungeon/system.h"
 #include "dungeon/data.h"
+#include "dungeon/effect/screen.h"
 extern M2C_UNK dungeon_menu_item_bag_full_lead_text;
 extern M2C_UNK dungeon_menu_item_bag_full_tail_message;
-void update_selection_tile_markers(ActorRecord *entity, s32 selection);
 extern s8 spell_effect_selector_cache;
 extern u8 player_carry_frames[];
 extern void *familiar_record_slots[];

@@ -10,10 +10,7 @@ typedef struct {
 } TownValues;
 
 #include "modules/town_ovl_3fe0d0_p00.h"
-extern s32 D_80017530;
 
-extern s32 D_80017598;
-extern s32 D_800175A4;
 
 /* Selects a data pointer based on queried conditions and the current state index. */
 void select_data_pointer_by_conditions(void **out_data) {

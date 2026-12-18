@@ -46,4 +46,6 @@ void func_800CB570(struct TownObjectRecord *, struct ObjectPosition *, struct Sp
 void func_800C68E0(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 void func_800C899C(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 
+void apply_entity_action_flags(ActorRecord *object, s32 action);
+
 #endif

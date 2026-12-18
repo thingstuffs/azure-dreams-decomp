@@ -37,7 +37,6 @@ typedef union {
 #include "dungeon/effect/sprite_callbacks_api.h"
 #include "dungeon/actor/value_adjustment.h"
 #include "engine/node/registration.h"
-extern M2C_UNK D_800245EC;
 
 /* Updates an effect's movement, particles, target effects, and cleanup state. */
 void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosition *motion, SpriteFrameState *sprite) {

@@ -929,7 +929,6 @@ void stagger_record_values_by_step(DisplayCommand *record, s16 step)
 
 
 s32 register_node(ObjectNodeHeader *node, void *draw_callback);
-extern M2C_UNK D_800A6B70;
 
 /* Allocate an object and initialize its sprite, position, scale, and render state. */
 void *create_pulsing_effect_object(void) {

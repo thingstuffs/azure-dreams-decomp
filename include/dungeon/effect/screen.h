@@ -121,6 +121,8 @@ extern u8 screen_ellipse_effect_sprite_commands[9];
 extern u8 screen_transition_compressed_image[];
 
 void D_800243C4(ScreenTransitionEffectBody *, ObjectPosition *, struct SpriteFrameState *);
+struct FollowingColorEffect;
+void D_80024728(struct FollowingColorEffect *, ObjectPosition *, struct SpriteFrameState *);
 extern u8 dungeon_shield_damage_suffix_text[];
 extern u8 item_target_selector_sprite_commands[];
 extern u16 menu_effect_cached_selection;
@@ -132,5 +134,7 @@ extern ActorRecord *menu_effect_cached_actor;
 extern SpritePartCommand arcing_effect_default_commands[];
 
 void *create_familiar_selection_marker(ActorRecord **entity_ref);
+
+void update_selection_tile_markers(ActorRecord *entity, s32 selection);
 
 #endif

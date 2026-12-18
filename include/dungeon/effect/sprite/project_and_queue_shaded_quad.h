@@ -110,10 +110,10 @@ typedef struct ResolvedItemProjectile {
 /* Update the effect's color cycle, movement, bursts, and destruction. */
 #include "dungeon/system/project_and_queue_visible_shaded_quad.h"
 
-extern s32 D_80024670[];
-extern s32 D_800246C4[];
+s32 D_80024670(RadialSparkBody *, ObjectPosition *, SpriteFrameState *);
+void D_800246C4(RadialSparkBody *);
 
-extern M2C_UNK D_800249FC;
+void D_800249FC(PositionedRenderEffectBody *, s32, SpriteFrameState *);
 extern SpritePartTexture positioned_effect_sprite_commands_template;
 
 extern u8 D_80024C0C[16];

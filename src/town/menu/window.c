@@ -54,6 +54,8 @@
 #include "town/event.h"
 #include "town/map/motion.h"
 #include "town/player/motion.h"
+#include "engine/node.h"
+#include "engine/scene.h"
 
 
 
@@ -831,11 +833,11 @@ s32 store_target_record_script_state(void) {
 
 /* Initializes the shared state from the selected table entry and stores the result. */
 s32 open_monster_status_window(void) {
-    u8 *record_table = (u8 *)0x80010A80;
+    TownSlotSnapshot *record_table = (TownSlotSnapshot *)0x80010A80;
     u32 record_index = town_target_record->monster_index & 0x3F;
     struct ActorRecord *state = &town_actor_scratch;
 
-    restore_actor_stats_from_snapshot(state, record_table + (record_index * 0x54));
+    restore_actor_stats_from_snapshot(state, record_table + record_index);
     monster_status_window = load_and_open_monster_status_display(state, 1, 0x5C, -0x68, 0x200);
     return 0;
 }

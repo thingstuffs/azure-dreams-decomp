@@ -76,7 +76,7 @@ void drain_audio_commands_and_service_channels(void);
 extern u8 D_80024048[];
 #include "modules/dungeon_ovl_1852800.h"
 #include "shared/entity.h"
-extern M2C_UNK D_80024288;
+void D_80024288(ScaledRotatingEffectBody *, ObjectPosition *, SpriteFrameState *);
 extern M2C_UNK scaled_rotating_effect_commands;
 extern s32 clipped_sprite_renderer_address(u8 *first_data, s32 link_value, SpriteFrameState *value_record);
 void move_sprite_in_radial_direction(RandomizedSourceEffectBody *motion, ObjectPosition *position, SpriteFrameState *status);

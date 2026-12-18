@@ -1,5 +1,6 @@
 #include "engine/graphics/sprite_animation.h"
 #include "shared/object_node.h"
+#include "slus.h"
 
 struct ObjectNodeHeader;
 /* Town map set.

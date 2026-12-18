@@ -17,7 +17,6 @@ struct ObjectNodeHeader;
 /* arg0 in reset_linked_entity_state */
 
 extern void copy_entity_record(void *, void *);
-extern void insert_node_before_primary_actor(struct ObjectNodeHeader *);
 extern u8 *find_monster_entry_by_type_and_id(s32, s32); /* Unprototyped: this call retains its local argument widths */
 
 #include "dungeon/player/object/action_state.h"

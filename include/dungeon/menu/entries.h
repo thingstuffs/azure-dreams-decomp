@@ -109,7 +109,6 @@ void *func_800499E8(u8 *cmd, const RECT *rect, const union SpriteColor *tint);
 extern RECT menu_progress_bar_rect[2];
 extern char *strncat(void *, void *, s32);
 extern void *func_8004DC14(char *text, s32 glyph_style);
-extern void flag_optional_object_for_removal(void *);
 extern s32 menu_entry_name_prefix;
 extern u8 menu_context_chain_indices[16];
 extern u8 menu_entry_chain_indices[4];

@@ -12,7 +12,6 @@ typedef struct {
     u8 pad[16];
 } LocalRecord;
 
-extern s16 D_80132AF2;
 
 /* Per-frame camera/approach step: measure the distance to the target, then run the six-state approach machine. */
 void animate_collection_center_sprite(CollectionCenterControlBody *ctrl, ObjectPosition *setup, SpriteFrameState *view)
@@ -55,7 +54,7 @@ void animate_collection_center_sprite(CollectionCenterControlBody *ctrl, ObjectP
     *coordinate = copied;
 
     if (distance < (collection_target_y > 0x035FFFFF ? 0xB9 : 0xC1)) {
-        if (D_80132AF2 >= setup->z.w.i) {
+        if (town_motion_state.z.w.i >= setup->z.w.i) {
             town_motion_state.x.v = ctrl->previous_x;
             collection_target_y = ctrl->previous_y;
         }
@@ -72,7 +71,7 @@ void animate_collection_center_sprite(CollectionCenterControlBody *ctrl, ObjectP
             s32 dx_abs;
             s32 dy_abs;
 
-            if (D_80132AF2 >= setup->z.w.i) {
+            if (town_motion_state.z.w.i >= setup->z.w.i) {
                 town_motion_state.x.v = ctrl->previous_x;
                 collection_target_y = ctrl->previous_y;
             }

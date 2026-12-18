@@ -36,7 +36,6 @@ typedef void (*FuncPtr)(void *, void *, void *);
 
 
 
-void unlink_node_if_registered(void *block_data);
 #include "town/menu.h"
 
 extern struct CollisionBounds person_default_collision_bounds;

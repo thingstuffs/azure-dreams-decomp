@@ -133,7 +133,7 @@ extern void process_global_buffer_and_submit(void);
 extern void *create_pulsing_effect_object(void);
 extern s32 dungeon_mode_state;
 extern s8 D_80082A3B;
-extern u8 D_80089AA0[];
+void D_80089AA0(ActorRecord *, ObjectPosition *, void *);
 #include "dungeon/player/attack_frame_data.h"
 extern s32 attack_followup_actor_sprite_sources[];
 #include "dungeon/player/input.h"

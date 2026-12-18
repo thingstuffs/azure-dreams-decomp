@@ -12,8 +12,8 @@ struct ObjectPosition;
 
 /* Start the actor action and apply its target effect unless a blocking flag is set. */
 s32 begin_target_flagged_action(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *unused, ActorRecord *target) {
-    if ((held_item_kind_alias != 0) || (D_80081471 != 0)) {
-        if (D_80081471 != 0) {
+    if ((held_item_kind_alias != 0) || (temporary_item_record.kind != 0)) {
+        if (temporary_item_record.kind != 0) {
             display_formatted_context_message(dungeon_carry_blocked_temporary_item_message);
             return 0;
         }

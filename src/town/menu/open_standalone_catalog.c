@@ -13,7 +13,6 @@
 #include "town/menu/state.h"
 
 
-extern s32 D_80126704;
 
 /* Initializes the object's state and callbacks, or flags initialization failure. */
 void open_standalone_catalog(void) {

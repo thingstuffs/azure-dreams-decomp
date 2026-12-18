@@ -194,5 +194,6 @@ extern KeimaGridHeadings race_track_runner_header_labels;
 extern KeimaPayoutBuffers race_track_payout_cell_text_buffers;
 
 void func_80023DA0(KeimaState *owner);
+void D_800203D8(struct SceneTileObject *);
 
 #endif

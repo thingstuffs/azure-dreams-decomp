@@ -12,6 +12,7 @@
 #include "engine/texture.h"
 #include "engine/util/field_buffer.h"
 #include "sdk/strcpy.h"
+#include "slus.h"
 
 
 /*

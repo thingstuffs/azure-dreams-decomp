@@ -1855,7 +1855,7 @@ typedef MonsterFactory SpawnFunc;
 
 
 extern void initialize_timed_motion_step(u16 countdown, u32 amount);
-extern void SD_Call(s32);
+extern short SD_Call(int flags);
 extern s32 generate_random_value(void);
 
 /* Spawns and levels monster den monsters, then advances the event delays and cleanup. */
@@ -2005,7 +2005,7 @@ void advance_monster_den_sequence(ClampEntryAndCreateEffectNodeBody *den_event) 
 struct State;
 
 
-extern void SD_Call(s32 flags);
+extern short SD_Call(int flags);
 
 /* Clamp an indexed entry and create its node if processing succeeds. */
 unsigned int clamp_entry_and_create_effect_node(ActorRecord *object, s16 entry_index)

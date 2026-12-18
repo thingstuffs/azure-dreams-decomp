@@ -46,7 +46,6 @@ extern u32 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 extern void *familiar_record_slots[];
 /* This data symbol has no shared-catalog address. */
 extern void clear_slots_of_type(void *, s8);
-extern void apply_entity_action_flags(ActorRecord *, s32);
 
 /* Unified external declarations, checked against their definitions and callers. */
 extern s32 get_entity_effect_value(void *entity, s32 effect_id);

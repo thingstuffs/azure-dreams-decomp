@@ -20,8 +20,6 @@ struct WindowModel;
 #include "engine/object.h"
 #include "engine/scene.h"
 #include "engine/node.h"
-extern void push_node_onto_free_list(struct ObjectNodeHeader *);
-void unlink_node_if_registered(void *block_data);
 #include "town/map/state_data.h"
 extern u8 D_80037714;
 

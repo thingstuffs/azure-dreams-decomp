@@ -37,7 +37,7 @@ extern void func_80042640(void *, s32);
 extern void retain_spawn_resource(s32, s32); /* Unprototyped: this call retains its local argument widths */
 extern u8 *find_or_retain_sprite_resource_slot(s32, s32);
 extern s32 linked_sprite_renderer_address[3];
-extern s32 D_800A5AF0[3];
+void D_800A5AF0(FloorLabelTransitionBody *, struct ObjectPosition *, struct SpriteFrameState *);
 extern void func_8004E634(s16, u8 *);
 extern void *floor_digit_sprite_sources[];
 extern u8 floor_label_sprite_source[];

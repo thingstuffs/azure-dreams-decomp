@@ -91,3 +91,4 @@ void spawn_randomized_motion_burst(ObjectPosition *input);
 void start_effect_when_bookshelf_fell(struct TownObjectRecord *object);
 
 #endif
+void D_80126704(struct CatalogDisplay *);

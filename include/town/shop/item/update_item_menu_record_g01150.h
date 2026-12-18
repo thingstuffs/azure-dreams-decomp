@@ -14,7 +14,7 @@ struct DungeonItemEntry;
 
 #include "town/shop/position.h"
 extern s32 item_menu_page_indicator_flash_color;
-extern u8 D_800AF96C[];
+void D_800AF96C(ItemMenuObject *);
 #include "engine/menu.h"
 #include "slus/sort_rank_81540.h"
 #include "slus.h"

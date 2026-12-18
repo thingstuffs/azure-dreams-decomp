@@ -10,6 +10,7 @@
 #include "shared/position_views.h"
 #include "sdk/libgte.h"
 #include "town/menu.h"
+#include "engine/node.h"
 
 
 

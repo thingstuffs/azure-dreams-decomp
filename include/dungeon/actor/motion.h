@@ -49,7 +49,6 @@ s32 update_actor_hop_and_shrink(struct ActorRecord *animation, struct ObjectPosi
 s32 update_actor_movement_to_tile(ActorRecord *move_state, struct ObjectPosition *motion, void *target_tile, ActorRecord *actor);
 struct S_800D9884_0;
 void update_actor_target_after_check(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *target);
-void advance_actor_movement_to_tile(ActorRecord *entity_ptr, void *input_arg_1, void *input_arg_2, struct ActorRecord *actor_ptr);
 
 
 /* Creators initialize eight 8-byte trail samples at work +0x24; callbacks

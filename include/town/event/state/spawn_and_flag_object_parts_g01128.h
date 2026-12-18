@@ -27,13 +27,12 @@ typedef struct EffectPartCallbacks {
     void *state_callback;
 } EffectPartCallbacks;
 
-extern u8 D_8009C4E8[];
-extern u8 D_8009C5D8[];
+void D_8009C4E8(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
+void D_8009C5D8(void *, ObjectPosition *, SpriteFrameState *);
 extern u8 randomized_effect_part_source_indices[8];
 extern EffectPartCallbacks randomized_effect_part_callbacks[6];
 
 /* Shared import declarations; data casts preserve each measured view. */
-extern void unlink_node_if_registered(void *block_data);
 extern s32 D_800814A0;
 
 void initialize_timed_fade_object(TownObjectRecord *object, ObjectPosition *unused, SpriteFrameState *sprite);

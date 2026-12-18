@@ -82,4 +82,6 @@ extern void clear_dungeon_object_entries(void);
 void apply_state_index_tile_masks(void);
 s32 measure_directional_stopping_distance(u32 direction_flags, ObjectPosition *origin, SpriteFrameState *sprite, u16 max_steps);
 
+void clear_thirty_six_table_fields(void);
+
 #endif

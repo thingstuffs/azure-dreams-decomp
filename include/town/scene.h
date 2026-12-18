@@ -420,5 +420,8 @@ void func_8001DCD4(s32);
 
 /* Linked copy of run_preliminary_callback_count_ten. */
 s32 func_8001822C(struct TownObjectSet *, s32);
+s32 *D_80017530(void);
+s32 *D_80017598(void);
+s32 *D_800175A4(void);
 
 #endif

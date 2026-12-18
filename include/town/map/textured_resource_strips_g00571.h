@@ -133,7 +133,7 @@ extern s32 func_80065610();
 extern void AddPrim();
 
 
-extern s32 D_800A3B1C[];
+s32 D_800A3B1C(struct MenuAnimationPhaseObject *, struct ObjectPosition *, struct SpriteFrameState *);
 extern s32 town_strip_display_sources[];
 
 extern u16 town_display_offset_y;

@@ -28,7 +28,6 @@ extern s32 Control_CD();
 #include "engine/entity.h"
 extern void copy_entity_record();
 #include "engine/node.h"
-extern void select_indirect_table_entry(void *state_data, s16 table_index, s16 entry_index);
 void func_80047E30(void);
 #include "engine/resource.h"
 #include "engine/graphics.h"

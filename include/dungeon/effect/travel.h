@@ -145,4 +145,6 @@ typedef struct TravelSpriteEffectBody {
     s16 direction_index;
 } TravelSpriteEffectBody;
 
+void apply_random_hp_gain(ActorRecord *target, s32 gain_param, void *record);
+
 #endif

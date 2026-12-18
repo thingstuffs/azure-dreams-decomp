@@ -104,10 +104,10 @@ s32 resolve_record_orientation_or_fallback(void *, void *, void *, s32);
 #include "dungeon/item/actor_target.h"
 s16 get_surface_height_at_record(ObjectPosition *record);
 
-extern M2C_UNK D_800240F0;
+void D_800240F0(EffectAndInitializeSpriteBody *, struct ObjectPosition *, struct SpriteFrameState *);
 extern M2C_UNK D_8002455C[];
 #include "dungeon/data.h"
-extern M2C_UNK D_80024918;
+void D_80024918(EffectWithEndpointsBody *);
 extern M2C_UNK three_way_target_effect_sprite_source;
 
 void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect, struct ObjectPosition *motion, struct SpriteFrameState *sprite);

@@ -11,6 +11,7 @@
 #include "town/person.h"
 #include "town/scene/object.h"
 #include "town/person/object.h"
+#include "engine/node.h"
 
 typedef void (*PersonStateUpdate)(TownObjectRecord *, TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 

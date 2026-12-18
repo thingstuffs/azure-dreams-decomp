@@ -10,7 +10,6 @@
 #include "slus.h"
 #include "slus/animation_tick_data.h"
 
-extern s32 D_80126704;
 
 /* Allocates and initializes a node for the supplied data, returning null on failure. */
 static ObjectNodeHeader *create_catalog_display_node(ObjectNodeHeader *owner) {

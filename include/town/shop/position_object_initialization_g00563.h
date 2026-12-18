@@ -19,7 +19,7 @@ typedef struct S_800A027C_5 {
 } S_800A027C_5;
 
 
-extern void *D_8009BC44;
+void D_8009BC44(struct TownObjectRecord *, struct MovingCollider *, struct ObjectPosition *, struct SpriteFrameState *);
 
 
 

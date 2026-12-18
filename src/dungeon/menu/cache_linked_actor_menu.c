@@ -29,6 +29,7 @@
 #include "shared/monster_ids.h"
 #include "slus.h"
 #include "engine/graphics.h"
+#include "dungeon/effect/screen.h"
 
 void show_cached_linked_actor_notice(void)
 {

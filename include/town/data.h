@@ -274,7 +274,6 @@ extern u8 script_camera_target_slot;
 extern s16 snowball_round_score_text[];
 extern s32 timed_reaction_entries[];
 extern u8 town_map_square_flag_override_response;
-extern u16 D_800834B6;
 extern u16 D_8040C5DE_LOAD[5];
 extern u16 D_8040C5DE_STORE[5];
 extern u8 D_FFFFFE94[];

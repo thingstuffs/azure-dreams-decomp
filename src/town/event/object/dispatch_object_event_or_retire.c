@@ -10,6 +10,7 @@
 #include "town/menu.h"
 #include "town/player/state.h"
 #include "town/player/state_fields.h"
+#include "engine/node.h"
 
 
 

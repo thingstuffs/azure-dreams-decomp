@@ -14,6 +14,7 @@
 #include "dungeon/actor/effect.h"
 #include "dungeon/system.h"
 #include "dungeon/item.h"
+#include "dungeon/actor/object.h"
 
 /* Copy the indexed entry data into the entity and clear its final byte. */
 void copy_species_name_to_actor(ActorRecord *actor) {

@@ -546,5 +546,6 @@ s32 clear_center_tile_flags_when_enabled(void);
 s32 func_8002589C(ObjectNodeHeader *, s32, s32);
 void func_80026548(MATRIX *dest, LinkedSpriteFrame *source);
 void func_800266D0(SpriteFrameState *sprite, s16 entry_index);
+void D_80024330(ExpandingSpiralBody *, ObjectPosition *, SpriteFrameState *);
 
 #endif

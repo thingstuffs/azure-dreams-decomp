@@ -93,7 +93,6 @@ void advance_category_action_callback(ActorRecord *object, ObjectPosition *unuse
 
 void finish_player_action_animation(ActorRecord *target, ObjectPosition *unused, SpriteFrameState *flag_data, ActorRecord *source);
 
-extern u8 D_80081471;
 extern u8 dungeon_actor_exhausted_tail_message[17];
 extern u8 dungeon_familiar_collar_holder_blocks_takeout_message[];
 extern u8 dungeon_familiar_collar_lost_command_message[];

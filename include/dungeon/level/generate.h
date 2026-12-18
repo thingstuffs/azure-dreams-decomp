@@ -113,7 +113,6 @@ extern DungeonGenerationCell generation_border_cell_base_alias[];
 void clear_generation_cell_grid(void);
 void mask_generation_cell_rect(s16 start_x, s16 start_y, s16 rect_width, s16 rect_height, u16 mask);
 void clear_generation_cell_masks(void);
-void clear_thirty_six_table_fields(void);
 s16 find_first_nonzero_rectangle_field(s16 start_x, s16 start_y, s16 width, s16 height);
 void fill_generation_cell_marks(s16 start_x, s16 y, s16 width, s32 height, u16 fill_value);
 void compact_generation_regions(void);

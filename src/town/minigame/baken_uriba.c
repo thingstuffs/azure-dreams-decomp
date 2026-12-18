@@ -15,7 +15,6 @@ typedef struct {
     KeimaPayoutBuffers payouts;    /* 0x68 */
 } Screen;                          /* 0x80 */
 
-extern u8 D_800203D8[];
 
 /* baken_uriba: Draw a labeled grid with triangular entries of row and column products. */
 void baken_uriba(void)

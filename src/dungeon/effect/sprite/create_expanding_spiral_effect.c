@@ -10,7 +10,6 @@
 #include "m2c_compat.h"
 
 
-extern M2C_UNK D_80024330[];
 
 /* Creates an effect at an indexed radial offset from the supplied position. */
 ObjectNodeHeader *create_expanding_spiral_effect(SpiralEffectController *owner, ObjectPosition *position, s16 effect_index)

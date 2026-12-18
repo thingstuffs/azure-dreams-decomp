@@ -40,11 +40,9 @@ typedef struct ItemWindowBody {
     char *item_text;
 } ItemWindowBody;
 extern DispatchFunc inventory_menu_handlers[];
-extern void free_item_data_slot(int first_value, int second_value);
 extern u8 inventory_default_entry_data[];
-extern void SD_Call(s32 value);
+extern short SD_Call(int flags);
 extern void install_mode_gated_callback(struct ObjectNodeHeader *object);
-extern s32 advance_index_with_single_wrap(s32 selection_step, s32 unk8, s32 value);
 extern u8 D_800789B8[9];
 extern s32 inventory_shared_entry_value;
 extern u8 item_window_chain_indices[13];
@@ -59,7 +57,6 @@ extern void set_menu_part_vectors(struct ItemMenuPart **entries, ItemMenuDisplay
 extern s32 register_node(struct ObjectNodeHeader *, void *);
 #include "engine/graphics.h"
 #include "dungeon/menu.h"
-void flag_optional_object_for_removal(void *object);
 void dispatch_item_window_action(ItemWindowBody *context, s32 handler_index);
 void set_item_window_cursor_row(struct ItemMenuPart **parts, s32 index);
 s32 inventory_menu_returns_zero(ItemWindowBody *menu);

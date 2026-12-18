@@ -14,7 +14,6 @@
 #include "town/minigame/object.h"
 #include "town/minigame/position.h"
 
-extern u8 D_800203D8[];
 extern s32 town_money;
 
 extern void return_zero_variadic(void *, s32);

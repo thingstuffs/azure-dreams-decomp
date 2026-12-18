@@ -4,6 +4,7 @@
 #include "shared/object_flags.h"
 #include "town/menu/object.h"
 #include "town/menu.h"
+#include "engine/node.h"
 
 
 

@@ -11,7 +11,6 @@
 #include "town/devkit/old_minigame_imports.h"
 #include "town/scene/object/menu_visual_data.h"
 
-extern s16 D_80132AF2;
 /* Advances the object's motion sequence, switches animations, spawns effects, and handles its exit. */
 void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, SpriteFrameState *in2) {
     s16 *count_cursor;
@@ -172,7 +171,7 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
         motion->z.v = (s32) (town_motion_state.z.v + collection_actor_target_z_offset[0] + 0xFFF80000);
         input += 4;
         if (*input & 0x20) {
-            if (D_80132AF2 == 0) {
+            if (town_motion_state.z.w.i == 0) {
                 if (in0->state == 9) {
                     tmpx = 0x100000;
                     animation_descriptor = collection_actor_launch_frames;

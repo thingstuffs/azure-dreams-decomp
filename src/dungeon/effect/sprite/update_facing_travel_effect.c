@@ -13,6 +13,7 @@
 #include "engine/scene.h"
 #include "sdk/libc.h"
 #include "dungeon/system.h"
+#include "dungeon/effect/travel.h"
 
 typedef struct MotionWork {
     ObjectPosition destination;
@@ -20,7 +21,6 @@ typedef struct MotionWork {
 } MotionWork;
 
 extern s32 create_random_spin_effect(FacingTravelSpell *, ObjectPosition *);
-extern void apply_random_hp_gain(ActorRecord *, s32, void *);
 
 
 /* Advance an effect toward its target or along its facing direction, then handle its timed states. */

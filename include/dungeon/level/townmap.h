@@ -19,11 +19,8 @@ struct ObjectNodeHeader;
 extern s32 town_resource_descriptors[218];
 #include "town/data.h"
 #include "engine/object.h"
-extern void unlink_active_node(ObjectNodeHeader *node);
-extern void push_node_onto_free_list(struct ObjectNodeHeader *);
-extern void *register_node(void *, void *);
+s32 register_node(struct ObjectNodeHeader *entry, void *registration_id);
 #include "engine/window/params.h"
-extern void unlink_node_if_registered(void *);
 #include "town/map/state_data.h"
 extern u8 D_80037714;
 extern const WindowParameters *D_800CFB74[];

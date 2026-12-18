@@ -12,7 +12,6 @@
 #include "dungeon/effect/screen/menu.h"
 #include "dungeon/effect/shade/update_directional_actor_effect.h"
 extern M2C_UNK linked_effect_segment_sprite_commands;
-extern M2C_UNK D_80024728;
 
 #include "dungeon/effect/sprite.h"
 

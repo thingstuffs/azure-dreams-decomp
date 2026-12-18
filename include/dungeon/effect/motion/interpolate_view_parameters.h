@@ -107,17 +107,17 @@ s32 resolve_record_orientation_or_fallback(void *, void *, void *, s32);
 s32 sample_terrain_surface_height(u16, u16, s16);
 extern u8 camera_z_ease_pending_flag[16];
 
-extern Row_81916AEC_unk32 D_800241E4;
+void D_800241E4(DeceleratingSpriteEffect *, ObjectPosition *, SpriteFrameState *);
 #include "dungeon/effect/sprite/shared_entries.h"
-extern M2C_UNK D_8002441C;
-extern M2C_UNK D_8002457C;
+void D_8002441C(ScreenFlashBody *, ObjectPosition *, SpriteFrameState *);
+void D_8002457C(TargetCompletionEffectBody *, ObjectPosition *, struct SpriteFrameState *);
 #include "dungeon/effect/sprite/rotating_entries.h"
 extern s32 orbit_projectile_trail_commands;
 #include "dungeon/effect/sprite/rising_entries.h"
 extern u8 D_80024C0C[];
 extern u8 orbit_projectile_sprite_source[];
 #include "dungeon/effect/sprite/shared_entries.h"
-extern M2C_UNK D_80025094;
+void D_80025094(AttachedRandomAngleEffectBody *, ObjectPosition *, struct SpriteFrameState *);
 #include "shared/entity_height_offsets.h"
 struct TrackedCameraWork;
 void interpolate_view_parameters(struct TrackedCameraWork *tracker);

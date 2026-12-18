@@ -66,7 +66,6 @@ ObjectNodeHeader *create_linked_actor_submenu(ObjectNodeHeader *owner, s32 posit
 ObjectNodeHeader *create_cached_linked_actor_selector(ObjectNodeHeader *owner, s32 position);
 ObjectNodeHeader *create_cached_linked_actor_panel(ObjectNodeHeader *owner, s32 position);
 void release_cached_linked_actor_panel(ObjectNodeHeader *node);
-void update_selection_tile_markers(ActorRecord *entity, s32 selection);
 void begin_actor_command_update(ObjectNodeHeader *panel, s32 actor_index);
 void reset_actor_command_panel(ObjectNodeHeader *panel);
 #include "dungeon/menu_cache_actor_choice.h"

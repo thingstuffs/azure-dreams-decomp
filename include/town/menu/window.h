@@ -124,15 +124,13 @@ void *initialize_scene_object_in_buffer(s32 flags_or_addr, void *buffer, s16 wor
 s32 check_four_vector_half_turn_gaps();
 extern ObjectNodeHeader *allocate_list_node(s32 size, ObjectNodeHeader **list_head);
 
-void unlink_node_if_registered(void *block_data);
 #include "town/player/state.h"
-void register_node_if_unregistered(void *block_data, void *registration_id);
 struct MovingCollider;
 #include "town/event/object.h"
 extern void del_t_item_w_ptr(DungeonItemEntry *entry);
-void restore_actor_stats_from_snapshot();
 struct ActorRecord;
-void *load_and_open_monster_status_display(struct ActorRecord *actor, s32 second_arg, s32 third_arg, s32 fourth_arg, s32 fifth_arg);
+struct S_800422DC_Self; /* TownSlotSnapshot (shared/game_state.h) */
+void restore_actor_stats_from_snapshot(struct ActorRecord *dst, struct S_800422DC_Self *src);
 struct ObjectNodeHeader;
 #include "engine/item.h"
 #include "town/shop/resource_entry_initialization_g01156.h"

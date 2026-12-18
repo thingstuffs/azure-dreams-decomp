@@ -396,4 +396,7 @@ extern u8 manoeva_transform_refused_lead_text[];
 extern s32 nyuel_cd_effect_resource_offsets;
 extern void *nyuel_transition_sprite_source[];
 
+extern SpritePartCommand circular_segment_sprite_source[];
+extern s16 familiar_deployment_slots;
+
 #endif

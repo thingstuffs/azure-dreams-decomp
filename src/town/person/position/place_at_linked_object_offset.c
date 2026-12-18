@@ -7,6 +7,7 @@
 #include "shared/object_node.h"
 #include "sdk/libgte.h"
 #include "town/person.h"
+#include "engine/node.h"
 
 /* Computes an offset position from the linked object, flagging failed validation. */
 void place_at_linked_object_offset(TownObjectRecord *object, ObjectPosition *out_pos)

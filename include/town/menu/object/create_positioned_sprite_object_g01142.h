@@ -31,7 +31,6 @@ ObjectNodeHeader *allocate_list_node(s32, struct ObjectNodeHeader * *);
 extern s32 emote_initial_xy_velocity;
 extern void D_800A7360(TownObjectRecord *, ObjectPosition *, struct SpriteFrameState *);
 extern s32 emote_launch_z_velocities[];
-extern void unlink_node_if_registered(void *);
 
 /* Shared import declarations; data casts preserve each measured view. */
 

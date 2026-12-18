@@ -50,7 +50,7 @@ typedef struct TransformGrowthSpriteBody {
 
 extern u8 D_80024020[];
 extern u8 transform_effect_sprite_source[];
-extern s32 D_80024264;
+void D_80024264(TransformGrowthSpriteBody *, ObjectPosition *, struct SpriteFrameState *);
 extern s32 transform_effect_tag;
 extern SpriteSourceEntry ice_wall_sprite_source[];
 ObjectNodeHeader *allocate_display_object_and_copy_state(TransformSpellState *owner, ObjectPosition *input, s16 duration);

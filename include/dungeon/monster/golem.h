@@ -82,4 +82,6 @@ void D_80175018(RandomizedOffsetObjectBody *effect, ObjectPosition *position, Sp
 
 extern ActorActionHandler golem_behavior_handlers[];
 
+void *create_golem_actor(s16 spawn_flags, s32 tile_x, s32 tile_y, s32 spawn_height);
+
 #endif

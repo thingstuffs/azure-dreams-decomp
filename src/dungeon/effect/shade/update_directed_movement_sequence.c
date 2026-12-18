@@ -9,8 +9,8 @@
 #include "dungeon/effect/shade.h"
 #include "sdk/libc.h"
 #include "dungeon/system.h"
+#include "dungeon/effect/travel.h"
 
-extern void apply_random_hp_gain(ActorRecord *, s32, void *);
 
 
 /* Updates an owner-directed movement sequence and its timed action states. */

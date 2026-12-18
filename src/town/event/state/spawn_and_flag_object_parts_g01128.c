@@ -12,6 +12,7 @@
 #include "town/player/position.h"
 #include "town/scene/object.h"
 #include "town/shop.h"
+#include "engine/node.h"
 
 /* Process an object action and set the object and global 0x8000 flags. */
 void spawn_and_flag_object_parts(TownObjectRecord *object, s32 unused, ObjectPosition *position)

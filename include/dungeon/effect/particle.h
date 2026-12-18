@@ -418,6 +418,8 @@ void D_80164DA4(struct FadeEffect *, ObjectPosition *);
 extern u8 D_80166914[];
 extern u8 D_80025308[];
 void D_80165580(void *, ObjectPosition *, SpriteFrameState *);
+void D_800245EC(ParticleCleanupEffectBody *, ObjectPosition *, SpriteFrameState *);
+void D_80167A2C(void *, ObjectPosition *, SpriteFrameState *);
 extern u8 tint_particle_display_a_source[16];
 extern u8 tint_particle_display_b_source[16];
 
