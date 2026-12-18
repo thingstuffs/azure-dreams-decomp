@@ -5,8 +5,6 @@
 #include "engine/message.h"
 #include "slus.h"
 
-extern u8 D_800809C4[];
-
 extern s32 return_zero_variadic(void *, ...);
 
 /* Synchronize changed data, consume the pending value, and run the state callback. */

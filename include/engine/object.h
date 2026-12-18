@@ -85,7 +85,7 @@ void set_script_text_pointer(struct ScriptController *controller, u8 *script);
 void push_script_slot_value(s32 value);
 
 /* unlink_owner_list_node.c */
-void unlink_owner_list_node(void *node_data);
+void unlink_owner_list_node(struct RuntimeLinkedNode *node);
 
 /* set_resident_bitmap_bit.c */
 void set_resident_bitmap_bit(s32 bit_id);

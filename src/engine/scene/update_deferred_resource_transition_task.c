@@ -6,7 +6,7 @@
 #include "engine/resource.h"
 #include "engine/scene.h"
 #include "slus.h"
-extern s32 D_800814A0_load[3];
+#include "slus/data.h"
 /* Advances the controller state and updates node and global status flags. */
 void update_deferred_resource_transition_task(ScheduleDeferredResourceTransitionBody *controller)
 {

@@ -1,4 +1,4 @@
-{"by_class":{"generated_layouts":377,"goto":223,"local_externs":1168,"m2c_macros":66,"pointer_casts":4878,"sign_views":762,"volatile":47},"by_file":{
+{"by_class":{"generated_layouts":377,"goto":223,"local_externs":1164,"m2c_macros":66,"pointer_casts":4878,"sign_views":762,"volatile":47},"by_file":{
 "src/dungeon":{
 "D_80283000.c":[150,{"<global>":[150,0,0,0,0,0,13]}],
 "D_80283034.c":[200,{"<global>":[200,0,0,0,0,0,18]}],
@@ -1044,7 +1044,6 @@
 "src/engine/audio":{
 "audio_dispatch_stream_request_second.c":[129,{"<global>":[7,1]}],
 "build_record_pointer_table.c":[149,{"build_record_pointer_table#1":[149,0,0,0,0,0,2]}],
-"dispatch_audio_command.c":[158,{"<global>":[7,1]}],
 "entry_set_cd_audio_mix_mode.c":[97,{"<global>":[15,2]}],
 "entry_test_sound_channel_availability.c":[160,{"stop_flagged_sound_voices#1":[160,0,0,0,1]}],
 "init_shaded_line_effect_sequence.c":[138,{"init_shaded_line_effect_sequence#1":[138,0,0,0,0,0,1]}],
@@ -1147,7 +1146,6 @@
 "load_scene_texture_and_data.c":[81,{"<global>":[6,1]}],
 "multiply_rgb_tint_saturated_second.c":[838,{"build_elliptical_triangle_fan#1":[838,0,0,0,0,0,12]}],
 "read_vram_blocks_to_buffer.c":[164,{"<global>":[28,2,2],"read_vram_blocks_to_buffer#1":[136,0,0,0,0,0,1]}],
-"refresh_vram_blocks_on_flag.c":[52,{"<global>":[7,1]}],
 "run_cd_image_commands.c":[864,{"run_cd_image_commands#1":[864,0,0,0,2,0,17]}],
 "run_image_load_commands.c":[699,{"run_image_load_commands#1":[699,0,1,0,3,0,14,20]}],
 "set_sprite_animation_frame.c":[96,{"set_sprite_animation_frame#1":[96,0,1,0,0,0,1]}],
@@ -1185,7 +1183,7 @@
 "process_message_control_bytes.c":[323,{"process_message_control_bytes#1":[323,0,0,0,0,0,1]}],
 "run_message_table_handler.c":[80,{"run_message_table_handler#1":[70,0,0,0,0,0,1]}],
 "scroll_message_rows.c":[269,{"scroll_message_rows#1":[269,0,0,0,1]}],
-"sync_message_window_data.c":[202,{"<global>":[18,2]}],
+"sync_message_window_data.c":[196,{"<global>":[12,1]}],
 "sync_message_window_state.c":[88,{"<global>":[14,1]}]
 },
 "src/engine/node":{
@@ -1246,7 +1244,7 @@
 "runtime_load_packed_resource_chunks.c":[244,{"<global>":[13,2],"runtime_load_packed_resource_chunks#1":[231,0,0,0,0,0,1]}],
 "shared_slot_state.c":[1449,{"draw_cd_wait_sprite_trail#1":[1035,0,0,0,0,0,7]}],
 "update_controller_buttons_and_triggers.c":[92,{"update_controller_buttons_and_triggers#1":[92,0,0,0,0,0,1]}],
-"update_deferred_resource_transition_task.c":[215,{"<global>":[7,1],"update_deferred_resource_transition_task#1":[208,0,0,0,0,0,1]}],
+"update_deferred_resource_transition_task.c":[208,{"update_deferred_resource_transition_task#1":[208,0,0,0,0,0,1]}],
 "zero_words.c":[300,{"<global>":[10,2],"allocate_flagged_object_node#1":[290,0,0,0,0,0,2]}]
 },
 "src/engine/script":{

@@ -104,7 +104,7 @@ void handle_animated_selection_menu_cancel(AnimatedSelectionMenuOwnerBody *paylo
 void handle_animated_selection_menu_input(AnimatedSelectionMenuBody *menu);
 
 /* handle_selection_menu_input.c */
-void handle_selection_menu_input(void *object);
+void handle_selection_menu_input(MenuSelectionBody *object);
 
 /* init_paired_packet_records.c */
 void *init_paired_packet_records(struct ColorCommand *line, const RECT *rect);

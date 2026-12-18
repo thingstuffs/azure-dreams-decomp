@@ -20,6 +20,7 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/sprite_part_command.h"
 #include "slus/jtbl_800517CC.h"
+#include "slus/jtbl_80052144.h"
 #include "shared/timed_stream.h"
 #include "engine/entity.h"
 #include "engine/text.h"
@@ -221,7 +222,7 @@ struct S_800423C0_Obj;
 struct S_800423C0_Src;
 
 /* Configure an entity with a signed halfword value and update its status. */
-void apply_actor_template_and_class(void *entity, int value, void *source)
+void apply_actor_template_and_class(ActorRecord *entity, int value, DungeonItemEntry *source)
 {
     apply_actor_template_and_direction(entity, (short)value, source);
     update_owner_class_bits(entity);

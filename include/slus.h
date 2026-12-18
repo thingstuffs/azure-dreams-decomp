@@ -45,7 +45,7 @@ void flag_all_active_nodes(void);
 int count_null_terminated_pointers(void **entries);
 void append_terminated_runtime_word(void (*value)(void));
 #include "shared/timed_stream.h"
-void apply_actor_template_and_class(void *entity, int value, void *source);
+void apply_actor_template_and_class(struct ActorRecord *entity, int value, struct DungeonItemEntry *source);
 int draw_linked_lit_meshes(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 short draw_linked_sprites_and_narrow_result(void *payload, struct ObjectPosition *coords, struct SpriteFrameState *record);
 void clear_sprite_work_table(void);

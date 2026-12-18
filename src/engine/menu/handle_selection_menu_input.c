@@ -9,9 +9,8 @@
 
 
 /* Handles object state changes and directional index updates from global input flags. */
-void handle_selection_menu_input(void *object)
+void handle_selection_menu_input(MenuSelectionBody *obj)
 {
-    MenuSelectionBody *obj = object;
     s32 action_flags;
     s32 direction;
 

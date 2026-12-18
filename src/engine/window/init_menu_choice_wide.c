@@ -4,6 +4,7 @@
 #include "slus/window_choice_data.h"
 #include "engine/window/cursor_init.h"
 #include "engine/window/model.h"
+#include "engine/window.h"
 
 /* Copies the marker, applies the position offset, and installs the next callback. */
 void init_menu_choice_wide(WindowOverlayBody *state) {

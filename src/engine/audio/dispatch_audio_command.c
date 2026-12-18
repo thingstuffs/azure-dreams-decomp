@@ -2,8 +2,6 @@
 #include "shared/sound_state.h"
 #include "common.h"
 
-extern void start_pending_selection(void);
-
 /* Dispatches a status transition or queues a packed selection for playback. */
 #include "engine/audio/commands.h"
 
