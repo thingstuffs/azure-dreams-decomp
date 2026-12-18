@@ -7,7 +7,6 @@
 #include "dungeon/item/monster_resource_slots_g00325.h"
 #include "dungeon/menu.h"
 #include "shared/sprite_frame_state.h"
-#include "m2c_compat.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "shared/record_ptrs.h"
@@ -94,7 +93,7 @@ typedef struct SelectionPreview {
     s16 draw_scale;
     u8 pad_2C[0x2C];
     Objects *owner;
-    M2C_UNK (*draw)(void *, void *, void *, void *);
+    void (*draw)(void *, void *, void *, void *); /* the actor's own update callback, saved by the selection setup */
     u8 pad_60[0xA];
     s16 slot;
     u8 pad_6C[0x6];
@@ -267,7 +266,6 @@ struct ActorRecord;
 extern void set_troll_spawn_variant_code(struct ActorRecord *);
 extern void unlink_node(void *);
 extern void enqueue_script_message_command(void);
-extern u8 *find_or_retain_sprite_resource_slot(s32, s32);
 
 #include "dungeon/level/unlink_entity_node_api.h"
 extern void update_map_cell_flags_with_item_limit(u8, u8, s32);
@@ -275,7 +273,7 @@ extern void update_map_cell_flags_with_item_limit(u8, u8, s32);
 void set_message_mode(int value);
 void call_message_mode_handler(void);
 void submit_script_with_registered_context(const void *context);
-extern M2C_UNK familiar_position_prompt_text;
+extern u8 familiar_position_prompt_text[];
 extern MenuMeshCell menu_mesh_cells[];
 extern s16 D_8002713A[];
 extern s8 scene_geometry[];

@@ -8,7 +8,6 @@
 #include "shared/entity_objects.h"
 #include "shared/record_ptrs.h"
 #include "shared/dungeon_status.h"
-#include "m2c_compat.h"
 #include "dungeon/item/effect.h"
 #include "dungeon/item/message.h"
 #include "engine/entity.h"
@@ -17,14 +16,14 @@
 #include "dungeon/player/state.h"
 #include "dungeon/system.h"
 
-extern M2C_UNK status_reset_lead_text;
+extern u8 status_reset_lead_text[];
 #include "shared/dungeon_floor.h"
 /* Defer the item for the player or try feeding it; otherwise show the reset text and restore the actor's attack, defense and status slots. */
 s32 use_item_to_reset_actor_statuses(ActorRecord *actor, DungeonItemEntry *cause, s16 amount)
 {
     void *handle;
     void *msg_value;
-    register s32 *msg;
+    register u8 *msg;
     register void *msg_arg;
     DungeonGlobalStatus *counters;
     s32 slot;
@@ -44,7 +43,7 @@ s32 use_item_to_reset_actor_statuses(ActorRecord *actor, DungeonItemEntry *cause
 
     if (actor->flags14 & 0x4000) {
         handle = get_unused_text_buffer();
-        msg = &status_reset_lead_text;
+        msg = status_reset_lead_text;
         msg_arg = handle;
         handle = expand_text_control_codes(msg, msg_value = msg_arg);
         clear_byte_and_advance(expand_text_control_codes(status_reset_suffix_text, append_entity_display_text(actor, handle)));

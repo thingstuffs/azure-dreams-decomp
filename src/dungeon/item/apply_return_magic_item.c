@@ -22,7 +22,7 @@
 #include "dungeon/item/message.h"
 
 struct DroppedObjectMotionBody;
-extern s32 resolve_item_attack(struct DungeonItemEntry *request, void *record_data);
+#include "dungeon/player/state.h"
 #include "dungeon/player/state/clear_slot_and_update_linked_state_api.h"
 
 /* Apply an event to the target and update the event count on completion. */

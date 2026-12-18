@@ -6,9 +6,9 @@
 #include "shared/dungeon_item_entries.h"
 
 /* Own header so callers that keep a local find_floor_item_at_world_position view (viper) can reach it without dungeon/actor/effect.h. */
-/* item is the four-byte item record, which get_item_sprite_source reads through void *; the tile-centered and timed
- * item effects pass the held s32 * word view of it (place_item_at_valid_floor_position arg 5,
- * held until its monster byte-array callers are typed). */
-ObjectNodeHeader *create_item_render_object(void *parent, void *item, s16 x, s32 y, s16 z);
+/* item is the four-byte item record: every caller passes one (the player's pending or held item, a floor item,
+ * the placement formal of the tile-centered and timed item effects); get_item_sprite_source reads its kind
+ * and subtype. */
+ObjectNodeHeader *create_item_render_object(void *parent, DungeonItemEntry *item, s16 x, s32 y, s16 z);
 
 #endif

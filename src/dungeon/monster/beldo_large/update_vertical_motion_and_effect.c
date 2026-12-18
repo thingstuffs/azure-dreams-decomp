@@ -8,7 +8,7 @@
 
 /* Updates vertical animation and triggers an effect upon reaching the resting height. */
 void update_vertical_motion_and_effect(LinkedObjectPositionBody *motion, ObjectPosition *position, SpriteFrameState *effect) {
-    s8 effect_args[4];
+    DungeonItemEntry effect_args;
     s16 world_z;
     s16 state;
     s16 world_x;
@@ -59,10 +59,10 @@ void update_vertical_motion_and_effect(LinkedObjectPositionBody *motion, ObjectP
         }
 
         position->z.v = position->velocity_z.v;
-        effect_args[1] = 0x12;
-        effect_args[0] = 1;
-        effect_args[2] = 0x32;
-        effect_args[3] = 0;
+        effect_args.kind = 0x12;
+        effect_args.subtype = 1;
+        effect_args.amount = 0x32;
+        effect_args.flags = 0;
 
         world_x = position->x.w.i;
         if (world_x - 0x20 >= 0) {
@@ -79,7 +79,7 @@ void update_vertical_motion_and_effect(LinkedObjectPositionBody *motion, ObjectP
         tile_z = centered_z >> 6;
         motion->tile_y = tile_z;
         place_item_at_valid_floor_position(motion->tile_x, (s8)tile_z,
-            position->z.w.i, effect->source, effect_args);
+            position->z.w.i, effect->source, &effect_args);
 
         NODE_HEADER(motion)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;

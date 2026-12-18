@@ -17,7 +17,7 @@ extern FlagBlock D_800814A0;
 void update_flight_landing_and_fall(WeadogFlightBody *motion, ObjectPosition *position, SpriteFrameState *sprite)
 {
     s32 first_pass;
-    s8 command[4];
+    DungeonItemEntry command;
     GridPoint grid[8];
     GridPoint *grid_base;
     s32 fall_height;
@@ -118,12 +118,12 @@ update_travel:
             position->z.w.i += interp_goal;
         }
         if ((s16)motion->travel_frames <= 0) {
-            command[0] = 6;
-            command[1] = 12;
-            command[2] = 0;
-            command[3] = 0;
+            command.subtype = 6;
+            command.kind = 12;
+            command.amount = 0;
+            command.flags = 0;
             place_item_at_valid_floor_position(position->velocity_x.w.i, position->velocity_y.w.i,
-                          position->velocity_z.w.i, sprite->source, command);
+                          position->velocity_z.w.i, sprite->source, &command);
             motion->owner->unk_A4.halves.low = 0;
             NODE_HEADER(motion)->flags |= NODE_REMOVE;
             D_800814A0.value |= OBJECT_REMOVE_PENDING;

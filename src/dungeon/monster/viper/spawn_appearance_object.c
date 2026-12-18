@@ -1,5 +1,4 @@
 #include "shared/object_node.h"
-#include "dungeon/monster/unaligned_word.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "common.h"
@@ -69,8 +68,8 @@ void spawn_appearance_object(ActorRecord *actor, ObjectPosition *transform, Spri
                 }
                 work_data->tile_x = render->tile_x;
                 work_data->tile_y = render->tile_y;
-                *(Unaligned32 *)&spawned_data->drop_item_descriptor =
-                    *(Unaligned32 *)&actor_data->carried_item;
+                spawned_data->drop_item_descriptor =
+                    actor_data->carried_item;
                 create_tracked_effect(spawned_obj, 0, 0, 0);
                 spawned_obj->update_callback = &func_80173770;
             }

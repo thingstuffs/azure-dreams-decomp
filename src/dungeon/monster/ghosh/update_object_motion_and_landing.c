@@ -10,7 +10,7 @@
  * falling sprite. */
 void update_object_motion_and_landing(ConditionalSourceEffectBody *motion, ObjectPosition *position, SpriteFrameState *object_arg) {
     SpriteFrameState *object = object_arg;
-    u8 item_data[4];
+    DungeonItemEntry item_data;
     s32 fall_height;
     s16 move_height;
     s32 world_x;
@@ -97,12 +97,12 @@ repeat_settling:
             - position->z.w.i) / (s16) motion->phase_timer));
     }
     if ((s16) motion->phase_timer <= 0) {
-        item_data[0] = motion->item_subtype;
-        item_data[1] = motion->item_kind;
-        item_data[2] = motion->item_amount;
-        item_data[3] = motion->item_flags;
+        item_data.subtype = motion->item_subtype;
+        item_data.kind = motion->item_kind;
+        item_data.amount = motion->item_amount;
+        item_data.flags = motion->item_flags;
         place_item_at_valid_floor_position(position->velocity_x.w.i, position->velocity_y.w.i,
-            position->velocity_z.w.i, object->source, item_data);
+            position->velocity_z.w.i, object->source, &item_data);
         goto mark_removed;
     }
     if (object->flags & 0x8000) {

@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "dungeon/menu.h"
 #include "town/menu/catalog.h"
 #include "town/menu.h"
@@ -8,7 +7,7 @@
 #include "sdk/libgpu_types.h"
 
 
-extern M2C_UNK D_8011ACD8;
+extern u8 D_8011ACD8;
 
 /* Draws available entries for the selected group at fixed screen positions. */
 void draw_catalog_entry_page(CatalogDisplay *state) {

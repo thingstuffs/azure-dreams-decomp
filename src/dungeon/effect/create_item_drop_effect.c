@@ -45,7 +45,7 @@ void *create_item_drop_effect(u32 x, u32 y, s32 z, DungeonItemEntry *item) {
         place_item_at_valid_floor_position((s32)(x << 0xA) >> 0x10,
                       (s32)(y << 0xA) >> 0x10,
                       (s32)(z << 0x10) >> 0x10,
-                      item_effect_descriptor, (s32 *)item); /* object_data stays s32 * until the monster byte-array callers are typed (held) */
+                      item_effect_descriptor, item);
     }
     return effect;
 }

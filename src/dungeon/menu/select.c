@@ -1058,7 +1058,7 @@ void *create_selection_menu_controller(s16 initialValue) {
         body->selected = initialValue;
         set_message_mode(2);
         call_message_mode_handler();
-        submit_script_with_registered_context(&familiar_position_prompt_text);
+        submit_script_with_registered_context(familiar_position_prompt_text);
     }
     return object;
 }

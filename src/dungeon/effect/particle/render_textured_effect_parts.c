@@ -427,7 +427,7 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
     s32 offset_x;
     s32 offset_y;
     s32 particle_index;
-    void *node_or_sprite;
+    ObjectNodeHeader *node_or_sprite;
     ObjectPosition *node_position;
     SpriteFrameState *source_sprite;
     ActorRecord *target;
@@ -442,7 +442,7 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
     source = effect->spell.caster;
     velocity_table = textured_particle_direction_offsets;
     node_or_sprite = NODE_HEADER(source);
-    node_position = ((ObjectNodeHeader *)node_or_sprite)->position;
+    node_position = node_or_sprite->position;
     effect->unk_82++;
     state = effect->spell.phase;
 
@@ -461,15 +461,15 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
         effect->spell.phase++;
 
     case 1:
-        source_sprite = ((ObjectNodeHeader *)node_or_sprite)->sprite;
+        source_sprite = node_or_sprite->sprite;
         if ((get_sprite_attachment_vector(source_sprite->source, source_sprite, offset, 0) != 0) ||
-            (((ObjectNodeHeader *)node_or_sprite)->sprite->flags & 0x8000)) {
+            (node_or_sprite->sprite->flags & 0x8000)) {
             motion->x.w.i = node_position->x.w.i;
             motion->y.w.i = node_position->y.w.i;
             origin_height = node_position->z.w.i;
             motion->z.w.i = origin_height;
 
-            if (!(((ObjectNodeHeader *)node_or_sprite)->sprite->flags & 0x8000)) {
+            if (!(node_or_sprite->sprite->flags & 0x8000)) {
                 motion->x.w.i = (u16)((u16)(motion->x.w.i) + (offset[0]));
                 motion->y.w.i = (u16)((u16)(motion->y.w.i) + (offset[1]));
                 motion->z.w.i = (u16)((u16)(motion->z.w.i) + (offset[2]));
@@ -585,8 +585,8 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
 
                     impact->update_callback = grow_timed_sprite_effect;
                     register_node(impact, draw_linked_sprites_clipped);
-                    node_or_sprite = impact->sprite;
-                    impact_sprite = node_or_sprite;
+                    node_or_sprite = (ObjectNodeHeader *)impact->sprite;
+                    impact_sprite = (SpriteFrameState *)node_or_sprite;
                     impact_sprite->tpage_abr = 0;
                     impact_sprite->flags |= 0xC;
                     node_position = impact->position;
@@ -594,8 +594,8 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
                     node_position->y.w.i = ((u16) motion->y.w.i);
                     node_position->z.v = motion->z.v;
                     animation = projectile_impact_sprite_source;
-                    node_or_sprite = impact->sprite;
-                    impact_sprite = node_or_sprite;
+                    node_or_sprite = (ObjectNodeHeader *)impact->sprite;
+                    impact_sprite = (SpriteFrameState *)node_or_sprite;
                     impact_sprite->source = animation;
                     impact_sprite->color.c.b = random_intensity;
                     impact_sprite->color.c.g = random_intensity;

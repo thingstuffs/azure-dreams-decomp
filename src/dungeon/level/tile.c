@@ -1020,7 +1020,7 @@ void *get_lift_target_at_tile(ActorRecord *source, s16 target_x, s16 target_y) {
         if (source == *active_source) {
             entry_value = *(s32 *)entry;
             /* BYTES: The item word is stored through the node base (joint trial with the source actor store). A pointer to the body used here changes the generated code. */
-            ((DroppedObjectMotionBody *)NODE_BODY(created))->item = (s32 *)&held_item_record;
+            ((DroppedObjectMotionBody *)NODE_BODY(created))->item = &held_item_record;
             *(s32 *)&held_item_record = entry_value;
         }
         entry->kind = 0;

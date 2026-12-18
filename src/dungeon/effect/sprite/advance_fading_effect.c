@@ -425,7 +425,7 @@ void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion,
     ActorRecord *root;
     u32 effect_tick;
     /* Caster header, then either the linked position or the forward target coordinates. */
-    void *source;
+    ObjectNodeHeader *source;
     SpriteFrameState *lookup;
     SpriteFrameState *lookup_2;
     ObjectPosition *root_motion;
@@ -466,19 +466,19 @@ void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion,
 
     case 1:
         source = NODE_HEADER(root);
-        if (resolve_record_orientation_or_fallback(((ObjectNodeHeader *)source)->sprite->source,
-                                                   ((ObjectNodeHeader *)source)->sprite, &delta, 0) == 0) {
-            if (!(((ObjectNodeHeader *)source)->sprite->flags & 0x8000)) {
+        if (resolve_record_orientation_or_fallback(source->sprite->source,
+                                                   source->sprite, &delta, 0) == 0) {
+            if (!(source->sprite->flags & 0x8000)) {
                 break;
             }
         }
 
-        root_motion = ((ObjectNodeHeader *)source)->position;
+        root_motion = source->position;
         motion->x.w.i = root_motion->x.w.i;
         motion->y.w.i = root_motion->y.w.i;
         start_z = root_motion->z.w.i;
         motion->z.w.i = start_z;
-        if (!(((ObjectNodeHeader *)source)->sprite->flags & 0x8000)) {
+        if (!(source->sprite->flags & 0x8000)) {
             motion->x.w.i += delta.vx;
             motion->y.w.i += delta.vy;
             motion->z.w.i += delta.vz;
@@ -494,8 +494,8 @@ void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion,
         if (linked_root != 0) {
             ObjectPosition *linked_position;
 
-            source = NODE_HEADER(linked_root)->position;
-            linked_position = source;
+            source = (ObjectNodeHeader *)NODE_HEADER(linked_root)->position;
+            linked_position = (ObjectPosition *)source;
 
             start_coord = motion->x.w.i;
             delta.vx = __builtin_abs(linked_position->x.w.i - start_coord);
@@ -525,7 +525,7 @@ void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion,
             Fixed1616 *target_2;
 
             step = 0;
-            lookup_2 = ((ObjectNodeHeader *)source)->sprite;
+            lookup_2 = source->sprite;
             cell_x = lookup_2->tile_x;
             cell_y = lookup_2->tile_y;
             final_x = cell_x;
@@ -570,8 +570,8 @@ void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion,
                 final_y = cell_y;
             } while (step < 8);
 
-            source = ctrl->target;
-            target_2 = source;
+            source = (ObjectNodeHeader *)ctrl->target;
+            target_2 = (Fixed1616 *)source;
 
             target_2[2].v = 0;
             target_2[1].v = 0;

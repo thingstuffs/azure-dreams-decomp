@@ -24,7 +24,7 @@ void clear_menu_state_values(MenuPanelParts *parts) {
 
 /* Restore the cursor marker and the row's command list. */
 void set_entry_destination_and_value(MenuPanelParts *parts, ColorCommand *commands) {
-    parts->auxiliary_label->handler = &D_800789B8;
+    parts->auxiliary_label->handler = D_800789B8;
     parts->top_row->handler = commands;
 }
 
@@ -793,8 +793,8 @@ void initialize_menu_panel_rows(MenuProgressState *panel, MenuPanelParts *parts)
     ItemMenuPart **widget_slot;
     ItemMenuPartPosition *widget_data;
 
-    parts->labels[0]->handler = &menu_panel_primary_label_commands;
-    parts->labels[1]->handler = &menu_panel_ratio_indicator_commands;
+    parts->labels[0]->handler = menu_panel_primary_label_commands;
+    parts->labels[1]->handler = menu_panel_ratio_indicator_commands;
     initialize_scaled_entry_cursor(&panel->cursor, &name_list_cursor_template, &parts->cursor->handler);
     parts->auxiliary_label->handler = 0;
     parts->top_row->handler = 0;

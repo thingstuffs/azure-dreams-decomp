@@ -4,6 +4,7 @@
 #include "shared/dungeon_item_entries.h"
 #include "shared/object_node.h"
 #include "dungeon/item/begin_familiar_restoration_effects_g01015.h"
+#include "dungeon/player/state.h"
 #include "shared/object_flags.h"
 #include "dungeon/item.h"
 #include "dungeon/actor.h"

@@ -6,11 +6,7 @@
 #include "engine/node.h"
 #include "engine/menu.h"
 
-/* Sparse views for fields not covered by the existing record types. */
 
-typedef struct {
-    s32 value;
-} __attribute__((packed)) unaligned_s32;
 
 
 #include "dungeon/effect/tracked_sprite.h"
@@ -73,7 +69,7 @@ void create_picket_held_item_sprite(ObjectPosition *source, SpriteFrameState *ho
         record_byte = holder_sprite->tile_y;
         data_base->tile_y = record_byte;
         zero = 0;
-        (*(unaligned_s32 *)&object_data->drop_item_descriptor) = (*(unaligned_s32 *)&appearance->carried_item);
+        object_data->drop_item_descriptor = appearance->carried_item;
         create_tracked_effect(active_object, zero, NULL, NULL);
         object->update_callback = update_picket_item_drop_effect;
     }

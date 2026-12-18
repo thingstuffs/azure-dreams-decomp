@@ -131,6 +131,8 @@ void redraw_map_cell_markers(void);
 struct SpritePartCommand;
 void set_hud_bar_fill(struct SpritePartCommand *command, s32 input_value);
 void begin_map_marker_draw(void);
+struct DungeonParameters;
+extern struct DungeonParameters map_marker_ellipse_parameters; /* the map marker ellipse begin_map_marker_draw gives draw_textured_ellipse */
 
 void create_map_position_object(s32 world_x, s32 world_z);
 

@@ -38,8 +38,6 @@ extern u8 full_recovery_circle_sprite_sources[];
 extern u8 full_recovery_circle_message[];
 struct DungeonItemEntry;
 struct DroppedObjectMotionBody;
-s32 resolve_item_attack(struct DungeonItemEntry *request, void *record_data);
-void clear_item_slot(DungeonItemEntry *slot);
 
 
 extern s32 clipped_sprite_renderer_address(u8 *first_data, s32 link_value, struct SpriteFrameState *value_record);

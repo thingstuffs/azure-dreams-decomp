@@ -307,7 +307,7 @@ typedef struct {
 } ThrownItemBody;
 
 /* Create a dungeon descriptor centered on the given tile at the specified z coordinate. */
-ObjectNodeHeader *create_timed_effect_at_tile(s32 tile_x, s32 tile_y, s32 z, s32 *init_data) {
+ObjectNodeHeader *create_timed_effect_at_tile(s32 tile_x, s32 tile_y, s32 z, DungeonItemEntry *init_data) {
     ObjectNodeHeader *descriptor;
     BounceFadeEffectBody *body;
     ObjectPosition *inner;
@@ -322,7 +322,7 @@ ObjectNodeHeader *create_timed_effect_at_tile(s32 tile_x, s32 tile_y, s32 z, s32
     inner->y.w.i = (s16)((tile_y << 6) + 0x20);
     inner->z.w.i = (s16)z;
     body = NODE_BODY(descriptor);
-    body->item_descriptor = *init_data;
+    body->item_descriptor = *(s32 *)init_data;
     return descriptor;
 }
 #include "modules/dungeon_engine_entity_effects_abi_views.h"
@@ -387,7 +387,7 @@ void update_floor_object_motion(ThrownItemBody *obj, ObjectPosition *pos, Sprite
 
 
 /* Create an object at the tile center, initialize its fields, and increment the object count. */
-void * create_tile_centered_item_effect(s32 tile_x, s32 tile_y, s32 height, s32 *payload_ptr,
+void * create_tile_centered_item_effect(s32 tile_x, s32 tile_y, s32 height, DungeonItemEntry *payload_ptr,
                   s32 field_aa, s32 field_ac, s32 field_ae) {
     ObjectNodeHeader *object;
     ObjectPosition *position;
@@ -405,7 +405,7 @@ void * create_tile_centered_item_effect(s32 tile_x, s32 tile_y, s32 height, s32 
     position->z.w.i = height;
 
     fields = NODE_BODY(object);
-    payload = *payload_ptr;
+    payload = *(s32 *)payload_ptr;
     fields->remaining_steps = 4;
     fields->target_tile_x = (s16)field_aa;
     fields->target_tile_y = (s16)field_ac;
@@ -416,7 +416,7 @@ void * create_tile_centered_item_effect(s32 tile_x, s32 tile_y, s32 height, s32 
 }
 
 /* Resolve the item's description: kind 0x12 uses the fixed table, everything else is looked up. */
-void *get_item_sprite_source(void *item_data)
+void *get_item_sprite_source(DungeonItemEntry *item_data)
 {
     const DungeonItemEntry *item = item_data;
     void *result;
@@ -436,7 +436,7 @@ void *get_item_sprite_source(void *item_data)
 extern s32 find_first_empty_floor_item_slot(void);
 
 /* Registers an object at a resolved dungeon position or processes its fallback placement. */
-s32 place_item_at_valid_floor_position(s32 x, s32 y, s32 z, void *sprite_source, s32 *object_data) {
+s32 place_item_at_valid_floor_position(s32 x, s32 y, s32 z, void *sprite_source, DungeonItemEntry *object_data) {
     s16 tile_x;
     s16 tile_y;
     s16 tile_value;
@@ -458,7 +458,7 @@ s32 place_item_at_valid_floor_position(s32 x, s32 y, s32 z, void *sprite_source,
         if (record_index >= 0) {
             if (create_tile_centered_item_effect(x_short, y_short, z_short, object_data,
                               tile_x, tile_y, tile_value) == 0) {
-                ((s32 *)dungeon_ground_items)[record_index] = *object_data;
+                ((s32 *)dungeon_ground_items)[record_index] = *(s32 *)object_data;
                 record = &dungeon_ground_item_positions[record_index];
                 record->x = (u8)tile_x;
                 record->y = (u8)tile_y;
@@ -772,7 +772,7 @@ s32 render_floor_items(s32 unused0, ObjectPosition *unused1, SpriteFrameState *r
 #include "dungeon/effect/tracked_sprite.h"
 
 /* Create a sprite object with the supplied position and default color and scale. */
-ObjectNodeHeader *create_item_render_object(void *parent, void *item, s16 x, s32 y, s16 z) {
+ObjectNodeHeader *create_item_render_object(void *parent, DungeonItemEntry *item, s16 x, s32 y, s16 z) {
     ObjectNodeHeader *object;
     SpriteFrameState *sprite;
     ObjectPosition *position;
@@ -829,7 +829,7 @@ void update_dropped_object_motion(DroppedObjectMotionBody *object, register Obje
     s16 state;
     s16 land_height;
     s16 drop_height;
-    s32 *payload;
+    DungeonItemEntry *payload;
     s32 next_direction;
     s32 drop_direction;
     s32 axis_origin;
@@ -855,8 +855,8 @@ void update_dropped_object_motion(DroppedObjectMotionBody *object, register Obje
 
     object_data = object;
     payload = object_data->item;
-    if ((payload == (s32 *)&held_item_record) && (held_item_record.kind == 0)) {
-        object_data->item = &saved_held_item_word;
+    if ((payload == &held_item_record) && (held_item_record.kind == 0)) {
+        object_data->item = (DungeonItemEntry *)&saved_held_item_word;
     }
     state = object->state;
     switch (state) {
@@ -984,14 +984,14 @@ check_completion:
         if (hit_object != NULL) {
             if ((hit_object->species == MONSTER_BARONG) && !(hit_object->flags1C & 0x228) && (thrown_item_barong_catch != 0)) {
                 hit_object->flags14 = (s32) (hit_object->flags14 | 0x800000);
-                *(s32 *)&hit_object->carried_item = *object->item;
+                *(s32 *)&hit_object->carried_item = *(s32 *)object->item;
                 NODE_HEADER(object)->flags = (u16) (NODE_HEADER(object)->flags | 0x8000);
                 object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
                 unlink_entity_node((ActorRecord *)object_data);  /* ring-member view: this body is a live actor-list node (joined by insert_node_before_primary_actor) seen through the callback's own view */
                 g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
                 return;
             }
-            if (dispatch_dungeon_category_action(hit_object, (DungeonItemEntry *)object->item, 0xD, object_data) != 0) {
+            if (dispatch_dungeon_category_action(hit_object, object->item, 0xD, object_data) != 0) {
                 NODE_HEADER(object)->flags = (u16) (NODE_HEADER(object)->flags | 0x8000);
                 object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
                 unlink_entity_node((ActorRecord *)object_data);  /* ring-member view: this body is a live actor-list node (joined by insert_node_before_primary_actor) seen through the callback's own view */
@@ -1081,7 +1081,7 @@ ObjectNodeHeader *create_dropped_item_object(void *owner, ObjectPosition *source
         data->source_position = NODE_HEADER(source_data)->position;
         data->source_sprite = NODE_HEADER(source_data)->sprite;
         init_value = *(s32 *)init_data;
-        data->item = &data->item_copy;
+        data->item = (DungeonItemEntry *)&data->item_copy;
         data->species = 0xFF;
         data->item_copy = init_value;
         insert_node_before_primary_actor(object);

@@ -21,7 +21,7 @@
 #include "dungeon/system.h"
 
 struct DroppedObjectMotionBody;
-extern s32 resolve_item_attack(struct DungeonItemEntry *request, void *record_data);
+#include "dungeon/player/state.h"
 #include "dungeon/player/state/clear_slot_and_update_linked_state_api.h"
 
 /* Apply a target action or update the current item and display its result message. */

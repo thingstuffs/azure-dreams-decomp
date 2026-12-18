@@ -8,7 +8,6 @@ struct ItemViewBody;
 #include "shared/menu_display.h"
 #include "town/shop/storage_menu.h"
 #include "shared/timed_stream.h"
-#include "m2c_compat.h"
 #include "records/Rec_func_80027328_arg0.h"
 #include "shared/game_work.h"
 #include "shared/object_node.h"
@@ -89,7 +88,7 @@ typedef struct {
 typedef struct {
     PackedMenuLine lines[2];
 } MenuLineTemplate;
-extern M2C_UNK D_800789B8;
+extern u8 D_800789B8[9];
 extern char *name_entry_character_pages[];
 char *copy_indexed_menu_string(char *resource, s32 index, s32 unused_data, s32 unused_size);
 extern void strncpy();
@@ -115,8 +114,8 @@ extern s32 menu_entry_name_prefix;
 extern u8 menu_context_chain_indices[16];
 extern u8 menu_entry_chain_indices[4];
 
-extern M2C_UNK menu_panel_primary_label_commands;
-extern M2C_UNK menu_panel_ratio_indicator_commands;
+extern u8 menu_panel_primary_label_commands[];
+extern u8 menu_panel_ratio_indicator_commands[];
 struct FrameNode; extern struct FrameNode name_list_cursor_template;
 #include "engine/util/field_buffer.h"
 #include "engine/sprite.h"

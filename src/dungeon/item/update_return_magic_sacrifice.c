@@ -28,12 +28,6 @@ void * create_five_point_effect(u8, u8, s16, void *, s32, s32, void *); /* Unpro
 extern s32 return_magic_begin_address(void);
 #include "dungeon/data.h"
 
-typedef struct {
-    s32 clip_origin_xy;
-    s32 clip_extent_wh;
-    s16 screen_x;
-    s16 screen_y;
-} StackArgs;
 
 enum ReturnSacrificeState {
     RETURN_SACRIFICE_INIT = 0,
@@ -46,7 +40,7 @@ enum ReturnSacrificeState {
 
 /* Advance the object effect through fading, tile cleanup, and completion. */
 void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
-    StackArgs effect_args;
+    ReturnMagicClipDraw effect_args;
     s32 object_slot;
     s32 release_flags;
     s32 tile_flags;

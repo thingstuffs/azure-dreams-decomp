@@ -77,7 +77,7 @@ typedef struct DroppedObjectMotionBody {
     SpriteFrameState *source_sprite;
     u8 pad_94[4];
     s32 item_copy;
-    s32 *item;
+    DungeonItemEntry *item;
     s16 state;
     s16 carried;
     s16 step_ticks;
@@ -120,7 +120,7 @@ void advance_effect_positions_and_fade(AngularSegmentBody *effect, ObjectPositio
 
 void unmark_selected_item(void *selection);
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
-s32 place_item_at_valid_floor_position(s32 x, s32 y, s32 z, void *sprite_source, s32 *object_data);
+s32 place_item_at_valid_floor_position(s32 x, s32 y, s32 z, void *sprite_source, DungeonItemEntry *object_data);
 
 s32 try_apply_paralysis_effect(struct ActorRecord *actor, s32 chance, s32 action);
 #include "dungeon/actor/effect/create_item_render_object_api.h"
@@ -133,7 +133,7 @@ void mark_category_items(s32 group_bit);
 struct ObjectNodeHeader;
 struct State;
 void *create_source_linked_fading_effect(struct ObjectNodeHeader *source, s16 copy_position);
-void *get_item_sprite_source(void *item_data);
+void *get_item_sprite_source(DungeonItemEntry *item_data);
 void snapshot_item_flag_bitmap(u16 unused_saved_setting);
 s32 roll_paralysis_effect(struct ActorRecord *state, s16 value, s16 flag);
 s32 roll_poison_effect(struct ActorRecord *state_ptr, s16 limit_input, s16 byte_input);
@@ -159,12 +159,12 @@ extern u8 blinded_message[];
 extern s32 item_lost_message;
 extern u8 paralysis_failed_message[];
 extern u8 paralyzed_message[];
-void * create_tile_centered_item_effect(s32 tile_x, s32 tile_y, s32 height, s32 *payload_ptr, s32 field_aa, s32 field_ac, s32 field_ae);
+void * create_tile_centered_item_effect(s32 tile_x, s32 tile_y, s32 height, DungeonItemEntry *payload_ptr, s32 field_aa, s32 field_ac, s32 field_ae);
 s32 select_random_eligible_item_entry(void *actor);
 
 
 extern SpriteSourceEntry source_linked_fading_effect_sprite_sources[];
 
-ObjectNodeHeader *create_timed_effect_at_tile(s32 tile_x, s32 tile_y, s32 z, s32 *init_data);
+ObjectNodeHeader *create_timed_effect_at_tile(s32 tile_x, s32 tile_y, s32 z, DungeonItemEntry *init_data);
 
 #endif

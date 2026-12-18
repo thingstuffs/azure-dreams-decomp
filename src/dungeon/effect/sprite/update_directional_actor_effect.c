@@ -43,7 +43,7 @@ void update_fragment_grid_area_strike_spell(TimedTargetHitSpellBody *state_data,
 {
     s16 offset[3];
     ObjectNodeHeader *object;
-    void *grid_or_sprite;
+    DirectionalGridEffectBody *grid_or_sprite;
     ObjectNodeHeader *caster_node;
     ActorRecord *source;
     S_81988800_4 *actor;
@@ -136,15 +136,15 @@ void update_fragment_grid_area_strike_spell(TimedTargetHitSpellBody *state_data,
                 tile = actor_or_sprite;
                 offset[0] = (primary_actor_record->facing >> 9) & 7;
                 grid_or_sprite = NODE_BODY(object);
-                ((DirectionalGridEffectBody *)grid_or_sprite)->origin.vx = (tile->tile_x << 6) + 0x20;
-                ((DirectionalGridEffectBody *)grid_or_sprite)->origin.vy = (tile->tile_y << 6) + 0x20;
-                ((DirectionalGridEffectBody *)grid_or_sprite)->origin.vz = position_data->z.w.i;
+                grid_or_sprite->origin.vx = (tile->tile_x << 6) + 0x20;
+                grid_or_sprite->origin.vy = (tile->tile_y << 6) + 0x20;
+                grid_or_sprite->origin.vz = position_data->z.w.i;
                 for (entry_index = 7; entry_index >= 0; entry_index--) {
-                    ((DirectionalGridEffectBody *)grid_or_sprite)->entries[entry_index].angle = 0;
-                    ((DirectionalGridEffectBody *)grid_or_sprite)->entries[entry_index].height = 0;
+                    grid_or_sprite->entries[entry_index].angle = 0;
+                    grid_or_sprite->entries[entry_index].height = 0;
                 }
-                ((DirectionalGridEffectBody *)grid_or_sprite)->unk_00 = state_data;
-                ((DirectionalGridEffectBody *)grid_or_sprite)->stage = 0;
+                grid_or_sprite->unk_00 = state_data;
+                grid_or_sprite->stage = 0;
             }
             state_data->ticks_left = 0x3D;
             state_data->spell.phase++;
@@ -159,7 +159,7 @@ void update_fragment_grid_area_strike_spell(TimedTargetHitSpellBody *state_data,
             if (target != 0) {
 
                 ActorRecord *list_head = target;
-                grid_or_sprite = &reference_tile_object;
+                grid_or_sprite = (DirectionalGridEffectBody *)&reference_tile_object;
 loop:
                 target = find_eligible_nearby_entry(((SpriteFrameState *)grid_or_sprite)->tile_x,
                     ((SpriteFrameState *)grid_or_sprite)->tile_y, list_head, target);

@@ -20,7 +20,7 @@
 #include "dungeon/item/message.h"
 
 struct DroppedObjectMotionBody;
-extern s32 resolve_item_attack(struct DungeonItemEntry *request, void *record_data);
+#include "dungeon/player/state.h"
 #include "dungeon/player/state/clear_slot_and_update_linked_state_api.h"
 
 /* Dispatch an action by type and target, updating the shared action state. */

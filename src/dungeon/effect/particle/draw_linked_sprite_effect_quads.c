@@ -55,7 +55,7 @@ void update_radial_grid_area_strike_spell(DirectionalTargetSpell *effect, Object
     ActorRecord *actor;
     ObjectNodeHeader *object_data;
     ActorRecord *caster;
-    void *location;
+    ObjectNodeHeader *location;
 
     timer = ((volatile DirectionalTargetSpell *) effect)->ticks_left;
     caster = ((volatile DirectionalTargetSpell *) effect)->effect.caster;
@@ -66,9 +66,9 @@ void update_radial_grid_area_strike_spell(DirectionalTargetSpell *effect, Object
     case 0:
         ((PlayerRecord *)primary_actor_record)->special_attack = 1;
         ((PlayerRecord *)primary_actor_record)->trail_sprite_source = 0;
-        position->x.v = ((ObjectNodeHeader *)location)->position->x.v;
-        position->y.v = ((ObjectNodeHeader *)location)->position->y.v;
-        position->z.v = ((ObjectNodeHeader *)location)->position->z.v;
+        position->x.v = location->position->x.v;
+        position->y.v = location->position->y.v;
+        position->z.v = location->position->z.v;
         effect->effect.phase = effect->effect.phase + 1;
     case 1:
         if (!(*effect->effect.context & 0x80)) {
@@ -80,7 +80,7 @@ void update_radial_grid_area_strike_spell(DirectionalTargetSpell *effect, Object
         *(u8 *)&actor->unk_A8 = effect->effect.spell_id;
         object_data = allocate_list_node(0x302, &scene_object_list_anchor.next);
         if (object_data != 0) {
-            model = ((ObjectNodeHeader *)location)->sprite;
+            model = location->sprite;
             if (resolve_record_orientation_or_fallback(model->source, model, &offset, 0) == 0) {
                 offset.vz = 0;
                 offset.vy = 0;
@@ -90,13 +90,13 @@ void update_radial_grid_area_strike_spell(DirectionalTargetSpell *effect, Object
             sprite_effect = visual;
             object_data->update_callback = update_animated_target_effect;
             register_node(object_data, draw_linked_sprite_effect_quads);
-            pos_x = ((ObjectNodeHeader *)location)->position->x.v + (offset.vx << 0x10);
+            pos_x = location->position->x.v + (offset.vx << 0x10);
             position->x.v = pos_x;
             sprite_effect->x.v = pos_x;
-            pos_y = ((ObjectNodeHeader *)location)->position->y.v + (offset.vy << 0x10);
+            pos_y = location->position->y.v + (offset.vy << 0x10);
             position->y.v = pos_y;
             sprite_effect->y.v = pos_y;
-            pos_z = ((ObjectNodeHeader *)location)->position->z.v + (offset.vz << 0x10);
+            pos_z = location->position->z.v + (offset.vz << 0x10);
             position->z.v = pos_z;
             sprite_effect->z.v = pos_z;
             sprite_effect->owner = effect;
@@ -152,7 +152,7 @@ void update_radial_grid_area_strike_spell(DirectionalTargetSpell *effect, Object
             ActorRecord *ring_origin = primary_actor_record;
             target = ring_origin;
             if (target != 0) {
-                location = &reference_tile_object;
+                location = (ObjectNodeHeader *)&reference_tile_object;
 next_target:
                 target = find_eligible_nearby_entry(((SpriteFrameState *)location)->tile_x, ((SpriteFrameState *)location)->tile_y, ring_origin, target);
                 if (target != 0) {

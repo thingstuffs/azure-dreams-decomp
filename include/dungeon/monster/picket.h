@@ -17,7 +17,7 @@ void update_picket_jump_attack(ActorRecord *body, ObjectPosition *motion, Sprite
  * update_picket_item_drop_effect, which moves the node to the tile and places the item there. */
 typedef struct PicketItemDropBody {
     u8 pad_00[0x48];
-    s32 drop_item_descriptor; /* the carrier's item entry word, passed by address to the floor placement */
+    DungeonItemEntry drop_item_descriptor; /* the carrier's item record, copied whole and passed by address to the floor placement */
     u8 pad_4C[0x4A];
     u16 timer; /* settle ticks of phase 1 */
     u8 pad_98[0x3];

@@ -10,7 +10,6 @@
 /* One native TU; source order follows the complete ledger cohort. */
 #include "dungeon/menu/panel.h"
 #include "shared/sprite_frame_state.h"
-#include "m2c_compat.h"
 #include "shared/entity_height_offsets.h"
 #include "common.h"
 #include "shared/object_node.h"
@@ -29,7 +28,6 @@
 #include "dungeon/actor.h"
 #include "dungeon/data.h"
 
-extern M2C_UNK actor_status_panel_frame_records;
 /* Creates an entity panel with numeric labels, centered text, and a shaded background. */
 void *create_actor_status_panel(ActorRecord *owner)
 {
@@ -77,7 +75,7 @@ void *create_actor_status_panel(ActorRecord *owner)
         panel_data->command_list = panel_data->commands;
         panel_data->tint_list = panel_data->tints;
         /* BYTES: The first command pointer is stored through the node base. A pointer to the body used here changes the generated code. */
-        ((ActorStatusPanel *)NODE_BODY(panel))->commands[0] = &actor_status_panel_frame_records;
+        ((ActorStatusPanel *)NODE_BODY(panel))->commands[0] = actor_status_panel_frame_records;
         /* BYTES: The first tint is stored through the node base. A pointer to the body used here changes the generated code. */
         ((ActorStatusPanel *)NODE_BODY(panel))->tints[0].word = color_or_addr;
         prim = allocate_text_record_buffer();

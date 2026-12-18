@@ -2,10 +2,8 @@
 #include "common.h"
 #include "shared/dungeon_floor.h"
 
-typedef s32 M2C_UNK;
 
 #include "dungeon/effect/screen.h"
-extern M2C_UNK map_marker_ellipse_parameters;
 
 /* Submit a fixed command and set the global activation flag. */
 #include "dungeon/menu.h"

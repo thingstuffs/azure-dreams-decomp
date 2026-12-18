@@ -3,7 +3,6 @@
 #include "sdk/libgpu_packets.h"
 #include "sdk/libgpu_types.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/dungeon_floor.h"
 #include "shared/entity.h"
 #include "shared/gpu_packets.h"
@@ -70,7 +69,6 @@ void create_positioned_view_marker(s16 x, s16 y) {
 }
 #include "shared/tile_object.h"
 #include "shared/dungeon_status.h"
-#include "m2c_compat.h"
 
 
 
@@ -808,7 +806,6 @@ void converge_particle_position_and_color(ConvergingColorParticleBody *transitio
 #include "shared/slus_callbacks.h"
 #include "shared/dungeon_moving_views.h"
 
-extern M2C_UNK view_marker_sprite_data;
 
 
 
@@ -829,7 +826,7 @@ void create_converging_color_particle(ObjectNodeHeader *spawn_arg, ObjectPositio
         position->y.w.i = (s16) ((origin->y.w.i + (rand() & 0x3F)) - 0x20);
         position->z.w.i = (s16) ((origin->z.w.i + (rand() & 0x3F)) - 0x20);
         sprite = effect->sprite;
-        sprite->source = &view_marker_sprite_data;
+        sprite->source = view_marker_sprite_data;
         if (source->channel_flags & 1) {
             sprite->color.c.r = 0x20;
         }
@@ -992,7 +989,6 @@ void advance_reverse_direction_particle(ReverseDirectionParticleBody *motion, Ob
 
 
 
-extern M2C_UNK view_marker_sprite_data;
 
 /* Creates an effect at a randomized offset from the source and initializes its state. */
 void create_reverse_direction_particle(EntityRec *source, s16 state_value, s32 render_value) {
@@ -1012,7 +1008,7 @@ void create_reverse_direction_particle(EntityRec *source, s16 state_value, s32 r
             (s16) ((((MovingPosition *)((*(void **)&source->z)))->z + (rand() & 0x3F)) - 0x20);
         render_data = effect->sprite;
         effect_state = NODE_BODY(effect);
-        render_data->source = &view_marker_sprite_data;
+        render_data->source = view_marker_sprite_data;
         render_data->scale_y = 0x1000;
         render_data->scale_x = 0x1000;
         render_data->color.word = render_value;

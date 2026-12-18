@@ -1,6 +1,7 @@
 #include "sdk/line_primitives.h"
 #include "shared/gpu_packets.h"
 #include "dungeon/item_callbacks_api.h"
+#include "dungeon/item/return_magic_sprite_data.h"
 #include "shared/runtime_dispatch.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
@@ -22,12 +23,6 @@
 
 #include "engine/graphics/line_packet.h"
 
-typedef struct {
-    s32 clip_origin_xy;
-    s32 clip_extent_wh;
-    s16 screen_x;
-    s16 screen_y;
-} StackData;
 
 void AddPrim(void *, void *);
 extern void SetDrawArea();
@@ -36,7 +31,7 @@ extern void SetDrawArea();
 void update_return_magic_ascent(ReturnMagicAscentBody *obj, ObjectPosition *motion, SpriteFrameState *effect) {
     GpuContext *area_state;
     u16 frame_count;
-    StackData draw_data;
+    ReturnMagicClipDraw draw_data;
     s16 use_alt_buffer;
     u32 buffer_diff;
     GpuContext **render_state_slot;

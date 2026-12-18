@@ -21,4 +21,7 @@ typedef struct ConvergingColorParticleBody {
     s16 steps_left;
 } ConvergingColorParticleBody;
 
+/* Sprite source of the converging and reverse-direction particles (stored in SpriteFrameState.source). */
+extern u8 view_marker_sprite_data[];
+
 #endif

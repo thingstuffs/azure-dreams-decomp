@@ -13,7 +13,7 @@
 void update_tossed_item_motion(TossedItemMotionBody *motion, ObjectPosition *position, SpriteFrameState *object_arg)
 {
     SpriteFrameState *object = object_arg;
-    u8 colors[4];
+    DungeonItemEntry colors;
     s32 move_frames;
     s32 fall_height;
     s32 flight_height;
@@ -89,12 +89,12 @@ settle:
                     - position->z.w.i) / motion->settle_frames);
         }
         if (motion->settle_frames <= 0) {
-            colors[0] = motion->item.subtype;
-            colors[1] = motion->item.kind;
-            colors[2] = motion->item.amount;
-            colors[3] = motion->item.flags;
+            colors.subtype = motion->item.subtype;
+            colors.kind = motion->item.kind;
+            colors.amount = motion->item.amount;
+            colors.flags = motion->item.flags;
             place_item_at_valid_floor_position(position->velocity_x.w.i, position->velocity_y.w.i,
-                          position->velocity_z.w.i, object->source, colors);
+                          position->velocity_z.w.i, object->source, &colors);
             NODE_HEADER(motion)->flags |= 0x8000;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             return;

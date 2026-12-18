@@ -104,7 +104,7 @@ void update_held_item_attachment(HeldItemAttachment *effect, ObjectPosition *pos
                 entity = NODE_BODY(spawn_handle);
                 target = (PlayerRecord *)dungeon_actor_ring_anchor;
                 target->unk_124 = entity;
-                entity->item = (s32 *)&held_item_record;
+                entity->item = &held_item_record;
                 entity->state_flags |= 0x80000;
                 /* BYTES: Read the newly stored player link before setting the item's owner. */
                 ((DroppedObjectMotionBody *)target->unk_124)->source_actor = &target->actor;
