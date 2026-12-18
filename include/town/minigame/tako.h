@@ -2,6 +2,7 @@
 #define TOWN_MINIGAME_TAKO_H
 
 #include "common.h"
+#include "shared/sprite_source.h"
 
 /* Each of the two schedules has ten rounds. Each target selects one of
  * the three throws after the round starts. */
@@ -26,6 +27,7 @@ extern u8 tako_score_text_buffer[];
 extern u8 tako_counter_text_template[];
 extern u8 tako_minigame_child_resource[];
 extern u8 tako_target_collision_bounds[];
+extern SpriteSourceEntry tako_minigame_sprites[];
 extern u8 tako_target_alternate_sprite_frames[16];
 
 #endif

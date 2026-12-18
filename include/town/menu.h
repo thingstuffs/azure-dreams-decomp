@@ -65,7 +65,7 @@ void initialize_randomized_scale_timer(TownObjectRecord *object, ObjectPosition 
 void update_opposing_scale_effect(TownObjectRecord *state, ObjectPosition *position, SpriteFrameState *scale, s32 unused_3);
 u8 is_catalog_entry_available(s32 index);
 void no_op_callback_a(struct DoorTransitionEffect *unused_effect, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
-s32 store_target_record_value_and_kind(void *unused_arg0, void *unused_arg1, void *unused_arg2, void *unused_arg3);
+s32 store_target_record_value_and_kind(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3);
 
 void advance_effect_ramp_and_spawn_pair(TownObjectRecord *updateState, s32 unused1, s32 unused2, SpriteFrameState *accumulatorState);
 void draw_random_tinted_quad_pair(struct DoorTransitionEffect *effect);
@@ -83,7 +83,7 @@ void run_record_handler_if_active(TownObjectRecord *record, ObjectPosition *posi
 void update_catalog_scroll_availability(struct CatalogDisplay *entry);
 void update_scale_effect_and_advance(TownObjectRecord *state, ObjectPosition *position, SpriteFrameState *scale);
 
-void set_window_sprite_for_mode(void *owner, struct SpriteFrameState *object, s32 mode, s32 flags);
+void set_window_sprite_for_mode(struct TownObjectRecord *owner, struct SpriteFrameState *object, s32 mode, s32 flags);
 
 /* Functions defined in this translation unit. */
 void spawn_randomized_motion_burst(ObjectPosition *input);

@@ -107,11 +107,11 @@ void create_settings_controller(void) {
             if (child_index != 0) {
                 object->position->x.w.i = -0x15;
                 object->position->velocity_x.v = 0x160000;
-                select_record_entry_and_value(sprite, &settings_phase_left_child_frames, 0);
+                select_record_entry_and_value(sprite, settings_phase_left_child_frames, 0);
             } else {
                 object->position->x.w.i = 0x155;
                 object->position->velocity_x.v = 0xFFEA0000;
-                select_record_entry_and_value(sprite, &settings_phase_right_child_frames, 0);
+                select_record_entry_and_value(sprite, settings_phase_right_child_frames, 0);
             }
             object->position->velocity_y.v = 0xFFF80000;
             sprite->scale_y = 0x1000;

@@ -189,7 +189,7 @@ struct ObjectStatePositionObject;
 void update_proximity_triggered_object(struct ObjectStatePositionObject *self, ObjectPosition *position, struct LitMeshSprite *target);
 
 void create_tako_projectile(TakoProjectileBody *init_data, s32 pos_y, s32 unused_effect_arg);
-s32 initialize_mole_minigame(void *unused_arg0, void *unused_arg1, void *unused_arg2, void *unused_arg3);
+s32 initialize_mole_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3);
 
 struct EffectPhaseTimer16;
 void create_eight_linked_scene_sprites(struct TownCollectionSequence *owner);
@@ -209,7 +209,8 @@ extern u8 D_800200FC[];
 /* Placed copies of fall_to_ground_height in the minigame images, installed by address. */
 void D_80022C2C(s32 unused, ObjectPosition *position);
 void gym_object_state_address(s32 unused, ObjectPosition *position);
-void update_gym_lane_selection(void *unused, EntityRec *object);
+struct TownPlayerRecord;
+void update_gym_lane_selection(struct TownPlayerRecord *unused, EntityRec *object);
 extern u8 mogura_horizontal_frames[];
 extern u8 mogura_vertical_frames[];
 

@@ -13,7 +13,7 @@ void card_dev_init_row_tables(CardDevCommandPanel *panel) {
     void *object_data;
 
     panel->entries[CARD_OPTION_MARKER]->payload.word = func_80056F14(4);
-    panel->entries[CARD_OPTION_RESOURCE]->payload.data = &card_dev_command_panel_sprite_commands;
+    panel->entries[CARD_OPTION_RESOURCE]->payload.data = card_dev_command_panel_sprite_commands;
     slot_index = 0;
     shared_data_a = &card_dev_row_left_sprite_commands;
     shared_data_b = &card_dev_row_right_sprite_commands;

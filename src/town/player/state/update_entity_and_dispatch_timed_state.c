@@ -7,13 +7,12 @@
 #include "town/player/state.h"
 #include "town/player/object.h"
 #include "town/player.h"
+#include "town/player/item.h"
 
 #include "town/player/move_both_components_toward_zero_direction_dependent_steps_clamping_zero_api.h"
 #include "town/player/position/handle_resolves_movement_collisions_along_one_axis_using_boundary_probes_tile_api.h"
 #include "town/player/object/entity_record_fields.h"
 #include "town/player/position.h"
-extern s32 town_interaction_pending;
-
 
 /* Updates the entity and dispatches a state transition when its countdown expires. */
 void update_entity_and_dispatch_timed_state(TownPlayerRecord *state_arg, ObjectPosition *entity, struct SpriteFrameState *transition_arg) {

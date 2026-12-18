@@ -6,18 +6,12 @@ struct ObjectPosition;
 struct TownObjectRecord;
 struct SpriteFrameState;
 
-/* Body of the owner-following sprite; the linked object is stored at +0x9C. */
-typedef struct OwnerFollowingSpriteBody {
-    /* 0x00 */ u8 pad_00[0x9C];
-    /* 0x9C */ struct TownObjectRecord *linked_object;
-} OwnerFollowingSpriteBody;
-
 short query_lowered_transform_position(void *position);
 #include "town/person/motion.h"
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 #include "shared/vector.h"
-void place_at_linked_object_offset(OwnerFollowingSpriteBody *object, struct ObjectPosition *out_pos);
+void place_at_linked_object_offset(struct TownObjectRecord *object, struct ObjectPosition *out_pos);
 
 void move_position_toward_target(struct TownObjectRecord *work, struct ObjectPosition *position_data, struct SpriteFrameState *sprite);
 

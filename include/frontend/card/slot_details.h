@@ -46,4 +46,6 @@ extern CardSaveCountPrompt card_dev_remaining_saves_lead_message;
 
 void card_dev_clear_slot_words(CardDevSlotDetails *object);
 
+extern struct CardSlotScreenEffect card_slot_screen_effect_node;
+
 #endif

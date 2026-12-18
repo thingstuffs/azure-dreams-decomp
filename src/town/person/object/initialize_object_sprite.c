@@ -14,7 +14,7 @@ struct Elem;
 
 /* Initialize the object's sprite and behavior, then set its state bytes. */
 void initialize_object_sprite(TownObjectRecord *object, ObjectPosition *context, SpriteFrameState *sprite) {
-    select_record_entry_and_value(sprite, &D_800ED15C, 0);
+    select_record_entry_and_value(sprite, &common_object_sprite_sources, 0);
     init_scene_list_node(object, context, &common_object_bounds);
     initialize_optional_object_state(object, context, sprite, common_object_state_handlers);
     object->item_kind = 0xD;

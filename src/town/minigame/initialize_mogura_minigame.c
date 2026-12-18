@@ -14,7 +14,7 @@
 
 
 /* Initializes shared state and three columns of linked display objects. */
-s32 initialize_mole_minigame(void *unused_arg0, void *unused_arg1, void *unused_arg2, void *unused_arg3)
+s32 initialize_mole_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3)
 {
     MoleColumnTexts primary_values;
     MoleColumnTexts secondary_values;

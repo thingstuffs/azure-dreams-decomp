@@ -10,7 +10,6 @@
 #include "town/scene/event.h"
 
 extern M2C_UNK restaurant_cell_record_entries;
-extern M2C_UNK restaurant_default_script;
 
 /* Initializes data pointers and computes the selected eight-byte entry address. */
 void init_entry_pointers(void) {
@@ -18,5 +17,5 @@ void init_entry_pointers(void) {
     scene_current_cell_pointer = &restaurant_cell_record_entries;
     restaurant_selected_event_address = ((s32)town_scene_root->event_data)
     + (town_scene_root->entry_index * 8);
-    town_scene_root->position->default_script = &restaurant_default_script;
+    town_scene_root->position->default_script = restaurant_default_script;
 }

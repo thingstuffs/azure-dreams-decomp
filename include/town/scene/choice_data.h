@@ -10,6 +10,8 @@ extern s32 scene_choice_index;
 TownSpawnEntry *copy_indexed_entry_value(s32 index);
 
 extern void *choice_response_pointers[];
+extern s32 town_choice_dispatch_zero_value;
+extern s32 town_choice_dispatch_one_value;
 extern u8 variant_default_response[];
 
 extern TownSpawnEntry scene_copied_choice_value[4];

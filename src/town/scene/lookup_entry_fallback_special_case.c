@@ -17,8 +17,8 @@ void *lookup_entry_fallback_special_case(TownObjectSet *lookup_key, s32 unused, 
         return entry;
     }
     set_script_flag_bit(F_sb34_00);
-    entry = apply_entry_position(&D_800189AC, scene_event_lookup_context, lookup_key, entry_id);
-    if ((entry_id == 0x1C) && (resolve_entry_flag(&D_800189AC, lookup_key, 0x1C) != 0)) {
+    entry = apply_entry_position(D_800189AC, scene_event_lookup_context, lookup_key, entry_id);
+    if ((entry_id == 0x1C) && (resolve_entry_flag(D_800189AC, lookup_key, 0x1C) != 0)) {
         entry = &D_80018FFC;
     }
     return entry;

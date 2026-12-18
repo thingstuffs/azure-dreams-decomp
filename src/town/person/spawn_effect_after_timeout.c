@@ -1,12 +1,11 @@
 #include "town/person/effects.h"
 #include "common.h"
-#include "m2c_compat.h"
+#include "town/person/motion_callbacks_api.h"
 #include "shared/town_object.h"
 
 #include "town/person/object/initialize_object_entries_api.h"
 #include "shared/vector.h"
 #include "town/person.h"
-extern M2C_UNK D_800C84B8;
 
 
 /* Decrement the object's countdown and advance its state when it expires. */

@@ -1,11 +1,10 @@
 #include "common.h"
-#include "m2c_compat.h"
+#include "town/person/state_callbacks_api.h"
 #include "shared/town_object.h"
 #include "town/person/object.h"
 
 #include "town/person/object/initialize_object_entries_api.h"
 #include "town/data.h"
-extern M2C_UNK D_800C97F4;
 
 
 /* Initialize the object and set its handler and initial value. */

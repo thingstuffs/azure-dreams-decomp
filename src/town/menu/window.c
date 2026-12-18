@@ -642,11 +642,11 @@ void process_eligible_entries(TownSpawnEntry *entries, const u16 *bounds, s32 or
 }
 
 /* Sets the object state for the selected mode and flags. */
-void set_window_sprite_for_mode(void *owner, SpriteFrameState *object, s32 mode, s32 flags) {
+void set_window_sprite_for_mode(TownObjectRecord *owner, SpriteFrameState *object, s32 mode, s32 flags) {
     if (mode == 2) {
         s32 *resource = &object->animation_resource;
 
-        ((TownObjectRecord *)owner)->shared_animation = 1;
+        owner->shared_animation = 1;
         *resource = loaded_town_resource_attributes[0];
         select_sprite_entry(object, shared_animation_sprite_table_index, 0);
         return;
@@ -813,7 +813,7 @@ ObjectNodeHeader *create_selection_entry_object(DungeonItemEntry *entry, Fixed16
 }
 
 /* Store the current record's signed value and table lookup in the script globals. */
-s32 store_target_record_value_and_kind(void *unused_arg0, void *unused_arg1, void *unused_arg2, void *unused_arg3) {
+s32 store_target_record_value_and_kind(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3) {
     runtime_script_state.variables[0] = (s8)town_target_record->value;
     runtime_script_state.variables[1] = item_kind_script_words[town_target_record->kind];
     return 0;

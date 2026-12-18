@@ -234,7 +234,7 @@ extern s32 D_800D6220[];
 extern s32 D_800D627C[];
 extern s32 D_800D6AA8[];
 extern s32 D_800D7284[];
-extern u8 D_800ED15C[];
+extern u8 common_object_sprite_sources[];
 
 extern u8 person_approach_state_address[];
 extern PersonDescriptor mia_descriptor;

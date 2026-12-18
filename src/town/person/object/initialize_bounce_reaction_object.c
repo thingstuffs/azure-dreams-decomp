@@ -1,13 +1,12 @@
 #include "common.h"
 #include "shared/entity.h"
-#include "m2c_compat.h"
+#include "town/person/motion_callbacks_api.h"
 #include "shared/town_object.h"
 #include "town/person/object.h"
 #include "town/data.h"
 #include "shared/object_index_slots.h"
 
 #include "town/person/object/initialize_object_entries_api.h"
-extern M2C_UNK person_bounce_handler_address;
 
 /* Initializes the object from its table entry and resets the companion state. */
 void initialize_bounce_reaction_object(TownObjectRecord *object, ObjectPosition *state, SpriteFrameState *sprite) {

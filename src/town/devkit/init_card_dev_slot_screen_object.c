@@ -1,12 +1,11 @@
 #include "common.h"
+#include "frontend/card/slot_details.h"
 #include "frontend/libcard/card_chooser.h"
 #include "shared/object_node.h"
 #include "frontend/card.h"
 #include "town/devkit.h"
 #include "frontend/card/server_imports.h"
 
-
-extern CardSlotScreenEffect card_slot_screen_effect_node;
 #include "town/data.h"
 extern u8 D_8040086C[];
 extern u8 D_80400894[];

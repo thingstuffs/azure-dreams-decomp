@@ -1,4 +1,5 @@
 #include "common.h"
+#include "frontend/card/slot_details.h"
 #include "shared/object_node.h"
 #include "main/data.h"
 #include "frontend/card/server_imports.h"
@@ -7,7 +8,6 @@
 
 extern const char D_8040086C[];
 extern const char D_80400894[];
-extern CardSlotScreenEffect card_slot_screen_effect_node;
 /* Reuse or allocate a devkit effect, initialize its payload, and attach its callback. */
 CardSlotScreenEffect *create_card_dev_slot_screen_effect(ObjectNodeHeader *request, s32 mode) {
     CardSlotScreenEffect *effect = &card_slot_screen_effect_node;

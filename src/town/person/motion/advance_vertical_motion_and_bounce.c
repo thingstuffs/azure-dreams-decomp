@@ -1,6 +1,6 @@
 #include "common.h"
 #include "shared/entity.h"
-#include "m2c_compat.h"
+#include "town/person/motion_callbacks_api.h"
 #include "shared/town_object.h"
 #include "town/person/position.h"
 #include "town/person/motion.h"
@@ -8,7 +8,6 @@
 
 #include "town/person/object_setup.h"
 #include "town/person/object.h"
-extern M2C_UNK person_bounce_handler_address;
 
 
 /* Advance vertical motion, clamp at the landing height, and bounce or finish. */

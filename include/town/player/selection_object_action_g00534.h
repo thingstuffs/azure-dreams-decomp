@@ -25,6 +25,7 @@ typedef struct {
 } Unk96134Work;
 
 extern void write_resource_command(void *ptr, s32 value);
+#include "town/player/item.h"
 #include "town/player/action_initializers.h"
 #include "town/shop.h"
 extern s32 count_live_item_links(void);
@@ -35,8 +36,6 @@ extern u8 town_monster_entries_full_message[];
 extern u8 town_special_range_item_rejected_message[];
 #include "town/menu/indexed_effect_vectors_g00583.h"
 extern s32 town_record_capacities[];
-extern s32 town_interaction_pending;
-
 
 /* Functions defined in this translation unit. */
 s32 is_town_state_pair_accepted(void);

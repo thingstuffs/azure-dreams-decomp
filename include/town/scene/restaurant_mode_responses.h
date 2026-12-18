@@ -17,5 +17,6 @@ extern s32 town_selector_49_default_response;
 extern s32 town_selector_49_alternate_response;
 extern s32 town_selector_52_default_response;
 extern s32 town_selector_52_alternate_response;
+extern s32 restaurant_below_threshold_fallback_response;
 
 #endif

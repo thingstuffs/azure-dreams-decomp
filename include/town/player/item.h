@@ -24,4 +24,7 @@ void set_deferred_dispatch_handler(struct TownPlayerRecord *object, ObjectPositi
 /* set_return_item_callback.c */
 s32 set_return_item_callback(void);
 
+/* Set on interaction and cleared when item selection starts. */
+extern s32 town_interaction_pending;
+
 #endif

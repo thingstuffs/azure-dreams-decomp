@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "town/scene/history.h"
+#include "town/scene/position_entry.h"
 
 s32 test_town_counter_threshold(void);
 
@@ -14,7 +15,7 @@ extern s32 D_00000E50[3];
 extern s32 D_00000F08;
 extern s32 D_00000F4C[3];
 extern s32 D_00001028[3];
-extern u8 D_800189AC[16];
+extern ScenePositionEntry D_800189AC[2];
 extern u8 D_80018FFC[16];
 extern s32 weapon_shop_gym_build_response;
 extern s32 D_8001A0A1;
@@ -27,7 +28,7 @@ extern u8 town_map_isaku_scene_ok_response[];
 extern u8 town_map_state_dependent_response_entries[];
 extern u8 D_80019AB6[];
 extern Lookup grandpa_house_event_cell_group_slots[];
-extern u8 grandpa_house_three_override_response_entries[];
+extern ScenePositionEntry grandpa_house_three_override_response_entries[];
 extern s32 grandpa_house_two_override_response_entries;
 extern u8 main_assert_format[16];
 extern u8 main_source_file_name[16];

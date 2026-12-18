@@ -12,7 +12,7 @@ struct ObjectNodeHeader;
 void * create_owner_following_sprite(TownObjectRecord *linked_object) {
     s32 callback_arg;
     SpriteFrameState *render_data;
-    OwnerFollowingSpriteBody *state;
+    TownObjectRecord *state;
     ObjectNodeHeader *object;
 
     object = allocate_list_node(0x136, &scene_object_list_anchor.next);
@@ -22,7 +22,7 @@ void * create_owner_following_sprite(TownObjectRecord *linked_object) {
     state = NODE_BODY(object);
     callback_arg = *(s32 *)&object->position;
     render_data = object->sprite;
-    state->linked_object = linked_object;
+    state->parent = linked_object;
     object->update_callback = place_at_linked_object_offset;
     render_data->scale_y = 0x1000;
     render_data->scale_x = 0x1000;

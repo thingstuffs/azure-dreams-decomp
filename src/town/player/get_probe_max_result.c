@@ -4,9 +4,6 @@
 #include "sdk/libc.h"
 #include "town/player.h"
 #include "town/data.h"
-
-
-extern s32 max_adjusted_x_query_at_least_zero();
 #include "town/player/probe_offset_data.h"
 
 /* Queries the input and, for a large offset, returns the larger original or shifted result. */

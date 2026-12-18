@@ -10,8 +10,6 @@
 #include "town/minigame.h"
 #include "town/minigame/tako_child_body.h"
 
-extern u8 tako_minigame_sprites[16];
-
 /* Updates entity animation, vertical motion, particles, and timed removal. */
 void update_tako_target(TakoChildBody *entity, ObjectPosition *motion, SpriteFrameState *sprite) {
     TakoMinigameState *cell = entity->parent;
@@ -35,7 +33,7 @@ void update_tako_target(TakoChildBody *entity, ObjectPosition *motion, SpriteFra
 
     advance_sprite_animation_and_textures(sprite);
     if (entity->flags & 4) {
-        if (sprite->frame_entry == (void *)tako_minigame_sprites) {
+        if (sprite->frame_entry == tako_minigame_sprites) {
             select_record_entry_and_value(sprite, tako_target_alternate_sprite_frames, 0);
         }
     }

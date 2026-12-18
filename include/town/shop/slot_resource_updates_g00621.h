@@ -19,4 +19,11 @@ union SpriteColor;
 void move_color_channels_toward_neutral(union SpriteColor *channels);
 #include "town/shop.h"
 
+/* The choice writer copies 16 bytes before selecting a packed color. */
+typedef struct StorageChoiceColors {
+    u8 bytes[16];
+} StorageChoiceColors;
+
+extern StorageChoiceColors storage_choice_template_values;
+
 #endif

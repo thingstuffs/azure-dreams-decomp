@@ -50,7 +50,7 @@ void resolve_collision_axis_order(ObjectPosition *position);
 void initialize_actor_position_interaction_action(struct TownPlayerRecord *record, ObjectPosition *unused, struct SpriteFrameState *setup_value);
 
 /* interpolate_position_by_angle_offset.c */
-void interpolate_position_by_angle_offset(void *motion, ObjectPosition *position);
+void interpolate_position_by_angle_offset(struct TownPlayerRecord *motion, ObjectPosition *position);
 
 /* move_position_toward_target_and_finish.c */
 

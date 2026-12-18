@@ -58,7 +58,7 @@ s32 all_entries_pass_check(s16 *values);
 void set_selected_entry_state_3(void);
 
 extern u8 D_80018640[];
-extern u8 D_80018A58[];
+extern ScenePositionEntry D_80018A58[];
 extern u8 D_80018C7E[];
 extern s32 D_80019170;
 extern s32 D_80019174;

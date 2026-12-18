@@ -1,12 +1,10 @@
 #include "shared/town_event_state.h"
 #include "common.h"
-#include "m2c_compat.h"
+#include "town/scene/choice_data.h"
 #include "town/scene.h"
 
 
 
-extern M2C_UNK town_choice_dispatch_zero_value;
-extern M2C_UNK town_choice_dispatch_one_value;
 
 
 /* Store the state-selected pointer in the indexed entry. */

@@ -12,7 +12,7 @@
 
 
 /* Updates the three-choice selection and the object's vertical motion. */
-void update_gym_lane_selection(void *unused, EntityRec *object)
+void update_gym_lane_selection(struct TownPlayerRecord *unused, EntityRec *object)
 {
     GameWork *button_base;
     s32 height_limit;

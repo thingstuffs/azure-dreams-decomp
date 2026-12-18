@@ -30,7 +30,7 @@ void spawn_and_flag_object_parts(TownObjectRecord *object, s32 unused, ObjectPos
 }
 
 /* Update the object and set the high bit in its header and the global flags. */
-void unlink_and_remove_scene_object(void *object, void *unused_owner, void *unused_position, s32 unused_dispatch_param) {
+void unlink_and_remove_scene_object(TownObjectRecord *object, struct MovingCollider *unused_owner, ObjectPosition *unused_position, s32 unused_dispatch_param) {
     unlink_scene_list_node(object);
     unlink_node_if_registered(object);
     {

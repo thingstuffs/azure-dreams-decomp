@@ -18,13 +18,6 @@
 #include "town/minigame/tako_child_body.h"
 #include "main/data.h"
 
-
-
-
-
-
-extern u8 tako_minigame_sprites[];
-
 /* Creates a parent object, three children, paired display rows, and a final display element. */
 /* The dispatcher passes four explicit zero arguments. */
 s32 initialize_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3)

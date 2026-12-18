@@ -27,10 +27,9 @@ void initialize_busy_checked_countdown_action(struct TownPlayerRecord *state, Ob
 #include "town/player/position/handle_resolves_movement_collisions_along_one_axis_using_boundary_probes_tile_api.h"
 #include "town/player/object/entity_record_fields.h"
 #include "town/player.h"
+#include "town/player/item.h"
 #include "town/event/motion.h"
 #include "town/player/action_initializers.h"
-
-extern s32 town_interaction_pending[];
 
 /* Update the actor and dispatch town movement and interaction input. */
 void update_actor_movement_and_interaction(TownPlayerRecord *actor, ObjectPosition *position, struct SpriteFrameState *context) {
@@ -62,7 +61,7 @@ void update_actor_movement_and_interaction(TownPlayerRecord *actor, ObjectPositi
         if ((town_actor_control.collider.head.selected != NULL) && (town_actor_control.collider.head.selected->mode == 4)) {
             sync_collision_motion_xyz(position);
             init_timed_dispatch_action(actor, position, context);
-            town_interaction_pending[0] = 1;
+            town_interaction_pending = 1;
             return;
         }
         clear_object_velocity(position);

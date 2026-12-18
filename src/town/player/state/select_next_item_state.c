@@ -8,9 +8,6 @@
 #include "town/shop/item.h"
 #include "town/player/item.h"
 
-
-extern s32 town_interaction_pending;
-
 /* Select the object's next state based on slot availability. */
 void select_next_item_state(TownPlayerRecord *object, ObjectPosition *position, SpriteFrameState *context) {
     if (get_item_chk() == -1) {

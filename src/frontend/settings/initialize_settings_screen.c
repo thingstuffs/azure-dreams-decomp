@@ -111,7 +111,7 @@ void initialize_settings_screen(void) {
     panel_y_fixed = 0xA00000;
     frame.fields.position.x.v = panel_x_fixed;
     frame.fields.position.y.v = panel_y_fixed;
-    create_settings_sprite_object(&frame.fields.position, remove_record_with_marked_owner, &settings_screen_panel_sprite_source, settings);
+    create_settings_sprite_object(&frame.fields.position, remove_record_with_marked_owner, settings_screen_panel_sprite_source, settings);
     heading_x = 0x94;
     heading_y = 0x44;
     frame.fields.position.x.w.i = heading_x;

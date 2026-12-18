@@ -1,13 +1,10 @@
 #include "common.h"
 #include "shared/town_dispatch_object.h"
-#include "m2c_compat.h"
 #include "town/scene/position_entries.h"
 #include "town/scene/entry_requests.h"
 #include "town/scene/flags.h"
 #include "town/scene.h"
 #include "town/scene/event_lookup_data.h"
-
-extern M2C_UNK scene_override_fallback_response;
 
 /* Return the lookup result, or the fallback when the override check succeeds. */
 s32 *lookup_with_override_fallback(TownObjectSet *key, s32 unused, s32 context) {

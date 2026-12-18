@@ -22,7 +22,7 @@
 #include "slus.h"
 #include "town/data.h"
 
-extern s32 camera_height_mode[3];
+#include "town/player/initialize_scene_for_mode.h"
 
 #include "town/shop/display_objects.h"
 #include "town/shop/object.h"

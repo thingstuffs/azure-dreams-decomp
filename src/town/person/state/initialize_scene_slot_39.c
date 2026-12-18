@@ -3,11 +3,7 @@
 #include "town/person.h"
 #include "town/person/state.h"
 #include "town/person/object.h"
-
-extern u8 town_actor_slots_70_to_73_shared_animation_tables[];
-extern u8 town_actor_slots_70_to_73_shared_descriptor[];
-extern u8 town_actor_slots_70_to_73_shared_state_handlers[];
-extern u8 town_actor_slots_70_to_73_shared_indexed_handlers[];
+#include "town/person/object_slots.h"
 
 // Configure the context for ID 0x27, then clear state word 9 and flag 0x100.
 void initialize_scene_slot_39(TownObjectRecord *context, ObjectPosition *unused, struct SpriteFrameState *stateWords) {

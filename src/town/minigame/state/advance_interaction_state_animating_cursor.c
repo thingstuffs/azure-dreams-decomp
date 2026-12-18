@@ -8,16 +8,11 @@
 #include "town/minigame/state.h"
 #include "town/person.h"
 #include "shared/game_state.h"
-
-typedef struct EntryPair {
-    RECT entries[2];
-} EntryPair;
-
-extern EntryPair interaction_cursor_vram_rects;
+#include "town/minigame/image_labels.h"
 
 /* Advances the interaction state, animating the cursor and vertical position. */
 void advance_interaction_state_animating_cursor(FixedInteractionEffectBody *self, ObjectPosition *position, LitMeshSprite *cursor_data) {
-    EntryPair entries;
+    InteractionCursorRects entries;
     s32 state;
     register s32 x_range_check;
     register s32 entry_index;

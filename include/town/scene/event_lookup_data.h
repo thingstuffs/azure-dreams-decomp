@@ -7,7 +7,7 @@
 /* Shared 16-byte context passed to town scene entry lookups. */
 extern u8 scene_event_lookup_context[16];
 
-extern u8 D_800189FC[16];
+extern ScenePositionEntry D_800189FC[2];
 extern u8 D_8001ABA0[16];
 extern u8 D_8001B333[];
 extern u8 D_8001B3D2[];
@@ -19,6 +19,7 @@ extern u8 D_800189CC[16];
 
 extern ScenePositionEntry nico_house_event_position_entries[2];
 extern ScenePositionEntry scene_override_fallback_response_entries;
+extern s32 scene_override_fallback_response;
 extern ScenePositionEntry cherrl_house_oyako_genka_response_entries;
 
 #endif

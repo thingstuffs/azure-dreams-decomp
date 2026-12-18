@@ -1,12 +1,11 @@
 #include "common.h"
 #include "shared/entity.h"
-#include "m2c_compat.h"
+#include "town/person/motion_callbacks_api.h"
 #include "shared/town_object.h"
 
 
 #include "town/person/object/initialize_object_entries_api.h"
 #include "town/person/object.h"
-extern M2C_UNK D_800C8788;
 
 
 /* Initialize the object callback and set its state value to negative ten in fixed point. */
