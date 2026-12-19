@@ -267,3 +267,6 @@ src/town/func_8079B20C.c	src/town/scene/set_scene_entry_value_k.c
 src/town/func_8079B29C.c	src/town/scene/get_scene_entry_buffer_o.c
 src/town/func_80874E18.c	src/town/devkit/record_devkit_input_and_advance_slot.c
 src/town/func_80956E64.c	src/town/system/noop_user_data_object.c
+src/town/func_805D35FC.c	src/town/scene/noop_scene_script_call_b.c
+src/town/func_800156DC.c	src/town/shop/item/set_item_menu_entry_coordinates_variant.c
+src/dungeon/func_8127E460.c	src/dungeon/monster/beldo/reset_and_release_beldo_effect_slots_variant.c

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/object_node.h"
 #include "shared/object_flags.h"
 #include "dungeon/effect/particle.h"
 #include "dungeon/effect/particle/particle_update_flag.h"
@@ -55,8 +56,7 @@ void update_eight_frame_animation_effect(ParticleCleanupEffectBody *anim_state, 
     if ((s16) anim_state->timer > 0) {
         return;
     }
-    /* BYTES: The node's flag halfword is updated through the two bytes before the body pointer. The node header member form changes the generated code. */
-    (*(u16 *)((u8 *)anim_state + -2)) |= NODE_REMOVE;
+    NODE_HEADER(anim_state)->flags |= NODE_REMOVE;
     object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
     return;
 }

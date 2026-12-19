@@ -121181,7 +121181,7 @@
       ]
     },
     {
-      "source": "src/dungeon/func_8127E460.c",
+      "source": "src/dungeon/monster/beldo/reset_and_release_beldo_effect_slots_variant.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -121601,7 +121601,7 @@
       ]
     },
     {
-      "source": "src/dungeon/func_8127E460.c",
+      "source": "src/dungeon/monster/beldo/reset_and_release_beldo_effect_slots_variant.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -122021,7 +122021,7 @@
       ]
     },
     {
-      "source": "src/dungeon/func_8127E460.c",
+      "source": "src/dungeon/monster/beldo/reset_and_release_beldo_effect_slots_variant.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -122441,7 +122441,7 @@
       ]
     },
     {
-      "source": "src/dungeon/func_8127E460.c",
+      "source": "src/dungeon/monster/beldo/reset_and_release_beldo_effect_slots_variant.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -122861,7 +122861,7 @@
       ]
     },
     {
-      "source": "src/dungeon/func_8127E460.c",
+      "source": "src/dungeon/monster/beldo/reset_and_release_beldo_effect_slots_variant.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -123281,7 +123281,7 @@
       ]
     },
     {
-      "source": "src/dungeon/func_8127E460.c",
+      "source": "src/dungeon/monster/beldo/reset_and_release_beldo_effect_slots_variant.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -123701,7 +123701,7 @@
       ]
     },
     {
-      "source": "src/dungeon/func_8127E460.c",
+      "source": "src/dungeon/monster/beldo/reset_and_release_beldo_effect_slots_variant.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -135321,7 +135321,7 @@
       ]
     },
     {
-      "source": "src/town/func_800156DC.c",
+      "source": "src/town/shop/item/set_item_menu_entry_coordinates_variant.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -164731,7 +164731,7 @@
       ]
     },
     {
-      "source": "src/town/func_805D35FC.c",
+      "source": "src/town/scene/noop_scene_script_call_b.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""

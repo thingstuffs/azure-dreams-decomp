@@ -9,8 +9,7 @@
 void cleanup_window_object(WindowObjectBody *window) {
     ObjectNodeHeader *node;
 
-    /* BYTES: the closing test reads both aligned completion bytes in one halfword load. */
-    if (*(u16 *)window->finished == 0x101) {
+    if (window->finished[0] == 1 && window->finished[1] == 1) {
         clear_graphics_record(window->controller);
         clear_word(&window->render.model->unk_00);
         unlink_owner_list_node(&window->owner_link);

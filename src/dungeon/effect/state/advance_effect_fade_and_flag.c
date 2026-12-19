@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/object_node.h"
 #include "dungeon/effect/state.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_flags.h"
@@ -58,8 +59,7 @@ void advance_effect_fade_and_flag(OppositeOffsetEffectBody *effect, ObjectPositi
     life_left = effect->lifetime - 1;
     effect->lifetime = life_left;
     if ((life_left << 0x10) <= 0) {
-        /* BYTES: The node's flag halfword is updated through the two bytes before the body pointer. The node header member form changes the generated code. */
-        (*(u16 *)((u8 *)effect + -2)) |= NODE_REMOVE;
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
     }
 }

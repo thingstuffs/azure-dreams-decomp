@@ -1,7 +1,6 @@
 {"by_class":{"generated_layouts":373,"goto":223,"local_externs":1124,"m2c_macros":58,"pointer_casts":4746,"sign_views":721,"volatile":47},"by_file":{
 "src/dungeon":{
-"func_80F90A60.c":[704,{"<global>":[16,3],"update_actor_timed_visual#1":[688,0,0,0,0,0,3]}],
-"func_8127E460.c":[348,{"reset_and_release_beldo_effect_slots_variant#1":[301,0,0,0,0,0,15]}]
+"func_80F90A60.c":[704,{"<global>":[16,3],"update_actor_timed_visual#1":[688,0,0,0,0,0,3]}]
 },
 "src/dungeon/actor":{
 "ability_eligibility.c":[4931,{"check_active_object_state_567#1":[119,0,0,0,0,0,1],"choose_best_eligible_entry#1":[458,0,0,0,0,0,2],"choose_usable_ability_or_attack#1":[818,0,0,0,0,0,4],"get_selected_item_data#1":[59,0,0,0,0,0,2],"has_empty_status_slot#1":[68,0,1,0,0,0,2],"select_highest_value_item#1":[304,0,0,0,0,0,2],"select_position_data_and_update_owner#1":[326,0,0,0,0,0,11]}],
@@ -171,7 +170,7 @@
 "draw_gouraud_textured_ribbon_quad.c":[1158,{"draw_gouraud_textured_ribbon_quad#1":[1158,0,0,0,0,0,8]}],
 "draw_linked_effect_chain.c":[7830,{"advance_entity_effect_sequence#1":[4619,0,0,0,1,0,13],"project_vertex_shaded_effect_quad#1":[1048,0,0,0,0,0,4]}],
 "draw_linked_sprite_effect_quads.c":[3667,{"<global>":[28,1],"draw_fading_radial_effect_grid#1":[917,0,0,0,1,0,14],"draw_linked_sprite_effect_quads#1":[602,0,0,0,0,0,3],"update_radial_grid_area_strike_spell#1":[963,0,0,0,1,2,8,2]}],
-"draw_ribbon_center_lines.c":[970,{"draw_ribbon_center_lines#1":[970,0,0,0,0,0,4,1]}],
+"draw_ribbon_center_lines.c":[1002,{"draw_ribbon_center_lines#1":[1002,0,0,0,0,0,4,1]}],
 "emit_parent_relative_particles.c":[440,{"<global>":[20,1,1],"emit_parent_relative_particles#1":[420,0,1,0,0,0,1]}],
 "entry_update_directional_actor_effect.c":[62,{"<global>":[62,1]}],
 "fade_effect_sprite_to_black.c":[3989,{"update_ranged_projectile_spell#1":[3290,0,0,0,1,0,15]}],
@@ -221,7 +220,7 @@
 "fading_effect_set.c":[4501,{"interpolate_shade_and_queue_line#1":[1157,0,0,0,0,0,5],"move_linked_effect_along_path#1":[1435,0,0,0,1]}],
 "project_depth_sliced_quads.c":[1460,{"project_depth_sliced_quads#1":[1460,0,0,0,0,0,8]}],
 "spawn_randomized_quad_effects.c":[564,{"spawn_randomized_quad_effects#1":[564,0,0,0,0,0,10]}],
-"update_directional_actor_effect.c":[4311,{"allocate_effect_and_initialize_sprite#1":[206,0,0,0,0,0,2],"update_homing_arc_and_brighten_effect#1":[761,0,0,0,0,0,1],"update_three_way_target_effect#1":[1833,0,0,0,0,0,5,1]}],
+"update_directional_actor_effect.c":[4320,{"allocate_effect_and_initialize_sprite#1":[206,0,0,0,0,0,2],"update_homing_arc_and_brighten_effect#1":[761,0,0,0,0,0,1],"update_three_way_target_effect#1":[1842,0,0,0,0,0,5,1]}],
 "update_facing_and_spawn_expired_effect.c":[505,{"update_facing_and_spawn_expired_effect#1":[490,0,0,0,0,0,1]}],
 "update_owner_sprite_facing.c":[531,{"update_owner_sprite_facing#1":[531,0,0,0,0,0,2]}],
 "update_rotating_effect_fade.c":[1269,{"<global>":[34,4]}]
@@ -478,6 +477,7 @@
 "create_attached_sprite_with_offset.c":[492,{"<global>":[24,1],"create_attached_sprite_with_offset#1":[468,0,0,0,0,0,4]}],
 "create_beldo_expanding_fade.c":[337,{"create_beldo_expanding_fade#1":[337,0,0,0,0,0,1]}],
 "reset_and_release_beldo_effect_slots.c":[287,{"reset_and_release_beldo_effect_slots#1":[287,0,0,0,0,0,9]}],
+"reset_and_release_beldo_effect_slots_variant.c":[348,{"reset_and_release_beldo_effect_slots_variant#1":[301,0,0,0,0,0,15]}],
 "reset_beldo_effect_state.c":[106,{"reset_beldo_effect_state#1":[106,0,0,0,0,0,3]}],
 "shift_beldo_entity_tile.c":[178,{"shift_beldo_entity_tile#1":[178,0,0,0,0,0,1]}],
 "update_actor_movement_and_height.c":[923,{"<global>":[36,1],"update_actor_movement_and_height#1":[887,0,0,0,0,0,7]}]
@@ -579,7 +579,7 @@
 "try_dreamin_attack.c":[382,{"<global>":[19,1]}]
 },
 "src/dungeon/monster/flame":{
-"flame_actions.c":[16742,{"advance_flame_transition#1":[1085,0,0,0,0,0,3],"append_linked_shaded_point_packets#1":[590,0,0,0,0,0,5],"cast_flame_targeted_spell#1":[854,0,0,0,0,0,0,1],"dispatch_flame_actions#1":[1042,0,0,0,0,0,0,3],"fade_sprites_and_remove_entity#1":[678,0,0,0,0,0,5],"spawn_flame_slot_g#1":[709,0,0,0,0,0,2],"update_flame_hop_shrink#1":[42,0,0,0,0,0,0,1],"update_flame_motion_and_facing#1":[1925,0,0,0,0,0,2,1],"wait_flame_status_and_animate#1":[832,0,0,0,0,0,0,2],"wait_for_flame_mp#1":[599,0,0,0,0,0,0,2]}]
+"flame_actions.c":[16750,{"advance_flame_transition#1":[1085,0,0,0,0,0,3],"append_linked_shaded_point_packets#1":[590,0,0,0,0,0,5],"cast_flame_targeted_spell#1":[854,0,0,0,0,0,0,1],"dispatch_flame_actions#1":[1042,0,0,0,0,0,0,3],"fade_sprites_and_remove_entity#1":[678,0,0,0,0,0,5],"spawn_flame_slot_g#1":[709,0,0,0,0,0,2],"update_flame_hop_shrink#1":[42,0,0,0,0,0,0,1],"update_flame_motion_and_facing#1":[1925,0,0,0,0,0,2,1],"wait_flame_status_and_animate#1":[832,0,0,0,0,0,0,2],"wait_for_flame_mp#1":[599,0,0,0,0,0,0,2]}]
 },
 "src/dungeon/monster/garuda":{
 "actor_status_events_g00019.c":[1415,{"wait_garuda_mp_and_animate#1":[582,0,0,0,0,0,0,3],"wait_garuda_status_and_animate#1":[833,0,0,0,0,0,0,3]}],
@@ -1398,9 +1398,6 @@
 "w_80050E20.c":[89,{"destroy_selection_menu_and_release_owner#1":[89,0,0,0,0,0,1]}],
 "w_8005AE08.c":[114,{"allocate_sequence_bank_slot#1":[114,0,0,0,0,0,1]}]
 },
-"src/town":{
-"func_800156DC.c":[145,{"set_item_menu_entry_coordinates_variant#1":[129,0,0,0,0,0,1]}]
-},
 "src/town/devkit":{
 "advance_devkit_entry_step_152.c":[86,{"<global>":[6,1]}],
 "advance_devkit_entry_step_278.c":[95,{"<global>":[13,2]}],
@@ -2080,7 +2077,8 @@
 "allocate_paged_shop_item_list.c":[158,{"allocate_paged_shop_item_list#1":[158,0,0,0,0,0,3]}],
 "init_item_menu_list_position.c":[257,{"init_item_menu_list_position#1":[257,0,0,0,0,0,2]}],
 "initialize_item_menu_linked_blocks.c":[201,{"initialize_item_menu_linked_blocks#1":[201,0,0,0,0,0,1]}],
-"populate_shop_item_rows.c":[315,{"populate_shop_item_rows#1":[315,0,0,0,0,0,2]}]
+"populate_shop_item_rows.c":[315,{"populate_shop_item_rows#1":[315,0,0,0,0,0,2]}],
+"set_item_menu_entry_coordinates_variant.c":[145,{"set_item_menu_entry_coordinates_variant#1":[129,0,0,0,0,0,1]}]
 },
 "src/town/shop/object":{
 "create_monster_status_object.c":[170,{"create_monster_status_object#1":[170,0,0,0,0,0,1]}],
@@ -2124,4 +2122,4 @@
 "remove_selected_entry_from_list.c":[93,{"remove_selected_entry_from_list#1":[93,0,0,0,0,0,1]}],
 "set_item_w0.c":[101,{"<global>":[14,1]}]
 }
-},"classes":["local_externs","generated_layouts","m2c_macros","goto","volatile","pointer_casts","sign_views"],"report_counts":{"address_named_types":117,"file_local_macro_casts":36,"generic_index_views":108,"header_macro_casts":6948,"signedness_unions":4,"source_local_single_function_types":128,"unions_total":137},"bad_label_sites":["include/dungeon/effect/mesh.h::LinkedEffectControllerBody.arc_steps_left#1","include/dungeon/menu/select.h::S_80026190_15.unk_14A0#1","include/modules/dungeon_dungeon_setup.h::dungeon_setup_80284068_CursorPtr.dungeon_setup_80284068_CursorPtr#1","include/modules/town_ovl_3fe0d0_p00.h::ScenePointerStorage.ScenePointerStorage#1","include/shared/entity.h::ActorRecord.shield#1","include/shared/entity.h::ActorRecord.unk_8C#1","include/shared/entity.h::ActorRecord.unk_A4#1","include/shared/town_object.h::TownObjectRecord.animation_tables#1","include/shared/town_object.h::TownObjectRecord.state_callback#1","include/town/menu/catalog.h::CatalogDisplay.parts#1"],"schema_version":3}
+},"classes":["local_externs","generated_layouts","m2c_macros","goto","volatile","pointer_casts","sign_views"],"report_counts":{"address_named_types":117,"file_local_macro_casts":36,"generic_index_views":108,"header_macro_casts":6951,"signedness_unions":4,"source_local_single_function_types":128,"unions_total":137},"bad_label_sites":["include/dungeon/effect/mesh.h::LinkedEffectControllerBody.arc_steps_left#1","include/dungeon/menu/select.h::S_80026190_15.unk_14A0#1","include/modules/dungeon_dungeon_setup.h::dungeon_setup_80284068_CursorPtr.dungeon_setup_80284068_CursorPtr#1","include/modules/town_ovl_3fe0d0_p00.h::ScenePointerStorage.ScenePointerStorage#1","include/shared/entity.h::ActorRecord.shield#1","include/shared/entity.h::ActorRecord.unk_8C#1","include/shared/entity.h::ActorRecord.unk_A4#1","include/shared/town_object.h::TownObjectRecord.animation_tables#1","include/shared/town_object.h::TownObjectRecord.state_callback#1","include/town/menu/catalog.h::CatalogDisplay.parts#1"],"schema_version":3}

@@ -2448,7 +2448,7 @@
 {"id":"town/func_805D3524","path":"src/town/scene/noop_scene_script_call.c"}
 {"id":"town/func_805D352C","path":"src/town/scene/init_entry_pointers.c"}
 {"id":"town/func_805D3588","path":"src/town/scene/event/set_paty_kuinige_and_call_services.c"}
-{"id":"town/func_805D35FC","path":"src/town/func_805D35FC.c"}
+{"id":"town/func_805D35FC","path":"src/town/scene/noop_scene_script_call_b.c"}
 {"id":"town/func_805D363C","path":"src/town/scene/is_check_below_minus_47.c"}
 {"id":"town/func_805D365C","path":"src/town/scene/motion/set_player_position_record.c"}
 {"id":"town/func_805D36F8","path":"src/town/func_805D36F8.c"}
@@ -7989,3 +7989,5 @@
 {"id":"town/func_8079B20C","path":"src/town/scene/set_scene_entry_value_k.c"}
 {"id":"town/func_8079B29C","path":"src/town/scene/get_scene_entry_buffer_o.c"}
 {"id":"town/func_80956E64","path":"src/town/system/noop_user_data_object.c"}
+{"id":"town/func_800156DC","path":"src/town/shop/item/set_item_menu_entry_coordinates_variant.c"}
+{"id":"dungeon/func_8127E460","path":"src/dungeon/monster/beldo/reset_and_release_beldo_effect_slots_variant.c"}

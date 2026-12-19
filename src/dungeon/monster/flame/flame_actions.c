@@ -2157,7 +2157,6 @@ void project_and_queue_textured_quad(FlameStripPiece *quad, ObjectPosition *posi
     scratch->render_flags = draw_state->flags;
     scratch->uv_u_start = texture->u0;
     scratch->uv_v_start = texture->v0;
-    /* BYTES: the extent is stored as a full word (s32 member), which keeps the following draw-buffer load in order. */
     scratch->uv_u_extent = texture->width;
     scratch->uv_v_extent = texture->height;
     packet_context = g_game_work.draw_buffer;

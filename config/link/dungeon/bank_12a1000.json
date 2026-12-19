@@ -850,7 +850,7 @@
     },
     {
       "row": "dungeon/func_81284460",
-      "tu": "src/dungeon/func_8127E460.c",
+      "tu": "src/dungeon/monster/beldo/reset_and_release_beldo_effect_slots_variant.c",
       "home": "dungeon/func_8127E460",
       "foff": "0x12A4460",
       "vma": "0x8016cc60",

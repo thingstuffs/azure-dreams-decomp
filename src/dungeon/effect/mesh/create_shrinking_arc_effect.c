@@ -163,8 +163,6 @@ void queue_radial_line_burst(FivePointOrbitBody *effect_data, ObjectPosition *or
         projection->vertices[0].vx += (start_step_offset * prev_step) >> 16;
         end_step_offset = projection->step_x / scale;
         projection->vertices[1].vx += (end_step_offset * step) >> 16;
-        /* BYTES: the origin pointer is stored before each component read. */
-        origin_ptr = origin;
         origin_coord = (u16)origin->y.w.i;
         projection->vertices[1].vy = origin_coord;
         projection->vertices[0].vy = origin_coord;

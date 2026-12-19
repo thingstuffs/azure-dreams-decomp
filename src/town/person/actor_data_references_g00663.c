@@ -5,7 +5,6 @@
 
 /* Set both linked pointers to owner_followed_heading_entries. */
 void set_linked_data_pointers_variant_1(TownObjectRecord *record, ObjectPosition *unused_context, struct SpriteFrameState *unused_sprite) {
-    /* BYTES: retain the slot callback operands without a variadic prologue. */
     *record->animation_tables.as_pps32 = owner_followed_heading_entries;
     record->descriptor->entries[1] = owner_followed_heading_entries;
 }

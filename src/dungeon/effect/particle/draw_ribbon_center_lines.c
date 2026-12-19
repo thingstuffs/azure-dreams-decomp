@@ -132,11 +132,8 @@ void draw_ribbon_center_lines(RibbonSegmentBody *geometry, ObjectPosition *posit
 
         mode->tag = (mode->tag & length_mask) |
             (scratch->ordering_table[scratch->ot_index] & address_mask);
-        /* BYTES: The scaled bucket address keeps the link writes in order. */
-        *(u32 *)((unsigned long)scratch->ordering_table
-                 + scratch->ot_index * sizeof(*scratch->ordering_table)) =
-            (*(u32 *)((unsigned long)scratch->ordering_table
-                + scratch->ot_index * sizeof(*scratch->ordering_table)) & length_mask) |
+        scratch->ordering_table[scratch->ot_index] =
+            (scratch->ordering_table[scratch->ot_index] & length_mask) |
             ((unsigned long)mode & address_mask);
 
         if (*texture_entry < 0) {
