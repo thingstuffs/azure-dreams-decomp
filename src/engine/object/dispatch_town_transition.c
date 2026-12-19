@@ -17,7 +17,7 @@
 
 #include "town/scene.h"
 #include "town/scene/resource.h"
-extern void reserve_tw_mon_load(s32 load_selector);
+#include "dungeon/actor.h"
 
 
 /* Handles change_map / chg_map_second_house_sel setup and clears the handled runtime flags. */

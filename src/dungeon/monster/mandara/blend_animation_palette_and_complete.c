@@ -26,14 +26,12 @@ void blend_animation_palette_and_complete(MandaraEntryEffectBody *effect)
     register u16 result_color;
     register u16 next_frame;
     register u16 frame;
-    register DungeonObjectFlagPage *flags_page;
 
     next_frame = effect->frame + 1;
     effect->frame = next_frame;
     if (effect->duration < (s16)next_frame) {
-        flags_page = (DungeonObjectFlagPage *)0x80080000;
         NODE_HEADER(effect)->flags |= 0x8000;
-        flags_page->objects.flags |= OBJECT_REMOVE_PENDING;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
     }
 

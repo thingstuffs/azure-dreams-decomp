@@ -24,12 +24,7 @@ struct SpriteFrameState;
 
 extern u8 child_texture_entries[];
 extern u8 child_object_update_address[];
-void D_80158BB8(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite);
-void D_801593A8(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite, ActorRecord *actor);
-extern u8 univern_slot_c_direction_frames[];
-extern u8 univern_slot_c_sleep_direction_frames[];
 
 /* Allocates and initializes an object and its child display items. */
 
-void *spawn_univern_actor(s32 kind, s32 part_value_24, s32 part_value_25, s32 copy_value);
 #endif

@@ -210,5 +210,258 @@ def main():
         print(key, result['status'], result.get('reason', ''), flush=True)
 
 
+
+# ---- copy_of convergence: retarget a module's import rows and every view that keys them ----
+#
+# A placed copy converges on its family's text when it spells the canonical copy's symbols.  The module object then
+# references the canonical symbol (D_80158A28) where it referenced its own (D_8014CA28); the module's import row keeps
+# its address, so the relocation resolves to the same word (module_object_views' `relocated` path).  Every record
+# that keys the row by its symbol moves in the same edit, or the module gate fails (KeyError in validate_asset):
+#   config/overlays/modules.json                     the module's import row (symbol only; vma, foff, map kept)
+#   <import evidence>.json views                     the row's view, re-keyed, its `symbol` respelled
+#   <membership evidence>.json cohesion              external_symbols respelled (sorted)
+#   config/overlays/module_placements.json           every placement of the module: its import row, and the
+#   <placement evidence>.json views/descriptor       placement evidence's view and placement_descriptor import row
+#   ledger/clone_sources.jsonl                       symbol maps of the families whose donor or copy is a member
+
+def _json_dump_like(text, value):
+    indent = next((n for n in (1, 2, 4) if json.dumps(json.loads(text), indent=n) + '\n' == text), 2)
+    return json.dumps(value, indent=indent) + '\n'
+
+
+def _rekey(mapping, old, new):
+    """Same dict order, key old renamed new."""
+    return {(new if k == old else k): v for k, v in mapping.items()}
+
+
+def _retarget_view(doc, old, new, path):
+    views = doc.get('views')
+    if not isinstance(views, dict) or old not in views:
+        raise ValueError('%s: no view keyed %s' % (path, old))
+    if new in views:
+        raise ValueError('%s: a view keyed %s already exists' % (path, new))
+    views[old] = dict(views[old], symbol=new)
+    doc['views'] = _rekey(views, old, new)
+
+
+def retarget_imports(root, renames):
+    """renames: {module key: {old symbol: new symbol}}.  Returns {relative path: new text} (nothing written).
+
+    Refuses (ValueError) when an old symbol is not an import of the module, when a new symbol is already imported or
+    defined by the module, when the row is runtime storage, or when a keyed view is missing."""
+    root = Path(root)
+    texts, docs = {}, {}
+
+    def load(rel):
+        if rel not in docs:
+            texts[rel] = (root / rel).read_text()
+            docs[rel] = json.loads(texts[rel])
+        return docs[rel]
+
+    manifest = load('config/overlays/modules.json')
+    modules = {m['key']: m for m in manifest['modules']}
+    placements_rel = 'config/overlays/module_placements.json'
+    placements = load(placements_rel)['placements'] if (root / placements_rel).exists() else []
+    member_functions = {}
+    for key, mapping in renames.items():
+        if key not in modules:
+            raise ValueError('unknown module ' + key)
+        m = modules[key]
+        if len(set(mapping.values())) != len(mapping):
+            raise ValueError('%s: two symbols retarget to one' % key)
+        symbols = [d['symbol'] for d in m['imports']]
+        local = {a['function'] for a in m['members']} | {d['symbol'] for d in m.get('owned_data', []) if d.get('symbol')}
+        member_functions[key] = {a['function'] for a in m['members']}
+        after = [mapping.get(s, s) for s in symbols]
+        if len(set(after)) != len(after):
+            raise ValueError('%s: a retargeted symbol is already imported' % key)
+        for old, new in mapping.items():
+            if old not in symbols:
+                raise ValueError('%s: %s is not an import' % (key, old))
+            if new in local:
+                raise ValueError('%s: %s is defined in the module' % (key, new))
+        for d in m['imports']:
+            old = d['symbol']
+            if old not in mapping:
+                continue
+            new = mapping[old]
+            if d['kind'] == 'runtime_data':
+                raise ValueError('%s: %s is runtime storage (runtime_views are not per image)' % (key, old))
+            d['symbol'] = new
+            if d['kind'] == 'data' and 'asset' in d:
+                _retarget_view(load(d['evidence']), old, new, d['evidence'])
+        if m.get('membership_evidence'):
+            ev = load(m['membership_evidence'])
+            cohesion = ev.get('cohesion')
+            if isinstance(cohesion, dict) and isinstance(cohesion.get('external_symbols'), list):
+                cohesion['external_symbols'] = sorted(mapping.get(s, s) for s in cohesion['external_symbols'])
+        for p in placements:
+            if p['module'] != key:
+                continue
+            for d in p['imports']:
+                old = d['symbol']
+                if old not in mapping:
+                    continue
+                new = mapping[old]
+                if d['kind'] == 'runtime_data':
+                    raise ValueError('%s: %s is runtime storage' % (p['key'], old))
+                d['symbol'] = new
+                if d['kind'] == 'data' and d.get('evidence'):
+                    pe = load(d['evidence'])
+                    if 'views' in pe and old in pe['views']:
+                        _retarget_view(pe, old, new, d['evidence'])
+                    elif pe.get('module') == p['module'] and 'placement' not in pe:
+                        pass        # the module's own import evidence, already re-keyed above
+                    else:
+                        raise ValueError('%s: no view keyed %s' % (d['evidence'], old))
+                    desc = pe.get('placement_descriptor')
+                    if isinstance(desc, dict):
+                        for e in desc.get('imports', []):
+                            if e['symbol'] == old:
+                                e['symbol'] = new
+    # clone_sources: a donor that is a retargeted member spells the new symbol (map keys); a copy that is one
+    # spells it in its own text (map values).  Entries that become identities are dropped (the lint treats equal
+    # tokens as agreeing).
+    ledger_rel = 'ledger/clone_sources.jsonl'
+    if (root / ledger_rel).exists():
+        old_text = (root / ledger_rel).read_text()
+        lines, changed = [], False
+        by_function = {}
+        for key, mapping in renames.items():
+            for f in member_functions[key]:
+                by_function[f] = mapping
+        for line in old_text.splitlines():
+            if not line.strip():
+                lines.append(line)
+                continue
+            rec = json.loads(line)
+            donor_map = by_function.get(rec.get('donor'), {})
+            touched = False
+            for c in rec.get('copies', []):
+                copy_map = by_function.get(c.get('address'), {})
+                if not donor_map and not copy_map:
+                    continue
+                new_map = {}
+                for k, v in c.get('map', {}).items():
+                    k2, v2 = donor_map.get(k, k), copy_map.get(v, v)
+                    if k2 != v2:
+                        new_map[k2] = v2
+                if new_map != c.get('map', {}):
+                    c['map'] = new_map
+                    touched = True
+            changed |= touched
+            lines.append(json.dumps(rec) if touched else line)
+        if changed:
+            texts[ledger_rel] = old_text
+            docs[ledger_rel] = '\n'.join(lines) + ('\n' if old_text.endswith('\n') else '')
+    out = {}
+    for rel, doc in docs.items():
+        new_text = doc if isinstance(doc, str) else _json_dump_like(texts[rel], doc)
+        if new_text != texts[rel]:
+            out[rel] = new_text
+    return out
+
+
+def add_imports(root, adds):
+    """adds: {module key: [(symbol, vma)]}.  A data import the module did not have: the row (and its keyed view in the
+    module's import evidence) is cloned from the module's nearest lower data import in the same evidence map, with
+    vma and foff (vma - the map's delta, inside the map's file range) recomputed; inserted after that row; the
+    membership cohesion external_symbols and any placement rows follow.  Returns {relative path: new text}.
+
+    Refuses (ValueError) when the symbol is already imported or defined, when no data import of the module lies in a
+    map that contains the address, or when the module has placements (their descriptors are not derived here)."""
+    root = Path(root)
+    texts, docs = {}, {}
+
+    def load(rel):
+        if rel not in docs:
+            texts[rel] = (root / rel).read_text()
+            docs[rel] = json.loads(texts[rel])
+        return docs[rel]
+    manifest = load('config/overlays/modules.json')
+    modules = {m['key']: m for m in manifest['modules']}
+    placements_rel = 'config/overlays/module_placements.json'
+    placements = (json.loads((root / placements_rel).read_text())['placements']
+                  if (root / placements_rel).exists() else [])
+    for key, rows in adds.items():
+        if key not in modules:
+            raise ValueError('unknown module ' + key)
+        m = modules[key]
+        if any(p['module'] == key for p in placements):
+            raise ValueError('%s has placements: add the import by hand' % key)
+        for symbol, vma in rows:
+            have = {d['symbol'] for d in m['imports']} | {a['function'] for a in m['members']}
+            if symbol in have:
+                raise ValueError('%s: %s is already imported or defined' % (key, symbol))
+            best = None
+            for i, d in enumerate(m['imports']):
+                if d.get('kind') != 'data' or 'map' not in d or 'evidence' not in d:
+                    continue
+                mp = load(d['evidence']).get('maps', {}).get(d['map'])
+                if not mp:
+                    continue
+                foff = vma - mp['delta']
+                if mp['file_start'] <= foff < mp['file_end'] and d['vma'] <= vma and (best is None or d['vma'] > best[1]['vma']):
+                    best = (i, d, foff)
+            if best is None:
+                raise ValueError('%s: no data import in a map that holds %#x' % (key, vma))
+            i, like, foff = best
+            row = dict(like, symbol=symbol, vma=vma, foff=foff)
+            m['imports'].insert(i + 1, row)
+            ev = load(like['evidence'])
+            if like['symbol'] not in ev.get('views', {}):
+                raise ValueError('%s: no view keyed %s' % (like['evidence'], like['symbol']))
+            view = dict(ev['views'][like['symbol']], symbol=symbol, vma=vma, foff=foff)
+            ev['views'][symbol] = view
+            ev['views'] = dict(sorted(ev['views'].items(), key=lambda kv: list(ev['views']).index(kv[0])
+                                      if kv[0] != symbol else list(ev['views']).index(like['symbol']) + 0.5))
+            if m.get('membership_evidence'):
+                mev = load(m['membership_evidence'])
+                cohesion = mev.get('cohesion')
+                if isinstance(cohesion, dict) and isinstance(cohesion.get('external_symbols'), list):
+                    cohesion['external_symbols'] = sorted(set(cohesion['external_symbols']) | {symbol})
+    out = {}
+    for rel, doc in docs.items():
+        new_text = _json_dump_like(texts[rel], doc)
+        if new_text != texts[rel]:
+            out[rel] = new_text
+    return out
+
+
+def retarget_main(argv):
+    """module_copy_respell.py retarget --module KEY --map OLD=NEW [--map ...] [--module KEY --map ...] [--dry-run]"""
+    renames, key = {}, None
+    dry = False
+    root = Path(__file__).resolve().parents[2]
+    it = iter(argv)
+    for arg in it:
+        if arg == '--module':
+            key = next(it)
+            renames.setdefault(key, {})
+        elif arg == '--map':
+            old, new = next(it).split('=', 1)
+            if key is None:
+                raise SystemExit('--map needs a --module before it')
+            renames[key][old] = new
+        elif arg == '--root':
+            root = Path(next(it)).resolve()
+        elif arg == '--dry-run':
+            dry = True
+        else:
+            raise SystemExit(retarget_main.__doc__)
+    try:
+        out = retarget_imports(root, renames)
+    except ValueError as error:
+        print('retarget: refused: %s' % error)
+        return 1
+    for rel, text in sorted(out.items()):
+        print('retarget: %s %s' % ('would write' if dry else 'wrote', rel))
+        if not dry:
+            (root / rel).write_text(text)
+    return 0
+
+
 if __name__ == '__main__':
+    if sys.argv[1:2] == ['retarget']:
+        sys.exit(retarget_main(sys.argv[2:]))
     main()

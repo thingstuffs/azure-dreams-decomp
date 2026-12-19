@@ -1596,7 +1596,6 @@ void wait_flame_status_and_animate(ActorRecord *in_actor, ObjectPosition *in_con
     s32 entity_flags;
     u16 stat_value;
     u16 stat_delta;
-    u8 *page_base;
     s32 state;
     u16 counter_value;
     u32 updated_flags;
@@ -1636,7 +1635,6 @@ void wait_flame_status_and_animate(ActorRecord *in_actor, ObjectPosition *in_con
             in_actor->unk_8C.handler = dispatch_flame_actions;
             return;
         }
-        page_base = (u8 *)0x80080000;
 
         if (g_dungeon_status.flags & 0x1000) {
             return;

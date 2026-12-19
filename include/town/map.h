@@ -53,7 +53,6 @@ void adjust_record_fields(TownObjectRecord *unused, ObjectPosition *record, Spri
 void advance_building_texture_and_palette(BuildingSelectionHandlerBody *state, s32 unused, s32 upload_arg);
 
 /* advance_town_map_countdown_callback.c */
-void advance_town_map_countdown_callback(struct TownMapBody *state, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* akichi_vivian_chk.c */
 u8 akichi_vivian_chk(void);
@@ -300,7 +299,6 @@ s32 find_shared_range_group(s32 value);
 s32 check_masked_value_in_current_range(s32 value);
 
 /* release_town_map_record.c */
-void release_town_map_record(TownMapBody *body);
 
 /* replace_active_table_callbacks.c */
 void replace_active_table_callbacks(TownObjectRecord *entry_data, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);

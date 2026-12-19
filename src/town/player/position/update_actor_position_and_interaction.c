@@ -26,6 +26,7 @@ void initialize_busy_checked_countdown_action(struct TownPlayerRecord *state, Ob
 #include "town/player/compute_and_clamps_vector_based_adjustment_updates_town_api.h"
 #include "town/player/position/handle_resolves_movement_collisions_along_one_axis_using_boundary_probes_tile_api.h"
 #include "town/player/action_initializers.h"
+#include "dungeon/actor/object/initialize_action_object_type_three.h"
 
 /* Updates the actor's position and dispatches town actions from input and interaction state. */
 void update_actor_position_and_interaction(TownPlayerRecord *actor, ObjectPosition *body, struct SpriteFrameState *context) {

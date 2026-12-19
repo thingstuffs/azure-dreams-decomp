@@ -5,6 +5,7 @@
 #include "town/data.h"
 #include "slus.h"
 #include "town/menu/catalog_detail_data.h"
+#include "dungeon/menu.h"
 
 /* Handles selection navigation, scrolling, transitions, and the idle toggle timer. */
 void handle_catalog_detail_input(CatalogDisplay *state)

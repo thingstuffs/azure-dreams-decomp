@@ -58,7 +58,6 @@ s32 lookup_masked_byte_table(ActorRecord *actor);
  * actor and restores facing. */
 void advance_actor_replacement_sequence(ActorRecord *state, ObjectPosition *position, SpriteFrameState *entity, ActorRecord *actor) {
     s32 tint;
-    DungeonObjectFlagPage *globals_base;
     s32 global_flags;
     u16 active_count;
     s16 next_ray;
@@ -217,12 +216,11 @@ void advance_actor_replacement_sequence(ActorRecord *state, ObjectPosition *posi
         if ((finish_ticks << 0x10) > 0) {
             return;
         }
-        globals_base = (void *)0x80080000;
         actor->target->facing = actor->unk_8A;
         NODE_HEADER(state)->flags |= 0x8000;
-        global_flags = globals_base->objects.flags;
+        global_flags = object_flag_block.flags;
         active_count = g_dungeon_status.activity_counts.parts.pending_action_count;
-        globals_base->objects.flags = global_flags | OBJECT_REMOVE_PENDING;
+        object_flag_block.flags = global_flags | OBJECT_REMOVE_PENDING;
         g_dungeon_status.activity_counts.parts.pending_action_count = active_count - 1;
         actor->pending_turn_updates = 0;
         return;

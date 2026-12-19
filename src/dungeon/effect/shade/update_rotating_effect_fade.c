@@ -14,6 +14,7 @@
 extern void PushMatrix(s32);
 #include "sdk/libgte_matrix.h"
 #include "dungeon/effect/shade_callbacks_api.h"
+#include "dungeon/effect/shade/staged_fade_data.h"
 extern void SetRotMatrix(void *);
 extern void SetTransMatrix(void *);
 extern void RotMatrix(void *, void *);
@@ -25,7 +26,6 @@ void update_rotating_effect_fade(RotatingFadeQuadBody *effect, ObjectPosition *m
     s32 matrix[8];
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
     ObjectPosition *motion_state = motion;
-    u16 *counter_page;
     s32 center_z;
     u16 vertex_z;
     u16 update_count;
@@ -55,14 +55,13 @@ void update_rotating_effect_fade(RotatingFadeQuadBody *effect, ObjectPosition *m
     scratch->vertices[3].vy = effect->vertices[3].y - (u16)motion_state->y.w.i;
     scratch->vertices[0].vz = effect->vertices[0].z - (u16)motion_state->z.w.i;
     scratch->vertices[1].vz = effect->vertices[1].z - (u16)motion_state->z.w.i;
-    counter_page = (u16 *)0x80020000;
 
-    update_count = counter_page[0x6472 / 2];
+    update_count = staged_fade_count;
     vertex_z = effect->vertices[2].z;
     center_z = (u16)motion_state->z.w.i;
     update_count++;
     relative_z = vertex_z - center_z;
-    counter_page[0x6472 / 2] = update_count;
+    staged_fade_count = update_count;
     scratch->vertices[2].vz = relative_z;
     scratch->vertices[3].vz = effect->vertices[3].z - (u16)motion_state->z.w.i;
     PushMatrix(center_z);

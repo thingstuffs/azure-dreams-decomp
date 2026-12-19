@@ -7,22 +7,22 @@
 
 /* Save and clear the values referenced by slots sixteen through twenty-seven. */
 void backup_and_clear_linked_values(void) {
-    ItemMenuPart **entry_table;
-    ItemMenuPart **entry_slot;
-    ItemMenuPart *entry;
-    void **saved_value;
-    s32 slot_index;
+    ItemMenuPart **table_base;
+    ItemMenuPart **value_slot;
+    ItemMenuPart *value_ptr;
+    void **backup_value;
+    s32 value_index;
 
-    slot_index = 0x10;
-    saved_value = menu_value_backup;
-    entry_table = catalog_display_node_slots;
-    entry_slot = entry_table + 0x10;
+    value_index = 0x10;
+    backup_value = menu_value_backup;
+    table_base = catalog_display_node_slots;
+    value_slot = table_base + 16;
     do {
-        slot_index += 1;
-        *saved_value = (*entry_slot)->handler;
-        entry = *entry_slot;
-        entry_slot += 1;
-        entry->handler = 0;
-        saved_value += 1;
-    } while (slot_index < 0x1C);
+        value_index += 1;
+        *backup_value = (*value_slot)->handler;
+        value_ptr = *value_slot;
+        value_slot += 1;
+        value_ptr->handler = 0;
+        backup_value += 1;
+    } while (value_index < 0x1C);
 }

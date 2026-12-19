@@ -344,6 +344,11 @@ def main():
             print(f"refuse {old} -> {new}: {why}"); continue
         pat = re.compile(r"\b" + re.escape(old) + r"\b")
         touched = {p: t for p, t in texts.items() if pat.search(t)} if not a.data or a.rewrite else {}
+        if a.data and a.rewrite:     # the include/ declarations of the data symbol are renamed with its uses
+            for h in sorted(INCLUDE.rglob("*.h")):
+                ht = h.read_text(errors="replace")
+                if pat.search(ht):
+                    touched[h] = ht
         touched_rows = sorted({by_file[p]["id"] for p in touched if p in by_file})
         rec.update({"files": len(touched), "rows": touched_rows})
         new_texts = {p: pat.sub(new, t) for p, t in touched.items()}

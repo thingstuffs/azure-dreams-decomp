@@ -1,6 +1,9 @@
 import importlib.util
 from pathlib import Path
+import sys
 import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))   # the tool imports its sibling foreign_imports
 
 spec = importlib.util.spec_from_file_location('module_copy_respell', Path(__file__).with_name('module_copy_respell.py'))
 tool = importlib.util.module_from_spec(spec)

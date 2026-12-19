@@ -50,6 +50,8 @@ typedef struct CachedPagedMenu {
  * The two dispatch consumers test it for zero. */
 /* Null requests a retry. Completion returns the opened node or the sentinel. */
 typedef ObjectNodeHeader *CachedPagedActionResult;
+/* The non-null result of an action that finished without opening a node (the consumers test for zero). */
+#define PAGED_MENU_ACTION_DONE ((ObjectNodeHeader *)1)
 typedef CachedPagedActionResult (*CachedPagedMenuAction)(CachedPagedMenu *menu);
 extern CachedPagedMenuAction cached_paged_menu_actions[19];
 

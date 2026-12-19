@@ -5,5 +5,5 @@
 
 /* Returns whether find_entry_index_by_grid_bytes returns a value other than -1. */
 s32 is_result_valid(s32 grid_y, s32 grid_x) {
-    return find_entry_index_by_grid_bytes(grid_y, grid_x) != -1;
+    return ~find_entry_index_by_grid_bytes(grid_y, grid_x) != 0;
 }

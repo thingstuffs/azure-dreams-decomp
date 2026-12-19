@@ -10,7 +10,5 @@ extern void *town_resource_descriptors[16];
 
 /* Functions defined in this translation unit. */
 s32 resource_value_table_contains(void *target_value);
-s32 has_listed_resource_in_slots(void);
-s32 find_slot_for_resource_entry(void);
 
 #endif

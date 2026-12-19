@@ -1,0 +1,4 @@
+family	header	macro	definition	comment	anchor	file	old	new	count
+paged_menu_action_done	include/dungeon/menu_cache_paged.h	PAGED_MENU_ACTION_DONE	((ObjectNodeHeader *)1)	The non-null result of an action that finished without opening a node (the consumers test for zero).	typedef ObjectNodeHeader *CachedPagedActionResult;	src/dungeon/menu/cache_paged_menu.c	    return (ObjectNodeHeader *)1;\n	    return PAGED_MENU_ACTION_DONE;\n	13
+lift_target_not_created	include/dungeon/level.h	LIFT_TARGET_NOT_CREATED	((void *)1)	get_lift_target_at_tile: the non-null result when no lift target node could be created.		src/dungeon/level/tile.c	return (void *)1;	return LIFT_TARGET_NOT_CREATED;	1
+shop_item_slot_empty	include/town/shop/object.h	SHOP_ITEM_SLOT_EMPTY	((void *)-1)	The value a released shop object slot holds.		src/town/shop/object/lshop_g00008.c	*objectSlot = (void *)-1;	*objectSlot = SHOP_ITEM_SLOT_EMPTY;	1

@@ -23,7 +23,6 @@ void render_shaded_object_primitive(DoorProjectionChild *object, ObjectPosition 
     s32 red_scaled;
     s32 green_scaled;
     s32 blue_scaled;
-    S_800A1D1C_2 *global_page;
     DoorProjectionScratch *scratch;
     SVECTOR *position;
     MATRIX *matrix;
@@ -33,8 +32,7 @@ void render_shaded_object_primitive(DoorProjectionChild *object, ObjectPosition 
     scratch = (DoorProjectionScratch *)0x1F800000;
     if (render_state->finished != 0) {
         NODE_HEADER(object)->flags |= 0x8000;
-        global_page = (S_800A1D1C_2 *)0x80080000;
-        global_page->unk_14A0 |= 0x8000;
+        object_flag_block.flags |= 0x8000;
         return;
     }
     object->update(object, coords, primitive);

@@ -30,6 +30,7 @@ void initialize_busy_checked_countdown_action(struct TownPlayerRecord *state, Ob
 #include "town/player/item.h"
 #include "town/event/motion.h"
 #include "town/player/action_initializers.h"
+#include "dungeon/actor/object/initialize_action_object_type_three.h"
 
 /* Update the actor and dispatch town movement and interaction input. */
 void update_actor_movement_and_interaction(TownPlayerRecord *actor, ObjectPosition *position, struct SpriteFrameState *context) {

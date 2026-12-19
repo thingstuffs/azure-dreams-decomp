@@ -18,7 +18,6 @@ void wait_garuda_status_and_animate(ActorRecord *body, ObjectPosition *position,
     s32 status_flags;
     u16 current_value;
     u16 value_adjustment;
-    u8 *page_base;
     s32 state;
     u16 counter_value;
     u32 updated_flags;
@@ -59,7 +58,6 @@ void wait_garuda_status_and_animate(ActorRecord *body, ObjectPosition *position,
             body->unk_8C.address = garuda_action_resume_address;
             return;
         }
-        page_base = (u8 *)0x80080000;
         if (g_dungeon_status.flags & 0x1000) {
             return;
         }

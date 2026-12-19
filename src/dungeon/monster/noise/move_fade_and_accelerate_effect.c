@@ -15,7 +15,6 @@ void move_fade_and_accelerate_effect(NoiseDriftingPointBody *effect, ObjectPosit
     s32 green;
     s32 blue;
     s32 color_product;
-    DungeonObjectFlagPage *flag_page;
 
     position->x.v += effect->velocity_x;
     position->y.v += effect->velocity_y;
@@ -39,9 +38,8 @@ void move_fade_and_accelerate_effect(NoiseDriftingPointBody *effect, ObjectPosit
 
     if ((life_left << 16) <= 0) {
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        flag_page = (DungeonObjectFlagPage *)0x80080000;
-        flag_page->objects.flags =
-            flag_page->objects.flags | OBJECT_REMOVE_PENDING;
+        object_flag_block.flags =
+            object_flag_block.flags | OBJECT_REMOVE_PENDING;
     }
 }
 

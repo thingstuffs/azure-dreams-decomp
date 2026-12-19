@@ -24,12 +24,10 @@ s32 select_one_time_interaction_response(TownObjectSet *object, s32 check_value,
 
             response = &fur_shop_latched_entry_flag_set_response;
         } else {
-            u8 *state_page;
 
-            state_page = (u8 *)0x80020000;
-            if (*(s32 *)(state_page - 0x4DF8) == 0) {
+            if (progress_entry_reset_word == 0) {
 
-                *(s32 *)(state_page - 0x4DF8) = 1;
+                progress_entry_reset_word = 1;
                 response = &fur_shop_latched_first_response;
             } else {
 

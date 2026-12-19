@@ -18,13 +18,14 @@ struct TownPlayerRecord;
 void submit_object_resource_data();
 struct TownObjectRecord;
 #include "shared/town_object.h"
-struct TownObjectRecord; struct ObjectPosition; void initialize_actor_action_state(struct TownPlayerRecord *, struct ObjectPosition *, struct SpriteFrameState *);
+struct TownObjectRecord; struct ObjectPosition;
 struct TownObjectRecord;
 #include "town/player/store_the_valid_shared_angle_in_offset_hex_10_api.h"
 #include "town/player/move_both_components_toward_zero_direction_dependent_steps_clamping_zero_api.h"
 #include "town/player/compute_and_clamps_vector_based_adjustment_updates_town_api.h"
 #include "town/player/position/handle_resolves_movement_collisions_along_one_axis_using_boundary_probes_tile_api.h"
 #include "town/player/position.h"
+#include "dungeon/actor/object/initialize_action_object_type_three.h"
 
 /* Update the actor and dispatch town actions from input and interaction state. */
 void dispatch_actor_interaction_actions(TownPlayerRecord *actor, ObjectPosition *record, SpriteFrameState *sprite) {

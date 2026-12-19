@@ -40,7 +40,6 @@ void update_knockback_travel_object(KnockbackTravelObjectBody *motion, ObjectPos
     u32 created_flags_14;
     u32 created_flags_1c;
     u32 motion_flags;
-    DungeonObjectFlagPage *used_page;
     u8 *state_page = 0;
     u16 flags;
     u16 removal_flags;
@@ -101,7 +100,6 @@ void update_knockback_travel_object(KnockbackTravelObjectBody *motion, ObjectPos
 
             spawn_kind = 4;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
-            used_page = (DungeonObjectFlagPage *)0x80080000;
             /* Removal mark through a flags pointer: as a member store, the variant code store moves above it. */
             node_flags = &NODE_HEADER(motion)->flags;
             removal_flags = *node_flags;
@@ -110,7 +108,7 @@ void update_knockback_travel_object(KnockbackTravelObjectBody *motion, ObjectPos
             *node_flags = removal_flags;
             state_page = &entity_spawn_variant_code;
             *state_page = state;
-            used_page->objects.flags |= OBJECT_REMOVE_PENDING;
+            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             if (flags & 0x2000) {
                 spawn_kind = 7;
             }

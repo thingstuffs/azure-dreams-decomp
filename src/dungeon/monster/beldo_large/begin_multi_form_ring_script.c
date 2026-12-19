@@ -26,12 +26,10 @@ void begin_multi_form_ring_script(void) {
     s32 slot_index;
     BeldoScriptControl *active_data;
     GameState *page_8001;
-    S_8016EE8C_1 *page_800e;
     ObjectNodeHeader *object_header;
 
     slot_index = 0;
     page_8001 = GAME_STATE;
-    page_800e = (void *)0x800E0000;
     active_data = NODE_BODY(beldo_actor_nodes);
     active_data->script_active = 1;
     page_8001->log.head.cursor = 0;
@@ -39,7 +37,7 @@ void begin_multi_form_ring_script(void) {
     page_8001->log.head.length = 0;
     g_dungeon_status.active_actor = 0;
     beldo_script_timer = 0;
-    page_800e->unk_296C = (s32) (page_800e->unk_296C | 0x08000000);
+    dungeon_floor_flags = (s32) (dungeon_floor_flags | 0x08000000);
     GAME_STATE->log.head.flags = (u16) ((GAME_STATE->log.head.flags | 9) & 0xFFEF);
     GAME_STATE->log.data = D_80173C94[0];
     encounter_script_cursor = multi_form_action_scripts[0];

@@ -1,6 +1,7 @@
 #include "frontend/card/slot_details.h"
 #include "common.h"
 #include "frontend/card.h"
+#include "town/devkit/memory_task.h"
 
 /* Store the value and process embedded data when the object exists. */
 void card_info_set_value_and_refresh(ObjectNodeHeader *object, s32 value) {

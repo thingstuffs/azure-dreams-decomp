@@ -17,12 +17,7 @@ struct ObjectNodeHeader;
 
    /* part_b in func_8016A854 */
 
-extern void func_8016AA8C(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite);
-extern u8 stealth_slot_f_direction_frames[];
-extern u8 stealth_slot_f_sleep_direction_frames[];
-extern void func_8016AF74(ActorRecord *actor_in, ObjectPosition *actor_data_in, SpriteFrameState *sprite_in, ActorRecord *status_in);
 
 extern s32 generate_random_value(void);
 
-void * spawn_stealth(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c);
 #endif

@@ -29,8 +29,8 @@
     }
   },
   "views": {
-    "D_80150510": {
-      "symbol": "D_80150510",
+    "D_8015C510": {
+      "symbol": "D_8015C510",
       "kind": "data",
       "vma": 2148861200,
       "foff": 14855440,
@@ -40,8 +40,8 @@
       "map": "native_bank",
       "evidence": "docs/evidence/dungeon_ovl_e27054.imports.json"
     },
-    "D_80150538": {
-      "symbol": "D_80150538",
+    "D_8015C538": {
+      "symbol": "D_8015C538",
       "kind": "data",
       "vma": 2148861240,
       "foff": 14855480,

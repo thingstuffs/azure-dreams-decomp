@@ -50157,7 +50157,7 @@
           "evidence": "docs/evidence/dungeon_ovl_c4709c.imports.json"
         },
         {
-          "symbol": "D_8015EBB8",
+          "symbol": "func_80170BB8",
           "kind": "data",
           "vma": 2148920248,
           "foff": 12874680,
@@ -50168,7 +50168,7 @@
           "evidence": "docs/evidence/dungeon_ovl_c4709c.imports.json"
         },
         {
-          "symbol": "D_8015F3A8",
+          "symbol": "func_801713A8",
           "kind": "data",
           "vma": 2148922280,
           "foff": 12876712,
@@ -50179,7 +50179,7 @@
           "evidence": "docs/evidence/dungeon_ovl_c4709c.imports.json"
         },
         {
-          "symbol": "D_80162494",
+          "symbol": "D_80174494",
           "kind": "data",
           "vma": 2148934804,
           "foff": 12889236,
@@ -50190,7 +50190,18 @@
           "evidence": "docs/evidence/dungeon_ovl_c4709c.imports.json"
         },
         {
-          "symbol": "D_801624FC",
+          "symbol": "D_801744E4",
+          "kind": "data",
+          "vma": 2148934884,
+          "foff": 12889316,
+          "view_bytes": 1,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "native_resource_17_slot_3",
+          "evidence": "docs/evidence/dungeon_ovl_c4709c.imports.json"
+        },
+        {
+          "symbol": "D_801744FC",
           "kind": "data",
           "vma": 2148934908,
           "foff": 12889340,
@@ -50327,7 +50338,7 @@
           "evidence": "docs/evidence/dungeon_ovl_c4d09c.imports.json"
         },
         {
-          "symbol": "D_80158BB8",
+          "symbol": "func_80170BB8",
           "kind": "data",
           "vma": 2148895672,
           "foff": 12899256,
@@ -50338,7 +50349,7 @@
           "evidence": "docs/evidence/dungeon_ovl_c4d09c.imports.json"
         },
         {
-          "symbol": "D_801593A8",
+          "symbol": "func_801713A8",
           "kind": "data",
           "vma": 2148897704,
           "foff": 12901288,
@@ -50349,7 +50360,7 @@
           "evidence": "docs/evidence/dungeon_ovl_c4d09c.imports.json"
         },
         {
-          "symbol": "D_8015C494",
+          "symbol": "D_80174494",
           "kind": "data",
           "vma": 2148910228,
           "foff": 12913812,
@@ -50360,7 +50371,18 @@
           "evidence": "docs/evidence/dungeon_ovl_c4d09c.imports.json"
         },
         {
-          "symbol": "D_8015C4FC",
+          "symbol": "D_801744E4",
+          "kind": "data",
+          "vma": 2148910308,
+          "foff": 12913892,
+          "view_bytes": 1,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "native_resource_17_slot_4",
+          "evidence": "docs/evidence/dungeon_ovl_c4d09c.imports.json"
+        },
+        {
+          "symbol": "D_801744FC",
           "kind": "data",
           "vma": 2148910332,
           "foff": 12913916,
@@ -62374,7 +62396,7 @@
           "declaration": "include/shared/object_node.h"
         },
         {
-          "symbol": "D_80150A7C",
+          "symbol": "D_80174A7C",
           "kind": "data",
           "vma": 2148862588,
           "foff": 16233084,
@@ -62385,7 +62407,7 @@
           "evidence": "docs/evidence/dungeon_ovl_7f1d5800.imports.json"
         },
         {
-          "symbol": "D_80150AD4",
+          "symbol": "D_80174AD4",
           "kind": "data",
           "vma": 2148862676,
           "foff": 16233172,
@@ -62431,12 +62453,12 @@
           "vma": 2148180844
         },
         {
-          "symbol": "func_8014CA68",
+          "symbol": "D_80170A68",
           "kind": "function",
           "vma": 2148846184
         },
         {
-          "symbol": "func_8014CE94",
+          "symbol": "func_80170E94",
           "kind": "function",
           "vma": 2148847252
         }
@@ -62500,7 +62522,7 @@
           "declaration": "include/shared/object_node.h"
         },
         {
-          "symbol": "D_8015CA7C",
+          "symbol": "D_80174A7C",
           "kind": "data",
           "vma": 2148911740,
           "foff": 16183932,
@@ -62511,7 +62533,7 @@
           "evidence": "docs/evidence/dungeon_ovl_7f1ed800.imports.json"
         },
         {
-          "symbol": "D_8015CAD4",
+          "symbol": "D_80174AD4",
           "kind": "data",
           "vma": 2148911828,
           "foff": 16184020,
@@ -62557,12 +62579,12 @@
           "vma": 2148180844
         },
         {
-          "symbol": "func_80158A68",
+          "symbol": "D_80170A68",
           "kind": "function",
           "vma": 2148895336
         },
         {
-          "symbol": "func_80158E94",
+          "symbol": "func_80170E94",
           "kind": "function",
           "vma": 2148896404
         }
@@ -62626,7 +62648,7 @@
           "declaration": "include/shared/object_node.h"
         },
         {
-          "symbol": "D_8016EA7C",
+          "symbol": "D_80174A7C",
           "kind": "data",
           "vma": 2148985468,
           "foff": 16110204,
@@ -62637,7 +62659,7 @@
           "evidence": "docs/evidence/dungeon_ovl_7f211800.imports.json"
         },
         {
-          "symbol": "D_8016EAD4",
+          "symbol": "D_80174AD4",
           "kind": "data",
           "vma": 2148985556,
           "foff": 16110292,
@@ -62683,12 +62705,12 @@
           "vma": 2148180844
         },
         {
-          "symbol": "func_8016AA68",
+          "symbol": "D_80170A68",
           "kind": "function",
           "vma": 2148969064
         },
         {
-          "symbol": "func_8016AE94",
+          "symbol": "func_80170E94",
           "kind": "function",
           "vma": 2148970132
         }
@@ -62888,7 +62910,7 @@
           "declaration": "include/shared/object_node.h"
         },
         {
-          "symbol": "D_80161D30",
+          "symbol": "D_8015BD30",
           "kind": "data",
           "vma": 2148932912,
           "foff": 15983920,
@@ -62899,7 +62921,7 @@
           "evidence": "docs/evidence/dungeon_ovl_7f223800.imports.json"
         },
         {
-          "symbol": "D_80161D78",
+          "symbol": "D_8015BD78",
           "kind": "data",
           "vma": 2148932984,
           "foff": 15983992,
@@ -62955,12 +62977,12 @@
           "vma": 2148254488
         },
         {
-          "symbol": "func_8015EA8C",
+          "symbol": "func_80158A8C",
           "kind": "function",
           "vma": 2148919948
         },
         {
-          "symbol": "func_8015EF74",
+          "symbol": "func_80158F74",
           "kind": "function",
           "vma": 2148921204
         }
@@ -63024,7 +63046,7 @@
           "declaration": "include/shared/object_node.h"
         },
         {
-          "symbol": "D_8016DD30",
+          "symbol": "D_8015BD30",
           "kind": "data",
           "vma": 2148982064,
           "foff": 15934768,
@@ -63035,7 +63057,7 @@
           "evidence": "docs/evidence/dungeon_ovl_7f23b800.imports.json"
         },
         {
-          "symbol": "D_8016DD78",
+          "symbol": "D_8015BD78",
           "kind": "data",
           "vma": 2148982136,
           "foff": 15934840,
@@ -63091,12 +63113,12 @@
           "vma": 2148254488
         },
         {
-          "symbol": "func_8016AA8C",
+          "symbol": "func_80158A8C",
           "kind": "function",
           "vma": 2148969100
         },
         {
-          "symbol": "func_8016AF74",
+          "symbol": "func_80158F74",
           "kind": "function",
           "vma": 2148970356
         }
@@ -63253,6 +63275,15 @@
       ],
       "owned_data": [],
       "imports": [
+        {
+          "symbol": "D_800814A0",
+          "kind": "runtime_data",
+          "vma": 2148013216,
+          "view_bytes": 16,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_ovl_7f43f800_p02.imports.json",
+          "declaration": "include/shared/object_flags.h"
+        },
         {
           "symbol": "D_80083498",
           "kind": "runtime_data",
@@ -65058,7 +65089,7 @@
           "declaration": "include/shared/object_node.h"
         },
         {
-          "symbol": "D_80150494",
+          "symbol": "D_80174494",
           "kind": "data",
           "vma": 2148861076,
           "foff": 12962964,
@@ -65069,7 +65100,18 @@
           "evidence": "docs/evidence/dungeon_ovl_c5909c.imports.json"
         },
         {
-          "symbol": "D_801504FC",
+          "symbol": "D_801744E4",
+          "kind": "data",
+          "vma": 2148861156,
+          "foff": 12963044,
+          "view_bytes": 8,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "native_bank",
+          "evidence": "docs/evidence/dungeon_ovl_c5909c.imports.json"
+        },
+        {
+          "symbol": "D_801744FC",
           "kind": "data",
           "vma": 2148861180,
           "foff": 12963068,
@@ -65125,17 +65167,17 @@
           "vma": 2148180844
         },
         {
-          "symbol": "func_800D78C0",
+          "symbol": "D_800D78C0",
           "kind": "function",
           "vma": 2148366528
         },
         {
-          "symbol": "func_8014CBB8",
+          "symbol": "func_80170BB8",
           "kind": "function",
           "vma": 2148846520
         },
         {
-          "symbol": "func_8014D3A8",
+          "symbol": "func_801713A8",
           "kind": "function",
           "vma": 2148848552
         },
@@ -65149,7 +65191,7 @@
           "declaration": "include/dungeon/monster/univern/create_actor_child_display.h"
         },
         {
-          "symbol": "func_800D71A8",
+          "symbol": "D_800D71A8",
           "kind": "function",
           "vma": 2148364712
         }
@@ -66592,12 +66634,12 @@
           "vma": 2148180844
         },
         {
-          "symbol": "func_8016AA58",
+          "symbol": "func_80158A58",
           "kind": "function",
           "vma": 2148969048
         },
         {
-          "symbol": "func_8016AE5C",
+          "symbol": "func_80158E5C",
           "kind": "function",
           "vma": 2148970076
         },
@@ -66611,7 +66653,7 @@
           "declaration": "include/shared/object_node.h"
         },
         {
-          "symbol": "D_8016E510",
+          "symbol": "D_8015C510",
           "kind": "data",
           "vma": 2148984080,
           "foff": 14732560,
@@ -66622,7 +66664,7 @@
           "evidence": "docs/evidence/dungeon_ovl_e09000_code.imports.json"
         },
         {
-          "symbol": "D_8016E538",
+          "symbol": "D_8015C538",
           "kind": "data",
           "vma": 2148984120,
           "foff": 14732600,
@@ -66692,7 +66734,7 @@
           "declaration": "include/shared/object_node.h"
         },
         {
-          "symbol": "D_80162510",
+          "symbol": "D_8015C510",
           "kind": "data",
           "vma": 2148934928,
           "foff": 14781712,
@@ -66703,7 +66745,7 @@
           "evidence": "docs/evidence/dungeon_ovl_e15054.imports.json"
         },
         {
-          "symbol": "D_80162538",
+          "symbol": "D_8015C538",
           "kind": "data",
           "vma": 2148934968,
           "foff": 14781752,
@@ -66749,12 +66791,12 @@
           "vma": 2148180844
         },
         {
-          "symbol": "func_8015EA58",
+          "symbol": "func_80158A58",
           "kind": "function",
           "vma": 2148919896
         },
         {
-          "symbol": "func_8015EE5C",
+          "symbol": "func_80158E5C",
           "kind": "function",
           "vma": 2148920924
         }
@@ -66944,7 +66986,7 @@
           "declaration": "include/shared/object_node.h"
         },
         {
-          "symbol": "D_80150510",
+          "symbol": "D_8015C510",
           "kind": "data",
           "vma": 2148861200,
           "foff": 14855440,
@@ -66955,7 +66997,7 @@
           "evidence": "docs/evidence/dungeon_ovl_e27054.imports.json"
         },
         {
-          "symbol": "D_80150538",
+          "symbol": "D_8015C538",
           "kind": "data",
           "vma": 2148861240,
           "foff": 14855480,
@@ -67001,12 +67043,12 @@
           "vma": 2148180844
         },
         {
-          "symbol": "func_8014CA58",
+          "symbol": "func_80158A58",
           "kind": "function",
           "vma": 2148846168
         },
         {
-          "symbol": "func_8014CE5C",
+          "symbol": "func_80158E5C",
           "kind": "function",
           "vma": 2148847196
         }
@@ -67216,7 +67258,7 @@
           "declaration": "include/shared/object_node.h"
         },
         {
-          "symbol": "D_8016218C",
+          "symbol": "D_8016E18C",
           "kind": "data",
           "vma": 2148934028,
           "foff": 15640972,
@@ -67227,7 +67269,7 @@
           "evidence": "docs/evidence/dungeon_ovl_ee706c.imports.json"
         },
         {
-          "symbol": "D_801621CC",
+          "symbol": "D_8016E1CC",
           "kind": "data",
           "vma": 2148934092,
           "foff": 15641036,
@@ -67288,12 +67330,12 @@
           "vma": 2148366528
         },
         {
-          "symbol": "func_8015EB64",
+          "symbol": "func_8016AB64",
           "kind": "function",
           "vma": 2148920164
         },
         {
-          "symbol": "func_8015F1A4",
+          "symbol": "func_8016B1A4",
           "kind": "function",
           "vma": 2148921764
         },
@@ -67362,7 +67404,7 @@
           "declaration": "include/shared/object_node.h"
         },
         {
-          "symbol": "D_8015C18C",
+          "symbol": "D_8016E18C",
           "kind": "data",
           "vma": 2148909452,
           "foff": 15665548,
@@ -67373,7 +67415,7 @@
           "evidence": "docs/evidence/dungeon_ovl_eed06c.imports.json"
         },
         {
-          "symbol": "D_8015C1CC",
+          "symbol": "D_8016E1CC",
           "kind": "data",
           "vma": 2148909516,
           "foff": 15665612,
@@ -67434,12 +67476,12 @@
           "vma": 2148366528
         },
         {
-          "symbol": "func_80158B64",
+          "symbol": "func_8016AB64",
           "kind": "function",
           "vma": 2148895588
         },
         {
-          "symbol": "func_801591A4",
+          "symbol": "func_8016B1A4",
           "kind": "function",
           "vma": 2148897188
         },
@@ -67508,7 +67550,7 @@
           "declaration": "include/shared/object_node.h"
         },
         {
-          "symbol": "D_8015018C",
+          "symbol": "D_8016E18C",
           "kind": "data",
           "vma": 2148860300,
           "foff": 15714700,
@@ -67519,7 +67561,7 @@
           "evidence": "docs/evidence/dungeon_ovl_ef906c.imports.json"
         },
         {
-          "symbol": "D_801501CC",
+          "symbol": "D_8016E1CC",
           "kind": "data",
           "vma": 2148860364,
           "foff": 15714764,
@@ -67580,12 +67622,12 @@
           "vma": 2148366528
         },
         {
-          "symbol": "func_8014CB64",
+          "symbol": "func_8016AB64",
           "kind": "function",
           "vma": 2148846436
         },
         {
-          "symbol": "func_8014D1A4",
+          "symbol": "func_8016B1A4",
           "kind": "function",
           "vma": 2148848036
         },
@@ -67790,7 +67832,7 @@
           "declaration": "include/shared/object_node.h"
         },
         {
-          "symbol": "D_80162194",
+          "symbol": "D_8016E194",
           "kind": "data",
           "vma": 2148934036,
           "foff": 16329108,
@@ -67801,7 +67843,7 @@
           "evidence": "docs/evidence/dungeon_ovl_f8f070.imports.json"
         },
         {
-          "symbol": "D_801621DC",
+          "symbol": "D_8016E1DC",
           "kind": "data",
           "vma": 2148934108,
           "foff": 16329180,
@@ -67847,12 +67889,12 @@
           "vma": 2148180844
         },
         {
-          "symbol": "func_8015EA3C",
+          "symbol": "D_8016AA3C",
           "kind": "function",
           "vma": 2148919868
         },
         {
-          "symbol": "func_8015EE68",
+          "symbol": "D_8016AE68",
           "kind": "function",
           "vma": 2148920936
         }
@@ -67916,7 +67958,7 @@
           "declaration": "include/shared/object_node.h"
         },
         {
-          "symbol": "D_8015C194",
+          "symbol": "D_8016E194",
           "kind": "data",
           "vma": 2148909460,
           "foff": 16353684,
@@ -67927,7 +67969,7 @@
           "evidence": "docs/evidence/dungeon_ovl_f95070.imports.json"
         },
         {
-          "symbol": "D_8015C1DC",
+          "symbol": "D_8016E1DC",
           "kind": "data",
           "vma": 2148909532,
           "foff": 16353756,
@@ -67973,12 +68015,12 @@
           "vma": 2148180844
         },
         {
-          "symbol": "func_80158A3C",
+          "symbol": "D_8016AA3C",
           "kind": "function",
           "vma": 2148895292
         },
         {
-          "symbol": "func_80158E68",
+          "symbol": "D_8016AE68",
           "kind": "function",
           "vma": 2148896360
         }
@@ -68042,7 +68084,7 @@
           "declaration": "include/shared/object_node.h"
         },
         {
-          "symbol": "D_80150194",
+          "symbol": "D_8016E194",
           "kind": "data",
           "vma": 2148860308,
           "foff": 16402836,
@@ -68053,7 +68095,7 @@
           "evidence": "docs/evidence/dungeon_ovl_fa1070.imports.json"
         },
         {
-          "symbol": "D_801501DC",
+          "symbol": "D_8016E1DC",
           "kind": "data",
           "vma": 2148860380,
           "foff": 16402908,
@@ -68099,12 +68141,12 @@
           "vma": 2148180844
         },
         {
-          "symbol": "func_8014CA3C",
+          "symbol": "D_8016AA3C",
           "kind": "function",
           "vma": 2148846140
         },
         {
-          "symbol": "func_8014CE68",
+          "symbol": "D_8016AE68",
           "kind": "function",
           "vma": 2148847208
         }

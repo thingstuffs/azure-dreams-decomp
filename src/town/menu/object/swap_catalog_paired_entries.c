@@ -2,6 +2,7 @@
 #include "town/menu/catalog.h"
 #include "town/menu/catalog_parts.h"
 #include "town/menu/object.h"
+#include "dungeon/menu.h"
 
 
 /* Swaps paired entry values and node halfwords, toggles the state flag, and updates. */

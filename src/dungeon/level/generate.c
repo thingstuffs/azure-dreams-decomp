@@ -888,10 +888,10 @@ void build_dungeon_floor(void) {
             load_dungeon_layout(track->layout);
         }
         if (track->special == 0) {
-            ((DungeonActorPage *)0x800E0000)->floor_flags &= ~0x20000000;
+            dungeon_floor_flags &= ~0x20000000;
         } else {
             run_indexed_callback_list(track->special - 1);
-            ((DungeonActorPage *)0x800E0000)->floor_flags &= ~0x20000000;
+            dungeon_floor_flags &= ~0x20000000;
         }
     } else {
         if (state_page->dungeon_mode_state != 2) {
@@ -907,7 +907,7 @@ void build_dungeon_floor(void) {
         }
 
         file_load_com(action);
-        ((DungeonActorPage *)0x800E0000)->floor_flags |= 0x20000000;
+        dungeon_floor_flags |= 0x20000000;
         runtime_load_packed_resource_chunks(0x29, floor_resource_buffer);
         create_wrapped_texture_scroll(2);
 

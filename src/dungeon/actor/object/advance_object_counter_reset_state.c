@@ -6,6 +6,7 @@
 #include "dungeon/actor/object.h"
 #include "town/person/object/initialize_object_entries_api.h"
 #include "town/person/object.h"
+#include "town/person.h"
 
 
 

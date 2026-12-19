@@ -3,6 +3,7 @@
 #include "town/menu.h"
 #include "town/menu/animation.h"
 #include "town/menu/state.h"
+#include "dungeon/menu.h"
 
 /* Initialize state defaults and run the associated setup routines. */
 void initialize_catalog_state(CatalogDisplay *state) {

@@ -2,7 +2,7 @@
 
 **Azure Dreams (PlayStation, NTSC-U `SLUS-006.14`) rebuilt as readable C that compiles to the retail game's exact bytes.** This page is generated from the ledger by `tools/status.py`; every figure is computed, none is typed in.
 
-Generated 2026-12-18T22:04:30Z. Baseline: first-pass text frozen 2026-09-07.
+Generated 2026-12-19T04:59:54Z. Baseline: first-pass text frozen 2026-09-07.
 
 
 ## At a glance
@@ -78,7 +78,7 @@ Baseline NOT exact: 0 rows
 
 L0 byte-exact, L1 no fidelity blockers, L2 typed field access, L3 readable body landed in `src/`, L4 zero pins and placed in a module with a shared header and current make image proof, L5 nothing left (no fidelity site, goto table, inline asm or `NON_MATCHING`). Full definitions: docs/PLAN.md.
 
-On shared record headers (T7, `include/records/`): 3845 rows, 2,506,540 bytes (30.3%); records used: 20.
+On shared record headers (T7, `include/records/`): 3850 rows, 2,507,452 bytes (30.3%); records used: 20.
 
 L4 residue (rows below L4, by blocker; a row can carry more than one; parked containers excluded): pins 0 rows (0 B), tail_jump 0 rows (0 B), not_in_module 18,629 rows (6,977,532 B).
 

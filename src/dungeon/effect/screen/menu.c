@@ -383,7 +383,6 @@ void update_arcing_effect(ArcingEffectBody *motion, ObjectPosition *coords, Spri
 /* Create an object with default child and tail data when none are supplied. */
 void create_timed_model_effect(ObjectNodeHeader *owner, u16 *context, SpritePartCommand *child_data, SpritePartCommand *tail_data)
 {
-    u8 *call_page;
     s32 kind;
     ObjectNodeHeader *object;
     SpriteFrameState *sprite;
@@ -391,7 +390,6 @@ void create_timed_model_effect(ObjectNodeHeader *owner, u16 *context, SpritePart
     ArcingEffectBody *motion;
     ActorRecord *header;
 
-    call_page = (u8 *)0x80080000;
     kind = 0x12;
     object = allocate_list_node(kind, &scene_object_list_anchor.next);
     if (object != 0) {

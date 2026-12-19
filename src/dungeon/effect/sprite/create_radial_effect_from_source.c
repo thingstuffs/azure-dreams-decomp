@@ -1060,7 +1060,6 @@ void update_rotating_quad_effect(RadialQuadBody *effect, ObjectPosition *motion_
     s32 matrix[8];
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
     ObjectPosition *motion = motion_data;
-    u16 *globals_page;
     s32 origin_z;
     u16 vertex_z;
     u16 update_count;
@@ -1078,14 +1077,13 @@ void update_rotating_quad_effect(RadialQuadBody *effect, ObjectPosition *motion_
     scratch->vertices[3].vy = effect->vertices[3].y - (u16)motion->y.w.i;
     scratch->vertices[0].vz = effect->vertices[0].z - (u16)motion->z.w.i;
     scratch->vertices[1].vz = effect->vertices[1].z - (u16)motion->z.w.i;
-    globals_page = (u16 *)0x80020000;
 
-    update_count = globals_page[0x6326 / 2];
+    update_count = radial_sequence_frame_activity_count;
     vertex_z = effect->vertices[2].z;
     origin_z = (u16)motion->z.w.i;
     update_count++;
     relative_z = vertex_z - origin_z;
-    globals_page[0x6326 / 2] = update_count;
+    radial_sequence_frame_activity_count = update_count;
     scratch->vertices[2].vz = relative_z;
     scratch->vertices[3].vz = effect->vertices[3].z - (u16)motion->z.w.i;
     PushMatrix(origin_z);

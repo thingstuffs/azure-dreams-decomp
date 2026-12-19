@@ -14,6 +14,7 @@
 #include "dungeon/actor/status.h"
 #include "engine/node.h"
 #include "dungeon/monster/naplass.h"
+#include "dungeon/monster/naplass/allocate_kind_object.h"
 
 
 

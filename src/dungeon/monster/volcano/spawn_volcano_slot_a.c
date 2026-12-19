@@ -4,76 +4,78 @@
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor.h"
+#include "shared/actor_status_flags.h"
+#include "dungeon/monster/volcano/spawn_variant_slot_c.h"
+#include "shared/monster_ids.h"
 
 /* Spawn this overlay's effect object: allocate it, fill its two parts from the attributes and arm its handlers. */
 /* Creates Volcano with default frames at volcano_frame_set, applies spawn flags, and attempts valid tile
  * placement. */
 void *spawn_volcano(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
 {
-    ActorRecord *work = 0;
-    SpriteFrameState *part_b;
-    ActorRecord *work_copy;
-    ObjectNodeHeader *object;
-    ObjectPosition *part_a;
-    s16 flags_s16;
-    s32 alloc_kind;
-    ObjectNodeHeader **list_head;
-    u32 flags0;
-    u32 flags1;
-    s32 random;
+    SpriteFrameState *arg3_part;
+    ActorRecord *arg2_work;
+    ActorRecord *result = NULL;
+    ObjectNodeHeader *root;
+    ObjectPosition *position;
+    s16 held_flags;
+    s32 kind;
+    s8 saved_a;
+    s16 saved_c;
+    s8 saved_b;
 
-    alloc_kind = 0x112;
-    list_head = &scene_object_list_anchor.next;
-    object = allocate_list_node(alloc_kind, list_head);
-    flags_s16 = spawn_flags;
-    if (object != 0) {
-        work = NODE_BODY(object);
-        work->species = 0x1C;
-        register_node(object, project_sprite_chain);
+    saved_a = attr_a;
+    saved_c = attr_c;
+    saved_b = attr_b;
+    root = allocate_list_node(0x112, &scene_object_list_anchor.next);
+    held_flags = spawn_flags;
+    if (root != NULL) {
+        result = NODE_BODY(root);
+        result->species = MONSTER_VOLCANO;
+        register_node(root, project_sprite_chain);
 
-        part_a = object->position;
-        part_a->z.w.i = attr_c;
-        part_b = object->sprite;
-        part_b->tile_x = attr_a;
-        part_b->tile_y = attr_b;
-        work_copy = work;
+        position = root->position;
+        kind = spawn_flags & 3;
+        position->z.w.i = saved_c;
+        arg3_part = root->sprite;
+        arg3_part->tile_x = saved_a;
+        arg3_part->tile_y = saved_b;
+        arg2_work = result;
 
-        if ((spawn_flags & 3) == 1) {
-            work->unk_8C.handler = func_8014CE5C;
-            work->flags14 |= 0x6000;
-            work->flags1C |= 0x6000;
-            part_b->frameTable = volcano_frame_set;
-        } else if ((spawn_flags & 3) >= 2) {
-            work->unk_8C.handler = func_8014CE5C;
-            flags0 = work->flags14 | 0x2000;
-            flags1 = work->flags1C | 0x2000;
-            work->flags14 = flags0;
-            work->flags1C = flags1;
-            part_b->frameTable = volcano_frame_set;
+        if (kind == 1) {
+            result->unk_8C.address = func_80158E5C;
+            result->flags14 |= (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
+            result->flags1C |= (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
+            arg3_part->frameTable = volcano_slot_c_frame_set;
         } else {
-            spawn_flags = (s16)(spawn_flags & -4);
-            if (spawn_flags == 0) {
-                if ((work->flags14 & 0x200) == 0) {
-                    if ((generate_random_value() & 1) != 0) {
-                        random = generate_random_value();
-                        set_or_clear_actor_status_slot(work, STATUS_SLEEP, (random & 0x3F) | 0x20);
-                        part_b->frameTable = volcano_slot_a_sleep_direction_frames;
-                    }
-                }
-                work_copy->unk_8C.handler = func_8014CE5C;
-                part_b->frameTable = volcano_frame_set;
+            if (kind >= 2) {
+                result->unk_8C.address = func_80158E5C;
+                result->flags14 |= ACTOR_CLASS_ENABLED;
+                result->flags1C |= ACTOR_PLAYER_SIDE;
+                arg3_part->frameTable = volcano_slot_c_frame_set;
             } else {
-                work->unk_8C.handler = func_8014CE5C;
-                part_b->frameTable = volcano_frame_set;
+                if ((s16)(spawn_flags & ~3) == 0) {
+                    if (!(result->flags14 & ACTOR_RESIST_SLEEP)) {
+                        spawn_flags = generate_random_value();
+                        if (spawn_flags & 1) {
+                            set_or_clear_actor_status_slot(result, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
+                            arg3_part->frameTable = volcano_slot_c_sleep_direction_frames;
+                        }
+                    }
+                    arg2_work->unk_8C.address = func_80158E5C;
+                    arg3_part->frameTable = volcano_slot_c_frame_set;
+                } else {
+                    result->unk_8C.address = func_80158E5C;
+                    arg3_part->frameTable = volcano_slot_c_frame_set;
+                }
+
             }
         }
-
-        object->update_callback = func_8014CA58;
-        initialize_actor_sprite_and_animation(object, part_a, part_b, (s16)flags_s16);
-
-        work_copy->action_id = 0xFF;
-        work_copy->route_room = -1;
-        try_move_actor_to_valid_position(work_copy, part_a, part_b, work);
+        root->update_callback = func_80158A58;
+        initialize_actor_sprite_and_animation(root, position, arg3_part, (s16)held_flags);
+        arg2_work->action_id = 0xFF;
+        arg2_work->route_room = -1;
+        try_move_actor_to_valid_position(arg2_work, position, arg3_part, result);
     }
-    return work;
+    return result;
 }

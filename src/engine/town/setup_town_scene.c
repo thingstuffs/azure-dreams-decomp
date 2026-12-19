@@ -13,6 +13,7 @@
 #include "town/player/initialize_scene_for_mode.h"
 #include "town/scene/resource.h"
 #include "town/scene/resource_request_data.h"
+#include "dungeon/actor.h"
 extern u32 D_800D1D54[2];
 
 /* Synchronize rendering, enable display output, and run runtime setup. */

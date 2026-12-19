@@ -4,6 +4,7 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "frontend/settings.h"
+#include "shared/object_flags.h"
 /* Updates an object's movement, blinking, and removal flags from its animation state. */
 void update_settings_effect_object(SettingsEffectObjectBody *object, ObjectPosition *motion, SpriteFrameState *sprite) {
     SettingsMenuBody *owner = object->owner;
@@ -68,9 +69,8 @@ void update_settings_effect_object(SettingsEffectObjectBody *object, ObjectPosit
         break;
     case 255:
     {
-        s32 *flags_base = (s32 *)0x80080000;
         NODE_HEADER(object)->flags |= 0x8000;
-        flags_base[0x14A0 / 4] |= 0x8000;
+        object_flag_block.flags |= 0x8000;
     }
         break;
     }

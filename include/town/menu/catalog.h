@@ -62,7 +62,6 @@ void handle_catalog_grid_input(CatalogDisplay *display);
 void finish_catalog_grid_transition(CatalogDisplay *display);
 void close_catalog_and_restore_textures(CatalogDisplay *display);
 void interpolate_catalog_grid_cursor(CatalogDisplay *display);
-void select_paired_value_tables(CatalogDisplay *selection);
 void draw_catalog_entry_page(CatalogDisplay *display);
 void enter_catalog_grid(CatalogDisplay *display);
 void animate_catalog_grid_to_detail(CatalogDisplay *display);

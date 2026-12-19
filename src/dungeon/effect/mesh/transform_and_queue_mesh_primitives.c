@@ -891,7 +891,6 @@ void initialize_star_effect_sequence(StarSequenceBody *state_data, ObjectPositio
     StarEdgeEffectBody *edge_data;
     SpriteFrameState *sprite;
     ObjectPosition *dest_position;
-    u8 *globals_page = (u8 *)0x80020000;
     s32 vertex_index;
     s32 angle_offset;
     s16 blended_coord;

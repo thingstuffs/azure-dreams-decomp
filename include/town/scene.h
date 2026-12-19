@@ -225,7 +225,6 @@ s32 blend_point_2s_by_signed_weight(struct SignedPair16 *base_point, struct Sign
                                     s32 blend_weight, s32 other_weight, struct SignedPair16 *result_point);
 void fetch_scene_position_xy(struct SignedPair16 *output, s32 handler_arg);
 
-void copy_words_backward_from_offset(u8 *dest_addr, u8 *src_addr, s32 byte_count);
 
 struct TownSpawnOffset;
 TownSpawnEntry *build_entry_list(s32 entry_index);

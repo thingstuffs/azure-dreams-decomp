@@ -33,10 +33,9 @@
       "D_80083498",
       "D_800D71A8",
       "D_800D78C0",
-      "D_80158BB8",
-      "D_801593A8",
-      "D_8015C494",
-      "D_8015C4FC",
+      "D_80174494",
+      "D_801744E4",
+      "D_801744FC",
       "func_8003FD64",
       "func_8004491C",
       "func_80045340",
@@ -45,7 +44,9 @@
       "func_800A48F0",
       "func_800A6D30",
       "func_800A9C18",
-      "func_800AA36C"
+      "func_800AA36C",
+      "func_80170BB8",
+      "func_801713A8"
     ],
     "description": "One complete routine and its referenced external services/storage; no invented cross-row cohesion."
   },

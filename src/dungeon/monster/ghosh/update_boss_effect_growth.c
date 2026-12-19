@@ -86,10 +86,8 @@ void update_boss_effect_growth(GhoshTrackedFadeBody *effect, ObjectPosition *pos
         transform->color.c.g = shrink_scale;
         transform->color.c.b = shrink_scale;
         if ((s16)base->phase_ticks <= 0) {
-            DungeonObjectFlagPage *global_base;
-            global_base = (DungeonObjectFlagPage *)0x80080000;
             NODE_HEADER(base)->flags |= 0x8000;
-            global_base->objects.flags |= OBJECT_REMOVE_PENDING;
+            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
 
         return;

@@ -167,4 +167,6 @@ struct TownObjectRecord;
 /* Linked copy of replace_object_entry_and_apply_setup. */
 void func_800C8644(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 
+void apply_setup_on_timeout_variant_3(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
+
 #endif

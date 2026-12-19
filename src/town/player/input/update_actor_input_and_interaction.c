@@ -22,7 +22,7 @@ struct TownPlayerRecord;
 
 #include "town/scene/resource/resource_install_g00520.h"
 #include "town/player.h"
-extern void initialize_actor_action_state(struct TownPlayerRecord *, ObjectPosition *, struct SpriteFrameState *);
+#include "dungeon/actor/object/initialize_action_object_type_three.h"
 /* Updates the actor and dispatches town actions from input and interaction state. */
 void update_actor_input_and_interaction(TownPlayerRecord *action_state, ObjectPosition *actor, SpriteFrameState *sprite)
 {

@@ -2,6 +2,7 @@
 #include "frontend/card/save_slot.h"
 #include "common.h"
 #include "frontend/card.h"
+#include "town/devkit/memory_task.h"
 
 /*
  * Builds selected-slot details for a nonzero cached card header, or the memory-task text for an

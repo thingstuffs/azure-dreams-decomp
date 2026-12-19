@@ -109,7 +109,6 @@ void initialize_floor_generation_state(void) {
 
 /* Clears floor items and dungeon activity state, records floor progress, and loads shared sprite assets. */
 void reset_dungeon_runtime_state(void) {
-    u8 *init_flag_page;
     DungeonFloorGenerationState *progress_stats;
     s32 *reset_values;
 
@@ -147,8 +146,7 @@ void reset_dungeon_runtime_state(void) {
         }
     }
     /* The signed latch is sprite_bundle_loaded. Its direct symbol changes the page load. */
-    init_flag_page = (u8 *)0x800E0000;
-    if (((s8 *)init_flag_page)[-0x30B2] == 0) {
+    if (sprite_bundle_loaded == 0) {
         file_load_com(&D_80080AE0);
         file_load_com(&D_80080AE8);
         file_load_com(&D_80080E18);
@@ -156,7 +154,7 @@ void reset_dungeon_runtime_state(void) {
         file_load_com(&D_80080EE8);
         file_load_com(&D_80080E30);
         loaded_sprite_bundle_attributes = load_dungeon_sprite_bundle();
-        ((s8 *)init_flag_page)[-0x30B2] = 1;
+        sprite_bundle_loaded = 1;
     }
 }
 

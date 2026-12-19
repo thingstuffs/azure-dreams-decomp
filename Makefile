@@ -28,7 +28,7 @@ configure: build/.state/setup.ok
 # layout_inline.jsonl is not a prerequisite: every batch rewrites its source-derived extents, which bootstrap does not
 # read, and generate (configure and the build.mk remake rule) runs bootstrap first, which rebuilds the views when its
 # structure changes.
-build/.state/setup.ok: $(wildcard tools/gate/*.py tools/gate/*.sh) tools/build/mk_slus_root.sh tools/build/mk_ovl_root.sh tools/build/configure.py tools/source_layout.py config/slus_006.14.yaml config/slus_modules.json config/slus_partitions.json ledger/rows.jsonl ledger/layout.jsonl ledger/tu_layout.jsonl
+build/.state/setup.ok: $(wildcard tools/gate/*.py tools/gate/*.sh) config/overlays/modules.json config/overlays/module_placements.json tools/build/mk_slus_root.sh tools/build/mk_ovl_root.sh tools/build/configure.py tools/source_layout.py config/slus_006.14.yaml config/slus_modules.json config/slus_partitions.json ledger/rows.jsonl ledger/layout.jsonl ledger/tu_layout.jsonl
 	@$(NICE) python3 tools/build/mkbuild.py bootstrap
 build/build.mk: build/.state/setup.ok tools/build/mkbuild.py
 	@$(NICE) python3 tools/build/mkbuild.py generate

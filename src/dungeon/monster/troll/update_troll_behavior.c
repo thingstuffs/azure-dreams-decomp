@@ -24,6 +24,7 @@
 
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
+#include "dungeon/data.h"
 
 /* Updates actor animation, facing, and actions from its dungeon state. */
 /* Selects Troll's movement, attacks, spells, and turn processing using separate sprite tables for item
@@ -37,7 +38,6 @@ void update_troll_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFr
     s32 heading;
     ActorRecord *player;
     s8 room_id;
-    u16 *flags_page;
     u16 action_flags;
     s32 transition_mode;
     s32 action_mode;
@@ -119,11 +119,9 @@ void update_troll_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFr
             }
             break;
         }
-        flags_page = (u16 *)0x80080000;
     } else {
-        flags_page = (u16 *)0x80080000;
     }
-    if (!(flags_page[0x1A31] & 0x2000)) {
+    if (!(dungeon_status_flags_alias & 0x2000)) {
         if (state->flags1C & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(actor, context, sprite, state);
             return;

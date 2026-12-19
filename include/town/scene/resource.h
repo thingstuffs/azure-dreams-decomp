@@ -14,7 +14,6 @@ void reset_resource_entry(s32 index);
 void reserve_twch_load(s32 character_id);
 void load_reserved_slot_resources(void);
 
-void reserve_tw_mon_load(s32 reservation_value);
 
 extern u8 D_80526640[];
 

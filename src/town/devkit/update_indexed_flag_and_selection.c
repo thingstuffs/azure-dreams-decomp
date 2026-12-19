@@ -16,7 +16,7 @@ s32 update_flagged_selection_index(s32 initial_index, s32 input1, s32 input2, s3
         value = *(s16 *)(devkit_overlay_page + (index * 2) + 0xF34);
         offset = value;
         offset /= 32;
-        byte_ptr = *(u8 **)0xA0700F40;
+        byte_ptr = devkit_state_block_pointer;
         byte_ptr += offset;
         offset <<= 5;
         offset = value - offset;
@@ -26,14 +26,14 @@ s32 update_flagged_selection_index(s32 initial_index, s32 input1, s32 input2, s3
     devkit_kind_callback_owner[0]->request(2);
     record = *(void **)0xA0700F40;
     record->status = (u8) record->status;
-    result = func_80700DC0(*(s16 *)0xA0700F2A);
+    result = func_80700DC0(D_A0700F2A);
     if (result == 0) {
         if (devkit_kind_callback_owner[0]->request(2) != 0) {
             index += 1;
         }
-        *(s32 *)0xA0700F3C = index;
+        devkit_saved_selection_index = index;
     } else {
-        index = *(s32 *)0xA0700F3C;
+        index = devkit_saved_selection_index;
     }
     value = index;
     return value;

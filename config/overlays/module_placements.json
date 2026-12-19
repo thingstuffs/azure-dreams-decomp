@@ -6871,6 +6871,15 @@
    ],
    "imports": [
     {
+     "symbol": "D_800814A0",
+     "kind": "runtime_data",
+     "vma": 2148013216,
+     "view_bytes": 16,
+     "owner": "resident_runtime:slus",
+     "evidence": "docs/evidence/dungeon_ovl_7f43f800_p02.imports.json",
+     "declaration": "include/shared/object_flags.h"
+    },
+    {
      "symbol": "D_80083498",
      "kind": "runtime_data",
      "vma": 2148021400,
@@ -6998,6 +7007,15 @@
     }
    ],
    "imports": [
+    {
+     "symbol": "D_800814A0",
+     "kind": "runtime_data",
+     "vma": 2148013216,
+     "view_bytes": 16,
+     "owner": "resident_runtime:slus",
+     "evidence": "docs/evidence/dungeon_ovl_7f43f800_p02.imports.json",
+     "declaration": "include/shared/object_flags.h"
+    },
     {
      "symbol": "D_80083498",
      "kind": "runtime_data",
@@ -7127,6 +7145,15 @@
    ],
    "imports": [
     {
+     "symbol": "D_800814A0",
+     "kind": "runtime_data",
+     "vma": 2148013216,
+     "view_bytes": 16,
+     "owner": "resident_runtime:slus",
+     "evidence": "docs/evidence/dungeon_ovl_7f43f800_p02.imports.json",
+     "declaration": "include/shared/object_flags.h"
+    },
+    {
      "symbol": "D_80083498",
      "kind": "runtime_data",
      "vma": 2148021400,
@@ -7254,6 +7281,15 @@
     }
    ],
    "imports": [
+    {
+     "symbol": "D_800814A0",
+     "kind": "runtime_data",
+     "vma": 2148013216,
+     "view_bytes": 16,
+     "owner": "resident_runtime:slus",
+     "evidence": "docs/evidence/dungeon_ovl_7f43f800_p02.imports.json",
+     "declaration": "include/shared/object_flags.h"
+    },
     {
      "symbol": "D_80083498",
      "kind": "runtime_data",
@@ -7383,6 +7419,15 @@
    ],
    "imports": [
     {
+     "symbol": "D_800814A0",
+     "kind": "runtime_data",
+     "vma": 2148013216,
+     "view_bytes": 16,
+     "owner": "resident_runtime:slus",
+     "evidence": "docs/evidence/dungeon_ovl_7f43f800_p02.imports.json",
+     "declaration": "include/shared/object_flags.h"
+    },
+    {
      "symbol": "D_80083498",
      "kind": "runtime_data",
      "vma": 2148021400,
@@ -7510,6 +7555,15 @@
     }
    ],
    "imports": [
+    {
+     "symbol": "D_800814A0",
+     "kind": "runtime_data",
+     "vma": 2148013216,
+     "view_bytes": 16,
+     "owner": "resident_runtime:slus",
+     "evidence": "docs/evidence/dungeon_ovl_7f43f800_p02.imports.json",
+     "declaration": "include/shared/object_flags.h"
+    },
     {
      "symbol": "D_80083498",
      "kind": "runtime_data",

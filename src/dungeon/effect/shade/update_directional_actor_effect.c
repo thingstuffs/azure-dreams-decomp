@@ -391,7 +391,6 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
     s32 rounded_phase;
     s32 phase_random;
     s32 step_count;
-    u8 *input_page;
     u32 blue_component;
     s32 position_valid;
     s32 origin_x, shifted_height, view_heading;
@@ -551,7 +550,6 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
                 if ((u8)effect_data->color.c.b < 0x20U) {
                     effect_data->color.c.b = 0x20U;
                 }
-                input_page = (u8 *)0x80080000;
             } else {
                 effect_data->color.c.r = (u8)(effect_data->color.c.r - 8);
                 effect_data->color.c.g = (u8)(effect_data->color.c.g + 8);
@@ -566,12 +564,10 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
                 if (blue_component >= 0x81U) {
                     effect_data->color.c.b = 0x80U;
                 }
-                input_page = (u8 *)0x80080000;
             }
         } else {
-            input_page = (u8 *)0x80080000;
         }
-        if (!(((SpriteFrameState *)(input_page + 0x2E80))->flags & 0x8000)) {
+        if (!(reference_tile_object.flags & 0x8000)) {
             tint_delay = effect_arg->ticks_left - 1;
             effect_arg->ticks_left = tint_delay;
             if ((s16)tint_delay >= 0) {

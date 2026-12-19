@@ -18,24 +18,18 @@ s32 resource_value_table_contains(void *value) {
 
 /* Checks whether any of the 15 queued descriptors appears in the resource value table. */
 s32 has_listed_resource_in_slots(void) {
-    s32 slot;
-    u8 *entry_indices;
-    void **entries;
-    s32 any_found;
 
-    slot = 0;
-    entry_indices = town_resource_queue;
-    entries = town_resource_descriptors;
-    for (; slot < 0xF; slot++) {
-        s32 found = resource_value_table_contains(entries[*(u8 *)((u32)slot + (unsigned long)entry_indices)]);
 
-        if (found != 0) {
-            any_found = 1;
-            return any_found;
+
+    s32 entry_index;
+
+    for (entry_index = 0; entry_index < 15; entry_index++) {
+        if (resource_value_table_contains(town_resource_descriptors[town_resource_queue[entry_index]]) != 0) {
+            return 1;
         }
     }
-    any_found = 0;
-    return any_found;
+
+    return 0;
 }
 
 /*
@@ -43,16 +37,16 @@ s32 has_listed_resource_in_slots(void) {
  * or -1.
  */
 s32 find_slot_for_resource_entry(void) {
-    s32 slot_index = 0;
-    u8 *entry_indices = town_resource_queue;
-    void **entry_table = town_resource_descriptors;
-    u8 *target_entry = town_character_reusable_resource;
 
-    do {
-        if (entry_table[*(u8 *)((s32)slot_index + (unsigned long)entry_indices)] == target_entry)
+
+    s32 slot_index;
+
+    for (slot_index = 0; slot_index < 15; slot_index++) {
+        if (town_resource_descriptors[town_resource_queue[slot_index]] == town_character_reusable_resource) {
             return slot_index;
-        slot_index++;
-    } while (slot_index < 15);
+        }
+    }
+
     return -1;
 }
 

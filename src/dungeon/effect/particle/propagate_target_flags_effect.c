@@ -935,7 +935,6 @@ void update_staged_particle_effect(StagedParticleSpell *work, s32 position_arg, 
     PlayerRecord *player;
     ActorRecord *actor;
     ActorRecord *effect_actor;
-    u8 *effect_page;
     u8 *active_page;
     u16 *context;
     s32 next_state;
@@ -956,7 +955,6 @@ void update_staged_particle_effect(StagedParticleSpell *work, s32 position_arg, 
     case 0:
         player = (PlayerRecord *)primary_actor_record;
         init_timer = 33;
-        effect_page = (u8 *)0x80020000;
         player->trail_sprite_source = 0;
         player->actor.action_timer = init_timer;
         linked_effect_chain_count[0] = 6;

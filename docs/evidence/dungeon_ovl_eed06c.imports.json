@@ -29,8 +29,8 @@
     }
   },
   "views": {
-    "D_8015C18C": {
-      "symbol": "D_8015C18C",
+    "D_8016E18C": {
+      "symbol": "D_8016E18C",
       "kind": "data",
       "vma": 2148909452,
       "foff": 15665548,
@@ -40,8 +40,8 @@
       "map": "native_bank",
       "evidence": "docs/evidence/dungeon_ovl_eed06c.imports.json"
     },
-    "D_8015C1CC": {
-      "symbol": "D_8015C1CC",
+    "D_8016E1CC": {
+      "symbol": "D_8016E1CC",
       "kind": "data",
       "vma": 2148909516,
       "foff": 15665612,

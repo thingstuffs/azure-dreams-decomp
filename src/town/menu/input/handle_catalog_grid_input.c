@@ -10,6 +10,7 @@
 #include "town/scene.h"
 #include "slus.h"
 #include "slus/animation_tick_data.h"
+#include "dungeon/menu.h"
 
 /* Handles input to update object selections, action states, and exit behavior. */
 void handle_catalog_grid_input(CatalogDisplay *object)

@@ -10,6 +10,7 @@
 #include "town/player/position.h"
 #include "town/player/state.h"
 #include "town/shop.h"
+#include "dungeon/actor/object/initialize_action_object_type_three.h"
 
    /* target in update_actor_interaction_actions */
 

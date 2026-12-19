@@ -64,7 +64,7 @@ void release_lshop_entry(s32 slotIndex) {
         clear_shop_object_and_link(object);
     }
     *(s32 *)*objectSlot = 0;
-    *objectSlot = (void *)-1;
+    *objectSlot = SHOP_ITEM_SLOT_EMPTY;
 }
 
 /* Compacts the zero-terminated entry list by removing entries equal to -1. */
@@ -104,12 +104,10 @@ DungeonItemEntry *find_unused_item_slot(void **slot_list)
     s32 free_slot;
     u8 *used_map;
     u8 *used_flag;
-    u8 *initial_page;
     Rec_D_80016000 *initial_root;
     TownStateRecord *loaded_base;
 
     slot_cursor = slot_list;
-    initial_page = (u8 *)0x80010000;
     initial_root = town_scene_root;
     loaded_base = initial_root->town_state;
     slot_base = loaded_base->slots;

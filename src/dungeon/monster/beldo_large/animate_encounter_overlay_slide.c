@@ -16,7 +16,6 @@ void animate_encounter_overlay_slide(EncounterOverlayBody *transition_arg, Objec
     u16 timer;
     u32 next_state;
     u32 next_timer;
-    DungeonObjectFlagPage *page;
 
     state = (s16)transition->phase;
     switch (state) {
@@ -60,8 +59,7 @@ void animate_encounter_overlay_slide(EncounterOverlayBody *transition_arg, Objec
             *encounter_overlay_object = 0;
         }
         NODE_HEADER(transition)->flags |= 0x8000;
-        page = (DungeonObjectFlagPage *)0x80080000;
-        page->objects.flags |= OBJECT_REMOVE_PENDING;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
 
     case 10:
@@ -84,8 +82,7 @@ void animate_encounter_overlay_slide(EncounterOverlayBody *transition_arg, Objec
             *encounter_overlay_object = 0;
         }
         NODE_HEADER(transition)->flags |= 0x8000;
-        page = (DungeonObjectFlagPage *)0x80080000;
-        page->objects.flags |= OBJECT_REMOVE_PENDING;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
     }
 }

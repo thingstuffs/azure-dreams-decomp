@@ -103,4 +103,7 @@ void func_800B2F88(void *ptr);
 
 void func_800B331C(void *ptr);
 
+/* The value a released shop object slot holds. */
+#define SHOP_ITEM_SLOT_EMPTY ((void *)-1)
+
 #endif

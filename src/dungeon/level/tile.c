@@ -1013,7 +1013,7 @@ void *get_lift_target_at_tile(ActorRecord *source, s16 target_x, s16 target_y) {
                                 NODE_HEADER(source)->sprite,
                                 source, entry, flags3c);
         if (created == 0) {
-            return (void *)1;
+            return LIFT_TARGET_NOT_CREATED;
         }
         /* BYTES: The source actor is stored through the node base (joint trial with the item store). A pointer to the body used here changes the generated code. */
         ((DroppedObjectMotionBody *)NODE_BODY(created))->source_actor = source;

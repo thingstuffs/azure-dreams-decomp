@@ -12,9 +12,9 @@ struct TownPlayerRecord;
 #include "town/player/input.h"
 #include "town/player/position.h"
 #include "town.h"
+#include "dungeon/actor/object/initialize_action_object_type_three.h"
 
 
-extern void initialize_actor_action_state(struct TownPlayerRecord *, ObjectPosition *, struct SpriteFrameState *);
 extern void initialize_action_object(struct TownPlayerRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 extern void initialize_interaction_fallback_action(struct TownPlayerRecord *, ObjectPosition *, SpriteFrameState *);
 

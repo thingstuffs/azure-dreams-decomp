@@ -10,12 +10,12 @@ struct TownPlayerRecord;
 #include "town/player/position.h"
 #include "town/player/ground_input_fallback_g00532.h"
 #include "town/player.h"
+#include "dungeon/actor/object/initialize_action_object_type_three.h"
 
 struct TownObj;
 struct TownVec;
 
 
-extern void initialize_actor_action_state(struct TownPlayerRecord *, ObjectPosition *, struct SpriteFrameState *);
 
 /* Update the object and dispatch actions based on its value, timer, and state flags. */
 void update_object_and_dispatch_actions(TownPlayerRecord *timer_obj, ObjectPosition *object, SpriteFrameState *sprite) {

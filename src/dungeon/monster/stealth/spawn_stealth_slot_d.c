@@ -8,71 +8,72 @@
 #include "shared/sprite_frame_state.h"
 #include "dungeon/monster/stealth/spawn_stealth_slot_d.h"
 #include "dungeon/effect/screen.h"
+#include "dungeon/monster/stealth/spawn_variant_slot_c.h"
+#include "modules/dungeon_ovl_7f217800.h"
 
 /* Creates a Stealth actor, initializes its status and tile, and optionally unlinks its translucent render
  * node. */
-void *spawn_stealth(s16 mode, s16 value24, s16 value25, s16 value0A)
+void *spawn_stealth(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
-    s32 modeBits;
-    s32 optionValue;
-    ObjectNodeHeader *objectBaseForCallbacks;
-    SpriteFrameState *data0C;
-    ObjectPosition *data08;
-    ActorRecord *objectState;
-    ObjectNodeHeader *objectBase;
+    s32 kind;
+    s32 mode;
+    ObjectNodeHeader *object_base;
+    SpriteFrameState *part1;
+    ObjectPosition *part0;
+    ActorRecord *actor;
+    ObjectNodeHeader *object;
     ActorRecord *result;
-    void *body;
 
     result = 0;
-    optionValue = 1;
-    objectBase = allocate_list_node(274, &scene_object_list_anchor.next);
-    if (objectBase != 0) {
-        body = objectBase + 1;
-        result = body;
-        objectBase->update_callback = func_8015EA8C;
+    mode = 1;
+    object = allocate_list_node(274, &scene_object_list_anchor.next);
+    if (object != 0) {
+        result = NODE_BODY(object);
+        object->update_callback = func_80158A8C;
         result->species = MONSTER_STEALTH;
-        register_node(objectBase, project_sprite_chain);
-        data08 = *(void ** *)&objectBase->position;
-        data08->z.w.i = value0A;
-        data0C = objectBase->sprite;
-        data0C->tile_y = value25;
-        objectState = (ActorRecord *)body;
-        data0C->frameTable = stealth_slot_d_direction_frames;
-        modeBits = mode & 3;
-        data0C->tile_x = value24;
-        if (modeBits == 1) {
+        register_node(object, project_sprite_chain);
+        part0 = *(void ** *)&object->position;
+        part0->z.w.i = spawn_height;
+        part1 = object->sprite;
+        part1->tile_y = tile_y;
+        actor = result;
+        part1->frameTable = stealth_slot_c_direction_frames;
+        kind = flags & 3;
+        part1->tile_x = tile_x;
+        if (kind == 1) {
             result->flags14 |= (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
             result->flags1C |= (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
-        } else if (modeBits >= 2) {
+        } else if (kind >= 2) {
             result->flags14 |= ACTOR_CLASS_ENABLED;
             result->flags1C |= ACTOR_PLAYER_SIDE;
-        } else if (((mode & ~3) << 16) == 0) {
+        } else if (((flags & ~3) << 16) == 0) {
             if (!(result->flags14 & ACTOR_RESIST_SLEEP)) {
                 if (generate_random_value() & 1) {
                     result->flags1C |= ACTOR_ASLEEP;
                     set_or_clear_actor_status_slot(result, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
-                    data0C->frameTable = stealth_slot_d_sleep_direction_frames;
+                    part1->frameTable = stealth_slot_c_sleep_direction_frames;
                 }
             }
-            optionValue = generate_random_value() & 3;
+            mode = generate_random_value() & 3;
         }
-        initialize_actor_sprite_and_animation(objectBase, data08, data0C, mode);
-        objectState->action_id = 0xFF;
-        objectState->route_room = -1;
-        objectState->unk_8C.address = func_8015EF74;
-        objectState->unk_A4.halves.low = -1;
-        if (optionValue != 0) {
-            objectState->unk_A4.halves.high = 0;
+        initialize_actor_sprite_and_animation(object, part0, part1, flags);
+        actor->action_id = 0xFF;
+        actor->route_room = -1;
+        actor->unk_8C.address = func_80158F74;
+        actor->unk_A4.halves.low = -1;
+        if (mode != 0) {
+            actor->unk_A4.halves.high = 0;
         } else {
-            objectBaseForCallbacks = NODE_HEADER(objectState);
-            objectState->unk_A4.halves.high = 1;
-            data0C->tpage_abr = 0x60;
-            data0C->flags |= 0xC;
-            data0C->clut -= 0x80;
-            unlink_node(objectBaseForCallbacks);
-            retire_tracked_effect_by_id(objectBaseForCallbacks);
+            object_base = NODE_HEADER(actor);
+            actor->unk_A4.halves.high = 1;
+            part1->tpage_abr = 0x60;
+            part1->flags |= 0xC;
+            part1->clut -= 0x80;
+            unlink_node(object_base);
+            retire_tracked_effect_by_id(object_base);
         }
-        try_move_actor_to_valid_position(objectState, data08, data0C, result);
+        try_move_actor_to_valid_position(actor, part0, part1, result);
     }
+
     return result;
 }

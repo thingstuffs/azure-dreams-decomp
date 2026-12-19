@@ -44,7 +44,6 @@ void forward_state_value_to_handler_b(TownPlayerRecord *state, ObjectPosition *v
 s32 get_script_flag_mask(s32 flagIndex);
 
 /* initialize_actor_action_state.c */
-void initialize_actor_action_state(struct TownPlayerRecord *object, ObjectPosition *state, struct SpriteFrameState *sprite);
 
 /* initialize_actor_interaction_state.c */
 void install_actor_interaction_handler(struct TownPlayerRecord *object);

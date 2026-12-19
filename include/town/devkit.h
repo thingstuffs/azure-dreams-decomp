@@ -266,7 +266,6 @@ void scale_stored_value_and_base(void);
 void scale_stored_value_and_base_alt(void);
 
 /* select_memory_task_exit.c */
-void select_memory_task_exit(struct CardDevSlotDetails *panel);
 
 /* set_devkit_value_to_nine.c */
 void set_devkit_value_to_nine(void);
@@ -378,6 +377,8 @@ typedef struct {
 } InputTable;
 
 extern s16 D_80700BAC[];
+extern s16 D_A0700F2A;
+extern s32 devkit_saved_selection_index;
 
 /* Linked copy of set_devkit_flag_by_index. */
 void func_807002D4(s32);

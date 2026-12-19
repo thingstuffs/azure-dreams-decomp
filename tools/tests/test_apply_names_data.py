@@ -298,6 +298,22 @@ class DataNamesTests(unittest.TestCase):
         self.assertIn("return readableData;", self.source.read_text())
         self.assertNotIn("D_80001234", self.source.read_text())
 
+    def test_rewrite_renames_the_include_declaration(self):
+        header = self.root / "include/town/data.h"
+        header.parent.mkdir()
+        header.write_text("/* the total */\nextern int D_80001234;\n")
+        self.source.write_text('#include "town/data.h"\nint func_80000000(void) { return D_80001234; }\n')
+        self.run_names("--rewrite")
+        self.assertEqual(header.read_text(), "/* the total */\nextern int readableData;\n")
+        self.assertIn("return readableData;", self.source.read_text())
+
+    def test_failed_verification_restores_the_include_declaration(self):
+        header = self.root / "include/town/data.h"
+        header.parent.mkdir()
+        header.write_text("extern int D_80001234;\n")
+        self.run_names("--rewrite", verdict=False)
+        self.assertEqual(header.read_text(), "extern int D_80001234;\n")
+
     def test_failed_verification_reverts_source_and_alias(self):
         before = self.source.read_text()
         self.run_names("--rewrite", verdict=False)

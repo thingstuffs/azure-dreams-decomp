@@ -23,7 +23,6 @@ void init_flagged_entity_action(struct TownPlayerRecord *record, struct ObjectPo
 void init_threshold_countdown_action(struct TownPlayerRecord *record, struct ObjectPosition *unused, struct SpriteFrameState *sprite);
 void init_timed_dispatch_action(struct TownPlayerRecord *record, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 void initialize_action_object(struct TownPlayerRecord *record, struct ObjectPosition *ptr, struct SpriteFrameState *sprite);
-void initialize_action_object_type_six(struct TownPlayerRecord *record, void *ptr, struct SpriteFrameState *sprite);
 void initialize_action_object_with_counter(struct TownPlayerRecord *record, struct ObjectPosition *unused, struct SpriteFrameState *sprite);
 s32 input_angle_with_offset(s32 unused, s32 angle_offset);
 

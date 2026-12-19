@@ -47,7 +47,6 @@ void follow_linked_position_until_timeout(struct TownPlayerRecord *state, Object
 void resolve_collision_axis_order(ObjectPosition *position);
 
 /* initialize_actor_position_interaction_action.c */
-void initialize_actor_position_interaction_action(struct TownPlayerRecord *record, ObjectPosition *unused, struct SpriteFrameState *setup_value);
 
 /* interpolate_position_by_angle_offset.c */
 void interpolate_position_by_angle_offset(struct TownPlayerRecord *motion, ObjectPosition *position);

@@ -27,6 +27,7 @@ extern Rec_D_80100D98 town_position_reference_state;
 #include "shared/dir_step.h"
 #include "shared/minigame_body.h"
 #include "town/scene/collision.h"
+#include "dungeon/actor.h"
 
 /* Updates movement, jumping, course progress, and sprite orientation from player input. */
 void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite) {

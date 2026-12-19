@@ -1005,9 +1005,7 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, ObjectPosition
         u8 *angle_base;
         u8 *angle_table;
         u8 angle_count;
-        u8 *status_page;
         if ((s16)effect->countdown != 16) {
-            status_page = (u8 *)0x80080000;
         } else {
         source_obj = primary_actor_record->target;
         if (source_obj != 0) {
@@ -1023,11 +1021,10 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, ObjectPosition
                 } while (-*(u8 *)((u32)source_obj->species + (u32)angle_base) < angle);
             }
         }
-        status_page = (u8 *)0x80080000;
         }
         next_state = 4;
-        /* The fixed page load addresses reference_tile_object without a relocation. */
-        if ((((SpriteFrameState *)(status_page + 0x2E80))->flags & 0x8000) == 0) {
+        /* Retail reads this word through the page 0x80080000 + 0x2E94: the same lui/lhu bytes as this named access. */
+        if ((reference_tile_object.flags & 0x8000) == 0) {
             effect->countdown = effect->countdown - 1;
             if ((s16)effect->countdown >= 0) {
                 return;

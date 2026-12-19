@@ -11,6 +11,7 @@
 #include "dungeon/effect/sprite.h"
 #include "dungeon/monster/kraken.h"
 #include "dungeon/monster/kraken/spawn_configured_overlay_effect.h"
+#include "modules/dungeon_ovl_edb06c.h"
 
 /* Spawn this overlay's effect object: allocate it, fill its two parts from the attributes and arm its handlers. */
 /* Creates Kraken with frames at kraken_slot_d_direction_frames and a gray child display using frame 39 and an adjusted
@@ -44,7 +45,7 @@ void *spawn_kraken(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
     obj = allocate_list_node(0x112, (held_a = attr_a, &scene_object_list_anchor.next));
     if (obj != 0) {
         work = NODE_BODY(obj);
-        obj->update_callback = func_8015EB64;
+        obj->update_callback = func_8016AB64;
         work->species = MONSTER_KRAKEN;
         register_node(obj, project_sprite_chain);
         actor = work;
@@ -53,7 +54,7 @@ void *spawn_kraken(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
         part_a->z.w.i = attr_c;
         part_b = obj->sprite;
         kind = spawn_flags & 3;
-        part_b->frameTable = kraken_slot_d_direction_frames;
+        part_b->frameTable = kraken_slot_f_direction_frames;
         part_b->tile_x = held_a;
         part_b->tile_y = held_b;
 
@@ -75,7 +76,7 @@ void *spawn_kraken(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
                         work->flags1C |= ACTOR_ASLEEP;
                         right = generate_random_value();
                         set_or_clear_actor_status_slot(work, STATUS_SLEEP, (right & 0x3F) | 0x20);
-                        part_b->frameTable = kraken_slot_d_sleep_direction_frames;
+                        part_b->frameTable = kraken_slot_f_sleep_direction_frames;
                     }
                 }
             }
@@ -85,7 +86,7 @@ void *spawn_kraken(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
 
         actor->action_id = 0xFF;
         actor->route_room = -1;
-        actor->unk_8C.handler = func_8015F1A4;
+        actor->unk_8C.handler = func_8016B1A4;
         work->flags1C |= 0x00040000;
         actor->height_offset.parts.high = -16;
         flags = actor->action_state_flags;

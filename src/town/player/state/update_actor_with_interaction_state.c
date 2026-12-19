@@ -10,10 +10,10 @@ struct TownPlayerRecord;
 #include "town/player.h"
 #include "town/player/position.h"
 #include "shared/sprite_frame_state.h"
+#include "dungeon/actor/object/initialize_action_object_type_three.h"
 
 
 
-extern void initialize_actor_action_state(struct TownPlayerRecord *object, ObjectPosition *state, struct SpriteFrameState *sprite);
 void initialize_action_object(struct TownPlayerRecord *record, struct ObjectPosition *ptr, struct SpriteFrameState *sprite);
 
 

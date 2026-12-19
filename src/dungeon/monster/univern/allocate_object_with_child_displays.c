@@ -10,33 +10,35 @@
 #include "dungeon/actor.h"
 #include "slus/data.h"
 #include "dungeon/effect/sprite.h"
+#include "dungeon/monster/univern.h"
 
 /* Creates a Univern actor and its linked directional display, then initializes status and tile placement. */
-void *spawn_univern_actor(s32 kind, s32 part_value_24, s32 part_value_25, s32 copy_value)
+void *spawn_univern_actor(s32 kind, s32 tile_x, s32 tile_y, s32 copy_value)
 {
     ObjectNodeHeader *root;
     ObjectPosition *copy;
     s32 outer_index;
     s32 saved_kind;
     s32 height_or_entry;
-    s16 saved_part_value;
-    u16 saved_part_byte_24;
+    s16 saved_tile_y;
+    u16 saved_tile_x;
     ActorRecord *object;
     ActorRecord *stable_object;
     s32 kind_copy;
     SpriteFrameState *part;
     ObjectNodeHeader *allocated;
     s32 allocation_size;
-    ObjectNodeHeader **list_head;
+    ObjectNodeHeader **allocation_pool;
 
     saved_kind = kind;
     object = 0;
     allocation_size = 0x112;
-    saved_part_byte_24 = part_value_24;
-    list_head = &scene_object_list_anchor.next;
+    saved_tile_x = tile_x;
+    allocation_pool = &scene_object_list_anchor.next;
+
     height_or_entry = copy_value;
-    saved_part_value = part_value_25;
-    allocated = allocate_list_node(allocation_size, list_head);
+    saved_tile_y = tile_y;
+    allocated = allocate_list_node(allocation_size, allocation_pool);
     kind_copy = saved_kind;
     root = allocated;
     if (allocated != 0) {
@@ -44,34 +46,34 @@ void *spawn_univern_actor(s32 kind, s32 part_value_24, s32 part_value_25, s32 co
         void *setup;
         void *part_callback;
         s32 object_flags;
-        s32 extra_flags;
+        s32 state_flags;
 
         object = NODE_BODY(allocated);
         init_root = allocated;
         setup = project_sprite_chain;
-        init_root->update_callback = D_80158BB8;
+        init_root->update_callback = update_univern_motion_and_facing;
         object->species = MONSTER_UNIVERN;
         register_node(init_root, setup);
 
-        part_callback = univern_slot_c_direction_frames;
+        part_callback = univern_direction_frames;
         copy = root->position;
         copy->z.w.i = height_or_entry;
         stable_object = object;
         part = root->sprite;
         part->frameTable = part_callback;
-        part->tile_x = saved_part_byte_24;
-        part->tile_y = saved_part_value;
+        part->tile_x = saved_tile_x;
+        part->tile_y = saved_tile_y;
 
         if ((saved_kind & 3) == 1) {
             object_flags = object->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
-            extra_flags = object->flags1C | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
+            state_flags = object->flags1C | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
             object->flags14 = object_flags;
-            object->flags1C = extra_flags;
+            object->flags1C = state_flags;
         } else if ((saved_kind & 3) >= 2) {
             object_flags = object->flags14 | ACTOR_CLASS_ENABLED;
-            extra_flags = object->flags1C | ACTOR_PLAYER_SIDE;
+            state_flags = object->flags1C | ACTOR_PLAYER_SIDE;
             object->flags14 = object_flags;
-            object->flags1C = extra_flags;
+            object->flags1C = state_flags;
         } else {
             object_flags = saved_kind & ~3;
             if ((s16)object_flags == 0) {
@@ -80,18 +82,18 @@ void *spawn_univern_actor(s32 kind, s32 part_value_24, s32 part_value_25, s32 co
                         object->flags1C |= ACTOR_ASLEEP;
                         set_or_clear_actor_status_slot(object, STATUS_SLEEP,
                             (generate_random_value() & 0x3F) | 0x20);
-                        part->frameTable = univern_slot_c_sleep_direction_frames;
+                        part->frameTable = univern_alt_spawn_direction_frames;
                     }
                 }
             }
         }
 
-        initialize_actor_sprite_and_animation(root, copy, part, (s16)kind_copy);
+        initialize_actor_sprite_and_animation(root, copy, part,(s16)((s16)kind_copy));
 
         outer_index = 0;
         stable_object->action_id = 0xFF;
         stable_object->route_room = -1;
-        stable_object->unk_8C.handler = D_801593A8;
+        stable_object->unk_8C.address = dispatch_univern_actions;
         object->flags1C |= 0x40000;
         stable_object->height_offset.parts.high = -48;
         stable_object->unk_A8 = 0;
@@ -99,6 +101,8 @@ void *spawn_univern_actor(s32 kind, s32 part_value_24, s32 part_value_25, s32 co
         stable_object->action_state_flags |= 0x4000;
 
         do {
+            s32 child_count;
+
 
             allocated = allocate_list_node(0x112, &scene_object_list_anchor.next);
             stable_object->unk_A4.child_nodes[outer_index] = allocated;
@@ -128,11 +132,11 @@ void *spawn_univern_actor(s32 kind, s32 part_value_24, s32 part_value_25, s32 co
                     height_or_entry = 0;
                     outer_child->update_callback = child_object_update_address;
                     frame_slot = &item->frameTable;
-                    *frame_slot = univern_slot_c_direction_frames + 0x50;
+                    *frame_slot = univern_frame_set;
                     direction_index = ((view_facing_angle_alias +
                         object->facing + 0x100) >> 9) & 7;
                     select_sprite_entry(item,
-                        (univern_slot_c_direction_frames + 0x50)[direction_index], height_or_entry);
+                        univern_frame_set[direction_index], height_or_entry);
                     item_index++;
                     block->source_id = 1;
                     set_animation_child_source(part, child_texture_entries, 1);
@@ -141,14 +145,14 @@ void *spawn_univern_actor(s32 kind, s32 part_value_24, s32 part_value_25, s32 co
                 } while (more_items);
             }
 
+            child_count = stable_object->unk_9E;
             outer_index++;
-            if (outer_index >= stable_object->unk_9E) {
+            if (outer_index >= child_count) {
                 break;
             }
         } while (1);
 
         try_move_actor_to_valid_position(stable_object, copy, part, object);
     }
-
     return object;
 }

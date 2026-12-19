@@ -4,13 +4,14 @@
 #include "town/scene/resource/resource_value_table_contains_g01112.h"
 #include "town/scene/resource.h"
 #include "engine/scene.h"
+#include "dungeon/level/townload.h"
 
 /* Return whether the zero-terminated table contains the target value. */
-s32 resource_value_table_contains(void *target_value) {
+s32 resource_value_table_contains(void *value) {
     s32 i = 0;
 
     while (town_resource_ids[i] != 0) {
-        if (target_value == town_resource_ids[i]) {
+        if (value == town_resource_ids[i]) {
             return 1;
         }
         i++;

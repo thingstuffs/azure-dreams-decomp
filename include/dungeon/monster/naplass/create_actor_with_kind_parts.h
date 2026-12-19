@@ -13,10 +13,5 @@ struct R03_80170A28_S_80170A28_2;
 
 
 extern s32 generate_random_value(void);
-extern void func_8014CA3C(void *entity, struct R03_80170A28_S_80170A28_2 *motion, void *part);
-extern void dispatch_dungeon_actor_behavior_and_facing(ActorRecord *actor_in, ObjectPosition *actor_data_in, SpriteFrameState *sprite_in, ActorRecord *status_in);
-extern u8 naplass_slot_a_direction_frames[];
-extern u8 naplass_slot_a_sleep_direction_frames[];
 
-void * spawn_naplass(s16 kind_flags, s16 grid_x, s16 grid_y, s16 part_value);
 #endif

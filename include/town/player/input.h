@@ -12,7 +12,6 @@ struct SpriteFrameState;
 /* dispatch_actor_input_actions.c */
 
 /* initialize_input_driven_scene_object.c */
-void initialize_input_driven_scene_object(struct TownPlayerRecord *outputData, ObjectPosition *state, struct SpriteFrameState *setupValue);
 
 /* update_actor_input_actions.c */
 void update_actor_input_actions(TownPlayerRecord *context, ObjectPosition *entity, struct SpriteFrameState *sprite);

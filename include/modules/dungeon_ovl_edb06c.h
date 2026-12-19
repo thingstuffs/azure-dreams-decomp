@@ -29,5 +29,4 @@ extern void func_8016B1A4(ActorRecord *actor, ObjectPosition *context, SpriteFra
 extern u8 kraken_slot_f_direction_frames[];
 extern u8 kraken_slot_f_sleep_direction_frames[];
 
-void * spawn_kraken(s16 spawn_flags, s16 kind_id, s16 variant, s16 spawn_value);
 #endif

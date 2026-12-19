@@ -14,7 +14,6 @@ struct TownPlayerRecord;
 
 struct SpriteFrameState;
 
-void initialize_actor_action_state(struct TownPlayerRecord *object, struct ObjectPosition *state, struct SpriteFrameState *sprite);
 
 void initialize_action_object(struct TownPlayerRecord *record, struct ObjectPosition *ptr, struct SpriteFrameState *sprite);
 

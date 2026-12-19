@@ -175,6 +175,7 @@ struct PairedIndicators;
 void D_8052DF68(struct PairedIndicators *);
 extern u8 D_8052E1E0[];
 extern u8 D_8052F210[];
+extern s32 D_805300C0;
 struct TimedSoundObject;
 void D_8052FEDC(struct TimedSoundObject *);
 

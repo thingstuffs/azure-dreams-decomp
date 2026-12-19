@@ -2,6 +2,7 @@
 #include "dungeon/system/resource.h"
 #include "dungeon/system.h"
 #include "engine/script.h"
+#include "town/scene/resource/resource_install_g00520.h"
 
 
 /* Copies byte_count / 4 words backward, starting at source + byte_count and destination + byte_count. */

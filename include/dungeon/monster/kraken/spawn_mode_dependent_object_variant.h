@@ -22,10 +22,5 @@ struct ObjectNodeHeader;
 extern s32 generate_random_value(void);
 #include "engine/texture.h"
 
-extern void func_80158B64(void *actor, void *motion, void *sprite_arg);
-extern void func_801591A4(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *status);
-extern u8 kraken_slot_c_direction_frames[];
-extern u8 kraken_slot_c_sleep_direction_frames[];
 
-void * spawn_kraken(s16 spawn_flags, s16 kind_id, s16 variant, s16 spawn_value);
 #endif

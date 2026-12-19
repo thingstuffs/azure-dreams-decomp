@@ -84,4 +84,7 @@ s32 measure_directional_stopping_distance(u32 direction_flags, ObjectPosition *o
 
 void clear_thirty_six_table_fields(void);
 
+/* get_lift_target_at_tile: the non-null result when no lift target node could be created. */
+#define LIFT_TARGET_NOT_CREATED ((void *)1)
+
 #endif

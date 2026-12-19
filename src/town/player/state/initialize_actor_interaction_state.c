@@ -7,7 +7,7 @@
 
 
 /* Initializes the object's data pointer and sets its initial value to 0x13. */
-void install_actor_interaction_handler(TownPlayerRecord *object) {
-    object->action_callback = update_actor_interaction_actions;
-    object->timer = 0x13;
+void install_actor_interaction_handler(TownPlayerRecord *record) {
+    record->action_callback = update_actor_interaction_actions;
+    record->timer = 0x13;
 }

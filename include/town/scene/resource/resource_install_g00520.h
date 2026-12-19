@@ -11,11 +11,9 @@
 
 #include "shared/resource_descriptor_table_data.h"
 #include "engine/scene/command_words.h"
-extern s32 sum_resource_bytes(s32);
 extern void shift_resource_entries_and_data(s32, s32);
 s32 find_resource_index_by_key(s32 targetField0, s32 targetField1, s32 targetField2);
 
-void move_resource_to_front(s32);
 
 /* Functions defined in this translation unit. */
 u32 *find_packed_resource_descriptor(s32 flag_bit, s32 high_key, s32 low_key);

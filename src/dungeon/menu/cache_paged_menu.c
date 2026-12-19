@@ -115,7 +115,7 @@ ObjectNodeHeader *release_paged_menu_owner(CachedPagedMenu *menu)
 CachedPagedActionResult confirm_paged_owner_close(CachedPagedMenu *menu)
 {
     close_paged_menu_owner(menu);
-    return (ObjectNodeHeader *)1;
+    return PAGED_MENU_ACTION_DONE;
 }
 
 enum CachedItemRequest {
@@ -142,7 +142,7 @@ CachedPagedActionResult request_item_equip(CachedPagedMenu *menu)
     selection->request = EQUIP_SELECTED_ITEM;
     selection->item = item;
     close_paged_menu_owner(menu);
-    return (ObjectNodeHeader *)1;
+    return PAGED_MENU_ACTION_DONE;
 }
 
 /* Publish the item and player-action code before closing the menu. */
@@ -153,7 +153,7 @@ CachedPagedActionResult request_item_unequip(CachedPagedMenu *menu)
     selection->request = UNEQUIP_SELECTED_ITEM;
     selection->item = item;
     close_paged_menu_owner(menu);
-    return (ObjectNodeHeader *)1;
+    return PAGED_MENU_ACTION_DONE;
 }
 
 /* Publish the item and player-action code before closing the menu. */
@@ -164,7 +164,7 @@ CachedPagedActionResult request_item_use(CachedPagedMenu *menu)
     selection->request = USE_SELECTED_ITEM;
     selection->item = item;
     close_paged_menu_owner(menu);
-    return (ObjectNodeHeader *)1;
+    return PAGED_MENU_ACTION_DONE;
 }
 
 /* Publish the item and player-action code before closing the menu. */
@@ -175,7 +175,7 @@ CachedPagedActionResult request_item_hold(CachedPagedMenu *menu)
     selection->request = HOLD_SELECTED_ITEM;
     selection->item = item;
     close_paged_menu_owner(menu);
-    return (ObjectNodeHeader *)1;
+    return PAGED_MENU_ACTION_DONE;
 }
 
 /* Publish the item and player-action code before closing the menu. */
@@ -186,7 +186,7 @@ CachedPagedActionResult request_familiar_deployment(CachedPagedMenu *menu)
     selection->request = DEPLOY_SELECTED_FAMILIAR;
     selection->item = item;
     close_paged_menu_owner(menu);
-    return (ObjectNodeHeader *)1;
+    return PAGED_MENU_ACTION_DONE;
 }
 
 /* Publish the item and player-action code before closing the menu. */
@@ -197,7 +197,7 @@ CachedPagedActionResult request_familiar_alternate_deployment(CachedPagedMenu *m
     selection->request = DEPLOY_SELECTED_FAMILIAR_ALTERNATE;
     selection->item = item;
     close_paged_menu_owner(menu);
-    return (ObjectNodeHeader *)1;
+    return PAGED_MENU_ACTION_DONE;
 }
 
 /* Publish the item and player-action code before closing the menu. */
@@ -208,7 +208,7 @@ CachedPagedActionResult request_target_item_use(CachedPagedMenu *menu)
     selection->request = USE_SELECTED_TARGET_ITEM;
     selection->item = item;
     close_paged_menu_owner(menu);
-    return (ObjectNodeHeader *)1;
+    return PAGED_MENU_ACTION_DONE;
 }
 
 /* Publish the item and player-action code before closing the menu. */
@@ -219,7 +219,7 @@ CachedPagedActionResult request_item_registration_mode_two(CachedPagedMenu *menu
     selection->request = REGISTER_SELECTED_ITEM_MODE_TWO;
     selection->item = item;
     close_paged_menu_owner(menu);
-    return (ObjectNodeHeader *)1;
+    return PAGED_MENU_ACTION_DONE;
 }
 
 /* Publish the item and player-action code before closing the menu. */
@@ -230,7 +230,7 @@ CachedPagedActionResult request_item_registration_mode_one(CachedPagedMenu *menu
     selection->request = REGISTER_SELECTED_ITEM_MODE_ONE;
     selection->item = item;
     close_paged_menu_owner(menu);
-    return (ObjectNodeHeader *)1;
+    return PAGED_MENU_ACTION_DONE;
 }
 
 /* Publish the item and player-action code before closing the menu. */
@@ -241,7 +241,7 @@ CachedPagedActionResult request_familiar_target(CachedPagedMenu *menu)
     selection->request = SELECT_TARGET_WITH_FAMILIAR;
     selection->item = item;
     close_paged_menu_owner(menu);
-    return (ObjectNodeHeader *)1;
+    return PAGED_MENU_ACTION_DONE;
 }
 
 
@@ -255,7 +255,7 @@ CachedPagedActionResult request_familiar_slot_change(CachedPagedMenu *menu)
     }
     selected_item_record_alias.request = request;
     close_paged_menu_owner(menu);
-    return (ObjectNodeHeader *)1;
+    return PAGED_MENU_ACTION_DONE;
 }
 
 CachedPagedActionResult request_marked_item_use(CachedPagedMenu *menu)
@@ -269,7 +269,7 @@ CachedPagedActionResult request_marked_item_use(CachedPagedMenu *menu)
     selection->request = USE_MARKED_SELECTED_ITEM;
     selection->item = item;
     dispatch_paged_owner_resume(menu);
-    return (ObjectNodeHeader *)1;
+    return PAGED_MENU_ACTION_DONE;
 }
 
 /* Release the current owner once and retry opening the follow-up menu if allocation fails. */

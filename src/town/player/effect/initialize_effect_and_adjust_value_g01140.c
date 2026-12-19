@@ -17,6 +17,7 @@
 #include "engine/window.h"
 #include "town/player/record.h"
 #include "town/map.h"
+#include "dungeon/actor/object/initialize_action_object_type_three.h"
 
 /* Initialize the object and adjust its record value before final setup. */
 void initialize_effect_and_adjust_value(TownPlayerRecord *object, ObjectPosition *record, struct SpriteFrameState *sprite) {

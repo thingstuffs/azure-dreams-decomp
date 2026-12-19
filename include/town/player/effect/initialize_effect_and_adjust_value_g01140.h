@@ -38,7 +38,6 @@ struct EntityRec;
 /* &D_800CFCEF in update_actor_effect_transition */
 
 
-void initialize_actor_action_state(struct TownPlayerRecord *object, ObjectPosition *state, struct SpriteFrameState *sprite);
 
 extern s32 effect_init_height_offset[];
 

@@ -4,34 +4,32 @@
 #include "town/scene/resource/resource_install_g00520.h"
 #include "town/scene/resource.h"
 #include "engine/script.h"
+#include "dungeon/system/resource.h"
 
 /* Look up a value by three packed key fields in the zero-value-terminated table. */
-u32 *find_packed_resource_descriptor(s32 flag_bit, s32 high_key, s32 low_key) {
-    u32 *flags;
-    u32 *value;
-    u32 bits;
+u32 *find_packed_resource_descriptor(s32 key_flag, s32 key_high, s32 key_low) {
+    u32 *value_ptr;
+    u32 *entry;
+    u32 packed_key;
     u32 high_mask;
     u32 low_mask;
 
-    flags = packed_resource_descriptor_table_pointer;
-    if (flags[1] != 0) {
+    entry = packed_resource_descriptor_table_pointer;
+    if (entry[1] != 0) {
         high_mask = 0x3F000000;
         low_mask = 0x007F0000;
-        value = flags + 1;
+        value_ptr = entry + 1;
         do {
-            bits = *flags;
-            if (flag_bit == ((bits >> 23) & 1) &&
-                high_key == ((bits & high_mask) >> 24) &&
-                low_key == ((bits & low_mask) >> 16)) {
-                return (u32 *)*value;
+            packed_key = *entry;
+            if ((key_flag == ((packed_key >> 0x17) & 1)) && (key_high == ((packed_key & high_mask) >> 0x18))
+            && (key_low == ((packed_key & low_mask) >> 0x10))) {
+                return (u32 *)*value_ptr;
             }
-
-            value += 2;
-            flags += 2;
-        } while (*value != 0);
+            value_ptr += 2;
+            entry += 2;
+        } while (*value_ptr != 0);
     }
-
-    return 0;
+    return NULL;
 }
 
 /* Make room for an allocation, record its metadata, and transfer its data. */
@@ -81,12 +79,12 @@ s32 install_resource_descriptor_at_front(s32 kind, s32 state, s32 value, s32 sta
 }
 
 /* Find or allocate the matching entry and move it to the front. */
-void ensure_resource_at_front(s32 kind, s32 state, s32 value) {
+void ensure_resource_at_front(s32 resource_flag, s32 resource_group, s32 resource_id) {
     s32 entry_index;
 
-    entry_index = find_resource_index_by_key(kind, state, value);
+    entry_index = find_resource_index_by_key(resource_flag, resource_group, resource_id);
     if (entry_index < 0) {
-        entry_index = install_resource_descriptor_at_front(kind, state, value, entry_index & 0x7FFFFFFF);
+        entry_index = install_resource_descriptor_at_front(resource_flag, resource_group, resource_id, entry_index & 0x7FFFFFFF);
     }
     if (entry_index != 0) {
         move_resource_to_front(entry_index);
