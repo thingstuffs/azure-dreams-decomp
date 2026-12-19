@@ -12,7 +12,7 @@ typedef s32 (*Callback)(s32, void *);
 
 
 /* Resolve the key to its table entry, using the slot-4 special case or the paged lookup table. */
-void *resolve_event_response_key(s32 unused_a, s32 unused_choice_index, s32 key)
+void *resolve_event_response_key(struct TownObjectSet *object_set, s32 entry_index, s32 key)
 {
     s32 index;
     TownEventState *state0;

@@ -9,16 +9,11 @@
 void update_radial_motion_or_complete(RandomizedMotionObjectBody *motion, ObjectPosition *position, SpriteFrameState *object)
 {
     s32 y_offset;
-    union {
-        RandomizedMotionObjectBody *body;
-        u16 *words;
-    } body_view;
 
-    body_view.body = motion;
     motion->update_count++;
     advance_sprite_animation_and_textures(object);
     if (object->flags & 0x6000) {
-        body_view.words[-1] |= 0x8000;
+        NODE_HEADER(motion)->flags |= 0x8000;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
     }

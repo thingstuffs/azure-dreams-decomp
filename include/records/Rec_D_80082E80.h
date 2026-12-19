@@ -15,13 +15,13 @@ typedef struct Rec_D_80082E80 {
     u8 pad_04[0x2];
     s16 unk_06;   /* read as s16 by 5, u16 by 1 */
     s32 unk_08;
-    union { struct { s8 v; } at00_s8; struct { u8 pad[0x1]; s8 v; } at01_s8; struct { u8 pad[0x2]; s8 v; } at02_s8; struct { u8 pad[0x3]; s8 v; } at03_s8; } unk_0C;   /* overlapping accesses */
+    u8 pad_0C[0x4];
     s16 unk_10;   /* read as s16 by 4, u16 by 2 */
-    union { struct { s16 v; } at00_s16; struct { u16 v; } at00_u16; struct { u8 pad[0x1]; u8 v; } at01_u8; } unk_12;   /* overlapping accesses */
-    union { struct { s32 v; } at00_s32; struct { u16 v; } at00_u16; } unk_14;   /* overlapping accesses */
+    u8 pad_12[0x1]; u8 unk_13;
+    u8 pad_14[0x4];
     u16 unk_18;
     s16 unk_1A;
-    union { struct { s16 v; } at00_s16; struct { s32 v; } at00_s32; struct { u16 v; } at00_u16; struct { u32 v; } at00_u32; struct { u8 pad[0x2]; s16 v; } at02_s16; struct { u8 pad[0x2]; u16 v; } at02_u16; } unk_1C;   /* overlapping accesses */
+    s32 unk_1C;
     u8 pad_20[0x4];
     u8 unk_24;
     u8 unk_25;
@@ -33,7 +33,7 @@ typedef struct Rec_D_80082E80 {
     u8 unk_43;
     s8 unk_44;
     u8 pad_45[0x1B];
-    union { void * as_pv; s32 as_s32; } unk_60;   /* read as void * by 4, s32 by 2 */
+    void *unk_60;
     u8 pad_64[0x6];
     u16 unk_6A;
     u8 pad_6C[0x1];

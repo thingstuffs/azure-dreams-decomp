@@ -339,8 +339,11 @@ void *spawn_thirty_two_angled_particles(s16 x, s16 y, s16 z, s16 angle, s32 unus
     SpriteFrameState *sprite;
     ObjectPosition *motion;
     ObjectNodeHeader *particle;
+    /* UNION: spawn_thirty_two_angled_particles holds the sprite color word and the flags in this temp and
+     * then the new particle's body pointer. Byte trial: one s32 with a body-pointer cast, or one body
+     * pointer with integer casts, both change the register allocation. */
     union { HomingEffectBody * pointer; s32 value; } effect_state;
-    union { s32 value; s32 *pointer; } size_texture;
+    s32 size_texture;
 
     particle_index = 0;
     direction_angle = angle + 0x400;
@@ -361,13 +364,13 @@ void *spawn_thirty_two_angled_particles(s16 x, s16 y, s16 z, s16 angle, s32 unus
             motion->velocity_z.v = (rsin(ring_angle) << 6);
             effect_state.value = 0x808080;
             sprite = particle->sprite;
-            size_texture.value = 0x400;
-            sprite->scale_y = size_texture.value;
-            sprite->scale_x = size_texture.value;
-            size_texture.pointer = &positioned_motion_sprite_data;
+            size_texture = 0x400;
+            sprite->scale_y = size_texture;
+            sprite->scale_x = size_texture;
+            size_texture = (s32)&positioned_motion_sprite_data;
             sprite->color.word = effect_state.value;
             effect_state.value = sprite->flags;
-            sprite->source = size_texture.pointer;
+            sprite->source = (void *)size_texture;
             sprite->tpage_abr = 0x20;
             sprite->flags = (u16) (effect_state.value | 0xC);
             effect_state.pointer = NODE_BODY(particle);

@@ -24,7 +24,7 @@ typedef struct Rec_func_8008ACDC_arg0 {
     s8 unk_73;
     u8 pad_74[0x16];
     s16 unk_8A;
-    union { M2C_UNK * as_pm; void * as_pv; s32 as_s32; } unk_8C;   /* read as M2C_UNK * by 4, void * by 3, s32 by 12 */
+    u8 pad_8C[0x4];
     u8 pad_90[0x6];
     s16 unk_96;   /* read as s16 by 11, u16 by 2 */
     u16 unk_98;

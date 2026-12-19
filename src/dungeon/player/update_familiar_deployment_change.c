@@ -38,10 +38,6 @@ extern u8 dungeon_familiar_red_collar_label_message[15];
 extern u8 dungeon_familiar_blue_collar_label_message[16];
 extern void *familiar_record_slots[];
 
-typedef union ScratchS1 {
-    void *text;
-    DungeonItemEntry **base;
-} ScratchS1;
 
 /* Advances the object replacement sequence, including animation, messages, and cleanup. */
 void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, SpriteFrameState *entity, ActorRecord *context) {
@@ -67,7 +63,8 @@ void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, 
     ActorRecord *removed_object;
     SpriteFrameState *object_scale;
     ObjectPosition *object_position;
-    ScratchS1 message_or_list;
+    void *message_text;
+    DungeonItemEntry **selected_item;
 
     state = actor->action_phase;
     switch (state) {
@@ -107,8 +104,8 @@ void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, 
         if (!(context->target->flags1C & 0x800000)) {
             return;
         }
-        message_or_list.text = get_unused_text_buffer();
-        remove_message = write_text_byte_and_advance(8, message_or_list.text);
+        message_text = get_unused_text_buffer();
+        remove_message = write_text_byte_and_advance(8, message_text);
         if (familiar_deployment_slots != 0) {
             remove_text = dungeon_familiar_blue_collar_label_message;
         } else {
@@ -116,7 +113,7 @@ void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, 
         }
         clear_byte_and_advance(expand_text_control_codes(dungeon_familiar_returned_to_bag_tail_message, append_entity_display_text(context->target,
             expand_text_control_codes(remove_text, remove_message))));
-        display_text_with_fullwidth_adjustment(message_or_list.text);
+        display_text_with_fullwidth_adjustment(message_text);
         old_object = context->target;
         familiar_removed_during_change = 1;
         mark_owned_linked_actor_actions(old_object);
@@ -138,11 +135,11 @@ void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, 
         if ((has_pending_dungeon_activity(0) << 0x10) != 0) {
             return;
         }
-        message_or_list.base = &selected_item_record_alias.item;
-        load_id = find_or_retain_sprite_resource_slot((*message_or_list.base)->subtype, 3);
+        selected_item = &selected_item_record_alias.item;
+        load_id = find_or_retain_sprite_resource_slot((*selected_item)->subtype, 3);
         if (load_id != 0) {
-            loaded_entity_sprite_resource = begin_sprite_resource_load((*message_or_list.base)->subtype, &sprite_resource_completion_flag);
-            load_monster_code_module((*message_or_list.base)->subtype, load_id, 0);
+            loaded_entity_sprite_resource = begin_sprite_resource_load((*selected_item)->subtype, &sprite_resource_completion_flag);
+            load_monster_code_module((*selected_item)->subtype, load_id, 0);
             entity_resource_read_complete = 0;
             Control_CD(0xFF, set_byte_one, &entity_resource_read_complete);
         }
@@ -158,16 +155,16 @@ void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, 
         actor->action_phase++;
         return;
     case 5:
-        message_or_list.base = &selected_item_record_alias.item;
-        create_id = find_or_retain_sprite_resource_slot((*message_or_list.base)->subtype, 3);
+        selected_item = &selected_item_record_alias.item;
+        create_id = find_or_retain_sprite_resource_slot((*selected_item)->subtype, 3);
         if (create_id != 0) {
-            map_familiar_spawn_variant_code(*message_or_list.base);
-            new_object = load_monster_code_module((*message_or_list.base)->subtype, create_id, 1)(1,
+            map_familiar_spawn_variant_code(*selected_item);
+            new_object = load_monster_code_module((*selected_item)->subtype, create_id, 1)(1,
                 context->target_tile_x, context->target_tile_y,
                 (s16) (context->ground_height - 0x20));
             if (new_object != NULL) {
                 *(ActorRecord **)((familiar_deployment_slots * 4) + (u8 *)actor + 0xAC) = new_object;
-                familiar_record_slots[(*message_or_list.base)->flags & 0x1F] = new_object;
+                familiar_record_slots[(*selected_item)->flags & 0x1F] = new_object;
                 object_scale = NODE_HEADER(new_object)->sprite;
                 object_scale->scale_y = 0x800;
                 object_scale->scale_x = 0x800;
@@ -176,14 +173,14 @@ void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, 
                 object_position->y.w.i = (u16) map->y.w.i;
                 object_position->z.w.i = (s16) (map->z.w.i - 0x10);
                 func_80042640(new_object, new_object->species);
-                apply_actor_template_and_class(new_object, new_object->species, *message_or_list.base);
+                apply_actor_template_and_class(new_object, new_object->species, *selected_item);
                 object_flags = new_object->flags1C;
                 object_slot = familiar_deployment_slots;
                 new_object->flags1C = object_flags | 0x02000000;
                 ((FamiliarItemSlotView *)(((object_slot * 4) + (u8 *)actor)))->item = selected_item_record_alias.item;
                 selected_item_record_alias.item->flags = (u8) (selected_item_record_alias.item->flags | 0x20);
-                message_or_list.text = get_unused_text_buffer();
-                create_message = message_or_list.text;
+                message_text = get_unused_text_buffer();
+                create_message = message_text;
                 if (familiar_removed_during_change == 0) {
                     create_message = write_text_byte_and_advance(8, create_message);
                 }
@@ -194,7 +191,7 @@ void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, 
                 }
                 clear_byte_and_advance(expand_text_control_codes(dungeon_familiar_taken_out_tail_message, append_entity_display_text(new_object, expand_text_control_codes(create_text,
                     create_message))));
-                display_text_with_fullwidth_adjustment(message_or_list.text);
+                display_text_with_fullwidth_adjustment(message_text);
                 cleanup_slot = familiar_deployment_slots;
                 familiar_turn_counters_alias[cleanup_slot] = 0;
                 retain_spawn_resource(selected_item_record_alias.item->subtype, 3);

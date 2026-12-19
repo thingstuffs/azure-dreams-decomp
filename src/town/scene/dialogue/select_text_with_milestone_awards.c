@@ -12,7 +12,7 @@ extern char D_800227FB[];
  * Selects dialogue for IDs 18/19 and milestone awards for IDs 52 through 54; ID 12 chooses between
  * D_8001D6B5 and D_8001D7A5 using F_sbs32_pad32, with scene_string_fallback for other IDs.
  */
-char *select_text_with_milestone_awards(s32 unused_0, s32 unused_1, s32 text_id)
+char *select_text_with_milestone_awards(struct TownObjectSet *entry, s32 entry_index, s32 text_id)
 {
     s32 selector = text_id;
 

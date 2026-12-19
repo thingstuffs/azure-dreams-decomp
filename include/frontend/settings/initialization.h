@@ -16,16 +16,13 @@ typedef struct SettingsPositionPair {
     Fixed1616 y;
 } SettingsPositionPair;
 
-typedef union SettingsInitializationFrame {
-    u8 bytes[0x278];
-    struct {
-        SettingsPositionPair position;
-        u8 pad_08[0x10];
-        SettingsPanelTemplate panel;
-        SettingsLabelTemplate label;
-        u16 palette[0x100];
-        u8 rectangle[8];
-    } fields;
+typedef struct SettingsInitializationFrame {
+    SettingsPositionPair position;
+    u8 pad_08[0x10];
+    SettingsPanelTemplate panel;
+    SettingsLabelTemplate label;
+    u16 palette[0x100];
+    RECT rectangle;
 } SettingsInitializationFrame;
 
 void func_80089c24(void);

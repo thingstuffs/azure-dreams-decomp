@@ -101,36 +101,36 @@ Operational definition: v1 score <= 100, >= 80 code lines, positive added debt; 
 
 | Rank | Function | Source | Lines | v1 | v2 | Added |
 | ---: | --- | --- | ---: | ---: | ---: | ---: |
-| 1 | `slide_actor_along_facing` (#1) | [src/dungeon/actor/slide_actor_along_facing.c:48](../src/dungeon/actor/slide_actor_along_facing.c#L48) | 82 | 78 | 208 | 130 |
-| 2 | `slide_actor_along_facing_second` (#1) | [src/dungeon/actor/slide_actor_along_facing_second.c:48](../src/dungeon/actor/slide_actor_along_facing_second.c#L48) | 82 | 78 | 208 | 130 |
-| 3 | `slide_actor_along_facing_third` (#1) | [src/dungeon/actor/slide_actor_along_facing_third.c:48](../src/dungeon/actor/slide_actor_along_facing_third.c#L48) | 82 | 78 | 208 | 130 |
-| 4 | `finish_timed_actor_movement` (#1) | [src/dungeon/monster/metal/finish_timed_actor_movement.c:66](../src/dungeon/monster/metal/finish_timed_actor_movement.c#L66) | 94 | 82 | 208 | 126 |
-| 5 | `handle_catalog_detail_input` (#1) | [src/town/menu/input/handle_catalog_detail_input.c:40](../src/town/menu/input/handle_catalog_detail_input.c#L40) | 167 | 94 | 196 | 102 |
-| 6 | `flatten_floor_terrain` (#1) | [src/dungeon/item/flatten_floor_terrain.c:35](../src/dungeon/item/flatten_floor_terrain.c#L35) | 85 | 100 | 196 | 96 |
-| 7 | `CheckBuildBuildingLand` (#1) | [src/town/map/check_build_building_land.c:32](../src/town/map/check_build_building_land.c#L32) | 110 | 88 | 164 | 76 |
-| 8 | `update_encounter_camera_focus` (#1) | [src/dungeon/monster/beldo_large/update_encounter_camera_focus.c:41](../src/dungeon/monster/beldo_large/update_encounter_camera_focus.c#L41) | 147 | 76 | 162 | 86 |
-| 9 | `carve_corridor_toward_destination` (#1) | [src/dungeon/level/generate.c:2276](../src/dungeon/level/generate.c#L2276) | 159 | 78 | 156 | 78 |
-| 10 | `move_toward_actor_tile_center` (#1) | [src/dungeon/monster/killer/move_toward_actor_tile_center.c:66](../src/dungeon/monster/killer/move_toward_actor_tile_center.c#L66) | 94 | 82 | 156 | 74 |
-| 11 | `update_actor_directional_animation` (#1) | [src/dungeon/monster/saber/update_actor_directional_animation.c:31](../src/dungeon/monster/saber/update_actor_directional_animation.c#L31) | 94 | 80 | 150 | 70 |
-| 12 | `build_shaded_textured_quad` (#1) | [src/dungeon/effect/particle/update_brightening_fading_effect.c:1435](../src/dungeon/effect/particle/update_brightening_fading_effect.c#L1435) | 109 | 97 | 145 | 48 |
-| 13 | `animate_catalog_previous_detail` (#1) | [src/town/menu/animation/animate_catalog_previous_detail.c:41](../src/town/menu/animation/animate_catalog_previous_detail.c#L41) | 98 | 84 | 142 | 58 |
-| 14 | `update_scene_effect_controller` (#1) | [src/engine/effect/update_scene_effect_controller.c:12](../src/engine/effect/update_scene_effect_controller.c#L12) | 136 | 92 | 140 | 48 |
-| 15 | `update_fade_in_out_effect` (#1) | [src/engine/effect/update_fade_in_out_effect.c:40](../src/engine/effect/update_fade_in_out_effect.c#L40) | 82 | 74 | 130 | 56 |
-| 16 | `start_voice_on_channel` (#1) | [src/engine/audio/sequence/start_channel_voice.c:97](../src/engine/audio/sequence/start_channel_voice.c#L97) | 165 | 94 | 118 | 24 |
-| 17 | `find_highest_valid_cell_height` (#1) | [src/town/map/forward_surface_query_with_argument_g01117.c:893](../src/town/map/forward_surface_query_with_argument_g01117.c#L893) | 128 | 99 | 118 | 19 |
-| 18 | `CheckBuildBuildingLandNo` (#1) | [src/town/map/building.c:19](../src/town/map/building.c#L19) | 126 | 91 | 115 | 24 |
-| 19 | `refresh_catalog_entry_grid` (#1) | [src/town/menu/menu_row_index.c:53](../src/town/menu/menu_row_index.c#L53) | 93 | 72 | 114 | 42 |
-| 20 | `SpuSetCommonAttr` (#1) | [src/engine/audio/spu/spu_attr.c:44](../src/engine/audio/spu/spu_attr.c#L44) | 169 | 66 | 110 | 44 |
-| 21 | `refresh_packed_grid_nibbles` (#1) | [src/dungeon/effect/screen/change.c:1219](../src/dungeon/effect/screen/change.c#L1219) | 89 | 86 | 110 | 24 |
-| 22 | `choose_next_step_toward_destination` (#1) | [src/dungeon/level/generate.c:2143](../src/dungeon/level/generate.c#L2143) | 121 | 85 | 108 | 23 |
-| 23 | `initialize_building_scene_objects` (#1) | [src/town/map/initialize_building_scene_objects.c:31](../src/town/map/initialize_building_scene_objects.c#L31) | 80 | 82 | 106 | 24 |
-| 24 | `advance_actor_action_controller` (#1) | [src/dungeon/actor/advance_actor_action_controller.c:37](../src/dungeon/actor/advance_actor_action_controller.c#L37) | 107 | 85 | 105 | 20 |
-| 25 | `update_gym_score_object` (#1) | [src/town/minigame/object/update_gym_score_object.c:46](../src/town/minigame/object/update_gym_score_object.c#L46) | 162 | 91 | 105 | 14 |
-| 26 | `create_nine_linked_effects` (#1) | [src/dungeon/effect/motion/initialize_entity_position_and_motion.c:1157](../src/dungeon/effect/motion/initialize_entity_position_and_motion.c#L1157) | 121 | 93 | 101 | 8 |
-| 27 | `decode_or_copy_resource_pixels` (#1) | [src/engine/resource/decode_or_copy_resource_pixels.c:5](../src/engine/resource/decode_or_copy_resource_pixels.c#L5) | 158 | 84 | 100 | 16 |
-| 28 | `process_circular_segments` (#1) | [src/dungeon/actor/depth_strip_projection_g00337.c:6](../src/dungeon/actor/depth_strip_projection_g00337.c#L6) | 169 | 92 | 100 | 8 |
-| 29 | `update_timed_tile_approach` (#1) | [src/dungeon/monster/blume/update_timed_tile_approach.c:66](../src/dungeon/monster/blume/update_timed_tile_approach.c#L66) | 95 | 84 | 96 | 12 |
-| 30 | `run_warp_cutscene` (#1) | [src/dungeon/effect/travel/warp.c:378](../src/dungeon/effect/travel/warp.c#L378) | 100 | 82 | 94 | 12 |
+| 1 | `slide_actor_along_facing` (#1; now `decelerate_actor_to_tile`) | [src/dungeon/actor/position/decelerate_actor_to_tile.c:11](../src/dungeon/actor/position/decelerate_actor_to_tile.c#L11) | 82 | 78 | 208 | 130 |
+| 2 | `slide_actor_along_facing_second` (#1; now `decelerate_actor_to_tile`) | [src/dungeon/actor/position/decelerate_actor_to_tile.c:11](../src/dungeon/actor/position/decelerate_actor_to_tile.c#L11) | 82 | 78 | 208 | 130 |
+| 3 | `slide_actor_along_facing_third` (#1; now `decelerate_actor_to_tile`) | [src/dungeon/actor/position/decelerate_actor_to_tile.c:11](../src/dungeon/actor/position/decelerate_actor_to_tile.c#L11) | 82 | 78 | 208 | 130 |
+| 4 | `finish_timed_actor_movement` (#1; now `hop_metal_to_tile`) | [src/dungeon/monster/metal/hop_metal_to_tile.c:22](../src/dungeon/monster/metal/hop_metal_to_tile.c#L22) | 94 | 82 | 208 | 126 |
+| 5 | `handle_catalog_detail_input` (#1) | [src/town/menu/input/handle_catalog_detail_input.c:11](../src/town/menu/input/handle_catalog_detail_input.c#L11) | 167 | 94 | 196 | 102 |
+| 6 | `flatten_floor_terrain` (#1) | [src/dungeon/item/flatten_floor_terrain.c:29](../src/dungeon/item/flatten_floor_terrain.c#L29) | 85 | 100 | 196 | 96 |
+| 7 | `CheckBuildBuildingLand` (#1) | [src/town/map/check_build_building_land.c:10](../src/town/map/check_build_building_land.c#L10) | 110 | 88 | 164 | 76 |
+| 8 | `update_encounter_camera_focus` (#1) | [src/dungeon/monster/beldo_large/update_encounter_camera_focus.c:17](../src/dungeon/monster/beldo_large/update_encounter_camera_focus.c#L17) | 147 | 76 | 162 | 86 |
+| 9 | `carve_corridor_toward_destination` (#1) | [src/dungeon/level/generate.c:2263](../src/dungeon/level/generate.c#L2263) | 159 | 78 | 156 | 78 |
+| 10 | `move_toward_actor_tile_center` (#1) | [src/dungeon/monster/killer/move_toward_actor_tile_center.c:24](../src/dungeon/monster/killer/move_toward_actor_tile_center.c#L24) | 94 | 82 | 156 | 74 |
+| 11 | `update_actor_directional_animation` (#1) | [src/dungeon/monster/saber/update_actor_directional_animation.c:24](../src/dungeon/monster/saber/update_actor_directional_animation.c#L24) | 94 | 80 | 150 | 70 |
+| 12 | `build_shaded_textured_quad` (#1) | [src/dungeon/effect/particle/update_brightening_fading_effect.c:1321](../src/dungeon/effect/particle/update_brightening_fading_effect.c#L1321) | 109 | 97 | 145 | 48 |
+| 13 | `animate_catalog_previous_detail` (#1) | [src/town/menu/animation/animate_catalog_previous_detail.c:20](../src/town/menu/animation/animate_catalog_previous_detail.c#L20) | 98 | 84 | 142 | 58 |
+| 14 | `update_scene_effect_controller` (#1) | [src/engine/effect/update_scene_effect_controller.c:14](../src/engine/effect/update_scene_effect_controller.c#L14) | 136 | 92 | 140 | 48 |
+| 15 | `update_fade_in_out_effect` (#1) | [src/engine/effect/update_fade_in_out_effect.c:7](../src/engine/effect/update_fade_in_out_effect.c#L7) | 82 | 74 | 130 | 56 |
+| 16 | `start_voice_on_channel` (#1) | [src/engine/audio/sequence/start_channel_voice.c:12](../src/engine/audio/sequence/start_channel_voice.c#L12) | 165 | 94 | 118 | 24 |
+| 17 | `find_highest_valid_cell_height` (#1) | [src/town/map/forward_surface_query_with_argument_g01117.c:875](../src/town/map/forward_surface_query_with_argument_g01117.c#L875) | 128 | 99 | 118 | 19 |
+| 18 | `CheckBuildBuildingLandNo` (#1) | [src/town/map/building.c:9](../src/town/map/building.c#L9) | 126 | 91 | 115 | 24 |
+| 19 | `refresh_catalog_entry_grid` (#1) | [src/town/menu/menu_row_index.c:21](../src/town/menu/menu_row_index.c#L21) | 93 | 72 | 114 | 42 |
+| 20 | `SpuSetCommonAttr` (#1) | [src/engine/audio/spu/spu_attr.c:45](../src/engine/audio/spu/spu_attr.c#L45) | 169 | 66 | 110 | 44 |
+| 21 | `refresh_packed_grid_nibbles` (#1) | [src/dungeon/effect/screen/change.c:972](../src/dungeon/effect/screen/change.c#L972) | 89 | 86 | 110 | 24 |
+| 22 | `choose_next_step_toward_destination` (#1) | [src/dungeon/level/generate.c:2129](../src/dungeon/level/generate.c#L2129) | 121 | 85 | 108 | 23 |
+| 23 | `initialize_building_scene_objects` (#1) | [src/town/map/initialize_building_scene_objects.c:14](../src/town/map/initialize_building_scene_objects.c#L14) | 80 | 82 | 106 | 24 |
+| 24 | `advance_actor_action_controller` (#1) | [src/dungeon/actor/advance_actor_action_controller.c:29](../src/dungeon/actor/advance_actor_action_controller.c#L29) | 107 | 85 | 105 | 20 |
+| 25 | `update_gym_score_object` (#1) | [src/town/minigame/object/update_gym_score_object.c:14](../src/town/minigame/object/update_gym_score_object.c#L14) | 162 | 91 | 105 | 14 |
+| 26 | `create_nine_linked_effects` (#1) | [src/dungeon/effect/motion/update_nine_effect_launcher.c:1169](../src/dungeon/effect/motion/update_nine_effect_launcher.c#L1169) | 121 | 93 | 101 | 8 |
+| 27 | `decode_or_copy_resource_pixels` (#1) | [src/engine/resource/decode_or_copy_resource_pixels.c:6](../src/engine/resource/decode_or_copy_resource_pixels.c#L6) | 158 | 84 | 100 | 16 |
+| 28 | `process_circular_segments` (#1) | [src/dungeon/actor/depth_strip_projection_g00337.c:7](../src/dungeon/actor/depth_strip_projection_g00337.c#L7) | 169 | 92 | 100 | 8 |
+| 29 | `update_timed_tile_approach` (#1) | [src/dungeon/monster/blume/update_timed_tile_approach.c:26](../src/dungeon/monster/blume/update_timed_tile_approach.c#L26) | 95 | 84 | 96 | 12 |
+| 30 | `run_warp_cutscene` (#1) | [src/dungeon/effect/travel/warp.c:243](../src/dungeon/effect/travel/warp.c#L243) | 100 | 82 | 94 | 12 |
 
 Eligible definitions: 47; showing up to 30.
 

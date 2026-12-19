@@ -17,6 +17,7 @@ not lead to a file.
 | `link/` | Link descriptions and support used to assemble the checked images |
 | `tools/` | Setup, source lookup, build, verification, naming, type and documentation tools |
 | `docs/` | Reader guides, current references, known bugs and dated research evidence |
+| `Makefile` | `make configure`, `make`, `make check` and the other build entry points; see [BUILD.md](BUILD.md) |
 | `STATUS.md` | Generated coverage and quality snapshot from `tools/status.py` |
 | `NOTICE`, `LICENSE` | Rights, dependencies, credit and the licence for original project work |
 
@@ -33,11 +34,12 @@ to create them from your own disc.
 | --- | --- | --- |
 | `src/slus/` | Resident executable, initialization, CD and sound services; grouped executable TUs | [SLUS](guide/slus.md) |
 | `src/engine/` | Shared object lists, resources, scripts, graphics, audio and frame services | [Engine](guide/engine.md) |
-| `src/main/` | Remaining MAIN-specific code, notably card-server support | [MAIN](guide/main.md) |
-| `src/frontend/` | Card menus, settings and frontend state | [Frontend](guide/frontend.md) |
+| `src/frontend/` | Card menus, settings, frontend state and MAIN's card server | [Frontend](guide/frontend.md) |
+| `src/main/` | No C: only the generated MAIN row index, which links each MAIN row to its file in `src/frontend/` (or to a shared town home) | [MAIN](guide/main.md) |
 | `src/town/` | Scene, map, building, dialogue, shop, character and minigame features | [Town](guide/town.md) |
 | `src/dungeon/` | Floor generation, actors, player actions, monster callbacks, items and effects | [Dungeon](guide/dungeon.md) |
-| `src/movie/`, `src/ovmovie/` | Movie requests, MDEC/display lifecycle and remaining OVMOVIE code | [Movie](guide/movie.md) |
+| `src/movie/` | MDEC decoder services in one file, `playback/libpress.c` | [Movie](guide/movie.md) |
+| `src/ovmovie/` | OVMOVIE game playback and display restoration in one merged file, plus its module headers | [Movie](guide/movie.md) |
 
 Features can have deeper folders: `src/engine/node/` owns list-node helpers,
 `src/town/shop/` owns shop behavior, and `src/dungeon/monster/<name>/` groups
@@ -45,6 +47,16 @@ monster callbacks. Related functions may share a physical C file; a filename
 is not a guarantee of one function or one original object file. Some folders
 and names remain provisional; use the cited implementation and evidence to
 assess their meaning.
+
+Ten `func_<address>.c` files keep an address name on purpose, at the top of
+`src/town/` and `src/dungeon/`. Four are relinked copies of a matched function
+(`src/town/func_800156DC.c`, `src/dungeon/func_80F90A60.c`,
+`src/dungeon/func_8127E460.c`, `src/dungeon/func_80F908F4.c`): each stays a
+separate file until a link-list placement can bind a copy inside the same
+image. Six are one-line stubs that return zero or nothing
+(`src/town/func_8047F470.c`, `func_8065C054.c`, `func_805D35FC.c`,
+`func_805D36F8.c`, `func_804731D4.c`, `func_8046BECC.c`); they keep the
+address until evidence supports a name.
 
 ## Rows, translation units and placements
 

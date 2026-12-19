@@ -2,7 +2,7 @@
 #include "shared/menu_display.h"
 #include "shared/item_menu.h"
 
-typedef union {
+typedef struct {
     s32 value;
 } S_800B4200_arg4;
 

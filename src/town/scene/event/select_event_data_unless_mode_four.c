@@ -8,7 +8,7 @@ extern M2C_UNK scene_event_data;
 extern M2C_UNK D_8002576F;
 
 /* Select data by mode, calling advance_event_dispatch_state for modes other than four and five. */
-s32 *select_event_data_unless_mode_four(s32 setup_value, s32 setup_option, s32 mode) {
+s32 *select_event_data_unless_mode_four(struct TownObjectSet *entry, s32 entry_index, s32 mode) {
     s32 *selected_data;
 
     if (mode == 5) {

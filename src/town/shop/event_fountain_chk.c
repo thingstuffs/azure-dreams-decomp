@@ -2,7 +2,7 @@
 #include "shared/item_menu.h"
 #include "shared/menu_display.h"
 
-typedef union {
+typedef struct {
     s32 value;
 } StackArg;
 

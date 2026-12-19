@@ -55,6 +55,9 @@ void update_actor_target_after_check(ActorRecord *state, ObjectPosition *motion,
  * consume the first seven. Motion and brightness fields retain their signed
  * and unsigned access widths. */
 typedef union TrailHalf { s16 s; u16 u; u8 byte; } TrailHalf;
+/* UNION: update_position_history_and_shading adds to a coordinate's fixed-point value and then stores and
+ * reads the whole-unit halfword of the same coordinate; create_linked_graphic_chain writes the values its
+ * callback reads as halves. */
 typedef union TrailCoord {
     s32 value;
     struct { u16 fraction; TrailHalf whole; } parts;

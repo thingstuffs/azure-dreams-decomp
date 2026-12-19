@@ -727,6 +727,10 @@ s32 queue_projected_point_primitives(JitteredSparkEffectBody *node_data, ObjectP
     u32 addr_mask = 0x00FFFFFF;
     u32 length_mask = 0xFF000000;
     TILE_1 *packet;
+    /* UNION: queue_projected_point_primitives addresses the ordering-table entry at scratch->sort_depth
+     * through the pointer view to link the point packet, then rebuilds the same entry's address in the
+     * integer view to link the draw-mode packet. Byte trials: one unsigned long local with casts, and one
+     * u32 pointer local with casts, both compile differently. */
     union { u32 *pointer; unsigned long value; } ot_entry;
 
     render_state = *render_slot;

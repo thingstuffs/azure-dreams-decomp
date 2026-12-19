@@ -5,6 +5,8 @@
 /* Choice nodes have the shared 16-byte display layout. The payload is
  * installed as a data pointer and cleared as a full word by animation. */
 typedef struct CardChoiceDisplayNode {
+    /* UNION: card_boot_refresh_paired_choice_labels tests the payload word of an entry and then passes the
+     * same payload as its data record; init_card_choice_templates clears the word of nodes later given data. */
     union { void *data; s32 word; } payload;
     MenuDisplayBlock *block;
     DisplayPositionWords *vector;

@@ -55,7 +55,7 @@ typedef struct ItemMenuTransition {
     ItemMenuDisplayPosition part_vector;
     ItemMenuDisplayLinks position_links;
     void *unk_D4;
-    union { ItemMenuRows *as_rows; void *as_ptr; } rows;
+    ItemMenuRows *rows; /* the row display pointer pool; the loaders and release paths pass it as the part list */
     u16 *allocations[6]; /* entry table, two buffers per bank and null terminator */
 } ItemMenuTransition;
 

@@ -6,9 +6,9 @@
 #include "town/scene.h"
 
 /* Selects an object's response from a lookup table, its checked status, and its stored flag ID. */
-s32 select_object_response_by_status(TownObjectSet *object, s32 check_mode, s32 context) {
+void *select_object_response_by_status(TownObjectSet *object, s32 check_mode, s32 context) {
     s32 *data_table;
-    s32 result;
+    void *result;
     s32 status_or_base;
 
     status_or_base = check_table_result_below_minus_47();

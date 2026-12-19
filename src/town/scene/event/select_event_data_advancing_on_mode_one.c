@@ -7,7 +7,7 @@ extern u8 scene_event_data[];
 #include "modules/town_ovl_3fe0d0_p00.h"
 
 /* Select data by mode, calling advance_event_dispatch_state for mode one. */
-void *select_event_data_advancing_on_mode_one(s32 setup_value, s32 setup_option, s32 mode) {
+void *select_event_data_advancing_on_mode_one(struct TownObjectSet *entry, s32 entry_index, s32 mode) {
     if (mode == 1) {
         advance_event_dispatch_state();
         return D_80022E7E;

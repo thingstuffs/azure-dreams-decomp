@@ -59,6 +59,9 @@ typedef struct TwoRowObjectGroupBody {
     s16 row;
     s16 angle;
     s32 color_step;
+    /* UNION: update_rotating_effect_vertices steps the packed color word of its TwoRowObjectGroupBody by
+     * color_step and tests the top byte (+3) of the same word. Byte trial: a plain s32 with the byte test
+     * spelled as a mask compiles differently. */
     union {
         struct { s32 v; } at00;
         struct { u8 pad[0x3]; u8 v; } at03;

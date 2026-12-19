@@ -50,6 +50,9 @@ typedef struct ProjectedXY {
     s16 y;
 } ProjectedXY; /* RotTransPers screen-XY output word */
 
+/* UNION: draw_layered_vertical_sprite_chain stores the projection word and reads back its low halfword and
+ * its low byte from the same slot. Byte trial: as one s32 the byte read is folded into the register instead
+ * of the lbu reload. */
 typedef union Scratch {
     s32 word;
     u16 half;

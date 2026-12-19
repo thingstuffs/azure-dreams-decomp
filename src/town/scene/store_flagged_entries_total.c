@@ -4,7 +4,7 @@
 #include "town/data.h"
 
 
-/* Store the result of calling sum_flagged_terminated_entries on weapon_shop_registered_scene_entries. */
-void store_flagged_entries_total(void) {
-    town_stored_amount = sum_flagged_terminated_entries(&weapon_shop_registered_scene_entries, 0);
+/* Store the total of the flagged weapon-shop entries and return it to the calling script. */
+s32 store_flagged_entries_total(void) {
+    return town_stored_amount = sum_flagged_terminated_entries(&weapon_shop_registered_scene_entries, 0);
 }

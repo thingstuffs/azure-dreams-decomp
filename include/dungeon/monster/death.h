@@ -8,10 +8,9 @@
 #include "dungeon/actor/callback.h"
 /* Body of the 0x211 node created by create_parent_return_effect. */
 typedef struct ParentReturnEffectBody {
-    union {
-        s32 packed;
-        struct { u8 red, green, blue, unk_03; } channels;
-    } base_color;
+    s32 base_color; /* the packed colour word; the fade reads its red, green and blue bytes */
+    /* UNION: advance_effect_toward_target writes the red, green and blue bytes of color on its node body and
+     * then copies the same word to output_color. */
     union {
         s32 packed;
         struct { s8 red, green, blue; u8 unk_07; } channels;

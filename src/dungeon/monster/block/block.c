@@ -2329,7 +2329,7 @@ void replace_actor_with_faded_effect(ActorRecord *state, ObjectPosition *positio
         render_obj = render_storage;
         render_obj->unk_1E = 0x1000;
         render_obj->unk_1C = 0x1000;
-        render_obj->unk_0C.s = 0x808080;
+        render_obj->unk_0C = 0x808080;
         effect_type = lookup_masked_byte_table(actor) - 1;
         effect_index = effect_type;
         if ((effect_type << 0x10) < 0) {
@@ -2345,7 +2345,7 @@ void replace_actor_with_faded_effect(ActorRecord *state, ObjectPosition *positio
     }
     case 5:
         render_obj = state->unk_AC.address;
-        render_obj = render_obj->unk_0C.u;
+        render_obj = (CB_80174D14_S_80C97514_7 *)((ObjectNodeHeader *)render_obj)->sprite;
         if (render_obj->unk_14 & 0xE000) {
             state->action_phase = (u8) (state->action_phase + 1);
         }

@@ -25,7 +25,7 @@ typedef struct S_800B06F0_0 {
     u8 pad_98[0x20];
     SpriteScratchScreenPoint screen_origin;
     u8 pad_BC[0x4];
-    union { u32 depth; u32 *bucket; } unk_C0; /* Callback depth, then the resolved bucket. */
+    u32 unk_C0; /* Callback depth, then the resolved bucket's address. */
     u8 pad_C4[0xC];
     MATRIX transform;
     SpriteScratchScreenPoint projected_vertices[4];

@@ -27,6 +27,9 @@ The `motion`, `position`, `object`, `state`, `mesh`, `particle` and other
 subfolders separate those kinds of work. Use the
 [dungeon row index](../../src/dungeon/INDEX.md) for row membership and the
 [source resolver](../SOURCE_LAYOUT.md) for merged files and shared homes.
+The three address-named files at the top of `src/dungeon/` are relinked copies
+of matched functions, kept separate until a link-list placement can bind a
+copy inside the same image.
 Monster variant labels are provisional where the
 [layout decisions](../evidence/r97_decisions.md) say so; a directory name alone
 does not establish a species-to-bank mapping.

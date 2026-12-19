@@ -11,6 +11,8 @@
 
 /* Target-tracking work passed at node +0x20 to update_accelerating_condition_projectile. The signed
  * packed tile pairs are compared together when the effect crosses a tile. */
+/* UNION: follow_brighten and update_accelerating_condition_projectile store the tile x and y bytes of the
+ * current tile and then compare the previous and current tiles as one packed halfword. */
 typedef union TrackingTilePair {
     s16 packed;
     struct { s8 x; s8 y; } tile;

@@ -10,7 +10,7 @@
 #include "town/scene/position_entry.h"
 
 /* Processes the selected record's pair and optional context action, then returns the record's value. */
-s32 process_flag_test_record(ScenePositionEntry *records, s16 *condition_ids, TownObjectSet *context, s32 record_selector)
+void *process_flag_test_record(ScenePositionEntry *records, s16 *condition_ids, TownObjectSet *context, s32 record_selector)
 {
     s32 record_index;
     FlagTestTargetPair16 *pairs;

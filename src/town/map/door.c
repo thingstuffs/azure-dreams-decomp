@@ -27,20 +27,20 @@ void initialize_door_variant(TownObjectRecord *record_data, ObjectPosition *posi
     variant = ((u8)(record_data->state_index));
     NODE_HEADER(record_data)->update_callback = update_door_object;
     {
-        union { void (*callback)(); s32 value; } handler;
+        void (*handler)();
 
         if (variant == 1) {
-            handler.value = 2;
-            record_data->unk_90 = handler.value;
-            handler.callback = &create_door_transition_objects;
+            handler = (void (*)())2;
+            record_data->unk_90 = (s32)handler;
+            handler = &create_door_transition_objects;
             record_data->origin_heading = 0;
         } else if (variant == 0) {
-            handler.callback = &check_door_entry_and_change_map;
+            handler = &check_door_entry_and_change_map;
         } else {
-            handler.callback = &create_door_shared_object;
+            handler = &create_door_shared_object;
             record_data->origin_heading = 0;
         }
-        record_data->state_callback.as_pm = handler.callback;
+        record_data->state_callback.as_pm = handler;
     }
     ((SceneCollider *)record_data)->position = position;
     ((SceneCollider *)record_data)->bounds = &town_door_collision_bounds;

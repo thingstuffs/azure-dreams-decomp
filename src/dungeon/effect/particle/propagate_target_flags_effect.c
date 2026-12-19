@@ -29,7 +29,7 @@
 #include "dungeon/data.h"
 
 void (*const dungeon_198a800_entry)(StagedParticleSpell *, s32, s32) = update_staged_particle_effect;
-const NativeOffsets58 target_effect_direction_steps = {{{1,0},{1,1},{0,1},{-1,1},{-1,0},{-1,-1},{0,-1},{1,-1}}};
+const StagedParticleDirectionTable target_effect_direction_steps = {{{1,0},{1,1},{0,1},{-1,1},{-1,0},{-1,-1},{0,-1},{1,-1}}};
 const RectTable target_particle_texture_rects = {{{832,320,64,64},{832,384,64,64},{832,448,64,64},{896,256,64,64},{896,320,64,64},{896,384,64,64},{896,448,64,64},{832,256,64,64}}};
 
 /* Updates a countdown-driven visual and clears its owner slot when the countdown expires. */
@@ -412,7 +412,7 @@ void create_randomized_paletted_sprite(void *unused_0, void *unused_1, void *unu
 void create_lingering_ballistic_sprite(StagedParticleSpell *source, s32 unused_1, s32 unused_2, s16 offset_x, s16 offset_y,
                    s16 offset_z)
 {
-    LocalPoints direction_points;
+    StagedParticleDirectionTable direction_points;
     ObjectNodeHeader *effect;
     LingeringBallisticSpriteBody *motion;
     SpriteFrameState *sprite;
@@ -423,7 +423,7 @@ void create_lingering_ballistic_sprite(StagedParticleSpell *source, s32 unused_1
     s16 spawn_y = offset_y;
     s16 spawn_z = offset_z;
 
-    direction_points = target_effect_direction_steps.raw;
+    direction_points = target_effect_direction_steps;
     directions = (LocalPoint *)&direction_points;
     effect = allocate_flagged_object_node(0x212);
     if (effect != 0) {
@@ -495,7 +495,7 @@ void create_lingering_ballistic_sprite(StagedParticleSpell *source, s32 unused_1
 void create_brief_ballistic_sprite(StagedParticleSpell *source, s32 unused_1, s32 unused_2, s16 x, s16 y,
                    s16 z)
 {
-    LocalPoints points;
+    StagedParticleDirectionTable points;
     ObjectNodeHeader *effect;
     LingeringBallisticSpriteBody *motion;
     SpriteFrameState *sprite;
@@ -506,7 +506,7 @@ void create_brief_ballistic_sprite(StagedParticleSpell *source, s32 unused_1, s3
     s16 offset_y = y;
     s16 offset_z = z;
 
-    points = target_effect_direction_steps.raw;
+    points = target_effect_direction_steps;
     point_base = (LocalPoint *)&points;
     effect = allocate_flagged_object_node(0x212);
     if (effect != 0) {
@@ -948,7 +948,7 @@ void update_staged_particle_effect(StagedParticleSpell *work, s32 position_arg, 
     register u32 random;
     u16 local_y;
 
-    offsets = target_effect_direction_steps.signed_pairs;
+    offsets = target_effect_direction_steps;
     work->counter++;
     state = work->spell.phase;
     switch (state) {

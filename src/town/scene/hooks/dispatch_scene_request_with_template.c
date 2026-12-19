@@ -3,7 +3,7 @@
 #include "town/scene/hooks/position_pair_data.h"
 
 /* Apply the selected position from a local copy of the five-entry template. */
-s32 dispatch_scene_request_with_template(struct TownObjectSet *request, s32 unused, s32 second_value)
+void *dispatch_scene_request_with_template(struct TownObjectSet *request, s32 unused, s32 second_value)
 {
     ScenePositionTemplate data_copy;
 

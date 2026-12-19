@@ -104,11 +104,8 @@ typedef struct SpawnDisplayObject {
     /* 0x02 */ s16 timer;
     /* 0x04 */ void *unk_04;
     /* 0x08 */ s32 tile_color;
-    /* 0x0C */ union {
-        struct { s32 v; } at00;
-        struct { s16 v; } at00u;
-        struct { u8 pad[2]; s16 v; } at02;
-    } unk_0C;
+    /* 0x0C */ s16 unk_0C;
+    /* 0x0E */ s16 unk_0E;
     /* 0x10 */ union {
         struct { s32 v; } at00;
         struct { s16 v; } at00u;

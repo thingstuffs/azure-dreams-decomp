@@ -5,6 +5,9 @@
 typedef struct {
     u8 color[3];
     u8 pad_03;
+    /* UNION: update_fading_sprite_effect writes the three shade bytes of effect->out and then copies the
+     * same word to effect->saved_out on the same node body. A byte store has no word-only spelling and the
+     * word read has no byte-only spelling without a cast. */
     union {
         s8 shade[3];
         s32 word;

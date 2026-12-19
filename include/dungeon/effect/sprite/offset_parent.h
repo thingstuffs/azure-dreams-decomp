@@ -20,8 +20,7 @@ typedef struct VerticalQuadSlot {
     u8 pad_28[12];
 } VerticalQuadSlot;
 
-typedef union Row_818E6F98_WorkOutput {
-    u16 h[4];
+typedef struct Row_818E6F98_WorkOutput {
     s32 w[2];
 } Row_818E6F98_WorkOutput;
 

@@ -119,38 +119,38 @@ void update_pulsing_effect_brightness(PulsingEffectWork *effect, ObjectPosition 
     SpriteFrameState *linked_prim;
     GameWork *global_state = &g_game_work;
 
-    if (effect->phase.s == 0) {
+    if (effect->phase == 0) {
         if (global_state->frame_counter & 1) {
-            brightness = (s16)effect->brightness.u >> 1;
+            brightness = (s16)effect->brightness >> 1;
         } else {
-            current_brightness = effect->brightness.u;
-            effect->brightness.u =
-                effect->brightness.u + (192 - current_brightness) / effect->timer.s;
-            brightness = effect->brightness.bytes.low;
+            current_brightness = effect->brightness;
+            effect->brightness =
+                effect->brightness + (192 - current_brightness) / effect->timer;
+            brightness = (u8)effect->brightness;
         }
         render_state->color.c.b = brightness;
         render_state->color.c.g = brightness;
         render_state->color.c.r = brightness;
 
-        effect->timer.u--;
-        if (effect->timer.s <= 0) {
-            effect->timer.u = 16;
-            effect->phase.u++;
+        effect->timer--;
+        if (effect->timer <= 0) {
+            effect->timer = 16;
+            effect->phase++;
         }
     } else {
         if (global_state->frame_counter & 1) {
             render_state->color.word = 0;
         } else {
-            fade_step = effect->brightness.s / effect->timer.s;
-            effect->brightness.u -= fade_step;
-            brightness = effect->brightness.bytes.low;
+            fade_step = (s16)effect->brightness / effect->timer;
+            effect->brightness -= fade_step;
+            brightness = (u8)effect->brightness;
             render_state->color.c.b = brightness;
             render_state->color.c.g = brightness;
             render_state->color.c.r = brightness;
         }
 
-        effect->timer.u--;
-        if (effect->timer.s <= 0) {
+        effect->timer--;
+        if (effect->timer <= 0) {
             linked_prim = NODE_HEADER(effect->target)->sprite;
             linked_prim->color.c.r = 0x80;
             linked_prim->color.c.g = 0x80;
@@ -161,18 +161,18 @@ void update_pulsing_effect_brightness(PulsingEffectWork *effect, ObjectPosition 
         }
     }
 
-    effect->tick.u++;
-    pulse_scale = (rsin((s16)effect->tick.u << 9) >> 4) + 0x1000;
+    effect->tick++;
+    pulse_scale = (rsin((s16)effect->tick << 9) >> 4) + 0x1000;
     render_state->scale_x = pulse_scale;
     render_state->scale_y = pulse_scale;
 
     tilt = 0xFFC0;
-    if (effect->tick.u & 1) {
+    if (effect->tick & 1) {
         tilt = 64;
     }
     render_state->angle_z = tilt;
 
-    brightness = ((effect->tick.u & 3) << 4) + 64;
+    brightness = ((effect->tick & 3) << 4) + 64;
     linked_prim = NODE_HEADER(effect->target)->sprite;
     linked_prim->color.c.r = brightness;
     linked_prim->color.c.g = brightness;
@@ -205,7 +205,7 @@ void *create_textured_ellipse_effect(ObjectPosition *object_id, void *state_valu
         render_data->scale_x = 0x1000;
         state_data = NODE_BODY(object);
         state_data->target = state_value;
-        state_data->timer.s = 4;
+        state_data->timer = 4;
         resource_params.words[0] = 0x01800340;
         resource_params.words[1] = 0x400040;
         draw_textured_ellipse(&pulsing_effect_ellipse_parameters, &resource_params.rect, 1, 0);

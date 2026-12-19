@@ -24,19 +24,14 @@
 /* Cleared object work for create_textured_ellipse_effect and its pulsing
  * callback. The constructor stores the linked actor at +4 and seeds a
  * four-tick brightening phase; the callback then fades over sixteen ticks. */
-typedef union PulseHalf {
-    s16 s;
-    u16 u;
-    struct { u8 low, high; } bytes;
-} PulseHalf;
 typedef struct PulsingEffectWork {
     u8 pad_00[4];
     void *target;
     u8 pad_08[0x5C];
-    PulseHalf phase;
-    PulseHalf timer;
-    PulseHalf tick;
-    PulseHalf brightness;
+    s16 phase;
+    s16 timer;
+    u16 tick;
+    u16 brightness;
 } PulsingEffectWork;
 
 void update_pulsing_effect_brightness(PulsingEffectWork *effect, ObjectPosition *unused, SpriteFrameState *sprite);

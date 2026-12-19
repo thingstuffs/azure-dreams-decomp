@@ -8,7 +8,7 @@
 #include "town/scene.h"
 
 /* Applies the selected entry's position and returns its result. */
-s32 apply_entry_position(ScenePositionEntry *entries, void *object, TownObjectSet *context, s32 selection)
+void *apply_entry_position(ScenePositionEntry *entries, void *object, TownObjectSet *context, s32 selection)
 {
     void *saved_object;
     s32 entry_index;

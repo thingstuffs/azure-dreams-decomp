@@ -12,7 +12,7 @@
 
 
 /* Selects a table entry from flag 0xFCB or callback 4 and passes it to func_800182E4. */
-s32 select_event_table_entry(TownObjectSet *forwarded_first, s32 unused, s32 forwarded_last)
+void *select_event_table_entry(TownObjectSet *forwarded_first, s32 unused, s32 forwarded_last)
 {
     s32 entry_index;
 

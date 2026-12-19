@@ -4,11 +4,11 @@
 #include "town/scene/motion.h"
 #include "town/scene/mode_data.h"
 
-extern s32 D_80016754[];
+extern void *D_80016754[];
 
 /* Returns the selected table value for mode 1, or delegates the lookup for other modes. */
-s32 lookup_selected_value_by_mode(TownObjectSet *lookupInput, s32 unused, s32 mode) {
-    s32 result;
+void *lookup_selected_value_by_mode(TownObjectSet *lookupInput, s32 unused, s32 mode) {
+    void *result;
 
     if (mode != 1) {
         result = apply_entry_position(scene_mode_lookup_response_entries, scene_mode_lookup_required_flags, lookupInput, mode);

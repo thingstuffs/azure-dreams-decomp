@@ -5,12 +5,12 @@
 #include "town/scene/flags.h"
 
 /* Selects event response data, using progress-based dialogue overrides when the object's flag is set. */
-s32 select_event_response_with_flag_overrides(s32 object, s32 request, s32 context) {
-    s32 default_result;
-    s32 result;
+void *select_event_response_with_flag_overrides(s32 object, s32 request, s32 context) {
+    void *default_result;
+    void *result;
 
     if (check_table_result_below_minus_47() != 0) {
-        return (s32)((u8 *)&scene_result_fallback);
+        return &scene_result_fallback;
     }
     default_result = apply_entry_position(&fur_shop_flag_override_response_entries, &scene_override_context, object, context);
     result = default_result;
@@ -18,7 +18,7 @@ s32 select_event_response_with_flag_overrides(s32 object, s32 request, s32 conte
         if (get_script_flag_mask(((TownObjectSet *)object)->entry_flag) != 0) {
             result = select_response_by_town_state_count(object, request, context);
         } else {
-            result = (s32)((u8 *)&fur_shop_unflagged_override_response);
+            result = &fur_shop_unflagged_override_response;
         }
     }
     return result;

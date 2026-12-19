@@ -6,7 +6,7 @@ extern u8 D_800170C8[];
 #include "shared/object_node.h"
 
 /* Returns the byte array selected by the variant. */
-void *select_variant_data(s32 unused_0, s32 unused_1, s32 variant) {
+void *select_variant_data(struct TownObjectSet *entry, s32 entry_index, s32 variant) {
     if (variant != 1) {
         return variant_default_response;
     }

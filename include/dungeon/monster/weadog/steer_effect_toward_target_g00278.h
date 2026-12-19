@@ -14,12 +14,9 @@ struct ObjectNodeHeader;
 
 
 typedef struct SteeringEffectWork {
-    union {
-        struct { s32 v; } at00;
-        struct { u8 v; } at00u;
-        struct { u8 pad[0x1]; u8 v; } at01;
-        struct { u8 pad[0x2]; u8 v; } at02;
-    } color;   /* overlapping accesses */
+    s32 color; /* the packed colour word; the fade reads its red, green and blue bytes */
+    /* UNION: update_weadog_steered_fading_effect writes the three color bytes of fade_color on its
+     * SteeringEffectWork body and then copies the same word to draw_color. */
     union {
         struct { s8 v; } at00;
         struct { s32 v; } at00u;

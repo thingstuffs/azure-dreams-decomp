@@ -12,14 +12,10 @@
 
 typedef struct CasinoNode CasinoNode;
 
-/* The casino nodes: the display root, the spinning model and the payout digits. */
+/* The casino display root node; the model and digit nodes are reached through NODE_BODY. */
 struct CasinoNode {
     ObjectNodeHeader header;
-    union {
-        TownEffect display;
-        SpinPhaseWork main;
-        MinigameTransitionObject digit;
-    } body;
+    TownEffect display;
 };
 
 /* Builds the casino display: the betting model and three payout digits under
@@ -45,7 +41,7 @@ s32 initialize_casino_minigame(void)
     if (node != 0) {
         CasinoNode *root = (CasinoNode *)node;
 
-        display = &root->body.display;
+        display = &root->display;
         root->header.update_callback = update_betting_effect;
     }
 

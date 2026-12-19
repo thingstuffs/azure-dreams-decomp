@@ -7,7 +7,7 @@
 #include "town/scene/hooks/position_pair_data.h"
 
 /* Pass a local copy of the word template and fixed data to the handler. */
-s32 dispatch_scene_request_with_local_words(TownObjectSet *request, s32 unused, s32 value) {
+void *dispatch_scene_request_with_local_words(TownObjectSet *request, s32 unused, s32 value) {
     ScenePositionPair local_copy = scene_pair_position_entries;
 
     return apply_entry_position(local_copy.entries, scene_pair_dispatch_context, request, value);

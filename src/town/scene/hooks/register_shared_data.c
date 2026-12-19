@@ -6,10 +6,10 @@
 #include "town/data.h"
 #include "town.h"
 
-/* Initialize the shared data and store the mode-2 callback result. */
-void register_shared_data(void) {
+/* Initialize the shared data, store the mode-2 callback result and return it to the calling script. */
+s32 register_shared_data(void) {
 
     init_scene_entry_table_defaults(&weapon_shop_registered_scene_entries);
 
-    scene_registered_data_handle = town_scene_root->services->open_shop(0, 0, 2, &weapon_shop_registered_scene_entries);
+    return scene_registered_data_handle = town_scene_root->services->open_shop(0, 0, 2, &weapon_shop_registered_scene_entries);
 }

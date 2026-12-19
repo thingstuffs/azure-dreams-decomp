@@ -10,7 +10,7 @@ link check below keeps those links pointing at files that exist.
 | --- | --- |
 | [SLUS](slus.md) | Resident executable, initialization, CD commands and sound |
 | [Engine](engine.md) | Object lists, scripts, graphics, resources and frame updates |
-| [MAIN](main.md) | The MAIN container and remaining card-server source |
+| [MAIN](main.md) | The MAIN container, its row index and its card server, whose source is in `src/frontend/` |
 | [Frontend](frontend.md) | Card screens and settings |
 | [Town](town.md) | Buildings, dialogue, people, shops and minigames |
 | [Dungeon](dungeon.md) | Floor generation, actor turns, player actions and monster callbacks |

@@ -4,10 +4,8 @@
 #include "shared/entity.h"
 typedef struct Packed12 { u8 bytes[12]; } __attribute__((packed)) Packed12;
 typedef struct Packed8 { u8 bytes[8]; } __attribute__((packed)) Packed8;
-typedef union PackedOffsets {
+typedef struct PackedOffsets {
     struct { s16 x; u16 y; } pairs[8];
-    struct { Packed12 first; Packed12 second; Packed8 third; } copy;
-    u8 bytes[32];
 } __attribute__((packed)) PackedOffsets;
 struct ReturningParticleBody;
 struct Actor33;

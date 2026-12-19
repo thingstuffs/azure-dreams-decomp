@@ -7,6 +7,8 @@
 /* Body shared by damped fade callbacks and their effect creators. */
 typedef struct FadeEffect {
     SpriteColor base_color; /* packed at creation, read as RGB by fade callbacks */
+    /* UNION: advance_damped_effect_and_expire and advance_damped_motion_and_fade_effect each write the red,
+     * green and blue bytes of current on their FadeEffect body and then copy the same word to output. */
     union { struct { u8 red, green, blue, pad; } color; s32 packed; } current;
     s32 output;
     u8 pad0c[0x8];

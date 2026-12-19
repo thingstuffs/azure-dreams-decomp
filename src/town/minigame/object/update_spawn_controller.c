@@ -107,8 +107,8 @@ void update_spawn_controller(MoleGameController *controller)
             object_data = NODE_BODY(object);
             object->update_callback = minigame_display_callback_b;
             register_node(object, build_menu_line_tile_packets);
-            object_data->unk_0C.at00u.v = 0x74;
-            object_data->unk_0C.at02.v = 0x74;
+            object_data->unk_0C = 0x74;
+            object_data->unk_0E = 0x74;
             object_data->unk_10.at00u.v = 0x58;
             object_data->unk_10.at02.v = 0x10;
             object_data->tile_color = 0x00101010;
@@ -138,8 +138,8 @@ void update_spawn_controller(MoleGameController *controller)
             object_data = NODE_BODY(object);
             object->update_callback = minigame_display_callback_b;
             register_node(object, build_menu_line_tile_packets);
-            object_data->unk_0C.at00u.v = 0x78;
-            object_data->unk_0C.at02.v = 0x74;
+            object_data->unk_0C = 0x78;
+            object_data->unk_0E = 0x74;
             object_data->unk_10.at00u.v = 0x50;
             object_data->unk_10.at02.v = 0x10;
             object_data->tile_color = 0x00101010;

@@ -765,21 +765,21 @@ void draw_transformed_sprite_parts(void *position, void *context, unsigned long 
 
             /* BYTES: Transfer each transformed XY pair as one word. */
             vertex_xy = *(s32 *)&scratch->rotated[0].vx;
-            packet->vertex[0].xy.word = vertex_xy;
+            packet->vertex[0].xy = vertex_xy;
             vertex_xy = *(s32 *)&scratch->rotated[1].vx;
-            packet->vertex[1].xy.word = vertex_xy;
+            packet->vertex[1].xy = vertex_xy;
             vertex_xy = *(s32 *)&scratch->rotated[2].vx;
-            packet->vertex[2].xy.word = vertex_xy;
+            packet->vertex[2].xy = vertex_xy;
 #if defined(__mips__)
             /* BYTES: Reuse the incoming address value for the last packed XY word. */
             bucket_address = *(s32 *)&scratch->rotated[3].vx;
             vertex_xy = 9;
             packet->tag.length = vertex_xy;
-            packet->vertex[3].xy.word = bucket_address;
+            packet->vertex[3].xy = bucket_address;
 #else
             last_vertex_xy = *(s32 *)&scratch->rotated[3].vx;
             packet->tag.length = 9;
-            packet->vertex[3].xy.word = last_vertex_xy;
+            packet->vertex[3].xy = last_vertex_xy;
 #endif
 
             tex_extent = scratch->uv_u_extent;
@@ -833,12 +833,12 @@ void draw_transformed_sprite_parts(void *position, void *context, unsigned long 
 
             edge_work = scratch->uv_v_extent;
             uv_work = (u16)scratch->uv_u_start;
-            left_x = packet->vertex[0].xy.parts.x;
+            left_x = (s16)packet->vertex[0].xy;
             edge_work |= uv_work;
             packet->vertex[2].uv.pair = edge_work;
             uv_work_2 = (u16)scratch->uv_v_extent;
             right_u = scratch->uv_u_extent;
-            edge_work = packet->vertex[3].xy.parts.x;
+            edge_work = (s16)packet->vertex[3].xy;
             uv_work_2 |= right_u;
             edge_work = edge_work < left_x;
             packet->vertex[3].uv.pair = uv_work_2;
@@ -848,8 +848,8 @@ void draw_transformed_sprite_parts(void *position, void *context, unsigned long 
                 packet->vertex[3].uv.bytes.u = edge_work;
                 packet->vertex[1].uv.bytes.u = uv_work;
             }
-            top_y = packet->vertex[0].xy.parts.y;
-            bottom_y = packet->vertex[3].xy.parts.y;
+            top_y = (packet->vertex[0].xy >> 16);
+            bottom_y = (packet->vertex[3].xy >> 16);
             if (bottom_y < top_y) {
                 top_y = packet->vertex[3].uv.bytes.v;
                 bottom_y = top_y + 0xFF;

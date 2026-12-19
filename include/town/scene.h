@@ -54,8 +54,8 @@ s32 bump_event_counter_to_three(void);
 s32 check_counter_threshold(void);
 void subtract_threshold_from_counter(void);
 
-void request_handler_state_9(void);
-void request_handler_command_17(void);
+s32 request_handler_state_9(void);
+s32 request_handler_command_17(void);
 
 s32 set_indexed_entry_flag_when_dac_flag_set(struct TownObjectSet *object, s32 entry_index);
 
@@ -262,10 +262,10 @@ s32 find_eligible_entry(struct TownObjectSet *set, s32 unused_group_bits);
 s32 get_linked_record_value(void);
 s32 get_min_surface_probe_capped(ObjectPosition *source, struct TownVec **out_detail);
 s32 is_angle_within_tolerance(s32 value_a, s32 value_b);
-s32 lookup_entry_after_grid_match(struct TownObjectSet *dispatch_context, s32 unused, s32 dispatch_arg);
+void *lookup_entry_after_grid_match(struct TownObjectSet *dispatch_context, s32 unused, s32 dispatch_arg);
 s32 apply_entry_and_write_flag_range(struct TownObjectSet *entry, s32 entry_index);
 char *select_address_based_input(void);
-void *select_data_for_pad82_flag(s32 unused_value, s32 unused_special_value, s32 unused_code);
+void *select_data_for_pad82_flag(struct TownObjectSet *entry, s32 entry_index, s32 code);
 void *select_data_pointer_based_result(void);
 s32 *select_item_gift_response(s32 unused_first_value, s32 unused_second_value, s32 unused_code);
 void load_fixed_record_list(s32 unused_list_length, s32 unused_record_value);
@@ -279,7 +279,7 @@ void fall_to_height_capped_at_zero(void *unused, ObjectPosition *state);
 struct ScenePositionEntry;
 void apply_entry_keyed_values(struct ScenePositionEntry *entryTable, struct TownObjectSet *resource, s32 entryKey);
 s32 find_entry_index_or_assert(struct ScenePositionEntry *entries, s32 key);
-s32 lookup_entry_value_and_set_flag(struct ScenePositionEntry *entries, struct TownObjectSet *context, s32 lookup_key);
+void *lookup_entry_value_and_set_flag(struct ScenePositionEntry *entries, struct TownObjectSet *context, s32 lookup_key);
 void process_flagged_entries_mode_append(TownFlaggedSceneEntryTable *entries);
 s32 *select_fallback_when_below_threshold(void *input);
 /* Address-qualified entries of distinct diagnostic devkit builds. */
@@ -371,7 +371,7 @@ void advance_table_index_by_eight_byte_stride(void);
 s32 advance_mia_bikou_counter(TownObjectSet *fallback_arg_a, s32 fallback_arg_b);
 void *select_record_by_mode(TownObjectSet *unused_a, s32 unused_b, s32 selector);
 
-s32 dispatch_first(struct TownObjectSet *dispatch_value, s32 unused, s32 dispatch_option);
+void *dispatch_first(struct TownObjectSet *dispatch_value, s32 unused, s32 dispatch_option);
 
 void *func_80017C34(SquareSceneEntry *, s32, s32);
 void process_table_pairs_one_three(void);

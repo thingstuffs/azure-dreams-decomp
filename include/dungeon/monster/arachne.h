@@ -64,7 +64,7 @@ typedef struct {
 } R12_80173FDC_LineG2;
 typedef struct ArachneActionEffectBody {
     SVECTOR origin;
-    union { s32 s32; u32 u32; u8 u8; } color;
+    s32 color;
     s16 dim_phase;
     s16 expand_ticks_left;
     u16 facing;

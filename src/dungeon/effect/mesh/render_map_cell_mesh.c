@@ -40,6 +40,8 @@ typedef struct MapNormal {
 } MapNormal;
 
 
+/* UNION: render_map_cell_mesh stores each scratch cell as one word and reads back its x and y halfwords from
+ * the same cell. */
 typedef union {
     s32 word;
     struct {

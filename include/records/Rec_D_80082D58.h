@@ -40,7 +40,7 @@ typedef struct Rec_D_80082D58 {
     u16 unk_86;
     u8 pad_88[0xF];
     s8 unk_97;
-    union { s8 * as_ps8; u8 * as_pu8; void * as_pv; } unk_98;   /* read as s8 * by 3, u8 * by 2, void * by 1 */
+    u8 pad_98[0x4];
     void * unk_9C;
     s32 unk_A0;
     u8 pad_A4[0x8];

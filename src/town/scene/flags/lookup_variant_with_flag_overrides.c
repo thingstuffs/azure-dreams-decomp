@@ -11,21 +11,21 @@
 extern u8 D_8001ABCC[];
 
 /* Looks up an entry and applies conditional overrides for variants 45 through 47. */
-s32 lookup_variant_with_flag_overrides(TownObjectSet *entry_id, s32 unused, s32 variant_id)
+void *lookup_variant_with_flag_overrides(TownObjectSet *entry_id, s32 unused, s32 variant_id)
 {
-    s32 default_result;
+    void *default_result;
 
     default_result = apply_entry_position(grandpa_house_flag_override_response_entries, grandpa_house_required_entry_flags, entry_id, variant_id);
 
     if (variant_id == 45 && resolve_entry_flag(grandpa_house_flag_override_response_entries, entry_id, 45)) {
         clear_script_flag_bit(F_sbs35_pad03);
-        return (s32)D_8001A212;
+        return D_8001A212;
     }
     if (variant_id == 46 && resolve_entry_flag(grandpa_house_flag_override_response_entries, entry_id, 46)) {
-        return (s32)D_8001ABCC;
+        return D_8001ABCC;
     }
     if (variant_id == 47 && resolve_entry_flag(grandpa_house_flag_override_response_entries, entry_id, 47)) {
-        return (s32)grandpa_variant_47_flag_response;
+        return grandpa_variant_47_flag_response;
     }
     return default_result;
 }

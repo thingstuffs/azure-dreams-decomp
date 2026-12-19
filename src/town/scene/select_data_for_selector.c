@@ -9,7 +9,7 @@ extern char D_800227FB[];
 
 
 /* Returns the data pointer selected by the given selector. */
-void *select_data_for_selector(s32 unused_0, s32 unused_1, s32 selector)
+void *select_data_for_selector(struct TownObjectSet *entry, s32 entry_index, s32 selector)
 {
     switch (selector - 6) {
     case 0:

@@ -22,7 +22,7 @@ typedef struct TimedColorFadeObject {
 /* Body advanced by decay_timed_display_object. */
 typedef struct TimedDisplayDecayBody {
     /* 0x00 */ s16 state;
-    /* 0x02 */ union { u16 u; s16 s; } timer;
+    /* 0x02 */ u16 timer;
     /* 0x04 */ u8 pad_04[4];
     MenuLinePanel panel;
 } TimedDisplayDecayBody;

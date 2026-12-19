@@ -25,22 +25,9 @@ typedef struct TownMapEffectMotion {
     Fixed1616 velocity_x, velocity_y, velocity_z;
 } TownMapEffectMotion;
 
-typedef union TownMapFallingMotion {
+/* The falling object's 16.16 motion; the line callback reads the integer halves as unsigned shifts. */
+typedef struct TownMapFallingMotion {
     TownMapEffectMotion fixed;
-    struct {
-        u16 x_fraction;
-        u16 x_integer;
-        u16 y_fraction;
-        u16 y_integer;
-        u16 z_fraction;
-        u16 z_integer;
-        u16 velocity_x_fraction;
-        u16 velocity_x_integer;
-        u16 velocity_y_fraction;
-        u16 velocity_y_integer;
-        u16 velocity_z_fraction;
-        u16 velocity_z_integer;
-    } halves;
 } TownMapFallingMotion;
 
 typedef struct TownMapFallingObject {

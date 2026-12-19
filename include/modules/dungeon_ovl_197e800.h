@@ -91,6 +91,8 @@ typedef struct Texture {
     u8 pad_06[0x2];
     u8 u, v, w, h;
 } Texture;
+/* UNION: build_shaded_textured_quad stores a packet word whole and then rewrites its halfword and bytes in
+ * place in the same packet. */
 typedef union {
     s32 w;
     u16 h[2];

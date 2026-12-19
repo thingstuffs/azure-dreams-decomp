@@ -6,6 +6,6 @@
 
 
 /* Check whether the stored value meets the minimum. */
-s32 has_money_at_least(u32 minimum) {
-    return (u32) town_scene_root->town_state->money >= minimum;
+s32 has_money_at_least(s32 minimum) {
+    return town_scene_root->town_state->money >= minimum;
 }

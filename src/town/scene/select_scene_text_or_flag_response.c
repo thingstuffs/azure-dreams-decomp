@@ -10,11 +10,11 @@ extern char D_800227FB[];
 
 
 /* Returns the data pointer for the given selector and lookup ID. */
-char *select_scene_text_or_flag_response(long long lookup_id, s32 data_selector)
+char *select_scene_text_or_flag_response(struct TownObjectSet *entry, s32 entry_index, s32 data_selector)
 {
     switch (data_selector - 12) {
     case 0:
-        return select_response_selector_status_flags(lookup_id, data_selector);
+        return select_response_selector_status_flags(entry, entry_index, data_selector);
     case 7:
         return scene_choice_text;
     case 6:

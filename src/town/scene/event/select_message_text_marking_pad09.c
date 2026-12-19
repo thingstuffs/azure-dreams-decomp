@@ -9,7 +9,7 @@
 
 
 /* Selects a response string and triggers the event for selector 18. */
-char *select_message_text_marking_pad09(s32 unused, s32 passthru_1, s32 selector_id, s32 passthru_3)
+char *select_message_text_marking_pad09(struct TownObjectSet *entry, s32 entry_index, s32 selector_id)
 {
     s32 saved_selector;
     u32 case_index;

@@ -8,7 +8,7 @@
 
 
 /* Selects a text string, delegating selector 52 to the shared lookup. */
-char *select_scene_text_by_selector(s32 unused, s32 passthru_1, s32 selector_id, s32 passthru_3)
+char *select_scene_text_by_selector(struct TownObjectSet *entry, s32 entry_index, s32 selector_id)
 {
     s32 saved_selector;
     u32 case_index;

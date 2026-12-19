@@ -9,7 +9,7 @@ extern char D_800227FB[];
 
 
 /* Selects a data pointer by ID, using default data for unhandled IDs. */
-void *select_scene_text_by_id(s32 unused_0, s32 unused_1, s32 data_id)
+void *select_scene_text_by_id(struct TownObjectSet *entry, s32 entry_index, s32 data_id)
 {
     switch (data_id - 12) {
     case 7:

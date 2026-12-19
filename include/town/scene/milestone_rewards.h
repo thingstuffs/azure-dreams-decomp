@@ -21,7 +21,8 @@ s32 get_cycled_four_entry_value(void);
 void *select_response_and_set_sbs32_flags(void);
 void get_local_global_table(void);
 extern void *scene_event_results[];
-char *select_response_selector_status_flags(long long unused, s32 selection);
+struct TownObjectSet;
+char *select_response_selector_status_flags(struct TownObjectSet *entry, s32 entry_index, s32 selection);
 
 extern s32 D_80017510;
 extern char D_8001B8CC[];

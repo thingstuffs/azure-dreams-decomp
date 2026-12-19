@@ -26,7 +26,7 @@ static s32 load_item_menu_display_resource(ItemMenuTransition *object, s32 resou
     s32 success = 0;
     ItemMenuPart **parts = (ItemMenuPart **)rebuild_pointer_pool((s32 *)object->allocations, resource_id, 8);
 
-    object->rows.as_ptr = parts;
+    object->rows = (ItemMenuRows *)parts;
     if (parts != 0) {
         object->part_vector.words.unk0 = display_vector_defaults.unk0;
         object->part_vector.words.unk4 = display_vector_defaults.unk4;
@@ -49,7 +49,7 @@ ObjectNodeHeader *create_item_menu_child_at_position(ObjectNodeHeader *parent, s
         payload = NODE_BODY(object);
         if (load_item_menu_display_resource(payload, 0x1A) != 0) {
             object->sprite = (SpriteFrameState *)&payload->position_links;
-            payload->unk_D4 = link_item_menu_display_entries(payload->rows.as_ptr);
+            payload->unk_D4 = link_item_menu_display_entries(payload->rows);
             initialize_item_menu_list_display(payload, parent, resource_id, resource_data, x, y, entry_ids);
             register_node(object, draw_tinted_node_sprites_scratch);
             object->update_callback = advance_item_menu_object_animation;

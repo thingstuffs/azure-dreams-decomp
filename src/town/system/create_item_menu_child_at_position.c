@@ -26,7 +26,7 @@ ObjectNodeHeader *create_item_menu_child_at_position(ObjectNodeHeader *parent, s
         payload = NODE_BODY(object);
         if (load_item_menu_display_resource(payload, 0x1A) != 0) {
             object->sprite = (SpriteFrameState *)&payload->position_links;
-            payload->unk_D4 = link_item_menu_display_entries(payload->rows.as_ptr);
+            payload->unk_D4 = link_item_menu_display_entries(payload->rows);
             initialize_item_menu_list_display(payload, parent, resource_id, resource_data, x, y, entry_ids);
             register_node(object, draw_tinted_node_sprites_scratch);
             object->update_callback = advance_item_menu_object_animation;

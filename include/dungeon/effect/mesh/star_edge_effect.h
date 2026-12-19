@@ -37,6 +37,8 @@ typedef struct StarEdgeEffectBody {
     u8 base_green;
     u8 base_blue;
     u8 pad_39[0x7];
+    /* UNION: advance_fading_effect_animation compares the whole +0x40 word of its StarEdgeEffectBody with 0
+     * and 0x10000, counts ticks in the low half and steps the phase in the high half of the same word. */
     union { struct { s32 v; } at00; struct { s16 v; } at00u; struct { u16 v; } at00p; struct { u8 pad[0x2]; s16 v; } at02; } unk_40;   /* overlapping accesses */
     SpritePartTexture texture;
     u8 pad_50[0x8];

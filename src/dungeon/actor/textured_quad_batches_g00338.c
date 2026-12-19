@@ -46,14 +46,14 @@ s32 transform_linked_quad_batches(struct QuadBatch *initial_batch, ObjectPositio
     quad_batch_callbacks[batch->projection_mode & 1](position, params, scratch);
 
     primitive_list = batch->commands;
-    depth = scratch->unk_C0.depth;
+    depth = scratch->unk_C0;
     tint = batch->tints;
 
     if (depth < 0x1E0U) {
         /* BYTES: Keep the scaled depth and the ordering-table base separate. */
         ot_entry_addr = depth * sizeof(*scratch->ordering_table);
         ot_entry_addr += (unsigned long)scratch->ordering_table;
-        scratch->unk_C0.bucket = (u32 *)ot_entry_addr;
+        scratch->unk_C0 = ot_entry_addr;
         scratch->screen_origin.x -= 0xA0;
         scratch->screen_origin.y -= 0x78;
         PushMatrix();
@@ -162,7 +162,7 @@ s32 transform_linked_quad_batches(struct QuadBatch *initial_batch, ObjectPositio
             packet->y3 = scratch->projected_vertices[3].y + scratch->screen_origin.y;
 
             if ((primitive->code & 0xFC) == 0x2C) {
-                packet = submit_textured_quad(scratch->unk_C0.bucket, params,
+                packet = submit_textured_quad((u32 *)scratch->unk_C0, params,
                                               (TexturedCommand **)&primitive, packet);
                 multiply_rgb_tint_saturated(&packet[-1].r0, (SpriteColor *)tint);
                 if (primitive != 0) {
@@ -170,7 +170,7 @@ s32 transform_linked_quad_batches(struct QuadBatch *initial_batch, ObjectPositio
                 }
                 tint++;
             } else {
-                u32 *ordering_bucket = scratch->unk_C0.bucket;
+                u32 *ordering_bucket = (u32 *)scratch->unk_C0;
 
 
                 /* BYTES: sched1/sched2 region barrier or tie: unwrap reorders independent insns (no memory dependence) (ledger/onetrip_loadbearing.jsonl: dungeon/func_800AAF90). */

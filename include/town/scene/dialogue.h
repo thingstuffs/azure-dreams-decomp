@@ -39,7 +39,7 @@ void *prepare_shared_text_buffer(const char *source);
 s32 reserve_town_seq_when_sbs32_pad08_clear(void);
 
 /* select_dialogue_with_override.c */
-s32 select_dialogue_with_flag_override(s32 speaker, s32 interaction, s32 dialogue_id);
+void *select_dialogue_with_flag_override(s32 speaker, s32 interaction, s32 dialogue_id);
 
 /* select_text_by_current_message.c */
 u8 *select_text_by_current_message(void);

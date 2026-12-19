@@ -12,14 +12,14 @@
 #include "town/data.h"
 
 /* Selects a response and advances the four-state counter for event 11. */
-s32 select_response_cycling_sbs34_state(TownObjectSet *context, s32 unused, s32 event_id)
+void *select_response_cycling_sbs34_state(TownObjectSet *context, s32 unused, s32 event_id)
 {
     ScenePositionEntry *event_table;
-    s32 result;
+    void *result;
     s32 state_index;
 
     if (event_id == 1) {
-        return (s32) D_8001B3D2;
+        return D_8001B3D2;
     }
 
     result = get_special_data_for_low_value_id(event_id);
@@ -49,5 +49,5 @@ s32 select_response_cycling_sbs34_state(TownObjectSet *context, s32 unused, s32 
     if (resolve_entry_flag(nico_house_gated_cycle_response_entries, context, event_id) == 0) {
         return result;
     }
-    return (s32) D_8001B333;
+    return D_8001B333;
 }

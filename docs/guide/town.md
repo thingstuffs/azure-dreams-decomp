@@ -28,8 +28,12 @@ The `animation`, `motion`, `object`, `position`, `state` and other feature
 subfolders narrow these groups. Use the owning
 [`include/town/`](../../include/town/) headers and
 [town row index](../../src/town/INDEX.md) to follow an individual callback.
-Flat address-named files still exist; resolve their row IDs rather than
-guessing a behavior from their address.
+Seven files at the top of `src/town/` keep an address name on purpose.
+`func_800156DC.c` is a relinked copy of a matched function, kept separate
+until a link-list placement can bind a copy inside the same image. The other
+six are one-line stubs that return zero or nothing; they keep the address
+until evidence supports a name. Resolve their row IDs rather than guessing a
+behavior from the address.
 
 ## State and a reading route
 

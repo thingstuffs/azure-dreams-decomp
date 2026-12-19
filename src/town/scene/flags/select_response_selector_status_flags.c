@@ -12,7 +12,7 @@
 extern char D_8001D000[];
 
 /* Selects a response from the selector and status flags, updating flags for special cases. */
-char *select_response_selector_status_flags(long long unused, s32 selection)
+char *select_response_selector_status_flags(struct TownObjectSet *entry, s32 entry_index, s32 selection)
 {
     s32 selector = selection;
     s32 saved_selector;

@@ -9,6 +9,8 @@
 
 typedef struct BallPointPacket {
     GpuLinkTag tag;
+    /* UNION: draw_ball_effect_points copies point->color into tile->rgb.color on the tile it takes from the
+     * packet cursor, then scales the r, g and b bytes of that same word and sets its code byte. */
     union {
         u32 color;
         struct { u8 r, g, b, code; } channels;

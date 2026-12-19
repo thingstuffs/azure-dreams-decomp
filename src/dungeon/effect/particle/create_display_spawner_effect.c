@@ -183,15 +183,11 @@ void create_display_spawner_effect(SpellEffectHeader *parent, ObjectPosition *un
 }
 
 /* Object-system views recovered from all six allocation paths. */
-typedef union TransitionResource {
-    PackedResource packed;
-    struct { u8 reserved_00[8], width, height, reserved_0A[2]; } extent;
-} TransitionResource;
 typedef struct TransitionParticlePayload {
     u8 reserved_00[0x2A];
     s16 lifetime;
     u8 reserved_2C[0x46];
-    TransitionResource resource;
+    PackedResource resource;
 } TransitionParticlePayload;
 
 /*
@@ -386,10 +382,10 @@ void update_palette_particle_transition(PaletteTransitionSpellBody *state, void 
                     render_part->color.c.b = 0xFF;
                     render_part->color.c.g = 0xFF;
                     render_part->color.c.r = 0xFF;
-                    particle_body->resource.packed = linked_particle_resource_template;
+                    particle_body->resource = linked_particle_resource_template;
                     render_part->source = &particle_body->resource;
-                    particle_body->resource.extent.width = 0x40;
-                    particle_body->resource.extent.height = 0x40;
+                    particle_body->resource.width = 0x40;
+                    particle_body->resource.height = 0x40;
                 }
                 if (!(state->countdown & 1)) {
                     particle = allocate_flagged_object_node(PARTICLE_ALLOC_ID);
@@ -414,7 +410,7 @@ void update_palette_particle_transition(PaletteTransitionSpellBody *state, void 
                         render_part->color.c.b = 0x80;
                         render_part->color.c.g = 0x80;
                         render_part->color.c.r = 0x80;
-                        particle_body->resource.packed = linked_particle_alt_resource_template;
+                        particle_body->resource = linked_particle_alt_resource_template;
                         render_part->source = &particle_body->resource;
                     }
                 }
@@ -440,10 +436,10 @@ void update_palette_particle_transition(PaletteTransitionSpellBody *state, void 
                     render_part->color.c.b = 0xFF;
                     render_part->color.c.g = 0xFF;
                     render_part->color.c.r = 0xFF;
-                    particle_body->resource.packed = linked_particle_resource_template;
+                    particle_body->resource = linked_particle_resource_template;
                     render_part->source = &particle_body->resource;
-                    particle_body->resource.extent.width = 0;
-                    particle_body->resource.extent.height = 0;
+                    particle_body->resource.width = 0;
+                    particle_body->resource.height = 0;
                 }
                 particle = allocate_flagged_object_node(PARTICLE_ALLOC_ID);
                 if (particle != 0) {
@@ -467,7 +463,7 @@ void update_palette_particle_transition(PaletteTransitionSpellBody *state, void 
                     render_part->color.c.b = 0x80;
                     render_part->color.c.g = 0x80;
                     render_part->color.c.r = 0x80;
-                    particle_body->resource.packed = linked_particle_alt_resource_template;
+                    particle_body->resource = linked_particle_alt_resource_template;
                     render_part->source = &particle_body->resource;
                 }
             }
@@ -498,10 +494,10 @@ void update_palette_particle_transition(PaletteTransitionSpellBody *state, void 
                     render_part->color.c.b = 0xFF;
                     render_part->color.c.g = 0xFF;
                     render_part->color.c.r = 0xFF;
-                    particle_body->resource.packed = linked_particle_resource_template;
+                    particle_body->resource = linked_particle_resource_template;
                     render_part->source = &particle_body->resource;
-                    particle_body->resource.extent.width = 0;
-                    particle_body->resource.extent.height = 0;
+                    particle_body->resource.width = 0;
+                    particle_body->resource.height = 0;
                 }
             }
             state->previous_x = state->current_x;
@@ -555,10 +551,10 @@ void update_palette_particle_transition(PaletteTransitionSpellBody *state, void 
                 particle_scale = ((0x10 - scale_countdown) * 0x300) + PARTICLE_SCALE_BASE;
                 render_part->scale_y = particle_scale;
                 render_part->scale_x = particle_scale;
-                particle_body->resource.packed = linked_particle_resource_template;
+                particle_body->resource = linked_particle_resource_template;
                 render_part->source = &particle_body->resource;
-                particle_body->resource.extent.width = 0x40;
-                particle_body->resource.extent.height = 0x40;
+                particle_body->resource.width = 0x40;
+                particle_body->resource.height = 0x40;
             }
             if (!(state->countdown & 1)) {
                 particle = allocate_flagged_object_node(PARTICLE_ALLOC_ID);
@@ -583,7 +579,7 @@ void update_palette_particle_transition(PaletteTransitionSpellBody *state, void 
                     render_part->color.c.b = 0x80;
                     render_part->color.c.g = 0x80;
                     render_part->color.c.r = 0x80;
-                    particle_body->resource.packed = linked_particle_alt_resource_template;
+                    particle_body->resource = linked_particle_alt_resource_template;
                     render_part->source = &particle_body->resource;
                 }
             }

@@ -398,8 +398,8 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
         display->color.word = 0x00808080;
         display->scale_y = 0x1000;
         display->scale_x = 0x1000;
-        memcpy(effect_data->sprite_data.bytes, &moving_effect_sprite_command, sizeof(moving_effect_sprite_command));
-        display->source = effect_data->sprite_data.bytes;
+        memcpy(&effect_data->sprite_data, &moving_effect_sprite_command, sizeof(moving_effect_sprite_command));
+        display->source = &effect_data->sprite_data;
         owner_bits = (u16)owner->facing;
 
         attached_particles_alive = 1;
@@ -534,10 +534,10 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
 
         if (effect_data->sprite_phase == 0) {
             effect_data->sprite_phase = 1;
-            effect_data->sprite_data.fields.u0 += 0x18;
+            effect_data->sprite_data.u0 += 0x18;
         } else {
             effect_data->sprite_phase = 0;
-            effect_data->sprite_data.fields.u0 -= 0x18;
+            effect_data->sprite_data.u0 -= 0x18;
         }
 
         timer_4 = effect_data->initial_ticks;
@@ -600,10 +600,10 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
     {
         if (effect_data->sprite_phase == 0) {
             effect_data->sprite_phase = 1;
-            effect_data->sprite_data.fields.u0 += 0x18;
+            effect_data->sprite_data.u0 += 0x18;
         } else {
             effect_data->sprite_phase = 0;
-            effect_data->sprite_data.fields.u0 -= 0x18;
+            effect_data->sprite_data.u0 -= 0x18;
         }
 
         source = allocate_flagged_object_node(0x212);
@@ -675,10 +675,10 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
 
             if (effect_data->sprite_phase == 0) {
                 effect_data->sprite_phase = 1;
-                effect_data->sprite_data.fields.u0 += 0x18;
+                effect_data->sprite_data.u0 += 0x18;
             } else {
                 effect_data->sprite_phase = 0;
-                effect_data->sprite_data.fields.u0 -= 0x18;
+                effect_data->sprite_data.u0 -= 0x18;
             }
 
             for (index = 0; index < 4; index++) {

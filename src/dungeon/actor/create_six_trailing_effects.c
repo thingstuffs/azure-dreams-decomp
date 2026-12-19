@@ -23,13 +23,14 @@ void *create_six_trailing_effects(s16 x, s16 y, s16 z, SpriteFrameState *source)
 
     ObjectPosition *coords;
     ObjectNodeHeader *object;
-    union { SVECTOR *offset; SpriteFrameState *render; } pointers;
+    /* BYTES: one register holds the offset vector, then each node's sprite; separate locals move it. */
+    SpriteFrameState *render;
     ObjectNodeHeader *list_head;
 
     list_head = NULL;
-    pointers.offset = &position_offset;
+    render = (SpriteFrameState *)&position_offset;
     position_offset.vx = position_offset.vy = 0;
-    if (resolve_record_orientation_or_fallback(source->source, source, pointers.offset, 0) == 0) {
+    if (resolve_record_orientation_or_fallback(source->source, source, (SVECTOR *)render, 0) == 0) {
         position_offset.vz = (0 - entity_height_offsets[0]) + 0x10;
     }
     object_index = 0;
@@ -55,11 +56,11 @@ void *create_six_trailing_effects(s16 x, s16 y, s16 z, SpriteFrameState *source)
             coords->velocity_y.w.i = y;
             coords->z.w.i = z - 0x100;
             coords->velocity_z.w.i = z - 0x100;
-            pointers.render = object->sprite;
-            pointers.render->scale_y = 0x1000;
-            pointers.render->scale_x = 0x1000;
-            pointers.render->source = table_entry;
-            pointers.render->flags = (u16) (pointers.render->flags | 0xC);
+            render = object->sprite;
+            render->scale_y = 0x1000;
+            render->scale_x = 0x1000;
+            render->source = table_entry;
+            render->flags = (u16) (render->flags | 0xC);
             trail = NODE_BODY(object);
             trail->target = &state->previous;
             state->timer.s = 0x20;

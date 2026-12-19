@@ -108,11 +108,11 @@ void advance_effect_toward_target(ParentReturnEffectBody *effect, ObjectPosition
             object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
         }
     }
-    scaled_red = effect->base_color.channels.red * effect->fade_level;
+    scaled_red = (u8)effect->base_color * effect->fade_level;
     effect->color.channels.red = (s8) (scaled_red / 256);
-    scaled_green = effect->base_color.channels.green * effect->fade_level;
+    scaled_green = (u8)(effect->base_color >> 8) * effect->fade_level;
     effect->color.channels.green = (s8) (scaled_green / 256);
-    scaled_blue = effect->base_color.channels.blue * effect->fade_level;
+    scaled_blue = (u8)(effect->base_color >> 16) * effect->fade_level;
     effect->color.channels.blue = (s8) (scaled_blue / 256);
     fade_level = (u16) effect->fade_level - 8;
     effect->fade_level = fade_level;
@@ -206,7 +206,7 @@ void create_parent_return_effect(
         effect_data->fade_level = duration;
         register_node(effect, build_projected_tile_packets);
         rounded_step_x = initial_value;
-        effect_data->base_color.packed = rounded_step_x;
+        effect_data->base_color = rounded_step_x;
         effect_data->output_color = initial_value;
     }
 

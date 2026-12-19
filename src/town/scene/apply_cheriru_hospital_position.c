@@ -7,9 +7,9 @@
 
 
 /* Selects data using query 0xFBC and forwards it with the supplied values. */
-s32 apply_cherrl_hospital_position(TownObjectSet *primaryValue, s32 unusedValue, s32 secondaryValue) {
+void *apply_cherrl_hospital_position(TownObjectSet *primaryValue, s32 unusedValue, s32 secondaryValue) {
 
-    s32 response;
+    void *response;
 
     if (get_script_flag_mask(F_chriru_hospital_trg) != 0) {
         response = apply_entry_position(&hospital_cherrl_trigger_set_position, &scene_request_context, primaryValue, secondaryValue);

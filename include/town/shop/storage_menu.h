@@ -39,6 +39,8 @@ typedef struct StorageOwner {
     ItemMenuPart *chain; /* +0x58: part chain installed by create_storage_owner_menu */
     ItemMenuPart **parts; /* +0x5C: the 41-part table initialize_storage_menu_resources builds (StorageMenuObject.parts) */
 } StorageOwner;
+/* UNION: configure_storage_display_blocks copies the default block in as words and then links the same block
+ * as the display record its sprite draws. */
 typedef union StorageDisplayBlock {
     s32 words[4];
     ItemMenuDisplayBlock display;

@@ -10,7 +10,7 @@ extern char D_8001D000[];
 extern char D_800227FB[];
 
 /* Selects text by ID, setting event 0x948 for selector 12. */
-char *select_message_text_setting_pad30(s32 unused, s32 passthru_1, s32 selector_id, s32 passthru_3)
+char *select_message_text_setting_pad30(struct TownObjectSet *entry, s32 entry_index, s32 selector_id)
 {
     s32 saved_selector;
     u32 case_index;

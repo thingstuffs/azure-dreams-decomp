@@ -5,11 +5,11 @@
 #include "town/scene/flags.h"
 
 /* Selects an interaction response from a table, a progress flag, and a one-time response latch. */
-s32 select_one_time_interaction_response(TownObjectSet *object, s32 check_value, s32 selection)
+void *select_one_time_interaction_response(TownObjectSet *object, s32 check_value, s32 selection)
 {
     void *response_table;
-    s32 default_response;
-    s32 response;
+    void *default_response;
+    void *response;
 
     if (check_table_result_below_minus_47() != 0) {
 

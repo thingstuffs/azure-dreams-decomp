@@ -48,9 +48,8 @@ typedef struct ParticleSpawningEffectBody {
     s32 step_y;
     s32 step_z;
 } ParticleSpawningEffectBody;
-typedef union B31_818C8FD0_OffsetTable {
+typedef struct B31_818C8FD0_OffsetTable {
     struct { s16 x; u16 y; } pairs[8];
-    u8 value[32];
 } B31_818C8FD0_OffsetTable;
 /* Body of the accelerating particle update_particle_spawning_effect spawns in its first two phases: updates
  * left to live, an update counter, and a per-update offset that grows by its own step. */

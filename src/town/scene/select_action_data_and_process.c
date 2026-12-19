@@ -9,7 +9,7 @@
 
 
 /* Dispatch the selected action and return its associated data pointer. */
-void *select_action_data_and_process(s32 unused_1, s32 unused_2, s32 action) {
+void *select_action_data_and_process(struct TownObjectSet *entry, s32 entry_index, s32 action) {
     void *result;
 
     if (action == 1) {

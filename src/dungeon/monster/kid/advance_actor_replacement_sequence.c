@@ -34,7 +34,7 @@ typedef struct S_80174B20_9 {
     u8 pad_00[0x4];
     s8 unk_04;
     u8 pad_05[0x7];
-    union { s32 s; void * u; } unk_0C;   /* accessed as both */
+    s32 unk_0C; /* the sprite's color word */
     s32 unk_10;
     u16 unk_14;
     u8 pad_16[0x6];
@@ -151,7 +151,7 @@ void advance_actor_replacement_sequence(ActorRecord *state, ObjectPosition *posi
         sprite = effect->sprite;
         sprite->unk_1E = 0x1000;
         sprite->unk_1C = 0x1000;
-        sprite->unk_0C.s = tint;
+        sprite->unk_0C = tint;
         style_index = lookup_masked_byte_table(actor) - 1;
         style = style_index;
         if ((style_index << 0x10) < 0) {
@@ -171,7 +171,7 @@ void advance_actor_replacement_sequence(ActorRecord *state, ObjectPosition *posi
         return;
     case 5:
         sprite = state->unk_AC.address;
-        sprite = sprite->unk_0C.u;
+        sprite = (S_80174B20_9 *)((ObjectNodeHeader *)sprite)->sprite;
         if (sprite->unk_14 & 0xE000) {
             state->action_timer = 0x10U;
             state->action_phase = (u8) (state->action_phase + 1);

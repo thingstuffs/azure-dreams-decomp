@@ -27,7 +27,7 @@ typedef void (*TownChangeMapCallback)(struct InputRecord *input);
 
 typedef struct TownServiceTable {
     /* 0x000 */ unsigned char pad_000[0x3C];
-    /* 0x03C */ void (*town_map_set)(void *, s32); /* entry 15, S_town_map_set */
+    /* 0x03C */ s32 (*town_map_set)(void *, s32); /* entry 15, S_town_map_set */
     /* 0x040 */ unsigned char pad_040[0x4];
     /* 0x044 */ int (*callback_044)(int); /* town_map_del */
     /* 0x048 */ s32 (*CheckBuildBuildingLandNo)(u8, void *); /* entry 18, S_CheckBuildBuildingLandNo */

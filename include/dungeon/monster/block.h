@@ -232,7 +232,7 @@ typedef struct CB_80174D14_S_80C97514_7 {
     u8 pad_00[0x4];
     s8 unk_04;
     u8 pad_05[0x7];
-    union { s32 s; void * u; } unk_0C;   /* accessed as both */
+    s32 unk_0C; /* the sprite's color word */
     s32 unk_10;
     u16 unk_14;
     u8 pad_16[0x6];

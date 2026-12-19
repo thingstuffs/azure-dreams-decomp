@@ -83,6 +83,8 @@ typedef struct DisplayXHalfView {
 typedef struct GpuRect {
     unsigned short x;
     short y;
+    /* UNION: draw_textured_ellipse reads the width and height halfwords of a rectangle and then copies the
+     * same two halfwords as one word into the fill packet. */
     union {
         unsigned int word4;
         struct {
@@ -93,6 +95,9 @@ typedef struct GpuRect {
 } GpuRect;
 
 /* Alternate construction views retain the original aligned word stores. */
+/* UNION: begin_map_marker_draw fills the buffer as two words and passes the same storage to
+ * draw_textured_ellipse as its rectangle; advance_paired_object_sequence fills it by halfwords before the
+ * same call. */
 typedef union GpuRectBuffer {
     int words[2];
     short halves[4];

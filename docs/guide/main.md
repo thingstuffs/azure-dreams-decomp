@@ -3,10 +3,13 @@
 [Guide index](README.md) · [Frontend screens](frontend.md)
 
 `main` is the registry name for `MAIN/MAIN.BIN`, as recorded by the
-[file catalog](../../config/link_graph/files.000.jsonl). It is not synonymous
-with `src/main/`: the [MAIN index](../../src/main/INDEX.md) also points to
-frontend and engine files. The remaining flat `src/main/` C files concentrate
-on card-channel operations and save buffers; for example,
+[file catalog](../../config/link_graph/files.000.jsonl). It is not a source
+folder: `src/main/` holds no C, only the generated
+[MAIN index](../../src/main/INDEX.md). That index links each MAIN row to its
+file under `src/frontend/card/`, `src/frontend/libcard/` or
+`src/frontend/settings/`; six rows are placements of town menu homes in
+`src/town/menu/`. The card server concentrates on card-channel operations and
+save buffers; for example,
 [`card_boot_select_channel_mode`](../../src/frontend/libcard/card_boot_select_channel_mode.c) waits for
 both channels and requests information for the selected one.
 
@@ -14,9 +17,9 @@ both channels and requests information for the selected one.
 
 | Location | What to read |
 | --- | --- |
-| `src/main/func_*.c` | Retained address filenames; functions inside have card names. [`card_boot_recheck_selected_channel`](../../src/frontend/libcard/card_boot_recheck_selected_channel.c) drains software events and requests channel information |
-| `include/modules/` | [`main_server_ship.h`](../../include/modules/main_server_ship.h) declares the server cohort of MAIN; the functions are the `src/main/func_*.c` files, each compiled as its own unit |
-| `src/frontend/card/`, `src/frontend/libcard/`, `src/frontend/settings/` | Menus and settings with MAIN lineage; read the [frontend guide](frontend.md), rather than looking for all of MAIN's behavior in this flat folder |
+| `src/frontend/libcard/` and its `message/`, `resource/`, `state/` folders | The card server beside a card-menu cohort, mostly one named file per function: [`card_boot_recheck_selected_channel`](../../src/frontend/libcard/card_boot_recheck_selected_channel.c) drains software events and requests channel information |
+| `include/modules/` | [`main_server_ship.h`](../../include/modules/main_server_ship.h) declares the server cohort of MAIN; its functions are the files under `src/frontend/libcard/` and `src/frontend/card/` that include it, most named `card_boot_*` |
+| `src/frontend/card/`, `src/frontend/settings/` | Card menus and settings, also MAIN code; read the [frontend guide](frontend.md) |
 
 To understand the operation state machine, start at
 [`card_boot_poll_state_two_transition`](../../src/frontend/libcard/state/card_boot_poll_state_two_transition.c): it

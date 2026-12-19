@@ -31,6 +31,9 @@ typedef struct SignedPair16 {
 #include "sdk/libgte_matrix.h"
 
 /* Orientation results reused as indexed distances in movement scratch storage. */
+/* UNION: create_large_animation_effect clears the three distance words of the local and passes the same
+ * storage as the orientation the resolver fills; update_orbit_ring_spell reads the resolved orientation and
+ * then stores absolute distances into the same local. */
 typedef union GteOffset {
     SVECTOR orientation;
     u16 distance[4]; /* BYTES: retain unsigned indexed halfword loads. */

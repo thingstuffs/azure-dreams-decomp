@@ -128,11 +128,12 @@ Start with [the tree map](docs/LAYOUT.md) and [reader guides](docs/guide/README.
 | --- | --- |
 | `src/slus/` | [Executable and resident services](docs/guide/slus.md) |
 | `src/engine/` | [Shared game systems](docs/guide/engine.md) |
-| `src/main/` | [MAIN and the card server](docs/guide/main.md) |
-| `src/frontend/` | [Card menus and settings](docs/guide/frontend.md) |
+| `src/frontend/` | [Card menus, settings and MAIN's card server](docs/guide/frontend.md) |
+| `src/main/` | No C, only the generated [MAIN row index](src/main/INDEX.md); MAIN's code is in `src/frontend/` (see the [MAIN guide](docs/guide/main.md)) |
 | `src/town/` | [Town scenes, people and shops](docs/guide/town.md) |
 | `src/dungeon/` | [Floors, actors and monsters](docs/guide/dungeon.md) |
-| `src/movie/`, `src/ovmovie/` | [Movie playback](docs/guide/movie.md) |
+| `src/movie/` | [Movie decoder services](docs/guide/movie.md) |
+| `src/ovmovie/` | [OVMOVIE playback and display restoration](docs/guide/movie.md) |
 
 Folders describe source ownership. Stable row IDs retain disc-container and
 address identities, so an ID need not resemble the current filename. Find the

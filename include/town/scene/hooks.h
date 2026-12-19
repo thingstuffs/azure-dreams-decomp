@@ -49,7 +49,7 @@ s32 forward_pair_to_handler_b(struct TownObjectSet *object, s32 entry_index);
 s32 match_request_input_to_state(void *request_value);
 
 /* forward_request_with_local_words.c */
-s32 dispatch_scene_request_with_local_words(struct TownObjectSet *request, s32 unused, s32 value);
+void *dispatch_scene_request_with_local_words(struct TownObjectSet *request, s32 unused, s32 value);
 
 /* forward_request_with_tables_d.c */
 s32 dispatch_scene_alt_tables(struct TownObjectSet *request, s32 unused, s32 mode);
@@ -104,7 +104,7 @@ void install_object_set_table(void);
 void process_goods_and_charge_price(void);
 
 /* register_shared_data.c */
-void register_shared_data(void);
+s32 register_shared_data(void);
 
 /* request_entry_rescan.c */
 void request_entry_rescan(void);
@@ -138,7 +138,7 @@ void shared_script_no_op(void);
 
 void set_saved_choice_entry_flag(void);
 
-s32 dispatch_scene_request_with_flag_20_template(struct TownObjectSet *request, s32 unused, s32 value);
+void *dispatch_scene_request_with_flag_20_template(struct TownObjectSet *request, s32 unused, s32 value);
 
 extern u8 D_80016094[];
 extern void *D_80016DC8;

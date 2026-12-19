@@ -9,8 +9,8 @@
 
 
 // Returns the applied entry position result while F_oyako_genka is set, or zero otherwise.
-s32 select_response_if_oyako_genka(TownObjectSet *firstInput, s32 unusedInput, s32 secondInput) {
-    s32 result;
+void *select_response_if_oyako_genka(TownObjectSet *firstInput, s32 unusedInput, s32 secondInput) {
+    void *result;
 
     if (get_script_flag_mask(F_oyako_genka) != 0) {
         result = apply_entry_position(&cherrl_house_oyako_genka_response_entries, &scene_state_dispatch_context, firstInput, secondInput);

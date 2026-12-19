@@ -43,7 +43,7 @@ s32 queue_settings_sprite_grid(SettingsMenuBody *entry, ObjectPosition *position
                 sprite->y = base_y - position->y.w.i;
                 sprite->width = 0x100;
                 sprite->height = 0x100;
-                sprite->texture.packed = 0;
+                *(s16 *)&sprite->texture = 0;
                 sprite->clut = GetClut(0, 0x1F0);
                 addPrim(&draw_work->draw_buffer->orderTag[495], sprite);
 

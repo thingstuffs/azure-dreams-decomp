@@ -8,8 +8,8 @@
 #include "town/scene/entry_requests.h"
 
 /* Selects data based on the 0xFB1 check and forwards it with the caller's parameters. */
-s32 apply_naoruru_hospital_position(TownObjectSet *callerValue, s32 unused, s32 callerData) {
-    s32 response;
+void *apply_naoruru_hospital_position(TownObjectSet *callerValue, s32 unused, s32 callerData) {
+    void *response;
 
     set_script_flag_bit(Ft_nyu);
     if (get_script_flag_mask(Fr_hospital_naoruru) == 0) {

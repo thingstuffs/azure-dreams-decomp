@@ -3,8 +3,8 @@
 #include "common.h"
 #include "town/scene.h"
 #include "town/scene/flags.h"
+#include "town/scene/motion.h"
 
-extern void *apply_entry_position(ScenePositionEntry *entry_table, void *aux_table, struct TownObjectSet *context, s32 entry_type); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 
 /* Returns a direct lookup result or a table entry, with a special case for type 0xB. */
 void *select_response_with_low_id_override(struct TownObjectSet *context, s32 unused, s32 entry_type)

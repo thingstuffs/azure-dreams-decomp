@@ -30,7 +30,7 @@ s32 check_all_flags_set(s16 *flag_ids);
 /* flag_test_pair_actions.c */
 struct ScenePositionEntry;
 struct TownObjectSet;
-s32 process_flag_test_record(struct ScenePositionEntry *records, s16 *condition_ids, struct TownObjectSet *context, s32 record_selector);
+void *process_flag_test_record(struct ScenePositionEntry *records, s16 *condition_ids, struct TownObjectSet *context, s32 record_selector);
 void clear_listed_flag_pairs(s16 *value_pairs, s32 pair_count);
 
 /* person_idle_dispatch.c */

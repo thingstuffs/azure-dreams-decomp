@@ -21,13 +21,6 @@
 
 #include "dungeon/effect/particle/particle_update_flag.h"
 
-typedef union {
-    Packed32 packed;
-    struct {
-        s16 first;
-        u16 second;
-    } pair[8];
-} Local38;
 
 
 #include "dungeon/effect/particle.h"
@@ -43,7 +36,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
     SVECTOR offset;
     RECT texture_rect;
     SignedPair16 center;
-    Local38 direction_steps;
+    Packed32 direction_steps;
     s32 particle_size;
     s32 spawn_tick;
     s32 state;
@@ -101,7 +94,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
 
     parent = effect->spell.caster;
     texture_rect = D_80024028;
-    direction_steps.packed = particle_cleanup_direction_steps;
+    direction_steps = particle_cleanup_direction_steps;
     state = effect->spell.phase;
     parent_object = NODE_HEADER(parent);
     parent_position = parent_object->position;

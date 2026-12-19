@@ -3,6 +3,9 @@
 #include "common.h"
 
 /* CdSync/CdControl may write eight bytes; location recovery saves word zero. */
+/* UNION: query_validated_cd_sector_with_retry saves, clears and restores the first word of cd_command_result
+ * and reads byte 0 of the same buffer as the position's minute; the CdControl result handlers read byte 0
+ * through CDBUF. */
 typedef union {
     u32 first_word;
     u8 bytes[8];

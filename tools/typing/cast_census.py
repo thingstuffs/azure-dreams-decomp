@@ -439,7 +439,7 @@ def scan_unit(unit, rel, accept):
         f = d.get('_f') or rel
         if f.startswith(root_prefix):
             # a SLUS partition module includes its `w_*.c` members by absolute path (slus_module_context): name
-            # them root-relative so the src/ files keep their rows (measure_cast_gap.md hunk C)
+            # them root-relative so their rows stay keyed by the src/ file, as every other unit's rows are
             f = f[len(root_prefix):]
         if not accept(f):
             continue

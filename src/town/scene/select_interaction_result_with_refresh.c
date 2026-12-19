@@ -4,11 +4,11 @@
 #include "town/scene/flags.h"
 
 /* Looks up a response, calls func_80019880, and uses the state fallback when the table check passes. */
-s32 select_interaction_result_with_refresh(s32 input, s32 check_value, s32 context) {
-    s32 result;
+void *select_interaction_result_with_refresh(s32 input, s32 check_value, s32 context) {
+    void *result;
 
     if (check_table_result_below_minus_47() != 0) {
-        return (s32)&scene_result_fallback;
+        return &scene_result_fallback;
     }
     result = apply_entry_position(&fur_shop_entry_flag_interaction_response_entries, &scene_override_context, input, context);
     func_80019880();

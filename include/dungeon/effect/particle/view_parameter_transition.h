@@ -2,6 +2,7 @@
 #define DUNGEON_OVL_188E800_H
 #include "shared/dungeon_effect_views.h"
 #include "shared/sprite_frame_state.h"
+#include "shared/sprite_part_command.h"
 #include "modules/dungeon_native_abi.h"
 #include "shared/entity.h"
 #include "shared/vector.h"
@@ -45,10 +46,7 @@ typedef struct MovingColorWork {
     s16 ticks_squared;
     u8 pad_8C[6];
     s16 sprite_phase;
-    union {
-        u8 bytes[12];
-        struct { u8 pad_00[8]; u8 u0; u8 pad_09[3]; } fields;
-    } sprite_data;
+    SpritePartTexture sprite_data; /* the body's copy of moving_effect_sprite_command; the renderer's source */
     u8 next_tile_x;
     u8 next_tile_y;
 } MovingColorWork;

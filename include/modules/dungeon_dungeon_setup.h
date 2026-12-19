@@ -79,6 +79,9 @@ typedef struct
     dungeon_setup_80284068_UnalignedWord dest;
 }
 dungeon_setup_80284068_Cursor;
+/* UNION: init_koh_properties_and_entry_tables steps the cursor back four bytes at a time and copies entries
+ * through the same cursor as a record pointer. Byte trial: a record pointer with casts, or a byte pointer
+ * with casts, changes the loop's base register offsets. */
 typedef union
 {
     u8 *raw;

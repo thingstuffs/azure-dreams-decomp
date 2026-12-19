@@ -5,8 +5,8 @@
 #include "town/scene/service.h"
 #include "town/data.h"
 
-/* Stores the selected table value and chains the state's callbacks on the shared buffer. */
-void chain_table_value_through_services(void) {
+/* Stores the selected table value, chains the state's callbacks on the shared buffer and returns the map result. */
+s32 chain_table_value_through_services(void) {
     u8 selected_value;
     u8 *value_table;
     Rec_D_80016000 **state_slot;
@@ -15,5 +15,5 @@ void chain_table_value_through_services(void) {
     selected_value = value_table[carpenter_cached_row_index * 4];
     state_slot = &town_scene_root;
     carpenter_selected_building_id = (s32)selected_value;
-    (*state_slot)->services->town_map_set(scene_service_arguments, (*state_slot)->services->CheckBuildBuildingLandNo(selected_value, scene_service_arguments));
+    return (*state_slot)->services->town_map_set(scene_service_arguments, (*state_slot)->services->CheckBuildBuildingLandNo(selected_value, scene_service_arguments));
 }

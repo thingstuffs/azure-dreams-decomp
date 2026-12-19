@@ -49,7 +49,7 @@ s32 build_settings_sprite_tiles(SettingsScreenBody *node_data, ObjectPosition *s
                     scroll_y = scroll_state->y.w.i;
                     sprite->width = 0x100;
                     sprite->height = 0x100;
-                    sprite->texture.packed = 0;
+                    *(s16 *)&sprite->texture = 0;
                     screen_y = (tile_y - scroll_y) + layer_offset;
                     sprite->y = screen_y;
                     sprite->clut = GetClut(clut_x, 0x1F0);

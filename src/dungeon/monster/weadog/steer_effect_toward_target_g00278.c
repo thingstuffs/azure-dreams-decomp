@@ -105,7 +105,7 @@ void update_weadog_steered_fading_effect(SteeringEffectWork *effect, ObjectPosit
             effect->fade_length = 0x10;
             effect->state++;
         }
-        effect->draw_color = effect->color.at00.v;
+        effect->draw_color = effect->color;
         break;
     case 1:
         position->x.v += effect->velocity_x;
@@ -116,13 +116,13 @@ void update_weadog_steered_fading_effect(SteeringEffectWork *effect, ObjectPosit
         position->z.v += effect->velocity_z;
 
         effect->fade_color.at00.v =
-            (effect->color.at00u.v * effect->timer) /
+            ((u8)effect->color * effect->timer) /
             effect->fade_length;
         effect->fade_color.at01.v =
-            (effect->color.at01.v * effect->timer) /
+            ((u8)(effect->color >> 8) * effect->timer) /
             effect->fade_length;
         effect->fade_color.at02.v =
-            (effect->color.at02.v * effect->timer) /
+            ((u8)(effect->color >> 16) * effect->timer) /
             effect->fade_length;
         effect->draw_color = effect->fade_color.at00u.v;
 
@@ -196,10 +196,10 @@ void create_random_color_offset_effect(
 
         color_high = rand();
         color_mid = rand();
-        effect_data->color.at00.v =
+        effect_data->color =
             ((color_high & 0xFF) << 16) |
             ((color_mid & 0xFF) << 8) |
             (rand() & 0xFF);
-        effect_data->draw_color = effect_data->color.at00.v;
+        effect_data->draw_color = effect_data->color;
     }
 }

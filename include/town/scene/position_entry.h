@@ -6,7 +6,7 @@
 typedef struct ScenePositionEntry {
     s16 id;
     s16 selector;
-    s32 result;
+    void *result;
 } ScenePositionEntry;
 
 #endif

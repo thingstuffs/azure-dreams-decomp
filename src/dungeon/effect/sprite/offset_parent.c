@@ -66,7 +66,7 @@ loop:
 
         scratch.w[0] = width >> 1;
         center_x = screen_points[0].vx;
-        half_width = scratch.h[0];
+        half_width = scratch.w[0];
         primitive->x0 = primitive->x1 = center_x + half_width;
         primitive->x2 = primitive->x3 = screen_points[0].vx - half_width;
         primitive->y0 = primitive->y2 = screen_points[0].vy;

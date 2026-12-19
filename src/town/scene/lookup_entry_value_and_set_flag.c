@@ -3,7 +3,7 @@
 #include "town/scene.h"
 
 /* Look up an entry, apply the context flag, and return the entry value. */
-s32 lookup_entry_value_and_set_flag(ScenePositionEntry *entries, TownObjectSet *context, s32 lookup_key)
+void *lookup_entry_value_and_set_flag(ScenePositionEntry *entries, TownObjectSet *context, s32 lookup_key)
 {
     s32 entry_index;
 

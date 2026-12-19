@@ -33,8 +33,8 @@ s32 build_text_glyph_sprites(TextGlyphBody *first_text)
                 sprite->y = text->y;
                 sprite->clut = text->clut;
                 sprite->color_code = text->color;
-                sprite->texture.bytes.u = glyph_rect[0];
-                sprite->texture.bytes.v = glyph_rect[1];
+                sprite->texture.u = glyph_rect[0];
+                sprite->texture.v = glyph_rect[1];
                 sprite->width = glyph_rect[2];
                 sprite->height = glyph_rect[3];
                 cursor_x = cursor_x + glyph_rect[2];

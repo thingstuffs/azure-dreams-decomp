@@ -11,6 +11,9 @@
 /* A three-point shaded polyline occupies eight words. The renderer sets
  * the length byte separately before updating the low 24 bits of the tag. */
 typedef struct S_80175A90_2 {
+    /* UNION: draw_randomized_shaded_polylines sets the length byte at +3 of each prim it takes from the
+     * packet cursor, then rewrites the low 24 bits of the same tag word when it links that prim. Byte trial:
+     * the byte store spelled on a plain u32 word (mask and or) compiles differently. */
     union { struct { u32 v; } at00; struct { u8 pad[0x3]; u8 v; } at03; } unk_00;   /* overlapping accesses */
     u8 r0, g0, b0, code;
     u16 x0, y0;

@@ -16,6 +16,8 @@ typedef struct FlatLinePacket {
 /* Sixteen-byte flat two-point line packet. Its DMA length byte and full link word
  * are both written before the packet joins the frame ordering table. */
 typedef struct ShadedLinePacket {
+    /* UNION: draw_shaded_horizontal_line sets the length byte (+3) of each line packet it takes from the
+     * draw buffer and then links the same tag word, keeping that byte under the 0xFF000000 mask. */
     union { u32 word; struct { u8 pad_00[3]; u8 len; } bytes; } tag;
     u8 r0;
     u8 g0;

@@ -35,9 +35,9 @@ s32 draw_depth_sorted_gradient_lines(TownMapFallingObject *node)
         init_line_colors(line, 0x202020, 0);
         SetLineG2(line);
         SetSemiTrans(line, 1);
-        endpoint.vx = node->motion.halves.x_integer;
-        endpoint.vy = node->motion.halves.y_integer;
-        endpoint.vz = node->motion.halves.z_integer;
+        endpoint.vx = (u32)node->motion.fixed.x.v >> 16;
+        endpoint.vy = (u32)node->motion.fixed.y.v >> 16;
+        endpoint.vz = (u32)node->motion.fixed.z.v >> 16;
         start_depth = RotTransPers(&endpoint, &line->first_xy, &projection_param, &projection_flags);
         mean_depth = (start_depth + RotTransPers(((u8 *)node) + 0xC, &line->second_xy, &projection_param,
                                                  &projection_flags)) >> 1;

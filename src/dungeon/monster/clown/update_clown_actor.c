@@ -1771,8 +1771,8 @@ void advance_clown_cd_cue_effect(ActorRecord *state, ObjectPosition *position, S
         state->unk_A4.halves.high = 0;
         state->action_phase = (u8) (state->action_phase + 1);
         model_view->unk_8A = (u16) model_view->unk_2A;
-        model_view->unk_1C.at00_s32.v =
-            (s32) (model_view->unk_1C.at00_s32.v & 0xFFFBFFFF);
+        model_view->unk_1C =
+            (s32) (model_view->unk_1C & 0xFFFBFFFF);
     }
     case 2:
     {
@@ -1882,7 +1882,7 @@ void advance_clown_cd_cue_effect(ActorRecord *state, ObjectPosition *position, S
         }
         state->action_timer = 0x10U;
         state->action_phase = (u8) (state->action_phase + 1);
-        decrement_monster_entry_count(model_view->unk_12.at01_u8.v, 3);
+        decrement_monster_entry_count(model_view->unk_13, 3);
         update_map_cell_flags_with_item_limit(actor->tile_x, actor->tile_y, 0x300);
         unlink_entity_node(model);
         effect = NODE_HEADER(model);
@@ -1892,7 +1892,7 @@ void advance_clown_cd_cue_effect(ActorRecord *state, ObjectPosition *position, S
     case 7:
     {
         Rec_D_80082E80 *model_view = model;
-        model_view->unk_60.as_pv = advance_staged_entity_load(actor, model);
+        model_view->unk_60 = advance_staged_entity_load(actor, model);
         return;
     }
     }

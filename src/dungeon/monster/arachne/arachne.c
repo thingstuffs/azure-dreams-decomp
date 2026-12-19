@@ -1084,7 +1084,7 @@ void advance_arachne_attack(ActorRecord *body, ObjectPosition *position, SpriteF
                 effect_data->origin.vx = position->x.w.i + effect_offset[0];
                 effect_data->origin.vy = position->y.w.i + effect_offset[1];
                 effect_data->origin.vz = position->z.w.i + effect_offset[2];
-                effect_data->color.s32 = 0xC0C0C0;
+                effect_data->color = 0xC0C0C0;
                 effect_data->expand_ticks_left = 8;
                 effect_data->ground_delta =
                     sample_terrain_surface_height(((sprite->tile_x + dir_x) << 6) & 0xFFC0,
@@ -1843,14 +1843,14 @@ void dim_effect_after_delay(ArachneActionEffectBody *effect) {
         return;
 
     case 1:
-        if (effect->color.u8 < 0x11) {
+        if ((u8)effect->color < 0x11) {
             ObjectFlagBlock *flags = &object_flag_block;
 
             NODE_HEADER(effect)->flags |= NODE_REMOVE;
             flags->flags |= 0x8000;
             return;
         } else {
-            effect->color.s32 += 0xFFEFEFF0;
+            effect->color += 0xFFEFEFF0;
             return;
         }
     }
@@ -1976,8 +1976,8 @@ grid_loop:
 
                     SetDrawMode(tpage, 0, 0,(u16)(((u16)GetTPage(0, 1, 0, 0))), 0);
 
-                    line->color0 = effect->color.u32;
-                    line->color1 = effect->color.u32;
+                    line->color0 = effect->color;
+                    line->color1 = effect->color;
                     SetLineG2(line);
                     SetSemiTrans(line, 1);
 
@@ -2029,8 +2029,8 @@ grid_loop:
 
                     SetDrawMode(tpage, 0, 0,(u16)(((u16)GetTPage(0, 1, 0, 0))), 0);
 
-                    line->color0 = effect->color.u32;
-                    line->color1 = effect->color.u32;
+                    line->color0 = effect->color;
+                    line->color1 = effect->color;
                     SetLineG2(line);
                     SetSemiTrans(line, 1);
 

@@ -11,10 +11,10 @@
 
 
 /* Update flag 0x681 when triggered and dispatch the corresponding record. */
-s32 lookup_entry_after_grid_match(TownObjectSet *dispatch_context, s32 unused, s32 dispatch_arg)
+void *lookup_entry_after_grid_match(TownObjectSet *dispatch_context, s32 unused, s32 dispatch_arg)
 {
     TownServiceTable *callback_table;
-    s32 response;
+    void *response;
 
     if (check_callback_record_bytes(1, 8) != 0) {
         callback_table = town_scene_root->services;

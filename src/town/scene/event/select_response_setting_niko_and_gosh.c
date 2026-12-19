@@ -13,7 +13,7 @@
  * Sets F_05_niko_and_gosh and applies town_map_nico_ghosh_response_entries entry positions using
  * active_scene_dispatch_context and the supplied dispatch arguments.
  */
-s32 select_response_setting_nico_and_ghosh(TownObjectSet *dispatch_value, s32 unused, s32 dispatch_context) {
+void *select_response_setting_nico_and_ghosh(TownObjectSet *dispatch_value, s32 unused, s32 dispatch_context) {
     set_script_flag_bit(F_05_niko_and_gosh);
     return apply_entry_position(&town_map_nico_ghosh_response_entries, active_scene_dispatch_context, dispatch_value, dispatch_context);
 }

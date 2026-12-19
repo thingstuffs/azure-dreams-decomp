@@ -1,8 +1,10 @@
 # Finding the editable source
 
-Source is organized by subsystem under `src/engine/`, `src/frontend/`,
-`src/town/`, `src/dungeon/` and `src/movie/`. Stable row IDs still use physical
-container names such as `slus`, `main` and `ovmovie`. An ID is not a source path.
+Source is organized by subsystem under `src/slus/`, `src/engine/`,
+`src/frontend/`, `src/town/`, `src/dungeon/`, `src/movie/` and `src/ovmovie/`.
+Stable row IDs still use physical container names such as `slus`, `main` and
+`ovmovie`. An ID is not a source path: `src/main/` holds no C, only the
+generated index of MAIN rows, whose files are under `src/frontend/`.
 
 Run these commands from the repository root; no disc or compiler is needed:
 

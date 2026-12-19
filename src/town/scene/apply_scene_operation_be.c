@@ -9,7 +9,7 @@
  * set_global_entry_pair stores the second s32 of the pair there and forward_stored_pair reads it. */
 
 /* Clear the scene flag and apply the matching entry. */
-s32 apply_scene_operation_5_be(TownObjectSet *context, s32 unused, s32 lookup_key) {
+void *apply_scene_operation_5_be(TownObjectSet *context, s32 unused, s32 lookup_key) {
     clear_script_flag_bit(F_sbs11_pad27);
     return lookup_entry_value_and_set_flag(scene_operation_5be_entries, context, lookup_key);
 }

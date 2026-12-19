@@ -59,7 +59,9 @@ typedef struct SpritePartQuad {
     struct { u8 addr[3], length; } tag;
     s32 color;
     struct {
-        union { s32 word; struct { s16 x, y; } parts; } xy;
+        s32 xy; /* packed screen x (low) and y (high) */
+        /* UNION: draw_transformed_sprite_parts writes each vertex uv pair of the packet it takes from the
+         cursor as one halfword and then exchanges the u and v bytes of the same packet's vertices. */
         union { s16 pair; struct { u8 u, v; u16 attr; } bytes; } uv;
     } vertex[4];
 } SpritePartQuad;

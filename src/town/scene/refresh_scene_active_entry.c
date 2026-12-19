@@ -12,7 +12,7 @@
 #include "town/data.h"
 
 /* Refresh the active entry value and apply its corresponding table record. */
-s32 refresh_scene_active_entry(TownObjectSet *update_arg, s32 unused, s32 entry_arg)
+void *refresh_scene_active_entry(TownObjectSet *update_arg, s32 unused, s32 entry_arg)
 {
     TownEntryStatus *entries;
     Rec_D_80016000 *context;

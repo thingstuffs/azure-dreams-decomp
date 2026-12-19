@@ -59,14 +59,14 @@ void decay_timed_display_object(TimedDisplayDecayBody *object)
     u16 prior_state;
 
     state = object->state;
-    timer = object->timer.u - 1;
-    object->timer.u = timer;
+    timer = object->timer - 1;
+    object->timer = timer;
     switch (state) {
     case 0:
         if ((timer << 16) > 0) {
             return;
         }
-        object->timer.u = 12;
+        object->timer = 12;
         object->panel.blend_mode = 3;
         object->state++;
         return;
@@ -76,7 +76,7 @@ void decay_timed_display_object(TimedDisplayDecayBody *object)
         if (decay_value > 0) {
             object->panel.color = decay_value + (s32)0xFFF7FBFC;
         }
-        if (object->timer.s > 0) {
+        if ((s16)object->timer > 0) {
             return;
         }
         prior_state = object->state;
@@ -115,6 +115,6 @@ void create_two_text_display_entries(void *data_id, s32 position_offset)
         display_data->panel.height = 0x18;
         display_data->panel.flags = 1;
         display_data->panel.color = 0x402020;
-        display_data->timer.u = 0x1E;
+        display_data->timer = 0x1E;
     }
 }

@@ -9,7 +9,7 @@ typedef struct TexturedSpritePacket {
     s32 color_code;
     s16 x;
     s16 y;
-    union { s16 packed; struct { u8 u; u8 v; } bytes; } texture;
+    struct { u8 u; u8 v; } texture; /* the settings tiles clear both bytes with one halfword store */
     u16 clut;
     s16 width;
     s16 height;

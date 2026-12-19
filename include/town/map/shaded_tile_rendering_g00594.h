@@ -83,6 +83,9 @@ typedef struct MapTilePacketCoords {
     u16 uv3;
 } MapTilePacketCoords;
 
+/* UNION: render_shaded_map_tiles ORs offsets into the scratchpad base address for the edge tables and writes
+ * the tile state through the same base as a record pointer. Byte trial: one record pointer with integer
+ * casts reschedules the setup loads. */
 typedef union { S_func_800AED64_4 *ptr; u32 address; } ScratchAddress;
 
 typedef struct Slot800AF9D8 {

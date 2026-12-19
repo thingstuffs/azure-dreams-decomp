@@ -705,17 +705,11 @@ extern struct MATRIX *RotMatrixZ(s32 value, void *matrix);
 /* Transforms source_vertices using the selected rotation matrix and stores their coordinates. */
 void transform_rotated_vertices(void *transform_data) {
     VertexTransformRequest *transform = transform_data;
-    union {
-        s16 rotation_matrix[9];
-        struct {
-            s8 pad1[0x14];
-            s32 input_0;
-            s32 input_1;
-            s32 input_2;
-            s32 output_x;
-            s32 output_y;
-            s32 output_z;
-        } s;
+    struct {
+        MATRIX matrix;
+        s32 output_x;
+        s32 output_y;
+        s32 output_z;
     } scratch;
     s32 column_index;
     s16 *matrix_row;
@@ -730,18 +724,18 @@ void transform_rotated_vertices(void *transform_data) {
     void *output_coordinates;
 
     PushMatrix();
-    scratch.s.input_0 = transform->translation.vx;
-    scratch.s.input_1 = transform->translation.vy;
-    scratch.s.input_2 = transform->translation.vz;
-    SetTransMatrix(scratch.rotation_matrix);
+    scratch.matrix.t[0] = transform->translation.vx;
+    scratch.matrix.t[1] = transform->translation.vy;
+    scratch.matrix.t[2] = transform->translation.vz;
+    SetTransMatrix(&scratch.matrix);
     if (transform->rotation_mode == 0) {
-        RotMatrix(&transform->rotation.vx, scratch.rotation_matrix);
+        RotMatrix(&transform->rotation.vx, &scratch.matrix);
     } else {
         index = 2;
         if (transform->rotation_mode != 0x8000) {
             last_column_index = index;
             diagonal_value = 0x1000;
-            matrix_row = scratch.rotation_matrix + 6;
+            matrix_row = scratch.matrix.m[2];
             do {
                 column_index = last_column_index;
                 row_start = matrix_row;
@@ -758,32 +752,32 @@ void transform_rotated_vertices(void *transform_data) {
                 matrix_row -= 3;
             } while (index >= 0);
             if (transform->rotation_mode == 1) {
-                RotMatrixX(transform->rotation.vx, scratch.rotation_matrix, diagonal_value, last_column_index);
-                RotMatrixY(transform->rotation.vy, scratch.rotation_matrix);
-                RotMatrixZ(transform->rotation.vz, scratch.rotation_matrix);
+                RotMatrixX(transform->rotation.vx, &scratch.matrix, diagonal_value, last_column_index);
+                RotMatrixY(transform->rotation.vy, &scratch.matrix);
+                RotMatrixZ(transform->rotation.vz, &scratch.matrix);
             }
         }
     }
-    SetRotMatrix(scratch.rotation_matrix);
+    SetRotMatrix(&scratch.matrix);
     index = 0;
     if (transform->count > 0) {
-        output_coordinates = &scratch.s.output_x;
+        output_coordinates = &scratch.output_x;
         do {
             vertex_byte_offset = index * sizeof(SVECTOR);
             source_vertices = transform->source;
             RotTrans(&source_vertices[index], output_coordinates, &column_index);
             vertex = transform->destination;
-            vertex[index].vx = scratch.s.output_x;
+            vertex[index].vx = scratch.output_x;
             vertex = transform->destination;
-            vertex[index].vy = scratch.s.output_y;
+            vertex[index].vy = scratch.output_y;
             /* The Z store reuses the byte offset computed before RotTrans. */
             vertex_byte_offset = (s32)transform->destination + vertex_byte_offset;
-            *(u16 *) (vertex_byte_offset + 4) = scratch.s.output_z;
+            *(u16 *) (vertex_byte_offset + 4) = scratch.output_z;
             index++;
             if (index >= transform->count) {
                 break;
             }
-            output_coordinates = &scratch.s.output_x;
+            output_coordinates = &scratch.output_x;
         } while (1);
     }
     PopMatrix();

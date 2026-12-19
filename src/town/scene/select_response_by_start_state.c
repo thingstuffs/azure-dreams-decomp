@@ -6,7 +6,7 @@
 
 
 // Dispatches a value and code with state-selected data, setting the state for codes other than 0x2D.
-s32 select_response_by_start_state(TownObjectSet *value, s32 unused, s32 code) {
+void *select_response_by_start_state(TownObjectSet *value, s32 unused, s32 code) {
     void *selectedData;
 
     if (scene_dispatch_started != 0) {

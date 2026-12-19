@@ -26,5 +26,9 @@ scan. To extend coverage, regenerate the decoded table with the script decoder
 and loader map, resolve new callees against their loading images, then run the
 same check. Preserve unresolved cases with evidence; do not suppress confirmed
 void returns. The decoder and runtime state captures are separate inputs and
-are not supplied by this fixture. The 68 holds are 28 ambiguous native sites,
-22 sites without a native body and 18 unresolved service polls.
+are not supplied by this fixture. Identity names follow the current definition
+at the entry of each row's home, and a town site whose scene image is pinned by
+the scene loader resolves to that image's own entry, never to another image's
+function at the same address. The 24 holds are 6 ambiguous native sites (one
+dungeon address whose loading bank is inferred, not pinned) and 18 unresolved
+service polls.
