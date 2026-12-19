@@ -11,6 +11,6 @@ void store_entry_and_set_frame(unsigned char *frames, struct TownPlayerRecord *r
 void set_sprite_frame_by_view_angle(unsigned char *sourceBytes, int selection, struct SpriteFrameState *sprite);
 
 void initialize_actor_movement_interaction_action(struct TownPlayerRecord *record, struct ObjectPosition *unused, struct SpriteFrameState *sprite);
-void initialize_threshold_interaction_object(struct TownPlayerRecord *record, void *unused, struct SpriteFrameState *sprite);
+void initialize_threshold_interaction_object(struct TownPlayerRecord *record, struct ObjectPosition *unused, struct SpriteFrameState *sprite);
 
 #endif

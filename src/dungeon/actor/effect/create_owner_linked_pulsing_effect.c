@@ -15,9 +15,9 @@ struct ObjectNodeHeader;
 #include "dungeon/actor/effect.h"
 #include "dungeon/actor.h"
 #include "dungeon/level.h"
+#include "dungeon/actor/spell_resource_ids_g01008.h"
 
 extern M2C_UNK pulsing_effect_sprite_source;
-extern u8 active_spell_parameters[];
 
 /* Create and register an object using the spawn position, source state, and owner. */
 void *create_owner_linked_pulsing_effect(ObjectPosition *spawn_pos_arg, ActorRecord *source_state, void *owner_arg) {

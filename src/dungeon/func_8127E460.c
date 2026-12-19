@@ -1,4 +1,4 @@
-/* Relink of matched dungeon/reset_and_release_beldo_effect_slots at file 0x1274460; imports and data use paired retail relocations. */
+/* Variant of reset_and_release_beldo_effect_slots (dungeon/func_81254460, file 0x1274460) in the stale Beldo bank: it reads offset 0x397C of the fixed page 0x800E0000 where the home reads 0x3D7C; every other difference is a relocation to the stale-bank data. */
 #include "common.h"
 #include "dungeon/stale_bank_imports.h"
 #include "shared/game_state.h"
@@ -22,7 +22,7 @@ typedef struct ActiveState {
 /* Resets state and processes occupied entries in the two-slot object table. */
 #include "dungeon.h"
 
-void reset_state_occupied_entries(void) {
+void reset_and_release_beldo_effect_slots_variant(void) {
     s16 slot_index;
     s16 next_slot;
     s32 object_addr;

@@ -100341,7 +100341,7 @@
       ]
     },
     {
-      "source": "src/dungeon/func_80F908F4.c",
+      "source": "src/dungeon/monster/zu/update_zu_movement.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -100651,7 +100651,7 @@
       ]
     },
     {
-      "source": "src/dungeon/func_80F908F4.c",
+      "source": "src/dungeon/monster/zu/update_zu_movement.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -100961,7 +100961,7 @@
       ]
     },
     {
-      "source": "src/dungeon/func_80F908F4.c",
+      "source": "src/dungeon/monster/zu/update_zu_movement.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -101271,7 +101271,7 @@
       ]
     },
     {
-      "source": "src/dungeon/func_80F908F4.c",
+      "source": "src/dungeon/monster/zu/update_zu_movement.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -101581,7 +101581,7 @@
       ]
     },
     {
-      "source": "src/dungeon/func_80F908F4.c",
+      "source": "src/dungeon/monster/zu/update_zu_movement.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -101891,7 +101891,7 @@
       ]
     },
     {
-      "source": "src/dungeon/func_80F908F4.c",
+      "source": "src/dungeon/monster/zu/update_zu_movement.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""

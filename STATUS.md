@@ -2,7 +2,7 @@
 
 **Azure Dreams (PlayStation, NTSC-U `SLUS-006.14`) rebuilt as readable C that compiles to the retail game's exact bytes.** This page is generated from the ledger by `tools/status.py`; every figure is computed, none is typed in.
 
-Generated 2026-12-19T11:37:22Z. Baseline: first-pass text frozen 2026-09-07.
+Generated 2026-12-19T14:43:48Z. Baseline: first-pass text frozen 2026-09-07.
 
 
 ## At a glance
@@ -95,7 +95,7 @@ Defects still present in the current tree (files = source files, bytes = image b
 | do{}while(0) scheduling barrier | 18 | 146,736 | 1.8% |
 | fake dependency x=(e)+a;x-=a / arg+v-v | 1 | 408 | 0.0% |
 | local address-named struct | 177 | 245,248 | 3.0% |
-| clean shape | 7,873 | 7,918,680 | 95.6% |
+| clean shape | 7,872 | 7,918,680 | 95.6% |
 
 <details><summary>pinned first-pass text vs current tree, every defect</summary>
 
@@ -116,7 +116,7 @@ Defects still present in the current tree (files = source files, bytes = image b
 | do{}while(0) scheduling barrier (scaffolding, pure C) | 227 | 156,008 | 1.9% | 18 | 146,736 | 1.8% |
 | fake dependency x=(e)+a;x-=a / arg+v-v (scaffolding, pure C) | 1 | 408 | 0.0% | 1 | 408 | 0.0% |
 | local address-named struct | 633 | 346,824 | 4.2% | 177 | 245,248 | 3.0% |
-| clean shape (none of boiler/M2C_FIELD/pins/goto/m2c names) | 630 | 154,292 | 1.9% | 7873 | 7,918,680 | 95.6% |
+| clean shape (none of boiler/M2C_FIELD/pins/goto/m2c names) | 630 | 154,292 | 1.9% | 7872 | 7,918,680 | 95.6% |
 
 </details>
 
@@ -125,7 +125,7 @@ Pin sites now: 0 in 0 rows; none left.  At the pin: 25,916; REG 12,815, KEEP 6,9
 
 ## Image proof
 
-`make check`: 1494/1494 images exact; 8321 overlay recipes checked. L4/L5 use current image proof and registered module shared headers. Module certificates are retired from this rule.
+`make check`: 1494/1494 images exact; 8326 overlay recipes checked. L4/L5 use current image proof and registered module shared headers. Module certificates are retired from this rule.
 
 
 

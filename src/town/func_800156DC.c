@@ -1,4 +1,4 @@
-/* Relink of matched town/func_800B1C0C; one recorded literal variant; all other changed words are paired relocations. */
+/* Variant of set_item_menu_entry_coordinates (town/func_800B1C0C): the same body, but it reads the selected position at +0x24 where the home reads +0x18; every other difference is a relocation. */
 #include "common.h"
 #include "shared/item_menu.h"
 #include "town.h"
@@ -12,7 +12,7 @@ typedef struct ItemMenuStatePosition24View {
 
 /* Places the selection cursor pair (parts 4 and 5) on the entry chosen by the last decimal digit
  * of the selected position: two columns of five rows. */
-void place_item_menu_cursor_parts(ItemMenuObject *object) {
+void set_item_menu_entry_coordinates_variant(ItemMenuObject *object) {
     s32 slot;
     s32 column;
 

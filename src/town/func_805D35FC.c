@@ -1,6 +1,7 @@
 #include "common.h"
+#include "town/scene/script_hooks.h"
 #include "town.h"
 
 /* Returns without doing any work. */
-void func_805D35FC(void) {
+void noop_scene_script_call_b(void) {
 }

@@ -169,6 +169,14 @@
       "size": 56
     },
     {
+      "row": "dungeon/func_80F8A8F4",
+      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "home": "dungeon/func_80F8A8F4",
+      "foff": "0xFAA8F4",
+      "vma": "0x801740f4",
+      "size": 364
+    },
+    {
       "row": "dungeon/func_80F8AE88",
       "home": "dungeon/func_80F90E88",
       "tu": "src/dungeon/monster/zu/entry_transform_rotated_vertices.c",

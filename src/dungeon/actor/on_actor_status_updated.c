@@ -2,6 +2,6 @@
 #include "dungeon/actor.h"
 
 /* Three registered JAL consumers pass an actor and discard the result. */
-void on_actor_status_updated(void *actor)
+void on_actor_status_updated(ActorRecord *actor)
 {
 }

@@ -806,7 +806,7 @@ s32 check_enabled_neighbor_height(s32 world_x, s32 world_y, s16 world_z, u32 dir
 }
 
 /* Checks whether the current and offset tile centers both yield values above 0x200. */
-s16 check_adjacent_tile_height_clearance(u16 x, u16 y, s32 z, void *skip_check) {
+s16 check_adjacent_tile_height_clearance(u16 x, u16 y, s32 z, ActorRecord *skip_check) {
     s16 probe_result;
     s16 center_result;
     s32 center_delta;

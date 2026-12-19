@@ -16,6 +16,7 @@
 #include "shared/dungeon_floor.h"
 #include "shared/dungeon_particle_template.h"
 #include "shared/dungeon_trail_views.h"
+#include "shared/dungeon_moving_views.h"
 #include "shared/entity.h"
 #include "shared/entity_action_selectors.h"
 #include "shared/sprite_source.h"
@@ -76,7 +77,7 @@ extern u8 familiar_defeat_text[ ];
 extern u8 familiar_save_alt_frames[ ];
 extern u8 familiar_save_frames[ ];
 extern u8 familiar_save_restore_frames[ ];
-extern u8 particle_target_height[ ];
+extern MovingHeight particle_target_height[];
 extern u8 pending_player_damage_kind;
 extern u8 player_attack_frames[ ];
 extern u8 player_attack_start_frames[ ];
@@ -118,7 +119,7 @@ extern s32 selected_item_action_alias;
 
 extern u16 actor_direction_dispatch_key;
 extern s16 beldo_camera_position[ 4 ];
-extern s16 beldo_camera_rotation[ 4 ];
+extern struct CameraRotationTarget beldo_camera_rotation;
 #include "dungeon/monster/beldo_large_frames.h"
 extern s16 beldo_script_timer;
 extern u8 encounter_transition_pool_script[ ];
@@ -132,7 +133,7 @@ extern u8 nyuel_effect_load_done[ ];
 extern u32 nyuel_image_commands;
 extern u8 nyuel_image_load_done[ ];
 extern u8 picket_frame_set_8[ ];
-extern u8 species_base_stats[ ];
+extern MonsterInitialStats species_base_stats[];
 extern char stack_split_text[ ];
 extern u8 status_name_separator[ 12 ];
 extern u8 unicorn_effect_load_done[ ];
@@ -214,13 +215,9 @@ typedef struct {
 
 extern ActorDirectionStep actor_direction_step_pairs[];
 
-/* Eight signed x/y steps at 0x8017610C, selected by the glacier actor's facing. */
-typedef struct {
-    s16 x;
-    s16 y;
-} GlacierDirectionOffset;
+/* Eight signed x/y steps at 0x8017610C, selected by the glacier actor's facing (the same direction-step record). */
 
-extern GlacierDirectionOffset glacier_direction_offsets[];
+extern ActorDirectionStep glacier_direction_offsets[];
 
 /* Eight-byte species record: growth rates followed by action flags. */
 typedef struct SpeciesGrowthEntry {

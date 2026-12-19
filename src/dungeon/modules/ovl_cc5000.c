@@ -1682,7 +1682,7 @@ void spin_and_fade_gray_sprite_slot_d(TimedPrimitiveFade *effect, s32 unused, Sp
 }
 
 /* Creates a randomly rotated gray sprite with the requested scale and a five-update fade. */
-void create_gray_fading_sprite_slot_d(void *unused_context, ObjectPosition *source_pos, SpriteFrameState *unused_value, s16 scale)
+void create_gray_fading_sprite_slot_d(RadialBandSegment *unused_context, ObjectPosition *source_pos, SpriteFrameState *unused_value, s16 scale)
 {
     ObjectNodeHeader *effect;
     TimedPrimitiveFade *effect_part;
@@ -1839,7 +1839,7 @@ void draw_shaded_effect_quad_slot_d(RadialBandSegment *quad, ObjectPosition *pos
 }
 
 /* Draws each effect in the linked list using its position and color records. */
-s32 draw_linked_effect_quads_slot_d(void *point, ObjectPosition *position, SpriteFrameState *color) {
+s32 draw_linked_effect_quads_slot_d(RadialBandSegment *point, ObjectPosition *position, SpriteFrameState *color) {
  ObjectNodeHeader *next;
  for (;;) {
   draw_shaded_effect_quad_slot_d(point,position,color,0);
@@ -2306,7 +2306,7 @@ void update_block_replacement_slot_d(ActorRecord *state, ObjectPosition *positio
         if ((effect_type << 0x10) < 0) {
             effect_index = rand() % 3;
         }
-        effect_data = (*((s32 *)&block_slot_d_replacement_effect_offsets + (s16) effect_index) + (u8 *)&dungeon_resource_buffer);
+        effect_data = (block_slot_d_replacement_effect_offsets[(s16) effect_index] + dungeon_resource_buffer);
         select_record_entry_and_value(effect_sprite, effect_data, 0);
         entity->flags = (u16) (entity->flags | 0x80);
         state->action_timer = 0U;

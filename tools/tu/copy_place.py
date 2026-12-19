@@ -698,7 +698,7 @@ def apply_plan(plan, root=ROOT, check=False):
             if de["home"] != d["old_home"]:
                 log.append((d["row"], "rehome", "refused:dependent home is %s" % de["home"])); continue
             dw = dict(row=d["row"], tu=hrel, home=home, foff=_fmt_hex(de["foff"]), vma=_fmt_hex(de["vma"]), size=de["size"],
-                      bindings=d["bindings"], evidence="opus_place1: re-homed from relinked copy %s onto %s; "
+                      bindings=d["bindings"], evidence="placement: re-homed from relinked copy %s onto %s; "
                       "tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)" % (rid, home))
             if not dw["bindings"]:
                 dw.pop("bindings")
@@ -714,7 +714,7 @@ def apply_plan(plan, root=ROOT, check=False):
                     bindings=rec.get("bindings") or {})
         if not want["bindings"]:
             want.pop("bindings")
-        want["evidence"] = rec.get("evidence") or ("opus_place1: relinked copy -> placement; home object == copy "
+        want["evidence"] = rec.get("evidence") or ("placement: relinked copy -> placement; home object == copy "
                                                    "object outside relocation fields, relocation map derived by "
                                                    "tools/tu/copy_place.py derive; window gate MATCH")
         if e is None:
@@ -748,7 +748,7 @@ def apply_plan(plan, root=ROOT, check=False):
                 log.append((rid, "copy_file", "done"))
                 if rid not in retired:
                     new_retire.append(dict(id=rid, path=rec["copy_file"], sha256=sha, home=home,
-                                           batch="LL4-opus_place1"))
+                                           batch="LL4-place1"))
         else:
             log.append((rid, "copy_file", "already"))
         # (4) layout record
@@ -901,7 +901,7 @@ def revert(rows, base, root=ROOT):
     have = {x["id"] for x in layout}
     retired = jl(root / "ledger/raw_retired.jsonl")
     for r in sorted(rows):
-        rec = [x for x in retired if x.get("id") == r and x.get("batch") == "LL4-opus_place1"]
+        rec = [x for x in retired if x.get("id") == r and x.get("batch") == "LL4-place1"]
         for x in rec:
             data = show(x["path"])
             if data is not None:
@@ -914,7 +914,7 @@ def revert(rows, base, root=ROOT):
     order = {x: i for i, x in enumerate(lay_base)}
     layout.sort(key=lambda x: order.get(x["id"], 1 << 30))
     atomic_io.write_text(root / "ledger/layout.jsonl", "".join(json.dumps(x, separators=(",", ":")) + "\n" for x in layout))
-    keep = [x for x in retired if not (x.get("id") in rows and x.get("batch") == "LL4-opus_place1")]
+    keep = [x for x in retired if not (x.get("id") in rows and x.get("batch") == "LL4-place1")]
     atomic_io.write_text(root / "ledger/raw_retired.jsonl", "".join(json.dumps(x, separators=(",", ":")) + "\n" for x in keep))
     # relink allowlist lines of restored files
     allow_base = (show("config/lint/relink_text.allow") or b"").decode().splitlines()

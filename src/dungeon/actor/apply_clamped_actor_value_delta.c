@@ -4,8 +4,8 @@
 #include "dungeon/actor.h"
 
 /* Apply and clear the value delta, clamping the result to the byte range and state limit. */
-void apply_clamped_actor_value_delta(void *entity) {
-    ActorRecord *state = (ActorRecord *)entity;
+void apply_clamped_actor_value_delta(ActorRecord *entity) {
+    ActorRecord *state = entity;
     s32 value;
 
     if ((state->hp_delta < 0) && ((get_entity_effect_value(entity, STATUS_DAMAGE_GUARD) << 16) != 0)) {

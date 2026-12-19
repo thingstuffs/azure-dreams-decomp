@@ -39,7 +39,7 @@ void *create_moving_fading_particle(ObjectPosition *origin, s16 angle, s16 radiu
         positions->y.w.i = (s16) (((u16)(origin->y.w.i)) + ((s32) (rsin(angle) * radius) >> 0xF));
         height = ((u16)(origin->z.w.i)) + ((s32) (height_offset << 0x10) >> 0x13);
         positions->z.w.i = height;
-        limit = ((MovingHeight *)particle_target_height)->target_height;
+        limit = particle_target_height->target_height;
         if (limit < height) {
             positions->z.w.i = limit;
         }

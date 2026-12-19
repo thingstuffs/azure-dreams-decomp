@@ -19,9 +19,9 @@ void begin_block_hop_slot_f(ActorRecord *state, ObjectPosition *unused_position,
 void finish_block_tile_move_slot_f(struct ActorRecord *state_arg,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
 void update_block_spell_slot_f(struct ActorRecord *work, struct ObjectPosition *position, struct SpriteFrameState *entity,
     struct ActorRecord *actor);
-void create_gray_fading_sprite_slot_f(void *unused_context, struct ObjectPosition *source_pos, struct SpriteFrameState *unused_value, s16 scale);
+void create_gray_fading_sprite_slot_f(struct RadialBandSegment *unused_context, struct ObjectPosition *source_pos, struct SpriteFrameState *unused_value, s16 scale);
 void draw_shaded_effect_quad_slot_f(struct RadialBandSegment *quad, struct ObjectPosition *position, SpriteFrameState *render_info, s16 depth_bias);
-s32 draw_linked_effect_quads_slot_f(void *point, struct ObjectPosition *position, SpriteFrameState *color);
+s32 draw_linked_effect_quads_slot_f(struct RadialBandSegment *point, struct ObjectPosition *position, SpriteFrameState *color);
 void update_flashing_effect_segment_slot_f(struct RadialBandSegment *effect, ObjectPosition *position, struct SpriteFrameState *effect_param);
 void create_segmented_effect_rings_slot_f(ActorRecord *actor, struct ObjectPosition *origin, SpriteFrameState *entity);
 void begin_block_action_23_slot_f(ActorRecord *state, ObjectPosition *unused_position, SpriteFrameState *unused_render_state, ActorRecord *entity);

@@ -34,9 +34,6 @@ void advance_actor_along_path_points(ActorRecord *body, s32 unused, SpriteFrameS
 struct MenuTableSetup;
 void initialize_nine_entry_links(struct MenuTableSetup *setup, s32 enable_flag);
 
-/* func_80F908F4.c */
-#include "dungeon/actor/hit_reaction_slot_f.h"
-
 /* func_80F90A60.c */
 #include "dungeon/actor/timed_visual_slot_f.h"
 
@@ -44,7 +41,7 @@ void initialize_nine_entry_links(struct MenuTableSetup *setup, s32 enable_flag);
 void restore_bank_actor_callback(struct PairAction *actor, ObjectPosition *motion, SpriteFrameState *sprite, struct ActorRecord *entity);
 
 /* func_8127E460.c */
-void reset_state_occupied_entries(void);
+void reset_and_release_beldo_effect_slots_variant(void);
 
 /* func_81328A1C.c */
 #include "dungeon/system/reserved_hook.h"

@@ -319,7 +319,7 @@ extern u8 cb9000_frame_set_1[];
 extern u8 cb9000_status_frames[];
 extern s32 block_slot_f_image_commands;
 extern s16 block_slot_f_linked_effect_initial_state;
-extern u8 block_slot_f_replacement_effect_offsets[];
+extern s32 block_slot_f_replacement_effect_offsets[];
 extern SpritePartTexture block_slot_f_gray_sprite_source;
 extern u8 block_slot_f_ring_segment_source[12];
 extern ActorActionHandler block_slot_f_callbacks[];

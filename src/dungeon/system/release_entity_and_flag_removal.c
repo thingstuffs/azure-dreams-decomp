@@ -3,10 +3,8 @@
 #include "common.h"
 #include "dungeon/menu/state.h"
 #include "shared/object_node.h"
+#include "dungeon/system.h"
 
-typedef s32 (*Func)(s32, s32);
-
-extern Func release_entity_mode_callbacks[];
 extern struct { s32 v; s32 pad[2]; } D_800814A0;
 
 /* Process an entity and set entity and global flags when the mode or callback permits. */

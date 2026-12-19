@@ -29,7 +29,7 @@ void create_facing_offset_object(ActorRecord *owner, ObjectPosition *position, S
 
     allocated = allocate_flagged_object_node(0x212);
     if (allocated != 0) {
-        GlacierDirectionOffset *direction_offset;
+        ActorDirectionStep *direction_offset;
 
         block = NODE_BODY(allocated);
         block->owner = owner;

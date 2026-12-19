@@ -33,7 +33,7 @@ void initialize_threshold_interaction_action(TownPlayerRecord *record, ObjectPos
 }
 
 /* Selects D_800D00C0, installs update_countdown_and_fallback, and sets the action count to 6. */
-void initialize_action_object_type_six(TownPlayerRecord *record, void *ptr, SpriteFrameState *sprite) {
+void initialize_action_object_type_six(TownPlayerRecord *record, ObjectPosition *ptr, SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(D_800D00C0, record, sprite);
     record->action_callback = update_countdown_and_fallback;
     record->timer = 6;
@@ -117,7 +117,7 @@ void initialize_input_driven_scene_object(TownPlayerRecord *record, ObjectPositi
 }
 
 /* Selects D_800D0148 and installs update_threshold_object_with_interaction. */
-void initialize_threshold_interaction_object(TownPlayerRecord *record, void *unused, SpriteFrameState *context) {
+void initialize_threshold_interaction_object(TownPlayerRecord *record, ObjectPosition *unused, SpriteFrameState *context) {
     dispatch_selected_entry_if_nonzero(threshold_interaction_entries, record, context);
     record->action_callback = update_threshold_object_with_interaction;
 }

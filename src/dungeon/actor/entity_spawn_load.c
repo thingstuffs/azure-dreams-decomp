@@ -14,6 +14,7 @@
 #include "slus.h"
 #include "dungeon/level.h"
 #include "engine/texture.h"
+#include "engine/util.h"
 
 /* Tries random free room tiles, then scans the floor, falling back to valid input coordinates or (1, 1). */
 s32 select_dungeon_spawn_tile(u8 *x_out, u8 *y_out)
@@ -81,7 +82,7 @@ s32 select_dungeon_spawn_tile(u8 *x_out, u8 *y_out)
 enum { LOAD_PHASE_OFFSET = -0x30A2, LOAD_PHASE_INDEX = LOAD_PHASE_OFFSET / 2 };
 
 /* Advances staged entity loading and replaces the entity while transferring its state. */
-ActorRecord *advance_staged_entity_load(void *unused, ActorRecord *entity)
+ActorRecord *advance_staged_entity_load(SpriteFrameState *unused, ActorRecord *entity)
 {
     DungeonGlobalStatus *status = &g_dungeon_status;
     s32 count = (s16)status->activity_counts.parts.pending_action_count;

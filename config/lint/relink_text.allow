@@ -1,5 +1,2 @@
 # relink_lint ratchet (tools/relink_lint.py): files still carrying relink text. Only ever shrinks.
-src/dungeon/func_80F908F4.c	relink
 src/dungeon/func_80F90A60.c	define,relink
-src/dungeon/func_8127E460.c	relink
-src/town/func_800156DC.c	relink

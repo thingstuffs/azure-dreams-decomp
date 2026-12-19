@@ -32,7 +32,7 @@ extern void update_actor_interaction_actions(struct TownPlayerRecord *self_arg, 
 void initialize_action_object_type_three(struct TownPlayerRecord *record, void *ptr, struct SpriteFrameState *sprite);
 void initialize_actor_action_state(struct TownPlayerRecord *record, ObjectPosition *position, struct SpriteFrameState *sprite);
 void initialize_threshold_interaction_action(struct TownPlayerRecord *record, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
-void initialize_action_object_type_six(struct TownPlayerRecord *record, void *ptr, struct SpriteFrameState *sprite);
+void initialize_action_object_type_six(struct TownPlayerRecord *record, ObjectPosition *ptr, struct SpriteFrameState *sprite);
 void initialize_action_object(struct TownPlayerRecord *record, ObjectPosition *ptr, struct SpriteFrameState *sprite);
 void initialize_movement_actions(struct TownPlayerRecord *record, s32 setup_arg, struct SpriteFrameState *sprite, s32 setup_extra);
 void initialize_action_object_and_play_sound(struct TownPlayerRecord *record, ObjectPosition *unused_position, struct SpriteFrameState *sprite);

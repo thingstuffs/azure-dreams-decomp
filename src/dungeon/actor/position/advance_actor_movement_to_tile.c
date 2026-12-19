@@ -15,7 +15,7 @@ extern u8 actor_motion_resume_address;
 
 
 /* Updates the actor and entity counter, then advances the entity or sets its callback. */
-void advance_actor_movement_to_tile(ActorRecord *entity_ptr, void *input_arg_1, void *input_arg_2, ActorRecord *actor_ptr)
+void advance_actor_movement_to_tile(ActorRecord *entity_ptr, ObjectPosition *input_arg_1, void *input_arg_2, ActorRecord *actor_ptr)
 {
     ObjectPosition *update_arg_1 = input_arg_1;
     void *update_arg_2 = input_arg_2;

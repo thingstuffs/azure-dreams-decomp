@@ -56,8 +56,8 @@
     "ledger/containers.jsonl": "cf4aad759e95ab9ad808ccfbb5dad565d8affd85ae14e991695c049aeb195cb5",
     "ledger/instance_load_regions.jsonl": "571e3b1c62a98ce70a6660682be694461e88c407c786d98cbce3379d7b31aae3",
     "ledger/layout.jsonl": "4d41cf316853b3bcef80d59701aec23bb60606b550a8d19bab732ec669a1a5ac",
-    "ledger/layout_inline.jsonl": "d31b892813e7bd719a75e7dc89015286569c00dd4b5a177c944c26b17e053c48",
-    "ledger/rows.jsonl": "f5afdd67e9ee914a602327dfe6c13ee11803f7e89b4104b1cedb6cdd50d310c2",
+    "ledger/layout_inline.jsonl": "7dcb9478d530397c88d84d37298ec08a9e5b978b7fc2dd6e59d1539d0339aa49",
+    "ledger/rows.jsonl": "342e80aa79eeabe16f18a884e2a64c09db3cb6597495898e27fe30c6823afc7d",
     "ledger/splits/slus.jsonl": "223b4e507d700e4c5d6052b159a39274473b6e94d4005bbd99797179716e1fd5"
   },
   "schema": "azure-clean.link-graph.v1",
@@ -70,18 +70,18 @@
       },
       {
         "path": "entries.001.jsonl",
-        "records": 5374,
-        "sha256": "d106c0ceb44f3e2b3c3dfb15dc99df08b8546191ed913f9458c0fffb0e10360c"
+        "records": 5378,
+        "sha256": "850d172943373ccdb29df5249a8de3b1a36ad1b035b9416b354df813d7713edf"
       },
       {
         "path": "entries.002.jsonl",
         "records": 5383,
-        "sha256": "60c58e8b5effe9a2c9c5e43b663257412d84ec486ccbabea595e8ed4b881961b"
+        "sha256": "93ad3de02d02f8178e0c8fc0308b15b16cbf3436c244a76b1e89d1e6d5a6299c"
       },
       {
         "path": "entries.003.jsonl",
-        "records": 1198,
-        "sha256": "950fc7ac2fdff207b598890adaafc4fb883d5153550913dda77c9b21d3118452"
+        "records": 1195,
+        "sha256": "60b667f2adcb8467d816a5e7aae99d2c1d8cb6d752a7979232a0ef7fb909beb9"
       }
     ],
     "files": [
@@ -102,24 +102,24 @@
       {
         "path": "tus.000.jsonl",
         "records": 6557,
-        "sha256": "f8f9e1f69c545b0f3646a42344a3a59ec308651e0aa491a160e7562b1a7da25e"
+        "sha256": "42b508273859966c0f20986b2846f3e0616a0add6f0938e71e85017995482319"
       },
       {
         "path": "tus.001.jsonl",
-        "records": 1883,
-        "sha256": "91c3711fdbfc4b5a356314287231a6e84439faaa1f4248e0e292a79964c0c02f"
+        "records": 1882,
+        "sha256": "338f12f2a34140273cf3cc8c4863a934d6e3f54bf9dbaab79f6912bde37fe0b5"
       }
     ],
     "views": [
       {
         "path": "views.000.jsonl",
-        "records": 732,
-        "sha256": "17fef2840651cc10c67aac8c7baa994cf2cbc3d1d54a9e2d9397bfc98f1ecc84"
+        "records": 733,
+        "sha256": "2e91fcb749c8b50281d58975063fc2099bbba2a69bebaea26dfbb635423936a2"
       },
       {
         "path": "views.001.jsonl",
-        "records": 716,
-        "sha256": "685bcc21ab9cb21f33bfaf38ef2f6f9ab22a0229d984153f889f3787b88664b7"
+        "records": 715,
+        "sha256": "98b7c9d039b892d235bbb66b908c9a6e48c423da3c12f518fd9350efd4293f17"
       }
     ]
   }

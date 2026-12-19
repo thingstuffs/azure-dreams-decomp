@@ -240,7 +240,7 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
                 next_state = self->spell.phase + 1;
                 height = target->ground_height;
                 self->spell.phase = next_state;
-                ((MovingHeight *)particle_target_height)->target_height = height;
+                particle_target_height->target_height = height;
                 break;
             }
         }

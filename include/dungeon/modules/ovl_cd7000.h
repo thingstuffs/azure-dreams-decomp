@@ -18,9 +18,9 @@ void update_block_attack_slot_a(ActorRecord *action, struct ObjectPosition *moti
 void update_block_spell_slot_a(struct ActorRecord *work, struct ObjectPosition *position, struct SpriteFrameState *entity,
     struct ActorRecord *actor);
 void spin_and_fade_gray_sprite_slot_a(TimedPrimitiveFade *effect, s32 unused, SpriteFrameState *sprite);
-void create_gray_fading_sprite_slot_a(void *unused_context, struct ObjectPosition *source_pos, s32 unused_value, s16 scale);
+void create_gray_fading_sprite_slot_a(struct RadialBandSegment *unused_context, struct ObjectPosition *source_pos, s32 unused_value, s16 scale);
 void draw_shaded_effect_quad_slot_a(struct RadialBandSegment *quad, struct ObjectPosition *position, SpriteFrameState *render_info, s16 depth_bias);
-s32 draw_linked_effect_quads_slot_a(void *point, struct ObjectPosition *position, SpriteFrameState *color);
+s32 draw_linked_effect_quads_slot_a(struct RadialBandSegment *point, struct ObjectPosition *position, SpriteFrameState *color);
 void update_flashing_effect_segment_slot_a(struct RadialBandSegment *effect, ObjectPosition *position, s32 effect_param);
 void create_segmented_effect_rings_slot_a(ActorRecord *actor, struct ObjectPosition *origin, SpriteFrameState *entity);
 void restore_scene_tint_slot_a(MonsterTintTransition *task, ObjectPosition *context, SpriteFrameState *input);

@@ -313,7 +313,7 @@ extern u8 cd7000_frame_set_1[];
 extern u8 cd7000_status_frames[];
 extern s32 block_slot_a_image_commands;
 extern s16 block_slot_a_linked_effect_initial_state;
-extern u8 block_slot_a_replacement_effect_offsets[];
+extern s32 block_slot_a_replacement_effect_offsets[];
 extern SpritePartTexture block_slot_a_gray_sprite_source;
 extern u8 block_slot_a_ring_segment_source[12];
 extern ActorActionHandler block_slot_a_callbacks[];

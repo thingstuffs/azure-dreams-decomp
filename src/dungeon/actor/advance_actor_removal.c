@@ -33,8 +33,6 @@ struct DungeonItemEntry;
 struct Entity;
 
 
-extern M2C_UNK summoned_creature_removed_message;
-extern M2C_UNK egg_bomb_monster_removed_message;
 extern void *familiar_record_slots[];
 
 /* Advance actor removal, updating its visual effects and clearing its references. */
@@ -153,12 +151,12 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
         state_or_type = actor->town_monster_slot;
         if (state_or_type == 0xFF) {
             state4_result = append_entity_display_text(actor, event_arg);
-            state4_event = &summoned_creature_removed_message;
+            state4_event = summoned_creature_removed_message;
             clear_byte_and_advance(expand_text_control_codes(state4_event, state4_result));
             display_text_with_fullwidth_adjustment(event_source);
         } else if (state_or_type == 0xFE) {
             state4_result = append_entity_display_text(actor, event_arg);
-            state4_event = &egg_bomb_monster_removed_message;
+            state4_event = egg_bomb_monster_removed_message;
             clear_byte_and_advance(expand_text_control_codes(state4_event, state4_result));
             display_text_with_fullwidth_adjustment(event_source);
         } else {

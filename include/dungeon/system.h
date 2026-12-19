@@ -67,6 +67,9 @@ void apply_poison_damage(ActorRecord *entity, ObjectPosition *effect_pos);
 
 struct ItemViewBody;
 void call_indexed_handler_and_clear(struct ItemViewBody *record);
+struct ObjectNodeHeader;
+extern void (*indexed_record_clear_callbacks[])(struct ObjectNodeHeader *child); /* per child index: notified before the parent callback is cleared */
+extern s32 (*release_entity_mode_callbacks[])(s32 view_context, s32 callback_context); /* per view mode: nonzero lets the entity be flagged for removal */
 s16 count_floor_items_at_tile(s16 first_key, s16 second_key);
 s32 find_slot_by_item_group(struct ActorRecord *entry, s16 target);
 s32 get_random_scaled_value(s16 input_value);

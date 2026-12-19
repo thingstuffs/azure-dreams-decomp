@@ -3,6 +3,7 @@
 #include "slus/town_map_selection_data.h"
 #include "engine/movie.h"
 #include "dungeon/system.h"
+#include "town/map/position.h"
 
 extern u8 town_map_packed_pixels[0x2000];
 

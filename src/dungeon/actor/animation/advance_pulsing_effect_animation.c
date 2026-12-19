@@ -1,6 +1,7 @@
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "common.h"
 #include "shared/object_flags.h"
+#include "shared/object_node.h"
 #include "shared/dungeon_status.h"
 #include "sdk/libgte.h"
 
@@ -59,8 +60,7 @@ void advance_pulsing_effect_animation(State *state, ObjectPosition *position, Sp
             g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count - 1;
             detach_record_and_update_slot_state(object);
             unlink_entity_node(object);
-            /* BYTES: The node's flag halfword is updated through the two bytes before the body pointer. The node header member form changes the generated code. */
-            ((u16 *)object)[-1] = ((u16 *)object)[-1] | NODE_REMOVE;
+            NODE_HEADER(object)->flags = NODE_HEADER(object)->flags | NODE_REMOVE;
             object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
         }
         return;

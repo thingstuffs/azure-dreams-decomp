@@ -3,10 +3,6 @@
 #include "dungeon/menu/state.h"
 #include "dungeon/system.h"
 
-typedef void (*ItemChildHandler)(ObjectNodeHeader *);
-
-extern ItemChildHandler indexed_record_clear_callbacks[ITEM_VIEW_CHILD_COUNT];
-
 /* Notify the selected child, then clear the parent update callback. */
 void call_indexed_handler_and_clear(ItemViewBody *record) {
     s32 handler_index = record->child_index;

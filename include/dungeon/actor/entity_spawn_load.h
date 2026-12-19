@@ -23,7 +23,6 @@
 typedef MonsterFactory SpawnFunc;
 
 extern s32 generate_random_value(void);
-extern s32 func_8003E188();
 extern s32 Control_CD();
 #include "engine/entity.h"
 extern void copy_entity_record();

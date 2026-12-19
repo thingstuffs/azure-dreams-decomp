@@ -315,27 +315,12 @@
     },
     {
       "row": "dungeon/func_80F9C8F4",
-      "tu": "src/dungeon/func_80F908F4.c",
-      "home": "dungeon/func_80F908F4",
+      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "home": "dungeon/func_80F8A8F4",
       "foff": "0xFBC8F4",
-      "vma": "0x801620f4",
+      "vma": "0x801620F4",
       "size": 364,
-      "bindings": {
-        "0x80083460": "0x80083460",
-        "0x800A2BDC": "0x800A2BDC",
-        "0x800A6D30": "0x800A6D30",
-        "0x800A04F0": "0x800A04F0",
-        "0x8016EB0C": "0x80162B0C",
-        "0x80083160": "0x80083160",
-        "0x80047784": "0x80047784",
-        "0x800990FC": "0x800990FC",
-        "0x80099734": "0x80099734",
-        "0x8016A854": "0x8015E854",
-        "0x80099194": "0x80099194",
-        "0x80099290": "0x80099290",
-        "0x800A5720": "0x800A5720"
-      },
-      "evidence": "r124w_dupes1: current complete objects and dependent placements re-paired by tools/tu/copy_place.py; scoped retail proof required"
+      "evidence": "re-homed from relinked copy dungeon/func_80F908F4 onto dungeon/func_80F8A8F4; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
     {
       "row": "dungeon/func_80F9CA60",

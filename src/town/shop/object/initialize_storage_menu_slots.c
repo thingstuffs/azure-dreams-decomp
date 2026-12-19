@@ -22,7 +22,7 @@ void initialize_storage_menu_slots(AlternateStorageOwner *object) {
         object->parts[slot_index]->position->x = (slot_index - 2) << 7;
     }
 
-    place_item_menu_cursor_parts(object);
+    set_item_menu_entry_coordinates_variant(object);
     func_800B2F88(&object->parts[6]);
     arrange_storage_item_columns(&object->parts[16]);
     func_800B331C(object->parts);

@@ -4,6 +4,6 @@
 #include "common.h"
 #include "shared/item_menu.h"
 
-void place_item_menu_cursor_parts(ItemMenuObject *object);
+void set_item_menu_entry_coordinates_variant(ItemMenuObject *object);
 
 #endif

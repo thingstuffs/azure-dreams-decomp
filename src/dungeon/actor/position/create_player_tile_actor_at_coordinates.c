@@ -18,12 +18,10 @@ struct ObjectNodeHeader;
 #include "dungeon/player/object.h"
 
 #include "shared/sprite_source.h"
-
-extern SpriteSourceEntry *salam_tile_actor_frames[8];
+#include "dungeon/actor/position.h"
 
 extern u8 actor_motion_resume_address;
 
-extern const u8 salam_actor_name[11] __attribute__((aligned(4)));
 
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"

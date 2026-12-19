@@ -51,7 +51,7 @@ void update_action_and_check_forward_tile(ActorRecord *actor, ObjectPosition *mo
     SpriteFrameState *sprite;
     ObjectPosition *particle_transform;
     SpriteFrameState *owner;
-    GlacierDirectionOffset *directions;
+    ActorDirectionStep *directions;
     s32 spin_angle;
     s16 spin_timer;
     s16 spin_timer_2;

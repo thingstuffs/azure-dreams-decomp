@@ -57,7 +57,7 @@ void fade_color_toward_half_and_complete(struct PositionedGraphicEffectBody *eff
 s32 try_move_actor_to_valid_position(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
 
 /* dungeon/actor/apply_clamped_actor_value_delta.c */
-void apply_clamped_actor_value_delta(void *entity);
+void apply_clamped_actor_value_delta(ActorRecord *entity);
 
 /* dungeon/actor/process_selected_actor_record.c */
 s32 process_selected_actor_record(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *record);
@@ -72,12 +72,12 @@ s32 select_dungeon_spawn_tile(u8 *x_out, u8 *y_out);
 s32 lookup_definition_pair_value(s16 firstKey, s16 secondKey);
 
 s32 advance_actor_pending_action(ActorRecord *actor_state, ObjectPosition *action, SpriteFrameState *status, ActorRecord *actor);
-ActorRecord *advance_staged_entity_load(void *unused, ActorRecord *entity); /* every path returns null; callers store it as the replacement actor */
+ActorRecord *advance_staged_entity_load(SpriteFrameState *unused, ActorRecord *entity); /* every path returns null; callers store it as the replacement actor */
 void advance_status_timers(ActorRecord *record);
 void begin_actor_display_action(ActorRecord *actor, ObjectPosition *unused, SpriteFrameState *display, u8 *facing_variants);
 void begin_actor_spell_action(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *target, u8 *direction_table, void *next_state);
 s32 cap_pending_actor_value_delta(ActorRecord *entry);
-s16 check_adjacent_tile_height_clearance(u16 x, u16 y, s32 z, void *skip_check);
+s16 check_adjacent_tile_height_clearance(u16 x, u16 y, s32 z, ActorRecord *skip_check);
 s32 check_entity_flag_20000000(struct ActorRecord *entity);
 ActorRecord *choose_best_eligible_entry(SpriteFrameState *owner_arg, ActorRecord *start, s32 score_limit);
 void *create_actor_spell_effect(void *actor, void *record_data, s16 mode, void *context);
@@ -88,7 +88,7 @@ void finish_actor_parent_motion(ActorRecord *owner, ObjectPosition *position, Sp
 s32 has_paralysis_protection(ActorRecord *entity);
 s32 has_sleep_protection(ActorRecord *entity);
 s32 has_item_theft_protection(ActorRecord *entity, ActorRecord *unused_context);
-void on_actor_status_updated(void *actor);
+void on_actor_status_updated(ActorRecord *actor);
 s32 resolve_actor_floor_trap_once(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 s16 resolve_alternate_spell_id(s32 tile_index);
 s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *position, ActorRecord *creature, s32 lower_limit, u16 upper_limit, s8 *status_out_addr);
@@ -147,6 +147,8 @@ extern u8 magic_bind_applied_message[37];
 extern u8 magic_bind_failed_message[27];
 extern u8 party_stage_advanced_message[];
 extern u8 status_flag_blocked_action_message[];
+extern u8 summoned_creature_removed_message[];
+extern u8 egg_bomb_monster_removed_message[];
 void draw_paired_clipped_sprites(void *left_object, void *right_object);
 s32 roll_sleep_effect(ActorRecord *record, s16 chance, s8 action);
 

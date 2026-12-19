@@ -10,7 +10,7 @@
 
 
 /* Selects the slot-six direction frames and installs update_countdown_and_fallback with count six. */
-void initialize_action_object_type_six(TownPlayerRecord *record, void *ptr, SpriteFrameState *sprite) {
+void initialize_action_object_type_six(TownPlayerRecord *record, ObjectPosition *ptr, SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(D_800D00C0, record, sprite);
     record->action_callback = update_countdown_and_fallback;
     record->timer = 6;

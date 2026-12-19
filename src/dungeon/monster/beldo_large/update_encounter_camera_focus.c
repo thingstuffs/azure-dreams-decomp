@@ -35,9 +35,9 @@ void update_encounter_camera_focus(EncounterCameraBody *camera) {
         camera->timer = 0;
         camera->phase = 2;
         camera->state++;
-        beldo_camera_rotation[0] = dungeon_camera_targets.rotation.x;
-        beldo_camera_rotation[1] = dungeon_camera_targets.rotation.y;
-        beldo_camera_rotation[2] = dungeon_camera_targets.rotation.z - 0x600;
+        beldo_camera_rotation.x = dungeon_camera_targets.rotation.x;
+        beldo_camera_rotation.y = dungeon_camera_targets.rotation.y;
+        beldo_camera_rotation.z = dungeon_camera_targets.rotation.z - 0x600;
         beldo_camera_position[0] = actor->x.w.i;
         beldo_camera_position[1] = actor->y.w.i - 0x100;
         beldo_camera_position[2] = (u16)actor->z.w.i;
@@ -46,7 +46,7 @@ void update_encounter_camera_focus(EncounterCameraBody *camera) {
         globals->view.slot[0].callback = 0;
         queue_view_slot(1);
         queue_view_slot(0);
-        set_camera_targets(beldo_camera_position, (CameraRotationTarget *)beldo_camera_rotation, 0xA);
+        set_camera_targets(beldo_camera_position, &beldo_camera_rotation, 0xA);
         return;
     }
 
@@ -56,7 +56,7 @@ void update_encounter_camera_focus(EncounterCameraBody *camera) {
             return;
         } else {
             focus_arg = beldo_camera_position;
-            offset_arg = (CameraRotationTarget *)beldo_camera_rotation;
+            offset_arg = &beldo_camera_rotation;
             previous_state = camera->state;
             transition_ticks = 0x14;
             camera->timer = 0;
@@ -89,12 +89,12 @@ void update_encounter_camera_focus(EncounterCameraBody *camera) {
         camera->state++;
         phase_slot = get_player_relative_point_octant(actor);
         octant = phase_slot + 3;
-        beldo_camera_rotation[0] = dungeon_camera_targets.rotation.x;
-        beldo_camera_rotation[1] = dungeon_camera_targets.rotation.y;
+        beldo_camera_rotation.x = dungeon_camera_targets.rotation.x;
+        beldo_camera_rotation.y = dungeon_camera_targets.rotation.y;
         if (octant >= 8) {
             octant = phase_slot - 5;
         }
-        beldo_camera_rotation[2] = yaw_steps.values[octant] * 0x200;
+        beldo_camera_rotation.z = yaw_steps.values[octant] * 0x200;
         beldo_camera_position[0] = ((s32)(actor->x.w.i + view_reference_entity.x.w.i)) / 2;
         y_sum = actor->y.w.i + view_reference_entity.y.w.i;
         beldo_camera_position[1] = y_sum / 2;
@@ -104,7 +104,7 @@ void update_encounter_camera_focus(EncounterCameraBody *camera) {
         globals->view.slot[0].callback = 0;
         queue_view_slot(1);
         queue_view_slot(0);
-        set_camera_targets(beldo_camera_position, (CameraRotationTarget *)beldo_camera_rotation, 0xA);
+        set_camera_targets(beldo_camera_position, &beldo_camera_rotation, 0xA);
         return;
     }
 
@@ -117,12 +117,12 @@ void update_encounter_camera_focus(EncounterCameraBody *camera) {
         camera->state++;
         phase_slot = get_player_relative_point_octant(actor);
         octant = phase_slot + 2;
-        beldo_camera_rotation[0] = dungeon_camera_targets.rotation.x;
-        beldo_camera_rotation[1] = dungeon_camera_targets.rotation.y;
+        beldo_camera_rotation.x = dungeon_camera_targets.rotation.x;
+        beldo_camera_rotation.y = dungeon_camera_targets.rotation.y;
         if (octant >= 8) {
             octant = phase_slot - 6;
         }
-        beldo_camera_rotation[2] = yaw_steps.values[octant] * 0x200;
+        beldo_camera_rotation.z = yaw_steps.values[octant] * 0x200;
         beldo_camera_position[0] = ((s32)(actor->x.w.i + view_reference_entity.x.w.i)) / 2;
         y_sum = actor->y.w.i + view_reference_entity.y.w.i;
         beldo_camera_position[1] = y_sum / 2;
@@ -132,21 +132,21 @@ void update_encounter_camera_focus(EncounterCameraBody *camera) {
         globals->view.slot[0].callback = 0;
         queue_view_slot(1);
         queue_view_slot(0);
-        set_camera_targets(beldo_camera_position, (CameraRotationTarget *)beldo_camera_rotation, 2);
+        set_camera_targets(beldo_camera_position, &beldo_camera_rotation, 2);
         break;
     }
 
     case 20:
         if ((camera->timer & 0xF) == 0) {
             octant = get_player_relative_point_octant(actor);
-            beldo_camera_rotation[0] = dungeon_camera_targets.rotation.x;
-            beldo_camera_rotation[1] = dungeon_camera_targets.rotation.y;
+            beldo_camera_rotation.x = dungeon_camera_targets.rotation.x;
+            beldo_camera_rotation.y = dungeon_camera_targets.rotation.y;
             camera->phase++;
             octant += camera->phase;
             if (octant >= 8) {
                 octant -= 8;
             }
-            beldo_camera_rotation[2] = yaw_steps.values[octant] * 0x200;
+            beldo_camera_rotation.z = yaw_steps.values[octant] * 0x200;
             beldo_camera_position[0] = ((s32)(actor->x.w.i + view_reference_entity.x.w.i)) / 2;
             y_sum_2 = actor->y.w.i + view_reference_entity.y.w.i;
             beldo_camera_position[1] = y_sum_2 / 2;
@@ -156,7 +156,7 @@ void update_encounter_camera_focus(EncounterCameraBody *camera) {
             globals_2->view.slot[0].callback = 0;
             queue_view_slot(1);
             queue_view_slot(0);
-            set_camera_targets(beldo_camera_position, (CameraRotationTarget *)beldo_camera_rotation, 4);
+            set_camera_targets(beldo_camera_position, &beldo_camera_rotation, 4);
         }
 
         camera->timer++;

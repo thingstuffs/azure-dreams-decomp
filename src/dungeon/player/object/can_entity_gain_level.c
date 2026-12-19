@@ -140,7 +140,7 @@ s32 raise_entity_level(ActorRecord *actor, s32 show_message) {
         actor->level = level + 1;
         stat_growth = species_growth_table[species_id].growth;
         prev_level = level - 1;
-        initial_stats = &((const MonsterInitialStats *)species_base_stats)[species_id];
+        initial_stats = &species_base_stats[species_id];
 
         curve_value = SquareRoot12((prev_level * stat_growth[5]) << 0xB);
         old_base = initial_stats->hp;
@@ -473,7 +473,7 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
     body->experience = xp_table[level] - 1;
     stat_growth = species_growth_table[monster_id].growth;
     level_offset = level - 1;
-    initial_stats = &((const MonsterInitialStats *)species_base_stats)[monster_id];
+    initial_stats = &species_base_stats[monster_id];
 
     hp_curve = SquareRoot12((level_offset * stat_growth[5]) << 0xB);
     base_hp = initial_stats->hp;

@@ -275,11 +275,12 @@
     },
     {
       "row": "dungeon/func_80F908F4",
-      "tu": "src/dungeon/func_80F908F4.c",
-      "home": "dungeon/func_80F908F4",
+      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "home": "dungeon/func_80F8A8F4",
       "foff": "0xFB08F4",
       "vma": "0x8016e0f4",
-      "size": 364
+      "size": 364,
+      "evidence": "relinked copy -> placement; home object == copy object outside relocation fields, relocation map derived by tools/tu/copy_place.py derive; image proof make check"
     },
     {
       "row": "dungeon/func_80F90A60",

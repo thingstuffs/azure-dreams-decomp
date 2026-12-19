@@ -49,7 +49,6 @@ typedef struct RadialBandSegment {
 
 
 
-void func_8014E9A8(void *action, void *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void update_block_attack_slot_c(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void update_block_attack_slot_d(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void update_block_attack_slot_f(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
