@@ -434,8 +434,13 @@ def scan_unit(unit, rel, accept):
     import field_census as C
     ctx = Ctx(unit, A, C, F)
     rows = []
+    root_prefix = str(Path(unit.root).resolve()) + '/'
     for d in unit.tree.get('inner', []):
         f = d.get('_f') or rel
+        if f.startswith(root_prefix):
+            # a SLUS partition module includes its `w_*.c` members by absolute path (slus_module_context): name
+            # them root-relative so the src/ files keep their rows (measure_cast_gap.md hunk C)
+            f = f[len(root_prefix):]
         if not accept(f):
             continue
         if d.get('kind') not in ('FunctionDecl', 'VarDecl'):

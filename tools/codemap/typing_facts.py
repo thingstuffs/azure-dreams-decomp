@@ -202,6 +202,15 @@ def physical_tus(root):
     _setup(root)
     import layout_compile_identity as L
     physical, _ = L.recipes(Path(root))
+    # Decoded-image units (config/decoded/*.json `units`) are compiled by tools/decoded_images.py, not by a registered
+    # recipe, so layout_compile_identity.recipes() does not list them; they are typed as plain TUs (measure_cast_gap.md
+    # hunk A, durable form; the finish-line measure parses them itself only when the map has no rows for them).
+    physical = dict(physical)
+    for p in sorted((Path(root) / 'config/decoded').glob('*.json')):
+        for u in json.loads(p.read_text()).get('units', []):
+            f = u.get('source')
+            if f and f.startswith('src/') and f.endswith('.c') and f not in physical and (Path(root) / f).is_file():
+                physical[f] = {'kind': 'decoded_unit', 'image': p.stem}
     return physical
 
 
