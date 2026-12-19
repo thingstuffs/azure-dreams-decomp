@@ -4,6 +4,6 @@
 
 
 /* Returns encounter_cd_ready converted to an unsigned byte. */
-u8 get_encounter_cd_ready(void) {
+s32 get_encounter_cd_ready(void) {
     return (u8) encounter_cd_ready;
 }

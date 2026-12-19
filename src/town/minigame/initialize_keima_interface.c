@@ -32,9 +32,6 @@ typedef struct {
 
 #include "engine/graphics/lit_mesh_callback_data.h"
 
-extern void func_8002108C();
-extern void func_80021120();
-
 /* Initializes the interface owner, widgets, and sprite objects. */
 s32 initialize_race_track_interface(void) {
     s32 widget_index;

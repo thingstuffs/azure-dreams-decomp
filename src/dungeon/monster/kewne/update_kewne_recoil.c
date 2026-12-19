@@ -104,7 +104,7 @@ void update_kewne_recoil(ActorRecord *action, ObjectPosition *motion, SpriteFram
         if (g_dungeon_status.pending_display_owner == NODE_HEADER(actor)) {
             *(s32 *)&g_dungeon_status.pending_display_owner &= 0x7FFFFFFF;
         }
-        action->unk_8C.address = kewne_action_resume_address;
+        action->unk_8C.handler = kewne_action_resume_address;
         return;
 
     default:

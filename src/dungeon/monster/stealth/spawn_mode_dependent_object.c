@@ -73,7 +73,7 @@ void *spawn_stealth_slot_g(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
         initialize_actor_sprite_and_animation(object, part0, part1, flags);
         actor->action_id = 0xFF;
         actor->route_room = -1;
-        actor->unk_8C.address = stealth_behavior_entry;
+        actor->unk_8C.handler = stealth_behavior_entry;
         actor->unk_A4.halves.low = -1;
         if (mode != 0) {
             actor->unk_A4.halves.high = 0;

@@ -2,18 +2,14 @@
 #define DUNGEON_MONSTER_BARONG_H
 
 #include "common.h"
+#include "shared/vector.h"
 #include "engine/item.h"
 #include "shared/sprite_part_command.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor/callback.h"
 
-typedef struct {
-    s16 x;
-    s16 y;
-} BarongDirectionVector;
-
-extern BarongDirectionVector barong_direction_vectors[8];
+extern SignedPair16 barong_direction_vectors[8];
 
 
 /* Body of the scale ramp particle of Barong's item use: update_item_use_action allocates the node, sets

@@ -1,6 +1,8 @@
 #include "town/minigame/keima.h"
 #include "shared/audio_commands.h"
 #include "common.h"
+
+/* Stakes debit town_money. The race result is paid from keima_payout_remaining. */
 #include "town/minigame/payout_data.h"
 #include "town/minigame/keima_selection_mask_data.h"
 #include "shared/game_work.h"
@@ -13,8 +15,6 @@
 #include "town/shop/object.h"
 #include "town/minigame/object.h"
 #include "town/minigame/position.h"
-
-extern s32 town_money;
 
 extern void return_zero_variadic(void *, s32);
 

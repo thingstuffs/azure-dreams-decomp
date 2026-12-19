@@ -48,8 +48,8 @@ void advance_nyuel_attack_lunge(ActorRecord *action, ObjectPosition *motion, Spr
             return;
         }
         sprite->frameTable = nyuel_frame_set_9;
-        select_sprite_entry(sprite, *(u8 *)((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
-            >> 9) & 7) + (u32)nyuel_frame_set_9), 0);
+        select_sprite_entry(sprite, nyuel_frame_set_9[(((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
+            >> 9) & 7)], 0);
         action->action_phase++;
         return;
     case 2:
@@ -60,8 +60,8 @@ void advance_nyuel_attack_lunge(ActorRecord *action, ObjectPosition *motion, Spr
         }
         play_sound_if_enabled(0x808);
         sprite->frameTable = nyuel_frame_set_10;
-        select_sprite_entry(sprite, *(u8 *)((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
-            >> 9) & 7) + (u32)nyuel_frame_set_10), 0);
+        select_sprite_entry(sprite, nyuel_frame_set_10[(((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
+            >> 9) & 7)], 0);
         action->action_phase++;
         return;
     case 3:
@@ -110,8 +110,8 @@ void advance_nyuel_attack_lunge(ActorRecord *action, ObjectPosition *motion, Spr
             return;
         }
         sprite->frameTable = nyuel_frame_set_4;
-        select_sprite_entry(sprite, *(u8 *)((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
-            >> 9) & 7) + (u32)nyuel_frame_set_4), 0);
+        select_sprite_entry(sprite, nyuel_frame_set_4[(((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
+            >> 9) & 7)], 0);
         action->action_phase++;
         return;
     case 5:

@@ -216,7 +216,7 @@ void update_actor_target_effect_action(ActorRecord *body, ObjectPosition *contex
 
             body->action_id = 0x18;
             body->action_phase = 0;
-            body->unk_8C.address = &transfer_linked_object_state;
+            body->unk_8C.handler = transfer_linked_object_state;
             g_dungeon_status.activity_counts.parts.pending_action_count =
                 g_dungeon_status.activity_counts.parts.pending_action_count - 1;
             actor->pending_turn_updates = 0;

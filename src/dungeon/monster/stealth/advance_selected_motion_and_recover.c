@@ -131,7 +131,7 @@ void advance_selected_motion_and_recover(ActorRecord *motion_state, ObjectPositi
         primary_actor_record->unk_A4.halves.high = primary_actor_record->unk_A4.halves.high - 1;
         advance_status_timers(actor);
         actor->pending_turn_updates = actor->pending_turn_updates - 1;
-        motion_state->unk_8C.address = stealth_behavior_entry;
+        motion_state->unk_8C.handler = stealth_behavior_entry;
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
@@ -179,7 +179,7 @@ void advance_selected_motion_and_recover(ActorRecord *motion_state, ObjectPositi
         }
         action_state->activity_counts.parts.pending_action_count--;
         sprite->flags &= 0xF7FF;
-        motion_state->unk_8C.address = stealth_behavior_entry;
+        motion_state->unk_8C.handler = stealth_behavior_entry;
         advance_status_timers(actor);
         if (actor->pending_turn_updates > 0) {
             actor->pending_turn_updates = actor->pending_turn_updates - 1;

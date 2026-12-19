@@ -34,6 +34,8 @@ void create_picket_held_item_sprite(ObjectPosition *source, SpriteFrameState *ho
 
 DungeonItemEntry *move_eligible_item(SpriteFrameState *origin, ActorRecord *actor);
 DungeonItemEntry *pick_up_adjacent_item(SpriteFrameState *origin, ActorRecord *actor);
+/* Each placement returns the item slot that start_picket_steal_attempt copies. */
+DungeonItemEntry *func_80170908(SpriteFrameState *origin, ActorRecord *actor);
 void update_picket_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
 
 void start_picket_action_if_idle(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);

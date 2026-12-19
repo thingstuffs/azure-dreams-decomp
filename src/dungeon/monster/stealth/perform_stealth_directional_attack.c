@@ -60,7 +60,7 @@ void perform_stealth_directional_attack(ActorRecord *action, ObjectPosition *mot
         }
         set_record_integer_tile_center(motion, animation->tile_x, animation->tile_y);
         spend_actor_mp(actor, 0x100);
-        action->unk_8C.address = stealth_behavior_entry;
+        action->unk_8C.handler = stealth_behavior_entry;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
         if (actor->pending_turn_updates == 0) {

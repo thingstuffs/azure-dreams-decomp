@@ -12,7 +12,7 @@ void fade_scene_tile_after_completion_flag(SceneTileObject *state, s32 unused_lo
     s16 phase;
     s32 level;
 
-    trigger = (MoleGameController *)state->linked;
+    trigger = state->linked;
     phase = state->state;
 
     switch (phase) {

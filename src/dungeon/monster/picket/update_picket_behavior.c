@@ -54,8 +54,8 @@ void update_picket_behavior(ActorRecord *actor, ObjectPosition *context, SpriteF
 
             (sprite->frameTable) = next_anim_table;
             select_sprite_entry(sprite,
-                *(u8 *)((u32)(((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7) +
-                        (u32)next_anim_table),
+                next_anim_table[((g_game_work.view.camera_rotation.parts.viewAngle +
+                    entity->facing + 0x100) >> 9) & 7],
                 0);
         }
         return;
@@ -235,7 +235,7 @@ void update_picket_behavior(ActorRecord *actor, ObjectPosition *context, SpriteF
 
     (sprite->frameTable) = anim_table;
     select_sprite_entry(sprite,
-        *(u8 *)((u32)(((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7) +
-                (u32)anim_table),
+        anim_table[((g_game_work.view.camera_rotation.parts.viewAngle +
+            entity->facing + 0x100) >> 9) & 7],
         0);
 }

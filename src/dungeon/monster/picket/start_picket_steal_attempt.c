@@ -22,7 +22,6 @@ typedef struct S_80047784 S_80047784;
 #include "shared/sprite_frame_state.h"
 #include "dungeon/data.h"
 #include "dungeon/monster/picket.h"
-void *func_80170908(); /* Slot contract: loading images do not establish one callee contract. */
 
 /*
  * Starts Picket's steal attempt: clears the busy bit, latches the link flag with a random facing

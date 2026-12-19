@@ -7,7 +7,7 @@
 
 
 /* Creates an effect with two vectors, two colors, and the supplied parameters. */
-void create_paired_vector_color_effect(void *effect_param, const CollectionLineVector *vectors,
+void create_paired_vector_color_effect(TownCollectionLineUpdate update, const CollectionLineVector *vectors,
                                        const void *colors, TownCollectionSequence *sub_param)
 {
     ObjectNodeHeader *effect;
@@ -23,7 +23,7 @@ void create_paired_vector_color_effect(void *effect_param, const CollectionLineV
             line->points[pair_index] = vectors[pair_index];
             ((CollectionColorCopy *)line->colors)[pair_index] = src[pair_index];
         }
-        effect->update_callback = effect_param;
+        effect->update_callback = update;
         register_node(effect, D_8002222C);
     }
 }

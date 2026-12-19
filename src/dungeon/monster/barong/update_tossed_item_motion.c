@@ -27,8 +27,8 @@ void update_tossed_item_motion(TossedItemMotionBody *motion, ObjectPosition *pos
     u16 height;
     u16 height_2;
     u32 tile_distance;
-    BarongDirectionVector *direction;
-    BarongDirectionVector *directions;
+    SignedPair16 *direction;
+    SignedPair16 *directions;
     s32 target_cell_y;
     s32 next_cell_x;
     s32 next_cell_y;

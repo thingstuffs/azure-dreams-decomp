@@ -38,7 +38,7 @@ void update_baloon_motion_and_facing(ActorRecord *object_arg, ObjectPosition *mo
 
     if (g_dungeon_status.flags & 0x2000) {
         first_callback = object_arg->unk_8C.handler;
-        if (first_callback == (ActorActionHandler)baloon_action_resume_address) {
+        if (first_callback == baloon_action_resume_address) {
             void *entry_obj = object_arg;
 
             first_callback(entry_obj, motion_arg, part_arg, entry_obj);

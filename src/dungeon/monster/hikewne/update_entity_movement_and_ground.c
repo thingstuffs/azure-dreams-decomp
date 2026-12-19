@@ -45,7 +45,7 @@ void update_entity_movement_and_ground(ActorRecord *entity, ObjectPosition *moti
 
     if (g_dungeon_status.flags & 0x2000) {
         pause_callback = entity->unk_8C.handler;
-        if (pause_callback == (ActorActionHandler)hikewne_action_resume_address) {
+        if (pause_callback == hikewne_action_resume_address) {
             pause_callback(entity, motion, sprite, entity);
             return;
         }

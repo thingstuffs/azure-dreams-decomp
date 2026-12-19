@@ -20,8 +20,8 @@ void advance_item_flight_to_floor(WeadogFlightBody *motion, ObjectPosition *posi
 {
     s32 first_pass;
     DungeonItemEntry command;
-    GridPoint tile_steps[8];
-    GridPoint *step_table;
+    SignedPair16 tile_steps[8];
+    SignedPair16 *step_table;
     s32 fall_height;
     s32 move_height;
     u16 travel_frames;
@@ -159,7 +159,7 @@ fall:
     for (first_pass = 1; first_pass || (sprite->flags & 0x8000); first_pass = 0) {
         s32 coord;
         s32 world_coord;
-        GridPoint *step;
+        SignedPair16 *step;
 
         step_table = tile_steps;
         if (motion->phase != 0)
@@ -172,7 +172,7 @@ fall:
         world_coord = motion->acceleration_y;
         interp_goal = motion->direction;
         interp_goal <<= 2;
-        step = (GridPoint *)((u8 *)step_table + interp_goal);
+        step = (SignedPair16 *)((u8 *)step_table + interp_goal);
         interp_goal = motion->spawner_tile_x;
         coord += world_coord;
         motion->velocity_y = coord;
@@ -205,9 +205,9 @@ fall:
                     motion->acceleration_y = 0;
                 } else {
                     motion->spawner_tile_x +=
-                        *(u8 *)&((GridPoint *)((u8 *)step_table + (motion->direction << 2)))->x;
+                        *(u8 *)&((SignedPair16 *)((u8 *)step_table + (motion->direction << 2)))->x;
                     motion->spawner_tile_y +=
-                        *(u8 *)&((GridPoint *)((u8 *)step_table + (motion->direction << 2)))->y;
+                        *(u8 *)&((SignedPair16 *)((u8 *)step_table + (motion->direction << 2)))->y;
                 }
                 sprite->depth_bias = 0;
             }

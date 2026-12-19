@@ -32,7 +32,7 @@ void advance_directional_effect_action(ActorRecord *action, ObjectPosition *moti
     case 1:
         if (((--action->action_timer) == 0x12) ||
             (sprite->flags & 0x8000)) {
-            SaberTileOffset *offset;
+            SignedPair16 *offset;
             u16 flags;
             s32 height;
             s32 x_sum;
@@ -61,7 +61,7 @@ void advance_directional_effect_action(ActorRecord *action, ObjectPosition *moti
         }
         if ((action->action_timer == 9) ||
             (sprite->flags & 0x8000)) {
-            SaberTileOffset *offset;
+            SignedPair16 *offset;
             u16 angle;
             s32 height;
             s32 tile_x;

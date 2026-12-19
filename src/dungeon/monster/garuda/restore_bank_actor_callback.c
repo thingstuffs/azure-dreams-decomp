@@ -11,7 +11,7 @@
 
 typedef struct PairAction {
     u8 pad_00[0x8C];
-    s32 *handler;
+    ActorActionHandler handler;
     UFixed1616 heightOffset;
     u8 pad_94[2];
     s16 ticks;
@@ -42,7 +42,7 @@ typedef struct PartnerAction {
 #include "dungeon/actor.h"
 #include "dungeon/actor/spend_actor_mp_api.h"
 #include "dungeon/level/room_count_data.h"
-extern s32 garuda_slot_f_action_callback;
+#include "dungeon/monster/spawn_slots.h"
 #include "dungeon/data.h"
 #include "dungeon.h"
 
@@ -85,7 +85,7 @@ void restore_bank_actor_callback(PairAction *actor, ObjectPosition *motion, Spri
     void *reset_entity;
     void *finish_entity;
     u32 saved_handler;
-    s32 *next_handler;
+    ActorActionHandler next_handler;
     u32 active_count;
     u32 height_value;
     u32 height_offset;
@@ -372,7 +372,7 @@ commit_tile_positions:
         saved_handler = actor->savedHandler;
         partner_actor->handler = saved_handler;
         spend_actor_mp(reset_entity, 0x100);
-        next_handler = &garuda_slot_f_action_callback;
+        next_handler = garuda_slot_f_action_callback;
         actor->handler = next_handler;
         active_count = g_dungeon_status.activity_counts.parts.pending_action_count;
         finish_entity = entity;

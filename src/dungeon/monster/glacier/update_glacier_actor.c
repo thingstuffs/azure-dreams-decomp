@@ -49,7 +49,7 @@ void update_glacier_actor(ActorRecord *body, ObjectPosition *motion_arg, SpriteF
         ActorActionHandler first_callback;
 
         first_callback = body->unk_8C.handler;
-        if (first_callback == (ActorActionHandler)&glacier_action_resume_address) {
+        if (first_callback == glacier_action_resume_address) {
             first_callback(body, motion_arg, sprite, body);
             return;
         } else {

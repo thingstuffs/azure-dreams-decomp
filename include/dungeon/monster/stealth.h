@@ -6,7 +6,7 @@
 #include "shared/entity.h"
 
 /* Monster-owned imports; preserve their registered declaration contracts. */
-extern u8 stealth_behavior_entry[];
+void stealth_behavior_entry(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 
 extern u8 stealth_attack_direction_frames[];
 extern u8 stealth_defeat_direction_frames[];

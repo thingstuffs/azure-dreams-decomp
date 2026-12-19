@@ -158,7 +158,7 @@ void advance_kewne_trail_attack(ActorRecord *action, ObjectPosition *motion, Spr
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, 0x100);
-        action->unk_8C.byte_ptr = kewne_action_resume_address;
+        action->unk_8C.handler = kewne_action_resume_address;
         g_dungeon_status.active_actor = 0;
         actor->action_flags &= 0x7FFF;
         action->action_state_flags &= 0xFFF7;

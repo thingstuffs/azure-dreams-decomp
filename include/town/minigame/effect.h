@@ -5,6 +5,7 @@
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/sprite_source.h"
+#include "town/scene/collection.h"
 
 /* Body of the casino display root: initialize_casino_minigame allocates it, links the spinning
  * model node and the three payout digit nodes and installs update_betting_effect; the model's
@@ -33,14 +34,11 @@ typedef struct SceneEffectCopyObject {
     /* 0x04 */ ObjectPosition *source;
 } SceneEffectCopyObject;
 
-struct CollectionLineVector;
-struct TownCollectionSequence;
-
 /* create_brief_randomized_particle.c */
 void create_brief_randomized_particle(ObjectPosition *origin);
 
 /* create_paired_vector_color_effect.c */
-void create_paired_vector_color_effect(void *effect_param, const struct CollectionLineVector *vectors,
+void create_paired_vector_color_effect(TownCollectionLineUpdate update, const CollectionLineVector *vectors,
                                        const void *colors, struct TownCollectionSequence *sub_param);
 
 /* create_randomized_trail_particle.c */
@@ -50,7 +48,6 @@ void create_randomized_trail_particle(ObjectPosition *source);
 void create_tinted_animated_particle(s32 color, s32 x, s32 y, s32 z);
 
 /* retire_transient_line_effect.c */
-struct TownCollectionLine;
 void retire_transient_line_effect(struct TownCollectionLine *record);
 
 /* copy_scene_effect_until_timer_expires.c */

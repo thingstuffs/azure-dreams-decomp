@@ -112,7 +112,7 @@ void advance_actor_transition_state(ActorRecord *owner, ObjectPosition *unused, 
         work->ai_mode = state;
         display_record_name_message(work->target);
         work->action_flags &= 0x7FFF;
-        owner->unk_8C.address = pulunpa_variant_action_address;
+        owner->unk_8C.handler = pulunpa_variant_action_address;
         advance_status_timers(work);
         work->pending_turn_updates--;
 

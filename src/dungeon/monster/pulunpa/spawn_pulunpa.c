@@ -60,12 +60,12 @@ void *spawn_pulunpa_in_slot_g(s16 flags, s16 unused_kind_id, s16 variant, s16 un
         state->tile_x = kind_id;
 
         if (kind == 1) {
-            work->unk_8C.address = pulunpa_action_resume_address;
+            work->unk_8C.handler = pulunpa_action_resume_address;
             work->flags14 |= (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
             work->flags1C |= (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
             state->frameTable = pulunpa_frame_set_1;
         } else if (kind >= 2) {
-            work->unk_8C.address = pulunpa_action_resume_address;
+            work->unk_8C.handler = pulunpa_action_resume_address;
             work->flags14 |= ACTOR_CLASS_ENABLED;
             work->flags1C |= ACTOR_PLAYER_SIDE;
             state->frameTable = pulunpa_frame_set_1;
@@ -79,15 +79,15 @@ void *spawn_pulunpa_in_slot_g(s16 flags, s16 unused_kind_id, s16 variant, s16 un
                 }
             }
             if (entity_spawn_variant_code < 10) {
-                actor->unk_8C.address = pulunpa_action_resume_address;
+                actor->unk_8C.handler = pulunpa_action_resume_address;
                 state->frameTable = pulunpa_frame_set_1;
             } else {
                 actor->unk_A4.bytes[3] = 1;
-                actor->unk_8C.address = pulunpa_variant_action_address;
+                actor->unk_8C.handler = pulunpa_variant_action_address;
                 state->frameTable = pulunpa_frame_set_2;
             }
         } else {
-            work->unk_8C.address = pulunpa_action_resume_address;
+            work->unk_8C.handler = pulunpa_action_resume_address;
             state->frameTable = pulunpa_frame_set_1;
         }
 

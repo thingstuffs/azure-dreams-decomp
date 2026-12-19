@@ -71,7 +71,7 @@ void update_entity_dimming_and_brightness(ActorRecord *controller, ObjectPositio
                 sprite->color.c.r = 0x80;
                 cleared_flags = entity->flags1C & 0xEFFFFFFF;
                 entity->flags1C = cleared_flags & ~0x200;
-                controller->unk_8C.address = nyuel_action_resume_address;
+                controller->unk_8C.handler = nyuel_action_resume_address;
                 return;
             }
         } else {
@@ -145,7 +145,7 @@ void update_entity_dimming_and_brightness(ActorRecord *controller, ObjectPositio
                 sprite->color.c.r = 0x80;
                 cleared_flags = entity->flags1C & 0xEFFFFFFF;
                 entity->flags1C = cleared_flags & ~0x200;
-                controller->unk_8C.address = nyuel_action_resume_address;
+                controller->unk_8C.handler = nyuel_action_resume_address;
                 return;
             }
         }
@@ -174,7 +174,7 @@ void update_entity_dimming_and_brightness(ActorRecord *controller, ObjectPositio
         sprite->color.c.r = 0x80;
         cleared_flags_2 = entity->flags1C & 0xEFFFFFFF;
         entity->flags1C = cleared_flags_2 & ~0x200;
-        controller->unk_8C.address = nyuel_action_resume_address;
+        controller->unk_8C.handler = nyuel_action_resume_address;
 
         return;
     }

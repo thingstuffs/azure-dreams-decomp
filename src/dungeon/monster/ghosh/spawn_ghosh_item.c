@@ -21,8 +21,8 @@ void spawn_ghosh_item(void)
     ObjectNodeHeader *spawned_object;
     SpriteFrameState *render_part;
     ObjectPosition *spawn_pos;
-    GhoshDirectionOffset *direction_table;
-    GhoshDirectionOffset *direction_entry;
+    SignedPair16 *direction_table;
+    SignedPair16 *direction_entry;
 
     owner_data = ghosh_actor_node;
     source_pos = ghosh_actor_node->position;

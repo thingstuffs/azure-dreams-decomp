@@ -140,6 +140,10 @@ typedef struct KeimaExitState {
     u8 pad_1E[0x12];
 } KeimaExitState;
 
+void func_8002108C(void (*update)(KeimaExitState *), const KeimaExitState *label);
+/* Both panel types are copied by this creator. The callback selects the body it receives. */
+void func_80021120(void *update, const void *panel);
+
 void fade_completed_race_track_color(KeimaFadeState *effect);
 void remove_completed_race_track_object(KeimaExitState *effect);
 

@@ -17,8 +17,8 @@ extern FlagBlock D_800814A0;
 void update_weadog_item_throw(WeadogFlightBody *motion, ObjectPosition *position, SpriteFrameState *animation)
 {
     DungeonItemEntry command;
-    GridPoint directions[8];
-    GridPoint *direction_base;
+    SignedPair16 directions[8];
+    SignedPair16 *direction_base;
     s32 fall_height;
     s32 height;
     u16 duration;
@@ -35,7 +35,7 @@ void update_weadog_item_throw(WeadogFlightBody *motion, ObjectPosition *position
     for (;;) {
         s32 coord;
         s32 rounded;
-        GridPoint *step;
+        SignedPair16 *step;
 
         if (motion->phase == 1) {
             u32 countdown_raw;
@@ -169,7 +169,7 @@ move:
         interp_goal = motion->direction;
         interp_goal <<= 2;
         rounded = motion->acceleration_y;
-        step = (GridPoint *)((u8 *)direction_base + interp_goal);
+        step = (SignedPair16 *)((u8 *)direction_base + interp_goal);
         interp_goal = motion->spawner_tile_x;
         coord += rounded;
         motion->velocity_y = coord;
@@ -202,9 +202,9 @@ move:
                     motion->acceleration_y = 0;
                 } else {
                     motion->spawner_tile_x +=
-                        *(u8 *)&((GridPoint *)((u8 *)direction_base + (motion->direction << 2)))->x;
+                        *(u8 *)&((SignedPair16 *)((u8 *)direction_base + (motion->direction << 2)))->x;
                     motion->spawner_tile_y +=
-                        *(u8 *)&((GridPoint *)((u8 *)direction_base + (motion->direction << 2)))->y;
+                        *(u8 *)&((SignedPair16 *)((u8 *)direction_base + (motion->direction << 2)))->y;
                 }
                 animation->depth_bias = 0;
             }

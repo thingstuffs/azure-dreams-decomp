@@ -26,8 +26,8 @@ void update_object_motion_and_landing(ConditionalSourceEffectBody *motion, Objec
     u16 scale;
     u16 probe_height;
     u32 tile_distance;
-    GhoshDirectionOffset *direction_step;
-    GhoshDirectionOffset *direction_table;
+    SignedPair16 *direction_step;
+    SignedPair16 *direction_table;
 
     if (motion->phase == 3) {
         delay_ticks = motion->phase_timer;

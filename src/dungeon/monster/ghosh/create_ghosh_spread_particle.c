@@ -19,7 +19,7 @@ void create_ghosh_spread_particle(ObjectNodeHeader *source, s16 angle, s32 initi
     ObjectPosition *y_position;
     ObjectPosition *x_position;
     ObjectPosition *motion;
-    GhoshEffectDirectionPair *direction_entry;
+    Resource10DirectionOffset *direction_entry;
     ObjectPosition *y_motion;
     ObjectNodeHeader *effect;
     ObjectNodeHeader *effect_obj;
@@ -27,7 +27,7 @@ void create_ghosh_spread_particle(ObjectNodeHeader *source, s16 angle, s32 initi
     s32 motion_value;
     s32 y_velocity;
     ObjectPosition *velocity_base;
-    GhoshEffectDirectionPair *entry;
+    Resource10DirectionOffset *entry;
 
     effect = allocate_list_node(0x211, &source->next);
     if (effect != 0) {

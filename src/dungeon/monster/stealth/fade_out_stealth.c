@@ -29,7 +29,7 @@ void fade_out_stealth(ActorRecord *effect, ObjectPosition *unused, SpriteFrameSt
             primitive->color.word = 0;
             owner->pending_turn_updates = 0;
             owner->action_flags &= 0x7FFF;
-            effect->unk_8C.address = stealth_behavior_entry;
+            effect->unk_8C.handler = stealth_behavior_entry;
         }
     }
 }

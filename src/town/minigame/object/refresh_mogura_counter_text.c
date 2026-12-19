@@ -10,7 +10,7 @@
 void refresh_mogura_counter_text(TownTextSpriteInit *entry) {
     MoleGameController *text_info;
 
-    text_info = (MoleGameController *)entry->owner;
+    text_info = entry->owner;
     if (entry->state == 0) {
         format_decimal_field_space_padded(*entry->value_source, strlen(entry->text),
             entry->text);

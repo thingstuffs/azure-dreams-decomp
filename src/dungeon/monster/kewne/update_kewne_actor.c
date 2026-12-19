@@ -40,7 +40,7 @@ void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFram
     u32 initial_flags = g_dungeon_status.flags;
     if (initial_flags & 0x2000) {
         callback = actor->unk_8C.handler;
-        if (callback == (ActorActionHandler) kewne_action_resume_address) {
+        if (callback == kewne_action_resume_address) {
             callback(entry_actor, position, sprite, entry_actor);
             return;
         }

@@ -4,8 +4,10 @@ struct ActorRecord;
 
 #include "common.h"
 #include "dungeon/monster/ghosh/entries.h"
+#include "dungeon/monster/unaligned_word.h"
 #include "shared/object_node.h"
 #include "shared/entity.h"
+#include "shared/vector.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor/callback.h"
 
@@ -21,13 +23,10 @@ extern u8 *ghosh_script_cursor;
 extern s16 ghosh_script_repeat_count;
 extern u8 *ghosh_command_stream;
 extern u16 ghosh_command_ticks;
+extern Unaligned32 ghosh_boss_script_log_data;
 
-typedef struct GhoshDirectionOffset {
-    s16 x;
-    s16 y;
-} GhoshDirectionOffset;
-
-extern GhoshDirectionOffset ghosh_effect_direction_offsets[8];
+/* Signed tile steps used for item velocity and the landing tile. */
+extern SignedPair16 ghosh_effect_direction_offsets[8];
 
 /* Motion, item payload, and owner state carried by the two linked Ghosh effects. */
 typedef struct ConditionalSourceEffectBody {

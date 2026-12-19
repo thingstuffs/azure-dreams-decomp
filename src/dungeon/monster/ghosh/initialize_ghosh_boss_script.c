@@ -1,5 +1,4 @@
 #include "dungeon/level/unlink_entity_node_api.h"
-#include "dungeon/monster/unaligned_word.h"
 #include "shared/game_state.h"
 #include "common.h"
 #include "dungeon/monster/ghosh.h"
@@ -12,9 +11,10 @@ typedef struct {
     s16 script_active;
 } StateData;
 
-extern Unaligned32 ghosh_boss_script_log_data;
-
-/* Initialize shared state and update the two active entries and their header flags. */
+/* Activate the boss script and reset the two linked entries.
+ * Copy the first word without assuming alignment, then point the log
+ * at the original byte stream for subsequent reads.
+ */
 void initialize_ghosh_boss_script(void)
 {
     GameState *state_page;

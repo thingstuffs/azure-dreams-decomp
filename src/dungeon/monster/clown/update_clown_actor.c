@@ -1352,7 +1352,7 @@ void advance_clown_status_action(ActorRecord *actor, ObjectPosition *context, Sp
             0);
         actor_state->flags1C = ((actor_state->flags1C) | (0x40000));
         if (render_record->flags & 0x8000) {
-            actor->unk_8C.address = dispatch_clown_actions;
+            actor->unk_8C.handler = dispatch_clown_actions;
             return;
         }
         actor->action_phase++;
@@ -1365,7 +1365,7 @@ void advance_clown_status_action(ActorRecord *actor, ObjectPosition *context, Sp
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
 
-        actor->unk_8C.address = dispatch_clown_actions;
+        actor->unk_8C.handler = dispatch_clown_actions;
         return;
     }
 }

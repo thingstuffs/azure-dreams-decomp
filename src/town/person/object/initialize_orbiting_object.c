@@ -1,10 +1,8 @@
 #include "common.h"
 #include "shared/town_object.h"
 #include "town/person/object.h"
-
+#include "town/person.h"
 #include "town/person/object/initialize_object_entries_api.h"
-extern s32 moving_reaction_entries[];
-
 
 /* Initialize the object and set its data pointer and initial field values. */
 void initialize_orbiting_object(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite) {

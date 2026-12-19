@@ -14,12 +14,12 @@ struct TownPlayerRecord;
 #include "town.h"
 #include "dungeon/actor/object/initialize_action_object_type_three.h"
 
-
-extern void initialize_action_object(struct TownPlayerRecord *, struct ObjectPosition *, struct SpriteFrameState *);
-extern void initialize_interaction_fallback_action(struct TownPlayerRecord *, ObjectPosition *, SpriteFrameState *);
-
-
-/* Update the entity and dispatch its handler according to state flags and checks. */
+/* Resolve the floor and slope before choosing a player action.
+ * A pending collision suppresses both the height correction and the
+ * drop response. Otherwise a drop of four units starts the action at
+ * once. The interaction button checks adjacent entries before testing
+ * attack availability. Without it, directional input can select an
+ * entry before the fallback action. */
 void update_actor_input_actions(TownPlayerRecord *context, ObjectPosition *entity, struct SpriteFrameState *sprite)
 {
     GameWork *state = &g_game_work;

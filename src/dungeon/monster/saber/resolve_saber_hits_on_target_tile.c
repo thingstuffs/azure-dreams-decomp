@@ -47,7 +47,7 @@ void resolve_saber_hits_on_target_tile(ActorRecord *actor, s32 target_x, s32 tar
                     ActorRecord *current = actor;
                     if ((u32)(current->species - 0x33) < 4U) {
                         u16 angle;
-                        SaberTileOffset *offset;
+                        SignedPair16 *offset;
 
                         current->hp = 0;
                         current->hp_delta = -1;

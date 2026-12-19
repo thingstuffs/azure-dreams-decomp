@@ -127,7 +127,7 @@ void update_sleeping_kewne(ActorRecord *actor, ObjectPosition *context, SpriteFr
             0);
         actor_state->flags1C = ((actor_state->flags1C) | (0x40000));
         if (render_record->flags & 0x8000) {
-            actor->unk_8C.address = kewne_action_resume_address;
+            actor->unk_8C.handler = kewne_action_resume_address;
             return;
         }
         actor->action_phase++;
@@ -140,7 +140,7 @@ void update_sleeping_kewne(ActorRecord *actor, ObjectPosition *context, SpriteFr
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
 
-        actor->unk_8C.address = kewne_action_resume_address;
+        actor->unk_8C.handler = kewne_action_resume_address;
         return;
     }
 }

@@ -3,7 +3,6 @@
 
 /* Indices zero and one are the constant false and true flag queries. */
 #include "town/player/state.h"
-void set_script_flag_bit(int bit_index);
 
 /* BYTES: These scene-bank names keep calls bound to the placed bitmap helpers.
  * Replacing them with the resident names changes the linked call targets. */

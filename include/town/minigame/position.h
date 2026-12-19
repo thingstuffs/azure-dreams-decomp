@@ -59,6 +59,6 @@ void show_delayed_scene_tile_until_complete(SceneTileObject *object);
 void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition *target_arg, LitMeshSprite *effect_arg);
 
 extern RECT spin_phase_icon_upload_rect[];
-extern u8 spin_phase_icon_pixel_frames[];
+extern u32 spin_phase_icon_pixel_frames[3][8];
 
 #endif

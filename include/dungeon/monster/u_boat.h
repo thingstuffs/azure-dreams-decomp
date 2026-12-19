@@ -2,6 +2,7 @@
 #define DUNGEON_MONSTER_U_BOAT_H
 
 #include "common.h"
+#include "shared/vector.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
@@ -18,11 +19,6 @@ typedef struct ActorItemActionEffectBody {
     void *reference_position;
 } ActorItemActionEffectBody;
 
-typedef struct UBoatMoveSample {
-    s16 x;
-    s16 y;
-} UBoatMoveSample;
-
 /* Phase, fade timer, and source link for U-Boat's two rotating aura effects. */
 typedef struct UBoatAuraEffectBody {
     u8 pad_00[0x2C];
@@ -34,7 +30,7 @@ typedef struct UBoatAuraEffectBody {
     ActorRecord *owner;
     ObjectPosition *source;
     u8 pad_48[0x1A];
-    UBoatMoveSample history[6]; /* Positions checked for repeated movement. */
+    SignedPair16 history[6]; /* Positions checked for repeated movement. */
 } UBoatAuraEffectBody;
 
 

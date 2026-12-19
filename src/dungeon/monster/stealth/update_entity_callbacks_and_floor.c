@@ -47,7 +47,7 @@ void update_entity_callbacks_and_floor(ActorRecord *body, ObjectPosition *motion
         ActorActionHandler early_callback;
 
         early_callback = body->unk_8C.handler;
-        if (early_callback == (ActorActionHandler)stealth_behavior_entry) {
+        if (early_callback == stealth_behavior_entry) {
             early_callback(body, motion, sprite, body);
         } else {
             body->movement_queue_state &= 0x7F;

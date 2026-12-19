@@ -71,7 +71,7 @@ void update_viper_item_grab(ActorRecord *entity, ObjectPosition *motion, SpriteF
         }
         motion->velocity_x.v = (dir_step_x[direction] << 16) + (dir_step_x[direction] << 15);
         motion->velocity_y.v = (dir_step_y[direction] << 16) + (dir_step_y[direction] << 15);
-        effect->frameTable = (void (*)(void))viper_frame_set_1;
+        effect->frameTable = viper_frame_set_1;
         select_sprite_entry(effect, viper_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
         play_sound_if_enabled(0x51E);
         entity->action_timer = 2000;
@@ -88,7 +88,7 @@ void update_viper_item_grab(ActorRecord *entity, ObjectPosition *motion, SpriteF
         if (entity->action_timer >= 0) {
             break;
         }
-        effect->frameTable = (void (*)(void))viper_frame_set_5;
+        effect->frameTable = viper_frame_set_5;
         select_sprite_entry(effect, viper_frame_set_5[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
         entity->action_timer = 2000;
         entity->action_phase++;
@@ -105,7 +105,7 @@ void update_viper_item_grab(ActorRecord *entity, ObjectPosition *motion, SpriteF
         index = (actor->facing >> 9) & 7;
         motion->velocity_x.v = -dir_step_x[index] << 16;
         motion->velocity_y.v = -dir_step_y[index] << 16;
-        effect->frameTable = (void (*)(void))D_80174A74;
+        effect->frameTable = D_80174A74;
         select_sprite_entry(effect, D_80174A74[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
         direction = abs(entity->unk_AA - motion->y.w.i);
         distance = abs(entity->unk_A8 - motion->x.w.i);

@@ -121,7 +121,7 @@ void move_actor_with_vertical_arc(ActorRecord *action, ObjectPosition *motion, S
             }
         }
         if ((check_actor_floor_trap(sprite, actor) << 16) > 0) {
-            action->unk_8C.address = nyuel_action_resume_address;
+            action->unk_8C.handler = nyuel_action_resume_address;
             on_actor_status_updated(actor);
         }
     }

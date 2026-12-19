@@ -120,7 +120,7 @@ void update_directional_motion_and_target_tile(ActorRecord *body, ObjectPosition
         if (g_dungeon_status.pending_display_owner == NODE_HEADER(entity)) {
             *(s32 *)&g_dungeon_status.pending_display_owner &= 0x7FFFFFFF;
         }
-        body->unk_8C.address = stealth_behavior_entry;
+        body->unk_8C.handler = stealth_behavior_entry;
 
         return;
     default:

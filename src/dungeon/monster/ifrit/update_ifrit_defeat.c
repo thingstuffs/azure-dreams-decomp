@@ -10,15 +10,12 @@
 #include "shared/dungeon_status.h"
 #include "records/Rec_D_80082E80.h"
 #include "records/Rec_D_80083460.h"
-#include "shared/dungeon_moving_views.h"
 #include "dungeon/actor.h"
 #include "engine/node.h"
 #include "engine/node/allocation.h"
 #include "dungeon/player/object.h"
 #include "sdk/libc.h"
 #include "dungeon/system.h"
-
-   /* arg1 in update_ifrit_defeat */
 
 #include "dungeon/effect/particle/display_copy_records.h"
 
@@ -32,7 +29,7 @@ extern Rect ifrit_texture_rects;
 /* Updates an entity's particles, projectile, and fade-out sequence before removing it. */
 /* Animates Ifrit's defeat with particles and a projectile, fades the sprite, awards experience, and
  * removes the actor. */
-void update_ifrit_defeat(ActorRecord *body, MovingPosition *position, SpriteFrameState *sprite, ActorRecord *entity)
+void update_ifrit_defeat(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity)
 {
     Rect rect;
     SignedPair16 center;
@@ -75,18 +72,18 @@ void update_ifrit_defeat(ActorRecord *body, MovingPosition *position, SpriteFram
 
                 random_offset = rand();
                 spawned_object->position->x.w.i =
-                    position->x + (random_offset & 0x3F) - 0x20;
+                    position->x.w.i + (random_offset & 0x3F) - 0x20;
 
                 random_offset = rand();
                 spawned_object->position->y.w.i =
-                    position->y + (random_offset & 0x3F) - 0x20;
+                    position->y.w.i + (random_offset & 0x3F) - 0x20;
 
                 random_offset = rand();
 
                 random_offset %= body->unk_A8 + 0x60;
                 particle_render = 0x00040404;
                 particle_color = 0x00500000;
-                source_z = position->z;
+                source_z = position->z.w.i;
                 particle_color |= 0x5050;
                 spawned_object->position->z.w.i =
                     source_z - random_offset - 0x10;
@@ -156,10 +153,10 @@ void update_ifrit_defeat(ActorRecord *body, MovingPosition *position, SpriteFram
         frames_left = (u32)D_801741A4;
         spawned_object->update_callback = (void *)frames_left;
         projectile_state = NODE_BODY(spawned_object);
-        projectile_state->origin.vx = position->x;
-        projectile_y = position->y;
+        projectile_state->origin.vx = position->x.w.i;
+        projectile_y = position->y.w.i;
         projectile_state->origin.vy = projectile_y;
-        projectile_z = position->z;
+        projectile_z = position->z.w.i;
         projectile_state->profile_velocity = 0xFFFC0000;
         projectile_state->profile_peak.v = 0;
         projectile_state->profile_accel = 0xFFFE8000;

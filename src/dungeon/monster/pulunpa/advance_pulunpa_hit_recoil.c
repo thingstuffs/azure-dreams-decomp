@@ -130,9 +130,9 @@ void advance_pulunpa_hit_recoil(ActorRecord *body, ObjectPosition *motion, Sprit
             g_dungeon_status.pending_display_owner = tracked_entity & 0x7FFFFFFF;
         }
         if (body->unk_A4.bytes[3] != 0) {
-            body->unk_8C.address = pulunpa_variant_action_address;
+            body->unk_8C.handler = pulunpa_variant_action_address;
         } else {
-            body->unk_8C.address = pulunpa_action_resume_address;
+            body->unk_8C.handler = pulunpa_action_resume_address;
         }
         return;
     }

@@ -24,9 +24,9 @@ void update_pulunpa_parent_motion(ActorRecord *object_arg, ObjectPosition *posit
     if (update_actor_transform_from_parent(object_arg, position, source_arg, actor) != 0) {
         if ((check_actor_floor_trap(source, target) << 0x10) > 0) {
             if (((u32)object->unk_A4.value >> 24) != 0) {
-                object->unk_8C.address = pulunpa_variant_action_address;
+                object->unk_8C.handler = pulunpa_variant_action_address;
             } else {
-                object->unk_8C.address = pulunpa_action_resume_address;
+                object->unk_8C.handler = pulunpa_action_resume_address;
             }
         }
         return;

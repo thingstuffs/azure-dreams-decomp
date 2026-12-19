@@ -21,7 +21,7 @@
 
 /* Spawns a moving actor and advances the action through animation and recovery. */
 void update_weadog_projectile_attack(ActorRecord *action_work, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    GridPoint direction_vectors[8];
+    SignedPair16 direction_vectors[8];
     s32 state;
     u16 timer;
     u16 flags;

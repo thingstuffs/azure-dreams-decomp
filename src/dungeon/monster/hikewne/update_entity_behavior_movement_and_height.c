@@ -42,7 +42,7 @@ void update_entity_behavior_movement_and_height(ActorRecord *entity, ObjectPosit
 
     if (g_dungeon_status.flags & 0x2000) {
         pause_callback = entity->unk_8C.handler;
-        if (pause_callback == (ActorActionHandler)D_8016B4D4) {
+        if (pause_callback == D_8016B4D4) {
             pause_callback(entity, motion, sprite, entity);
             return;
         }

@@ -18,8 +18,8 @@ void update_flight_landing_and_fall(WeadogFlightBody *motion, ObjectPosition *po
 {
     s32 first_pass;
     DungeonItemEntry command;
-    GridPoint grid[8];
-    GridPoint *grid_base;
+    SignedPair16 grid[8];
+    SignedPair16 *grid_base;
     s32 fall_height;
     s32 flight_height;
     u16 travel_frames;
@@ -160,7 +160,7 @@ update_fall:
     for (first_pass = 1; first_pass || (sprite->flags & 0x8000); first_pass = 0) {
         s32 coord;
         s32 rounded;
-        GridPoint *point;
+        SignedPair16 *point;
 
         grid_base = grid;
         if (motion->phase != 0)
@@ -173,7 +173,7 @@ update_fall:
         rounded = motion->acceleration_y;
         interp_goal = motion->direction;
         interp_goal <<= 2;
-        point = (GridPoint *)((u8 *)grid_base + interp_goal);
+        point = (SignedPair16 *)((u8 *)grid_base + interp_goal);
         interp_goal = motion->spawner_tile_x;
         coord += rounded;
         motion->velocity_y = coord;
@@ -205,9 +205,9 @@ update_fall:
                     motion->acceleration_y = 0;
                 } else {
                     motion->spawner_tile_x +=
-                        *(u8 *)&((GridPoint *)((u8 *)grid_base + (motion->direction << 2)))->x;
+                        *(u8 *)&((SignedPair16 *)((u8 *)grid_base + (motion->direction << 2)))->x;
                     motion->spawner_tile_y +=
-                        *(u8 *)&((GridPoint *)((u8 *)grid_base + (motion->direction << 2)))->y;
+                        *(u8 *)&((SignedPair16 *)((u8 *)grid_base + (motion->direction << 2)))->y;
                 }
                 sprite->depth_bias = 0;
             }

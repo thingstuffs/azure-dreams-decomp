@@ -68,8 +68,7 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entit
             post_index = ((g_game_work.view.camera_rotation.parts.viewAngle +
                 entity->facing + 0x100) >> 9) & 7;
             select_sprite_entry(sprite,
-                *(u8 *)((unsigned long)post_index +
-                        (unsigned long)post_table),
+                post_table[post_index],
                 0);
         }
         return;
@@ -400,8 +399,7 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entit
             post_index = ((g_game_work.view.camera_rotation.parts.viewAngle +
                 entity->facing + 0x100) >> 9) & 7;
             select_sprite_entry(sprite,
-                *(u8 *)((unsigned long)post_index +
-                        (unsigned long)post_table),
+                post_table[post_index],
                 0);
         }
     }

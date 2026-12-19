@@ -4,57 +4,57 @@
 #include "town/minigame.h"
 #include "shared/object_node.h"
 
-typedef struct S_800232F4_0 {
-    u16 unk_00;
-    s16 unk_02;
-    void * unk_04;
-    u16 * unk_08;
-    void * unk_0C;
-    u8 pad_10[0x6];
-    s16 unk_16;
-} S_800232F4_0;   /* obj in update_minigame_outbound_motion */
+/* The label has a four-byte prefix and a five-column value. It
+ * remains in place until process_slot_machine_state enters mode 3, the
+ * countdown before closing the display. The sign of the vertical step
+ * sends the label towards the nearer edge of the screen. */
+typedef struct SlotValueLabel {
+    u16 state;
+    s16 step_y;
+    char *text;
+    u16 *units;
+    State8081FF68 *machine;
+    u8 pad_10[6];
+    s16 y;
+} SlotValueLabel;
 
-typedef struct S_800232F4_1 {
-    u8 pad_00[0x5C];
-    s16 unk_5C;
-} S_800232F4_1;   /* owner in update_minigame_outbound_motion */
-
-/* Updates the display value, then moves the object outward and flags it when out of bounds. */
+/* Updates the display value and retires the label once it leaves the screen.
+ * The second increment adds a quarter of the signed step. */
 void update_minigame_outbound_motion(void *object)
 {
-    S_800232F4_0 *obj;
-    S_800232F4_1 *owner;
+    SlotValueLabel *label;
+    State8081FF68 *machine;
     s16 state;
-    register u16 step;
+    register u16 units;
 
-    obj = object;
-    state = ((s16)obj->unk_00);
-    owner = obj->unk_0C;
+    label = object;
+    state = ((s16)label->state);
+    machine = label->machine;
 
     switch (state) {
     case 0:
-    step = *obj->unk_08;
-    format_decimal_field_space_padded(step * 100, 5,
-                  obj->unk_04 + 4);
-    if (owner->unk_5C != 3) {
-        return;
-    }
+        units = *label->units;
+        format_decimal_field_space_padded(units * 100, 5, label->text + 4);
 
-    if (obj->unk_16 < 120) {
-        obj->unk_02 = -8;
-    } else {
-        obj->unk_02 = 8;
-    }
-    obj->unk_00++;
+        if (machine->mode != 3) {
+            return;
+        }
+
+        if (label->y < 120) {
+            label->step_y = -8;
+        } else {
+            label->step_y = 8;
+        }
+        label->state++;
         break;
 
     case 1:
-    obj->unk_16 += obj->unk_02;
-    obj->unk_16 += obj->unk_02 >> 2;
-    if ((u16)(obj->unk_16 + 8) >= 249) {
-        NODE_HEADER(obj)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
-    }
+        label->y += label->step_y;
+        label->y += label->step_y >> 2;
+        if ((u16)(label->y + 8) >= 249) {
+            NODE_HEADER(label)->flags |= NODE_REMOVE;
+            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        }
         break;
     }
 }

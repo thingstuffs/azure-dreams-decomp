@@ -3,6 +3,7 @@
 
 struct GameWork;
 struct EntityRec;
+struct Node;
 
 #include "common.h"
 #include "town/system/object_hooks.h"
@@ -50,17 +51,9 @@ void call_owner_callback(TownObjectRecord *owner, ObjectPosition *motion, Sprite
  * initializers (contents not yet established). */
 extern s32 moving_reaction_entries[];
 
-/* Per-person data tables passed to register_object_slot_with_tables, in call
- * order (+0x58, +0x5C, +0x7C, descriptor).  Their record layouts are not yet
- * established, so they keep address names. */
-extern u8 D_800D69B8[], D_800D69BC[], D_800D6988[], D_800D6990[];
-extern u8 D_800D71F4[], D_800D71F8[], D_800D71C4[], D_800D71CC[];
+/* Person data in registration order. */
 extern u8 bunny_state_handlers[], bunny_script_action_handlers[], bunny_animation_lists[], bunny_descriptor[];
-extern u8 D_800D60C0[], D_800D60C4[], D_800D6090[], D_800D6098[];
 extern u8 barten_state_handlers[], barten_script_action_handlers[], barten_animation_lists[], barten_descriptor[];
-extern u8 D_800D6718[], D_800D671C[], D_800D66E8[], D_800D66F0[];
-extern u8 D_800D57A4[], D_800D57A8[], D_800D5774[], D_800D577C[];
-extern u8 D_800D6C7C[], D_800D6C80[], D_800D6C4C[], D_800D6C54[];
 
 void reset_person_heading_three_quarter_turn(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *output);
 void step_person_y_up(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *output);
@@ -104,6 +97,7 @@ void set_person_velocity_from_angle(TownObjectRecord *object, void *unusedContex
 void apply_town_motion_step(void *unused_first, void *unused_second, ObjectPosition *object);
 
 void anyone_now_pos_get(s32 actor_id);
+struct Node *psn_lookable_get(s16 target_id);
 
 s32 check_town_target_and_callback(const void *object);
 

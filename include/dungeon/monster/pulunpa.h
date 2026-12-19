@@ -41,8 +41,8 @@ extern u8 dungeon_pulunpa_collar_took_over_tail_message[9];
 void D_80170AE0(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
 extern u8 D_80176338[];
 extern u8 D_80176340[];
-extern u8 pulunpa_action_resume_address[];
-extern u8 pulunpa_variant_action_address[];
+void pulunpa_action_resume_address(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
+void pulunpa_variant_action_address(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 
 
 s32 select_nearby_target_and_start_action(ActorRecord *action_state, ObjectPosition *unused, SpriteFrameState *actor_pos_arg, ActorRecord *actor);

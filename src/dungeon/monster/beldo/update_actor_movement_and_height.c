@@ -84,7 +84,7 @@ void update_actor_movement_and_height(ActorRecord *body, ObjectPosition *positio
 
     if (g_dungeon_status.flags & 0x2000) {
         callback = body->unk_8C.handler;
-        if (callback == (ActorActionHandler)&update_beldo_turn_action) {
+        if (callback == update_beldo_turn_action) {
             callback(body, position, sprite, actor);
             return;
         }

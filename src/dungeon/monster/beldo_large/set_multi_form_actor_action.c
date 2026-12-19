@@ -5,7 +5,7 @@
 
 
 /* Sets the state ID and clears the associated byte and halfword. */
-void set_multi_form_actor_action(s8 state_id) {
+void set_multi_form_actor_action(s32 state_id) {
     ActorRecord *state;
 
     state = NODE_BODY(beldo_actor_nodes);

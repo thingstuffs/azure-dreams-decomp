@@ -5,16 +5,16 @@
 #include "dungeon/monster/pulunpa.h"
 #include "dungeon/actor.h"
 
-/* Selects object data from its variant flag when the query returns positive. */
+/* Selects an action from the variant flag when the query returns positive. */
 void finish_pulunpa_floor_trap_check(ActorRecord *object, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    u8 *selected_data;
+    ActorActionHandler selected_action;
 
     if (resolve_actor_floor_trap_once(object, position, sprite, actor) > 0) {
         if (object->unk_A4.bytes[3] != 0) {
-            selected_data = pulunpa_variant_action_address;
+            selected_action = pulunpa_variant_action_address;
         } else {
-            selected_data = pulunpa_action_resume_address;
+            selected_action = pulunpa_action_resume_address;
         }
-        object->unk_8C.byte_ptr = selected_data;
+        object->unk_8C.handler = selected_action;
     }
 }

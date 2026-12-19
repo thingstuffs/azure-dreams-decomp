@@ -1,22 +1,22 @@
 #include "common.h"
 #include "sdk/libc.h"
 
-typedef struct {
-    /* 0x0 */ u8 unk0;
-    /* 0x1 */ u8 unk1;
-    /* 0x2 */ s8 unk2;
-    /* 0x3 */ s8 unk3;
-} Struct800AE2BC;
+#include "shared/dungeon_item_entries.h"
 
-/* Sets randomized entry values according to its type. */
-void randomize_person_entry_values(Struct800AE2BC *record) {
+/* The item kind selects the range of the signed amount and the high
+ * flag bits. Kinds 15 through 17 can receive a negative adjustment.
+ * The subtype and kind are preserved across the roll.
+ *
+ * Only the last two bytes are written, even in the default case,
+ * which clears both fields. */
+void randomize_person_entry_values(DungeonItemEntry *record) {
     s16 amount;
     s32 flags;
-    register Struct800AE2BC *entry = record;
+    register DungeonItemEntry *entry = record;
     s32 roll;
 
     amount = flags = 0;
-    switch (entry->unk1) {
+    switch (entry->kind) {
     case 4:
         amount = (rand() & 7) | 4;
         break;
@@ -42,6 +42,6 @@ void randomize_person_entry_values(Struct800AE2BC *record) {
         flags = 0;
         break;
     }
-    entry->unk2 = amount;
-    entry->unk3 = flags;
+    entry->amount = amount;
+    entry->flags = flags;
 }

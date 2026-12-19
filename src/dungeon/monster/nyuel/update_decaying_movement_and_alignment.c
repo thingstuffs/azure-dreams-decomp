@@ -109,7 +109,7 @@ void update_decaying_movement_and_alignment(ActorRecord *action, ObjectPosition 
             if (tracked_actor == (s32)NODE_HEADER(actor_data)) {
                 g_dungeon_status.pending_display_owner = tracked_actor & 0x7FFFFFFF;
             }
-            action->unk_8C.address = nyuel_action_resume_address;
+            action->unk_8C.handler = nyuel_action_resume_address;
             return;
         }
 

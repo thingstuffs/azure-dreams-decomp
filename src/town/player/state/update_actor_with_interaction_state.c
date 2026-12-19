@@ -12,11 +12,6 @@ struct TownPlayerRecord;
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor/object/initialize_action_object_type_three.h"
 
-
-
-void initialize_action_object(struct TownPlayerRecord *record, struct ObjectPosition *ptr, struct SpriteFrameState *sprite);
-
-
 /* Update the entity and dispatch its next action from the sampled value, countdown, and global state. */
 void update_actor_with_interaction_state(TownPlayerRecord *controller, ObjectPosition *entity, SpriteFrameState *context) {
     s16 sampled_value;

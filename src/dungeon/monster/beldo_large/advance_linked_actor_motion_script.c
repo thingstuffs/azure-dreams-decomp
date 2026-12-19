@@ -295,7 +295,7 @@ void advance_linked_actor_motion_script(ActorRecord *state_in, ObjectPosition *m
                 + owner_state->facing + 0x100) >> 9) & 7], 0);
             direction_base = (Resource10DirectionOffset *)&direction_table;
             motion_in->velocity_x.v = (0 - (script_direction_at(direction_base, owner_state->facing)->x << 0x10));
-            motion_in->velocity_y.v = (void *) (0 - (script_direction_at(direction_base, owner_state->facing)->y
+            motion_in->velocity_y.v = (0 - (script_direction_at(direction_base, owner_state->facing)->y
                 << 0x10));
             create_action_offset_object();
             update_phase_driven_motion_offset(state_in, motion_in, sprite_in);
@@ -506,7 +506,7 @@ void advance_linked_actor_motion_script(ActorRecord *state_in, ObjectPosition *m
             direction_base = (Resource10DirectionOffset *)&direction_table;
             motion_in->velocity_x.v = (script_direction_at(direction_base, owner_state->facing)->x << 0x14);
             motion_in->velocity_y.v = (script_direction_at(direction_base, owner_state->facing)->y << 0x14);
-            motion_in->velocity_z.v = (void *)0xFFF00000;
+            motion_in->velocity_z.v = -0x100000;
         }
         break;
     case 25:
@@ -514,8 +514,8 @@ void advance_linked_actor_motion_script(ActorRecord *state_in, ObjectPosition *m
         launch_vel_z = motion_in->velocity_z.v;
         motion_in->x.v = (s32) (motion_in->x.v
             + motion_in->velocity_x.v);
-        motion_in->y.v = (void *) (motion_in->y.v + launch_vel_y);
-        motion_in->z.v = (void *) (motion_in->z.v + launch_vel_z);
+        motion_in->y.v += launch_vel_y;
+        motion_in->z.v += launch_vel_z;
         launch_frame = state_in->action_timer + 1;
         state_in->action_timer = launch_frame;
         if ((s16) launch_frame >= 0x28) {
@@ -532,8 +532,8 @@ void advance_linked_actor_motion_script(ActorRecord *state_in, ObjectPosition *m
             direction_base = (Resource10DirectionOffset *)&direction_table;
             motion_in->velocity_x.v = (script_direction_at(direction_base, angle)->x << 0x13);
             direction_y = script_direction_at(direction_base, owner_state->facing)->y;
-            motion_in->velocity_z.v = (void *)0xFFFB0000;
-            motion_in->velocity_y.v = (void *) (direction_y << 0x13);
+            motion_in->velocity_z.v = -0x50000;
+            motion_in->velocity_y.v = (direction_y << 0x13);
             state_in->action_timer = 0;
             state_in->action_id++;
             break;
@@ -543,8 +543,8 @@ void advance_linked_actor_motion_script(ActorRecord *state_in, ObjectPosition *m
         hop_vel_z = motion_in->velocity_z.v;
         motion_in->x.v = (s32) (motion_in->x.v
             + motion_in->velocity_x.v);
-        motion_in->y.v = (void *) (motion_in->y.v + hop_vel_y);
-        motion_in->z.v = (void *) (motion_in->z.v + hop_vel_z);
+        motion_in->y.v += hop_vel_y;
+        motion_in->z.v += hop_vel_z;
         hop_frame = state_in->action_timer + 1;
         state_in->action_timer = hop_frame;
         if ((s16) hop_frame >= 5) {
@@ -588,11 +588,11 @@ void advance_linked_actor_motion_script(ActorRecord *state_in, ObjectPosition *m
         if (state_in->action_timer >= 0x1E) {
             state_in->action_timer = 0U;
             state_in->action_id = (u8) (state_in->action_id + 1);
-            motion_in->velocity_z.v = (void *)0xFFF80000;
+            motion_in->velocity_z.v = -0x80000;
         }
         break;
     case 33:
-        motion_in->z.v = (void *) (motion_in->z.v
+        motion_in->z.v = (motion_in->z.v
             + motion_in->velocity_z.v);
         frame_or_height = state_in->action_timer + 1;
         state_in->action_timer = frame_or_height;

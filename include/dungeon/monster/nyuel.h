@@ -53,7 +53,7 @@ void finish_nyuel_tile_move(ActorRecord *body, ObjectPosition *position, SpriteF
 extern u8 nyuel_frame_set[];
 extern u8 func_80174ED8[];
 extern u8 func_80174F00[];
-extern u8 nyuel_action_resume_address[];
+void nyuel_action_resume_address(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 
 extern u8 D_801740B4[];
 struct FlameStripPiece;

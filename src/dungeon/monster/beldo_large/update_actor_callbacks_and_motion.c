@@ -82,7 +82,7 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
     }
     if (g_dungeon_status.flags & 0x2000) {
         special_callback = body->unk_8C.handler;
-        if (special_callback == (ActorActionHandler)beldo_large_action_resume_address) {
+        if (special_callback == beldo_large_action_resume_address) {
             special_callback(body, motion, sprite, actor);
             return;
         } else {

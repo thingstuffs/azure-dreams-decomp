@@ -202,7 +202,7 @@ void advance_item_action_and_cleanup(ActorRecord *body, ObjectPosition *motion, 
         return;
     }
     g_dungeon_status.activity_counts.parts.pending_action_count--;
-    body->unk_8C.address = kewne_action_resume_address;
+    body->unk_8C.handler = kewne_action_resume_address;
     advance_status_timers(actor);
     actor->pending_turn_updates--;
     actor->action_flags &= 0x7FFF;

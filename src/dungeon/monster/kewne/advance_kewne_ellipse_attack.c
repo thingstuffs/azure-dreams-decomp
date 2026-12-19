@@ -143,7 +143,7 @@ void advance_kewne_ellipse_attack(ActorRecord *body, ObjectPosition *movement, S
         movement->velocity_x.v = 0;
         set_record_integer_tile_center(movement, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, 0x100);
-        body->unk_8C.address = kewne_action_resume_address;
+        body->unk_8C.handler = kewne_action_resume_address;
         g_dungeon_status.active_actor = 0;
         actor->action_flags &= 0x7FFF;
         body->action_state_flags &= 0xFFF7;

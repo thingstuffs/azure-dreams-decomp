@@ -35,9 +35,7 @@ void wait_multi_form_actor_mp(ActorRecord *context, ObjectPosition *callback_arg
         if (!(object_arg->flags & 0xE000)) {
             return;
         }
-        current_table = g_dungeon_status.activity_counts.parts.pending_action_count;
-        current_table--;
-        g_dungeon_status.activity_counts.parts.pending_action_count = current_table;
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
         kind = context->unk_AC.parts.mode;
         if (kind == 0xE || (kind < 0xF ? kind == 0xD : kind == 0xF)) {
             (object_arg->frameTable) = beldo_large_frame_set_4;
@@ -65,8 +63,7 @@ void wait_multi_form_actor_mp(ActorRecord *context, ObjectPosition *callback_arg
                 select_sprite_entry(object,
                     beldo_large_frame_set_7[((g_game_work.view.camera_rotation.parts.viewAngle + actor_arg->facing + 0x100) >> 9) & 7], 0);
             }
-            current_table = (u8 *)(g_dungeon_status.activity_counts.parts.pending_action_count + 1);
-            g_dungeon_status.activity_counts.parts.pending_action_count = current_table;
+            g_dungeon_status.activity_counts.parts.pending_action_count++;
             context->action_phase++;
             return;
         }
@@ -110,16 +107,13 @@ void wait_multi_form_actor_mp(ActorRecord *context, ObjectPosition *callback_arg
             select_sprite_entry(object,
                 beldo_large_frame_set_7[((g_game_work.view.camera_rotation.parts.viewAngle + actor_arg->facing + 0x100) >> 9) & 7], 0);
         }
-        current_table = (u8 *)(g_dungeon_status.activity_counts.parts.pending_action_count + 1);
-        g_dungeon_status.activity_counts.parts.pending_action_count = current_table;
+        g_dungeon_status.activity_counts.parts.pending_action_count++;
         context->action_phase++;
         return;
     case 2:
         object = object_arg;
         if (object->flags & 0xE000) {
-            current_table = g_dungeon_status.activity_counts.parts.pending_action_count;
-            current_table--;
-            g_dungeon_status.activity_counts.parts.pending_action_count = current_table;
+            g_dungeon_status.activity_counts.parts.pending_action_count--;
             context->unk_8C.address = beldo_large_action_resume_address;
         }
         return;

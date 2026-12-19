@@ -34,8 +34,8 @@ void advance_selected_item_action(ActorRecord *body, ObjectPosition *motion, Spr
     s16 timer;
 
     special = 0;
-    selection = (u8 *)(body->action_phase);
-    switch ((u8)selection) {
+
+    switch (body->action_phase) {
     case 0:
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
             switch (((actor->action_flags) & 0x3FFF)) {
@@ -129,7 +129,7 @@ void advance_selected_item_action(ActorRecord *body, ObjectPosition *motion, Spr
             primary_actor_record->unk_A4.halves.high--;
             advance_status_timers(actor);
             actor->pending_turn_updates--;
-            body->unk_8C.address = pulunpa_action_resume_address;
+            body->unk_8C.handler = pulunpa_action_resume_address;
             actor->target_tile_y = 0;
             actor->target_tile_x = 0;
             (actor->action_flags) &= 0x7FFF;
@@ -179,7 +179,7 @@ void advance_selected_item_action(ActorRecord *body, ObjectPosition *motion, Spr
             return;
         }
         scratch_pointer->activity_counts.parts.pending_action_count--;
-        body->unk_8C.address = pulunpa_action_resume_address;
+        body->unk_8C.handler = pulunpa_action_resume_address;
         advance_status_timers(actor);
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;

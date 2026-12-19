@@ -16,7 +16,7 @@ void update_kewne_parent_motion(ActorRecord *actor, ObjectPosition *action, Spri
 {
     if (update_actor_transform_from_parent(actor, action, entity, map_object) != 0) {
         if ((check_actor_floor_trap(entity, map_object) << 16) > 0) {
-            actor->unk_8C.address = kewne_action_resume_address;
+            actor->unk_8C.handler = kewne_action_resume_address;
             return;
         }
     } else if (entity->frameTable == kewne_frame_set_1 &&

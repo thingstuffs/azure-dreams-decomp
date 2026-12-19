@@ -140,9 +140,9 @@ increment_state:
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         actor->flags1C &= ~ACTOR_ASLEEP;
         if (body->unk_A4.bytes[3] != 0) {
-            body->unk_8C.address = pulunpa_variant_action_address;
+            body->unk_8C.handler = pulunpa_variant_action_address;
         } else {
-            body->unk_8C.address = pulunpa_action_resume_address;
+            body->unk_8C.handler = pulunpa_action_resume_address;
         }
         return;
     }

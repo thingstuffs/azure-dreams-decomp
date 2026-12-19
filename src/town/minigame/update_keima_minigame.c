@@ -28,14 +28,14 @@ typedef struct MinigameSlot {
     ObjectNodeHeader *node;
 } MinigameSlot;
 
-void func_80021120();
 s32 rsin();
 s32 rcos();
 s32 rand();
 #include "town/shop/display_objects.h"
-extern s32 town_money;
 
-/* Updates the minigame state, pays out gold, and resolves object collisions. */
+/* Advance the race and its payout. The panel creator receives a fade record
+ * here. Its owner points back to the race whose timer, flags and award
+ * drive this update. */
 void update_race_track_minigame(KeimaState *game) {
     KeimaFadeState dialog_args;
     s32 motion_mode;

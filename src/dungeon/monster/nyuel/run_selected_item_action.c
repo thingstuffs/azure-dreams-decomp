@@ -36,8 +36,8 @@ void run_selected_item_action(ActorRecord *body, ObjectPosition *motion, SpriteF
     s16 wait_ticks;
 
     is_special = 0;
-    item_slot = (u8 *)(body->action_phase);
-    switch ((u8)item_slot) {
+
+    switch (body->action_phase) {
     case 0:
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
             u32 kind_index;
@@ -140,7 +140,7 @@ void run_selected_item_action(ActorRecord *body, ObjectPosition *motion, SpriteF
         primary_actor_record->unk_A4.halves.high--;
         advance_status_timers(actor);
         actor->pending_turn_updates = actor->pending_turn_updates - 1;
-        body->unk_8C.address = nyuel_action_resume_address;
+        body->unk_8C.handler = nyuel_action_resume_address;
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;
         actor->action_flags &= 0x7FFF;
@@ -190,7 +190,7 @@ void run_selected_item_action(ActorRecord *body, ObjectPosition *motion, SpriteF
             return;
         }
         scratch_pointer->activity_counts.parts.pending_action_count--;
-        body->unk_8C.address = nyuel_action_resume_address;
+        body->unk_8C.handler = nyuel_action_resume_address;
         advance_status_timers(actor);
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;

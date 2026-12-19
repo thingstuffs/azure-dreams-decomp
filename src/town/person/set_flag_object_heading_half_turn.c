@@ -1,15 +1,8 @@
 #include "common.h"
 #include "town/person.h"
 
-typedef struct S_800CCF30_0 {
-    u8 pad_00[0x68];
-    u16 unk_68;
-    u8 pad_6A[0x8];
-    s16 unk_72;
-} S_800CCF30_0;   /* arg0 in set_flag_object_heading_half_turn */
-
-/* Sets the state's 0x72 field to 0x800 and increments its 0x68 counter. */
-void set_flag_object_heading_half_turn(S_800CCF30_0 *state) {
-    state->unk_72 = 0x800;
-    state->unk_68 = (u16) (state->unk_68 + 1);
+/* Set the heading to half a turn and advance the action phase. */
+void set_flag_object_heading_half_turn(TownObjectRecord *state) {
+    state->heading = 0x800;
+    state->phase = (u16) (state->phase + 1);
 }

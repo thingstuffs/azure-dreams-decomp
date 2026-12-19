@@ -41,8 +41,8 @@ void update_monster_facing_and_ground(ActorRecord *body, ObjectPosition *motion,
         ActorActionHandler special_callback;
 
         special_callback = body->unk_8C.handler;
-        if (special_callback == (ActorActionHandler)pulunpa_action_resume_address ||
-            special_callback == (ActorActionHandler)pulunpa_variant_action_address) {
+        if (special_callback == pulunpa_action_resume_address ||
+            special_callback == pulunpa_variant_action_address) {
             special_callback(body, motion, sprite, body);
         } else {
             body->movement_queue_state &= 0x7F;

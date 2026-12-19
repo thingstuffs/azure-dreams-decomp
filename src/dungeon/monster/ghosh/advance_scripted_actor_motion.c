@@ -27,8 +27,8 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
     s16 spin_timer;
     s16 sprite_angle_base;
     s16 sprite_angle_delta;
-    GhoshEffectDirectionPair *start_vector;
-    GhoshEffectDirectionPair *path_vector;
+    Resource10DirectionOffset *start_vector;
+    Resource10DirectionOffset *path_vector;
     s32 start_direction;
     s32 velocity_x;
     s32 velocity_y;

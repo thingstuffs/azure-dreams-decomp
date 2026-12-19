@@ -43,7 +43,7 @@ void update_terrain_scaled_actor_effect(ManoevaTerrainEffectBody *effect, Moving
         owner = NODE_BODY(owner_base);
         if (((owner->flags1C) & 0x00800000) ||
             (owner_base->flags & 0x8000) ||
-            (owner->unk_8C.address == (void *)transfer_linked_object_state) ||
+            (owner->unk_8C.handler == transfer_linked_object_state) ||
             ((get_entity_effect_value(owner, STATUS_FROG) << 16) != 0)) {
             NODE_HEADER(effect)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;

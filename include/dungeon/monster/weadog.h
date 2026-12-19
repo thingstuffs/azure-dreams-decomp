@@ -3,16 +3,12 @@
 
 #include "common.h"
 #include "shared/entity.h"
+#include "shared/vector.h"
 #include "shared/sprite_frame_state.h"
-
-typedef struct GridPoint {
-    s16 x;
-    s16 y;
-} GridPoint;
 
 extern const u32 weadog_slot_c_direction_steps[8];
 extern const u32 weadog_slot_d_direction_steps[8];
-extern const GridPoint weadog_slot_g_direction_steps[8];
+extern const SignedPair16 weadog_slot_g_direction_steps[8];
 
 /* The 0x12 node installed by update_weadog_projectile_attack and advanced by the flight callback. */
 typedef struct WeadogFlightBody {

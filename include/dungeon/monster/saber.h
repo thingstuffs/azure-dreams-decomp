@@ -2,16 +2,12 @@
 #define DUNGEON_MONSTER_SABER_H
 
 #include "common.h"
+#include "shared/vector.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"
 
-typedef struct SaberTileOffset {
-    s16 x;
-    s16 y;
-} SaberTileOffset;
-
 typedef struct SaberTileOffsets {
-    SaberTileOffset entries[8];
+    SignedPair16 entries[8];
 } SaberTileOffsets;
 
 /* Lifetime, facing, and reference position for selected-item effects. */
