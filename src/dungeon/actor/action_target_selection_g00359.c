@@ -143,7 +143,7 @@ s32 try_attack_target_tile(ActorRecord *object_ptr, void *action_context, Sprite
     s32 clear_action_flag;
     ActorRecord *object;
     ActorRecord *actor;
-    void *context;
+    ObjectPosition *context;
     SpriteFrameState *target;
     u16 global_flags;
 
@@ -179,7 +179,7 @@ check_flag_8:
         goto fail;
     }
 
-    apply_camera_offset_and_select_target(NODE_HEADER(actor), (ObjectPosition *)context, 8, 0x300);
+    apply_camera_offset_and_select_target(NODE_HEADER(actor), context, 8, 0x300);
     if ((try_claim_dungeon_action_slot(actor) << 16) != 0) {
         goto fail;
     }

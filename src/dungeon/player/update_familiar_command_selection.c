@@ -23,11 +23,11 @@ struct ObjectPosition;
 #include "dungeon/data.h"
 
 
-extern s32 menu_action_argument[];
 /* BYTES: request_familiar_deployment_change needs an s16 return declaration. */
 s32 check_familiar_deployment_placement(void *actor, void *unused, SpriteFrameState *sprite,
                                        s16 *out_x, s16 *out_y, DungeonItemEntry *item);
 #include "dungeon/menu_cache_linked_actor.h"
+#include "dungeon/player/menu_action_data.h"
 extern M2C_UNK D_80023C58;
 extern M2C_UNK D_80088904;
 extern M2C_UNK dungeon_familiar_command_collar_buttons_label_message;
@@ -116,7 +116,7 @@ void update_familiar_command_selection(PlayerRecord *state, ObjectPosition *posi
                             *camera_depth_target);
                         slot_index = state->selected_familiar != state->actor.unk_AC.address;
                         actor->unk_8A = slot_index;
-                        *menu_action_argument = (s32) slot_index;
+                        menu_action_argument = (s32) slot_index;
                         begin_player_menu_action(&state->actor, position, sprite, &familiar_menu_action_data);
                         selected_item_record_alias.item = 0;
                         state->wait_object = NULL;
@@ -127,7 +127,7 @@ void update_familiar_command_selection(PlayerRecord *state, ObjectPosition *posi
                     if ((dungeon_state->pressed_buttons) & 0x20) {
                         slot_index = state->selected_familiar != state->actor.unk_AC.address;
                         actor->unk_8A = slot_index;
-                        *menu_action_argument = (s32) slot_index;
+                        menu_action_argument = (s32) slot_index;
                         begin_player_menu_action(&state->actor, position, sprite, &D_80023C58);
                         selected_item_record_alias.item = 0;
                         state->wait_object = NULL;
@@ -140,7 +140,7 @@ void update_familiar_command_selection(PlayerRecord *state, ObjectPosition *posi
                             *camera_depth_target);
                         slot_index = state->selected_familiar != state->actor.unk_AC.address;
                         actor->unk_8A = slot_index;
-                        *menu_action_argument = (s32) slot_index;
+                        menu_action_argument = (s32) slot_index;
                         begin_player_menu_action(&state->actor, position, sprite, D_8004F5F4);
                         selected_item_record_alias.item = 0;
                         state->wait_object = NULL;

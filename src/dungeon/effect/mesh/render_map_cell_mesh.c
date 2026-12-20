@@ -159,7 +159,7 @@ void render_map_cell_mesh(void) {
     MapNormal *normal;
     DungeonGenerationCell *cell;
     DungeonGenerationCell *neighbor;
-    void *packet_addr;
+    s32 packet_addr;
     u8 *packet_code;
     u8 *packet_bytes;
     void *render_input;
@@ -741,11 +741,11 @@ next_face:
                                                 }
                                             }
                                             packet_code += 0x28;
-                                            packet_addr = (void *) ((s32) packet & column_mask);
+                                            packet_addr = (s32) packet & column_mask;
                                         } else if ((u32) quad_depth < 0x1DEU) {
                                             packet_code[-4] = 9;
                                             *(s32 *)(packet_code - 3) = scratch->lit_color;
-                                            packet_addr = (void *) ((s32) packet & column_mask);
+                                            packet_addr = (s32) packet & column_mask;
                                             *packet_code |= 2;
                                             packet_code += 0x28;
                                         } else {
@@ -753,7 +753,7 @@ next_face:
                                         }
                                         OT_SETADDR(packet, OT_GETADDR((scratch->otz * 4) + scratch->ot_base, column_mask), tag_mask, column_mask);
                                         ot_entry = (scratch->otz * 4) + scratch->ot_base;
-                                        *ot_entry = (*ot_entry & tag_mask) | (s32)packet_addr;
+                                        *ot_entry = (*ot_entry & tag_mask) | packet_addr;
                                         packet_bytes = packet;
                                         packet = packet_bytes + 0x28;
                                         face_skip = scratch->face_skip;

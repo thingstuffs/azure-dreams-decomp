@@ -24,6 +24,7 @@ void fill_ten_paged_output_slots(void *part_table, StoragePage *page_info, Dunge
 struct ItemMenuPart;
 struct ItemMenuObject;
 struct ShopWindow;
+struct ShopWindowWidgets;
 
 
 
@@ -101,7 +102,7 @@ void install_slot_record_with_extra_data(s32 entry_index, void *source);
 void format_and_display_entity_stats(struct ActorRecord *stats, ItemMenuPart **panels);
 void initialize_storage_cursor(struct StorageOwner *object);
 void initialize_storage_display_links(struct ItemMenuDisplayLinks *state, union StorageDisplayBlock *primary, ItemMenuDisplayPosition *secondary);
-void *link_shop_nodes_in_configured_order(void *node_table);
+void *link_shop_nodes_in_configured_order(struct ShopWindowWidgets *node_table);
 void populate_display_rows(struct ActorRecord *actor, ItemMenuPart **display);
 s32 set_shop_target_to_entry(s32 entryIndex);
 void set_storage_entry_text(ItemMenuPart *entry, char *text, s32 style, s16 x, s32 y);

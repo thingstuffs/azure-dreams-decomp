@@ -210,7 +210,7 @@ void update_effect_countdown_fields(EntityEffectSequenceBody *object)
 }
 /* Eight direction pairs for unit motion and eight spawn offsets of radius five. */
 const SpriteDirectionSteps rotating_sprite_direction_steps = {{{1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, 65535}, {0, 65535}, {1, 65535}}};
-const TrailOctantTable linked_effect_octant_offsets[1] = {{{{5, 0}, {5, 5}, {0, 5}, {-5, 5}, {-5, 0}, {-5, 65531}, {0, 65531}, {5, 65531}}}};
+const SpriteDirectionSteps linked_effect_octant_offsets[1] = {{{{5, 0}, {5, 5}, {0, 5}, {-5, 5}, {-5, 0}, {-5, 65531}, {0, 65531}, {5, 65531}}}};
 
 /* Moves and animates a sprite while fading its grayscale color in proportion to its remaining lifetime. */
 void fade_moving_effect(RotatingDirectionalSpriteBody *effect, ObjectPosition *motion, SpriteFrameState *primitive)
@@ -382,7 +382,7 @@ void rotate_and_fade_timed_sprite(EntityEffectSequencePrefix *work, ObjectPositi
 }
 
 /* Offset the sprite from the saved origin and give it the selected direction step. */
-void create_rotating_directional_sprite(Row_819A1654_Entity *source, ObjectPosition *unused_1,
+void create_rotating_directional_sprite(LinkedTrailSpellBody *source, ObjectPosition *unused_1,
                                         SpriteFrameState *unused_2, s16 offset_x, s16 offset_y, s16 offset_z)
 {
     SpriteDirectionSteps direction_table;
@@ -433,9 +433,9 @@ void create_rotating_directional_sprite(Row_819A1654_Entity *source, ObjectPosit
 }
 
 /* Runs a timed attack visual sequence with particle bursts, linked trails, sound, and completion cleanup. */
-void advance_entity_effect_sequence(Row_819A1654_Entity *entity, ObjectPosition *saved_context, SpriteFrameState *saved_data) {
+void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition *saved_context, SpriteFrameState *saved_data) {
     s32 interp_work;
-    TrailOctantTable points;
+    SpriteDirectionSteps points;
     ObjectNodeHeader *task;
     EntityEffectSequenceBody *task_body;
     EntityEffectSequencePrefix *effect;
@@ -612,7 +612,7 @@ void advance_entity_effect_sequence(Row_819A1654_Entity *entity, ObjectPosition 
                          * register reused for interpolation below. */
                         enum { PATH_START = 0x54 / sizeof(s16) };
                         s16 *path_cursor;
-                        Row_819A1654_Entity *next_entity;
+                        LinkedTrailSpellBody *next_entity;
                         s32 path_half;
                         u32 dim_color;
                         path_point = path_pair * 2;
@@ -623,7 +623,7 @@ void advance_entity_effect_sequence(Row_819A1654_Entity *entity, ObjectPosition 
                         path_cursor[PATH_START] = path_half + (origin_path->x.w.i - entity->base[0]) / 2;
                         path_cursor[PATH_START + 1] = entity->y / 2 + (origin_path->y.w.i - entity->base[1]) / 2;
                         path_cursor[PATH_START + 2] = entity->z / 2 + (origin_path->z.w.i - entity->base[2]) / 2;
-                        next_entity = (Row_819A1654_Entity *)((u8 *)entity + path_point * 3 * 2);
+                        next_entity = (LinkedTrailSpellBody *)((u8 *)entity + path_point * 3 * 2);
                         next_entity->path[0] = entity->x / 4 + (origin_path->x.w.i - entity->base[0]) / 2;
                         next_entity->path[1] = entity->y / 4 + (origin_path->y.w.i - entity->base[1]) / 2;
                         next_entity->path[2] = entity->z / 4 + (origin_path->z.w.i - entity->base[2]) / 2;
@@ -801,11 +801,11 @@ void advance_entity_effect_sequence(Row_819A1654_Entity *entity, ObjectPosition 
                                     effect->path[9] = entity->path[6];
                                     effect->path[10] = entity->path[7];
                                     effect->path[11] = entity->path[8];
-                                    effect->path[12] = points.point[entity->point_index].x * 8;
-                                    effect->path[13] = points.point[entity->point_index].y * 8;
+                                    effect->path[12] = points.entries[entity->point_index].x * 8;
+                                    effect->path[13] = points.entries[entity->point_index].y * 8;
                                     effect->path[14] = 0;
-                                    effect->path[15] = points.point[entity->point_index].x * 8;
-                                    effect->path[16] = points.point[entity->point_index].y * 8;
+                                    effect->path[15] = points.entries[entity->point_index].x * 8;
+                                    effect->path[16] = points.entries[entity->point_index].y * 8;
                                     effect->path[17] = 0;
                                     coord = task->position;
                                     coord->x.w.i = entity->base[0];
@@ -855,11 +855,11 @@ void advance_entity_effect_sequence(Row_819A1654_Entity *entity, ObjectPosition 
                                         effect->path[9] = entity->path[12];
                                         effect->path[10] = entity->path[13];
                                         effect->path[11] = entity->path[14];
-                                        effect->path[12] = points.point[entity->point_index].x * 8;
-                                        effect->path[13] = points.point[entity->point_index].y * 8;
+                                        effect->path[12] = points.entries[entity->point_index].x * 8;
+                                        effect->path[13] = points.entries[entity->point_index].y * 8;
                                         effect->path[14] = 0;
-                                        effect->path[15] = points.point[entity->point_index].x * 8;
-                                        effect->path[16] = points.point[entity->point_index].y * 8;
+                                        effect->path[15] = points.entries[entity->point_index].x * 8;
+                                        effect->path[16] = points.entries[entity->point_index].y * 8;
                                         effect->path[17] = 0;
                                         coord = task->position;
                                         coord->x.w.i = entity->base[0];
@@ -894,12 +894,12 @@ emit_interpolated_trail_sample:
                                         out_x = interp_base * 2;
                                         interp_base = entity->path[19];
                                         interp_work = entity->path[7] - interp_base;
-                                        next_entity = (Row_819A1654_Entity *)(interp_work * trail_fraction);
+                                        next_entity = (LinkedTrailSpellBody *)(interp_work * trail_fraction);
                                         interp_work = interp_x >> 4;
                                         out_x += interp_work;
                                         interp_x = interp_base * 2;
                                         if ((s32)next_entity < 0) {
-                                            next_entity = (Row_819A1654_Entity *)((u8 *)next_entity + 15);
+                                            next_entity = (LinkedTrailSpellBody *)((u8 *)next_entity + 15);
                                         }
                                         interp_base = entity->path[20];
                                         interp_work = entity->path[8] - interp_base;

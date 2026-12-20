@@ -4,8 +4,7 @@
 #include "dungeon/item.h"
 
 /* Records an object action in the dungeon buffer, combining compatible entries. */
-void append_packed_action_record(void *object_ptr, s32 action_code, s32 payload, s32 extra_byte) {
-    ActorRecord *object = object_ptr;
+void append_packed_action_record(ActorRecord *object, s32 action_code, s32 payload, s32 extra_byte) {
     ActionLog *state = &GAME_STATE->log;
     u16 saved_action = action_code;
     s32 saved_payload = payload;

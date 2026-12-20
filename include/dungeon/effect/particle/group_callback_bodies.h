@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "shared/entity.h"
+#include "dungeon/effect/spell_effect.h"
 
 typedef struct ScatteredObjectSpawnerBody {
     u8 pad_00[0x10];
@@ -19,5 +20,23 @@ typedef struct JitteredGroupEffectBody {
     u8 pad08[0x22];
     s16 facing;
 } JitteredGroupEffectBody;
+
+/* The module names the strike by its own tag. Both groups of particles
+ * signal the shared timer record while their animations are active. */
+typedef struct S_func_81832800_1 {
+    TimedSpellBody timed;
+} DistortionStrikeSpellBody;
+
+typedef struct HomingShrinkParticle {
+    TimedSpellBody *spell;
+} HomingShrinkParticle;
+
+typedef struct HomingBrightenParticle {
+    TimedSpellBody *spell;
+    u8 pad_04[8];
+    s16 target_x;
+    s16 target_y;
+    s16 target_z;
+} HomingBrightenParticle;
 
 #endif

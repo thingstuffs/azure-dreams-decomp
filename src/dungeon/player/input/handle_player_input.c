@@ -34,7 +34,6 @@
 extern void (*actor_command_handlers[])(void);
 extern u8 active_actor_command_code;
 #include "dungeon/player/button_latch_data.h"
-extern s32 menu_action_argument;
 
 /* Handles actor commands, movement, and facing updates. */
 void handle_player_input(ActorRecord *actor, ObjectPosition *motion, register SpriteFrameState *sprite, ActorRecord *stats) {

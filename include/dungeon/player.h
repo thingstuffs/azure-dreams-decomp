@@ -59,7 +59,7 @@ void begin_parameterized_actor_action(void *object, ObjectPosition *unused_1, vo
 
 void begin_player_menu_action(ActorRecord *actor, ObjectPosition *unused_1, SpriteFrameState *unused_2, void *action_value);
 
-void begin_player_trap_trigger(void *object, void *unused_1, SpriteFrameState *unused_2, void *shared_value);
+void begin_player_trap_trigger(PlayerRecord *player, void *unused_1, SpriteFrameState *unused_2, void *shared_value);
 
 void create_familiar_deployment_overlay(void *owner_body, ObjectPosition *source_pos, SpriteFrameState *owner);
 void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, SpriteFrameState *entity, ActorRecord *context);
@@ -102,6 +102,10 @@ extern u8 dungeon_familiar_lost_request_first_lead_message[19];
 extern u8 dungeon_familiar_lost_request_first_tail_message[14];
 extern u8 dungeon_familiar_lost_request_second_lead_message[19];
 extern u8 dungeon_familiar_lost_request_second_tail_message[14];
+extern u8 dungeon_familiar_blue_collar_label_message[16];
+extern u8 dungeon_familiar_red_collar_label_message[15];
+extern u8 dungeon_menu_item_bag_full_lead_text[];
+extern u8 dungeon_menu_item_bag_full_tail_message[];
 extern u8 dungeon_familiar_lost_resolve_lead_message[16];
 extern u8 dungeon_familiar_lost_resolve_tail_message[16];
 extern u8 dungeon_familiar_no_place_lead_message[31];

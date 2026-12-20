@@ -15,8 +15,8 @@
 #include "dungeon/player/motion.h"
 #include "dungeon/player/object.h"
 #include "engine/graphics.h"
+#include "dungeon/player/familiar_frames.h"
 
-extern u8 player_damage_frames_2[8];
 
 
 /* Update death movement and animation, then select the next death state. */

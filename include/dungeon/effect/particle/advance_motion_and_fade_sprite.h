@@ -1,8 +1,27 @@
 #ifndef DUNGEON_OVL_1876800_H
 #define DUNGEON_OVL_1876800_H
+#include "shared/dungeon_trail_views.h"
 #include "common.h"
 #include "modules/dungeon_native_abi.h"
 #include "dungeon/effect/spell_effect.h"
+
+/* The two projectile paths animate or fade a strip of five world points. */
+typedef struct JitteringFivePointEffect {
+    FadingProjectileSpellBody *owner;
+    DungeonVertex points[5];
+    u8 pad2C[8];
+    s32 value34;
+    s16 tex_u;
+    s16 tex_v;
+    s16 tex_width;
+    s16 tex_height;
+    s16 tpage;
+    s16 clut;
+    s16 delta44;
+    s16 width_divisor;
+    u16 timer48;
+    s16 state4A;
+} JitteringFivePointEffect;
 
 /* The effect's own record; the 0x20-byte ObjectNodeHeader sits right before it. */
 typedef struct EffectRecord {
@@ -16,7 +35,6 @@ typedef struct EffectRecord {
 
 void advance_motion_and_fade_sprite(EffectRecord *, ObjectPosition *, SpriteFrameState *);
 s32 project_linked_shape_quads(void *);
-struct JitteringFivePointEffect;
-void animate_jittering_five_point_effect(struct JitteringFivePointEffect *effect);
+void animate_jittering_five_point_effect(JitteringFivePointEffect *effect);
 
 #endif

@@ -5,8 +5,7 @@
 #include "town/shop.h"
 #include "town/shop/position.h"
 #include "dungeon/system.h"
-
-extern s32 status_name_line_prefix_text[3];
+#include "town/shop/stat_panel.h"
 #include "town/data.h"
 
 /* Builds a string from fixed fragments and selected text, then passes it to set_display_entry_text_and_position. */

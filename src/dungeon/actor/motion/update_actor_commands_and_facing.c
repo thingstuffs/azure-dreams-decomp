@@ -32,7 +32,6 @@ struct SpriteFrameState;
 
 extern void (*actor_command_handlers[])();
 extern u8 active_actor_command_code[];
-extern s32 menu_action_argument[];
 
 /* Handles actor commands, turns toward the requested direction, and updates the sprite. */
 void update_actor_commands_and_facing(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_data)
@@ -211,7 +210,7 @@ void update_actor_commands_and_facing(ActorRecord *actor, ObjectPosition *motion
 
             if (input->buttons & 0x80) {
                 actor_data->unk_8A = 2;
-                menu_action_argument[0] = 2;
+                menu_action_argument = 2;
                 begin_player_menu_action(actor, motion, sprite, D_8004F5F4);
                 selected_item_record_alias.item = NULL;
                 ((PlayerRecord *)actor)->wait_object = 0;

@@ -64,7 +64,7 @@ extern int sequence_tempo_step[ 4 ];
 extern u32 creature_default_name_pointers[ 3 ];
 extern void (*script_indexed_callbacks[])(void); /* script opcode 0x26 calls entry n with no argument and drops its result */
 extern u8 shared_fade_initial_sprite_commands[ 12 ];
-extern u8 script_group_callback_tables[ ];
+extern s32 (**script_group_callback_tables[])(u32); /* per service group: a table of message service handlers */
 extern u8 town_map_resource_stream[ ];
 extern u8 upper_frame_packet_limit[ 12 ];
 extern u8 lower_frame_packet_limit[ 12 ];
@@ -91,7 +91,6 @@ extern short audio_voice_drain_suppressed[ 5 ];
 extern s32 bitmap_fallback[ ];
 extern u8 callback_node_storage[ ];
 extern int card_server_initialized[ 3 ];
-extern u8 cd_command_phase[ 2 ];
 extern u8 cd_command_status_flags[ 1 ];
 extern u8 cd_location_second_byte_alias[ 2 ];
 extern u8 cd_location_third_byte_alias[ 1 ];
@@ -248,7 +247,7 @@ extern s32 sound_ram_reserved_sizes[ 9 ];
 extern s32 sound_stream_primary_marker_address[ 4 ];
 extern s32 sound_stream_secondary_marker_address[ 4 ];
 extern s16 sprite_depth_amplitude_table[ ];
-extern u8 sprite_fixed_transform_matrix[ 32 ];
+extern MATRIX sprite_fixed_transform_matrix;
 extern s32 sprite_image_read_descriptor[2];
 extern s32 sprite_metadata_read_descriptor[2];
 extern s32 sprite_scaled_depth_word[ ];

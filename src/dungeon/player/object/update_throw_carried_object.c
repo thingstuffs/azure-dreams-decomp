@@ -12,12 +12,11 @@
 #include "dungeon/level.h"
 #include "engine/graphics.h"
 #include "dungeon/data.h"
+#include "dungeon/player/familiar_frames.h"
 
 
 
 
-extern u8 player_carry_frames[8];
-extern u8 player_throw_frame_set[8];
 
 
 /* Advances an actor's action state, updating linked-object flags and directional animation. */

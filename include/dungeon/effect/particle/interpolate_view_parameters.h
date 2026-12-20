@@ -1,6 +1,7 @@
 #ifndef DUNGEON_OVL_18E8800_H
 #define DUNGEON_OVL_18E8800_H
 struct ActorRecord;
+#include "dungeon/effect/sprite/directional_entries.h"
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/dir_step.h"
@@ -48,9 +49,6 @@ typedef struct ParticleSpawningEffectBody {
     s32 step_y;
     s32 step_z;
 } ParticleSpawningEffectBody;
-typedef struct B31_818C8FD0_OffsetTable {
-    struct { s16 x; u16 y; } pairs[8];
-} B31_818C8FD0_OffsetTable;
 /* Body of the accelerating particle update_particle_spawning_effect spawns in its first two phases: updates
  * left to live, an update counter, and a per-update offset that grows by its own step. */
 typedef struct AcceleratingParticleBody {
@@ -79,7 +77,7 @@ void drift_and_grow_particle(ExpandingParticleBody *state, struct ObjectPosition
 void advance_accelerating_particle(AcceleratingParticleBody *effect, struct ObjectPosition *position, SpriteFrameState *object);
 void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, struct ObjectPosition *position);
 void update_attached_effect_motion(AttachedProjectileSpellBody *state, ObjectPosition *output_pos, SpriteFrameState *part);
-extern const B31_818C8FD0_OffsetTable interpolation_direction_offsets;
+extern const SpriteDirectionSteps interpolation_direction_offsets;
 extern s16 moving_particle_effect_updated;
 
 extern s32 generate_random_value(void);

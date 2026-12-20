@@ -27,7 +27,7 @@
 #include "dungeon/data.h"
 
 void (*const dungeon_183a800_entry)(ProjectileBurstImpactBody *, ObjectPosition *, SpriteFrameState *) = advance_projectile_burst_and_impact;
-const PathBlock textured_particle_direction_offsets = {{{32,0},{32,32},{0,32},{-32,32},{-32,0},{-32,-32},{0,-32},{32,-32}}};
+const SpriteDirectionSteps textured_particle_direction_offsets = {{{32,0},{32,32},{0,32},{-32,32},{-32,0},{-32,-32},{0,-32},{32,-32}}};
 
 /* Decrement the record counter, process update data, and flag depletion. */
 void animate_sprite_until_countdown_expires(OffsetPalettedSpriteBody *record_data, ObjectPosition *unused, SpriteFrameState *update_data) {
@@ -419,7 +419,7 @@ extern s32 D_800814A0[3];
 void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     u16 animation_tick;
     s16 offset[3];
-    PathBlock velocity_table;
+    SpriteDirectionSteps velocity_table;
     ActorRecord *source;
     s32 state;
     SpriteFrameState *target_graphics;

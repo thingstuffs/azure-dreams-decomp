@@ -72,10 +72,9 @@ void initialize_building_scene_objects(u16 *draw_param) {
                           event->texture_u, event->texture_v);
         }
 
-        event = (Event6 *)town_map_selection_state;
         final_x = town_map_selection_state[0];
-        final_y = ((u8 *)event)[1];
-        row_index = ((u8 *)event)[6];
+        final_y = town_map_selection_state[1];
+        row_index = town_map_selection_state[6];
         append_scaled_rect_to_script_list(final_x, final_y,
                       town_map_variants[row_index].rect_width, town_map_variants[row_index].rect_height,
                       &town_map_variants[row_index].position_entry);

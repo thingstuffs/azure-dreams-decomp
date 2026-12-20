@@ -89,7 +89,7 @@ typedef struct CallbackArgumentPair {
 
 void dispatch_packed_value_pairs(CallbackArgumentPair *pairs, s32 pairCount);
 
-char *select_status_text(void *object);
+char *select_status_text(struct ActorRecord *object);
 
 void advance_timed_intensity_ramp(GrayscaleRampBody *ramp);
 

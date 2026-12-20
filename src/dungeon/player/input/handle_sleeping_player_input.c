@@ -14,7 +14,7 @@
 #include "dungeon/player/object.h"
 #include "dungeon/player/input.h"
 #include "engine/menu.h"
-extern s32 menu_action_argument[];
+#include "dungeon/player/menu_action_data.h"
 
 /* Reset movement and dispatch actor actions based on state and input flags. */
 void handle_sleeping_player_input(PlayerRecord *controller, ObjectPosition *move_state, SpriteFrameState *entity,
@@ -36,7 +36,7 @@ void handle_sleeping_player_input(PlayerRecord *controller, ObjectPosition *move
     }
     if (!(GAME_STATE->log.head.flags & 1) && !(g_dungeon_status.flags & 4) && (((s32)input_state->buttons) & 0x80)) {
         actor->unk_8A = 2;
-        menu_action_argument[0] = 2;
+        menu_action_argument = 2;
         begin_player_menu_action(&controller->actor, move_state, entity, &create_animated_selection_menu_owner);
         selected_item_record_alias.item = NULL;
         controller->wait_object = 0;

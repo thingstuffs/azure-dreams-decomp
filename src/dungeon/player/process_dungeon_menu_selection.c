@@ -30,10 +30,8 @@
 #include "dungeon/system.h"
 #include "dungeon/data.h"
 #include "dungeon/effect/screen.h"
-extern M2C_UNK dungeon_menu_item_bag_full_lead_text;
-extern M2C_UNK dungeon_menu_item_bag_full_tail_message;
+#include "dungeon/player/familiar_frames.h"
 extern s8 spell_effect_selector_cache;
-extern u8 player_carry_frames[];
 extern void *familiar_record_slots[];
 enum DungeonItemMenuPhase {
     ITEM_MENU_INIT = 0,
@@ -265,7 +263,7 @@ void process_dungeon_menu_selection(PlayerRecord *state, ObjectPosition *positio
     }
     case 17:
     case 18:
-        register_item_object_in_free_slot(selected_item_record_alias.item, &dungeon_menu_item_bag_full_lead_text, &dungeon_menu_item_bag_full_tail_message, 1);
+        register_item_object_in_free_slot(selected_item_record_alias.item, dungeon_menu_item_bag_full_lead_text, dungeon_menu_item_bag_full_tail_message, 1);
         goto block_64;
     case 19:
         begin_special_tile_transition(&state->actor, position, sprite, actor);

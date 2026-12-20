@@ -8,8 +8,7 @@
 #include "engine/graphics.h"
 
 #include "dungeon/player/input.h"
-
-extern u8 player_camera_reset_frames[8];
+#include "dungeon/menu/select.h"
 
 /* Advances the camera reset animation and resumes actor state handling. */
 void play_reset_pose_until_player_input(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *transform)

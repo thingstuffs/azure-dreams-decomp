@@ -11,8 +11,8 @@
 #include "shared/sprite_frame_state.h"
 
 #include "dungeon/player.h"
+#include "dungeon/player/menu_action_data.h"
 
-extern s32 menu_action_argument;
 
 /* Apply pending actor updates and handle input-driven state transitions. */
 void apply_pending_actor_updates(ActorRecord *controller, ObjectPosition *move_state, SpriteFrameState *entity, ActorRecord *actor)

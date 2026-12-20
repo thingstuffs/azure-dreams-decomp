@@ -9,8 +9,8 @@
 #include "engine/graphics.h"
 #include "dungeon/system.h"
 
-extern u8 player_carry_frames[8];
 #include "dungeon/data.h"
+#include "dungeon/player/familiar_frames.h"
 
 /* Create an effect at the target and initialize its state and sound. */
 void begin_player_pickup_animation(ActorRecord *actor, ObjectPosition *target_position, SpriteFrameState *target, ActorRecord *source) {

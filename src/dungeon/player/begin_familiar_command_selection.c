@@ -7,8 +7,8 @@
 #include "dungeon/player.h"
 #include "dungeon/player/input.h"
 #include "engine/graphics.h"
+#include "dungeon/player/familiar_frames.h"
 
-extern u8 player_carry_frames[8];
 
 
 /* Selects an eligible linked target and initializes the actor's action and directional display. */

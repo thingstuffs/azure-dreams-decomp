@@ -16,7 +16,7 @@
 
 
 #include "dungeon/data.h"
-extern u8 player_carry_frames[8];
+#include "dungeon/player/familiar_frames.h"
 
 /* Check the item, report restrictions, and create an action object for the actor and sprite. */
 ObjectNodeHeader *begin_holding_item(void *actor, ObjectPosition *position, struct SpriteFrameState *sprite, DungeonItemEntry *item)

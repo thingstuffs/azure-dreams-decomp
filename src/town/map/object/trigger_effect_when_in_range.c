@@ -6,11 +6,11 @@
 #include "town/map/object_callback.h"
 
 /* Applies an eligible nearby object's effects and updates its callback. */
-s32 trigger_effect_when_in_range(CallbackEntry *entry) {
+s32 trigger_effect_when_in_range(TownRangeEntry *entry) {
     s32 coord_value_3;
     s32 offset_x;
     s32 check_id;
-    register Callback callback;
+    register TownRangeCallback callback;
     s16 distance_x;
     s16 distance_z;
 

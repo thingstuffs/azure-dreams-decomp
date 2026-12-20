@@ -724,7 +724,7 @@ void load_dungeon_layout(s16 layout_number)
     entry_index = 0;
     while ((x_or_marker = *data) != 0) {
         if (x_or_marker == 99) {
-            floor_loaded_content_flags |= 2;
+            floor_loaded_content_flags[0] |= 2;
             data += 6;
             break;
         }
@@ -748,7 +748,7 @@ void load_dungeon_layout(s16 layout_number)
     entry_index = 0;
     while ((x_or_marker = *data) != 0) {
         if (x_or_marker == 99) {
-            floor_loaded_content_flags |= 8;
+            floor_loaded_content_flags[0] |= 8;
             data += 6;
             break;
         }
@@ -853,7 +853,7 @@ void build_dungeon_floor(void) {
     restore_dungeon_random_seed(floor_generation_state.seed);
     store_random_nibble();
     runtime_dispatch_state.flags16 = 0;
-    floor_loaded_content_flags = 0;
+    floor_loaded_content_flags[0] = 0;
     clear_dungeon_object_entries();
     clear_dungeon_cell_entries();
 

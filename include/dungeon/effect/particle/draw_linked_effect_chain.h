@@ -1,5 +1,6 @@
 #ifndef DUNGEON_OVL_19C088C_H
 #define DUNGEON_OVL_19C088C_H
+#include "dungeon/effect/sprite/directional_entries.h"
 #include "shared/vector.h"
 #include "common.h"
 #include "engine/node/registration.h"
@@ -21,13 +22,11 @@
 #include "sdk/libgte.h"
 struct ObjectNodeHeader;
 
-
 typedef struct RotatingDirectionalSpriteBody {
     u8 pad_00[0x3A];
     s16 ticks_left;
     s16 duration;
 } RotatingDirectionalSpriteBody;
-
 
 /* Fade and move the effect, marking it finished when its countdown expires. */
 typedef struct Row_819A0FC0_S_func_819A0FC0_0 {
@@ -42,16 +41,6 @@ typedef struct Row_819A0FC0_S_func_819A0FC0_1 {
     s8 unk_0D;
     s8 unk_0E;
 } Row_819A0FC0_S_func_819A0FC0_1;
-
-/* Eight-way direction with Y stored as an unsigned halfword and used in wraparound arithmetic. */
-typedef struct OctantStep {
-    s16 x;
-    u16 y;
-} OctantStep;
-
-typedef struct {
-    OctantStep entries[8];
-} SpriteDirectionSteps;
 
 typedef struct EntityEffectSequencePrefix {
     u8 pad0[0xC];
@@ -72,9 +61,8 @@ typedef struct EntityEffectSequenceBody {
     SpritePartTexture sprite_source[2]; /* two texture commands at body +0x8A */
 } EntityEffectSequenceBody;
 
-/* Body of the spell advance_entity_effect_sequence runs: the spell effect header, then the routine's own
- * state. */
-typedef struct Row_819A1654_Entity {
+/* The trail spell records the origin and facing used by each rotating sprite. */
+typedef struct LinkedTrailSpellBody {
     SpellEffectHeader spell;
     u8 padC[0x20];
     s16 x;
@@ -88,11 +76,7 @@ typedef struct Row_819A1654_Entity {
     u8 pad3C[0x18];
     s16 path[24];
     s16 base[3];
-} Row_819A1654_Entity;
-
-typedef struct TrailOctantTable {
-    OctantStep point[8];
-} TrailOctantTable;
+} LinkedTrailSpellBody;
 
 /* Advance the entity effect sequence, spawning particles and trails before cleanup. */
 struct SpriteAttachmentEntry *get_sprite_attachment_vector(void *, void *, void *, s16);
@@ -100,15 +84,14 @@ s32 func_8003DF74(void *, void *, void *, s32);
 s32 func_80069EF8(void);
 #include "slus.h"
 /* Same bank address as create_rotating_directional_sprite. */
-void D_80024C50(Row_819A1654_Entity *, ObjectPosition *, SpriteFrameState *, s16, s16, s16);
+void D_80024C50(LinkedTrailSpellBody *, ObjectPosition *, SpriteFrameState *, s16, s16, s16);
 
 extern const SpriteDirectionSteps rotating_sprite_direction_steps;
 extern u8 D_800246F0[];
-#include "dungeon/effect/sprite/directional_entries.h"
 #include "dungeon/data.h"
 extern u16 D_80082E94;
 
-extern const TrailOctantTable linked_effect_octant_offsets[1];
+extern const SpriteDirectionSteps linked_effect_octant_offsets[1];
 extern SpritePartTexture linked_effect_rotating_particle_command[];
 extern SpritePartTexture linked_effect_task_values[];
 extern SpritePartTexture linked_effect_target_sprite_commands[];
@@ -121,8 +104,8 @@ void fade_quad_vertex_colors(EntityEffectSequencePrefix *fade);
 void interpolate_quad_geometry_and_fade_colors(EntityEffectSequencePrefix *effect);
 void fade_and_rotate_effect_sprite(EntityEffectSequenceBody *effect, s32 unused, SpriteFrameState *primitive);
 void rotate_and_fade_timed_sprite(EntityEffectSequencePrefix *work, ObjectPosition *unused, SpriteFrameState *obj);
-void create_rotating_directional_sprite(Row_819A1654_Entity *source, ObjectPosition *unused_1,
+void create_rotating_directional_sprite(LinkedTrailSpellBody *source, ObjectPosition *unused_1,
                                         SpriteFrameState *unused_2, s16 offset_x, s16 offset_y, s16 offset_z);
-void advance_entity_effect_sequence(Row_819A1654_Entity *entity, ObjectPosition *saved_context, SpriteFrameState *saved_data);
+void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition *saved_context, SpriteFrameState *saved_data);
 extern s16 linked_effect_update_flag[];
 #endif

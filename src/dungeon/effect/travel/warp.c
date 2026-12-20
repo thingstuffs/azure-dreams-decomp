@@ -543,13 +543,6 @@ void copy_follower_owner_position_and_color(FollowerRecord *record, ObjectPositi
 }
 
 
-/* Position block (three 4-byte slots, only the second halfword of each is used). */
-
-/* Render data the node's sprite member points at. */
-
-/* The follower's record (the object header precedes it). */
-
-
 /* Creates an object at its owner's position and initializes its sprite and angle. */
 void create_warp_follower_sprite(ObjectNodeHeader *owner, s16 angle) {
     GpuRectBuffer rect;
@@ -559,7 +552,7 @@ void create_warp_follower_sprite(ObjectNodeHeader *owner, s16 angle) {
 
     spawned = allocate_list_node(0x212, &owner->next);
     if (spawned != 0) {
-        spawned->update_callback = (follower_position_update_fn)copy_follower_owner_position_and_color;
+        spawned->update_callback = copy_follower_owner_position_and_color;
         register_node(spawned, project_sprite_chain);
         spawned->position->x.w.i = (u16)owner->position->x.w.i;
         spawned->position->y.w.i = (u16)owner->position->y.w.i;

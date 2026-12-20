@@ -11,7 +11,7 @@
 #include "dungeon/system.h"
 #include "dungeon/data.h"
 
-void (*const dungeon_19b4800_entry)(struct PaletteTransitionSpellBody *, void *, void *) = update_palette_particle_transition;
+void (*const dungeon_19b4800_entry)(struct PaletteTransitionSpellBody *, ObjectPosition *, SpriteFrameState *) = update_palette_particle_transition;
 const RectTable linked_particle_texture_rects = {{
  {0x340,0x140,0x40,0x40}, {0x340,0x180,0x40,0x40},
  {0x340,0x1C0,0x40,0x40}, {0x380,0x100,0x40,0x40},
@@ -182,14 +182,6 @@ void create_display_spawner_effect(SpellEffectHeader *parent, ObjectPosition *un
     }
 }
 
-/* Object-system views recovered from all six allocation paths. */
-typedef struct TransitionParticlePayload {
-    u8 reserved_00[0x2A];
-    s16 lifetime;
-    u8 reserved_2C[0x46];
-    PackedResource resource;
-} TransitionParticlePayload;
-
 /*
  * Clamps nonzero primitive brightness above 64, reduces it by five, and decrements the lifetime.
  * Sets parent_effect_update_flag each update and flags removal when the signed lifetime expires.
@@ -250,7 +242,7 @@ extern u16 D_80082E94;
  * action_state_flags halfword is loaded through a self-assignment to preserve the read without an
  * extra store.
  */
-void update_palette_particle_transition(PaletteTransitionSpellBody *state, void *context, void *parameters) {
+void update_palette_particle_transition(PaletteTransitionSpellBody *state, ObjectPosition *source_position, SpriteFrameState *source_sprite) {
     GameWork *transition_flags = &g_game_work;
     PaletteControl *first_palette;
     GpuRectBuffer upload_rect;
@@ -305,7 +297,7 @@ void update_palette_particle_transition(PaletteTransitionSpellBody *state, void 
             state->spell.phase++;
             state->ticks = 0;
             state->facing = actor_facing;
-            create_display_spawner_effect(&state->spell, context, parameters);
+            create_display_spawner_effect(&state->spell, source_position, source_sprite);
             if (state->part_b != 0) {
                 source_rect[0] = 0x340;
                 source_rect[1] = 0x100;

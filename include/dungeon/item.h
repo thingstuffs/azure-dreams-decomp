@@ -95,7 +95,7 @@ u8 *copy_fullwidth_vowel_bytes(u8 *dst, const u8 *character);
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 ActorRecord *scan_actor_along_heading(ActorRecord *source, s32 start_x, s32 start_y, s16 heading, s16 max_steps);
 
-void append_packed_action_record(void *object_ptr, s32 action_code, s32 payload, s32 extra_byte);
+void append_packed_action_record(ActorRecord *object, s32 action_code, s32 payload, s32 extra_byte);
 
 ActionLogEntry *find_matching_action_record(s32 wanted_kind, s32 wanted_flag);
 u8 *find_or_retain_sprite_resource_slot(s32 requested_id, s32 requested_type);
@@ -213,6 +213,7 @@ extern u8 slow_applied_message[];
 extern u8 small_heal_period[];
 extern u8 small_heal_recovery_lead_text[];
 extern u8 speed_boost_message[24];
+extern u8 status_reset_lead_text[];
 extern u8 status_reset_suffix_text[24];
 extern void *text_glyph_pair_table_pointer;
 extern u8 trap_hiding_fallback_message[];

@@ -417,14 +417,14 @@ void create_lingering_ballistic_sprite(StagedParticleSpell *source, s32 unused_1
     LingeringBallisticSpriteBody *motion;
     SpriteFrameState *sprite;
     ObjectPosition *position;
-    LocalPoint *directions;
-    LocalPoint *direction;
+    SignedPair16 *directions;
+    SignedPair16 *direction;
     s32 direction_index;
     s16 spawn_y = offset_y;
     s16 spawn_z = offset_z;
 
     direction_points = target_effect_direction_steps;
-    directions = (LocalPoint *)&direction_points;
+    directions = direction_points.p;
     effect = allocate_flagged_object_node(0x212);
     if (effect != 0) {
         motion = NODE_BODY(effect);
@@ -459,7 +459,7 @@ void create_lingering_ballistic_sprite(StagedParticleSpell *source, s32 unused_1
         direction = directions;
         direction_index = source->table_index;
         direction += direction_index;
-        motion->velocity_y = direction->y << 18;
+        motion->velocity_y = (u16)direction->y << 18;
 
         motion->velocity_x +=
             -0x80000 + ((((s16)rand()) & 0x3FFF) << 6);
@@ -500,14 +500,14 @@ void create_brief_ballistic_sprite(StagedParticleSpell *source, s32 unused_1, s3
     LingeringBallisticSpriteBody *motion;
     SpriteFrameState *sprite;
     ObjectPosition *position;
-    LocalPoint *point_base;
-    LocalPoint *point;
+    SignedPair16 *point_base;
+    SignedPair16 *point;
     s32 point_index;
     s16 offset_y = y;
     s16 offset_z = z;
 
     points = target_effect_direction_steps;
-    point_base = (LocalPoint *)&points;
+    point_base = points.p;
     effect = allocate_flagged_object_node(0x212);
     if (effect != 0) {
         motion = NODE_BODY(effect);
@@ -542,7 +542,7 @@ void create_brief_ballistic_sprite(StagedParticleSpell *source, s32 unused_1, s3
         point = point_base;
         point_index = source->table_index;
         point += point_index;
-        motion->velocity_y = point->y << 18;
+        motion->velocity_y = (u16)point->y << 18;
 
         motion->velocity_x +=
             -0x80000 + ((((s16)rand()) & 0x3FFF) << 6);

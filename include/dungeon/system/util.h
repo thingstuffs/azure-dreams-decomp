@@ -58,4 +58,7 @@ typedef struct SinePulseBody {
 
 void update_sine_pulse_color(SinePulseBody *, s32, SpriteFrameState *);
 
+struct DungeonParameters;
+extern struct DungeonParameters pulsing_effect_ellipse_parameters; /* create_textured_ellipse_effect gives it to draw_textured_ellipse */
+
 #endif

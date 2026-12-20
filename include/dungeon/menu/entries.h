@@ -168,7 +168,7 @@ void initialize_menu_record_range(MenuProgressState *progress, ObjectNodeHeader 
 void initialize_menu_object_from_data(MenuProgressState *panel, ObjectNodeHeader *parent, s32 initial_resource_kind);
 s32 allocate_menu_object_buffers(MenuPanelBody *object, s32 buffer_param);
 void install_menu_object_handler(struct ObjectNodeHeader *node);
-void clear_menu_value_objects(void *state);
+void clear_menu_value_objects(MenuPanelParts *parts);
 void clear_menu_embedded_state(ObjectNodeHeader *node);
 void mark_menu_object_ready(ObjectNodeHeader *node);
 ColorCommand *build_menu_draw_packets(ColorCommand *packet, void *coords);

@@ -3,8 +3,8 @@
 #include "shared/dungeon_status.h"
 
 /* Set object state 0x15, clear two fields, and update the shared value and counter. */
-void begin_player_trap_trigger(void *object, void *unused_1, SpriteFrameState *unused_2, void *shared_value) {
-    ActorRecord *actor = object;
+void begin_player_trap_trigger(PlayerRecord *player, void *unused_1, SpriteFrameState *unused_2, void *shared_value) {
+    ActorRecord *actor = &player->actor;
 
     actor->action_id = 0x15;
     actor->action_phase = 0;

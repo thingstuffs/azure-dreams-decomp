@@ -18,7 +18,7 @@
 #include "dungeon/system.h"
 
 void (*const dungeon_18e8800_entry)(AttachedProjectileSpellBody *, ObjectPosition *, SpriteFrameState *) = update_attached_effect_motion;
-const B31_818C8FD0_OffsetTable interpolation_direction_offsets = {{{32,0},{32,32},{0,32},{-32,32},{-32,0},{-32,65504},{0,65504},{32,65504}}};
+const SpriteDirectionSteps interpolation_direction_offsets = {{{32,0},{32,32},{0,32},{-32,32},{-32,0},{-32,65504},{0,65504},{32,65504}}};
 
    /* the 0x2 bytes before arg0 in drift_and_grow_particle, addressed as arg0[-1] */
 
@@ -302,15 +302,15 @@ void update_attached_effect_motion(AttachedProjectileSpellBody *state, ObjectPos
     s32 mode;
     u16 angle;
     u16 frame_count;
-    B31_818C8FD0_OffsetTable offsets;
+    SpriteDirectionSteps offsets;
     ActorRecord *object;
     ObjectNodeHeader *owner_node;
     ObjectPosition *owner_pos;
     ObjectNodeHeader *effect_node;
     ObjectPosition *effect_pos;
-    B31_818C8FD0_OffsetTable *offset_table;
+    SpriteDirectionSteps *offset_table;
     s32 one;
-    const B31_818C8FD0_OffsetTable *offset_source = &interpolation_direction_offsets;
+    const SpriteDirectionSteps *offset_source = &interpolation_direction_offsets;
 
     object = state->spell.caster;
     offsets = *offset_source;
@@ -383,9 +383,9 @@ void update_attached_effect_motion(AttachedProjectileSpellBody *state, ObjectPos
                 effect = NODE_BODY(effect_node);
 
                 direction_index = state->direction;
-                effect->step_x = (s32)offset_table->pairs[direction_index].x << 16;
+                effect->step_x = (s32)offset_table->entries[direction_index].x << 16;
                 direction_index = state->direction;
-                effect->step_y = (s32)offset_table->pairs[direction_index].y << 16;
+                effect->step_y = (s32)offset_table->entries[direction_index].y << 16;
                 effect->source = object;
                 effect->target = object->target;
                 effect->chain_index = ((s16)state->timer - 1) / 2;

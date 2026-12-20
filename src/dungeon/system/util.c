@@ -185,7 +185,6 @@ void update_pulsing_effect_brightness(PulsingEffectWork *effect, ObjectPosition 
 s32 register_node(ObjectNodeHeader *node, void *draw_callback);
 #include "dungeon/effect/screen.h"
 extern M2C_UNK pulsing_effect_ellipse_commands;
-extern M2C_UNK pulsing_effect_ellipse_parameters;
 
 /* Creates an object and initializes its attached data and resources. */
 void *create_textured_ellipse_effect(ObjectPosition *object_id, void *state_value) {
@@ -607,18 +606,18 @@ void display_fixed_item_action_message(void) {
 
 
 /* Selects a value from object flags and the highest matching state index. */
-char *select_status_text(void *object) {
+char *select_status_text(ActorRecord *object) {
     s32 state_result;
     s32 state_index;
     s32 special_index;
     char *selected_value;
 
-    if (*((u8 *)object + 0x13) != 0) {
-        if (*((u8 *)object + 0x25) == 0) {
+    if (object->species != 0) {
+        if (object->mp == 0) {
             selected_value = D_800DCF44;
             return selected_value;
         }
-        if (!(*(s32 *)((u8 *)object + 0x1C) & ACTOR_PLAYER_AWARE)) {
+        if (!(object->flags1C & ACTOR_PLAYER_AWARE)) {
             selected_value = D_800DCF3C;
             return selected_value;
         }
@@ -784,7 +783,6 @@ s16 count_matching_packed_entity_keys(s32 high_byte, s32 low_byte) {
     return match_count;
 }
 
-extern s32 utility_count_word(s32, s32) __asm__("count_matching_packed_entity_keys");
 
 /* Returns 1 if the packed byte pair is in the table, otherwise checks count_matching_packed_entity_keys. */
 s16 has_recorded_value_pair(s32 highByte, s32 lowByte) {
@@ -805,7 +803,7 @@ s16 has_recorded_value_pair(s32 highByte, s32 lowByte) {
             break;
         entry -= 2;
     }
-    return utility_count_word(highByte & 0xFF, lowByte & 0xFF);
+    return count_matching_packed_entity_keys(highByte & 0xFF, lowByte & 0xFF);
 }
 
 #include "dungeon/system/random_range.h"

@@ -776,34 +776,6 @@ void advance_grayscale_fade(ParticleState *state, s32 unused, SpriteFrameState *
     }
 }
 
-
-typedef struct ProjectileSelf {
-    SpellEffectHeader effect;
-    u8 pad_0C[0x6C];
-    s16 target_y;
-    u8 flags;
-    u8 frames_left;
-    u8 pad_7C[0x2];
-    s16 direction;
-    u8 pad_80[0x2];
-    u16 timer;
-    u8 pad_84[0x4];
-    s16 frames_copy;
-    s16 frames_squared;
-    u8 pad_8C[0x4];
-    s16 shrinking;
-    u16 pulse_ticks;
-    s16 pulse_period;
-    u16 pulse_step;
-    u8 pad_98[0x4];
-    s16 timed_wave_done;
-    u8 pad_9E[0x4];
-    Copy12 copy12;
-    u8 pad_AE[0xC];
-    u8 tile_x;
-    u8 tile_y;
-} ProjectileSelf;
-
 /* Update a timed visual effect using its owner's appearance and position. */
 void update_timed(ParticleState *state, ObjectPosition *position_out, SpriteFrameState *effect_arg_arg) {
     SpriteFrameState *effect_arg = effect_arg_arg;

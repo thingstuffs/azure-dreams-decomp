@@ -17,7 +17,7 @@ static inline GpuLinkTag *projected_ordering_entry(ProjectedQuadScratch *scratch
 }
 
 /* Draw four shaded textured quads around the given position. */
-s32 draw_four_shaded_quads(OffsetColorEffectBody *effect, ObjectPosition *position)
+s32 draw_four_shaded_quads(OffsetColorEffectBody *effect, ObjectPosition *position, SpriteFrameState *unused_sprite)
 {
     ProjectedQuadScratch *scratch;
     POLY_GT4 *packet;

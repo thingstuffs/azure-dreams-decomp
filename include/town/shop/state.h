@@ -31,7 +31,7 @@ void clear_indexed_flag(s32 bit_index);
 
 #include "shared/item_menu.h"
 #include "records/Rec_func_800B683C_arg0.h"
-void *link_monster_status_display_entries(void *target);
+void *link_monster_status_display_entries(ItemMenuPart **parts);
 s32 release_monster_status_request_handles(ShopFirstCallbackObject *owner);
 void release_item_menu_child_object(ItemMenuObjectNode *object);
 

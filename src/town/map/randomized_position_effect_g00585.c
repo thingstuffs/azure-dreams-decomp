@@ -42,8 +42,8 @@ void *create_randomized_position_effect(ObjectPosition *source_position) {
     return object;
 }
 
-/* Builds and submits records at randomized offsets from the origin. */
-void build_randomized_offset_records(void *origin, void *spread, s32 count) {
+/* Use the low half of each spread as the random limit and the full signed word to center the range. */
+void build_randomized_offset_records(const ObjectPosition *origin, const IntVector3 *spread, s32 count) {
 
     ObjectPosition record;
     s32 index;
@@ -52,19 +52,13 @@ void build_randomized_offset_records(void *origin, void *spread, s32 count) {
     if (count != 0) {
         index = 0;
         rand();
-        record.z.w.i = *(u16 *)((u8 *)origin + 0xA);
+        record.z.w.i = origin->z.w.i;
         record.velocity_z.w.i = -4;
         while (index < count) {
             index++;
-            record.x.w.i = (*(u16 *)((u8 *)origin + 2) +
-                        scale_random_by_limit(*(u16 *)spread)) -
-                      (*(s32 *)spread / 2);
-            record.y.w.i = (*(u16 *)((u8 *)origin + 6) +
-                        scale_random_by_limit(*(u16 *)((u8 *)spread + 4))) -
-                      (*(s32 *)((u8 *)spread + 4) / 2);
-            z = (*(u16 *)((u8 *)origin + 0xA) -
-                 scale_random_by_limit(*(u16 *)((u8 *)spread + 8))) -
-                    (*(s32 *)((u8 *)spread + 8) / 2);
+            record.x.w.i = (origin->x.w.i + scale_random_by_limit((u16)spread->x)) - (spread->x / 2);
+            record.y.w.i = (origin->y.w.i + scale_random_by_limit((u16)spread->y)) - (spread->y / 2);
+            z = ((u16)origin->z.w.i - scale_random_by_limit((u16)spread->z)) - (spread->z / 2);
             record.z.w.i = z;
             create_randomized_position_effect(&record);
         }

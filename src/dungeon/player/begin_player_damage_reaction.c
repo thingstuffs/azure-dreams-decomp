@@ -8,8 +8,8 @@
 #include "engine/graphics.h"
 #include "engine/entity.h"
 #include "dungeon/data.h"
+#include "dungeon/player/familiar_frames.h"
 
-extern u8 player_damage_frames_2[];
 
 /* Initialize directional animation and reset the actor action state. */
 void begin_player_damage_reaction(void *action, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *actor) {

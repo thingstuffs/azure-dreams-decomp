@@ -194,7 +194,7 @@ void update_directional_actor_effect(GrowingTargetSpellBody *input, ObjectPositi
                 ObjectPosition *position_5;
                 u16 flags;
                 u32 color;
-                void *sprite_template;
+                SpriteSourceEntry *sprite_template;
                 ObjectPosition *position_4;
 
                 particle->update_callback = particle_script;
@@ -241,7 +241,7 @@ void update_directional_actor_effect(GrowingTargetSpellBody *input, ObjectPositi
                 sprite->frame_entry = sprite_template;
                 flags |= 0xC;
                 sprite->flags = flags;
-                sprite->source = ((SpriteSourceEntry *)sprite_template)->source;
+                sprite->source = sprite_template->source;
                 sprite->frame_index = 0;
                 sprite->frame_ticks = 0;
                 sprite->color.word = (color | 0x6060u);
@@ -263,7 +263,7 @@ void update_directional_actor_effect(GrowingTargetSpellBody *input, ObjectPositi
                 ObjectPosition *position_2;
                 u16 flags;
                 u32 color;
-                void *sprite_template;
+                SpriteSourceEntry *sprite_template;
 
                 particle->update_callback = particle_script_debris;
                 register_node(particle, project_sprite_chain);
@@ -313,7 +313,7 @@ void update_directional_actor_effect(GrowingTargetSpellBody *input, ObjectPositi
                 sprite->frame_entry = sprite_template;
                 flags |= 0xC;
                 sprite->flags = flags;
-                sprite->source = ((SpriteSourceEntry *)sprite_template)->source;
+                sprite->source = sprite_template->source;
                 sprite->frame_index = 0;
                 sprite->frame_ticks = 0;
                 sprite->color.word = (color | 0x1010u);

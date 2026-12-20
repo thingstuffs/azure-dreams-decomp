@@ -4,6 +4,6 @@
 
 
 /* Links the indexed parts with limit 41 and returns the chain head. */
-void *link_storage_owner_menu_parts(void *target) {
-    return build_reverse_indexed_chain(target, storage_owner_chain_indices, 41);
+void *link_storage_owner_menu_parts(ItemMenuPart **parts) {
+    return build_reverse_indexed_chain(parts, storage_owner_chain_indices, 41);
 }

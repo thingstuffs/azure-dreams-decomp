@@ -2,27 +2,21 @@
 #define DUNGEON_OVL_1990800_H
 
 #include "common.h"
+#include "shared/vec3s.h"
 #include "shared/sprite_part_command.h"
 #include "dungeon/effect/spell_effect.h"
-
-/* Each sampled attachment supplies two corners of the next shaded quad. */
-typedef struct FadingSequenceVertex {
-    s16 x;
-    s16 y;
-    s16 z;
-} FadingSequenceVertex;
 
 /* State for the fading sprite sequence advanced by run_fading_sprite_sequence. */
 typedef struct FadingSpriteSequenceBody {
     SpellEffectHeader spell;
     u8 pad_0C[0x20];
     u16 countdown;
-    FadingSequenceVertex attachment; /* get_sprite_attachment_vector writes only XYZ */
+    Vec3s attachment; /* get_sprite_attachment_vector writes only XYZ */
     u16 direction;
     u8 pad_36[0x2];
     u16 frame_count;
     u8 pad_3A[0x12];
-    FadingSequenceVertex points[8]; /* Alternating outer and inner points. */
+    Vec3s points[8]; /* Alternating outer and inner points. */
     s16 origin_x;
     s16 origin_y;
     s16 origin_z;
@@ -63,14 +57,13 @@ typedef struct FadingSequenceChildBody {
     s16 ticks_left;
     s16 duration;
     u8 pad_3C[0x10];
-    FadingSequenceVertex vertices[4];
+    Vec3s vertices[4];
     u8 pad_64[0x1E];
     SpritePartTexture sprite_source;
 } FadingSequenceChildBody;
 
 s32 draw_linked_records_zero_depth_bias(struct FadingSequenceChildBody *record, ObjectPosition *transform, SpriteFrameState *object);
 void pulse_timed_visual_brightness(struct FadingSequenceChildBody *effect, ObjectPosition *position, SpriteFrameState *visual);
-
 
 /* Countdown initialized by create_fading_jittered_sprite. */
 typedef struct QuarterColorFadeBody {

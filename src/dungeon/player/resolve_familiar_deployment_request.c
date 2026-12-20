@@ -13,8 +13,6 @@ extern void *familiar_record_slots[];
 #include "shared/dungeon_floor.h"
 
 
-extern u8 dungeon_familiar_red_collar_label_message[];
-extern u8 dungeon_familiar_blue_collar_label_message[];
 
 
 

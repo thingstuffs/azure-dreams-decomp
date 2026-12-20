@@ -4,11 +4,12 @@
 #include "common.h"
 #include "town/map/body.h"
 
-typedef struct CallbackEntry CallbackEntry;
-typedef s32 (*Callback)(CallbackEntry *);
+/* The range test and the outer-distance check alternate on each active map entry. */
+typedef struct TownRangeEntry TownRangeEntry;
+typedef s32 (*TownRangeCallback)(TownRangeEntry *);
 
-struct CallbackEntry {
-    Callback callback;
+struct TownRangeEntry {
+    TownRangeCallback callback;
     s16 x;
     s16 y;
     s16 inner_range_x;
@@ -22,10 +23,10 @@ struct CallbackEntry {
 };
 
 struct ObjectPosition;
-extern CallbackEntry map_active_callbacks[];
+extern TownRangeEntry map_active_callbacks[];
 
-s32 trigger_effect_when_in_range(CallbackEntry *entry);
-s32 switch_callback_beyond_distance_limit(CallbackEntry *entry);
+s32 trigger_effect_when_in_range(TownRangeEntry *entry);
+s32 switch_callback_beyond_distance_limit(TownRangeEntry *entry);
 
 void run_map_object_callback(TownMapBody *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 

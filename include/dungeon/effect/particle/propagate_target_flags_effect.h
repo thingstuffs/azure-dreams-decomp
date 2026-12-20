@@ -61,13 +61,6 @@ typedef struct StagedParticleEffectBody {
 #include "records/Rec_D_80082E80.h"
 #include "shared/slus_callbacks.h"
 #include "sdk/rand.h"
-typedef struct {
-    u8 bytes[0x20];
-} LocalPoints;
-typedef struct {
-    s16 x;
-    u16 y;
-} LocalPoint;
 #include "dungeon/effect/particle/display_copy_records.h"
 typedef struct TimedRectangleChildBody {
     u8 pad_00[0x2C];

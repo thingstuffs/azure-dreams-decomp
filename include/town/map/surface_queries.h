@@ -58,6 +58,7 @@ typedef struct SurfaceQueryScratch {
     s32 unused[3];
 } SurfaceQueryScratch;
 
+void update_map_world_extents(void);
 int find_highest_surface_within_range_at(const SurfaceQueryPosition *record);
 int find_smallest_surface_x_at(const SurfaceQueryPosition *record);
 int find_greatest_cell_intersection_at(const SurfaceQueryPosition *components);

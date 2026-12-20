@@ -6,7 +6,7 @@
 
 /* Set the preceding handler pointer and replace each active table callback. */
 void replace_active_table_callbacks(TownObjectRecord *entry_data, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
-    CallbackEntry *p;
+    TownRangeEntry *p;
 
     NODE_HEADER(entry_data)->update_callback = run_callbacks_unless_suppressed;
     p = map_active_callbacks;

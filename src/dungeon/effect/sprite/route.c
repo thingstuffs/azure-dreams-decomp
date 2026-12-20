@@ -15,7 +15,7 @@
 #include "dungeon/system.h"
 
 void (*const dungeon_18ee800_entry)(ChasingStarSpellBody *, ObjectPosition *, SpriteFrameState *) = follow_entity_effect_and_cleanup;
-const ChasingStarOffsets sprite_route_direction_offsets = {{{32,0},{32,32},{0,32},{-32,32},{-32,0},{-32,65504},{0,65504},{32,65504}}};
+const SpriteDirectionSteps sprite_route_direction_offsets = {{{32,0},{32,32},{0,32},{-32,32},{-32,0},{-32,65504},{0,65504},{32,65504}}};
 #include "shared/gpu_packets.h"
 /* Project each
  * node in
@@ -792,7 +792,7 @@ void update_chasing_star_effect(ChasingStarMotionBody *star_body, ObjectPosition
 void follow_entity_effect_and_cleanup(ChasingStarSpellBody *state, ObjectPosition *position, SpriteFrameState *graphic)
 {
     SVECTOR delta;
-    ChasingStarOffsets offsets;
+    SpriteDirectionSteps offsets;
     ActorRecord *entity;
     ObjectNodeHeader *header;
     ObjectPosition *source;
@@ -863,11 +863,11 @@ void follow_entity_effect_and_cleanup(ChasingStarSpellBody *state, ObjectPositio
 
         spawn = allocate_flagged_object_node(0x12);
         if (spawn != 0) {
-            offset_x = offsets.entry[(s16)state->direction].x;
+            offset_x = offsets.entries[(s16)state->direction].x;
             offset_x <<= 16;
             data = NODE_BODY(spawn);
             data->velocity_x = offset_x;
-            offset_y = offsets.entry[(s16)state->direction].y;
+            offset_y = offsets.entries[(s16)state->direction].y;
             data->caster = entity;
             data->velocity_y = offset_y << 16;
             data->target = entity->target;

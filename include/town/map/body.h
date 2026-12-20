@@ -2,7 +2,7 @@
 #define TOWN_MAP_BODY_H
 
 #include "common.h"
-#include "engine/window/model.h"
+#include "engine/window/params.h"
 
 /* Town map control bodies created by town_map_set (pool flags 0x11).
  * The node header supplies the separate position and sprite pointers. */
@@ -16,24 +16,9 @@ typedef struct TownMapBody {
     /* 0x00 */ WindowModel *context;
     /* 0x04 */ s32 unk_04;
     /* 0x08 */ void *window_callback;
-    /* 0x0C */ s32 unk_0C;
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ s32 unk_14;
-    /* 0x18 */ s32 unk_18;
-    /* 0x1C */ s32 unk_1C;
-    /* 0x20 */ u16 unk_20;
-    /* 0x22 */ u16 unk_22;
-    /* 0x24 */ u16 unk_24;
-    /* 0x26 */ u16 unk_26;
-    /* 0x28 */ s32 unk_28;
-    /* 0x2C */ s32 unk_2C;
-    /* 0x30 */ s32 unk_30;
-    /* 0x34 */ s32 unk_34;
-    /* 0x38 */ s32 unk_38;
-    /* 0x3C */ u16 unk_3C;
-    /* 0x3E */ u16 unk_3E;
-    /* 0x40 */ u16 unk_40;
-    /* 0x42 */ u16 unk_42;
+    /* copy_window_params fills both layers of the window draw descriptor. */
+    /* 0x0C */ TEX_RECT textured;
+    /* 0x28 */ TEX_RECT solid;
     /* 0x44 */ u8 pad_44[0x1C];
     /* 0x60 */ u16 unk_60;
     /* 0x62 */ u8 pad_62[2];

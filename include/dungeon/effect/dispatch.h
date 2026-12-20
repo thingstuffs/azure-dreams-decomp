@@ -16,6 +16,23 @@
 #include "shared/slus_callbacks.h"
 #include "shared/sprite_frame_state.h"
 
+/* Room-collapse work in the static node floor_collapse_node: create_record_with_effect_callback clears its 0x10 words and
+ * installs dispatch_action_callback_by_opcode as the update callback, which reads every field below as a halfword. */
+typedef struct FloorCollapseWork {
+    s16 phase; /* 0: count down and show the three warnings, then pick the room; 1: lower it; 2: leave the floor */
+    s16 unk_02; /* set to 0x20 when the room is chosen; not read here */
+    s16 lower_passes; /* lowering passes so far; phase 1 lowers each column by up to this many steps */
+    s16 room_index; /* dungeon_rooms index of the collapsing room, or -1 for the whole floor */
+    s16 x0; /* first tile column of the collapsing rectangle (room x - 1) */
+    s16 y0; /* first tile row (room y - 1) */
+    s16 x1; /* tile column past the rectangle (room x + w + 1) */
+    s16 y1; /* tile row past the rectangle (room y + h + 1) */
+    u16 lower_delay; /* frames until the next lowering pass */
+    s16 player_in_room; /* set when the player stood in the room and was teleported; phase 1 then leaves the floor */
+    s16 message_step; /* warning message shown last (1..3) */
+    s16 message_delay; /* frames until the next warning message */
+} FloorCollapseWork;
+
 /* Camera slot data of the target tracker: the view slot's callback is called with the address of the
  * slot's second word, and select_nearby_target_and_initialize_slot fills the same bytes. */
 typedef struct TargetTrackingBody {

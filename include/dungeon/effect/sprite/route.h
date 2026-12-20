@@ -1,8 +1,8 @@
 #ifndef DUNGEON_OVL_18EE800_H
 #define DUNGEON_OVL_18EE800_H
+#include "dungeon/effect/sprite/directional_entries.h"
 #include "dungeon/effect/spell_effect.h"
 #include "sdk/libc.h"
-
 
 #include "shared/entity.h"
 #include "shared/dungeon_effect_views.h"
@@ -36,14 +36,6 @@ typedef struct GrowingTimedSpriteBody {
     s32 velocity_y;
     s32 velocity_z;
 } GrowingTimedSpriteBody;
-/* The star takes both horizontal velocities from the same direction entry. */
-typedef struct {
-    s16 x;
-    u16 y;
-} B32_818CFB74_OffsetPair;
-typedef struct {
-    B32_818CFB74_OffsetPair entry[8];
-} ChasingStarOffsets;
 /* The spell follows the spawned star until the child signals completion. */
 typedef struct {
     SpellEffectHeader spell;
@@ -113,7 +105,7 @@ void follow_entity_effect_and_cleanup(ChasingStarSpellBody *state, ObjectPositio
 ObjectNodeHeader *allocate_list_node(s32, ObjectNodeHeader **);
 s32 register_node(void *, void *, ...);
 s16 sample_terrain_surface_height(s32, s32, s16);
-extern const ChasingStarOffsets sprite_route_direction_offsets;
+extern const SpriteDirectionSteps sprite_route_direction_offsets;
 extern s16 linked_point_effect_updated[5];
 struct SpriteAttachmentEntry *get_sprite_attachment_vector(void *, void *, void *, s16);
 void *func_8003DF74(void *, void *, void *, s32);

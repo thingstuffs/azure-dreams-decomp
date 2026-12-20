@@ -9,11 +9,11 @@
 #include "shared/entity.h"
 #include "dungeon/item.h"
 #include "engine/graphics.h"
+#include "dungeon/player/familiar_frames.h"
 
 
 
 
-extern u8 player_carry_frames[8];
 
 /* Reset state, update control flags, and select the entity's directional sprite. */
 void begin_player_wait_turn(ActorRecord *state, ObjectPosition *mode, SpriteFrameState *sprite, ActorRecord *entity) {

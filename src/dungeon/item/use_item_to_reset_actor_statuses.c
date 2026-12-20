@@ -16,7 +16,6 @@
 #include "dungeon/player/state.h"
 #include "dungeon/system.h"
 
-extern u8 status_reset_lead_text[];
 #include "shared/dungeon_floor.h"
 /* Defer the item for the player or try feeding it; otherwise show the reset text and restore the actor's attack, defense and status slots. */
 s32 use_item_to_reset_actor_statuses(ActorRecord *actor, DungeonItemEntry *cause, s16 amount)

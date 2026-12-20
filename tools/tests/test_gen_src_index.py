@@ -21,5 +21,17 @@ class ElsewhereNote(unittest.TestCase):
         self.assertIsNone(G.elsewhere_note('main', []))
 
 
+class FolderNote(unittest.TestCase):
+    def test_slus_note_describes_the_address_named_files(self):
+        note = G.folder_note('slus')
+        self.assertIn('`w_<address>.c`', note)
+        self.assertIn('`w_<address>_owned.c`', note)
+        self.assertNotRegex(note, r'8[0-9A-Fa-f]{7}')
+
+    def test_other_folders_have_no_note(self):
+        self.assertIsNone(G.folder_note('town'))
+        self.assertIsNone(G.folder_note('main'))
+
+
 if __name__ == '__main__':
     unittest.main()

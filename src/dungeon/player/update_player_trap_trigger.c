@@ -12,7 +12,6 @@
 #include "dungeon/player/object/action_state.h"
 
 #include "shared/dungeon_floor.h"
-extern u8 dungeon_trap_stepped_on_mid_text[];
 
 /* Advance the actor's entry action and clear pending state when it finishes. */
 void update_player_trap_trigger(PlayerRecord *actor, ObjectPosition *context_a, struct SpriteFrameState *context_b, ActorRecord *target) {

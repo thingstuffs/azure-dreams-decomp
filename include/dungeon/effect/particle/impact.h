@@ -4,7 +4,9 @@
 
 struct SpriteFrameState;
 struct ObjectPosition;
+#include "dungeon/effect/sprite/directional_entries.h"
 #include "common.h"
+#include "shared/vec3s.h"
 #include "dungeon/level/terrain_surface_height_g00351.h"
 #include "dungeon/effect/spell_effect.h"
 #include "shared/entity.h"
@@ -13,19 +15,10 @@ struct ObjectPosition;
 #include "dungeon/effect/screen/transform_shade_and_queue_model_quads.h"
 #include "shared/sprite_frame_state.h"
 #include "sdk/libgte.h"
-typedef struct {
-    s16 x;
-    u16 y;
-} OffsetPair;
-typedef struct {
-    OffsetPair entries[8];
-} OffsetTable;
-extern const OffsetTable impact_direction_steps;
+extern const SpriteDirectionSteps impact_direction_steps;
 struct S_80024BF4_1;
 struct S_80024BF4_2;
 struct ImpactParticleWork;
-
-
 
 /* Timers and facing selected by the impact spell while spawning particles. */
 typedef struct ImpactFadeSpell {
@@ -79,12 +72,6 @@ typedef struct ImpactGrid {
     SignedPair16 points[9];
 } ImpactGrid;
 
-typedef struct ImpactCorner {
-    s16 x;
-    s16 y;
-    s16 z;
-} ImpactCorner;
-
 /* Pooled particle callback work shared by the shrinking and rotating variants.
  * The constructors seed accelerations at +0x88..+0x90; each update integrates
  * them into velocity, advances sprite animation and decrements the lifetime. */
@@ -98,7 +85,7 @@ typedef struct ImpactParticleWork {
     s16 base_y;
     s16 base_z;
     Primitive face; /* rotating particles copy the map face and adjust its texture coordinates */
-    ImpactCorner corners[4];
+    Vec3s corners[4];
     u8 pad_62[0x1A];
     s32 velocity_x;
     s32 velocity_y;

@@ -94,31 +94,6 @@ typedef union SignedProduct {
 
 #include "dungeon/effect/sprite/shared_entries.h"
 
-typedef struct {
-    u16 x;
-    u16 y;
-    u16 z;
-    u16 pad;
-} Point;
-
-typedef struct JitteringFivePointEffect {
-    FadingProjectileSpellBody *owner;
-    Point points[5];
-    u8 pad2C[8];
-    s32 value34;
-    s16 tex_u;
-    s16 tex_v;
-    s16 tex_width;
-    s16 tex_height;
-    s16 tpage;
-    s16 clut;
-    s16 delta44;
-    s16 width_divisor;
-    u16 timer48;
-    s16 state4A;
-} JitteringFivePointEffect;
-
-
 /* Native module entry pointer: the first word of its read-only data, at the row's own address
  * (retail 0x80024000, the row symbol add_flag_adjusted_target_value).  The state table of the switch below follows
  * it at 0x80024008 (gcc's .align 3 for jump tables), and the code starts after the table. */

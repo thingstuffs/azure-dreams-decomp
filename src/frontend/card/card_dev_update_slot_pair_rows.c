@@ -11,10 +11,10 @@ void card_dev_update_slot_pair_rows(CardDevSlotMenu *panel) {
     u8 (*slot_map)[2];
     s32 *values;
     u8 mapped_slot;
-    CardDevSlotEntry *entry;
+    CardDevMenuEntry *entry;
     s32 *value_dst;
     s32 mapped_value;
-    CardDevSlotEntry **slot_entries;
+    CardDevMenuEntry **slot_entries;
     s32 map_index;
 
     slot = 0;

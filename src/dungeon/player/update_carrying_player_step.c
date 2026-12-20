@@ -10,8 +10,8 @@
 #include "dungeon/player.h"
 #include "dungeon/player/input.h"
 #include "dungeon/data.h"
+#include "dungeon/player/familiar_frames.h"
 
-extern u8 player_throw_frame_set[];
 
 /* Updates timed movement and directional animation, then selects the next handler. */
 void update_carrying_player_step(PlayerRecord *entity_in, ObjectPosition *motion_in, SpriteFrameState *sprite_in, PlayerRecord *actor_in) {

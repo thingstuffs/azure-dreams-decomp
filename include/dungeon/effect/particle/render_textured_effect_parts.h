@@ -1,6 +1,7 @@
 #ifndef DUNGEON_OVL_183A800_H
 #define DUNGEON_OVL_183A800_H
 struct CyclingOffsetParticleBody;
+#include "dungeon/effect/sprite/directional_entries.h"
 #include "shared/dungeon_effect_views.h"
 #include "dungeon/effect/particle.h"
 #include "shared/sprite_frame_state.h"
@@ -50,13 +51,6 @@ typedef struct ProjectileBurstImpactBody {
     s8 unk_A3;
 } ProjectileBurstImpactBody;
 
-typedef struct Pair16 {
-    s16 x;
-    u16 y;
-} Pair16;
-typedef struct PathBlock {
-    Pair16 entries[8];
-} PathBlock;
 void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void *screen_pos, s32 clear_bg, s16 draw_flags);
 extern s16 textured_effect_update_flag;
 void animate_sprite_until_countdown_expires(OffsetPalettedSpriteBody *record_data, ObjectPosition *unused, SpriteFrameState *update_data);

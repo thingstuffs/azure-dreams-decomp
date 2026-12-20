@@ -2,13 +2,11 @@
 #include "shared/game_state.h"
 #include "town/map/building_grid_g00638.h"
 #include "engine/object.h"
-#include "town/map/variant_data.h"
+#include "town/map.h"
 #include "town/menu/window.h"
 
 /* CheckBuildBuildingLandNo collects eligible land slots for a building and returns their count. */
-s32 CheckBuildBuildingLandNo(record_key, slots_out)
-u8 record_key;
-s8 *slots_out;
+s32 CheckBuildBuildingLandNo(u8 record_key, s8 *slots_out)
 {
     TownBuildingRecord *records_2;
     s8 *slots_start;

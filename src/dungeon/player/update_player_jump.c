@@ -14,10 +14,10 @@
 #include "dungeon/system.h"
 #include "dungeon/data.h"
 #include "dungeon/player/held_item_kind_data.h"
+#include "dungeon/player/familiar_frames.h"
 
 
 
-extern u8 player_throw_frame_set[8];
 
 
 /* Advance the entity action through its motion, animation, and linked-child effects. */

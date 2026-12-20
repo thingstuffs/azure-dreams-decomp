@@ -26,10 +26,9 @@
 
 #include "dungeon/item/actor_target.h"
 #include "dungeon/player/object/action_state.h"
-extern u8 player_carry_frames[];
+#include "dungeon/player/familiar_frames.h"
 extern s32 (*actor_command_handlers[])(s32, u16);
 extern u8 active_actor_command_code;
-extern s32 menu_action_argument;
 
 /* Handles commands while carrying an object, including movement, menus, familiar actions, putting it
    down, and throwing. */

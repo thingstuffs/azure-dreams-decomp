@@ -20,12 +20,12 @@
 /* Updates an effect through attachment, spawning, tracking, and cleanup. */
 void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     SVECTOR offset;
-    AttachedParticleSteps points;
-    AttachedParticleStep *point_base;
+    SpriteDirectionSteps points;
+    OctantStep *point_base;
     s32 state;
     u16 spawn_tick;
     u16 angle;
-    AttachedParticleSteps *point_table;
+    SpriteDirectionSteps *point_table;
     ObjectPosition *spawn_position;
     ObjectNodeHeader *node;
     SpriteFrameState *parent_sprite;
@@ -39,7 +39,7 @@ void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *ef
     parent = effect->spell.caster;
     point_table = &attached_particle_points;
     points = *point_table;
-    point_base = points.direction;
+    point_base = points.entries;
     state = effect->spell.phase;
     parent_node = NODE_HEADER(parent);
     parent_position = parent_node->position;
@@ -104,8 +104,8 @@ void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *ef
 
             node = allocate_flagged_object_node(0x12);
             if (node != NULL) {
-                AttachedParticleStep *entry;
-                AttachedParticleStep *entry_2;
+                OctantStep *entry;
+                OctantStep *entry_2;
                 DirectionalParticleChainBody *work;
                 SpriteFrameState *map;
                 s32 index;

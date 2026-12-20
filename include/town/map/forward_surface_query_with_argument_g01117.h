@@ -129,7 +129,6 @@ s32 check_scratch_quad_half_turn_gaps(void *scratch);
 
 /* Functions defined in this translation unit. */
 s16 find_min_qualifying_plane_height_at(const IntVector3 *record, TownMapVector **plane_out);
-void update_map_world_extents(void);
 s32 find_greatest_cell_intersection(s32, s32, s32);
 s32 find_lowest_surface_height(s32, s32, s32);
 

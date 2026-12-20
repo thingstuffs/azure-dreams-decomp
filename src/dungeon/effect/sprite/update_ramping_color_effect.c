@@ -6,7 +6,7 @@
 
 
 /* Advances the effect timer and updates its interpolated and cycling values. */
-void update_ramping_color_effect(OffsetColorEffectBody *effect) {
+void update_ramping_color_effect(OffsetColorEffectBody *effect, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
     s16 phase;
     s32 cycle_value;
     s32 scaled_step;

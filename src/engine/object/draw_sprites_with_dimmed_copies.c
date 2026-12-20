@@ -75,7 +75,7 @@ s32 draw_sprites_with_dimmed_copies(u8 *node_data, ObjectPosition *position, Spr
     render_pools = &g_game_work.draw_buffer;
     fixed_matrix = &scratch->work_matrix;
     do {
-        copy_matrix_a = (MATRIX *)sprite_fixed_transform_matrix;
+        copy_matrix_a = &sprite_fixed_transform_matrix;
         copy_matrix_b = &effect_view_matrix;
         scratch->position.vx = position->x.w.i;
         scratch->position.vy = position->y.w.i;
@@ -138,7 +138,7 @@ s32 draw_sprites_with_dimmed_copies(u8 *node_data, ObjectPosition *position, Spr
                 RotMatrix(&scratch->work_angles, fixed_matrix);
                 if (copy_index != 0) {
                     if (sprite_transform_copy_flags[copy_index] != 0) {
-                        CompMatrix((MATRIX *)sprite_fixed_transform_matrix, fixed_matrix, (MATRIX *)&scratch->matrix);
+                        CompMatrix(&sprite_fixed_transform_matrix, fixed_matrix, (MATRIX *)&scratch->matrix);
                     }
                     else {
                         CompMatrix(&effect_view_matrix, fixed_matrix, (MATRIX *)&scratch->matrix);

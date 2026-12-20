@@ -37,7 +37,6 @@ struct CardDevSlotDetails;
 struct CardDevSlotScreenBody;
 struct CardDisplayNode;
 struct CardDevMenuEntry;
-struct CardDevSlotEntry;
 struct S_8001CD7C_0;
 struct S_8001CDA0_0;
 struct S_8001CDA0_1;
@@ -158,7 +157,7 @@ void card_dev_bind_row_labels(struct CardDevCommandPanel *panel);
 void card_dev_bind_slot_label(CardDevMenu4 *panel);
 
 /* card_dev_bind_slot_rows_template.c */
-MenuDisplayNode *card_dev_bind_slot_rows_template(struct CardDevSlotEntry **entries);
+MenuDisplayNode *card_dev_bind_slot_rows_template(struct CardDevMenuEntry **entries);
 
 /* card_dev_build_slot_path.c */
 void card_dev_build_slot_path(void *target, s32 entry_index);

@@ -19,7 +19,7 @@
 #include "dungeon/system.h"
 
 #include "dungeon/data.h"
-extern u8 player_carry_frames[8];
+#include "dungeon/player/familiar_frames.h"
 
 
    /* callArg in func_800927E4 */

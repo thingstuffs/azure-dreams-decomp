@@ -7,6 +7,7 @@
 /* Floor item selection and placement, saved monster restoration, traps, and floor label sprites. */
 #include "shared/object_node.h"
 #include "dungeon/level/spawn.h"
+#include "engine/util.h"
 #include "shared/item_ids.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/level.h"
@@ -71,7 +72,7 @@ void populate_floor_item_records(void)
     state = GAME_STATE;
     state->egg_counter = state->egg_counter_saved;
     state->fruit_counter = state->fruit_counter_saved;
-    ((s8 *)floor_special_item_selected)[0] = 0;
+    floor_special_item_selected[0] = 0;
     state->egg_counter += (generate_random_value() & 3) + 0x33;
     state->fruit_counter += (generate_random_value() & 3) + 0x33;
 

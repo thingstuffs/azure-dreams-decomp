@@ -5,7 +5,7 @@
 #include "town/map/object_callback.h"
 
 /* Switches the object callback when its distance from the global position exceeds either limit. */
-s32 switch_callback_beyond_distance_limit(CallbackEntry *entry) {
+s32 switch_callback_beyond_distance_limit(TownRangeEntry *entry) {
     s32 y_distance;
     s32 x_distance;
     s32 axis_delta;

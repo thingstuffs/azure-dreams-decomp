@@ -20,9 +20,9 @@ struct SpriteFrameState;
 
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
-extern u8 player_carry_frames[8];
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "dungeon/player/familiar_frames.h"
 
 
 /* Attempts a move and updates the actor position, animation, and movement state. */

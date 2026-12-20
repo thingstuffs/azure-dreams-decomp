@@ -34,8 +34,6 @@
 
 struct Entity;
 
-extern u8 dungeon_familiar_red_collar_label_message[15];
-extern u8 dungeon_familiar_blue_collar_label_message[16];
 extern void *familiar_record_slots[];
 
 

@@ -78,6 +78,9 @@ void BuildLandBuilding(s32 slot, s16 palette);
 /* build_map_variant_entry_list.c */
 void build_map_variant_entry_list(void);
 
+/* building.c */
+s32 CheckBuildBuildingLandNo(u8 record_key, s8 *slots_out);
+
 /* building_grid_g00638.c */
 void clear_building_grid(u16 *grid);
 void update_active_building_entries(void);
@@ -192,7 +195,6 @@ void scan_flagged_tiles_from_camera(void);
 
 /* forward_surface_query_with_argument_g01117.c */
 s16 find_min_qualifying_plane_height_at(const IntVector3 *record, TownMapVector **plane_out);
-void update_map_world_extents(void);
 
 /* grid_base.c */
 void copy_nonzero_tiles_to_grid(s16 dst_x, s16 dst_y, u16 *src);
@@ -291,7 +293,7 @@ void spawn_radial_effect_objects(ObjectPosition *center, IntVector3 *spread, s32
 
 /* randomized_position_effect_g00585.c */
 void *create_randomized_position_effect(ObjectPosition *source_position);
-void build_randomized_offset_records(void *origin, void *spread, s32 count);
+void build_randomized_offset_records(const ObjectPosition *origin, const IntVector3 *spread, s32 count);
 
 /* range_group_checks_g00652.c */
 s32 find_containing_range_group(s32 value, s16 **range_groups);

@@ -68,8 +68,8 @@ typedef struct StorageMenuObject {
 
 void arrange_storage_item_columns(StorageEntry **objects);
 void refresh_storage_page(StorageOwner *object);
-void *link_storage_item_menu_parts(void *target);
-void *link_storage_owner_menu_parts(void *parts);
+void *link_storage_item_menu_parts(ItemMenuPart **parts);
+void *link_storage_owner_menu_parts(ItemMenuPart **parts);
 ObjectNodeHeader *create_storage_item_menu(ObjectNodeHeader *owner);
 ObjectNodeHeader *create_storage_owner_menu(ObjectNodeHeader *owner);
 s32 load_storage_display_resource(StorageWork *work, s32 resource);

@@ -1,17 +1,8 @@
 #ifndef DUNGEON_EFFECT_PARTICLE_ENTRY_PLAY_SOUND_IF_ENABLED_H
 #define DUNGEON_EFFECT_PARTICLE_ENTRY_PLAY_SOUND_IF_ENABLED_H
 
+#include "dungeon/effect/sprite/directional_entries.h"
 #include "dungeon/effect/spell_effect.h"
-
-/* Direction-indexed horizontal steps used when spawning the particle chain. */
-typedef struct AttachedParticleStep {
-    s16 x;
-    u16 y;
-} AttachedParticleStep;
-
-typedef struct AttachedParticleSteps {
-    AttachedParticleStep direction[8];
-} AttachedParticleSteps;
 
 /* Spell state for attachment tracking and directional particle spawning. */
 typedef struct AttachedParticleChainSpellBody {
@@ -61,6 +52,6 @@ struct ObjectPosition;
 void func_800246DC(struct DirectionalParticleChainBody *, struct ObjectPosition *);
 
 
-extern AttachedParticleSteps attached_particle_points;
+extern SpriteDirectionSteps attached_particle_points;
 
 #endif

@@ -8,7 +8,6 @@
 #include "engine/graphics/sprite_scratch.h"
 #include "sdk/libgte.h"
 
-extern u8 map_marker_sprite_source[];
 
 /* Creates an object at transformed coordinates and initializes its rendering and state. */
 void *create_map_marker(s32 x, s32 y, s32 initial_value, s32 update_param, s32 mode) {

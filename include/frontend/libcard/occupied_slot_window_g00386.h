@@ -12,7 +12,8 @@
 
 extern u8 D_80078FD0[16];
 extern s16 D_80027F7C;
-extern s16 card_alternate_slot_label_message;
+/* Fullwidth label text decoded by decode_fullwidth_text; two bytes in this compiler view (gp-relative). */
+extern u8 card_alternate_slot_label_message[2];
 extern u8 *func_80023BE4(u8 *packets, s32 width, s32 height);
 
 

@@ -12,9 +12,17 @@ struct SpellEffectHeader;
 struct SpriteFrameState;
 void spawn_free_slot_display_effect(struct DisplaySpawnerEffectBody *);
 void create_display_spawner_effect(struct SpellEffectHeader *, ObjectPosition *, SpriteFrameState *);
-struct TransitionParticlePayload;
-void fade_primitive_effect(struct TransitionParticlePayload *particle, ObjectPosition *unused, SpriteFrameState *primitive);
-void update_palette_particle_transition(struct PaletteTransitionSpellBody *, void *, void *);
+
+/* The palette transition stores the sprite resource and lifetime on each child. */
+typedef struct TransitionParticlePayload {
+    u8 reserved_00[0x2A];
+    s16 lifetime;
+    u8 reserved_2C[0x46];
+    PackedResource resource;
+} TransitionParticlePayload;
+
+void fade_primitive_effect(TransitionParticlePayload *particle, ObjectPosition *unused, SpriteFrameState *primitive);
+void update_palette_particle_transition(struct PaletteTransitionSpellBody *, ObjectPosition *, SpriteFrameState *);
 extern const RectTable linked_particle_texture_rects;
 extern PackedVec3 D_8002533C;
 #include "dungeon/data.h"

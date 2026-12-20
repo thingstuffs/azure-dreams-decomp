@@ -87,4 +87,8 @@ void clear_thirty_six_table_fields(void);
 /* get_lift_target_at_tile: the non-null result when no lift target node could be created. */
 #define LIFT_TARGET_NOT_CREATED ((void *)1)
 
+/* Floor generation state shared by the generator (generate.c) and the spawner (spawn.c). */
+extern s32 floor_loaded_content_flags[];
+extern u8 floor_species_pool[];
+
 #endif

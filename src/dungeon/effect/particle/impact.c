@@ -23,7 +23,7 @@ void (*const dungeon_19de800_entry)(ImpactFadeSpell *effect) = advance_particle_
 const ImpactGrid impact_grid_offsets = {{
     {-1,-1}, {0,-1}, {1,-1}, {-1,0}, {0,0}, {1,0}, {-1,1}, {0,1}, {1,1}
 }};
-const OffsetTable impact_direction_steps = {{{1,0},{1,1},{0,1},{-1,1},{-1,0},{-1,-1},{0,-1},{1,-1}}};
+const SpriteDirectionSteps impact_direction_steps = {{{1,0},{1,1},{0,1},{-1,1},{-1,0},{-1,-1},{0,-1},{1,-1}}};
 #include "common.h"
 #include "shared/game_work.h"
 
@@ -211,14 +211,8 @@ void scale_effect_by_phase(ScalingImpactBody *effect)
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
 
-typedef struct S_800244BC_3 {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-} S_800244BC_3;
-
 /* Creates an object at the supplied position and initializes its state and appearance. */
-void create_scaling_impact_sprite(ObjectNodeHeader *scale_target, S_800244BC_3 *source_pos)
+void create_scaling_impact_sprite(ObjectNodeHeader *scale_target, IntVector3 *source_pos)
 {
     ObjectNodeHeader *object;
     ScalingImpactBody *state;
@@ -235,9 +229,9 @@ void create_scaling_impact_sprite(ObjectNodeHeader *scale_target, S_800244BC_3 *
         object->update_callback = scale_effect_by_phase;
         register_node(object, project_sprite_chain);
         position = object->position;
-        position->x.v = source_pos->unk_00;
-        position->y.v = source_pos->unk_04;
-        position->z.v = source_pos->unk_08;
+        position->x.v = source_pos->x;
+        position->y.v = source_pos->y;
+        position->z.v = source_pos->z;
         appearance = object->sprite;
         render_flags = appearance->flags;
         appearance->scale_y = 0x1000;
@@ -1112,7 +1106,7 @@ u16 z;
 u16 angle;
 {
     ObjectNodeHeader *objects[21];
-    OffsetTable direction_offsets;
+    SpriteDirectionSteps direction_offsets;
     u8 *table_page;
     u32 object_index;
     ObjectNodeHeader **slot;
@@ -1124,7 +1118,7 @@ u16 angle;
     s32 x_offset;
     u16 y_offset;
     OwnerFollowingWork *data_entry;
-    OffsetPair *data_entry_2;
+    OctantStep *data_entry_2;
 
     s32 slot_offset;
 
@@ -1381,7 +1375,7 @@ extern void upload_vram_row_and_cache(void *, s32, s32, s32); /* Unprototyped: u
 void advance_particle_fade_and_cleanup(ImpactFadeSpell *effect)
 {
     s32 rect[2];
-    OffsetTable offsets = impact_direction_steps;
+    SpriteDirectionSteps offsets = impact_direction_steps;
     GameWork *colors = &g_game_work;
     s32 state;
     s32 rect_xy;
@@ -1427,7 +1421,7 @@ void advance_particle_fade_and_cleanup(ImpactFadeSpell *effect)
         u16 timer = effect->elapsed_ticks;
         ActorRecord *effect_owner;
         ObjectPosition *position;
-        OffsetPair *offset_base;
+        OctantStep *offset_base;
         u16 fade_state;
         u16 direction;
         s16 particle_index;
@@ -1474,11 +1468,11 @@ void advance_particle_fade_and_cleanup(ImpactFadeSpell *effect)
             create_impact_particle_at_offset(NODE_HEADER(effect), effect->direction,
                           0x00C0C0C0, 0x28, spread_y, spread_x, spread_z,
                           (s16)(((u16)position->x.w.i) + ({
-                              OffsetPair *offset = &offset_base[effect->direction];
+                              OctantStep *offset = &offset_base[effect->direction];
                               offset->x;
                           }) * 128),
                           (s16)(((u16)position->y.w.i) + ({
-                              OffsetPair *offset = &offset_base[effect->direction];
+                              OctantStep *offset = &offset_base[effect->direction];
                               (s32)(offset->y << 16) >> 9;
                           })),
                           (s16)(((u16)position->z.w.i) - 0x74));

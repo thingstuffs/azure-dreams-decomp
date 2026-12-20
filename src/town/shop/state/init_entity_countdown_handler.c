@@ -1,17 +1,16 @@
 #include "common.h"
 #include "shared/object_node.h"
 
-
-   /* arg2 in init_entity_countdown_handler */
-
+#include "town/scene/collision.h"
 #include "town/menu/window.h"
 #include "shared/position_views.h"
 #include "town/shop.h"
 #include "town/shop/state.h"
 
 /* Clear the state fields and initialize the record handlers and mode. */
-void init_entity_countdown_handler(TownObjectRecord *record_data, TownObjectRecord *state, ObjectPosition *values) {
-    state->scene_active = 0;
+void init_entity_countdown_handler(TownObjectRecord *record_data, MovingCollider *owner, ObjectPosition *values,
+                                   s32 unused_dispatch_param) {
+    owner->head.active = 0;
     values->velocity_x.v = 0;
     values->velocity_y.v = 0;
     values->velocity_z.v = 0;

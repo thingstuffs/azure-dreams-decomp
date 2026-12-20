@@ -22,8 +22,6 @@ typedef MonsterFactory SpawnFunc;
 #define floor_spawns_isolated_8028BF0C_PAGE_8008 ((u8 *)0x80080000)
 extern s32 generate_random_value(void);
 extern s32 find_first_empty_floor_item_slot(void);
-extern u8 floor_species_pool[];
-extern s32 floor_loaded_content_flags[];
 extern s32 test_resident_bit(s16 value);
 extern s32 func_80033BC0(s32);
 extern u16 spawn_category_weight_totals[];
@@ -38,7 +36,6 @@ extern void retain_spawn_resource(s32, s32); /* Unprototyped: this call retains 
 extern u8 *find_or_retain_sprite_resource_slot(s32, s32);
 extern s32 linked_sprite_renderer_address[3];
 void D_800A5AF0(FloorLabelTransitionBody *, struct ObjectPosition *, struct SpriteFrameState *);
-extern void func_8004E634(s16, u8 *);
 extern void *floor_digit_sprite_sources[];
 extern u8 floor_label_sprite_source[];
 extern u8 special_floor_label_sprite_source[];

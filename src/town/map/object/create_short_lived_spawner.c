@@ -7,16 +7,9 @@
 #include "town/map/animation.h"
 #include "town/map/short_lived_particle.h"
 
-typedef struct S_800BB798_0 {
-    u8 pad_00[0xC];
-    s32 unk_0C;
-    s32 unk_10;
-    u8 pad_14[4]; /* The position copy includes this last word. */
-} S_800BB798_0;   /* arg0 in create_short_lived_spawner */
-
-
-/* Converts polar spawn data to components and initializes a new object with it. */
-s32 create_short_lived_spawner(S_800BB798_0 *spawn_data, s16 state_48, s16 state_4a) {
+/* The incoming velocity words hold a radius and a relative angle. Convert
+ * them to Cartesian velocity before copying all six position words. */
+s32 create_short_lived_spawner(ObjectPosition *spawn_data, s16 state_48, s16 state_4a) {
     s32 angle;
     s32 radius_fixed;
     s32 radius;
@@ -26,17 +19,17 @@ s32 create_short_lived_spawner(S_800BB798_0 *spawn_data, s16 state_48, s16 state
     ShortLivedSpawnerObject *object_state;
     ObjectPosition *object_data;
 
-    angle = spawn_data->unk_10 + g_game_work.view.camera_rotation.parts.viewAngle;
-    radius_fixed = spawn_data->unk_0C;
+    angle = spawn_data->velocity_y.v + g_game_work.view.camera_rotation.parts.viewAngle;
+    radius_fixed = spawn_data->velocity_x.v;
     trig_factor = rcos(angle);
     radius = radius_fixed >> 0xC;
     component = radius * trig_factor;
-    spawn_data->unk_0C = component;
-    angle = spawn_data->unk_10 + g_game_work.view.camera_rotation.parts.viewAngle;
+    spawn_data->velocity_x.v = component;
+    angle = spawn_data->velocity_y.v + g_game_work.view.camera_rotation.parts.viewAngle;
     trig_factor = rsin(angle);
 
     component = radius * trig_factor;
-    spawn_data->unk_10 = component;
+    spawn_data->velocity_y.v = component;
     object = allocate_list_node(0x312, &scene_object_list_anchor.next);
     if (object != NULL) {
         object_data = object->position;

@@ -169,7 +169,7 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
         mark_owned_linked_actor_actions(actor);
         actor_slot4 = (s16)find_linked_object_slot_index(actor);
         if (actor_slot4 >= 0) {
-            void *actor_base4;
+            ActorRecord *actor_base4;
 
             actor_base4 = dungeon_actor_ring_anchor;
             actor_entry4 = (void *)((actor_slot4 * 4) + (unsigned long)actor_base4);
@@ -238,7 +238,7 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
         decrement_monster_entry_count(actor->species, 3);
         actor_slot16 = find_linked_object_slot_index(actor);
         if (actor_slot16 >= 0) {
-            void *actor_base16;
+            ActorRecord *actor_base16;
 
             actor_base16 = dungeon_actor_ring_anchor;
             actor_entry16 = (void *)((actor_slot16 * 4) + (unsigned long)actor_base16);

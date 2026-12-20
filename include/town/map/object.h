@@ -11,7 +11,6 @@ struct LitMeshSprite;
 
 struct MapSecondaryCallbackState;
 struct TownMapBody;
-struct S_800BB798_0;
 struct TownCameraState;
 struct TownPlayerRecord;
 struct SpriteSourceEntry;
@@ -39,7 +38,7 @@ void init_static_object_short_delay(TownObjectRecord *object, ObjectPosition *co
 void copy_object_position_and_velocity(ObjectPosition *destination, ObjectPosition *source);
 
 /* create_short_lived_spawner.c */
-s32 create_short_lived_spawner(struct S_800BB798_0 *spawn_data, s16 state_48, s16 state_4a);
+s32 create_short_lived_spawner(ObjectPosition *spawn_data, s16 state_48, s16 state_4a);
 
 /* create_burst_particle_spawner.c */
 s32 create_burst_particle_spawner(struct ObjectPosition *origin);

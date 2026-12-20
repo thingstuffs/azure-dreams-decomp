@@ -9,8 +9,6 @@
 
 extern void *familiar_record_slots[];
 s16 check_familiar_deployment_placement();
-extern u8 dungeon_familiar_red_collar_label_message[15];
-extern u8 dungeon_familiar_blue_collar_label_message[16];
 #include "shared/dungeon_floor.h"
 #include "shared/object_node.h"
 

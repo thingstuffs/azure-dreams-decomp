@@ -1306,11 +1306,11 @@ void *create_nine_linked_effects(s32 x, s32 y, s32 z, s32 angle)
  */
 void copy_anim_entry_and_widen_fields(AnimFrame *dst, AnimEntry *src)
 {
-    s32 sourceHalfword;
+    s32 halfword;
 
     dst->words = src->words;
-    sourceHalfword = src->m22;
-    dst->m22 = sourceHalfword;
+    halfword = src->m22;
+    dst->m22 = halfword;
     dst->tx = src->tx;
     dst->ty = src->ty;
     dst->tz = src->tz;

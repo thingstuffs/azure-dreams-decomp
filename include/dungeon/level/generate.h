@@ -74,7 +74,6 @@ extern void *floor_layout_resource_descriptors[];
 extern s16 floor_layout_loaded;
 #include "dungeon/level/floor_object_sprite_sources.h"
 #include "dungeon/system.h"
-extern s32 floor_loaded_content_flags;
 extern void bind_view_triplet_source(void *state);
 extern void runtime_load_packed_resource_chunks(s16 entry_id, u8 *stream);
 extern void file_load_com();
@@ -159,7 +158,6 @@ void retreat_generation_step_pair(DungeonGenerationCell *step_state, s32 update_
 s16 get_minimum_stepped_cell_value(s32 x, s32 y, s32 count, s16 x_step, s16 y_step);
 void update_active_area_tiles(void);
 extern u8 scene_geometry[];
-extern u8 floor_species_pool[];
 extern s16 generation_room_link_count[];
 extern DungeonRoomLink generation_room_link_pairs[];
 extern s8 generation_blocked_direction_marks[];

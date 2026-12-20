@@ -22,7 +22,7 @@ typedef struct RadialQuadBody {
     u8 pad_00[0x1A];
     s16 frames_left;
     u8 pad_1C[0x14];
-    RotatingQuadVertex vertices[4];
+    DungeonVertex vertices[4];
     SpriteColor colors[2];
 } RadialQuadBody;
 

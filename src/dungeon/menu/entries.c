@@ -931,19 +931,19 @@ void *create_menu_child_object(ObjectNodeHeader *parent, s32 descriptor_value)
 }
 
 /* Marks the eight row resources and final widget resource for removal, clearing the row pointers. */
-void clear_menu_value_objects(void *state) {
-    void ***value_slot;
+void clear_menu_value_objects(MenuPanelParts *parts) {
+    ItemMenuPart **value_slot;
     s32 slot_index;
 
     slot_index = 6;
-    value_slot = state + 0x18;
+    value_slot = parts->rows;
     do {
         slot_index += 1;
-        flag_optional_object_for_removal(**value_slot);
-        **value_slot = 0;
+        flag_optional_object_for_removal((*value_slot)->handler);
+        (*value_slot)->handler = 0;
         value_slot += 1;
     } while (slot_index < 0xE);
-    flag_optional_object_for_removal(**(void ***)((u8 *)state + 0x38));
+    flag_optional_object_for_removal(parts->bottom_row->handler);
 }
 
 /* Retires menu resources and its linked object, releases buffers, and marks the menu itself for removal. */
