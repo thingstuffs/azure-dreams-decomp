@@ -35,7 +35,7 @@ if os.path.exists(MODULE_MANIFEST):
 
     MODULES = module_support.load_manifest(MODULE_MANIFEST)
 DATA_PIECE_MODULES = {m["source"]: m for m in MODULES if module_support.data_piece_plan(m)} if MODULES else {}
-# Rodata owners (docs: work/native_lane/r80_opus_slusrodata/REPORT.md): a module whose data records carry
+# Rodata owners (docs: evidence from a private lane (not published)): a module whose data records carry
 # section .rodata owns compiler-emitted jump tables carved out of assets/800.bin; its object's GNU-as
 # section-end padding is trimmed back to the owned span (tools/slus_rodata_trim.py).  An owner of an
 # initialized .data table (script_opcode_handlers, carved out of assets/3E018.bin) is trimmed the same way.
@@ -176,10 +176,10 @@ CC_VER = {
     "src/code3.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r95sm): retail-proven splitting recipe
     "src/code4.c": ("2.7.2-cdk", ""),  # fidelity step 4 (decl): retail-proven splitting recipe
     "src/code5.c": ("2.7.2-cdk", ""),  # SLUS physical TU recipe alignment
-    "src/code6.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r98r98_sol61_slus1): retail-proven splitting recipe
-    "src/code7.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r98r98_sol61_slus1): retail-proven splitting recipe
+    "src/code6.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r98r98_slus1): retail-proven splitting recipe
+    "src/code7.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r98r98_slus1): retail-proven splitting recipe
     "src/code8.c": ("2.7.2-cdk", ""),
-    "src/code9.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r98r98_sol61_slus1): retail-proven splitting recipe
+    "src/code9.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r98r98_slus1): retail-proven splitting recipe
     "src/code10.c": ("2.7.2-cdk", ""),  # SLUS physical TU recipe alignment
     "src/code11.c": ("2.7.2-cdk", ""),  # SLUS physical TU recipe alignment
     "src/code12.c": ("2.7.2-cdk", ""),  # SLUS physical TU recipe alignment
@@ -453,7 +453,7 @@ CC_VER = {
     "src/w_800525D4.c": ("2.7.2-cdk", ""),
     "src/w_80054A7C.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
     "src/w_80053F98.c": ("2.7.2-cdk", ""),  # fidelity step 4 (cdk211): retail-proven splitting recipe
-    "src/w_8005C710.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r98r98_sol61_slus3): retail-proven splitting recipe
+    "src/w_8005C710.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r98r98_slus3): retail-proven splitting recipe
     "src/w_8005C784.c": ("2.7.2-cdk", ""),
     "src/w_8004761C.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
     "src/w_80050308.c": ("2.7.2-cdk", ""),  # fidelity step 4 (cdk211): retail-proven splitting recipe
@@ -479,7 +479,7 @@ CC_VER = {
     "src/w_8005A26C.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86sonnetsl2): retail-proven splitting recipe
     "src/w_800599B0.c": ("2.7.2-cdk", ""),  # SLUS physical TU recipe alignment
     "src/w_80059F8C.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86opusdecl): retail-proven splitting recipe
-    "src/w_8005A608.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r98r98_sol61_slus2): retail-proven splitting recipe
+    "src/w_8005A608.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r98r98_slus2): retail-proven splitting recipe
     "src/w_8005A90C.c": ("2.7.2-cdk", ""),  # SLUS physical TU recipe alignment
     "src/w_8005C130.c": ("2.7.2-cdk", ""),
     "src/w_80044618.c": ("2.7.2-cdk", ""),  # r86 module recipe move (cache_afe)
@@ -569,7 +569,7 @@ CC_VER = {
     "src/w_8003FD64.c": ("2.7.2-cdk", ""),  # fidelity step 4 (decl): retail-proven splitting recipe
     "src/w_80052C10.c": ("2.7.2-cdk", ""),
     "src/w_80054104.c": ("2.7.2-cdk", ""),  # fidelity step 4 (decl): retail-proven splitting recipe
-    "src/w_8003D7DC.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r98r98_sol61_slus2): retail-proven splitting recipe
+    "src/w_8003D7DC.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r98r98_slus2): retail-proven splitting recipe
     "src/w_8003CCB0.c": ("2.7.2-cdk", ""),
     "src/w_8003D0F0.c": ("2.7.2-cdk", ""),
     "src/w_8003E39C.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r80s1): retail-proven splitting recipe
@@ -665,7 +665,7 @@ CC_VER = {
     "src/w_8004B954.c": ("2.7.2-cdk", ""),
     "src/w_8004C36C.c": ("2.7.2-cdk", ""),
     "src/w_8004CECC.c": ("2.7.2-cdk", ""),
-    "src/w_8004E298.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r98r98_sol61_slus1): retail-proven splitting recipe
+    "src/w_8004E298.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r98r98_slus1): retail-proven splitting recipe
     "src/w_8004E6F4.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r80s1): retail-proven splitting recipe
     "src/w_800499E8.c": ("2.7.2-cdk", ""),
     "src/w_8004FAA4.c": ("2.7.2-cdk", ""),
@@ -1016,7 +1016,7 @@ CC_VER = {
     "src/konami_runtime_w_80035378.c": ("2.7.2-cdk", ""),
     "src/konami_runtime_w_800362D0.c": ("2.7.2-cdk", ""),
     "src/konami_runtime_w_8003A3E8.c": ("2.7.2-cdk", ""),
-    "src/konami_runtime_w_8003666C.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r98r98_sol61_slus2): retail-proven splitting recipe
+    "src/konami_runtime_w_8003666C.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r98r98_slus2): retail-proven splitting recipe
     "src/konami_runtime_w_8003A2E0.c": ("2.7.2-cdk", ""),
     "src/konami_runtime_w_8003A10C.c": ("2.7.2-cdk", ""),
     "src/konami_runtime_w_80039C74.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe

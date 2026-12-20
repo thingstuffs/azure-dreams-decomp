@@ -15,8 +15,8 @@ assembler exact on that source. Production integration remains pending.
 
 Evidence, complete site map and exact ablation:
 `docs/evidence/gp_order_bytes.md` and its adjacent receipt directory.
-Original reproducer: `work/native_lane/gp_order_bytes/diagnose.py`, then `variants.py`.
-Solved-source reproducer: `work/native_lane/gp_order_bytes/guard_verify.py`.
+Original reproducer: evidence from a private lane (not published), then `variants.py`.
+Solved-source reproducer: evidence from a private lane (not published).
 The diagnostic selects the private generic assembler in a copied trace harness;
 the production assembler is unchanged.
 

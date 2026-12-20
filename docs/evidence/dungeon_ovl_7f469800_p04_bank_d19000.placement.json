@@ -8,7 +8,7 @@
     "ownership": "pending",
     "reviewer": "pending"
   },
-  "basis": "Codex r121w_ll5b destination review: one complete 756-byte function with the unchanged home source/header ABI; no initialized or imported bank data, no owned allocations. The two SLUS runtime views and seven resident function targets retain their exact home declarations and addresses. The one moved callback is an evidenced complete projection of dungeon/func_80CE8CBC and is stored as a callable identity, never dereferenced as data. Membership, type/storage and load checks are explicit below; byte/genuine and window proofs remain separate issuance requirements.",
+  "basis": "an automated agent r121w_ll5b destination review: one complete 756-byte function with the unchanged home source/header ABI; no initialized or imported bank data, no owned allocations. The two SLUS runtime views and seven resident function targets retain their exact home declarations and addresses. The one moved callback is an evidenced complete projection of dungeon/func_80CE8CBC and is stored as a callable identity, never dereferenced as data. Membership, type/storage and load checks are explicit below; byte/genuine and window proofs remain separate issuance requirements.",
   "views": {},
   "maps": {
     "destination_image": {

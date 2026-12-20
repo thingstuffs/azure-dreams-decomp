@@ -635,7 +635,7 @@
   "guarded_cli_sha256": "d3e6ec7d120abe00f963c82258dfdeb0e228774adce646177525f1dbed925caf",
   "guarded_package_sha256": "28e45bbcf00fc90dc0645250f233b73f96ad11d06a2f8230ce533fc2fafbbfbe",
   "source": {
-    "path": "work/native_lane/selfinc_local_guard/consumers/small_data_receipt.json",
+    "path": "evidence from a private lane (not published)",
     "sha256": "504f9ae75d7c2c32614fcc26d4f1f9b7db7f4783cd0c0ada30035123820fadc5"
   },
   "validation": {

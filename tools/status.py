@@ -271,7 +271,7 @@ def not_yet_c_section(root):
     return "\n".join(out)
 
 
-# SLUS regions (r82_fable_slus): game image 0x80033AA8-0x8005CA70 = one 2.7.2-cdk build, sound TU 0x8005CA90-0x8005FA34 = stock 2.7.2
+# SLUS regions (a round-82 lane): game image 0x80033AA8-0x8005CA70 = one 2.7.2-cdk build, sound TU 0x8005CA90-0x8005FA34 = stock 2.7.2
 def _slus_want(r):
     """Region build of a SLUS row: its w_<addr> id address, else the majority region of its function definitions."""
     m = re.search(r"w_([0-9A-F]{8})", r["id"])
@@ -288,10 +288,10 @@ def _no_g(cfg):
 
 
 def _recipe_tracker(rs, curc):
-    """Rows whose registered recipe is likely NOT their real build (round 84 build structure, r84_fable_build): every
+    """Rows whose registered recipe is likely NOT their real build (round 84 build structure, r84 module build census): every
     2.8.x / egcs / 2.95.2 cell is fitted, and a row off its module's census recipe is a crutch candidate."""
     cen = {(c["container"], c["module"]): c.get("best_recipe") for c in read_jsonl(LEDGER / "module_recipe_census.jsonl")}
-    # r86_opus_census: recipes the module's pin-free rows cannot separate from best_recipe (stock 2.6.3 / 2.7.2 flavour or the
+    # a round-86 lane: recipes the module's pin-free rows cannot separate from best_recipe (stock 2.6.3 / 2.7.2 flavour or the
     # -G axis below the >=3-row bar) - a row registered at one of them is not "likely incorrect"
     tie = {(c["container"], c["module"]): set(c.get("tie_with") or ()) for c in read_jsonl(LEDGER / "module_recipe_census.jsonl")}
     mod = {r["id"]: r.get("module") for r in read_jsonl(LEDGER / "modules.jsonl")}
@@ -333,7 +333,7 @@ def _recipe_tracker(rs, curc):
         else:
             best = cen.get((c, mod.get(r["id"])))
         if c in ("dungeon", "town", "main", "ovmovie") and best and best.split()[0] == "2.7.2-cdk":
-            # overlays are -G0 everywhere (r84_fable_build: no overlay function touches $gp); a census that picked cdk -G8
+            # overlays are -G0 everywhere (r84 module build census: no overlay function touches $gp); a census that picked cdk -G8
             # only saw texts neutral on the -G axis, so the yardstick is the -G0 cell (r86: 132 rows moved to it)
             best = " ".join(["2.7.2-cdk-G0"] + best.split()[1:])
         late = cell.startswith(("2.8", "2.9"))
@@ -619,7 +619,7 @@ def main():
     for name, f in defs:
         sel = [by[i] for i, c in cen.items() if not c.get("missing") and f(dict(c, audit=c.get("audit_pin", c.get("audit", {}))))]   # pin column: the audit as it was at the pin
         b = sum(r["size"] for r in sel)
-        # parked containers excluded like "Pin sites now" and the L4 line (r91_luna_offby1: ovmovie/func_80041044 made it 151 vs 150)
+        # parked containers excluded like "Pin sites now" and the L4 line (a round-91 lane: ovmovie/func_80041044 made it 151 vs 150)
         sel2 = [by[i] for i, c in curc.items() if c and i.split("/")[0] not in PARKED_CONTAINERS and f(c)]
         b2 = sum(r["size"] for r in sel2 + placed_shapes(f, curc, by))   # files = TUs; bytes also cover the placements of a TU
         shape_full.append(f"| {name} | {len(sel)} | {b:,} | {100*b/tot:.1f}% | {len(sel2)} | {b2:,} | {100*b2/tot:.1f}% |")

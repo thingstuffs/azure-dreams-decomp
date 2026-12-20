@@ -35,4 +35,4 @@ listings are not kept in the repository). `r121_hardholds/<row>.lab.log`: lab lo
 Window verification is recorded in the patch REPORT and re-proved by the consolidation gate.
 
 The r121_hardholds town rows and 21 callback rows are not part of this evidence: they are already live
-through r121_nodonor (town 0x5FF770 corrected rowbase) and r121_rem_opus.
+through r121_nodonor (town 0x5FF770 corrected rowbase) and r121 remnant escalation.

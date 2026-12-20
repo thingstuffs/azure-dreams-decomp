@@ -1,6 +1,6 @@
 # r78 type consolidation phase 6 - design
 
-Model: claude-opus-5-5[1m]. Lane: work/native_lane/r78_types_p6. Nothing under src/, include/, config/, tools/ or
+Agent run. Lane: evidence from a private lane (not published) Nothing under src/, include/, config/, tools/ or
 ledger/ was edited; apply6.sh lands everything under build_ovl/work/land.lock (payload6/, cand6/).
 
 ## 1. SLUS link definitions for data symbols only C names (tools/build/configure.py C_SYMS)

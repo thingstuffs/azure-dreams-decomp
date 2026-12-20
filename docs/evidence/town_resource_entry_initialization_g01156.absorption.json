@@ -63,7 +63,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w_tub1"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_shop_resource_entry_initialization_g00617.md",
@@ -209,7 +209,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w_tub1"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_shop_twin_storage_initialization_g00618.md",

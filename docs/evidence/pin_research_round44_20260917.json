@@ -21,7 +21,7 @@
       "compiler": "toolchain/compilers/gcc-2.7.2-cdk/gcc",
       "compiler_assembly": {
         "bytes": 2953,
-        "path": "../work/native_lane/r44_snapshot_registry/typed_lookup_final.s",
+        "path": "../evidence from a private lane (not published)",
         "sha256": "43354178efbb51b15ebbeb69e1cc4f930eb44398abcbd78d2006f09015ecf324"
       },
       "compiler_sha": "7a571911a97cef0c6b7b5d4174e89ac54f9806ce3d4b233c0f8620e3503c672b",
@@ -38,7 +38,7 @@
       },
       "maspsx_assembly": {
         "bytes": 3668,
-        "path": "../work/native_lane/r44_snapshot_registry/typed_lookup_final.maspsx.s",
+        "path": "../evidence from a private lane (not published)",
         "sha256": "ddead83bbbcd52a86a84c0dd8e24df6840b7419131b85bd3f1e7ae8c4804bc84"
       },
       "positional_words_off": 0,
@@ -127,7 +127,7 @@
         "signals": []
       },
       "schema": "azure-clean.compiler-oracle.v1",
-      "source": "<repo>/work/native_lane/r44_snapshot_registry/typed_lookup_final.c",
+      "source": "<repo>/evidence from a private lane (not published)",
       "source_sha": "d9d14f90649801cadb6ac441ea6c796c5c830beebfbb5679e8089d4ace1c109d",
       "status": "MATCH",
       "target_sha": "dd25a70f4d6e6239484459a6aceee90653c91b4ad59cde314264a04ebef18813",
@@ -151,7 +151,7 @@
       "compiler": "toolchain/compilers/gcc-2.7.2-cdk/gcc",
       "compiler_assembly": {
         "bytes": 2945,
-        "path": "../work/native_lane/r44_snapshot_registry/erase_only.s",
+        "path": "../evidence from a private lane (not published)",
         "sha256": "6dd0fbc2cfc800964478b2de92f1f218c5ab360d236bfb1b5b37e726ef3b8461"
       },
       "compiler_sha": "7a571911a97cef0c6b7b5d4174e89ac54f9806ce3d4b233c0f8620e3503c672b",
@@ -168,7 +168,7 @@
       },
       "maspsx_assembly": {
         "bytes": 3660,
-        "path": "../work/native_lane/r44_snapshot_registry/erase_only.maspsx.s",
+        "path": "../evidence from a private lane (not published)",
         "sha256": "36bbb49ff76693f359c9165500962277139930ce85aba1fb70c3dac92ac7ae9a"
       },
       "positional_words_off": 5,
@@ -259,7 +259,7 @@
         ]
       },
       "schema": "azure-clean.compiler-oracle.v1",
-      "source": "<repo>/work/native_lane/r44_snapshot_registry/erase_only.c",
+      "source": "<repo>/evidence from a private lane (not published)",
       "source_sha": "354f203088b631409ed72c38b8bbed08e42926440a416284175b837aa5fae6c4",
       "status": "NOMATCH",
       "target_sha": "dd25a70f4d6e6239484459a6aceee90653c91b4ad59cde314264a04ebef18813",
@@ -343,7 +343,7 @@
   "copy48_transfer": {
     "id": "dungeon/func_80D137FC",
     "report": "# Round 44 bounded copy result\n\nThe nine-row named inventory found no remaining untested alignment-2,\ntwo-path table copy. This statement is limited to the supplied cohort; it is\nnot a claim about all DUNGEON sources.\n\nOne grounded transfer was tested: `dungeon/func_80D137FC`. Its retail\n48-byte mover has the same source, destination, scratch-register, loop, and\ndelay-slot fingerprint as the exact Round 43 aggregate family. The frozen\nbaseline is exact at recorded `2.7.2-cdk-G0`, 404/404 words.\n\nThe first probe replaced the manual loop with a real 48-byte aggregate,\nrestored the real two-argument registration call, and removed the sole pin. It\nkept the retail copy-loop shape but rotated the three saved argument roles\nthroughout the function, scoring 51 (43 substitutions, 8 indels).\n\nThe second and final probe kept the unrelated `action` pin while applying the\nsame transfer and helper correction. It is byte-exact, 404/404 words with zero\nsubstitutions and indels, but still contains one pin and therefore provides no\npin-removal gain. No broader source search or allocator grind was started.\n\nThis checkpoint is a bounded negative for production repair. No output was\nprepared for application, and no source, configuration, ledger, or build-root\nfile was changed.\n",
-    "inventory": "# Round 44 bounded DUNGEON copy inventory\n\nThis audit covers only the nine remaining named rows from\n`work/native_lane/r42_initializers/dungeon_copy_inventory.json` after the\nRound 44 exclusions. It makes no claim about the rest of DUNGEON.\n\n| Row | Current copy shape | Decision |\n| --- | --- | --- |\n| `dungeon/func_8008E714` | The complete 140-byte record is already `Copy140` aggregate assignment. | No remaining manual aggregate operation. |\n| `dungeon/func_8008F228` | One direct packed four-byte assignment; the declared copy cursors are not an active transfer. | No manual fixed copy. |\n| `dungeon/func_8009F8EC` | 128-byte loop plus 12-byte tail, total 140 bytes. | Excluded: campaign owner controls the snapshot-140 family. |\n| `dungeon/func_800B1364` | 128-byte loop plus 12-byte tail, total 140 bytes. | Excluded: campaign owner controls the snapshot-140 family. |\n| `dungeon/func_80AC7A30` | Three aligned 16-byte blocks, total 48 bytes, with five broader-function pins. | Eligible shape but not selected under the one-row bound. |\n| `dungeon/func_80D137FC` | Three aligned 16-byte blocks from an existing sprite to a freshly allocated effect sprite. | Selected: grounded real two-argument helper and only one unrelated pin. |\n| `dungeon/func_80D150D0` | Three aligned 16-byte mesh blocks, total 48 bytes, inside a nineteen-pin allocator-sensitive body. | Eligible shape but lower-priority than the selected row. |\n| `dungeon/func_80DBD3EC` | Three aligned 16-byte render blocks inside a particle loop, with three broader-function pins. | Eligible shape but not selected under the one-row bound. |\n| `dungeon/func_818EC800` | Repeated 40-byte aligned stack/packet transfers followed by volatile and byte-field updates. | Multi-operation render staging, not the requested single fixed-table transfer. |\n\nNo untested alignment-2, runtime-two-arm copy remains in this small named\ncohort. The alignment-2 rows in the supplied inventory were already excluded\nor assigned elsewhere.\n",
+    "inventory": "# Round 44 bounded DUNGEON copy inventory\n\nThis audit covers only the nine remaining named rows from\nevidence from a private lane (not published) after the\nRound 44 exclusions. It makes no claim about the rest of DUNGEON.\n\n| Row | Current copy shape | Decision |\n| --- | --- | --- |\n| `dungeon/func_8008E714` | The complete 140-byte record is already `Copy140` aggregate assignment. | No remaining manual aggregate operation. |\n| `dungeon/func_8008F228` | One direct packed four-byte assignment; the declared copy cursors are not an active transfer. | No manual fixed copy. |\n| `dungeon/func_8009F8EC` | 128-byte loop plus 12-byte tail, total 140 bytes. | Excluded: campaign owner controls the snapshot-140 family. |\n| `dungeon/func_800B1364` | 128-byte loop plus 12-byte tail, total 140 bytes. | Excluded: campaign owner controls the snapshot-140 family. |\n| `dungeon/func_80AC7A30` | Three aligned 16-byte blocks, total 48 bytes, with five broader-function pins. | Eligible shape but not selected under the one-row bound. |\n| `dungeon/func_80D137FC` | Three aligned 16-byte blocks from an existing sprite to a freshly allocated effect sprite. | Selected: grounded real two-argument helper and only one unrelated pin. |\n| `dungeon/func_80D150D0` | Three aligned 16-byte mesh blocks, total 48 bytes, inside a nineteen-pin allocator-sensitive body. | Eligible shape but lower-priority than the selected row. |\n| `dungeon/func_80DBD3EC` | Three aligned 16-byte render blocks inside a particle loop, with three broader-function pins. | Eligible shape but not selected under the one-row bound. |\n| `dungeon/func_818EC800` | Repeated 40-byte aligned stack/packet transfers followed by volatile and byte-field updates. | Multi-operation render staging, not the requested single fixed-table transfer. |\n\nNo untested alignment-2, runtime-two-arm copy remains in this small named\ncohort. The alignment-2 rows in the supplied inventory were already excluded\nor assigned elsewhere.\n",
     "verification": {
       "schema": 1,
       "row": "dungeon/func_80D137FC",
@@ -402,7 +402,7 @@
       "row": "dungeon/func_8008E714",
       "current_source": "src/dungeon/func_8008E714.c",
       "current_source_sha256": "a82072ab0182abdc3f2391a3a756b055498694fc62eea619f211855e0f3ad3bc",
-      "candidate_source": "work/native_lane/r44_snapshot_registry/typed_lookup_final.c",
+      "candidate_source": "evidence from a private lane (not published)",
       "candidate_source_sha256": "d9d14f90649801cadb6ac441ea6c796c5c830beebfbb5679e8089d4ace1c109d",
       "recipe": "2.7.2-cdk-G0",
       "fingerprint": "kept typed pointer table; integer index scaled by four; table base added to integer address; one pointer dereference"
@@ -1153,7 +1153,7 @@
     "rows": [
       {
         "args_only_control": {
-          "path": "work/native_lane/r44_helper_inventory/pilot/candidates/func_800944F8_args_only.c",
+          "path": "evidence from a private lane (not published)",
           "pin_count": 2,
           "score": {
             "class": "reg-rename",
@@ -1184,7 +1184,7 @@
           "total": 0
         },
         "full_candidate": {
-          "path": "work/native_lane/r44_helper_inventory/pilot/candidates/func_800944F8.c",
+          "path": "evidence from a private lane (not published)",
           "pin_count": 0,
           "pins_erased": [
             {
@@ -1237,7 +1237,7 @@
       },
       {
         "args_only_control": {
-          "path": "work/native_lane/r44_helper_inventory/pilot/candidates/func_800AC008_args_only.c",
+          "path": "evidence from a private lane (not published)",
           "pin_count": 3,
           "score": {
             "class": "match",
@@ -1266,7 +1266,7 @@
           "total": 0
         },
         "full_candidate": {
-          "path": "work/native_lane/r44_helper_inventory/pilot/candidates/func_800AC008.c",
+          "path": "evidence from a private lane (not published)",
           "pin_count": 2,
           "pins_erased": [
             {
@@ -1313,7 +1313,7 @@
       },
       {
         "args_only_control": {
-          "path": "work/native_lane/r44_helper_inventory/pilot/candidates/func_80BC1528_args_only.c",
+          "path": "evidence from a private lane (not published)",
           "pin_count": 13,
           "score": {
             "class": "length-drift",
@@ -1344,7 +1344,7 @@
           "total": 0
         },
         "full_candidate": {
-          "path": "work/native_lane/r44_helper_inventory/pilot/candidates/func_80BC1528.c",
+          "path": "evidence from a private lane (not published)",
           "pin_count": 12,
           "pins_erased": [
             {
@@ -1389,7 +1389,7 @@
       },
       {
         "args_only_control": {
-          "path": "work/native_lane/r44_helper_inventory/pilot/candidates/func_80C96F24_args_only.c",
+          "path": "evidence from a private lane (not published)",
           "pin_count": 13,
           "score": {
             "class": "code-motion",
@@ -1422,7 +1422,7 @@
           "total": 0
         },
         "full_candidate": {
-          "path": "work/native_lane/r44_helper_inventory/pilot/candidates/func_80C96F24.c",
+          "path": "evidence from a private lane (not published)",
           "pin_count": 11,
           "pins_erased": [
             {
@@ -1467,7 +1467,7 @@
         "id": "dungeon/func_80C96F24",
         "recorded_recipe": "2.7.2-cdk-G0 -fno-strength-reduce",
         "retail_feature_observation": {
-          "evidence_path": "work/native_lane/r44_helper_inventory/pilot/func_80C96F24_relevant_diff.txt",
+          "evidence_path": "evidence from a private lane (not published)",
           "limit": "This identifies the remaining register-colouring residue; it does not establish a source repair.",
           "observation": "The two full-candidate substitutions are the same owner value addressed through a3 in generated code versus a2 in retail at aligned words 44 and 46; instruction count and order are unchanged."
         },
@@ -1479,7 +1479,7 @@
       },
       {
         "args_only_control": {
-          "path": "work/native_lane/r44_helper_inventory/pilot/candidates/func_80EB751C_args_only.c",
+          "path": "evidence from a private lane (not published)",
           "pin_count": 6,
           "score": {
             "class": "reg-rename",
@@ -1510,7 +1510,7 @@
           "total": 0
         },
         "full_candidate": {
-          "path": "work/native_lane/r44_helper_inventory/pilot/candidates/func_80EB751C.c",
+          "path": "evidence from a private lane (not published)",
           "pin_count": 5,
           "pins_erased": [
             {
@@ -1550,7 +1550,7 @@
       },
       {
         "args_only_control": {
-          "path": "work/native_lane/r44_helper_inventory/pilot/candidates/func_8132E2FC_args_only.c",
+          "path": "evidence from a private lane (not published)",
           "pin_count": 9,
           "score": {
             "class": "length-drift",
@@ -1581,7 +1581,7 @@
           "total": 0
         },
         "full_candidate": {
-          "path": "work/native_lane/r44_helper_inventory/pilot/candidates/func_8132E2FC.c",
+          "path": "evidence from a private lane (not published)",
           "pin_count": 8,
           "pins_erased": [
             {
@@ -1626,7 +1626,7 @@
       },
       {
         "args_only_control": {
-          "path": "work/native_lane/r44_helper_inventory/pilot/candidates/func_818B0C3C_args_only.c",
+          "path": "evidence from a private lane (not published)",
           "pin_count": 4,
           "score": {
             "class": "match",
@@ -1655,7 +1655,7 @@
           "total": 0
         },
         "full_candidate": {
-          "path": "work/native_lane/r44_helper_inventory/pilot/candidates/func_818B0C3C.c",
+          "path": "evidence from a private lane (not published)",
           "pin_count": 3,
           "pins_erased": [
             {

@@ -77,7 +77,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w_tub1"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_shop_entry_queue_g00564.md",
@@ -211,7 +211,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w_tub1"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_shop_position_object_initialization_g00563.md",

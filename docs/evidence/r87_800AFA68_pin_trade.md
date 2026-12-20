@@ -50,7 +50,7 @@ module attribution was retained throughout; no alternate compiler recipe was tri
 ## Remaining work and measured negatives
 
 34 source variants were measured, plus the baseline and two bounded erasure censuses.
-The lane is `work/native_lane/r87_sol_800AFA68`; its `REPORT_TABLE.md`, candidates,
+The lane is evidence from a private lane (not published); its `REPORT_TABLE.md`, candidates,
 pass dumps under ignored `scratch/`, and `landing.log` preserve the measurements.
 
 - `cand/near.c`: erase the old rotation and flags-memory pins together, 8 pins,

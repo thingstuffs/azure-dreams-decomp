@@ -857,7 +857,7 @@
         "0x8008CBF4": "0x8008CBF4",
         "0x800CDF00": "0x800CDF00"
       },
-      "evidence": "opus_place1: re-homed from relinked copy town/func_800C90B4 onto dungeon/func_8002DB7C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
+      "evidence": "placement: re-homed from relinked copy town/func_800C90B4 onto dungeon/func_8002DB7C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
     {
       "row": "town/func_8002924C",
@@ -872,7 +872,7 @@
         "0x8008CBF4": "0x8008CBF4",
         "0x800CDF00": "0x800CDF00"
       },
-      "evidence": "opus_place1: re-homed from relinked copy town/func_800C90B4 onto dungeon/func_8002DB7C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
+      "evidence": "placement: re-homed from relinked copy town/func_800C90B4 onto dungeon/func_8002DB7C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
     {
       "row": "town/func_80029318",
@@ -887,7 +887,7 @@
         "0x8008CBF4": "0x8008CBF4",
         "0x800CDF00": "0x800CDF00"
       },
-      "evidence": "opus_place1: re-homed from relinked copy town/func_800C90B4 onto dungeon/func_8002DB7C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
+      "evidence": "placement: re-homed from relinked copy town/func_800C90B4 onto dungeon/func_8002DB7C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
     {
       "row": "town/func_800293E4",
@@ -902,7 +902,7 @@
         "0x8008CBF4": "0x8008CBF4",
         "0x800CDF00": "0x800CDF00"
       },
-      "evidence": "opus_place1: re-homed from relinked copy town/func_800C90B4 onto dungeon/func_8002DB7C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
+      "evidence": "placement: re-homed from relinked copy town/func_800C90B4 onto dungeon/func_8002DB7C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
     {
       "row": "town/func_800296B0",
@@ -1120,7 +1120,7 @@
         "0x8008CBF4": "0x8008CBF4",
         "0x800CDF00": "0x800CDF00"
       },
-      "evidence": "opus_place1: re-homed from relinked copy town/func_800C90B4 onto dungeon/func_8002DB7C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
+      "evidence": "placement: re-homed from relinked copy town/func_800C90B4 onto dungeon/func_8002DB7C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
     {
       "row": "town/func_800CAE40",
@@ -1213,7 +1213,7 @@
         "0x8008CBF4": "0x8008CBF4",
         "0x800CDF00": "0x800CDF00"
       },
-      "evidence": "opus_place1: re-homed from relinked copy town/func_800C90B4 onto dungeon/func_8002DB7C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
+      "evidence": "placement: re-homed from relinked copy town/func_800C90B4 onto dungeon/func_8002DB7C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
     {
       "row": "town/func_800CB5D4",
@@ -1502,7 +1502,7 @@
         "0x8008CBF4": "0x8008CBF4",
         "0x800CDF00": "0x800CDF00"
       },
-      "evidence": "opus_place1: re-homed from relinked copy town/func_800C90B4 onto dungeon/func_8002DB7C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
+      "evidence": "placement: re-homed from relinked copy town/func_800C90B4 onto dungeon/func_8002DB7C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
     {
       "row": "town/func_8002DE10",
@@ -1517,7 +1517,7 @@
         "0x8008CBF4": "0x8008CBF4",
         "0x800CDF00": "0x800CDF00"
       },
-      "evidence": "opus_place1: re-homed from relinked copy town/func_800C90B4 onto dungeon/func_8002DB7C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
+      "evidence": "placement: re-homed from relinked copy town/func_800C90B4 onto dungeon/func_8002DB7C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
     {
       "row": "town/func_8002DEDC",
@@ -1532,7 +1532,7 @@
         "0x8008CBF4": "0x8008CBF4",
         "0x800CDF00": "0x800CDF00"
       },
-      "evidence": "opus_place1: re-homed from relinked copy town/func_800C90B4 onto dungeon/func_8002DB7C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
+      "evidence": "placement: re-homed from relinked copy town/func_800C90B4 onto dungeon/func_8002DB7C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
     {
       "row": "town/func_8002DFA8",

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Call-arity helpers behind levels.py's L5 `fidelity_site` predicate (round 95, owner decision 9;
-census: work/native_lane/r95_pt/CENSUS.md section 4).
+census: evidence from a private lane (not published) section 4).
 
 The baseline audit (config/decomp_audit_baseline.json) records PASSTHRU / INDIRECT_PASSTHRU /
 JT_KEEP_ORDER sites from the RETAIL bytes; a correct arity-complete C still carries them, so

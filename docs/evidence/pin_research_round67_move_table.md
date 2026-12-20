@@ -1,8 +1,8 @@
 # Round 67 harvest: MOVE TABLE from the duck-briefed big-row lanes (2026-09-21)
 
 Source: 34 base/out pairs with fewer pin sites in out/ across
-work/native_lane/r63_astra_big{2,3,5,6,7,8,10} and r66_sol_big{1,2,3,4,5,6,7,9,10,11}.
-Total 89 pin sites removed.  (r63_astra_big4/big9, r66_sol_big8/big12 produced no out text.)
+evidence from a private lane (not published) and a round-66 lane{1,2,3,4,5,6,7,9,10,11}.
+Total 89 pin sites removed.  (a round-63 lane/big9, a round-66 lane/big12 produced no out text.)
 Ranked by occurrences x pins.
 
 ## A. Staged page-address run collapsed to the symbol at the final address  -- 10 pins / 8 runs / 5 rows
@@ -134,7 +134,7 @@ Ranked by occurrences x pins.
 | tools/xform/t93_scopemerge.py | B1 | 2/2 (8180C3C0 30->28 via the joint x2 merge, 80DB9000 30->29) | 227 / 26 / 26 (lane r67_h_t93_scopemerge2) |
 | tools/xform/t94_castsplit.py  | D | 4/4 (8181B3E8 20->15 all five sites, 80097C50 13->11 jointly, 810332A4 15->13, 80A473B8 17->16 sign-extension) | 228 / 9 / 12 (LAND FROM lane r67_h_t94_castsplit2) |
 
-Lanes: work/native_lane/r67_h_t92_check, r67_h_t92_pagerun, r67_h_t93_check, r67_h_t93_scopemerge,
+Lanes: evidence from a private lane (not published) r67_h_t92_pagerun, r67_h_t93_check, r67_h_t93_scopemerge,
 r67_h_t94_check, r67_h_t94_check2, r67_h_t94_castsplit, r67_h_t94_castsplit2.
 Tests: tools/tests/test_t92_pagerun.py, test_t93_scopemerge.py, test_t94_castsplit.py (800 tests green).
 

@@ -173,7 +173,7 @@ def read_parts(paths, source_root=None):
                             original = json.loads((Path(source_root)/expected).read_text())
                             inherited = {e['row']:e for e in original['entries'] if 'kind' not in e}
                         if row not in inherited:
-                            # the entry moved to another production view of the same load (opus_place1
+                            # the entry moved to another production view of the same load (placement
                             # view_merge): its evidence text travels with the row
                             inherited.update(_moved_entries(source_root, doc['container'], row))
                         entry['evidence'] = inherited[row]['evidence']

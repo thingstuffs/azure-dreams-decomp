@@ -1,6 +1,6 @@
 # cd_control.c: review for complete-TU placement
 
-Reviewed by r99_astra_mod2 on 2026-10-07. This is a supported reconstructed
+Reviewed by a round-99 lane on 2026-10-07. This is a supported reconstructed
 module grouping; the historical filename and original allocation boundaries
 remain inferred. Scope: 3 contiguous functions / 160 bytes in
 dungeon, region `xfer_dungeon_A3000`, at the recorded CDK-G0 recipe.

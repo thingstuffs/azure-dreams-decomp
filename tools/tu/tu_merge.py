@@ -37,7 +37,7 @@ usage:
 SPEC.json:
   {"container": "town", "span": "town/engine#g1058",            (optional)
    "header": "include/town/shop/stat_display.h", "header_title": "...",
-   "reviewer": "codex-lane-x", "basis": ["..."],                  (optional)
+   "reviewer": "automated review", "basis": ["..."],              (optional; no model or vendor word)
    "group": "G00520", "evidence_level": "inferred-strong",        (optional; 72(b) header line)
    "evidence": ["CL:town/func_8008D988", ...],
    "modules": [{"key": "town_shop_stat_display", "source": "src/town/shop/stat_display.c",
@@ -76,6 +76,7 @@ _tools = str(Path(__file__).resolve().parents[1])
 if _tools not in sys.path:
     sys.path.append(_tools)
 import atomic_io  # noqa: E402
+from lint.ledger_public import names_model  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -1161,6 +1162,13 @@ def view_bytes(root, sym, header, cfg, blob, foff, limit, includes):
     return 4, 'word_default'
 
 
+def public_reviewer(reviewer):
+    """The reviewer label as recorded in config/overlays/modules.json (published): refuse a model or vendor name."""
+    if names_model(reviewer):
+        raise ValueError(f'reviewer {reviewer!r} names a model or vendor; use a neutral label such as "automated review"')
+    return reviewer
+
+
 def install(root, work, base, gate=True, reviewer=None, evidence_dir=None, gate_out=None):
     """Transactional: a refusal after the first write restores every file this call touched."""
     before = []
@@ -1262,7 +1270,7 @@ def _install(root, work, base, gate=True, reviewer=None, evidence_dir=None, gate
                     'dungeon': 'work/disc/containers/DUNGEON_DUNGEON.BIN',
                     'ovmovie': 'work/disc/containers/OVMOVIE.BIN'}[container]).read_bytes()
     hdr = spec['header']
-    reviewer = reviewer or spec.get('reviewer') or 'tu-merge'
+    reviewer = public_reviewer(reviewer or spec.get('reviewer') or 'tu-merge')
     # Explicit address-only runtime anchors may live outside the loaded SLUS
     # bytes (for example the CD image scratch buffers).  Keep these reviewed
     # claims separate from inferred data views and never claim retail storage.

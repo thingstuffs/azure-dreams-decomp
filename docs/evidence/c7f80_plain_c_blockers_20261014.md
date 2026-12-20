@@ -5,7 +5,7 @@ scoped blocker report after source avenues were explored; this is not a
 universal compiler-impossibility or permanent-pin verdict.
 
 The strongest pin-free comparison source is
-`work/native_lane/c7f80_review_package_20261014/candidates/review_pin_free.c`.
+evidence from a private lane (not published).
 It scores 2 (zero substitutions, two indels) at `2.7.2-cdk-G0`, with the retail
 48-byte frame. The complete function assembly differs only in the order of
 `sll a1,s1,2` and `li a0,1293`. The current production control is byte exact.
@@ -43,7 +43,7 @@ No current toolchain-path or ABI discrepancy explains the residual.
 
 Full review package, exact measurements, source hashes, explored families,
 and the explicit fallback-completion audit:
-`work/native_lane/c7f80_review_package_20261014/REVIEW.md`.
+evidence from a private lane (not published).
 
 No C7F80 production source, toolchain, recipe, or ledger was changed. Future
 source work should seek a genuinely different dependency/lifetime graph;
@@ -67,8 +67,8 @@ an explanation of a near miss, not exact C.
 Taking the cursor address through a real inline consuming helper failed: the
 compiler retained a stack slot and expanded the frame to 56 bytes. Three
 helper forms scored 28, 28, and 32. See
-`work/native_lane/c7f80_cursor_helpers_20261014/REPORT.md` and the count trace at
-`work/native_lane/c7f80_cursor_counts_20261014/receipts/CURSOR_COUNT_TRACE.md`.
+evidence from a private lane (not published) and the count trace at
+evidence from a private lane (not published).
 
 The table-layout lead was tested without treating reconstructed declarations
 as proof of the original object boundary. Retail has two contiguous eight-short
@@ -76,14 +76,14 @@ rows. A struct with X/Y members and a two-dimensional array both use the correct
 Y relocation at base+16, but score 7 with the prior scheduler residue. A real
 whole-object byte cursor changes loop optimization and scores 26. These checks
 did not produce the required ordering; no shared declaration was changed. See
-`work/native_lane/c7f80_table_owner_20261014/REPORT.md`.
+evidence from a private lane (not published).
 
 The held historical compiler audit compiled the same single-scale source with
 genuine PsyQ 4.0, 4.1, and 4.3 binaries. The relevant cdk/4.1/4.3 order agrees;
 4.0 produces a different graph. Held 4.3 and 4.4 binaries are identical. The
 available source versions retain the same single-set birth test and set-count
 maintenance. This rules out the tested binary alternatives, not every historical
-SN patch. See `work/native_lane/c7f80_patch_audit_20261014/REPORT.md`.
+SN patch. See evidence from a private lane (not published).
 
 A fresh full-function verification after these trials still finds zero pins,
 the retail frame/save mask, and only the same adjacent instruction swap in
@@ -100,7 +100,7 @@ yield a PSX build from the named 1997 window. The remaining concrete historical
 input is a developer-kit or licensee backup containing that cc1. This is a
 negative search result, not proof it never existed. Sources, archive hashes,
 and inspection details are in
-`work/native_lane/c7f80_patch_audit_20261014/ARCHIVE_SEARCH.md`.
+evidence from a private lane (not published).
 
 ### Follow-up completion audit
 

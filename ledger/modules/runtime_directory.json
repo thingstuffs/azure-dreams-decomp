@@ -12,7 +12,7 @@
   "review": {
     "path": "docs/evidence/runtime_directory_module.md",
     "sha256": "551c75bd2044ab3703d0e153194963edbe5921cec3687b01ebc3ab2878d02771",
-    "reviewer": "codex"
+    "reviewer": "automated review"
   },
   "gate": {
     "result": "MATCH",

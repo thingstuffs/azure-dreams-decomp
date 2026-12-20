@@ -3,7 +3,7 @@
 `slus/code` is a partition parent whose remainder used stock 2.7.2. The remainder
 spans two retail compilation regions. Most of it is the 2.7.2-cdk -G8 game image
 from 0x80033AA8 to 0x8005CA70. The other region is the stock-2.7.2 sound TU from
-0x8005CA90 to 0x8005FA34 (r82_fable_slus; land_recipe_move `--slus-region-b`).
+0x8005CA90 to 0x8005FA34 (a round-82 lane; land_recipe_move `--slus-region-b`).
 This partition puts the seven sound-TU functions into their own stock owner.
 After that, the image remainder can use the game image's compiler.
 
@@ -47,7 +47,7 @@ These were run in a scratch root at b5521a548:
   (861 TUs) with the re-pinned recipe. `code.o` emits 142 functions and
   `sound_tu_code_owned.o` emits the 7.
 - **Remainder at cdk** (`slus_recipe.py --tu code --to 2.7.2-cdk --apply`):
-  - The text has 5 small-extern declaration fixes from r118_sonnet_unknowns.
+  - The text has 5 small-extern declaration fixes from a round-118 lane.
   - The control build at stock with the new text gives MATCH.
   - The cdk gate gives MATCH: SHA-1 e6bfbb95…, retail SHA-256 ae19d8d4….
 - **Sound owner at cdk** (trial, restored): NO MATCH.

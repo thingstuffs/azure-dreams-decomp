@@ -134,7 +134,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w_tub2"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_town_map_entry_processor_g00524.md",

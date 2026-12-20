@@ -35,7 +35,7 @@ ROOT = next(p for p in Path(__file__).resolve().parents if (p / "tools/common.py
 KIT = Path(__file__).resolve().parent
 
 LOG_NAME = "lab_log.jsonl"
-VARIANT_CAP = 60                 # per row, per lane: the 209-probe explosion of r66_sol_big6
+VARIANT_CAP = 60                 # per row, per lane: the 209-probe explosion of a round-66 lane
 
 _BOOTSTRAPPED = None
 
@@ -46,7 +46,7 @@ _LANE_MARKS = ("base", "BRIEF.md", "PROMPT.txt", "AGENT_PROMPT.txt")
 
 
 def lane_root_of(d):
-    """The nearest ancestor-or-self of `d` under work/native_lane that holds a lane pack (a `base/` dir or a
+    """The nearest ancestor-or-self of `d` under the lanes' private work directory that holds a lane pack (a `base/` dir or a
     BRIEF/PROMPT file); `d` itself when none does."""
     lanes = ROOT / "work" / "native_lane"
     try:
@@ -88,8 +88,8 @@ def lane_dir(create=True):
 def add_paths():
     """`tools/`, `tools/xform/`, `tools/lanes/` on sys.path, in that order, once.
 
-    These are the three directories every lane guesses wrong (>=15 recorded misses in 7 astra lanes
-    and 4 sol lanes): `pin_census`/`pin_sites`/`verify`/`common` live in `tools/`, `screen`/
+    These are the three directories every lane guesses wrong (>=15 recorded misses in 7 agent A lanes
+    and 4 agent B lanes): `pin_census`/`pin_sites`/`verify`/`common` live in `tools/`, `screen`/
     `variant_screen`/`sched_trace`/`reg_state` in `tools/xform/`, `joint_scan`/`loop_census`/
     `duck_brief` in `tools/lanes/`."""
     for sub in ("tools", "tools/xform", "tools/lanes"):
@@ -127,7 +127,7 @@ def row_of(row_id):
     from common import rows                                              # noqa: E402
     for r in rows():
         if r["id"] == row_id or r["id"].split("/")[-1] == row_id or r["func"] == row_id:
-            # slus rows (all 556) carry func=None in common.rows(); lab.py/erase.py name files by it (r77_opus_m1)
+            # slus rows (all 556) carry func=None in common.rows(); lab.py/erase.py name files by it (a round-77 lane)
             return r if r["func"] else dict(r, func=r["id"].split("/")[-1])
     raise SystemExit("lanekit: no row %r (use the full id, e.g. dungeon/func_8009612C)" % row_id)
 
@@ -205,7 +205,7 @@ def rep(text, old, new, label="", count=1):
 def apply_subs(base, reps, label=""):
     """`variants.json` semantics, byte-compatible with `tools/xform/variant_screen.py`:
     a list of `[old, new]` pairs applied in order, each replacing the FIRST occurrence.  A third element
-    `"all"` (`[old, new, "all"]`) replaces EVERY occurrence (round 80: r80_sonnet_vol4 measured two-site
+    `"all"` (`[old, new, "all"]`) replaces EVERY occurrence (round 80: a round-80 lane measured two-site
     volatile rows with only the first site edited before noticing)."""
     out = base
     for i, pair in enumerate(reps):
@@ -255,7 +255,7 @@ def m2c_count(t):
 # `+ v - v`, `- v + v`, `v ^ v`, `& m & m`.  Removing one is scaffolding removed; adding one is refused.
 _FAKEDEP = [re.compile(r"\+\s*(\w+)\s*-\s*\1\b(?!\s*[\[(.]|\s*->)"), re.compile(r"-\s*(\w+)\s*\+\s*\1\b(?!\s*[\[(.]|\s*->)"),
             re.compile(r"\b(\w+)\s*\^\s*\1\b"), re.compile(r"&\s*(\w+)\s*&\s*\1\b"),
-            # round 96 (r96_opus_fd kit gap): self-assignment `x = x;` and the split pair `d += h; d -= h;`
+            # round 96 (a round-96 lane kit gap): self-assignment `x = x;` and the split pair `d += h; d -= h;`
             re.compile(r"(?<![\w.>\]])\b(\w+)\s*=\s*\1\s*;"),
             re.compile(r"(?<![\w.>\]])\b(\w+)\s*\+=\s*(\w+)\s*;\s*\1\s*-=\s*\2\s*;"),
             # r97: an adjacent negate-then-subtract adds a synthetic use of b.
@@ -289,7 +289,7 @@ def admissible(base, cand, equal_pins=False):
     # equal pins also stage when scaffolding fell (land_lanes.sh, round 78: volatile, while (0), __asm__) or
     # plain `goto` statements fell (round 80 readability lanes) - nothing banned may grow either way (below)
     scaffold_fell = any(len(rx.findall(cand)) < len(rx.findall(base)) for rx, _ in BANNED + ONE_TRIP)
-    # round 91 (luna cleanup lanes): equal pins also stage when decompiler leftovers fell (M2C_* tokens, temp_/var_/phi_
+    # round 91 (agent C cleanup lanes): equal pins also stage when decompiler leftovers fell (M2C_* tokens, temp_/var_/phi_
     # locals, argN parameters, spXX stack names, NON_MATCHING) - the same measure land_lanes.sh lands on
     mb, mc = m2c_count(base), m2c_count(cand)
     scaffold_fell = scaffold_fell or mc < mb
@@ -359,7 +359,7 @@ def dumps(row, text, want=None, timeout=None, asm_names=False):
             sources = [(tu, row['cfg'])]
         elif context_fp is not None:
             # a module row compiles its module (siblings included); a PARTITIONED row compiles each physical unit
-            # that holds its functions at that unit's recipe - the plural context verify.py builds (r81_opus_kitgap)
+            # that holds its functions at that unit's recipe - the plural context verify.py builds (a round-81 lane)
             from variant_screen import screen_sources                    # noqa: E402
             sources = screen_sources(row, candidate, d)
         def stale_context():
@@ -431,7 +431,7 @@ def score_at(row, text, cfg=None, verify=None, diff=False, no_jtbl=False):
     `diff=True` returns the score fields AND the scorer's listing: `exact`/`total`/`subs`/`indels`/`status`
     (and the rest of the summary record) from the summary score, `text` from the scorer's `--diff`
     (`diff_status` keeps the diff call's own status).  `tools/verify.py --diff` alone carries no score fields
-    (they were all None - round 81, r81_fable_late), and the `TOTAL` its text prints is the GLOBAL-LCS
+    (they were all None - round 81, a round-81 lane), and the `TOTAL` its text prints is the GLOBAL-LCS
     distance, not the regional total the summary (and every roster) reports, so the two runs are merged
     rather than the text parsed.  They run concurrently: the wall time is the slower of the two.
 
@@ -514,7 +514,7 @@ def log_read(lane):
 
 
 # journal kinds the per-row cap does not count: the calibration, and diff.py's one-file measurements (the cap
-# guards against lab.py variant explosions - r66_sol_big6 - not against a lane looking at a file it already has)
+# guards against lab.py variant explosions - a round-66 lane - not against a lane looking at a file it already has)
 UNCAPPED_KINDS = ("baseline", "diff-listing", "diff-scorer", "diff-score")
 
 
@@ -528,7 +528,7 @@ def record_score(lane, row, variant, v, source, cfg=None, distance=None, pins=No
     """Journal ONE byte score (a `score_at` result `v`) to the lane's `lab_log.jsonl` so `lab.py report` shows it.
 
     `lab.py report` builds the REPORT table from the journal only; before round 81 a row measured through
-    `diff.py --scorer` or a lane script calling `score_at` directly printed as ZERO MEASUREMENTS (r81_fable_late).
+    `diff.py --scorer` or a lane script calling `score_at` directly printed as ZERO MEASUREMENTS (a round-81 lane).
     `source` names the tool (`"diff.py --scorer"`, `"my_probe.py"`), `cfg` a trial cfg (None = registered: the
     report marks a foreign-cfg exact as a trade, not a solve), `pins` the text's pin count (or pass `text`).
     Returns the record written."""

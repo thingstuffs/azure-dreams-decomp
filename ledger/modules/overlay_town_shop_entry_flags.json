@@ -7,7 +7,7 @@
     "town/func_800B00C8"
   ],
   "at": "2026-10-20T00:41:06Z",
-  "reviewer": "codex-r121w-tu1",
+  "reviewer": "automated review",
   "fingerprint": {
     "schema": "overlay-module-scoped-v2",
     "sha256": "9d5351775e05edeeffd189b73652305696def3e5517482d48469bd11f3647b55",

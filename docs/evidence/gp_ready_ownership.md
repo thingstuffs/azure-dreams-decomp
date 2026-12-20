@@ -32,7 +32,7 @@ restores the 63-word group and exact linked layout. The
 comparison failures as controls; its `generic_vs_genuine` and
 `generic_vs_linked` fields describe the successful corrected object. The genuine
 retail comparison checks all three functions with zero masks. Reproduce with
-`work/native_lane/gp_shared_8152c/probe.py`.
+evidence from a private lane (not published).
 
 ## Prepared pin-free 3D92C with actual storage
 
@@ -45,7 +45,7 @@ used. The [receipt](gp_ready_ownership/gp_d92c_owned_receipt.json) explicitly
 records the sole logical recipe change, from registered 2.7.2 to trial
 2.7.2-cdk; row identities remain stable. The stock control is 127 words and fails,
 while the generic-corrected and genuine objects match at 136 words. Reproduce
-with `work/native_lane/gp_d92c_owned/probe.py`.
+with evidence from a private lane (not published).
 
 ## Shared state at 81510
 
@@ -62,7 +62,7 @@ only that row's recipe changes from 2.8.1 to CDK. Both functions, the four-byte
 data section, linked addresses and the full image are exact. The private build
 has 874 physical inputs and 884 logical rows. Source, shared header and aggregator
 are retained with the receipt. Reproduce with
-`work/native_lane/gp_shared_81510/probe.py`. The recipe has since landed through
+evidence from a private lane (not published). The recipe has since landed through
 `tools/fidelity/land_recipe_move.py` and the grouped source is active (link above).
 
 These are present ownership reconstructions with explicit recipe and assembler
@@ -85,7 +85,7 @@ Only 3D92C and the five earlier prepared rows change recipes (2.7.2 to CDK).
 All 884 logical IDs remain. Stored preparation hashes were checked before using
 the five earlier candidates; [source hashes](gp_ready_ownership/combined_source_hashes.json)
 identify the staged inputs. Reproduce with
-`work/native_lane/gp_ready_combined/probe.py`. The earlier private recipe-injection
+evidence from a private lane (not published). The earlier private recipe-injection
 attempt was overridden by existing configure mappings; the successful reproducer
 applies its private trial recipe overrides after that mapping is constructed.
 

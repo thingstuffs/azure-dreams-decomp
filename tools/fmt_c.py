@@ -1,4 +1,4 @@
-"""fmt_c.py - whitespace-only C reformatter (round 80, written by lane r80_sonnet_fmt1): 4-space K&R, one statement
+"""fmt_c.py - whitespace-only C reformatter (round 80, written by a round-80 lane): 4-space K&R, one statement
 per line, spaces around binary operators, goto labels at column 0, lines wrapped at 120. The C token sequence,
 comment text and preprocessor lines are unchanged by construction (callers must still check: tools/fmt_c.py is
 used by tools/fmt_tree.py, which refuses any file whose tokens change and gates the tree).

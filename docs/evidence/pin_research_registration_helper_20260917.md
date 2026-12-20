@@ -1,4 +1,4 @@
-Working paths in this review snapshot refer to `work/native_lane/r43_helper_abi`.
+Working paths in this review snapshot refer to evidence from a private lane (not published).
 
 # Registration helper contract
 

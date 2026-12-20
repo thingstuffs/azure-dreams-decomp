@@ -1,7 +1,7 @@
 {
   "schema": "r120-main-title-runtime-placement-v1",
   "head": "253897988a60cc24e84bec0b6f9636ef366b2d15",
-  "capture": "work/native_lane/r118m_main/inputs/runtime/ram_title.bin",
+  "capture": "evidence from a private lane (not published)",
   "capture_sha256": "99c0ce0ff4b7ad0dee2ff51f485f61f818e2255a805b47ebb78290c4e20b5c06",
   "complete_span": {
     "start": 137212,
@@ -706,6 +706,6 @@
         "stage_log": "evidence/rebase253/stage_cli/func_7FDD3F00.log"
       }
     ],
-    "primary_replay": "work/native_lane/r118m_main/evidence/rebase253/placement_replay.json"
+    "primary_replay": "evidence from a private lane (not published)"
   }
 }

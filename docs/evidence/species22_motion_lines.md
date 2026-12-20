@@ -28,7 +28,7 @@ it ASPSX expands the checked division (342 words versus 288) and the unit
 differs. Plain overlay rows have no per-row genuine-assembler field (the
 `genuine_aspsx` flag exists only on native modules in
 `config/overlays/modules.json`, and `row_asflags` refuses `-0`), so the flag is
-recorded here and in the lane receipt. A later native-module conversion of this
+recorded here and in the receipt. A later native-module conversion of this
 TU must carry `genuine_aspsx: {"flags": ["-0"]}`.
 
 ## Shape

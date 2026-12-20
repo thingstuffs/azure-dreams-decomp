@@ -5,7 +5,7 @@ nothing under `src/`, `include/`, `ledger/`, `config/`, recipes, `tools/maspsx` 
 function + CLI flag ADDED to `tools/verify.py`, no behaviour change for existing callers); no landing, no gate, no git.
 Measured at HEAD 559b8f5a (maspsx and tools/build unchanged since ca253080; re-checked at 2d8c9ce3). Per-row data
 `work/fidelity/step4/results.jsonl` (72 records); candidates `work/fidelity/step4/cands/`; hand spellings
-`work/fidelity/step4/hand/`; staged lane `work/native_lane/r77_step4/` (out/ + cells.jsonl).
+`work/fidelity/step4/hand/`; staged lane evidence from a private lane (not published) (out/ + cells.jsonl).
 
 ## Headline
 
@@ -44,7 +44,7 @@ Measured at HEAD 559b8f5a (maspsx and tools/build unchanged since ca253080; re-c
 ### A1. `tools/fidelity/land_recipe_move.py` (recipe-move lander, overlay AND slus rows)
 `python3 tools/fidelity/land_recipe_move.py <tag> <lane_dir>` is a DRY RUN (verify + plan, nothing written);
 `--apply` lands. Input = the lane kit's staging (`out/<container>/<file>.c` + `.c.base_sha`, `cells.jsonl`
-`{"id","to","coherence",...}`). One landing at a time (`build_ovl/work/land.lock`); refuses while a codex lane or sweep
+`{"id","to","coherence",...}`). One landing at a time (`build_ovl/work/land.lock`); refuses while a the agent client lane or sweep
 runs unless `LAND_ISOLATED=1` (then the overlay gate runs in `build_ovl_gate`, as `land_coherence.sh`).
 1. **Verify first, nothing written**: stale `.base_sha` / same recipe / non-stock or non-splitting target skipped;
    candidate byte-exact at the target (overlay: `verify.py` with the cfg overridden in memory; slus: ONE isolated
@@ -76,7 +76,7 @@ failure and an overlay-gate failure each restore the tree byte-identically; stal
 refusals; real verification (no stubs) of `slus/w_8005A1D0` at 2.8.1 through the isolated link, and a non-exact
 candidate refused. Every test asserts the real tree unchanged.
 
-**Dry run on the real tree** over `work/native_lane/r77_step4` (the staged set): all 10 rows pass verification; the
+**Dry run on the real tree** over evidence from a private lane (not published) (the staged set): all 10 rows pass verification; the
 plan is printed above; nothing written.
 
 ### A2. `tools/verify.py` `rebaseline_slus(ids)` / `--rebaseline-slus IDS [--dry-run]` (added, no behaviour change)
@@ -129,7 +129,7 @@ the gate, a gated object that is not the landed text, an object newer than the s
    jointly, singly, all pins) - up to 160 texts a row. The menu reaches most page-literal rows (4-39 texts) but not
    all: `dungeon/func_80DFB054` got none (current + erase_all only), `main/func_8000F488`/`F934` only through the hand
    spellings below (their page is the symbol `D_80030000` with a `-=` bump, a shape t86 does not parse);
-4. the r77 sceptic lane's hand candidates for its five rows (`work/native_lane/r77_fable_splitaddr/cands`);
+4. the r77 sceptic lane's hand candidates for its five rows (evidence from a private lane (not published));
 5. hand-written natural spellings for rows no generator reaches (`work/fidelity/step4/hand/`): `main/func_8000F488`
    (`D_80030000 - 0x7F4C` is `D_800280B4`, which the file already declares), `main/func_8000F934` (same base),
    `main/func_800112D8` (inline `lui %hi / addiu %lo` asm -> `packet_tags = D_80027FD0;`), `slus/w_80043CD0` (the
@@ -240,7 +240,7 @@ words (overlay: the scorer's aligned total and class; slus: aligned word diff of
 | town/func_8032C8B8 | `2.7.2` | `2.7.2-cdk-G0` (census) | 2 | `t86:dispatch_result:allsym` | 1 -> 0 | **yes** |  |  |
 
 
-### Staged (work/native_lane/r77_step4/cells.jsonl)
+### Staged (evidence from a private lane (not published))
 | row | from | to | pins | text | trade | evidence |
 |---|---|---|---|---|---|---|
 | dungeon/func_800A1984 | `2.7.2-G0 -fno-schedule-insns` | `2.7.2-cdk-G0` | 2 -> 0 | t86 `result` allsym | coherence | census 2.7.2-cdk-G0; lo_other_reg:2 |
@@ -299,6 +299,6 @@ python3 tools/fidelity/step4_measure.py --workers 6                    # 72 rows
 python3 tools/fidelity/step4_measure.py --rows <slus ids> --redo       # re-measure rows (hand/ files are candidates)
 python3 tools/fidelity/step4_measure.py --nearband 6                   # the flag-subset second pass
 python3 tools/fidelity/step4_measure.py --table                        # the table above
-python3 tools/fidelity/land_recipe_move.py step4 work/native_lane/r77_step4          # dry run
+python3 tools/fidelity/land_recipe_move.py step4 evidence from a private lane (not published)          # dry run
 python3 -m unittest tools/tests/test_land_recipe_move.py tools/tests/test_verify_rebaseline_slus.py tools/tests/test_step4_measure.py
 ```

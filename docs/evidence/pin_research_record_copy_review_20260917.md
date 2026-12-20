@@ -1,6 +1,6 @@
 # Round 40 semantic evidence snapshot
 
-Working candidate paths below are relative to `work/native_lane/r40_callback/`.
+Working candidate paths below are relative to evidence from a private lane (not published).
 
 # Semantic review: `town/func_80878974`
 

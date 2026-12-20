@@ -1,4 +1,4 @@
-Working paths in this snapshot refer to `work/native_lane/r41_entry_join/`.
+Working paths in this snapshot refer to evidence from a private lane (not published).
 
 # `town/func_800A23CC`: recover the entry-store join
 

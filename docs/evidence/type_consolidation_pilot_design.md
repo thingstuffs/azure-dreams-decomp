@@ -1,6 +1,6 @@
 # Type consolidation pilot (r78) - design
 
-Model: claude-opus-5-5[1m]. Lane: `work/native_lane/r78_types_pilot/`. Nothing under src/, include/, config/ or
+Agent run. Lane: evidence from a private lane (not published). Nothing under src/, include/, config/ or
 tools/ was edited; `apply.sh` lands everything under the landing lock (dry run: 243 rows, 0 skipped).
 
 ## 1. Data-symbol naming: extend the existing alias layer, add no new mechanism

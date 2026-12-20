@@ -956,12 +956,12 @@ def data_flags(m, regions, name, d, idx, paths=None):
     return flags
 
 
-# blockers a codex lane can clear with tu_merge as extended by tu7
+# blockers a the agent client lane can clear with tu_merge as extended by tu7
 SOFT = {'mixed_registered_cells', 'needs_module_placements', 'member_is_placement', 'image_data_outside_region'}
 
 
 def batches(rows_out, out, lo_files=10, hi_files=30):
-    """Codex lane batches: disjoint mergeable groups, by confidence, one directory per batch."""
+    """Agent lane batches: disjoint mergeable groups, by confidence, one directory per batch."""
     cand = []
     for r in rows_out:
         if r['level'] == 'proven' or not r['mergeable_runs']:

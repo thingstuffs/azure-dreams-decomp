@@ -5,7 +5,7 @@
   "foff": "0xd20cbc",
   "size": "0x804",
   "vma": "0x8015a4bc",
-  "evidence": "config/overlays/dungeon.rowbase.jsonl r124_oc2_dungeon_d20cbc (bank [0xd1f000,0xd25000) delta 0x7f439800); docs/evidence/r124_opus_carve2.md",
+  "evidence": "config/overlays/dungeon.rowbase.jsonl r124_oc2_dungeon_d20cbc (bank [0xd1f000,0xd25000) delta 0x7f439800); docs/evidence/r124_carve2.md",
   "entries": [
     {
       "row": "dungeon/func_80D00CBC",
@@ -14,7 +14,7 @@
       "foff": "0xD20CBC",
       "vma": "0x8015A4BC",
       "size": 2052,
-      "evidence": "docs/evidence/r124_opus_carve2.md",
+      "evidence": "docs/evidence/r124_carve2.md",
       "bindings": {
         "0x80172CC0": "0x8015ACC0",
         "0x80175E54": "0x8015DE54",

@@ -1,14 +1,14 @@
 # Round 72 harvest: MOVE TABLE from the second KIT wave (2026-09-21)
 
 Source: the 46 `base/out` pairs with fewer pin sites in `out/` across
-`work/native_lane/r71_kit_astra1 .. r71_kit_astra12` (five rows per lane came back with a byte-exact
+evidence from a private lane (not published) .. a round-71 lane` (five rows per lane came back with a byte-exact
 candidate; the lanes' other rows produced no `out` text).  Total **118 pin sites removed**.
 Pin counts are `pin_census.sites_of(base) - sites_of(out)`; the removed sites were listed macro by
 macro (`ASM_REG` declarations, keeps, barriers) so each pin is attributed to the edit it sat on.
 Where one row mixes two moves the pins are SPLIT between them and both entries say so; the split
 rounds 118 down to 117 in the table below.
 
-The astra lanes' own rule sentences are quoted from `work/native_lane/r71_kit_astra<N>/REPORT.md`
+The agent A lanes' own rule sentences are quoted from evidence from a private lane (not published)
 (`**Generator rule:**` under each `### <row>` heading).
 
 Ranked by pins freed in THIS wave; the last column is the combined rank over rounds 67 + 71 + 72.
@@ -82,7 +82,7 @@ Ranked by pins freed in THIS wave; the last column is the combined rank over rou
       through `gen_drive` on `func_80084084` (the pure A1 row!) the menu is empty too: the donor
       `entry_m` is a FUNCTION-level declaration and `donors()` only offers locals declared in an
       enclosing BLOCK of the donee, never the function's own top-level declarations
-      (lane `work/native_lane/r72_h_t93_probe`, `nearest: []`).
+      (lane evidence from a private lane (not published), `nearest: []`).
     - On `func_800B8F90`, `func_8008F228` and `func_800D1A48` t93 refuses outright with
       "no pinned register declaration in a nested block": the pinned declaration is at FUNCTION
       level, which `donees()` does not collect.
@@ -135,7 +135,7 @@ Ranked by pins freed in THIS wave; the last column is the combined rank over rou
   use named symbols with separate per-state table lifetimes; where necessary duplicate an existing
   common tail into its existing predecessor arms."
 
-  MEASURED (`work/native_lane/r72_h_t97_probe`):
+  MEASURED (evidence from a private lane (not published)):
     - `t92_pagerun.runs()` finds ALL SIX runs of `func_80977E0C` and t97 is eligible; its best
       candidate is at listing distance 2 (`run@8096:file+8:core`) after 108 listings.  The gap is
       not the spelling: states 1, 2 and 4 share one `effect_common` tail that READS `effect_table`,
@@ -194,7 +194,7 @@ Ranked by pins freed in THIS wave; the last column is the combined rank over rou
 
   - **abs()** (4 pins, `func_80D6A4D8`): `tile_dx = tx; tile_dx -= sx; if (tile_dx < 0) tile_dx =
     -tile_dx;` twice -> `tile_dx = __builtin_abs(tx - sx);`.  `t96_absplace` IS eligible and its
-    `plainif@161:fold` candidate reaches listing distance 2 (lane `work/native_lane/r72_h_t96_probe`)
+    `plainif@161:fold` candidate reaches listing distance 2 (lane evidence from a private lane (not published))
     - it folds ONE site with the pins in that site's window, and this row needs BOTH sites plus two
     keeps (`target_tile`, `effect_flags`) and two `ASM_REG` declarations in one joint plan.
   - **join/tail duplicated into the arms** (4 pins, 3 rows): `func_80BBB094` 2 - the tail
@@ -204,7 +204,7 @@ Ranked by pins freed in THIS wave; the last column is the combined rank over rou
     `do { } while (0)` scope dropped); `func_81893474` 1 ("put each real result store in its arm").
     MEASURED: `t82_armsink` is eligible on both rows and produces an EMPTY candidate list - it only
     hoists a statement that already appears in every arm, or sinks a join LOCAL; the tail-copy
-    direction is not on its menu (`work/native_lane/r72_h_t82_probe`).
+    direction is not on its menu (evidence from a private lane (not published)).
   - **absolute memory operand** (4 pins, 3 rows): `func_81332EC0` 1, `func_80088FA0` 1,
     `func_8008557C` 2 - `ASM_SCHED_BARRIER(); if (D_80013714 & 8)` -> `if ((*(u16 *)0x80013714) & 8)`
     with the barrier erased.  Lane rule (`func_80088FA0`): "a listing-invisible scheduling barrier
@@ -262,12 +262,12 @@ Ranked by pins freed in THIS wave; the last column is the combined rank over rou
 
 | generator | move | exemplars reproduced (base text -> pins) | sweep: eligible / exact rows / pins |
 |---|---|---|---|
-| `tools/xform/t98_paramcell.py` (new) | B | 3/5 - `func_80CBD000` 8->0 (`all=s16:all`), `func_80FB7000` 7->3 and `func_80FC3000` 7->3 (`arg2=s16:callargs`); `func_80E07054` and `func_8009612C` also need moves E and #12 | 125 / **19** / **40** (lane `work/native_lane/r72_h_t98_paramcell`); the continuous lander took all 19 within the hour, and a re-sweep of the 106 rows left found nothing more - the shape's remaining population is spent |
-| `tools/xform/t37_localwidth.py` (extended: a same-width de-register, a joint de-register of every pinned integer local, a paired UNPINNED local retyped with it, and the cc1 listing screen round 71 said it needed) | D | 1/3 - `func_80CBD2E0` 7->2 (`pair:all>keep+direction_index:s32>u16`, five of the lane's seven); `func_80BC1BA8` and `func_80BC7BA8` stay at listing distance 6 (their other pins need move A's callback merge) | 766 / 1 / 1 - `slus/w_80042900` 2->1, and that one through the BASE menu (`localwidth:saved_id:s32>s16`), not a KIT candidate (lane `work/native_lane/r72_h_t37_localwidth`) |
-| `tools/xform/t93_scopemerge.py` (extended: the MIRROR direction - an unpinned nested declaration merged into a PINNED enclosing local - and an `erase-fn` plan over the donor's pins anywhere in the function) | A1 | 1/5 - `func_80084084` 7->6 (`entry->entry_m@89:erase-fn`); the four cross-type rows are still refused (see below) | 432 / 5 / 5, all five through the new `erase-fn` plan (lane `work/native_lane/r72_h_t93_scopemerge`) |
-| `tools/xform/t82_armsink.py` (extended: the `dup` site - the statement after an exhaustive braced chain written into every arm) | #9 | 1/1 - `func_80BBB094` 9->7 | 282 / 4 / 4, all four `dup` (lane `work/native_lane/r72_h_t82_armsink`) |
-| `tools/xform/t100_rmwfold.py` (new) | E | 2/2 - `func_800C5028` 7->6 and `func_80E07054` 7->6, both `rmw2@...:full:win` at listing distance 0.  The lane got 6 pins on `func_800C5028`; this generator's whole-function plan (`rmw2@108:full:fn`, all 7 pins) IS generated and sits at listing distance 21, because the other five pins need move A's role merges as well | 52 / 0 / 0 (lane `work/native_lane/r72_h_t100_rmwfold`) |
-| `tools/xform/t99_absmem.py` (new) | #10 | 3/3 - `func_81332EC0` 7->6, `func_80088FA0` 7->6, `func_8008557C` (each read respelled with its own barrier) | 201 / 9 / 9 (lane `work/native_lane/r72_h_t99_absmem`) |
+| `tools/xform/t98_paramcell.py` (new) | B | 3/5 - `func_80CBD000` 8->0 (`all=s16:all`), `func_80FB7000` 7->3 and `func_80FC3000` 7->3 (`arg2=s16:callargs`); `func_80E07054` and `func_8009612C` also need moves E and #12 | 125 / **19** / **40** (lane evidence from a private lane (not published)); the continuous lander took all 19 within the hour, and a re-sweep of the 106 rows left found nothing more - the shape's remaining population is spent |
+| `tools/xform/t37_localwidth.py` (extended: a same-width de-register, a joint de-register of every pinned integer local, a paired UNPINNED local retyped with it, and the cc1 listing screen round 71 said it needed) | D | 1/3 - `func_80CBD2E0` 7->2 (`pair:all>keep+direction_index:s32>u16`, five of the lane's seven); `func_80BC1BA8` and `func_80BC7BA8` stay at listing distance 6 (their other pins need move A's callback merge) | 766 / 1 / 1 - `slus/w_80042900` 2->1, and that one through the BASE menu (`localwidth:saved_id:s32>s16`), not a KIT candidate (lane evidence from a private lane (not published)) |
+| `tools/xform/t93_scopemerge.py` (extended: the MIRROR direction - an unpinned nested declaration merged into a PINNED enclosing local - and an `erase-fn` plan over the donor's pins anywhere in the function) | A1 | 1/5 - `func_80084084` 7->6 (`entry->entry_m@89:erase-fn`); the four cross-type rows are still refused (see below) | 432 / 5 / 5, all five through the new `erase-fn` plan (lane evidence from a private lane (not published)) |
+| `tools/xform/t82_armsink.py` (extended: the `dup` site - the statement after an exhaustive braced chain written into every arm) | #9 | 1/1 - `func_80BBB094` 9->7 | 282 / 4 / 4, all four `dup` (lane evidence from a private lane (not published)) |
+| `tools/xform/t100_rmwfold.py` (new) | E | 2/2 - `func_800C5028` 7->6 and `func_80E07054` 7->6, both `rmw2@...:full:win` at listing distance 0.  The lane got 6 pins on `func_800C5028`; this generator's whole-function plan (`rmw2@108:full:fn`, all 7 pins) IS generated and sits at listing distance 21, because the other five pins need move A's role merges as well | 52 / 0 / 0 (lane evidence from a private lane (not published)) |
+| `tools/xform/t99_absmem.py` (new) | #10 | 3/3 - `func_81332EC0` 7->6, `func_80088FA0` 7->6, `func_8008557C` (each read respelled with its own barrier) | 201 / 9 / 9 (lane evidence from a private lane (not published)) |
 
 Tests: `tools/tests/test_t98_paramcell.py`, `test_t99_absmem.py`, `test_t100_rmwfold.py`,
 `test_t37_kit_pairs.py`, `test_t82_kit_dup.py`; `test_t93_scopemerge.py` / `test_t93_kit_donees.py` unchanged and green.

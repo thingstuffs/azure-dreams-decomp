@@ -1,4 +1,4 @@
-# Standalone overlay-local gate -- bounded window for the bank-44 GAP A consumer (r105_opus_gapA).
+# Standalone overlay-local gate -- bounded window for the bank-44 GAP A consumer (a round-105 lane).
 # Do NOT add to configure.py / build.ninja; run via tools/overlay_local_gate.py --clean.
 #   func_81917C08 (true name func_80025408, rowbase region gap_1937C08, delta 0x7E6ED800)
 # vram_start is the func_ synthetic naming base only; the row links at its proven true base via the rowbase catalog.

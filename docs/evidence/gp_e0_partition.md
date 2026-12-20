@@ -66,7 +66,7 @@ and negative checks work, rerun full retail/genuine/data gates before production
 integration. Preserve the independent remaining dependencies in both collectors.
 Do not merge all 20 rows solely because their collector IDs connect the graph.
 
-Reproduction scripts remain in `work/native_lane/gp_e0_function_group/`:
+Reproduction scripts remain in evidence from a private lane (not published):
 `probe.py`, `link_probe.py`, then `confirm.py`. The final confirmation checks the
 actual staged linked object and explicitly demonstrates the current membership
 rejection. Source and extraction hashes are retained in the receipts.

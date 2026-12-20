@@ -1,4 +1,4 @@
-Working paths in this review snapshot refer to `work/native_lane/r42_copy68/`.
+Working paths in this review snapshot refer to evidence from a private lane (not published).
 
 # Independent review: `town/func_800B0994` / `func_800AE0F4`
 

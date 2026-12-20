@@ -34,7 +34,7 @@ compiler hypothesis or assembler exception. See the
 [model-of-record decision](fidelity_lost_compiler_case.md).
 
 Reproduce the grouped link with
-`python3 work/native_lane/gp_shared_8099c_routing/probe.py`. The trial's fresh
+`python3 evidence from a private lane (not published). The trial's fresh
 `genuine/a.s` is the compiler stream used in the attribution receipt. Those private receipts retain their original pre-integration snapshots.
 The production continuation below supersedes their pending-integration status.
 No L4/L5 placement claim is made.

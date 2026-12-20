@@ -1,11 +1,11 @@
 {
   "function": "func_8004437C",
   "recipe": "2.7.2-cdk -mmips-as",
-  "v1_source": "work/native_lane/gp_af3_rebuild/v1.c",
+  "v1_source": "evidence from a private lane (not published)",
   "v1_source_sha256": "b14f3589027d2425e688b49aac5195c741bb99dd336444d519869fa041b8d9af",
-  "v1_object": "work/native_lane/gp_af3_rebuild/v1/a.o",
+  "v1_object": "evidence from a private lane (not published)",
   "v1_object_sha256": "c6c4945b0beff5574b5b43a2abd4c61a7894294a742980408318766ced7489b3",
-  "unchanged_object": "work/native_lane/gp_af3_dialect/standalone/w_8004437C/build/src/w_8004437C.o",
+  "unchanged_object": "evidence from a private lane (not published)",
   "unchanged_object_sha256": "1928aa71a8506665ebd33c0df1ef9a2d7ee1b5e206dea76f32185faf587e8da9",
   "comparison": {
     "exact": true,

@@ -37,7 +37,7 @@ alone does not establish the plain-2.7.2 family.
 | DCEC register ordering and unfilled jalr slot under common defaultCDK | source declaration size, measured | existing char[16] emits split lui/addiu, allowing delay-slot scheduling; diagnostic char[2] emits bare la and exactly matches the16-word retail body without special flags. Full semantic/extent evidence is audited separately before accepting the declaration. |
 
 No function body or pin was added/rewritten. The successful diagnostic candidate
-is work/native_lane/gp_81550_partition/candidate_small. Its four-function scope
+is evidence from a private lane (not published) Its four-function scope
 is156words, all genuine2.79 and privategeneric retail exact with zero masks at
 defaultCDK. The original two-recipe trial and separate additional-data and
 incomplete-array trials remain in that directory. Nonzero positional retail

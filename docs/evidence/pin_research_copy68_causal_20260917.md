@@ -1,4 +1,4 @@
-Working paths in this snapshot refer to `work/native_lane/r42_copy68/`.
+Working paths in this snapshot refer to evidence from a private lane (not published).
 
 # Record68 scratch-allocation cause
 

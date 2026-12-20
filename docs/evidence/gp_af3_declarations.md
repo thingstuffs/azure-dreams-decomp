@@ -39,7 +39,7 @@ separately accessed byte at 81485, and separate words at 81490/81494. Existing
 neighbor casts and three-word rebuild types do not prove original object extents.
 The new declarations are four-byte access views; this module does **not** own
 81480/8148C or claim their complete historical types. Detailed audit:
-`work/native_lane/gp_af3_8148c_audit/REPORT.md`.
+evidence from a private lane (not published).
 
 The pair defines `s8 D_80080AF3 = -1` and a private `static s16 D_80080AFC` in
 4437C. AF3 is the shared state index. AFC is the halfword selector used by 4437C;
@@ -77,7 +77,7 @@ exception**. The assembler is the all-passes-enabled candidate from
 Prepared [4437C](gp_af3_declarations/w_8004437C.c),
 [4450C](gp_af3_declarations/w_8004450C.c) and
 [aggregator](gp_af3_declarations/w_8004437C_pair.c) are retained with receipts.
-Reproduce with `python3 work/native_lane/gp_af3_pair_link/probe.py`;
+Reproduce with `python3 evidence from a private lane (not published);
 [script hashes](gp_af3_declarations/reproducers.json) identify this run.
 
 Next integrate this candidate into the combined private rehearsal, repair the

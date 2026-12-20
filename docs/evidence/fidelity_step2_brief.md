@@ -1,7 +1,7 @@
 # Toolchain fidelity plan, STEP 2: split-address fingerprint census in every container (measurement only)
 
 Read first: docs/TOOLCHAIN_FIDELITY_PLAN.md and docs/evidence/r77_splitaddr_verdict.md (and
-work/native_lane/r77_fable_splitaddr/REPORT.md, which measured slus only).
+evidence from a private lane (not published) which measured slus only).
 
 ## Question
 Which rows' RETAIL bytes show compiler-level address splitting - evidence the original was built by an address-
@@ -25,7 +25,7 @@ only retail words + the row's address range; symbol maps in config/ and the link
 - Calibration from the sceptic (slus): 185 of 317 pin-free 2.7.2-cdk rows show it; 66/107 at 2.8.1; 6/364 pin-free
   2.7.2 rows (all traced to maspsx passes, not cc1 - but RETAIL is your input, so a 2.7.2-registered row whose retail
   shows the fingerprint is a recipe question). Reproduce these numbers first; if you cannot, find out why.
-- The page-constant pin class: work/native_lane/r77_fable_splitaddr/cands/page_pin_rows.txt (150 rows / 332 sites).
+- The page-constant pin class: evidence from a private lane (not published) (150 rows / 332 sites).
 
 ## Deliverables
 1. tools/fidelity/split_fingerprint.py (resumable, hash-keyed on retail bytes; --container/--only) + a small test.

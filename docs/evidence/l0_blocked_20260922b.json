@@ -115,7 +115,7 @@
     "served": [
       "fences4",
       "fx1",
-      "r59_sol_large3"
+      "a round-59 lane"
     ],
     "subclass": "BOILER-ONLY",
     "note": "no live fidelity site; L0 held by leftover m2c boilerplate, not the PASSTHRU/LAC/ITC taxonomy"
@@ -158,9 +158,9 @@
     "served": [
       "alloc36",
       "r37_param",
-      "r67_sol_big3",
-      "r69_astra_q8",
-      "r72_kit_astra7"
+      "a round-67 lane",
+      "a round-69 lane",
+      "a round-72 lane"
     ],
     "subclass": "PASSTHRU-genuine"
   },
@@ -280,8 +280,8 @@
       "alloc54",
       "r37_bool",
       "r58_order9",
-      "r61_sol_gemmoved_1",
-      "r63_astra_loadmove"
+      "a round-61 lane",
+      "a round-63 lane"
     ],
     "subclass": "PASSTHRU-undefined"
   },
@@ -350,8 +350,8 @@
     "served": [
       "keepx3",
       "r36_width",
-      "r67_sol_big6",
-      "r71_kit_astra1"
+      "a round-67 lane",
+      "a round-71 lane"
     ],
     "subclass": "PASSTHRU-genuine"
   },
@@ -711,8 +711,8 @@
       "fences29",
       "l0_lacjump1",
       "lackeep1",
-      "r63_astra_big3",
-      "r70_kit_astra2"
+      "a round-63 lane",
+      "a round-70 lane"
     ],
     "subclass": "ITC"
   },
@@ -848,9 +848,9 @@
       "lac_r1",
       "lackeep3",
       "r61_t81_base",
-      "r66_sol_big10",
-      "r69_astra_q3",
-      "r72_kit_astra8"
+      "a round-66 lane",
+      "a round-69 lane",
+      "a round-72 lane"
     ],
     "subclass": "LAC-mid"
   },
@@ -909,7 +909,7 @@
       "alloc70",
       "lackeep5",
       "r37_param",
-      "r59_sol_large7"
+      "a round-59 lane"
     ],
     "subclass": "ITC"
   },
@@ -943,8 +943,8 @@
       "fences28",
       "l0_lacjump1",
       "lackeep2",
-      "r63_astra_big7",
-      "r70_kit_astra6"
+      "a round-63 lane",
+      "a round-70 lane"
     ],
     "subclass": "ITC"
   },
@@ -976,8 +976,8 @@
       "l0_lacjump1",
       "lackeep1",
       "r38_cast",
-      "r63_astra_big6",
-      "r70_kit_astra4"
+      "a round-63 lane",
+      "a round-70 lane"
     ],
     "subclass": "ITC"
   },
@@ -1066,8 +1066,8 @@
       "fences27",
       "l0_lacjump1",
       "lackeep3",
-      "r63_astra_big9",
-      "r70_kit_astra8"
+      "a round-63 lane",
+      "a round-70 lane"
     ],
     "subclass": "ITC"
   },
@@ -1098,8 +1098,8 @@
       "fences29",
       "l0_lacjump1",
       "lackeep1",
-      "r63_astra_big4",
-      "r70_kit_astra3"
+      "a round-63 lane",
+      "a round-70 lane"
     ],
     "subclass": "ITC"
   },
@@ -1157,7 +1157,7 @@
     "served": [
       "fences9",
       "lackeep4",
-      "r59_luna_moved"
+      "a round-59 lane"
     ],
     "subclass": "ITC"
   },
@@ -1263,8 +1263,8 @@
       "lac6",
       "lac_r2",
       "r58_order2",
-      "r59_sol_residues",
-      "r63_astra_moveli"
+      "a round-59 lane",
+      "a round-63 lane"
     ],
     "subclass": "LAC-mixed-kind"
   },
@@ -1395,7 +1395,7 @@
       "r36_width",
       "r37_param",
       "r38_large",
-      "r72_kit_sol2"
+      "a round-72 lane"
     ],
     "subclass": "ITC"
   },
@@ -1452,8 +1452,8 @@
     "served": [
       "fences27",
       "lac_hard",
-      "r63_astra_big8",
-      "r70_kit_sol3",
+      "a round-63 lane",
+      "a round-70 lane",
       "sw2"
     ],
     "subclass": "ITC"
@@ -1483,8 +1483,8 @@
     "served": [
       "lac_r3",
       "lackeep2",
-      "r60_sol_farp4_5",
-      "r71_kit_astra5"
+      "a round-60 lane",
+      "a round-71 lane"
     ],
     "subclass": "ITC"
   },
@@ -1547,7 +1547,7 @@
     "rowbase_region": null,
     "served": [
       "r36_width",
-      "r71_kit_sol2"
+      "a round-71 lane"
     ],
     "subclass": "LAC-mid"
   },
@@ -1577,9 +1577,9 @@
     "served": [
       "alloc38",
       "lackeep1",
-      "r66_sol_big12",
-      "r69_astra_q9",
-      "r72_kit_astra5"
+      "a round-66 lane",
+      "a round-69 lane",
+      "a round-72 lane"
     ],
     "subclass": "ITC"
   },
@@ -1661,7 +1661,7 @@
       "fences23",
       "fx2",
       "lacf1",
-      "r59_sol_mid4"
+      "a round-59 lane"
     ],
     "subclass": "ITC"
   },
@@ -2028,7 +2028,7 @@
       "fences22",
       "fences3",
       "r58_order3",
-      "r61_sol_gemmoved_1"
+      "a round-61 lane"
     ],
     "subclass": "LAC-mid"
   },
@@ -2590,7 +2590,7 @@
     "rowbase_region": "xfer_town_B000",
     "served": [
       "alloc44",
-      "r59_sol_large8"
+      "a round-59 lane"
     ],
     "subclass": "LAC-mid"
   },
@@ -2627,7 +2627,7 @@
     "served": [
       "alloc13",
       "r58_order7",
-      "r61_sol_gemmid_1"
+      "a round-61 lane"
     ],
     "subclass": "LAC-epi"
   },
@@ -4044,8 +4044,8 @@
       "fences28",
       "l0_lacjump1",
       "lackeep1",
-      "r63_astra_big9",
-      "r70_kit_sol1"
+      "a round-63 lane",
+      "a round-70 lane"
     ],
     "subclass": "LAC-mid"
   },
@@ -4108,8 +4108,8 @@
     "served": [
       "alloc70",
       "lac3",
-      "r59_sol_large5",
-      "r62_astra_alloc"
+      "a round-59 lane",
+      "a round-62 lane"
     ],
     "subclass": "PASSTHRU-undefined"
   },
@@ -4179,7 +4179,7 @@
     "served": [
       "fences25",
       "lackeep3",
-      "r72_kit_astra11",
+      "a round-72 lane",
       "sw3"
     ],
     "subclass": "mixed"
@@ -4355,7 +4355,7 @@
       "alloc44",
       "lac5",
       "lac_r3",
-      "r59_sol_large3"
+      "a round-59 lane"
     ],
     "subclass": "LAC-mixed-kind"
   },
@@ -4707,7 +4707,7 @@
       "lac5",
       "lac_r3",
       "lackeep3",
-      "r59_sol_mid3"
+      "a round-59 lane"
     ],
     "subclass": "PASSTHRU-undefined"
   },

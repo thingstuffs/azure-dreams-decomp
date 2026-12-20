@@ -1,5 +1,5 @@
 {
-  "work_directory": "work/native_lane/gp_data_pieces",
+  "work_directory": "evidence from a private lane (not published)",
   "scripts": {
     "module_fixture.py": "0aa5d544b5a1923783e894b890796f61e54d08e8145f8e30abab21e5c804a6c1",
     "verify_fixture.py": "995197794d96c1f8035af7dbc318585bbca2dc90ce346941e0bfcc7e4ee95f1f",

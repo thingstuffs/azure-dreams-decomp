@@ -1,6 +1,6 @@
 # Near-match completion: casino setup and Ghosh front attack
 
-Two complete functions left as near-matches by the r124w carve lane are now
+Two complete functions left as near-matches by the round 124 carve lane are now
 byte-exact C. Both were compiled at their attributed recipe (2.7.2-cdk -O2 -G0)
 and proved through maspsx and genuine ASPSX 2.79 (-q -G0) with identical complete
 units, zero masked relocations and no allocated data sections.

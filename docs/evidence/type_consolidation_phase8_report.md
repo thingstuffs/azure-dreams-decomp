@@ -1,20 +1,20 @@
 # r78 type consolidation phase 8 - report
 
-Model: claude-opus-5-5[1m].  Deliverable: apply8.sh + payload8/ (UPDATES.tsv: game_work.h, game.h, globals.h updated;
+Agent run.  Deliverable: apply8.sh + payload8/ (UPDATES.tsv: game_work.h, game.h, globals.h updated;
 object_index_slots.h, def_table.h NEW; tools/respell8.py for run-time re-derivation) + cand8/MANIFEST.tsv (757 rows:
 640 `hdr`, 117 `opt`) + sample8_rows.txt (38 opt rows: dungeon 15, town 16, slus 6, main 1).
-`bash work/native_lane/r78_types_p8/apply8.sh --dry-run` -> 757 to land, 0 skipped, 0 busy.
+`bash evidence from a private lane (not published) --dry-run` -> 757 to land, 0 skipped, 0 busy.
 
 Run order (from the repo root; the script takes build_ovl/work/land.lock itself):
-1. `bash work/native_lane/r78_types_p8/apply8.sh --no-hdr --rows work/native_lane/r78_types_p8/sample8_rows.txt`
+1. `bash evidence from a private lane (not published) --no-hdr --rows evidence from a private lane (not published)
    (sample: the 2 NEW headers + 38 opt rows; no existing header changes; verifies the landed rows, gate_all, SLUS).
-2. `bash work/native_lane/r78_types_p8/apply8.sh` (full: the 3 header updates + ALL 640 hdr rows in one go + the other
+2. `bash evidence from a private lane (not published) (full: the 3 header updates + ALL 640 hdr rows in one go + the other
    opt rows; verify.py on EVERY row (~10-15 min, VERIFY_WORKERS=12), gate_all, SLUS SHA-1).  Resumable.
 The task-1 header update cannot be sampled: once GameWork's flat fields move, every unlanded `gameWork.viewAngle`
 row stops compiling, so hdr rows ignore --rows.  Stale hdr rows are re-derived at run time with respell8 (mechanical);
 a stale hand/variant row (15 rows) refuses the run (then in the lane: `bash build8.sh && python3 tools/manifest8.py`).
 A busy hdr row refuses the run unless --busy-ok; after landing, any in-flight lane candidate that spells a flat
-gameWork field must be re-derived: `python3 work/native_lane/r78_types_p8/payload8/tools/respell8.py FILE`.
+gameWork field must be re-derived: `python3 evidence from a private lane (not published) FILE`.
 
 | task | result |
 |---|---|

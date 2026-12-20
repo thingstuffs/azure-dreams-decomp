@@ -44,10 +44,10 @@ retail byte mismatch or resolves the three unregistered MAIN C gaps.
 ## Replay
 
 [archive.json](archive.json) records each original and archived hash. Restore the
-three scripts at `work/native_lane/gp_partition_only_tools/`, alongside the original
+three scripts at evidence from a private lane (not published), alongside the original
 census runner, reconciled census and preceding private fixtures, and restore the
 projection files in its `dependency_projection/` directory. Run the checks with
-`.venv/bin/python work/native_lane/gp_partition_only_tools/dependency_import_checks.py`
+`.venv/bin/python evidence from a private lane (not published)
 and the scope inspection with the corresponding `dependency_scope_check.py`.
 The scripts depend on repository fidelity modules and local proof inputs; this
 archive is not a self-contained toolchain. Keep private measurement keys out of

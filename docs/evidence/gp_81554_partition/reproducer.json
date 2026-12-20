@@ -10,7 +10,7 @@
     "finish_checkpoint.py": "506da87546a79ede45b3e0c2cbbecddc56c7f824f5851507b27e8c0a6aeca1ed",
     "record_activation.py": "0c2674af651a43208203cff306ca49bae940d57b8acb3784d35a4f1d4019ad73"
   },
-  "work_directory": "work/native_lane/gp_81554_partition",
+  "work_directory": "evidence from a private lane (not published)",
   "activation": "Run reviewed activate.py under the shared landing lock, then live_rows.py, regression checks, finish_checkpoint.py and record_activation.py. Activation is one-shot on its recorded baseline.",
   "registry_refresh_replayed_exact": true
 }

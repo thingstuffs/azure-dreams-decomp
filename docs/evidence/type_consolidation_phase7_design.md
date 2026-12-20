@@ -1,6 +1,6 @@
 # r78 type consolidation phase 7 - design
 
-Model: claude-opus-5-5[1m].  Lane: work/native_lane/r78_types_p7.  Nothing under src/, include/, config/, tools/ or
+Agent run.  Lane: evidence from a private lane (not published)  Nothing under src/, include/, config/, tools/ or
 ledger/ was edited; apply7.sh lands everything under build_ovl/work/land.lock (payload7/, cand7/).
 
 ## 1. OPEN_ITEMS #2 (game.h struct S_80083178 vs GameWork): blocked - the +0x18 block is a real sub-type
@@ -26,7 +26,7 @@ S_80083178 into this type is the next step" (phase 4 did fold 66/69 rows).
 - dungeon/func_810AFA04, func_81324774: `#include "records/Rec_D_800814A8.h"` is dead (record_ptrs.h already types
   D_800814A8 as EntityRec *; no code names Rec_D_800814A8): dropping it is listing-identical and verify exact.
   apply7 step D then deletes include/records/Rec_D_800814A8.h + its ledger/records.json entry when no includer is
-  left.  Both rows are busy right now (r78_opus_w7 / r78_astra_b4 out/ base_sha 11:18 / 11:37): apply7 skips them
+  left.  Both rows are busy right now (a round-78 lane / a round-78 lane out/ base_sha 11:18 / 11:37): apply7 skips them
   until the hour passes; if those lanes land first the rows go stale - re-derive (one line drop) then.
 - dungeon/func_8133AD74 (sole user of Rec_D_800E3D7C.h): `D_80083780.x.v` / `.y.v` without volatile misses by 2
   words (the `#.set volatile` load schedules differently); `*(volatile s32 *)&D_80083780.x.v` at the use is exact

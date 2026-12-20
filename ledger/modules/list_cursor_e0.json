@@ -10,7 +10,7 @@
   "review": {
     "path": "docs/evidence/list_cursor_e0.md",
     "sha256": "0295150c1c38923748913a8ae6020c3103b4dd2fdc8a3e69d2f1d0425c8801b7",
-    "reviewer": "codex"
+    "reviewer": "automated review"
   },
   "gate": {
     "result": "MATCH",

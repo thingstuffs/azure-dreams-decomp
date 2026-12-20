@@ -3,7 +3,7 @@
  "result": "MATCH",
  "workers": 4,
  "windows": 36,
- "scope": "work/native_lane/r121w_goto2/touched_windows.txt",
+ "scope": "evidence from a private lane (not published)",
  "window_records": [
   {
    "window": "dungeon_deep_1025278_truebase_80170a78",

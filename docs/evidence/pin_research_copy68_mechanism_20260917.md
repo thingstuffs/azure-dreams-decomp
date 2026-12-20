@@ -1,4 +1,4 @@
-Working paths in this review snapshot refer to `work/native_lane/r42_copy68/`.
+Working paths in this review snapshot refer to evidence from a private lane (not published).
 
 # Record68 retail roles and compiler ownership
 

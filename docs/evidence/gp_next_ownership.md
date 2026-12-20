@@ -41,8 +41,8 @@ retail-exact production ELF anchors. This supersedes the earlier 53CFC diagnosis
 based on a shifted candidate ELF.
 
 Reproduce the original failing treatment with
-`work/native_lane/gp_address_owned/probe.py` (expected nonzero exit), or the
-repaired treatment with `work/native_lane/gp_address_owned/decl_repair/probe.py`.
+evidence from a private lane (not published) (expected nonzero exit), or the
+repaired treatment with evidence from a private lane (not published).
 The scripts preserve the active module set dynamically. The candidate C and
 ownership aggregators are retained beside the durable receipts. Integration
 still requires preparing the complete assembler correction and its affected

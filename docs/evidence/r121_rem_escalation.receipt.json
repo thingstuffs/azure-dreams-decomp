@@ -1,6 +1,6 @@
 {
- "schema": "azure-clean.r121-rem-opus-receipt.v1",
- "lane": "r121_rem_opus",
+ "schema": "azure-clean.remnant-receipt.v1",
+ "lane": "round 121 remnant escalation",
  "head": "e4d900e8f",
  "reviewer": "pending",
  "rows": [

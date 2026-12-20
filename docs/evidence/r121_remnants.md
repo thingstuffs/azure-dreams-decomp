@@ -133,7 +133,7 @@ retail fallback, so window equality is not a claim of complete native coverage.
 
 Reproduction scripts, raw disassemblies, aligned diffs, staging, gate logs,
 source-legitimacy controls and package replay live under
-work/native_lane/r121_remnants. No commit or shared-queue write was made.
+evidence from a private lane (not published) No commit or shared-queue write was made.
 
 Final production proof: all four windows MATCH, totaling 611,004 bytes. The
 engine manifest contains 862 C-derived spans, including all 51 new rows. Every

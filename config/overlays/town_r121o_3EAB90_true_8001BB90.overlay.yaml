@@ -1,4 +1,4 @@
-# r121_rem_opus bounded C window: TOWN bank copy at link delta 0x7FC31000.
+# r121 remnant escalation bounded C window: TOWN bank copy at link delta 0x7FC31000.
 # BASE PROOF: Existing rowbase sweep_3EA000 (delta 0x7FC31000) covers this file range; the function-local j at 0x3EAB9C lands inside [0x3EAB90, 0x3EABB4) only at this base. Byte-exact recompile at this base.
 # Do NOT add to configure.py / build.ninja; run via tools/overlay_local_gate.py --clean.
 name: town_r121o_3EAB90_true_8001BB90

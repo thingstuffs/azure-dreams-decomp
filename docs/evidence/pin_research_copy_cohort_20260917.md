@@ -1,4 +1,4 @@
-Working paths in this review snapshot refer to `work/native_lane/r42_initializers/`.
+Working paths in this review snapshot refer to evidence from a private lane (not published).
 
 # Round 42 initializer and fixed-copy cohort
 

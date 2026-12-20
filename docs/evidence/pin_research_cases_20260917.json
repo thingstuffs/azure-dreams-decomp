@@ -52,7 +52,7 @@
           "kind": "bounded_negative",
           "summary": "Four explicit scalar-return repairs at fixed 2.7.2 all scored distance 5: they corrected the real three-caller return contract but left the input register colouring wrong.",
           "artifact": {
-            "path": "work/native_lane/r38_void_returns/REPORT.md",
+            "path": "evidence from a private lane (not published)",
             "anchor": "#dungeonfunc_81811388"
           },
           "bounds": {
@@ -237,7 +237,7 @@
           "kind": "bounded_negative",
           "summary": "Removing the height keep and spelling the subtraction as one signed expression gives total 4 with all 430 words present; the remaining difference is reorder-only because vert3 y work moves ahead of height completion.",
           "artifact": {
-            "path": "work/native_lane/catalog_near1/REPORT.md",
+            "path": "evidence from a private lane (not published)",
             "anchor": "#dungeonfunc_8180b064-unreached"
           },
           "bounds": {
@@ -2685,9 +2685,9 @@
         {
           "id": "r51_probe_receipt",
           "kind": "bounded_negative",
-          "summary": "Six Luna hypotheses and two root loop-header/lifetime hypotheses; five-pin best 224 words/one substitution, root controls 22 substitutions.",
+          "summary": "Six agent C hypotheses and two root loop-header/lifetime hypotheses; five-pin best 224 words/one substitution, root controls 22 substitutions.",
           "bounds": {
-            "tested": "Six Luna hypotheses and two root loop-header/lifetime hypotheses; five-pin best 224 words/one substitution, root controls 22 substitutions.",
+            "tested": "Six agent C hypotheses and two root loop-header/lifetime hypotheses; five-pin best 224 words/one substitution, root controls 22 substitutions.",
             "untested": "Source lifetimes that split the actual compiler web; a coherent full helper ABI reconstruction."
           },
           "artifact": {
@@ -2751,7 +2751,7 @@
       "status": "experiment_ready",
       "claim": {
         "level": "bounded_negative",
-        "summary": "Gemini partial run with two candidates; root runtime rename, barrier erasure and positive guard; filtered-census ordinary switch exact but still one pin."
+        "summary": "agent G partial run with two candidates; root runtime rename, barrier erasure and positive guard; filtered-census ordinary switch exact but still one pin."
       },
       "source": {
         "path": "src/dungeon/func_819C0C18.c",
@@ -2777,9 +2777,9 @@
         {
           "id": "r51_probe_receipt",
           "kind": "bounded_negative",
-          "summary": "Gemini partial run with two candidates; root runtime rename, barrier erasure and positive guard; filtered-census ordinary switch exact but still one pin.",
+          "summary": "agent G partial run with two candidates; root runtime rename, barrier erasure and positive guard; filtered-census ordinary switch exact but still one pin.",
           "bounds": {
-            "tested": "Gemini partial run with two candidates; root runtime rename, barrier erasure and positive guard; filtered-census ordinary switch exact but still one pin.",
+            "tested": "agent G partial run with two candidates; root runtime rename, barrier erasure and positive guard; filtered-census ordinary switch exact but still one pin.",
             "untested": "Correct source dependence for case-zero scheduling and full ordinary-switch table publication proof."
           },
           "artifact": {

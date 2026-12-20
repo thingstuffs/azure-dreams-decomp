@@ -3,7 +3,7 @@
 retail bytes prove?  (docs/TOOLCHAIN_FIDELITY_PLAN.md step 4; brief work/fidelity/STEP4_BRIEF.md part B.)
 
     python3 tools/fidelity/step4_measure.py [--rows ID,ID] [--workers 6] [--out work/fidelity/step4]
-                                            [--stage work/native_lane/r77_step4]
+                                            [--stage DIR]
 
 Input: docs/evidence/fidelity_step4_candidates.tsv (70 strict + 2 weak rows registered at a non-splitting cell
 whose retail shows the split-address fingerprint; step 2).  Per row:
@@ -18,7 +18,7 @@ whose retail shows the split-address fingerprint; step 2).  Per row:
    page base respelled as the symbol it encodes, at its place, in its type) with t86's erasure ladder (window
    pins jointly, singly, all pins) - over EVERY address base in the scored arm, not only pin-reachable ones (a
    page literal with no pin is the `page_literal` class); the hand candidates of the r77 sceptic lane
-   (work/native_lane/r77_fable_splitaddr/cands) for its five rows.
+   (evidence from a private lane (not published)) for its five rows.
 3. SCORE at each evidenced recipe.  Overlay rows: tools/verify.py (the per-row scorer, cfg override in memory,
    nothing written).  Slus rows: tools/fidelity/slus_iso.py - an isolated copy of build_slus/ built and linked
    with the TU swapped and its recipe changed, compared with retail (verify.py's slus reference is the pinned
@@ -159,7 +159,7 @@ def _nocomment(s):
 def smallext(text):
     """The small-data spelling of externs a text inflated past -G8 so that maspsx would not address them
     through $gp: `extern struct { T v; T pad[2]; } D_X;` read only as `D_X.v`, and `extern T D_X[16];` read
-    only as `D_X[0]`, become `extern T D_X;` (lane r77_fable_splitaddr: retail addresses such externs as
+    only as `D_X[0]`, become `extern T D_X;` (a round-77 lane: retail addresses such externs as
     unsplit absolute macros - cc1 saw them small, genuine ASPSX kept them absolute).  Returns the new text
     or None when nothing applies.  Meaningful under the genuine-ASPSX small-data model only."""
     new = text

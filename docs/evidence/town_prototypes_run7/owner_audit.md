@@ -1,4 +1,4 @@
-# Town code ownership audit (opus_town_owner, 2026-10-27)
+# Town code ownership audit (an automated lane, 2026-10-27)
 
 Inputs: the proto3 run-6 binding inventory (154 sites,
 `proof_run6/owners_binding_inventory.tsv`), the cover-plan X4 rows (108),
@@ -144,7 +144,7 @@ Breakdown of the 60 sites:
     0x7FF0C000..0x7FEFD800). Under the X1 alias rule that is inside the
     resident engine.
   - scene1 found no ordinary service-22 caller.
-  - opus_devkit1 `retail_flgtst_crash.txt` shows a forced load dying at
+  - an automated lane `retail_flgtst_crash.txt` shows a forced load dying at
     0x801131B8.
   - JP has the same pattern: JP engine 0x573BC loads JP 0x7CE800 to 0x80016000.
 - **card copies 0x26E000-0x272000** (3 X4 rows, 7 sites). These are exact
@@ -274,7 +274,7 @@ X4 then reduces to 0 rows awaiting a census.
 ## Caveats
 
 - The "unexecutable" argument is static. I did not run a retail trace beyond
-  citing opus_devkit1's crash for the flag-test scene.
+  citing an automated lane's crash for the flag-test scene.
 - The JP identities use a 10-word masked prefix plus a full-body check. SD_Call
   is only 9 words long, so it is medium confidence.
 - The 50 unidentified devkit callees could be mapped further by aligning each

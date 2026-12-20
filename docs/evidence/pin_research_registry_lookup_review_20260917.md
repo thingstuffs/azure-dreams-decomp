@@ -103,4 +103,4 @@ void func_80093E74(s32 slot_table, void *unused_arg1,
 
 `pin_census.sites_of` reports one live site in the base, `ASM_KEEP(record_table)`, and zero in the final candidate. `hidden_asm` is empty for both. There are no `NON_MATCHING` or `#if 0` arms, so both unscored texts are empty (SHA-256 `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`). `landing_refusal` returns `None`, including the port compile/lint check.
 
-All new artifacts are confined to `work/native_lane/r44_snapshot_registry/`. No production source, recipe, configuration, ledger, export, or build-root file was changed.
+All new artifacts are confined to evidence from a private lane (not published). No production source, recipe, configuration, ledger, export, or build-root file was changed.

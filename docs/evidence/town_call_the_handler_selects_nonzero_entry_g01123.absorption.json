@@ -59,7 +59,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tub5"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_player_source_byte_forwarding_g00536.md",

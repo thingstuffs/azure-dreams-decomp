@@ -18,7 +18,7 @@ The exact 32-bit little-endian word scan found **one other hit** among the five 
 [scan.py](scan.py) reproduces the scan and [receipt.json](receipt.json) pins its source/config/ledger inputs, the SHA-256 of all five binaries, all three target slices, each hit's file offset, raw word, decoded/mapped VMA where available, and context. It scans every aligned 32-bit word for direct MIPS `j`/`jal` target fields and every byte offset for exact 32-bit target spellings, including the devkit and derived KSEG1 aliases. It checks the three slice hashes against the earlier [kernel audit](../main_kernel_coverage_audit.md), regenerates the two caller disassemblies, and verifies the MAIN/TOWN block equality. Reproduce from the repository root with:
 
 ```sh
-python3 work/native_lane/main_kernel_callers/scan.py
+python3 evidence from a private lane (not published)
 ```
 
 This exact-word scan does not find `jalr`/callback calls, split `lui`/low-half addresses, patched vectors, or references in unscanned library or disc material. An opcode field in a banked overlay has no unique full target without a source PC mapping; the MAIN mapping above has independent evidence, while the TOWN runtime mapping does not. Absence of a hit elsewhere is not proof that a routine is unused.

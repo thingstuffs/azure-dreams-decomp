@@ -16,7 +16,7 @@ empty compiler and assembler flags. Its source and result artifacts are in
 The durable receipt is [scalar_probe_receipt.json](scalar_probe_receipt.json). Reproduce with:
 
 ```
-<reference-repo>/.venv/bin/python work/native_lane/gp_cd_contract/scalars/probe.py
+<reference-repo>/.venv/bin/python evidence from a private lane (not published)
 ```
 
 | Row | Fresh edited vs original object | Full emitted function vs pinned | Stock vs retail, no masks |
@@ -36,5 +36,5 @@ position-based closeness score is inferred for those unequal extents.
 
 The production source, ledger, manifest, active object and retail image hashes
 are unchanged. The ASPSX temporary path is the separate
-`work/native_lane/cdscalar_aspsx/` directory. No production file or body was
+evidence from a private lane (not published) directory. No production file or body was
 edited, and no link or ownership claim follows from this direct compile.

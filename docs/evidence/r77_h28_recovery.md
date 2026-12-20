@@ -1,6 +1,6 @@
 # H28 interrupted-wave recovery (2026-09-24)
 
-The owner's request was to pick up Claude's interrupted 67-function cleanup after
+The owner's request was to pick up an automated agent's interrupted 67-function cleanup after
 the compiler investigation. This is the H28 batch in `r77_h28_lanes.json`: dungeon,
 town and main rows, not 67 SLUS rows. No compiler, assembler, scorer or gate was
 changed. The existing recipe-fidelity preference remains natural C at the genuine
@@ -31,11 +31,11 @@ the registered cell even though the same text is also exact at CDK.
 The nine recipe candidates from h1-h8 landed through `land_recipe_move.py`, tag
 `r77_h28_recovery`: **62 pins removed**, seven newly pin-free rows. All seven
 affected windows matched (2,168 other windows were current). Staging and logs:
-`work/native_lane/r77_codex_h28_recovery/`.
+evidence from a private lane (not published).
 
 The actor and new town candidate landed under tag `r77_h28_final`, with both
 affected windows matching (2,173 other windows current). The town-scene rebuild
-took 245 seconds. Staging and logs: `work/native_lane/r77_codex_h28_final/`.
+took 245 seconds. Staging and logs: evidence from a private lane (not published).
 Together the eleven landings remove **74 pins**, with nine pin-free rows and two
 partial reductions. Pin-free does not imply that
 every other fidelity residue or module-placement requirement is resolved.
@@ -54,7 +54,7 @@ uses `move $16,$0` in the `blez` slot, exactly as retail, instead of pulling
 zero pins. The declaration is not given a dead initializer: the assignment is
 the loop's actual initialization. Stale pin commentary was removed.
 
-Scoped evidence: `work/native_lane/r77_codex_h28_followup/prefix_cdk_dumps/`
+Scoped evidence: evidence from a private lane (not published)
 contains both CDK assembly listings and jump2/dbr dumps. The earlier
 `prefix_why.txt` used the registered 2.8.0 recipe and is **not** the evidence for
 this CDK mechanism. The exact candidate is `prefix_clean_min.c`.
@@ -98,7 +98,7 @@ score of the erased text at CDK with the same flags. **0/40** became exact by
 erasure plus compiler replacement alone. This is a bounded negative for those
 texts, not a compiler limitation or a reason to park them. The hash-keyed results
 are in `r77_h28_queued_screen.tsv`; detailed trials remain in
-`work/native_lane/r77_codex_h28_followup/lab_log.jsonl`.
+evidence from a private lane (not published).
 
 Continue h1-h8's unsolved rows from their existing dumps/candidates; their old
 reports are incomplete. In the queued set, town/func_800B7CEC is now solved.

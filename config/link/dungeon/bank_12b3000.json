@@ -21,7 +21,7 @@
         "0x800478B8": "0x80047454",
         "0x800814A0": "0x800803D4"
       },
-      "evidence": "opus_place1: re-homed from relinked copy dungeon/func_81269000 onto dungeon/func_81257000; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
+      "evidence": "placement: re-homed from relinked copy dungeon/func_81269000 onto dungeon/func_81257000; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
     {
       "row": "dungeon/func_81293350",
@@ -221,7 +221,7 @@
         "0x80173EE4": "0x8015AEE4",
         "0x80172628": "0x80159330"
       },
-      "evidence": "opus_place1: re-homed from relinked copy dungeon/func_81269D14 onto dungeon/func_81251D14; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
+      "evidence": "placement: re-homed from relinked copy dungeon/func_81269D14 onto dungeon/func_81251D14; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
     {
       "row": "dungeon/func_812941C0",
@@ -282,7 +282,7 @@
       "foff": "0x12B4B28",
       "vma": "0x80159328",
       "size": 8,
-      "evidence": "opus_place1: relinked copy -> placement; home object == copy object outside relocation fields, relocation map derived by tools/tu/copy_place.py derive; window gate MATCH"
+      "evidence": "placement: relinked copy -> placement; home object == copy object outside relocation fields, relocation map derived by tools/tu/copy_place.py derive; window gate MATCH"
     },
     {
       "row": "dungeon/func_81294B30",
@@ -367,7 +367,7 @@
         "0x800A94A0": "0x800A8158",
         "0x80173EDC": "0x8015AEDC"
       },
-      "evidence": "opus_place1: re-homed from relinked copy dungeon/func_8126AD6C onto dungeon/func_81252D6C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
+      "evidence": "placement: re-homed from relinked copy dungeon/func_8126AD6C onto dungeon/func_81252D6C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
     {
       "row": "dungeon/func_8129534C",
@@ -525,7 +525,7 @@
         "0x80174158": "0x8015AEC4",
         "0x80174160": "0x8015AECC"
       },
-      "evidence": "opus_place1: re-homed from relinked copy dungeon/func_8126B6C4 onto dungeon/func_80977E0C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
+      "evidence": "placement: re-homed from relinked copy dungeon/func_8126B6C4 onto dungeon/func_80977E0C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
     {
       "row": "dungeon/func_81295B64",
@@ -690,7 +690,7 @@
       "foff": "0x12B60F0",
       "vma": "0x8015a8f0",
       "size": 8,
-      "evidence": "opus_place1: relinked copy -> placement; home object == copy object outside relocation fields, relocation map derived by tools/tu/copy_place.py derive; window gate MATCH"
+      "evidence": "placement: relinked copy -> placement; home object == copy object outside relocation fields, relocation map derived by tools/tu/copy_place.py derive; window gate MATCH"
     },
     {
       "row": "dungeon/func_812960F8",
@@ -819,7 +819,7 @@
       "foff": "0x12B63E8",
       "vma": "0x8015abe8",
       "size": 8,
-      "evidence": "opus_place1: relinked copy -> placement; home object == copy object outside relocation fields, relocation map derived by tools/tu/copy_place.py derive; window gate MATCH"
+      "evidence": "placement: relinked copy -> placement; home object == copy object outside relocation fields, relocation map derived by tools/tu/copy_place.py derive; window gate MATCH"
     },
     {
       "row": "dungeon/func_812963F0",

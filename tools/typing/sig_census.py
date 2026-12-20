@@ -116,7 +116,7 @@ class NameInfo:
                     users=self.users, header_users=self.header_users)
 
 
-# Ghidra/PsyQ-signature matches known to hit game wrappers, not library code (sonnet_ghidra1 trial).
+# Ghidra/PsyQ-signature matches known to hit game wrappers, not library code (an automated lane trial).
 SDK_FALSE_POSITIVES = {'80048D00', '80048D20', '80047714'}
 
 

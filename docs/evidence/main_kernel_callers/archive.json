@@ -2,7 +2,7 @@
   "note": "Read-only caller evidence for three still unimplemented MAIN routines. Restore scan.py at its original path. Raw hits, mapped calls and linked-vs-derived addresses remain distinct; no runtime-execution or exact SDK-release claim. The two disassembly listings are not kept in the repository.",
   "files": [
     {
-      "source": "work/native_lane/main_kernel_callers/REPORT.md",
+      "source": "evidence from a private lane (not published)",
       "archive": "REPORT.md",
       "source_sha256": "25e58e3c8befe27158f3ecb52038c78343c91b77bb57d18149812e0edf4918e7",
       "archive_sha256": "25e58e3c8befe27158f3ecb52038c78343c91b77bb57d18149812e0edf4918e7",
@@ -10,7 +10,7 @@
       "archive_bytes": 5351
     },
     {
-      "source": "work/native_lane/main_kernel_callers/receipt.json",
+      "source": "evidence from a private lane (not published)",
       "archive": "receipt.json",
       "source_sha256": "190e5e3e7806c4077af1aec59a3d6cd259a414f5f6874faf62078868c12e238b",
       "archive_sha256": "190e5e3e7806c4077af1aec59a3d6cd259a414f5f6874faf62078868c12e238b",
@@ -18,7 +18,7 @@
       "archive_bytes": 10865
     },
     {
-      "source": "work/native_lane/main_kernel_callers/scan.py",
+      "source": "evidence from a private lane (not published)",
       "archive": "scan.py",
       "source_sha256": "0fa317c0dbb404a02aed94c9b4d7d62f046a7cf9b990961bb0d5aff0632f8fbe",
       "archive_sha256": "0fa317c0dbb404a02aed94c9b4d7d62f046a7cf9b990961bb0d5aff0632f8fbe",
@@ -26,7 +26,7 @@
       "archive_bytes": 10637
     },
     {
-      "source": "work/native_lane/main_kernel_callers/main_callsite_block.bin",
+      "source": "evidence from a private lane (not published)",
       "archive": "main_callsite_block.bin",
       "source_sha256": "fc9a0c189abd1f7e14b6bf0c4c5bef40e792a251c56fe45ab186a8e8009fbec6",
       "archive_sha256": "fc9a0c189abd1f7e14b6bf0c4c5bef40e792a251c56fe45ab186a8e8009fbec6",
@@ -34,7 +34,7 @@
       "archive_bytes": 208
     },
     {
-      "source": "work/native_lane/main_kernel_callers/town_callsite_block.bin",
+      "source": "evidence from a private lane (not published)",
       "archive": "town_callsite_block.bin",
       "source_sha256": "fc9a0c189abd1f7e14b6bf0c4c5bef40e792a251c56fe45ab186a8e8009fbec6",
       "archive_sha256": "fc9a0c189abd1f7e14b6bf0c4c5bef40e792a251c56fe45ab186a8e8009fbec6",
@@ -42,7 +42,7 @@
       "archive_bytes": 208
     },
     {
-      "source": "work/native_lane/main_kernel_callers/town_pointer_block.bin",
+      "source": "evidence from a private lane (not published)",
       "archive": "town_pointer_block.bin",
       "source_sha256": "221d8e8c0dfa8c23a6ed3369c7105f39c71d0d0cb81d4f88a8865762aa1f43d6",
       "archive_sha256": "221d8e8c0dfa8c23a6ed3369c7105f39c71d0d0cb81d4f88a8865762aa1f43d6",

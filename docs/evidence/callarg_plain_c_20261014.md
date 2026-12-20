@@ -53,10 +53,10 @@ value is necessary.
 
 Scratch evidence:
 
-- `work/native_lane/plain_callarg_c508_20261014/REPORT.md`
-- `work/native_lane/plain_callarg_c508_20261014/cand/vK.c`
-- `work/native_lane/plain_callarg_c508_20261014/lab_log.jsonl`
-- `work/native_lane/plain_callarg_review_20261014/lab_log.jsonl`
+- evidence from a private lane (not published)
+- evidence from a private lane (not published)
+- evidence from a private lane (not published)
+- evidence from a private lane (not published)
 - Landing journal: `ledger/sweeps/plain_callarg_c508_20261014.jsonl`.
 
 ## Other CALL-ARG row

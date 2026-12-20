@@ -114,7 +114,7 @@ pre{{background:#1b1f24;color:#c9d1d9;padding:10px;border-radius:6px;overflow-x:
     run = running()
     H.append("<table><tr><th>what</th><th>pid</th><th>elapsed</th><th>args</th></tr>" + "".join(f"<tr><td>{html.escape(x['what'])}</td><td>{x['pid']}</td><td>{x['elapsed']}</td><td style='text-align:left'><code>{html.escape(x['args'])}</code></td></tr>" for x in run) + "</table>" if run else "<div class=muted>nothing running</div>")
     # agents
-    H.append(f"<h2>Agent campaign (Layer 2, Astra)</h2><div>accepted <b>{fmt(ag['accepted'])}</b> · rejected {ag['rejected']} · quota stops {ag['quota']} · unchanged {ag['unchanged']} · output tokens {fmt(ag_tok)} · per container: " + ", ".join(f"{k} {v}" for k, v in ag_cont.most_common()) + "</div>")
+    H.append(f"<h2>Agent campaign (Layer 2)</h2><div>accepted <b>{fmt(ag['accepted'])}</b> · rejected {ag['rejected']} · quota stops {ag['quota']} · unchanged {ag['unchanged']} · output tokens {fmt(ag_tok)} · per container: " + ", ".join(f"{k} {v}" for k, v in ag_cont.most_common()) + "</div>")
     H.append("<table><tr><th>last rows</th><th>outcome</th><th>secs</th><th>locals</th></tr>" + "".join(f"<tr><td>{j['id']}</td><td class={'ok' if j['outcome']=='accepted' else 'bad'}>{j['outcome']}</td><td>{j.get('secs')}</td><td>{j.get('m2c_locals_in')}→{j.get('m2c_locals_left')}</td></tr>" for j in reversed(ag_last)) + "</table>")
     # gate
     H.append("<h2>Container gate (latest verdict per window)</h2><table><tr><th>container</th><th>MATCH</th><th>ERROR</th><th>NO MATCH</th></tr>")

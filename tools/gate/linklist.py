@@ -439,7 +439,7 @@ def rebind_object(root, entry, obj, log=None):
     if not renames:
         return {}
     # Several home REFERENCES may bind to one destination address (the destination keeps one table where
-    # the home kept two, opus_place1): those undefined symbols merge into one name, applied in successive
+    # the home kept two, placement): those undefined symbols merge into one name, applied in successive
     # objcopy passes (objcopy refuses two redefinitions onto one target in a single call). The link
     # resolves every reference by address, so the merge is exact. A definition never merges.
     undefined = {l.split()[-1] for l in out.splitlines() if len(l.split()) == 2 and l.split()[0] == "U"}

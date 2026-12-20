@@ -34,8 +34,8 @@ each function remains one word longer than retail. That flag removal alone
 does not repair these consumers. Their C address and loop forms require
 attribution before further recipe or source trials.
 
-Reproduce with `python3 work/native_lane/selfinc_consumers/run.py` and
-`python3 work/native_lane/selfinc_consumers/recipe_trial.py`. The isolated
+Reproduce with `python3 evidence from a private lane (not published) and
+`python3 evidence from a private lane (not published). The isolated
 harness preserves registered compiler and assembler flags and records source
 hashes. This bounded 12-consumer-plus-control check is not a fresh whole-tree
 fired-pass census. A complete census, consumer repairs and full gates still

@@ -6,7 +6,7 @@
 #
 # ============================ BASE PROOF (proven-static-xref) ============================
 # Established 2026-07-17 by STATIC cross-reference from retail bytes alone (no emulator/RAM
-# capture). Full evidence table + method: work/fable_plan_20260717/t8_backhalf_proof.md.
+# capture). Full evidence table + method: agent report t8_backhalf_proof.md (not published).
 #
 # The DUNGEON container is one statically-linked image: internal jal/j operands are absolute
 # and encode the container's link space. Front-half [0xa0000,0x100000) is proven at runtime

@@ -2,7 +2,7 @@
 
 The historical 20-row component contains a bounded four-row **use cluster** for three GP-relative state locations. Retail directly accesses `D_80080AD0` as one byte, `D_80080AD4` as one halfword, and `D_80080ADC` as one word. The known source uses are confined to `w_8003E34C`, `w_8003E4FC`, `w_8003E758`, and `w_8003F5AC`; the [case-insensitive source scan](source_hits.txt) found no other direct named or numeric references in `src/slus` or `include/slus`. This is enough to scope a smaller ownership investigation. It does **not** identify one original C translation unit or prove separate object extents.
 
-[receipt.json](receipt.json) records source, ledger, inventory, asset, ELF, and image hashes, exact recipe rows, registry `defs`, the access list, and initial bytes. The current built SLUS image and split asset matched retail when measured. `work/native_lane/gp_component20_local_audit/receipt.py` validates the four complete retail maps and regenerates that receipt without compiling anything.
+[receipt.json](receipt.json) records source, ledger, inventory, asset, ELF, and image hashes, exact recipe rows, registry `defs`, the access list, and initial bytes. The current built SLUS image and split asset matched retail when measured. evidence from a private lane (not published) validates the four complete retail maps and regenerates that receipt without compiling anything.
 
 | Retail function map | Words | Current split recipe | Lexical source body | Registry `defs` |
 | --- | ---: | --- | --- | --- |

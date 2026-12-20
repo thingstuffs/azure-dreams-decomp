@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Proven rowbase records for link images whose load base the bytes already prove (item 3, opus_place1).
+"""Proven rowbase records for link images whose load base the bytes already prove (item 3, placement).
 
     python3 tools/tu/load_rowbase.py --images town/ll34_552000_80016000 ... [--write] [--out OUT.json]
     python3 tools/tu/load_rowbase.py --all-load-evidence [--write]
@@ -145,7 +145,7 @@ def assess(root, image, images, splits, rowbase, gate, wm):
     out["rows"] = sum(1 for s in inside if s.get("result") == "MATCH")
     out["ok"] = True
     out["reason"] = ""
-    base_proof = ("opus_place1 load map (item 3): link image config/link/%s.json loads file 0x%X..0x%X at 0x%X "
+    base_proof = ("placement load map (item 3): link image config/link/%s.json loads file 0x%X..0x%X at 0x%X "
                   "(delta 0x%X). L1 load record %s (%s, ledger/instance_load_regions.jsonl sha256 %s); L2 %d absolute "
                   "jal(s) in retail code of the image land on registered function starts inside it at this delta; L3 "
                   "all %d registered rows inside the trimmed extent 0x%X..0x%X link at foff+delta; L4 existing proven "
@@ -156,7 +156,7 @@ def assess(root, image, images, splits, rowbase, gate, wm):
     out["records"] = [dict(schema="azure-clean.rowbase.v1",
                            region="load_%s%s" % (image.split("/", 1)[1], "" if len(gaps) == 1 else "_%X" % a),
                            foff_start="0x%X" % a, foff_end="0x%X" % b, delta="0x%X" % delta, base_confidence="proven",
-                           reviewer="opus_place1", load_record_sha256=proof["record_sha256"], proof=base_proof)
+                           reviewer="placement", load_record_sha256=proof["record_sha256"], proof=base_proof)
                       for a, b in gaps]
     return out
 

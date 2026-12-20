@@ -51,7 +51,7 @@
         "0x80173CCC": "0x801582F0",
         "0x80173CD4": "0x801582F8"
       },
-      "evidence": "opus_place1: re-homed from relinked copy dungeon/func_80CBD720 onto dungeon/func_809C9654; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
+      "evidence": "placement: re-homed from relinked copy dungeon/func_80CBD720 onto dungeon/func_809C9654; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
     {
       "row": "dungeon/func_80CDBC68",
@@ -302,7 +302,7 @@
         "0x80170F20": "0x80155B98",
         "0x801762C0": "0x80158320"
       },
-      "evidence": "opus_place1: re-homed from relinked copy dungeon/func_80CC1C80 onto dungeon/func_80CBEF98; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
+      "evidence": "placement: re-homed from relinked copy dungeon/func_80CC1C80 onto dungeon/func_80CBEF98; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
     {
       "row": "dungeon/func_80CE00F8",
@@ -355,7 +355,7 @@
         "0x80173000": "0x80173000",
         "0x8016D2C0": "0x8016D2C0"
       },
-      "evidence": "docs/evidence/r121w_s1.receipt.json: dungeon/func_80CE066C; LL3a preserves prior rule-3 binding; opus_place1 view_merge: moved from dungeon/region_cfb2e0_d00ac0 (same load delta) so the merged file's members share one view"
+      "evidence": "docs/evidence/r121w_s1.receipt.json: dungeon/func_80CE066C; LL3a preserves prior rule-3 binding; placement view_merge: moved from dungeon/region_cfb2e0_d00ac0 (same load delta) so the merged file's members share one view"
     }
   ],
   "symbols": {

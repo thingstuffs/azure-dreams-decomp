@@ -7,21 +7,21 @@ census is imported and live levels/status are refreshed.
 
 ## Production evidence
 
-- [Activation receipt](artifacts/work/native_lane/gp_partition_only_tools/activation_runs/20260925T010431Z_625211_resumed3/activation_receipt.json): the SLUS image matches all
+- [Activation receipt](artifacts/evidence from a private lane (not published)): the SLUS image matches all
   524,288 retail bytes, SHA-1 `e6bfbb95ff6676899e077481221d73ddd4d3bf52`. The active recipe
   has 860 physical C objects and 884 logical SLUS rows.
 - All **2,175 active overlay windows MATCH**, with zero retries and unchanged
-  transition inputs. [Journal](artifacts/work/native_lane/gp_partition_only_tools/activation_runs/20260925T010431Z_625211_resumed3/overlay_journal.jsonl) and
-  [gate log](artifacts/work/native_lane/gp_partition_only_tools/activation_runs/20260925T010431Z_625211_resumed3/overlay_gate.log) retain every window result.
+  transition inputs. [Journal](artifacts/evidence from a private lane (not published)) and
+  [gate log](artifacts/evidence from a private lane (not published)) retain every window result.
 - **166 SLUS tests, eight configure tests, 418 assembler tests, and 60 fidelity
   controls pass**. The control run has zero skips. Its
-  [receipt](artifacts/work/native_lane/gp_partition_only_tools/production_controls/receipt.json) binds the production tools.
-- [Ownership proof](artifacts/work/native_lane/gp_partition_only_tools/activation_runs/20260925T010431Z_625211_resumed3/ownership_receipt.json): all 33 owners / 59 measured row
+  [receipt](artifacts/evidence from a private lane (not published)) binds the production tools.
+- [Ownership proof](artifacts/evidence from a private lane (not published)): all 33 owners / 59 measured row
   records pass. The existing explicit `t272` model row remains
   `slus/konami_runtime_w_80033D54`; it is not claimed as unmodelled compiler proof.
   Both `list_cursor_e0` and `runtime_directory` certificates were regenerated and
   remain current after the census/import/status refresh.
-- [Object comparison](artifacts/work/native_lane/gp_partition_only_tools/production_object_comparison.json): all 860 objects
+- [Object comparison](artifacts/evidence from a private lane (not published)): all 860 objects
   agree with the private proof in parsed code/data sections, relevant symbols,
   relocations, extents and diagnostics. 602 raw objects are identical; 258 differ
   in ELF bookkeeping (register information, raw symbol/string/relocation tables,
@@ -30,11 +30,11 @@ census is imported and live levels/status are refreshed.
 
 ## Fresh production census and import
 
-The [fresh run](artifacts/work/native_lane/gp_partition_only_tools/production_census/receipt.json) measures all 6,767
+The [fresh run](artifacts/evidence from a private lane (not published)) measures all 6,767
 registered rows directly from production after cache refresh. All pipeline/scorer
 and trace self-checks pass, with unchanged measured inputs. 6,600
 rows match a common genuine ASPSX version; **167 remain dependent**.
-The [reviewed import](artifacts/work/native_lane/gp_partition_only_tools/production_import_receipt.json) removes exactly 22
+The [reviewed import](artifacts/evidence from a private lane (not published)) removes exactly 22
 of the previous 189 dependencies and adds none. Production provenance and every
 row key were validated; no private-fixture keys were imported.
 
@@ -88,7 +88,7 @@ dependencies, difficult H28 source reconstructions, the separate egcs proxy
 question, and the explicitly documented MAIN gaps. These are retained follow-ups,
 not silently claimed repairs.
 
-[Final completion receipt](artifacts/work/native_lane/gp_partition_only_tools/production_completion.json) binds the live
+[Final completion receipt](artifacts/evidence from a private lane (not published)) binds the live
 counts, refreshed levels/status, certificates, gates and proof-input checks.
 [archive.json](archive.json) distinguishes original, scrubbed-content and stored
 hashes. Log/report trailing whitespace is normalized where noted in the manifest; original source hashes remain intact. Large journals use deterministic gzip. Restore recorded work paths and

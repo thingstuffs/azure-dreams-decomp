@@ -1,6 +1,6 @@
 # The script call table: research record (2026-09-08)
 
-*Three Opus readers in parallel (VM call path, per-chunk table scan, S_ system calls), every claim re-derived by an independent verifier, one critic. 16 agents. What follows is their own text, lightly trimmed; the settled result is in `docs/SYMBOLS.md` §5.1 and `ledger/evidence/fno_table.json`.*
+*Three agent D readers in parallel (VM call path, per-chunk table scan, S_ system calls), every claim re-derived by an independent verifier, one critic. 16 agents. What follows is their own text, lightly trimmed; the settled result is in `docs/SYMBOLS.md` §5.1 and `ledger/evidence/fno_table.json`.*
 
 ## Correction 2026-09-28: the numbers were one low (symbol-dump parse), the functions were right
 

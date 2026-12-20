@@ -252,11 +252,11 @@
   "not_exact_at_best": 54,
   "pins_on_nonconforming": 24,
   "exact_at_no_stock_recipe": 15,
-  "artifact": "work/native_lane/r55_census/census_c_server.json",
+  "artifact": "evidence from a private lane (not published)",
   "wall_s": 326
  },
  "landing": {
-  "lane": "work/native_lane/r55_same",
+  "lane": "evidence from a private lane (not published)",
   "log_excerpt": [
    "== lane wins (staged in <tmp>)",
    "keep r55_same dungeon/func_8008F228 pins 10 -> 7",
@@ -423,7 +423,7 @@
  },
  "switch_landing": {
   "owner_decision": "2026-09-18: pin-for-flag trade is positive; two-flag cap lifted; record every trade for the later flag/compiler reduction",
-  "lane": "work/native_lane/r55_switch",
+  "lane": "evidence from a private lane (not published)",
   "rows": 12,
   "staged_pins": 13,
   "follow_up_pins_at_new_recipe": 10,

@@ -1,8 +1,8 @@
 # Round 71 harvest: MOVE TABLE from the first KIT wave (2026-09-21)
 
 Source: the 38 base/out pairs with fewer pin sites in `out/` across
-`work/native_lane/r70_kit_astra1 .. r70_kit_astra8` (40 rows; `dungeon/func_800C4A80` and
-`dungeon/func_800CA184` of astra7 produced no out text).  Total **78 pin sites removed**.
+evidence from a private lane (not published) .. a round-70 lane` (40 rows; `dungeon/func_800C4A80` and
+`dungeon/func_800CA184` of agent A produced no out text).  Total **78 pin sites removed**.
 Pin counts are `pin_census.sites_of(base) - sites_of(out)`.
 
 Ranked by occurrences x pins (= total pins freed by the move; rows as the tie-break).
@@ -32,23 +32,23 @@ Below the line: the redundant second `ASM_CLOBBER("hi")` of m2c's implicit-hi re
 
 ## A. The abs idiom in the spellings t16 does not see -- 9 pins / 4 rows
 
-  astra2 `dungeon/func_81912154` 2, astra5 `dungeon/func_818AAE60` 4 (five sites),
-  astra5 `dungeon/func_818B1664` 2, astra6 `dungeon/func_818E6800` 1.
+  agent A `dungeon/func_81912154` 2, agent A `dungeon/func_818AAE60` 4 (five sites),
+  agent A `dungeon/func_818B1664` 2, agent A `dungeon/func_818E6800` 1.
 
   Three spellings, all rewritten IN PLACE to `axis_dist = abs(axis_dist);`:
 
-      (goto)     if (axis_delta >= 0) { goto store_end; }      astra2, astra5
+      (goto)     if (axis_delta >= 0) { goto store_end; }      agent A, agent A
                  axis_delta = 0 - axis_delta;
       store_end: ...
-      (if/else)  if (delta_x < 0) { distance = delta_x;        astra6
+      (if/else)  if (delta_x < 0) { distance = delta_x;        agent A
                      ASM_KEEP_NV(distance); distance = -distance;
                  } else { distance = delta_x; }
-      (fold)     target_x -= source_coord;                     astra5 818B1664
+      (fold)     target_x -= source_coord;                     agent A 818B1664
                  if (target_x < 0) { target_x = -target_x; }
                  work.distance[0] = target_x;
               -> work.distance[0] = abs(target_x - source_coord);
 
-  The astra lanes' generator rule: "an m2c conditional negate - whatever branch spelling it wears -
+  The agent A lanes' generator rule: "an m2c conditional negate - whatever branch spelling it wears -
   is gcc's `abssi2` insn; write it `abs()` and the barrier or keep that was holding the branch
   around the negate has nothing left to hold."
 
@@ -101,8 +101,8 @@ Below the line: the redundant second `ASM_CLOBBER("hi")` of m2c's implicit-hi re
 
 ## C. A staged page run collapsed to a NEIGHBOUR symbol +/- offset -- 8 pins / 4 rows
 
-  astra4 `dungeon/func_800AFA68` 2 (two runs), astra7 `dungeon/func_818BDEBC` 2 (two runs),
-  astra8 `dungeon/func_80A170DC` and `dungeon/func_80C1509C` 2 each (the cross-variable form).
+  agent A `dungeon/func_800AFA68` 2 (two runs), agent A `dungeon/func_818BDEBC` 2 (two runs),
+  agent A `dungeon/func_80A170DC` and `dungeon/func_80C1509C` 2 each (the cross-variable form).
 
       camera_state = (u8 *) 0x80070000;  ASM_KEEP_NV(camera_state);  camera_state -= 13008;
    -> camera_state = (u8 *)&D_8006CD10 + (32);            + `extern u8 D_8006CD10[];`
@@ -133,8 +133,8 @@ Below the line: the redundant second `ASM_CLOBBER("hi")` of m2c's implicit-hi re
 
 ## D. `v = (s16)e;` expanded to the shift pair -- 7 pins / 2 rows
 
-  astra8 `dungeon/func_800AA49C` 6 (six sites, plus three de-registers that fall with them),
-  astra7 `dungeon/func_80F90E88` 1.
+  agent A `dungeon/func_800AA49C` 6 (six sites, plus three de-registers that fall with them),
+  agent A `dungeon/func_80F90E88` 1.
 
       angle = (s16)angle;        ->  angle = (u32)angle << 16;  angle >>= 16;
       angle = (s16)next_angle;   ->  angle = (u32)next_angle << 16;  angle >>= 16;
@@ -154,15 +154,15 @@ Below the line: the redundant second `ASM_CLOBBER("hi")` of m2c's implicit-hi re
 
 ## E. One assignment split into two statements -- 5 pins / 5 rows
 
-  astra1 `dungeon/func_807B0B3C` 1: `bucket_tag = (p->unk_B0 & tag_mask) | ((u32)prim & addr_mask);`
+  agent A `dungeon/func_807B0B3C` 1: `bucket_tag = (p->unk_B0 & tag_mask) | ((u32)prim & addr_mask);`
         -> `bucket_tag = p->unk_B0 & tag_mask; bucket_tag |= (u32)prim & addr_mask;`
-  astra1 `dungeon/func_818CFB74` 1: the `<< 16` hoisted out of the store's right-hand side into the
+  agent A `dungeon/func_818CFB74` 1: the `<< 16` hoisted out of the store's right-hand side into the
         producer (`offset_x <<= 16; d->x4C = offset_x;`)
-  astra4 `dungeon/func_818EC800` 2: `s32 packet_link = A | B; ASM_KEEP_NV(packet_link); *p =
+  agent A `dungeon/func_818EC800` 2: `s32 packet_link = A | B; ASM_KEEP_NV(packet_link); *p =
         packet_link;` -> the two halves named separately, the high half through an existing local
-  astra6 `dungeon/func_800969CC` 1: `step_distance = y_step * step_distance;`
+  agent A `dungeon/func_800969CC` 1: `step_distance = y_step * step_distance;`
         -> `y_step *= step_distance; step_distance = y_step;`
-  astra3 `dungeon/func_818B6AFC` (part of 10): one `(s32)((u32)(a - b*2) << 16)` written as four
+  agent A `dungeon/func_818B6AFC` (part of 10): one `(s32)((u32)(a - b*2) << 16)` written as four
         statements over the same local.
 
   This is round 67's move D family, which t94 was built for; the menu gap is exact: `splits()`
@@ -172,10 +172,10 @@ Below the line: the redundant second `ASM_CLOBBER("hi")` of m2c's implicit-hi re
 
 ## F. De-register at the same width, paired with an unpinned local's retype -- 4 pins / 3 rows
 
-  astra2 `dungeon/func_800CDFD8` 1 (`register u16 height ASM_REG("$4")` -> `u16 height`, with the
-     UNPINNED `s32 edge_y` -> `s16 edge_y`), astra6 `dungeon/func_8180E7F4` 2 (`register s32
+  agent A `dungeon/func_800CDFD8` 1 (`register u16 height ASM_REG("$4")` -> `u16 height`, with the
+     UNPINNED `s32 edge_y` -> `s16 edge_y`), agent A `dungeon/func_8180E7F4` 2 (`register s32
      ability_id ASM_REG("$2") = ...; ASM_KEEP_NV(ability_id);` -> `s32 ability_id = ...;`, with the
-     inner `s32 ability` -> `u8 ability`), astra5 `dungeon/func_818FF710` 1 (`register s32
+     inner `s32 ability` -> `u8 ability`), agent A `dungeon/func_818FF710` 1 (`register s32
      origin_tile ASM_REG("$3")` -> plain, with `s32 parent_tile` -> `s8 parent_tile`).
 
   MEASURED: `t37_localwidth.candidates()` on 800CDFD8 offers `height:u16>s32|s16|u8|s8` - every
@@ -238,10 +238,10 @@ Below the line: the redundant second `ASM_CLOBBER("hi")` of m2c's implicit-hi re
 
 | generator | move | exemplars reproduced (base text -> pins) | sweep: eligible / exact rows / pins |
 |---|---|---|---|
-| `tools/xform/t96_absplace.py` (new) | A | 4/4 - func_818AAE60 21->18, func_818B1664 21->19, func_81912154 30->26 (two MORE pins than the lane), func_818E6800 19->18 | 57 / 5 / 11 (lane `work/native_lane/r71_h_t96_absplace`) |
-| `tools/xform/t97_pagesym.py` (new) | C | 2/4 - func_800AFA68 24->22 and func_818BDEBC 18->16 exact; func_80A170DC / func_80C1509C stay at listing distance 4 (their other four pins are three de-registers and an `ASM_KEEP` this generator does not touch) | first sweep 85 / 5 / 9; re-swept after a liveness fix and after the lander took those rows: 73 / 4 / 7 (lane `work/native_lane/r71_h_t97_pagesym`) |
-| `tools/xform/t94_castsplit.py` (extended: shapes `expand` and `opsplit`, a per-LABEL joint group over the whole function, and the function-wide `allvar` / `regvar` pin plans) | D + E | 1/4 - func_800AA49C 17->15 (two of the lane's six); func_80F90E88 and func_800969CC reach listing distance 2 (each needs the paired de-register as well); func_807B0B3C is a MULTI-LINE assignment, which `ASSIGN` does not match | 520 / 8 / 11 (lane `work/native_lane/r71_h_t94_castsplit`) |
-| `tools/xform/t93_scopemerge.py` (extended: a plain declaration pinned by a keep STATEMENT is a donee; an integer donee accepts an integer donor of another width) | B1 | 2/2 - func_81008664 24->23 (donor `world_coord`, not the lane's `fall_anim` - both byte-exact), func_81905FD0 24->23 (`target_motion->target_motion_m`, which the round-67 table called a ranking miss: it is exact on re-sweep) | 316 / 6 / 7 (lane `work/native_lane/r71_h_t93_scopemerge`) |
+| `tools/xform/t96_absplace.py` (new) | A | 4/4 - func_818AAE60 21->18, func_818B1664 21->19, func_81912154 30->26 (two MORE pins than the lane), func_818E6800 19->18 | 57 / 5 / 11 (lane evidence from a private lane (not published)) |
+| `tools/xform/t97_pagesym.py` (new) | C | 2/4 - func_800AFA68 24->22 and func_818BDEBC 18->16 exact; func_80A170DC / func_80C1509C stay at listing distance 4 (their other four pins are three de-registers and an `ASM_KEEP` this generator does not touch) | first sweep 85 / 5 / 9; re-swept after a liveness fix and after the lander took those rows: 73 / 4 / 7 (lane evidence from a private lane (not published)) |
+| `tools/xform/t94_castsplit.py` (extended: shapes `expand` and `opsplit`, a per-LABEL joint group over the whole function, and the function-wide `allvar` / `regvar` pin plans) | D + E | 1/4 - func_800AA49C 17->15 (two of the lane's six); func_80F90E88 and func_800969CC reach listing distance 2 (each needs the paired de-register as well); func_807B0B3C is a MULTI-LINE assignment, which `ASSIGN` does not match | 520 / 8 / 11 (lane evidence from a private lane (not published)) |
+| `tools/xform/t93_scopemerge.py` (extended: a plain declaration pinned by a keep STATEMENT is a donee; an integer donee accepts an integer donor of another width) | B1 | 2/2 - func_81008664 24->23 (donor `world_coord`, not the lane's `fall_anim` - both byte-exact), func_81905FD0 24->23 (`target_motion->target_motion_m`, which the round-67 table called a ranking miss: it is exact on re-sweep) | 316 / 6 / 7 (lane evidence from a private lane (not published)) |
 
 Totals: 23 exact rows, 36 pins, over 966 eligible rows (t97 counted at its re-sweep).  The
 `t93`/`t94` counts are NOT a regression against round 67's 227/26/26 and 228/9/12: those rows are

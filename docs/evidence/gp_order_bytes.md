@@ -105,8 +105,8 @@ ASPSX 2.86 is a measured version boundary: its GP-relative address load shortens
 the function to 49 words. It is not claimed exact or selected for production.
 
 Reproduce the compiler evidence with
-`python3 work/native_lane/gp_order_bytes/rtl_probe.py` and the genuine/retail
-comparison with `python3 work/native_lane/gp_order_bytes/guard_verify.py`.
+`python3 evidence from a private lane (not published) and the genuine/retail
+comparison with `python3 evidence from a private lane (not published).
 The [private full-link receipt](gp_order_bytes/link_receipt.json) also passes:
 the full image equals retail, SHA-1
 `e6bfbb95ff6676899e077481221d73ddd4d3bf52`, and the linked function is exactly
@@ -115,7 +115,7 @@ the full image equals retail, SHA-1
 asset 54240 bytes `0xF0..0xF3`. The adjacent four color bytes at B2C remain in the
 raw chunk. All 17 production modules, every logical recipe and the other 873 C
 objects are unchanged. Reproduce with
-`python3 work/native_lane/gp_order_bytes_link/probe.py`.
+`python3 evidence from a private lane (not published).
 
 Only the private owner input uses the generic correction plus the one-pass
 ablation. This routing is a measurement aid, not a source-specific production

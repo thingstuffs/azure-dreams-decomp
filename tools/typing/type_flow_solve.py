@@ -7,7 +7,7 @@ Runtime labels (RTDIR = a --rtti campaign: fn_args.tsv, kinds_rt.json):
   every parameter node gets the cells it was observed carrying, (heap kind, offset) / (ram symbol, offset);
   `&G:sym` nodes carry ('ram', sym, 0).  A cell's type is voted by the declared types of every function
   observed receiving it (distinct functions; placeholders, generated views and private types do not vote), as
-  opus_proto1 rt_select.  A cast `(T *)x` is *evidence-correct* when every cell x carries at that point
+  an automated lane rt_select.  A cast `(T *)x` is *evidence-correct* when every cell x carries at that point
   (shifted by the offset added on the way) has T as its winner or as a co-view (>= 25% of the votes), or
   T is ObjectNodeHeader * at a pooled object's +0.  Byte and void pointer casts are *neutral* (layout-free).
 

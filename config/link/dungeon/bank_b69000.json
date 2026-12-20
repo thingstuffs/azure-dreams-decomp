@@ -202,7 +202,7 @@
         "0x800ABDBC": "0x800AC480",
         "0x800B2A60": "0x8016AE70"
       },
-      "evidence": "opus_place1: re-homed from relinked copy dungeon/func_800ADA84 onto dungeon/func_800AD94C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
+      "evidence": "placement: re-homed from relinked copy dungeon/func_800ADA84 onto dungeon/func_800AD94C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
     {
       "row": "dungeon/func_80B4C6C8",
@@ -215,7 +215,7 @@
         "0x800ABDBC": "0x800AC5C8",
         "0x800B2A60": "0x8016AE70"
       },
-      "evidence": "opus_place1: re-homed from relinked copy dungeon/func_800ADABC onto dungeon/func_800AD94C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
+      "evidence": "placement: re-homed from relinked copy dungeon/func_800ADABC onto dungeon/func_800AD94C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
     {
       "row": "dungeon/func_80B4C700",
@@ -228,7 +228,7 @@
         "0x800ABDBC": "0x800ACE34",
         "0x800B2A60": "0x8016AE70"
       },
-      "evidence": "opus_place1: re-homed from relinked copy dungeon/func_800ADAF4 onto dungeon/func_800AD94C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
+      "evidence": "placement: re-homed from relinked copy dungeon/func_800ADAF4 onto dungeon/func_800AD94C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
     {
       "row": "dungeon/func_80B4C738",
@@ -304,7 +304,7 @@
         "0x80175180": "0x8016f180",
         "0x80175318": "0x8016f318"
       },
-      "evidence": "docs/evidence/r121w_s2_receipts.json#dungeon/func_80B4DC70; opus_place1 view_merge: moved from dungeon/s2_img_b69244_8016aa44 (same load delta) so the merged file's members share one view"
+      "evidence": "docs/evidence/r121w_s2_receipts.json#dungeon/func_80B4DC70; placement view_merge: moved from dungeon/s2_img_b69244_8016aa44 (same load delta) so the merged file's members share one view"
     }
   ],
   "symbols": {

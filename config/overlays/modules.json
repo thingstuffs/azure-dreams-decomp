@@ -29006,7 +29006,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-certs"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/dungeon_ovl_16b08_local.membership.json",
@@ -71203,7 +71203,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tu1"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/dungeon_item_slot_search.md",
@@ -71271,7 +71271,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tu1"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/main_card_slot_refresh.md",
@@ -71344,7 +71344,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tu1"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/main_card_slot_records.md",
@@ -71396,7 +71396,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tu1"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/main_card_save_request.md",
@@ -71459,7 +71459,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tu1"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/main_card_choice_state.md",
@@ -71517,7 +71517,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tu1"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_shop_value_dispatch.md",
@@ -71585,7 +71585,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tu1"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_person_idle_dispatch.md",
@@ -71648,7 +71648,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tu1"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_person_timers.md",
@@ -71711,7 +71711,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tu1"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_shop_entry_flags.md",
@@ -71790,7 +71790,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tu1"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_flag_test_pair_actions.md",
@@ -71863,7 +71863,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tu1"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_flag_test_conditions.md",
@@ -71915,7 +71915,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tu4"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/dungeon_item_tile_distance.md",
@@ -72038,7 +72038,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tu4"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/dungeon_actor_sprite_lifecycle.md",
@@ -72123,7 +72123,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tu4"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/dungeon_actor_directional_action.md",
@@ -72226,7 +72226,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tu4"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/dungeon_actor_path_dispatch.md",
@@ -72301,7 +72301,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tu4"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/dungeon_object_setup_links.md",
@@ -72353,7 +72353,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tu4"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/main_card_slot_menu_request.md",
@@ -72415,7 +72415,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tu4"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_map_cell_read.md",
@@ -72494,7 +72494,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tu4"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_context_boundary_adjustment.md",
@@ -72556,7 +72556,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tu4"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_input_direction_angle.md",
@@ -72639,7 +72639,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tu4"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_item_index_flags.md",
@@ -72751,7 +72751,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tu4"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_item_entry_copy.md",
@@ -72870,7 +72870,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tu4"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_item_menu_display_resource.md",
@@ -72944,7 +72944,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tu4"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_item_menu_page_format.md",
@@ -73058,7 +73058,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tu4"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_actor_display_resource.md",
@@ -73147,7 +73147,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tu4"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_item_menu_request_input.md",
@@ -73242,7 +73242,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tu4"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_shop_object_value_format.md",
@@ -73295,7 +73295,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tu4"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_indexed_entry_remove.md",
@@ -73397,7 +73397,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tu4"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_secondary_item_menu_input.md",
@@ -73466,7 +73466,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tu4"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_paged_entry_brightness.md",
@@ -73529,7 +73529,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tu4"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_paired_entry_update.md",
@@ -73601,7 +73601,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tu4"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_grid_rectangle_preset.md",
@@ -74947,7 +74947,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w_tub1"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_shop_state_countdown_updates_g00558.md",
@@ -75011,7 +75011,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w_tub1"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_shop_item_equip_selection_g00560.md",
@@ -75139,7 +75139,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w_tub1"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_shop_state_entry_processing_g00562.md",
@@ -75265,7 +75265,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w_tub1"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_shop_twin_shop_input_g00597.md",
@@ -75319,7 +75319,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w_tub1"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_shop_paged_selection_refresh_g00598.md",
@@ -75442,7 +75442,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w_tub1"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_shop_shop_state_initialization_g00599.md",
@@ -75566,7 +75566,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w_tub1"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_shop_item_menu_object_lifecycle_g00600.md",
@@ -75620,7 +75620,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w_tub1"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_shop_item_menu_cursor_transition_g00601.md",
@@ -75713,7 +75713,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w_tub1"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_shop_item_menu_display_lifecycle_g00607.md",
@@ -75781,7 +75781,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w_tub1"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_shop_shop_record_processing_g00608.md",
@@ -75904,7 +75904,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w_tub1"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_shop_shop_window_layout_g00610.md",
@@ -75964,7 +75964,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w_tub1"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_shop_item_pointer_removal_g00615.md",
@@ -76109,7 +76109,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w_tub2"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_resource_install_g00520.md",
@@ -76179,7 +76179,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w_tub2"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_secondary_object_list_g00528.md",
@@ -76240,7 +76240,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w_tub2"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_active_object_overlap_g00529.md",
@@ -76339,7 +76339,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w_tub2"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_scene_slot_initialization_g00668.md",
@@ -76430,7 +76430,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w_tub2"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_scene_slot_context_initialization_g00669.md",
@@ -76521,7 +76521,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w_tub2"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_scene_slot_pair_initialization_g00694.md",
@@ -76680,7 +76680,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w_tub2"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_textured_resource_strips_g00571.md",
@@ -76734,7 +76734,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w_tub2"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_target_interpolation_g00573.md",
@@ -76787,7 +76787,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w_tub2"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_midpoint_tracking_g00574.md",
@@ -76884,7 +76884,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w_tub2"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_randomized_position_effect_g00585.md",
@@ -76982,7 +76982,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w_tub2"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_paired_value_dispatch_g00647.md",
@@ -77107,7 +77107,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w_tub2"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_radial_motion_effect_g00586.md",
@@ -77245,7 +77245,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w_tub2"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_flagged_tile_scan_g00593.md",
@@ -81494,7 +81494,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w_tub1"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_shop_shop_subrecord_values_g00611.md",
@@ -81667,7 +81667,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w_tub1"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_shop_floating_number_widget_g00612.md",
@@ -82646,7 +82646,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tub5"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_player_ground_input_fallback_g00532.md",
@@ -82810,7 +82810,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tub5"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_player_periodic_action_effect_g00533.md",
@@ -83024,7 +83024,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tub5"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_player_selection_object_action_g00534.md",
@@ -83109,7 +83109,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tub5"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_player_direction_entry_status_g00538.md",
@@ -83174,7 +83174,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tub5"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_person_actor_output_state_g00671.md",
@@ -83254,7 +83254,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tub5"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_person_timed_actor_motion_g00677.md",
@@ -83345,7 +83345,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tub5"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_person_actor_slot_render_state_g00679.md",
@@ -83461,7 +83461,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tub5"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_person_actor_slot_global_state_g00680.md",
@@ -83548,7 +83548,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tub5"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_person_callback_object_reset_g00688.md",
@@ -83640,7 +83640,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tub5"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_person_scene_slot_pair_setup_g00692.md",
@@ -83731,7 +83731,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tub5"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_person_scene_slot_pair_offsets_g00693.md",
@@ -83827,7 +83827,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tub5"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_player_position_upper_bound_g00540.md",
@@ -83966,7 +83966,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tub5"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_player_fallback_handler_position_g00541.md",
@@ -84130,7 +84130,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tub5"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_person_mother_event_motion_g00670.md",
@@ -84301,7 +84301,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tub5"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_person_variant_render_object_g00684.md",
@@ -86765,7 +86765,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tub8"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_radial_offset_effects_g00543.md",
@@ -86850,7 +86850,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tub8"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_state_callback_g00544.md",
@@ -86937,7 +86937,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tub8"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_object_initialization_g00546.md",
@@ -87013,7 +87013,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tub8"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_target_motion_g00547.md",
@@ -87131,7 +87131,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tub8"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_state_update_g00548.md",
@@ -87345,7 +87345,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tub8"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_effect_handlers_g00576.md",
@@ -87442,7 +87442,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tub8"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_pending_record_values_g00577.md",
@@ -87749,7 +87749,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tub8"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_scene_object_updates_g00578.md",
@@ -88545,7 +88545,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tub9"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_scene_flagged_entry_followup_g00725.md",
@@ -89978,7 +89978,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tub10"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/main_card_directory_operations_g00377.md",
@@ -90084,7 +90084,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tub10"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/main_save_file_updates_g00378.md",
@@ -90152,7 +90152,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tub10"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/main_dialog_packet_setup_g00380.md",
@@ -90321,7 +90321,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tub10"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/main_message_dialog_lifecycle_g00381.md",
@@ -90456,7 +90456,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tub10"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/main_occupied_slot_window_g00386.md",
@@ -90603,7 +90603,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tub10"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/main_slot_detail_refresh_g00388.md",
@@ -90713,7 +90713,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tub10"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/main_save_copy_completion_g00392.md",
@@ -91677,7 +91677,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tuwave1"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_initialize_object_resources_g01178.md",
@@ -91817,7 +91817,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tuwave1"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_initialize_scene_slot_b_g01187.md",
@@ -91918,7 +91918,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tuwave1"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_move_flag_object_until_timer_expiry_g01192.md",
@@ -92041,7 +92041,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tuwave1"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_configure_actor_slot_e_g01193.md",
@@ -92247,7 +92247,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tuwave1"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_town_map_set_g01113.md",
@@ -92410,7 +92410,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tuwave1"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_clear_object_link_and_mark_complete_g01169.md",
@@ -92491,7 +92491,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tuwave1"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_approach_player_angle_target_g01125.md",
@@ -92843,7 +92843,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tuwave1"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_initialize_effect_and_adjust_value_g01140.md",
@@ -92993,7 +92993,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tuwave1"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_allocate_and_initialize_display_object_g01137.md",
@@ -93249,7 +93249,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tuwave1"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/dungeon_begin_familiar_restoration_effects_g01015.md",
@@ -93400,7 +93400,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tuwave1"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/main_card_boot_stop_timer_and_init_server_g01041.md",
@@ -93600,7 +93600,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tuwave1"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_spawn_and_flag_object_parts_g01128.md",
@@ -93995,7 +93995,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tuwave1"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_forward_surface_query_with_argument_g01117.md",
@@ -94286,7 +94286,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tuwave1"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_update_position_displacement_dispatch_active_entity_handler_g01131.md",
@@ -94433,7 +94433,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tuwave1"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_create_positioned_sprite_object_g01142.md",
@@ -94541,7 +94541,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tuwave1"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_lshop_g00008.md",
@@ -94723,7 +94723,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tuwave1"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_set_lshop_special_flag_g00699.md",

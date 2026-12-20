@@ -1,12 +1,12 @@
-model: claude-sonnet-5-5
+agent run
 
-# r82_sonnet_kit REPORT
+# a round-82 lane REPORT
 
 Two tools, both in this lane dir; both locate the repo by walking up from the tool file (no absolute home paths), so they
 work unchanged once moved to tools/lanes/. modcell.py must run with cwd = a lane dir (lane kit rule); cc1caps.py runs anywhere.
 
 ## modcell.py - is CFG this module's build?
-    cd work/native_lane/<lane>
+    cd evidence from a private lane (not published)
     python3 <tools/lanes>/modcell.py <module-or-row> --cfg CFG [--cfg CFG2 ...] [--all|--sample N] [--procs 4] [--out OUT.jsonl] [--skip-same] [--quiet]
 * target: row id / func name (-> its module), module name (beldo.c or beldo), or container/module.c (ambiguous names are refused).
 * scores every pin-free, non-slus row of the module (current src text) with kitlib.score_at at each cfg; reuses flag_crutch's
@@ -18,7 +18,7 @@ work unchanged once moved to tools/lanes/. modcell.py must run with cwd = a lane
     Breaking totals: 813231FC 19, 813233C8 8, 81323430 13, 81323500 13, 813236DC 36, 81323F78 24 (own 2.8.1-G0), 8132518C 14,
     81325380 9, 81325730 1, 81326C34 13, 81326D28 37, 81327710 24.
   - 2.7.2-cdk-G0: exact 29/29 (28 rows registered there + 81323F78 which is registered 2.8.1-G0 and is also exact at cdk). CONSISTENT.
-  - Row cfgs have moved since flag_crutch: func_813231FC is now registered 2.7.2-cdk-G0 (r81_fable_eqv staged it).
+  - Row cfgs have moved since flag_crutch: func_813231FC is now registered 2.7.2-cdk-G0 (a round-81 lane staged it).
 
 ## cc1caps.py - per-cell cc1 capability table
     python3 cc1caps.py                          # markdown tables + writes caps.json (next to the tool; --json PATH to move)
@@ -136,7 +136,7 @@ work unchanged once moved to tools/lanes/. modcell.py must run with cwd = a lane
 | reload_cse_noop_set_p | - | - | Y | Y | Y | Y | Y |
 | reload_cse_no_longer_dead | - | - | - | Y | Y | Y | - |
 
-## Front-end difference not visible in the symbol table (r82_fable_resid, measured with `why.py --vs-cfg`)
+## Front-end difference not visible in the symbol table (a round-82 lane, measured with `why.py --vs-cfg`)
 The cdk cc1 (cygnus-2.7.2-970404) marks EVERY sibling field of a struct that has a `volatile` member as volatile
 (`mem/s/v:HI`); FSF 2.7.2 and 2.8.1 mark only the volatile member (`mem/s:HI` for siblings) - their front-end sources
 are textually identical here, so this is a Cygnus change. A `volatile` struct member on a cdk-census row poisons the

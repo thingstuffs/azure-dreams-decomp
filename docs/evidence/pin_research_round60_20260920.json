@@ -18,9 +18,9 @@
    "pinned_rows": 1157
   }
  },
- "chain_F_sol_slices_1_3_pins": [
+ "chain_F_agent_slices_1_3_pins": [
   {
-   "lane": "r59_sol_large5",
+   "lane": "a round-59 lane",
    "rows": 15,
    "pool_at_build": 74,
    "landed": [
@@ -34,7 +34,7 @@
    ]
   },
   {
-   "lane": "r59_sol_mid4",
+   "lane": "a round-59 lane",
    "rows": 15,
    "pool_at_build": 40,
    "landed": [
@@ -62,7 +62,7 @@
    ]
   },
   {
-   "lane": "r59_sol_large6",
+   "lane": "a round-59 lane",
    "rows": 15,
    "pool_at_build": 59,
    "landed": [
@@ -90,7 +90,7 @@
    ]
   },
   {
-   "lane": "r59_sol_mid5",
+   "lane": "a round-59 lane",
    "rows": 15,
    "pool_at_build": 25,
    "landed": [
@@ -111,7 +111,7 @@
    ]
   },
   {
-   "lane": "r59_sol_large7",
+   "lane": "a round-59 lane",
    "rows": 15,
    "pool_at_build": 44,
    "landed": [
@@ -146,7 +146,7 @@
    ]
   },
   {
-   "lane": "r59_sol_mid6",
+   "lane": "a round-59 lane",
    "rows": 10,
    "pool_at_build": 10,
    "landed": [
@@ -181,7 +181,7 @@
    ]
   },
   {
-   "lane": "r59_sol_large8",
+   "lane": "a round-59 lane",
    "rows": 15,
    "pool_at_build": 29,
    "landed": [
@@ -202,7 +202,7 @@
    ]
   },
   {
-   "lane": "r59_sol_large9",
+   "lane": "a round-59 lane",
    "rows": 14,
    "pool_at_build": 14,
    "landed": [
@@ -231,7 +231,7 @@
   }
  ],
  "miss_analysis": {
-  "source": "REPORT.md of r59_sol_large5..7, mid4..5 (~60 unsolved rows)",
+  "source": "REPORT.md of r59_large5..7, mid4..5 (~60 unsolved rows)",
   "groups": [
    "function-wide register role swaps (about half; every spelling coalesces to the same RTL)",
    "named residues at listing distance 1-5 (zero copy-propagated, lui order, lui/ori vs lui/addiu page constant, move+addiu combined, prologue sw/move pair order)",
@@ -250,7 +250,7 @@
  },
  "dispatch_row": {
   "id": "town/func_8032D6E4",
-  "what": "sol's byte-exact labelled dispatch, refused for flattening the NON_MATCHING split; rewritten by hand with the port arm intact",
+  "what": "an automated agent's byte-exact labelled dispatch, refused for flattening the NON_MATCHING split; rewritten by hand with the port arm intact",
   "landed": [
    {
     "id": "town/func_8032D6E4",
@@ -559,14 +559,14 @@
   "tools/xform/t84_narrowparams.py",
   "tools/xform/t19_modpow2.py (named rounded-quotient spelling)",
   "<scratchpad>/build_pack2.py (residue screen, --dry-run)",
-  "<scratchpad>/codex59f.sh, codex59g.sh, land_r60.sh, land_r60b.sh, add_cascade.sh"
+  "<scratchpad>/agent9f.sh, agent9g.sh, land_r60.sh, land_r60b.sh, add_cascade.sh"
  ],
  "model_spend": {
-  "opus_agents": 4,
+  "agent_agents": 4,
   "tokens": "160k + 167k + 193k + 196k (agents' own reports)",
-  "codex_sol_lanes": 8
+  "agent_agent_lanes": 8
  },
  "queued": {
-  "chain_G": "sol on 4-8-pin rows by class with the screen (pools large 64 / mid 17 / far 95); a kind stops after a zero-candidate slice; log <scratchpad-9a1c6519>/codex59g.log, sentinel CODEX59G_END"
+  "chain_G": "agent B on 4-8-pin rows by class with the screen (pools large 64 / mid 17 / far 95); a kind stops after a zero-candidate slice; log <scratchpad-9a1c6519>/agent9g.log, sentinel agent9G_END"
  }
 }

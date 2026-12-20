@@ -22,7 +22,7 @@
       "foff": "0x9C5E9C",
       "vma": "0x8016b69c",
       "size": 440,
-      "evidence": "opus_place1: relinked copy -> placement; home object == copy object outside relocation fields, relocation map derived by tools/tu/copy_place.py derive; window gate MATCH"
+      "evidence": "placement: relinked copy -> placement; home object == copy object outside relocation fields, relocation map derived by tools/tu/copy_place.py derive; window gate MATCH"
     },
     {
       "row": "dungeon/func_809A6054",
@@ -59,7 +59,7 @@
         "0x800C7930": "0x800C7930",
         "0x80175E70": "0x8016FE70"
       },
-      "evidence": "LL4: current home/copy object shape and complete rebound byte equality; canonical address bindings; destination window proof required; opus_place1 view_merge: moved from dungeon/region_9c6054_9ca57c (same load delta) so the merged file's members share one view"
+      "evidence": "LL4: current home/copy object shape and complete rebound byte equality; canonical address bindings; destination window proof required; placement view_merge: moved from dungeon/region_9c6054_9ca57c (same load delta) so the merged file's members share one view"
     },
     {
       "row": "dungeon/func_809A6B58",
@@ -75,7 +75,7 @@
         "0x8009A350": "0x8009A350",
         "0x80175EA8": "0x8016FEA8"
       },
-      "evidence": "LL4: current home/copy object shape and complete rebound byte equality; canonical address bindings; destination window proof required; opus_place1 view_merge: moved from dungeon/region_9c6054_9ca57c (same load delta) so the merged file's members share one view"
+      "evidence": "LL4: current home/copy object shape and complete rebound byte equality; canonical address bindings; destination window proof required; placement view_merge: moved from dungeon/region_9c6054_9ca57c (same load delta) so the merged file's members share one view"
     },
     {
       "row": "dungeon/func_809A6C80",
@@ -216,7 +216,7 @@
         "0x800ABDBC": "0x800AC480",
         "0x800B2A60": "0x8016B0EC"
       },
-      "evidence": "opus_place1: re-homed from relinked copy dungeon/func_800ADA84 onto dungeon/func_800AD94C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
+      "evidence": "placement: re-homed from relinked copy dungeon/func_800ADA84 onto dungeon/func_800AD94C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
     {
       "row": "dungeon/func_809A8ED8",
@@ -229,7 +229,7 @@
         "0x800ABDBC": "0x800AC5C8",
         "0x800B2A60": "0x8016B0EC"
       },
-      "evidence": "opus_place1: re-homed from relinked copy dungeon/func_800ADABC onto dungeon/func_800AD94C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
+      "evidence": "placement: re-homed from relinked copy dungeon/func_800ADABC onto dungeon/func_800AD94C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
     {
       "row": "dungeon/func_809A8F48",
@@ -242,7 +242,7 @@
         "0x800ABDBC": "0x800ACE34",
         "0x800B2A60": "0x8016B0EC"
       },
-      "evidence": "opus_place1: re-homed from relinked copy dungeon/func_800ADAF4 onto dungeon/func_800AD94C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
+      "evidence": "placement: re-homed from relinked copy dungeon/func_800ADAF4 onto dungeon/func_800AD94C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
     {
       "row": "dungeon/func_809A8F80",
@@ -284,7 +284,7 @@
         "0x801750E4": "0x8016F0E4",
         "0x801C9E40": "0x801C9E40"
       },
-      "evidence": "LL4: current home/copy object shape and complete rebound byte equality; canonical address bindings; destination window proof required; opus_place1 view_merge: moved from dungeon/region_9c6054_9ca57c (same load delta) so the merged file's members share one view"
+      "evidence": "LL4: current home/copy object shape and complete rebound byte equality; canonical address bindings; destination window proof required; placement view_merge: moved from dungeon/region_9c6054_9ca57c (same load delta) so the merged file's members share one view"
     },
     {
       "row": "dungeon/func_809A95A0",

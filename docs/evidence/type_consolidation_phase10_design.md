@@ -1,6 +1,6 @@
 # r78 type consolidation phase 10 - design
 
-Model: claude-opus-5-5[1m].  Lane: work/native_lane/r78_types_p10.  Nothing under src/, include/, config/, tools/ or ledger/
+Agent run.  Lane: evidence from a private lane (not published)  Nothing under src/, include/, config/, tools/ or ledger/
 was edited; apply10.sh lands everything (payload10/: include/shared/game_work.h + include/shared/dir_step.h updates,
 names_add10.tsv; cand10/MANIFEST.tsv: 327 rows).  Re-derive from the current src/:
 `python3 tools/build10.py && python3 tools/manifest10.py` (build10 composes every stage per row and check()s it).
@@ -61,7 +61,7 @@ scalar) keeps it.
   the live include) - these form the 40-row sample.
 - `hdr` 101: the src spells a renamed GameWork member; must land with the header update (refused if busy/stale).
 - `post` 70: need the new headers (gameWork.map / buttons / dirSpriteFlag spellings) but their old src still compiles
-  after the update; full run only, skipped when busy/stale (dungeon/func_80A473B8 is busy in r78_astra_b11 today).
+  after the update; full run only, skipped when busy/stale (dungeon/func_80A473B8 is busy in a round-78 lane today).
 - The 3 rows whose only gain would be `((V *)&gameWork.map)->m` with their local view kept (func_80284BEC,
   func_8028A5D8, func_807AEF8C) are NOT in the manifest: less readable than their own D_8008333C declaration.
 

@@ -91,7 +91,7 @@ flock build_ovl/work/land.lock \
     entry_words render_words owned_80035484 owned_80038A10 \
     owned_80044698 owned_800448BC owned_8004713C owned_80047338 \
     owned_80047468 state_defaults slot_transition slot_transition_secondary \
-    --output work/native_lane/gp_ownership_wave/recheck.json
+    --output evidence from a private lane (not published)
 ```
 
 This builds a fresh private SLUS view and checks the live manifest/recipe/source.

@@ -40,7 +40,7 @@
       "foff_end": "0xB0F904",
       "delta": "0x7F661800",
       "base_confidence": "proven",
-      "proof": "static per-floor image base proof 2026-08-23 (docs/port_handback_20260822/dungeon_base_proofs/proofs.json, Evidence A/B) + gate window dungeon_deep_b0f73c_truebase_80170f3c re-gated MATCH at this base (381/381) + byte-exact recompile at this base of func_80AEF73C (work/codex_wave/dungeon_lane_20260823, tools/aligned_score oracle via work/g3/overlay_func_compare.py)"
+      "proof": "static per-floor image base proof 2026-08-23 (docs/port_handback_20260822/dungeon_base_proofs/proofs.json, Evidence A/B) + gate window dungeon_deep_b0f73c_truebase_80170f3c re-gated MATCH at this base (381/381) + byte-exact recompile at this base of func_80AEF73C (working data dungeon_lane_20260823 (not published), tools/aligned_score oracle via work/g3/overlay_func_compare.py)"
     }
   ],
   "basis": "Complete twelve-sector load extent follows directly from verified retail loader arithmetic. Existing proven byte recompiles within this bank independently agree on the same delta. Coverage extends to external data without asserting native ownership of that data.",

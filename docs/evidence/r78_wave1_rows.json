@@ -1,245 +1,245 @@
 {
- "r78_opus_w1": [
+ "r78_agent_w1": [
   "dungeon/func_80099038",
   "dungeon/func_80BE5084",
   "slus/w_8004DE88",
   "slus/w_800589B8",
   "dungeon/func_800B8C00"
  ],
- "r78_opus_w2": [
+ "r78_agent_w2": [
   "dungeon/func_808CB16C",
   "dungeon/func_81844F2C",
   "town/func_8046C048",
   "town/func_8009DB64",
   "dungeon/func_80BA9094"
  ],
- "r78_sol6_h10": [
+ "r78_agent_h10": [
   "dungeon/func_800AC3B0",
   "dungeon/func_800D1A48",
   "dungeon/func_80092B48",
   "dungeon/func_80C412B4",
   "dungeon/func_80E8D490"
  ],
- "r78_agy_g1": [
+ "r78_agent_g1": [
   "dungeon/func_810ADDF4",
   "town/func_8009CCBC",
   "slus/w_80042560",
   "town/func_8046FF64",
   "dungeon/func_8194D1E4"
  ],
- "r78_luna6_red1": [
+ "r78_agent_red1": [
   "dungeon/func_818694D4",
   "dungeon/func_8008A31C",
   "dungeon/func_80FC9000",
   "dungeon/func_81898EBC",
   "dungeon/func_80BC1528"
  ],
- "r78_opus_c1": [
+ "r78_agent_c1": [
   "dungeon/func_80BE5084"
  ],
- "r78_opus_c2": [
+ "r78_agent_c2": [
   "dungeon/func_80099038",
   "town/func_8046C048",
   "dungeon/func_81844F2C"
  ],
- "r78_opus_c3": [
+ "r78_agent_c3": [
   "dungeon/func_800C9858",
   "dungeon/func_81912154"
  ],
- "r78_agy_g2": [
+ "r78_agent_g2": [
   "slus/w_8004425C",
   "slus/w_80053CFC",
   "town/func_8032BD34",
   "slus/w_80047FF4",
   "dungeon/func_818C29D4"
  ],
- "r78_opus_c4": [
+ "r78_agent_c4": [
   "slus/w_80047FF4",
   "slus/w_80053CFC",
   "dungeon/func_81844F2C",
   "dungeon/func_80099038"
  ],
- "r78_opus_c5": [
+ "r78_agent_c5": [
   "dungeon/func_80F90E88",
   "dungeon/func_800969CC"
  ],
- "r78_opus_c6": [
+ "r78_agent_c6": [
   "dungeon/func_800BFE94",
   "dungeon/func_8187A9A8"
  ],
- "r78_sol6_fresh1": [
+ "r78_agent_fresh1": [
   "dungeon/func_80092B48",
   "dungeon/func_800AC3B0",
   "dungeon/func_80E8D490"
  ],
- "r78_astra_f0": [
+ "r78_agent_f0": [
   "dungeon/func_80BE5084"
  ],
- "r78_luna6_red2": [
+ "r78_agent_red2": [
   "dungeon/func_818694D4",
   "dungeon/func_8008A31C",
   "dungeon/func_80FC9000",
   "dungeon/func_81898EBC",
   "dungeon/func_80BC1528"
  ],
- "r78_opus_reg8": [
+ "r78_agent_reg8": [
   "slus/w_800500B4",
   "town/func_8095563C",
   "dungeon/func_800C92E4",
   "dungeon/func_800CB068",
   "slus/w_80041588"
  ],
- "r78_opus_c7": [
+ "r78_agent_c7": [
   "dungeon/func_818AAE60",
   "dungeon/func_8197C800"
  ],
- "r78_opus_c8": [
+ "r78_agent_c8": [
   "dungeon/func_818E6800",
   "dungeon/func_80284BEC"
  ],
- "r78_opus_sp1": [
+ "r78_agent_sp1": [
   "dungeon/func_818BDEBC",
   "dungeon/func_80FB4C24",
   "slus/w_8005EDA0",
   "dungeon/func_800AA49C",
   "dungeon/func_81331C88"
  ],
- "r78_opus_sp2": [
+ "r78_agent_sp2": [
   "slus/w_80046C20",
   "town/func_8033077C",
   "dungeon/func_81084D04",
   "dungeon/func_8187B1F4",
   "slus/w_8005BBFC"
  ],
- "r78_sol6_sp3": [
+ "r78_agent_sp3": [
   "dungeon/func_80DE48EC",
   "dungeon/func_819BF9F4",
   "dungeon/func_800B2D84",
   "dungeon/func_8180E534",
   "dungeon/func_80097F94"
  ],
- "r78_luna6_sp4": [
+ "r78_agent_sp4": [
   "dungeon/func_81904990",
   "dungeon/func_81811F54",
   "dungeon/func_8195AB84",
   "dungeon/func_800C21D0",
   "dungeon/func_800AF51C"
  ],
- "r78_agy_sp5": [
+ "r78_agent_sp5": [
   "dungeon/func_81911BF4",
   "dungeon/func_81330C74",
   "town/func_800C738C",
   "dungeon/func_800CB9CC",
   "dungeon/func_80098144"
  ],
- "r78_opus_c9": [
+ "r78_agent_c9": [
   "dungeon/func_80F5F040",
   "dungeon/func_800C3928"
  ],
- "r78_opus_sp6": [
+ "r78_agent_sp6": [
   "dungeon/func_819613A8",
   "town/func_8080E59C",
   "slus/w_8004F330",
   "dungeon/func_8008F228",
   "dungeon/func_80097C50"
  ],
- "r78_agy_sp7": [
+ "r78_agent_sp7": [
   "dungeon/func_80E3B96C",
   "dungeon/func_8028A328",
   "dungeon/func_8187B9E8",
   "dungeon/func_80084340",
   "slus/w_80049F68"
  ],
- "r78_opus_c10": [
+ "r78_agent_c10": [
   "dungeon/func_800AA49C",
   "dungeon/func_818BDEBC",
   "slus/w_80046C20",
   "town/func_8033077C"
  ],
- "r78_opus_c11": [
+ "r78_agent_c11": [
   "dungeon/func_81337998",
   "dungeon/func_81254460",
   "town/func_800B998C",
   "dungeon/func_80094DE0"
  ],
- "r78_opus_sp8": [
+ "r78_agent_sp8": [
   "slus/w_80042710",
   "dungeon/func_80098378",
   "town/func_800B9CC8",
   "dungeon/func_818C3B90",
   "dungeon/func_800C1C20"
  ],
- "r78_luna56_sp4b": [
+ "r78_agent_sp4b": [
   "dungeon/func_81904990",
   "dungeon/func_81811F54",
   "dungeon/func_8195AB84",
   "dungeon/func_800C21D0",
   "dungeon/func_800AF51C"
  ],
- "r78_agy_g3": [
+ "r78_agent_g3": [
   "slus/w_8003DE58",
   "slus/konami_runtime_w_8003BAF8",
   "town/func_800C2284",
   "dungeon/func_800A2FBC",
   "town/func_800B8934"
  ],
- "r78_opus_c12": [
+ "r78_agent_c12": [
   "dungeon/func_800C9858",
   "dungeon/func_81912154"
  ],
- "r78_opus_sp9": [
+ "r78_agent_sp9": [
   "town/func_8081FF68",
   "dungeon/func_800957B8",
   "dungeon/func_8009BEB8",
   "dungeon/func_800A172C"
  ],
- "r78_opus_sp10": [
+ "r78_agent_sp10": [
   "town/func_800ABBF8",
   "dungeon/func_800CA184"
  ],
- "r78_opus_w3": [
+ "r78_agent_w3": [
   "dungeon/func_818FA12C",
   "dungeon/func_80FED000",
   "dungeon/func_81887004",
   "town/func_800B51B8",
   "slus/w_80040CBC"
  ],
- "r78_opus_w4": [
+ "r78_agent_w4": [
   "dungeon/func_80977248",
   "dungeon/func_800BA09C",
   "dungeon/func_80D3BFD0",
   "town/func_8009CC44",
   "slus/w_80051228"
  ],
- "r78_opus_sp11": [
+ "r78_agent_sp11": [
   "dungeon/func_800A1AD4",
   "dungeon/func_80D150D0"
  ],
- "r78_astra_sp12": [
+ "r78_agent_sp12": [
   "dungeon/func_818B6AFC",
   "dungeon/func_818B1664",
   "dungeon/func_818B7F38"
  ],
- "r78_astra_sp13": [
+ "r78_agent_sp13": [
   "dungeon/func_8185CFD4",
   "dungeon/func_81809A0C",
   "town/func_809548E4"
  ],
- "r78_opus_w5": [
+ "r78_agent_w5": [
   "dungeon/func_81905C08",
   "dungeon/func_80D3CBF8",
   "dungeon/func_800B39E4",
   "town/func_8009D728",
   "slus/w_800599B0"
  ],
- "r78_opus_w6": [
+ "r78_agent_w6": [
   "dungeon/func_813296A0",
   "dungeon/func_8099F294",
   "dungeon/func_8132B8AC",
   "town/func_800994DC",
   "slus/w_80057D20"
  ],
- "r78_sol6_xjump": [
+ "r78_agent_xjump": [
   "town/func_80097340",
   "town/func_800BBD9C",
   "town/func_800BEA7C",
@@ -286,136 +286,136 @@
   "dungeon/func_819AE2AC",
   "dungeon/func_819C0C18"
  ],
- "r78_opus_c13": [
+ "r78_agent_c13": [
   "dungeon/func_800A1AD4"
  ],
- "r78_opus_c14": [
+ "r78_agent_c14": [
   "dungeon/func_800AA49C"
  ],
- "r78_opus_c15": [
+ "r78_agent_c15": [
   "dungeon/func_80F5F040",
   "dungeon/func_80094DE0",
   "dungeon/func_81905C08"
  ],
- "r78_astra_n1": [
+ "r78_agent_n1": [
   "dungeon/func_80098378",
   "dungeon/func_8132B8AC",
   "dungeon/func_8099F294"
  ],
- "r78_astra_n2": [
+ "r78_agent_n2": [
   "dungeon/func_800BFE94",
   "dungeon/func_8187A9A8",
   "dungeon/func_818C3B90"
  ],
- "r78_opus_c16": [
+ "r78_agent_c16": [
   "dungeon/func_81254460",
   "dungeon/func_800957B8",
   "dungeon/func_80E3B96C",
   "town/func_800B8934",
   "dungeon/func_81811F54"
  ],
- "r78_opus_c17": [
+ "r78_agent_c17": [
   "dungeon/func_813231FC",
   "dungeon/func_8197D468",
   "dungeon/func_818F34E4",
   "dungeon/func_8009B434",
   "dungeon/func_8008DCFC"
  ],
- "r78_opus_b1": [
+ "r78_agent_b1": [
   "town/func_8081822C",
   "dungeon/func_800AA854"
  ],
- "r78_opus_b2": [
+ "r78_agent_b2": [
   "dungeon/func_818571BC",
   "dungeon/func_819835AC"
  ],
- "r78_astra_b3": [
+ "r78_agent_b3": [
   "dungeon/func_8181B3E8",
   "dungeon/func_80C96F24"
  ],
- "r78_opus_c18": [
+ "r78_agent_c18": [
   "dungeon/func_818571BC"
  ],
- "r78_opus_c19": [
+ "r78_agent_c19": [
   "dungeon/func_80921B2C",
   "dungeon/func_800A6018",
   "dungeon/func_8009BEB8",
   "town/func_8009CC44",
   "dungeon/func_80DE48EC"
  ],
- "r78_opus_rx1": [
+ "r78_agent_rx1": [
   "dungeon/func_80921B2C",
   "dungeon/func_800A6018",
   "dungeon/func_80DE48EC"
  ],
- "r78_astra_b4": [
+ "r78_agent_b4": [
   "slus/w_80059814",
   "dungeon/func_81324774"
  ],
- "r78_astra_b5": [
+ "r78_agent_b5": [
   "dungeon/func_80CC085C",
   "slus/w_80045CC4"
  ],
- "r78_opus_w7": [
+ "r78_agent_w7": [
   "dungeon/func_800B4204",
   "dungeon/func_8028C354",
   "dungeon/func_810AFA04",
   "town/func_800A9E84",
   "slus/w_80054B08"
  ],
- "r78_agy_g4": [
+ "r78_agent_g4": [
   "slus/w_800402F4",
   "dungeon/func_800C2070",
   "town/func_8096AE44",
   "dungeon/func_80E65598",
   "dungeon/func_80DE365C"
  ],
- "r78_opus_w8": [
+ "r78_agent_w8": [
   "dungeon/func_800BB400",
   "dungeon/func_80289BD4",
   "dungeon/func_81977230",
   "town/func_808151F8",
   "slus/w_80048B8C"
  ],
- "r78_opus_w9": [
+ "r78_agent_w9": [
   "dungeon/func_80B46E18",
   "dungeon/func_8184AF90",
   "dungeon/func_80B467DC",
   "town/func_800A7E6C",
   "slus/w_80047054"
  ],
- "r78_astra_b6": [
+ "r78_agent_b6": [
   "town/func_800AED64",
   "slus/w_8004C36C"
  ],
- "r78_astra_b7": [
+ "r78_agent_b7": [
   "slus/w_8003CCB0",
   "dungeon/func_8132A210"
  ],
- "r78_opus_w10": [
+ "r78_agent_w10": [
   "dungeon/func_80BAF094",
   "dungeon/func_80093598",
   "dungeon/func_81845068",
   "town/func_800CA590",
   "slus/w_80053858"
  ],
- "r78_astra_b8": [
+ "r78_agent_b8": [
   "dungeon/func_8133A7A8",
   "slus/w_800463EC"
  ],
- "r78_astra_b9": [
+ "r78_agent_b9": [
   "dungeon/func_819602D8",
   "slus/w_8003D0F0"
  ],
- "r78_astra_b10": [
+ "r78_agent_b10": [
   "dungeon/func_8009E0EC",
   "slus/w_80052144"
  ],
- "r78_astra_b11": [
+ "r78_agent_b11": [
   "dungeon/func_80A473B8",
   "slus/w_80044D24"
  ],
- "r78_opus_w11": [
+ "r78_agent_w11": [
   "dungeon/func_800A21EC",
   "dungeon/func_80A4707C",
   "dungeon/func_800C7F80",

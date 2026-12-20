@@ -184,7 +184,7 @@ _DECL_RE = re.compile(r"^(?:register\s+)?(?:(?:const|unsigned|signed|struct|unio
 
 def _arm_lockstep_decls(new, cur):
     """LOCKSTEP EDIT (owner ruling 2026-09-22: NON_MATCHING arms are edited in lockstep with the compiled
-    arm).  r77_opus_m7, dungeon/func_8008A31C: removing a `$18` pin dropped `final_anim` from both arms and
+    arm).  a round-77 lane, dungeon/func_8008A31C: removing a `$18` pin dropped `final_anim` from both arms and
     rewrote `anim_table = D_800DD0B8;` identically in a port arm that was a verbatim copy of its matching
     arm.  Allowed only when no `#if 0` text changed and every port-arm line change is mirrored: each
     added port line was also added to the matching arm, and each removed port line was either also

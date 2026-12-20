@@ -91,7 +91,7 @@ _sig('printf', 's32', 'const char *, ...')
 _sig('puts', 's32', 'const char *')
 _sig('FlushCache', 'void', 'void')
 _sig('InitHeap', 'void', 'void *, u32')
-# opus_libnames1: kernel/BIOS entry points and the remaining library calls the game makes (documented Psy-Q
+# an automated lane: kernel/BIOS entry points and the remaining library calls the game makes (documented Psy-Q
 # ABI in the game's scalar aliases; `long` -> s32, record pointers opaque).  B0/A0 table stubs and syscalls
 # are listed in docs/SIGNATURE_SOLVER.md (library prototypes).
 _sig('OpenEvent', 's32', 'u32, s32, s32, s32 (*)()')

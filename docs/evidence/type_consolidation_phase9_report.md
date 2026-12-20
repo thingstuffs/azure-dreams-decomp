@@ -1,18 +1,18 @@
 # r78 type consolidation phase 9 - report
 
-Model: claude-opus-5-5[1m].  Deliverable: apply9.sh + payload9/ (UPDATES.tsv: include/globals.h updated,
+Agent run.  Deliverable: apply9.sh + payload9/ (UPDATES.tsv: include/globals.h updated,
 include/shared/sound_volume.h NEW; names_add9.tsv: volumeScale -> D_80084808) + cand9/MANIFEST.tsv (207 rows: 202
 `opt`, 4 `opt,rebaseline`, 1 `hdr`) + sample9_rows.txt (40 opt rows: dungeon 22, slus 11, town 5, main 2 - includes
 every task-1 SLUS row, so the 4 rebaseline rows are exercised by the sample).
-`bash work/native_lane/r78_types_p9/apply9.sh --dry-run` -> 207 to land, 0 skipped; with `--no-hdr --rows
-work/native_lane/r78_types_p9/sample9_rows.txt` -> 40, 0 skipped.
+`bash evidence from a private lane (not published) --dry-run` -> 207 to land, 0 skipped; with `--no-hdr --rows
+evidence from a private lane (not published) -> 40, 0 skipped.
 
 Run order (from the repo root; the script takes build_ovl/work/land.lock itself):
-1. `bash work/native_lane/r78_types_p9/apply9.sh --no-hdr --rows work/native_lane/r78_types_p9/sample9_rows.txt`
+1. `bash evidence from a private lane (not published) --no-hdr --rows evidence from a private lane (not published)
    (NEW header + names row + 40 opt rows; verifies the landed rows, gate_all, SLUS SHA-1, --rebaseline-slus x4).
-2. `VERIFY_WORKERS=16 bash work/native_lane/r78_types_p9/apply9.sh` (globals.h update + slus/code + the other opt
+2. `VERIFY_WORKERS=16 bash evidence from a private lane (not published) (globals.h update + slus/code + the other opt
    rows; verify.py on EVERY row ~11 min, gate_all, SLUS SHA-1).  Resumable (landed rows are skipped).
-A stale or busy opt row is skipped (re-derive: `cd work/native_lane/r78_types_p9 && python3 tools/build9.py &&
+A stale or busy opt row is skipped (re-derive: `cd evidence from a private lane (not published) && python3 tools/build9.py &&
 python3 tools/check9.py && python3 tools/manifest9.py`); a stale/busy slus/code, or any src row that still uses
 D_80084808 through globals.h, refuses the full run.
 
@@ -37,4 +37,4 @@ Root cause: the unsized `volumeScale[]` (landed with the sample) mis-assembles s
 (88,082 words).  Not a verify.py or resync problem.  apply9.sh now also updates include/shared/sound_volume.h to
 `short volumeScale[8]` in the full run (retail: any size > 8 bytes; [5]/[8] MATCH, [4]/[] do not).  Proven in scratch
 SlusView copies: complete post-apply SLUS state calibrates MATCH (words_diff 0); the 7 landed w_ rows stay verify-exact.
-Dry run: 167 to land, 40 already landed, 0 skipped.  Run: `VERIFY_WORKERS=16 bash work/native_lane/r78_types_p9/apply9.sh`.
+Dry run: 167 to land, 40 already landed, 0 skipped.  Run: `VERIFY_WORKERS=16 bash evidence from a private lane (not published).

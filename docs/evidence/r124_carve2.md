@@ -1,4 +1,4 @@
-# r124 opus_carve2: Manoeva factory and held carve regions
+# round 124 an automated lane: Manoeva factory and held carve regions
 
 ## Manoeva factory (`spawn_manoeva`, DUNGEON +E570B4 and four bank copies)
 

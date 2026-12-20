@@ -1,6 +1,6 @@
-# r121_rem_opus: 36 remnant rows closed as exact C (3,124 B)
+# round 121 remnant escalation: 36 remnant rows closed as exact C (3,124 B)
 
-Lane r121_rem_opus (Opus escalation after r121_remnants continuation 5). It closes
+Lane round 121 remnant escalation (escalation after round 121 remnants census continuation 5). It closes
 36 queue pieces from `continue5_next.tsv`. Each is a complete function, registered as
 a new row at its module's recipe, byte-exact under `lab.py baseline --score`, and
 MATCH in every covering production window (18 windows). There are no pins, asm,
@@ -16,7 +16,7 @@ volatile, fake dependencies or masks.
 ## A. The monster-bank floor wrappers are stale-link copies
 
 Each of the seven stale monster-bank windows (file 0x129B060 + k*0x6000, k = 0..6;
-r121_hardholds found their +0x1348 engine shift) is a word-for-word relink of the
+a round-121 lane found their +0x1348 engine shift) is a word-for-word relink of the
 **current-link bank 0x2A000 bytes earlier**. Examples are 0x129B060 against 0x1271060
 and 0x12BF060 against 0x1295060. All 3,467 words were compared per pair. 3,052 to
 3,064 words are identical. Every differing word is a relocated field:
@@ -51,7 +51,7 @@ whole-bank route.
 
 ## B. func_800255D0: the message-cursor idiom
 
-The v8 reconstruction (r121_remnants continuation 5) differed only at the
+The v8 reconstruction (round 121 remnants census continuation 5) differed only at the
 return-copy pair at 0x80025A78/0x80025A80. Retail has `move a1,v0 ; jal 99734 ;
 move s0,a1`, and v8 produced `move s0,v0 ; jal ; move a1,s0`. Twelve spellings
 with one buffer variable all collapse to the same listing. CSE keeps the
@@ -94,9 +94,9 @@ The 488 retail bytes at DUNGEON 0x1954F40 equal TOWN file 0x42894 word for word.
 That is the matched row func_800BFFF4 (`src/town/func_800C2894.c`): its calls are
 to resident MAIN functions, it uses gameWork, and it has no absolute local jumps.
 The same source, renamed, is exact. The row lies in the selector-49 read
-(r103_1954800_loader49: 12 sectors from 0x1954800 to 0x80024000). A new rowbase
-region r121o_1954F40_loader49 and window dungeon_r121o_1954F40_true_80024740 cover
-it. The prior lane's best candidate, an ObjectNodeHeader variant with 3 subs, was
+(a round-103 lane: 12 sectors from 0x1954800 to 0x80024000). A new rowbase
+region a round-121 lane and window dungeon_r121o_1954F40_true_80024740 cover
+it. The earlier run's best candidate, an ObjectNodeHeader variant with 3 subs, was
 the wrong source family.
 
 ## D. Town "transitive-import-contract" pieces: stale copies of a matched module

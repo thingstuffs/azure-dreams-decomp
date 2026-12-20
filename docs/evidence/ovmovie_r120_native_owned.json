@@ -83,7 +83,7 @@
     "production_window": "MATCH",
     "live_modules_really_certified": 37,
     "affected_production_windows": 172,
-    "evidence": "work/native_lane/r120_ovm/evidence/final_combined_proof.json",
-    "final_tools": "work/native_lane/r120_ovm/delivery/final/sources/tools"
+    "evidence": "evidence from a private lane (not published)",
+    "final_tools": "evidence from a private lane (not published)"
   }
 }

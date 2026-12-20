@@ -278,7 +278,7 @@ class Rebind(Fixture):
         return obj
 
     def test_two_references_merge_onto_one_destination(self):
-        # opus_place1: the destination keeps one table where the home kept two -> both references bind to it
+        # placement: the destination keeps one table where the home kept two -> both references bind to it
         self.pair(copy={"bindings": {"0x80174AD4": "0x8016E000", "0x80174AFC": "0x8016E000"}})
         obj = self._asm(" lui $2,%hi(D_80174AD4)\n lw $2,%lo(D_80174AD4)($2)\n"
                         " lui $3,%hi(D_80174AFC)\n lw $3,%lo(D_80174AFC)($3)\n")

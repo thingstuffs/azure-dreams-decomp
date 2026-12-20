@@ -1,6 +1,6 @@
 {
   "_evidence_source": {
-    "path": "work/native_lane/gp_order_bytes_guard_link/receipt.json",
+    "path": "evidence from a private lane (not published)",
     "sha256": "6fcb0e2c6b14addd7fc6821d1260890fc7b1f838ad88f7d2d94097d5a97b84e1"
   },
   "assembler": {
@@ -23,7 +23,7 @@
       "sha256": "ae19d8d4bdd2db9a933b1e44d70dd61be670781e441d7cb37da85250a7aed31f"
     },
     "candidate_source": {
-      "path": "work/native_lane/gp_order_bytes/guard_before_marker/candidate.c",
+      "path": "evidence from a private lane (not published)",
       "sha256": "b6faa63327ca26472cda02992d722eee347d639c75daffe7b17f4a03368da388"
     },
     "cc": {
@@ -35,11 +35,11 @@
       "sha256": "8e6d2bd3d4957a2ad1bd6cf3152f45b2ff364f17394e8c16add78f1079e34367"
     },
     "guard_cli": {
-      "path": "work/native_lane/selfinc_local_guard/candidate/maspsx.py",
+      "path": "evidence from a private lane (not published)",
       "sha256": "d3e6ec7d120abe00f963c82258dfdeb0e228774adce646177525f1dbed925caf"
     },
     "guard_package": {
-      "path": "work/native_lane/selfinc_local_guard/candidate/maspsx/__init__.py",
+      "path": "evidence from a private lane (not published)",
       "sha256": "28e45bbcf00fc90dc0645250f233b73f96ad11d06a2f8230ce533fc2fafbbfbe"
     },
     "manifest": {
@@ -47,7 +47,7 @@
       "sha256": "e9838878711d50575118b5993f5cbb9fb1facf193b3b63d338b6bca2fabf6370"
     },
     "prior_owner_source": {
-      "path": "work/native_lane/gp_order_bytes_link/gp_order_bytes_owner.c",
+      "path": "evidence from a private lane (not published)",
       "sha256": "b6faa63327ca26472cda02992d722eee347d639c75daffe7b17f4a03368da388"
     },
     "recipe": {
@@ -223,7 +223,7 @@
   "production_inputs_unchanged": true,
   "production_modules": 17,
   "routing": {
-    "assembler_command": "AZURE_MASPSX_COMPANION=work/native_lane/selfinc_local_guard/candidate/maspsx.py tools/cc.sh",
+    "assembler_command": "AZURE_MASPSX_COMPANION=evidence from a private lane (not published) tools/cc.sh",
     "logical_edges": 884,
     "logical_recipes_identical": true,
     "owner_edge": "src/gp_order_bytes_owner.c",

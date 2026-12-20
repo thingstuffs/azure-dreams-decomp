@@ -7,7 +7,7 @@ head, with GNU/maspsx and genuine ASPSX 2.79. The production windows must projec
 this module's rebuilt bytes; no module-owned byte may come from a retail segment.
 
 Both rows have genuine baseline and landed Layer-2/L3 history. The callback is
-copied unchanged from the parallel r105_sonnet_l2 landing. This package changes
+copied unchanged from the parallel a round-105 lane landing. This package changes
 only the parent's native entry representation and supplies its carrier TU.
 
 Membership confidence is strong on the enumerated evidence; all membership,

@@ -239,7 +239,7 @@ because it feeds `tool_fingerprint()` and an edit would invalidate the 6,767-row
 2. **Land the 16 natural-C candidates at `2.7.2-cdk-G0`** through `land_recipe_move.py`. They are coherence
    trades, and they retire 16 `maspsx_dependent` rows.
 3. **Route the 19 others.**
-   - C: three small Opus lanes.
+   - C: three small agent D lanes.
    - D: stay at 2.6.3/2.7.2. No fingerprint argues for cdk, and these are mixed-recipe modules unless the owner
      rules "one compiler per TU" applies.
    - E: the post-970404 codegen group.

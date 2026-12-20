@@ -1,4 +1,4 @@
-# r121_rem_opus bounded C window: the selector bank entry function at 0x800255D0.
+# r121 remnant escalation bounded C window: the selector bank entry function at 0x800255D0.
 # BASE PROOF: rowbase img_1942998_80024198 (delta 0x7E6E1800) ends at this file offset; the bank header
 # word at file 0x1942800 (= 0x80024000 at this delta) is the entry pointer 0x800255D0 = this function,
 # and its 5-entry switch table at 0x80024058 (file 0x1942858) lands on 5 case labels inside this

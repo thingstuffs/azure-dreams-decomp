@@ -32,7 +32,7 @@ is `e6bfbb95ff6676899e077481221d73ddd4d3bf52`. All 884 logical rows remain, with
 ```sh
 flock build_ovl/work/land.lock \
   python3 tools/fidelity/prove_slus_ownership.py gp_shared_81510 \
-    --output work/native_lane/gp_81510_integration/recheck.json
+    --output evidence from a private lane (not published)
 ```
 
 The separate registered-cell check also passes both rows with zero masks and
@@ -43,7 +43,7 @@ Its [compact receipt](gp_shared_state_81510_cell_retail.jsonl) records each resu
 ```sh
 python3 tools/fidelity/cell_retail_check.py \
   --rows slus/w_80045340,slus/w_800453E0 --registered --workers 2 \
-  --out work/native_lane/gp_81510_integration/cell_retail.jsonl
+  --out evidence from a private lane (not published)
 ```
 
 This proves present storage and code reconstruction, not original source-file

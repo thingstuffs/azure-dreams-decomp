@@ -51,7 +51,7 @@
         "0x80173CCC": "0x801642F0",
         "0x80173CD4": "0x801642F8"
       },
-      "evidence": "opus_place1: re-homed from relinked copy dungeon/func_80CBD720 onto dungeon/func_809C9654; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
+      "evidence": "placement: re-homed from relinked copy dungeon/func_80CBD720 onto dungeon/func_809C9654; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
     {
       "row": "dungeon/func_80CCFC68",
@@ -302,7 +302,7 @@
         "0x80170F20": "0x80161B98",
         "0x801762C0": "0x80164320"
       },
-      "evidence": "opus_place1: re-homed from relinked copy dungeon/func_80CC1C80 onto dungeon/func_80CBEF98; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
+      "evidence": "placement: re-homed from relinked copy dungeon/func_80CC1C80 onto dungeon/func_80CBEF98; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
     {
       "row": "dungeon/func_80CD40F8",
@@ -353,7 +353,7 @@
         "0x80176348": "0x80164348",
         "0x80175e14": "0x80163e14"
       },
-      "evidence": "docs/evidence/r121w_s2_receipts.json#dungeon/func_80CD466C; opus_place1 view_merge: moved from dungeon/s2_xfer_dungeon_CEF2E0 (same load delta) so the merged file's members share one view"
+      "evidence": "docs/evidence/r121w_s2_receipts.json#dungeon/func_80CD466C; placement view_merge: moved from dungeon/s2_xfer_dungeon_CEF2E0 (same load delta) so the merged file's members share one view"
     }
   ],
   "symbols": {

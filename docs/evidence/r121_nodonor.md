@@ -1,6 +1,6 @@
 # r121_nodonor evidence: no-donor decompilation rows
 
-Lane r121_nodonor (Opus), base c5a0a9c (B3 content). 294 new exact C rows / 69328 bytes, all TOWN. Receipt: `docs/evidence/r121_nodonor.receipt.json`.
+Lane r121_nodonor (agent D), base c5a0a9c (B3 content). 294 new exact C rows / 69328 bytes, all TOWN. Receipt: `docs/evidence/r121_nodonor.receipt.json`.
 
 Every row: raw/ = genuine spimdisasm singleFileDisasm -> m2c (rev 708d2d2) first pass (commands and sha in the receipt), src/ = hand C,
 scored exact (tools/verify.verify_overlay, total 0) at the recipe in the split record, production window gate MATCH with the row compiled
@@ -26,7 +26,7 @@ as a C segment. No inline asm, volatile, NON_MATCHING, pragma, goto or m2c lefto
 - Devkit images: 2.6.3 / 2.6.3-G0 / 2.7.2-G0 as the neighbouring rows. Four rows carry the per-row as-flag `--aspsx-version=2.40`
   (retail `ori rX,$zero,K` li expansion; config/overlays/town.as_flags.jsonl): each is exact with the dial and differs only at the li
   words without it; tools/fidelity/aspsx_diff.py --old-aspsx on: genuine ASPSX 2.34 exact and maspsx == retail for all four
-  (work/native_lane/r121_nodonor/evidence/aspsx/).
+  (evidence from a private lane (not published)).
 
 ## Notable source facts
 

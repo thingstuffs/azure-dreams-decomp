@@ -43,6 +43,6 @@ certificate. The existing module gate also requires one proven map containing
 the whole cohort; the two adjacent proven rowbase records do not meet that
 manifest condition. Resolve that explicitly before offering the module.
 
-Proofs and commands: r101_astra_gate/PROOF.md, evidence/callback_recovery.log,
+Proofs and commands: a round-101 lane/PROOF.md, evidence/callback_recovery.log,
 evidence/callback_window.log, scratch/held/work/recovered/1870800/ and
 scratch/callback/work/s3_splat/dungeon_native_1870800_recovered/.

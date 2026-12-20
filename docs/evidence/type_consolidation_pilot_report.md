@@ -1,6 +1,6 @@
 # r78 type-consolidation pilot - report
 
-Model: claude-opus-5-5[1m] (provider anthropic; codex.log). No edits to src/, include/, config/ or tools/, no git,
+Agent run (provider anthropic; agent.log). No edits to src/, include/, config/ or tools/, no git,
 no landers. BUSY_ROWS untouched.
 
 ## Deliverables (this directory)
@@ -99,7 +99,7 @@ About 155 tool calls, within the ~200 budget.
 
 # Phase 2 report (r78)
 
-Model: claude-opus-5-5[1m]. No edits to src/include/config/tools, no git, no landers.
+Agent run. No edits to src/include/config/tools, no git, no landers.
 - Busy rows: `BUSY_ROWS2.txt` (the 5 r78_* out rows with a fresh .base_sha). apply2.sh re-applies the one-hour
   rule at run time.
 - 9 SLUS rows in plural-compilation partitions cannot be compiled alone: code, code2, w_8003E34C, w_8003E758,
@@ -115,7 +115,7 @@ Model: claude-opus-5-5[1m]. No edits to src/include/config/tools, no git, no lan
   - Its restore also puts back any header it overwrote.
   - Dry run: `preflight: 1382 rows to land, 0 skipped`.
   - `p2_sample_rows.txt` (44 rows: every slus/main row plus 10 town and 10 dungeon) gives a smaller first gate:
-    `apply2.sh --rows work/native_lane/r78_types_pilot/p2_sample_rows.txt`.
+    `apply2.sh --rows evidence from a private lane (not published).
 - The generator: `tools/consolidate.py` + `objects/*.json` + `tools/drive3.py` (DESIGN section 7).
 - Evidence:
   - `census/g814a0.jsonl`, `census/blk2.jsonl`
@@ -166,7 +166,7 @@ Phase 2 used about 50 tool calls.
 
 # Phase 3 report (r78)
 
-Model: claude-opus-5-5[1m]. No edits to src/include/config/tools, no git, no landers. Busy rows are the 3
+Agent run. No edits to src/include/config/tools, no git, no landers. Busy rows are the 3
 listed in `BUSY_ROWS3.txt` plus the live one-hour rule in apply3.sh.
 
 ## Deliverables
@@ -179,7 +179,7 @@ listed in `BUSY_ROWS3.txt` plus the live one-hour rule in apply3.sh.
   - apply3.sh is resumable in the same way as apply2.
   - Dry run: `preflight: 1487 rows to land, 0 skipped`.
 - `p3_sample_rows.txt`: 40 rows across all five binaries (slus 6, main 6, ovmovie 1, town 12, dungeon 15),
-  covering every plan kind. Use `apply3.sh --rows work/native_lane/r78_types_pilot/p3_sample_rows.txt`.
+  covering every plan kind. Use `apply3.sh --rows evidence from a private lane (not published).
 - Tools, written back to the lane (sync into tools/consolidate/):
   - `tools/consolidate.py`: `emit_field`, `rewrite_pointers`, `rewrite_funcaddr`, struct-tag and opaque views
   - `tools/drive3.py`: the pointer fold in every plan, and the ptr-only rows
@@ -228,7 +228,7 @@ Phase 3 used about 75 tool calls.
 
 # Phase 4 report (r78)
 
-Model: claude-opus-5-5[1m]. No edits to src/include/config/tools, no git, no landers. Busy rows: `BUSY_ROWS4.txt`
+Agent run. No edits to src/include/config/tools, no git, no landers. Busy rows: `BUSY_ROWS4.txt`
 plus the live one-hour rule in apply4.sh.
 
 ## Deliverables
@@ -301,7 +301,7 @@ Phase 4 used about 45 tool calls.
 
 # Phase 5 report (r78)
 
-Model: claude-opus-5-5[1m]. No edits to src/include/config/tools, no git, no landers. Busy rows: `BUSY_ROWS5.txt`
+Agent run. No edits to src/include/config/tools, no git, no landers. Busy rows: `BUSY_ROWS5.txt`
 plus the live one-hour rule in apply5.sh.
 
 ## Deliverables

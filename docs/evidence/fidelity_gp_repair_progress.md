@@ -2,7 +2,7 @@
 
 Progress on `docs/GOAL_TOOLCHAIN_AND_MODULES.md`. The initial isolated measurements
 below precede the production activation recorded in the next section. The primary
-agent performed the assembler experiments; Sol inventoried ownership and prepared module candidates; Luna audited
+agent performed the assembler experiments; agent B inventoried ownership and prepared module candidates; agent C audited
 the separate MAIN coverage gaps.
 
 ## Resumed private proofs
@@ -102,7 +102,7 @@ clean complete-row trials are `w_800508F0` and `konami_runtime_w_80035888`, each
 with two contiguous nonzero `s32` values and no other recorded users. The third
 candidate `w_8004D614` is partial because two of four words are zero. The measured
 shared-user graph and exact asset bytes are retained in
-`work/native_lane/gp_next_cohorts/{REPORT.md,cohorts.json}`; graph components are
+evidence from a private lane (not published); graph components are
 still investigation groups, not original translation-unit claims.
 
 ## Data ownership is the implementation problem
@@ -122,7 +122,7 @@ definitions simply to recover `$gp` instructions.
 
 Durable inventories: [rows](fidelity_gp_rows.tsv), [symbols](fidelity_gp_symbols.tsv),
 and [prepared candidates](fidelity_gp_step4_candidates.tsv). Detailed report and
-reproducer: `work/native_lane/gp_ownership_inventory/{REPORT.md,inventory.py}`.
+reproducer: evidence from a private lane (not published).
 Regenerate after source/data changes; the script reads the existing build.
 
 ## Assembler experiment
@@ -176,7 +176,7 @@ experiment, and all five together yield **full-image MATCH** in an otherwise
 stock isolated SLUS. This diagnostic mixed-object build does not authorize a
 global switch. The sixth, `w_8003D92C`, needs ownership of `D_80080ABC/ABE`.
 
-Reproducers/receipts in `work/native_lane/gp_semantics/`: `slus_impact.py`,
+Reproducers/receipts in evidence from a private lane (not published): `slus_impact.py`,
 `slus_impact.json`, `slus_object_impact.json`, `compare_game.py`,
 `game_genuine.json`, `check_prepared.py`, `prepared_results.json`. Compact durable
 receipt: [fidelity_gp_repair_receipt.json](fidelity_gp_repair_receipt.json).
@@ -184,7 +184,7 @@ No dependency-ledger entries have been removed.
 
 ## Module preparation and next actions
 
-`work/native_lane/cd_control_module_pilot/cd_control.{c,h}` combines dungeon rows
+evidence from a private lane (not published) combines dungeon rows
 800B79C4/800B79F8/800B7A24, using actual symbols BD124/BD158/BD184 at CDK-G0.
 Original baselines and each symbol from the combined source score exact (13, 11,
 16 words). One module build edge, linked-overlay proof, shared `Control_CD`
@@ -270,7 +270,7 @@ SLUS SHA-1 gate also passes with all 884 TUs and the identical pinned recipe.
 All **64 focused tests** pass across module helpers, configuration, candidate
 context, canonical names, genuine comparison, recipe landing and rebaselining.
 The row database check passes. The old inactive verifier patch in
-`work/native_lane/slus_module_integration/` is superseded by the current tools.
+evidence from a private lane (not published) is superseded by the current tools.
 
 Before production activation, finish module-aware lane diagnostics and status/L4
 evidence, then install the reviewed manifest, shared header and sources together

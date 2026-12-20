@@ -41,7 +41,7 @@ receipts still describe the earlier measurements.
 ```sh
 flock build_ovl/work/land.lock \
   python3 tools/fidelity/prove_slus_ownership.py gp_split_storage \
-    --output work/native_lane/gp_split_integration/recheck.json
+    --output evidence from a private lane (not published)
 ```
 
 The original runtime directory pilot is recertified against the updated helper,

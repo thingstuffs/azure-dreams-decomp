@@ -147,7 +147,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w_tub1"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/town_shop_item_menu_selection_steps_g00604.md",

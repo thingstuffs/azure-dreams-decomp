@@ -213,7 +213,7 @@
         "0x8001976c": "0x8001d6d8",
         "0x80019f94": "0x8001df00"
       },
-      "evidence": "docs/evidence/r121w_s1.receipt.json: town/func_8046CFB0; opus_place1 view_merge: moved from town/region_3e8280_3ed488 (same load delta) so the merged file's members share one view"
+      "evidence": "docs/evidence/r121w_s1.receipt.json: town/func_8046CFB0; placement view_merge: moved from town/region_3e8280_3ed488 (same load delta) so the merged file's members share one view"
     },
     {
       "row": "town/func_803CD310",

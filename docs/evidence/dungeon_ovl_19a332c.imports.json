@@ -864,7 +864,7 @@
     }
   },
   "target_sizeof_measurement": {
-    "reviewer": "codex-r121w-certs",
+    "reviewer": "automated review",
     "scope": "declaration widths and identifier spelling only; placement review remains pending",
     "compiler": "2.7.2-cdk",
     "ccflags": [

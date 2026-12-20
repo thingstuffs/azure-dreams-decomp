@@ -2,7 +2,7 @@ Publication update: the accepted candidate has landed and passed all affected
 windows and SLUS; see [the round-43 receipt](pin_research_round43_20260917.json).
 The review below records its pre-publication state.
 
-Working paths in this review snapshot refer to `work/native_lane/r43_points36`.
+Working paths in this review snapshot refer to evidence from a private lane (not published).
 
 # `dungeon/func_819C0000` clean aggregate-copy review
 
@@ -64,4 +64,4 @@ The public definition remains `void func_80025800(void *effect_in, void *positio
 
 ## Scope
 
-All candidate, assembly, retail, and receipt files are confined to `work/native_lane/r43_points36/`. No production source, recipe, configuration, ledger, export, or build-root file was changed for this review.
+All candidate, assembly, retail, and receipt files are confined to evidence from a private lane (not published). No production source, recipe, configuration, ledger, export, or build-root file was changed for this review.

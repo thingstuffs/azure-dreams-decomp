@@ -2,20 +2,20 @@
   "schema": 2,
   "inventory_basis": {
     "source": {
-      "path": "work/native_lane/gp_cd_partition/object_split/initialized/w_8003E758.c",
+      "path": "evidence from a private lane (not published)",
       "sha256": "1d29f07f03c2648192dfaa7ed8ab49f1c060f7d92860aa2677fbc3cc80cc7c4f"
     },
     "saved_artifacts": {
       "a.o": {
-        "path": "work/native_lane/gp_cd_partition/object_split/initialized/a.o",
+        "path": "evidence from a private lane (not published)",
         "sha256": "3c19c64f5580b2bdc80172a7b400a571e27fd25f662ba5f7c48d1d6d071f4607"
       },
       "generic.o": {
-        "path": "work/native_lane/gp_cd_partition/object_split/initialized/generic.o",
+        "path": "evidence from a private lane (not published)",
         "sha256": "1b56426a94ce9f03e576fdf647edd9edfe2725199ebf4b6221519307dda57c63"
       },
       "a.s": {
-        "path": "work/native_lane/gp_cd_partition/object_split/initialized/a.s",
+        "path": "evidence from a private lane (not published)",
         "sha256": "55d2d6c3da8315440e44a9621358fde4e3e9a0fa367f5dbecf3ad4a19e372108"
       }
     },

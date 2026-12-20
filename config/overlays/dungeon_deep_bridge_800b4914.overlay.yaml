@@ -1,5 +1,5 @@
 # Persistent standalone gate for the ordinary-C func_800B4914 bridge.
-# Moved out of the gitignored work/codex_wave/next_close_wave2_800B4914_20260822/gate_persistent_800B4914.yaml
+# Moved out of the gitignored working data gate_persistent_800B4914.yaml (not published)
 # on 2026-08-22 (intake §E): a landed row's gate_config may not point into work/.
 name: dungeon_deep_bridge_800b4914
 sha1: 27f9fcc384a570a991e349b920881e7070c0e13c

@@ -29,7 +29,7 @@ set_preference -> expand -> prune -> find_reg and keeps the provenance of every 
 every find_reg call; `Replay(problem, drop_events=, drop_merges=, add=, order=)` is the counterfactual form.
 `fidelity()` checks a replay against the dumps and (optionally) against cc1's memory read under gdb
 (tools/lanes/lanekit/prefs_gdb.py).  Measured exact at every stage on 89 texts / 1,563 allocnos at 2.7.2-cdk,
-2.8.0 and 2.8.1 (r85_opus_preftool fidelity*.md).
+2.8.0 and 2.8.1 (a round-85 lane fidelity*.md).
 
 FIRST_PSEUDO_REGISTER = 76 cells only (2.7.2-cdk, 2.8.0, 2.8.1: the soft-float R3000 register file below).
 Modelled from global.c but not exercised by the validation set: DI-mode (two-register) allocnos, local-alloc

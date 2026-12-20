@@ -64,7 +64,7 @@ class ScrubTests(unittest.TestCase):
         self.assertEqual(new['decided'], 'r121 B21 types census, final pass')
         self.assertEqual(new['census_base'], '8bdcec820+EntityRec split patch')
         self.assertEqual(new['evidence'][0]['source'], 'field-role census and naming decisions (r121 TYPES landing)')
-        self.assertEqual(new['note'], 'a round-118 Opus lane tried; see candidate func_81910A9C.c (not published)')
+        self.assertEqual(new['note'], 'a round-118 lane tried; see candidate func_81910A9C.c (not published)')
         self.assertEqual(new['path'], row['path'])  # a published file keeps its name
         self.assertEqual(new['lane'], 'r121 remnants census')
         self.assertEqual(new['n'], 3)
@@ -73,11 +73,11 @@ class ScrubTests(unittest.TestCase):
 
     def test_untouched_bytes_stay(self):
         line = '{"a":"x","lane":"r95_opus_H","b":[1,2]}'  # compact JSON keeps its spelling
-        self.assertEqual(P.scrub_text(line), '{"a":"x","lane":"a round-95 Opus lane","b":[1,2]}')
+        self.assertEqual(P.scrub_text(line), '{"a":"x","lane":"a round-95 lane","b":[1,2]}')
 
     def test_phrases(self):
         self.assertEqual(P.lane_phrase('r78_types_phase9'), 'type consolidation phase 9')
-        self.assertEqual(P.lane_phrase('opus_goto4'), 'an Opus lane')
+        self.assertEqual(P.lane_phrase('opus_goto4'), 'an automated lane')
         self.assertEqual(P.lane_phrase('c181_followups3'), 'an accuracy lane')
         self.assertEqual(P.lane_phrase('batchAC140'), 'the ACCURACY 140 batch')
         self.assertEqual(P.path_phrase('work/native_' 'lane/lac_hard/REPORT.md'), 'agent report REPORT.md (not published)')

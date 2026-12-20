@@ -7,7 +7,7 @@
     "dungeon/func_800A4710"
   ],
   "at": "2026-10-20T00:38:57Z",
-  "reviewer": "codex-r121w-tu4",
+  "reviewer": "automated review",
   "fingerprint": {
     "schema": "overlay-module-scoped-v2",
     "sha256": "b8a027a524676bc3fb44ca74f665674f54a4fe94c4d66b1023205e617cba776c",

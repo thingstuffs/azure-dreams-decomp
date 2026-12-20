@@ -34,7 +34,7 @@ The large original and reconciled journals are deterministic gzip files. Read
 them with `gzip -dc`; do not recursively search decompressed journals.
 
 For reproduction, restore these scripts and artifacts at their recorded
-`work/native_lane/gp_partition_only_tools/` paths in a fresh workspace, expand
+evidence from a private lane (not published) paths in a fresh workspace, expand
 the path placeholders, decompress journals, and restore the separately archived
 transition/source-review inputs. Follow `CENSUS_EVIDENCE.md`; scripts refuse to
 overwrite the original experiment directories. Local historical compilers,

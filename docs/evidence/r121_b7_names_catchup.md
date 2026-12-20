@@ -10,5 +10,5 @@ window gate at B6 (`bf7d31466`) failed 291 of 2,826 windows. B7 repairs them mec
 | extent short by 4 or 8 B | 8 (+34 masked) | the twin calls resident functions by raw name, so the header's real prototype (for example `s16` return, which adds the sign-extension pair) no longer applies and the call compiles as implicit `int` | 37 files: the resident symbols the donor now spells by alias are re-spelled by alias in the twin (header-declared ones only; the twin's own `extern` lines and its own function names are untouched) |
 | `.rodata` of a switch table discarded at link | 8 | `config/overlays/dungeon.rowbase.jsonl`: the twins2 lane promoted whole images solved -> proven; B3's split `rest` regions kept `solved`, so the rowbase mini-link (which derives the local jump-table placement) was never used for these rows | 28 `rest` regions promoted with `tools/rowbase.py promote` (every row in each region is a twins2 row that recompiles byte-exact there) |
 
-Tools: `work/native_lane/_r120/b7/tools/` (`names_catchup.py`, `alias_catchup.py`, `fixpoint.py`, `extent_loop.py`). Report:
-`work/native_lane/_r120/b7/REPORT.md`.
+Tools: evidence from a private lane (not published) (`names_catchup.py`, `alias_catchup.py`, `fixpoint.py`, `extent_loop.py`). Report:
+evidence from a private lane (not published).

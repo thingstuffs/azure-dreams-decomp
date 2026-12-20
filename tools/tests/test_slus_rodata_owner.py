@@ -1,4 +1,4 @@
-"""Rodata owners: .rodata manifest records and GNU-as section-end padding trim (lane r80_opus_slusrodata).
+"""Rodata owners: .rodata manifest records and GNU-as section-end padding trim (a round-80 lane).
 
 Drop into tools/tests/ with the patched tools/build/{slus_modules,configure,slus_rodata_trim}.py.
 """

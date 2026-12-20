@@ -1,5 +1,5 @@
 {
-  "work_directory": "work/native_lane/gp_cd_partition/object_split",
+  "work_directory": "evidence from a private lane (not published)",
   "scripts": {
     "split_elf.py": "bfc92a9d5d6db981feb872e7159978485b447fff7eb96af060e2d4851cafcc41",
     "initialized_probe.py": "46205807298a153942e459091807f40647008a31d650dfcbd66c4fdb442f2bad",

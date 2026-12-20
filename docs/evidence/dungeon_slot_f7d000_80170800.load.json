@@ -3080,7 +3080,7 @@
         "foff_end": "0xF801B0",
         "delta": "0x7F1F3800",
         "base_confidence": "proven",
-        "proof": "j-solve sweep 2026-07-19 (decision C): unique 0x800-aligned delta with full j-consistency across 3 row(s); scoring-only until a byte-exact recompile promotes to proven | PROMOTED 2026-08-23 dungeon lane: byte-exact recompile at this base of func_80F5EA88 (true name func_801524C8, work/codex_wave/dungeon_lane_20260823); region holds no other landed row."
+        "proof": "j-solve sweep 2026-07-19 (decision C): unique 0x800-aligned delta with full j-consistency across 3 row(s); scoring-only until a byte-exact recompile promotes to proven | PROMOTED 2026-08-23 dungeon lane: byte-exact recompile at this base of func_80F5EA88 (true name func_801524C8, evidence from a private lane (not published)); region holds no other landed row."
       },
       {
         "schema": "azure-clean.rowbase.v1",

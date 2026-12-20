@@ -4,7 +4,7 @@
  "incremental_to_wave1": true,
  "windows": 33,
  "workers": 4,
- "scope": "work/native_lane/r121w_s2/touched_windows2.txt",
+ "scope": "evidence from a private lane (not published)",
  "command": {
   "cwd": ".",
   "argv": [
@@ -14,7 +14,7 @@
    "--workers",
    "4",
    "--receipts",
-   "work/native_lane/r121w_s2/evidence2/gate_receipts",
+   "evidence from a private lane (not published)",
    "--transaction",
    "r121w_s2-wave2-final",
    "--only-window",

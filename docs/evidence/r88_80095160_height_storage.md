@@ -75,7 +75,7 @@ that the pins are impossible to remove. The subset scan is on the exact
 four-pin candidate. Earlier experiments started from the five-pin source;
 any follow-up must rebase onto the landed text.
 
-Lane: `work/native_lane/r88_sol_80095160`. `REPORT_TABLE.md` records 49
+Lane: evidence from a private lane (not published). `REPORT_TABLE.md` records 49
 measured variants, including formatting repeats; `REPORT.md` contains the
 full retail register/region map. `cand/`, `out/`, the erasure table, and pass
 dumps in ignored `scratch/` preserve the candidates and measurements.

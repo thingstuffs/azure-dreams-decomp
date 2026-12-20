@@ -1,5 +1,5 @@
 {
-  "schema": "r115_opus_town.scene_loader_receipt.v1",
+  "schema": "r115_town.scene_loader_receipt.v1",
   "inputs": {
     "TOWN": "907725012d8d9e1deab18c28b62f4d304057e86a6415df605b9ffb87cfb2fe18",
     "SLUS": "ae19d8d4bdd2db9a933b1e44d70dd61be670781e441d7cb37da85250a7aed31f",
@@ -4534,7 +4534,7 @@
   },
   "targets": {},
   "selfcheck": {
-    "method": "tools/selfcheck.py (lane r115_opus_town): for candidate bases 0x80016000 +- 0x800/0x1000, count in-image jal targets landing on function entries and header entry words on entries",
+    "method": "tools/selfcheck.py (lane a round-115 lane): for candidate bases 0x80016000 +- 0x800/0x1000, count in-image jal targets landing on function entries and header entry words on entries",
     "results": {
       "651000:652800": [
         {
@@ -4867,5 +4867,5 @@
       ]
     }
   },
-  "lane": "work/native_lane/r115_opus_town (tools/receipt_audit.py, tools/selfcheck.py, tools/check_state.py)"
+  "lane": "evidence from a private lane (not published) (tools/receipt_audit.py, tools/selfcheck.py, tools/check_state.py)"
 }

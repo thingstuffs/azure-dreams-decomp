@@ -88,5 +88,5 @@ all inputs and seek the existing required owner signoff on the complete patch.
 Selective private assembly never substitutes for that global gate.
 
 Reproducers and immutable earlier candidates are under
-`work/native_lane/gp_81550_partition/`; their hashes are in
+evidence from a private lane (not published); their hashes are in
 [reproducer metadata](gp_message_mode_81550/reproducer.json).

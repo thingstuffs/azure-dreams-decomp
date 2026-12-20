@@ -1,6 +1,6 @@
 # dungeon_ovl_16b08_local placement review
 
-Reviewer: codex-r121w-certs, 2026-10-17. Scope: reviewed present build organization and its bounded interfaces; no recovered retail filename or whole-module L4/L5 claim.
+Reviewer: r121w-certs, 2026-10-17. Scope: reviewed present build organization and its bounded interfaces; no recovered retail filename or whole-module L4/L5 claim.
 
 The manifest and ledger retain all 16 logical members in ascending retail order, covering DUNGEON offsets 0x16B08..0x16FB4 without a gap (1,196 bytes). The five independently recovered routines remain separately registered. The prior F6A8 routine belongs to a different proven runtime image and stays excluded. The aggregator includes every canonical member exactly once. The existing stock CDK G0 cohort recipe is unchanged.
 

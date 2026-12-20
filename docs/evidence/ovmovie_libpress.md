@@ -6,7 +6,7 @@ func_80041508; DecDCTin / DecDCTout / MDEC_in / MDEC_reset / MDEC_out_sync famil
 (`ovmovie_libpress_storage.c`, model `separated-literal-allocations-v1`, tools/gate/overlay_native_allocations.py).
 Volatile accesses are the MDEC/DMA hardware registers. Imports: func_8005FFFC, func_8006005C, printf (SLUS).
 
-Evidence: r120_ovm REPORT.md / PROOF.md (work/native_lane/r120_ovm), docs/evidence/ovmovie_r120_*.json
+Evidence: r120_ovm REPORT.md / PROOF.md (evidence from a private lane (not published)), docs/evidence/ovmovie_r120_*.json
 (attribution, census, corpus, native text/owned, storage, g-axis genuine), membership
 docs/evidence/ovmovie_libpress.membership.json (strong, coverage complete). Landed in 3b7485c58.
 

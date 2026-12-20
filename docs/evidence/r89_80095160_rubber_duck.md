@@ -4,7 +4,7 @@
 `2.7.2-cdk-G0` recipe. **One more pin removed: 4 -> 3.**
 
 The body is `func_8009A8C0`, 736 retail bytes. Lane:
-`work/native_lane/r89_sol_80095160`. `DUCK.md` records the hypotheses before
+evidence from a private lane (not published). `DUCK.md` records the hypotheses before
 source experiments; `scratch/*_diagnostic.txt` contains the pass decisions.
 The full retail site map remains in the r88 lane's `REPORT.md`.
 

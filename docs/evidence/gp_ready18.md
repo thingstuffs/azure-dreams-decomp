@@ -76,5 +76,5 @@ source repairs, apply the proposed assembler correction to all inputs, refresh
 the dependency census and required gates, then seek the existing final owner
 signoff on that concrete patch. Pass retirement remains a separate consumer queue.
 
-Reproduce with `python3 work/native_lane/gp_ready18_combined/probe.py`.
+Reproduce with `python3 evidence from a private lane (not published).
 [Reproducer metadata](gp_ready18/reproducer.json) identifies the measured script.

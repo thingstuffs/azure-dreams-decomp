@@ -152,7 +152,7 @@
         "0x8001ace8": "0x8001a418",
         "0x8001D188": "0x8001D188"
       },
-      "evidence": "docs/evidence/r121w_s1_wave2.receipt.json: town/func_80471F9C; opus_place1 view_merge: moved from town/region_3ef1c8_3f33d0 (same load delta) so the merged file's members share one view"
+      "evidence": "docs/evidence/r121w_s1_wave2.receipt.json: town/func_80471F9C; placement view_merge: moved from town/region_3ef1c8_3f33d0 (same load delta) so the merged file's members share one view"
     },
     {
       "row": "town/func_803D1FDC",
@@ -251,7 +251,7 @@
         "0x8001D188": "0x8001D188",
         "0x8001932C": "0x8001932C"
       },
-      "evidence": "docs/evidence/r121w_s1.receipt.json: town/func_80472D04; opus_place1 view_merge: moved from town/region_3ef1c8_3f33d0 (same load delta) so the merged file's members share one view"
+      "evidence": "docs/evidence/r121w_s1.receipt.json: town/func_80472D04; placement view_merge: moved from town/region_3ef1c8_3f33d0 (same load delta) so the merged file's members share one view"
     },
     {
       "row": "town/func_803D3064",

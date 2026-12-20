@@ -12,6 +12,7 @@ ROOT=Path(__file__).resolve().parents[2]
 sys.path[:0]=[str(ROOT/'tools'),str(ROOT/'tools/gate')]
 from overlay_module_gate import build,command,CONTAINERS,affected_windows,fingerprint,load_modules,sha
 from overlay_module_evidence import certificate_reason
+from lint.ledger_public import names_model
 
 def artifact_inventory(directory):
  directory=Path(directory);result={}
@@ -106,6 +107,7 @@ def home_projection(records,key):
  return matches[0]
 
 def certify(key,root,reviewer,gate_receipts=None,transaction=None,window_workers=8):
+ if names_model(reviewer):raise ValueError('reviewer names a model or vendor; use a neutral label such as "automated review"')
  root=Path(root).absolute()
  import overlay_scoped_fingerprint as scoped
  if scoped.enabled(root):scoped.reject_environment()

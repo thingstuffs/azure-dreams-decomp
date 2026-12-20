@@ -1,6 +1,6 @@
 # minigame_dispatch.c: review for complete-TU placement
 
-Reviewed by r99_astra_mod2 on 2026-10-07. This is a supported reconstructed
+Reviewed by a round-99 lane on 2026-10-07. This is a supported reconstructed
 module grouping; the historical filename and original allocation boundaries
 remain inferred. Scope: 13 contiguous functions / 744 bytes in
 town, region `xfer_town_B000`, at the recorded CDK-G0 recipe.

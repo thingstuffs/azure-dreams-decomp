@@ -1,4 +1,4 @@
-Working paths refer to `work/native_lane/r42_snapshot140/`.
+Working paths refer to evidence from a private lane (not published).
 
 # Snapshot140 read-only semantic review
 

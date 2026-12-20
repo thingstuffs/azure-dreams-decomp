@@ -1,10 +1,10 @@
 # r78 type consolidation phase 7 - report
 
-Model: claude-opus-5-5[1m].  Deliverable: apply7.sh (+ payload7/: 3 new shared headers + include/slus/slot_transition.h
+Agent run.  Deliverable: apply7.sh (+ payload7/: 3 new shared headers + include/slus/slot_transition.h
 update, UPDATES.tsv; cand7/MANIFEST.tsv 206 rows; sample7_rows.txt 40 rows: dungeon 28, slus 11, town 1 - no main
-row references these objects).  `bash work/native_lane/r78_types_p7/apply7.sh --dry-run` -> 205 to land, 1 skipped
-as busy (dungeon/func_81324774: r78_astra_b4 out/ within the hour, free after ~12:40; func_810AFA04's window has passed).
-Run order: `bash work/native_lane/r78_types_p7/apply7.sh --rows work/native_lane/r78_types_p7/sample7_rows.txt`,
+row references these objects).  `bash evidence from a private lane (not published) --dry-run` -> 205 to land, 1 skipped
+as busy (dungeon/func_81324774: a round-78 lane out/ within the hour, free after ~12:40; func_810AFA04's window has passed).
+Run order: `bash evidence from a private lane (not published) --rows evidence from a private lane (not published),
 then the full run (resumable).  The 5 slot_transition module rows always travel with the header update (also in
 a --rows run); apply7 refuses to run if any of them is busy or stale.  No SLUS recipe / c_syms change.
 
@@ -29,7 +29,7 @@ Caveats:
 - apply7's verify set = landed rows + every includer of the new/updated headers (slot_transition.h pulls in the
   whole slot_transition module family); plural partitions slot_transition.c / _secondary.c are covered by the SLUS
   image gate.
-- If r78_opus_w7 / r78_astra_b4 land func_810AFA04 / func_81324774 first, those rows go stale: the change is one
+- If a round-78 lane / a round-78 lane land func_810AFA04 / func_81324774 first, those rows go stale: the change is one
   dropped `#include "records/Rec_D_800814A8.h"` line; Rec_D_800814A8.h stays until then.
 - game_work.h's comment still says folding S_80083178 is "the next step"; fix it at the next GameWork header update.
 - OPEN_ITEMS: #2 stays open with the new evidence (sub-type is real; owner decision on embedding); #3 closes for

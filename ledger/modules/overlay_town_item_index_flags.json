@@ -7,7 +7,7 @@
     "town/func_800A143C"
   ],
   "at": "2026-10-20T00:41:40Z",
-  "reviewer": "codex-r121w-tu4",
+  "reviewer": "automated review",
   "fingerprint": {
     "schema": "overlay-module-scoped-v2",
     "sha256": "9715e690cd7590db989838a416851432afda292b93e93d66875e40d5b9fe7df2",

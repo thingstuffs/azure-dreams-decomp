@@ -1,4 +1,4 @@
-# r121_rem_opus bounded C window: TOWN bank copy at link delta 0x7FAF8000.
+# r121 remnant escalation bounded C window: TOWN bank copy at link delta 0x7FAF8000.
 # BASE PROOF: TOWN file 0x51eb34..0x5205fc is identical, except relocated fields, to the matched module at 0x2ae254..0x2afd1c (delta 0x7FD6A800); 21 of 21 bank-local jal targets land on the mirrored function starts only at delta 0x7FAF8000. Byte-exact recompile of the rows in [0x51F2A4, 0x51F40C) at this base.
 # Do NOT add to configure.py / build.ninja; run via tools/overlay_local_gate.py --clean.
 name: town_r121o_51F2A4_true_800172A4

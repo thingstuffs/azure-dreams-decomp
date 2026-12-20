@@ -200,7 +200,7 @@
     "references_data": true
   },
   "genuine_direct": {
-    "assembly": "work/native_lane/gp_shared_8099c_routing/genuine/a.s",
+    "assembly": "evidence from a private lane (not published)",
     "assembly_sha256": "00705a6733ffe693106178457bf4975812df10e8e408d3c53aa3a9a51dd416b3",
     "version": "2.79",
     "flags": [

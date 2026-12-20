@@ -4,10 +4,10 @@ Tree: B16d (cefe76079) + link/ restored (root/ copy lacked link/; reconstructed 
 
 ## Per delivery
 1. r121w_types4 (347 files: 303 C, 44 headers, 7 new / 3 deleted): applied clean, no conflicts, no overlap with other deliveries.
-2. opus_goto (10 files, 60 gotos): clean.
-3. opus_goto2 (6 files, 7 gotos): clean.
+2. an automated lane (10 files, 60 gotos): clean.
+3. an automated lane (6 files, 7 gotos): clean.
 4. r121w_goto5 (4 files): clean.
-5. opus_heur (+16,920 B dungeon C placements = 12 twin placements, 2 volatile donors fixed): 5 reject groups from B17 reformatting; all merged by hand (see merged_by_hand.tsv), none dropped. overlay_modules.build.json regenerated. Twin entries carry no `bindings` (gate MATCH confirms).
+5. an automated lane (+16,920 B dungeon C placements = 12 twin placements, 2 volatile donors fixed): 5 reject groups from B17 reformatting; all merged by hand (see merged_by_hand.tsv), none dropped. overlay_modules.build.json regenerated. Twin entries carry no `bindings` (gate MATCH confirms).
 6. r121w_data1 (176 paths, typed extern data): dropped 3 whole-file hunks (TUs merged by B17), the fingerprint fix (already in B17) and build_ovl copy; 3 town .c include/extern hunks re-applied by hand; town_map_props.h: first change already in B17, second (S_800BE214_2 -> TrailHeightView) applied. First scoped gate hit town_scene ERROR (previous declaration of advance_actor_animation_pose) before this fix; re-gated after it.
 
 Step 2 (decision 66): ledger/unrecoverable_details.jsonl created for slus/w_8005552C. Evidence: caller w_800542BC dispatches 0x500/0x600/0x700/0x800 to it, so 0x500 is the only in-range value the game sends (consistent, not byte-proven); comment in source updated to say so.

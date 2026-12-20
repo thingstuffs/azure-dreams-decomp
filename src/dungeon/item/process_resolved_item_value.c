@@ -19,7 +19,7 @@
  * finish.  Reconstruction (v8); the message
  * builder uses the engine's cursor idiom (message_end / message_start, as in
  * src/dungeon/item/apply_genus_change_item.c and func_800940E4.c).  Evidence:
- * docs/evidence/r121_rem_opus.md. */
+ * docs/evidence/r121_rem_escalation.md. */
 extern s16 set_or_clear_actor_status_slot(void *, s8, s8);
 typedef struct { s16 x; u16 y; } DirectionPair;
 typedef struct { DirectionPair v[8]; } DirectionTable;

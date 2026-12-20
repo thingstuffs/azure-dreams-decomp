@@ -409,7 +409,7 @@ new `SegmentRuns` class unit-testing `Segments.run()` without reading `config/` 
 | `dungeon/func_8127B000` | the 6 dead declarations that name an address outside its run deleted (its other 22 are dead but correctly named, so left alone) | `exact: true` | `dungeon_deep_t8b_129b000` MATCH |
 | `dungeon/func_81251000` | **untouched**: all 28 of its declarations are used (it is the bank that carries the real pointer table) and all name addresses inside its own run | — | — |
 
-Landed through `tools/promote.py --source agents:claude-opus-l0` (7 rows, `{'landed': 7}`).
+Landed through `tools/promote.py --source agents:l0` (7 rows, `{'landed': 7}`).
 
 ### 7.5 Effect: kind histogram and levels
 
@@ -546,7 +546,7 @@ shared tail, no pin in front) it is **byte-exact at the true base first try**, a
 outside the row is referenced any more, so the link succeeds.
 
 **Landed 2026-09-22.** `src/main/func_7FDD3D54.c` (`tools/promote.py --source
-agents:claude-opus-crossimage`: exact, class `match`, total 0); record `row_23d54_8008acb4`
+agents:crossimage`: exact, class `match`, total 0); record `row_23d54_8008acb4`
 re-added and **promoted solved -> proven** (`build_ovl/tools/rowbase.py promote`, absolute
 candidate path, `2.7.2-cdk -fno-schedule-insns2`). Both covering windows re-gated:
 `main_7fdd` MATCH (20,480 B) and `main_menu_t8` MATCH (28,676 B).

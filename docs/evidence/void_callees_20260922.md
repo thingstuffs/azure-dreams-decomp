@@ -214,7 +214,7 @@ would be reading whatever the previous call left behind.  The `(s32, s32, s32, s
 identical either way and cannot support the four parameters.
 
 **Applied 2026-09-22.** `src/main/func_80019A10.c` now declares `extern void func_8007CA38(void);`
-and calls `func_8007CA38();` (`tools/promote.py --source agents:claude-opus-l0`: exact, class
+and calls `func_8007CA38();` (`tools/promote.py --source agents:l0`: exact, class
 `match`, total 0) - the two TUs agree and the standing "never give a zero-argument call arguments"
 rule is satisfied.  `func_80019A10`'s own `(s32, s32, s32, s32)` signature is left alone: its four
 parameters are now unused, and **no `jal` to it exists anywhere in `MAIN_MAIN.BIN`** (nor to

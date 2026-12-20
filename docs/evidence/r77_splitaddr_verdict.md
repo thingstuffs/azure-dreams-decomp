@@ -1,9 +1,9 @@
-# Round 77: the split-address "toolchain gap" - DISPROVED (Fable sceptic, owner request 2026-09-24)
+# Round 77: the split-address "toolchain gap" - DISPROVED (agent F sceptic, owner request 2026-09-24)
 
-Owner: "Extremely sceptical of a 'toolchain' gap. 1 fable agent to prove or disprove."  Lane `r77_fable_splitaddr`
-(claude-fable-5-1, 355k tokens); full report and every probe in `work/native_lane/r77_fable_splitaddr/REPORT.md`, `cands/`.
+Owner: "Extremely sceptical of a 'toolchain' gap. 1 agent F agent to prove or disprove."  Lane `a round-77 lane`
+(agent F, 355k tokens); full report and every probe in evidence from a private lane (not published), `cands/`.
 
-**Claim tested** (r77_opus_m1/m2/m3 and the ADDR_ALIAS comment in `src/slus/w_8003D92C.c`): retail's
+**Claim tested** (a round-77 lane/m2/m3 and the ADDR_ALIAS comment in `src/slus/w_8003D92C.c`): retail's
 `lui %hi / other insn / addiu %lo` pairs cannot come from C because `la` is atomic in the assembler and cse folds
 integer pages to `lui/ori`; page-constant `ASM_KEEP`/`ASM_REG` pins are therefore a toolchain gap.
 

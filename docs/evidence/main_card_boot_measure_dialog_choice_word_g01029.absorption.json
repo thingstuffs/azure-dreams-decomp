@@ -79,7 +79,7 @@
         "membership": "reviewed",
         "types": "reviewed",
         "ownership": "reviewed",
-        "reviewer": "codex-r121w-tub10"
+        "reviewer": "automated review"
       },
       "review_inputs": [
         "docs/evidence/main_dialog_selection_highlight_g00379.md",

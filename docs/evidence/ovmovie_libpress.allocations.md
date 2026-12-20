@@ -31,9 +31,9 @@ keeps seven helpers and owned storage static. Game data ownership remains outsid
 this module; the complete game text candidate is not activated by this package.
 
 Scratch commands, negative controls, real production window and test-only certificate:
-work/native_lane/r120_ovm/PROOF.md. The r103 rule requires real certification of every
+evidence from a private lane (not published) The r103 rule requires real certification of every
 live module against this exact final tool version; see the final recertification
-receipt in work/native_lane/r120_ovm/evidence/native_gate_recert/certificates.json.
+receipt in evidence from a private lane (not published)
 All 37 real scratch certifications passed at the final tool version. The combined
 package replays without prerequisites; its real test certificate is valid after levels
 regeneration (seventeen L5 rows). Live approval/certification remains with the orchestrator.

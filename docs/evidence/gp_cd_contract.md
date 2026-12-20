@@ -92,7 +92,7 @@ Production remains **23 owners, 869 physical / 884 logical rows, 189 dependencie
 and 21 GP rows**. No dependency, placement level, historical module boundary or
 generic-assembler transition is claimed by this repair.
 
-The private reproducer is `work/native_lane/gp_cd_contract/probe.py`, followed by
+The private reproducer is evidence from a private lane (not published), followed by
 `gate.py`. The paired probe uses the pre-change sources at `193c2e1c`; after
 landing, the original sources are retained under its `prelanding/` directory.
 Receipts bind the exact before/after source and header hashes. Repeating the

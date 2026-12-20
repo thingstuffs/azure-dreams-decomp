@@ -1,10 +1,10 @@
 # r78 type consolidation phase 6 - report
 
-Model: claude-opus-5-5[1m].  Deliverable: apply6.sh (+ payload6/, cand6/MANIFEST.tsv 428 rows, sample6_rows.txt
-40 rows across dungeon/town/slus).  `bash work/native_lane/r78_types_p6/apply6.sh --dry-run` -> 425 to land, 3
-skipped as busy (dungeon/func_80CC085C, func_810AFA04, func_81324774: r78_astra_b4 / r78_opus_w7 out/ staged within the
+Agent run.  Deliverable: apply6.sh (+ payload6/, cand6/MANIFEST.tsv 428 rows, sample6_rows.txt
+40 rows across dungeon/town/slus).  `bash evidence from a private lane (not published) --dry-run` -> 425 to land, 3
+skipped as busy (dungeon/func_80CC085C, func_810AFA04, func_81324774: a round-78 lane / a round-78 lane out/ staged within the
 hour; re-checked at run time; their unchanged texts also verify under the new headers).
-Run order: `bash work/native_lane/r78_types_p6/apply6.sh --rows work/native_lane/r78_types_p6/sample6_rows.txt`
+Run order: `bash evidence from a private lane (not published) --rows evidence from a private lane (not published)
 then the full run (resumable).  Paths for --rows are relative to the repo root.
 
 | task | result |

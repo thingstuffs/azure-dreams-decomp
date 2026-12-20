@@ -14,7 +14,7 @@ difference?
 - Genuine ASPSX: <sibling decomp repo>/toolchain/psyq/psyq4.{0,1,3,4,5,6}/ASPSX.EXE = 2.56/2.67/2.77/2.79/2.81/2.86,
   run under <sibling decomp repo>/toolchain/bin/wibo, `-q -o OUT.OBJ IN.S`, CRLF line endings, `.include`/`#APP`
   stripped; ASPSX 2.56 cannot parse %hi/%lo. The LNK (.OBJ) reader and runner:
-  work/native_lane/r77_fable_splitaddr/cands/aspsx_run.py (from work/tailslot_aspsx/ts_harness.py); a relocation-
+  evidence from a private lane (not published) (from work/tailslot_aspsx/ts_harness.py); a relocation-
   resolving comparator: .../cands/pipe.py. Earlier genuine-vs-maspsx studies: work/tailslot_aspsx/REPORT.md,
   work/maspsx_jtbl/REPORT.md (maspsx casesi gap - a known, real maspsx-vs-genuine difference: use it as a positive
   control). `-0` matters for div expansion (see the verdict doc).
@@ -36,7 +36,7 @@ difference?
 
 ## Validation before the full run
 - positive controls: the casesi rows from work/maspsx_jtbl/REPORT.md must show a maspsx-vs-genuine difference;
-  work/native_lane/r77_fable_splitaddr/cands/d92c_genuine.c must be exact under genuine 2.67/2.77 at 2.7.2-cdk.
+  evidence from a private lane (not published) must be exact under genuine 2.67/2.77 at 2.7.2-cdk.
 - a handful of plain pin-free rows at each cell must come out exact under some genuine version; if almost nothing is
   exact, your comparison is wrong (relocation fields, section alignment, trailing nops, CRLF, symbol names) - fix it
   before scaling.

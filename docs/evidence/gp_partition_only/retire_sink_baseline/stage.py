@@ -11,7 +11,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[4]
-LANE = ROOT / "work/native_lane/gp_partition_only_tools/retire_sink"
+LANE = ROOT / "evidence from a private lane (not published)"
 OUT = HERE / "artifacts"
 TEXT_REPLACEMENTS = (
     (str(ROOT), "<repo>", "repo_root"),
@@ -38,13 +38,13 @@ IN_LANE = (
     "overlay_gate/unit_import.log", "overlay_gate/unit_selfinc.log",
 )
 EXTERNAL = (
-    ("work/native_lane/gp_partition_only_tools/census_report/summary.json",
+    ("evidence from a private lane (not published)",
      "lineage/census_summary.json"),
-    ("work/native_lane/gp_partition_only_tools/full_ownership/input_pins.json",
+    ("evidence from a private lane (not published)",
      "lineage/frozen_gp57_input_pins.json"),
-    ("work/native_lane/gp_partition_only_tools/full_ownership/receipt.json",
+    ("evidence from a private lane (not published)",
      "lineage/frozen_gp57_ownership_receipt.json"),
-    ("work/native_lane/gp_partition_only_tools/full_ownership/fixture/build_slus/build/src/w_8004AB7C.o",
+    ("evidence from a private lane (not published)",
      "former/frozen_final_w_8004AB7C.o"),
 )
 

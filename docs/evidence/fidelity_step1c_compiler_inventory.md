@@ -100,7 +100,7 @@ listed.
 | 7 | `toolchain/compilers/gcc-2.95.2/cc1` | 2aa85925dfa10855 | 2.95.2 19991024 (release) | native | FSF 2.95.2 | 1b (filled) |
 | 8 | genuine psyq4.0 `CC1PSX.EXE` (sibling `toolchain/psyq/psyq4.0/`) | ddaa03030d1b0127 | 2.7.2.SN32.3.7.0002 | wibo | SN 2.7.2 | T5 sweep, old signature sweep; **1c sample: text epilogue, = our 2.7.2 on 10/10** |
 | 9 | genuine psyq4.1 `CC1PSX.EXE` (psyq4.1; 4.1 CD `GNU/`) | 17b0d9dc6a80b2aa | cygnus-2.7.2-970404 SN32.3.7.0004 | wibo | Cygnus 970404 + SN | old 4.1 sweep (5 TUs); **1c all 603 rows** |
-| 10 | **genuine JP-4.3 `CC1PSX.EXE`** (sibling `work/fable_endgame_20260811/hunt_280/jp43_bin/`, from DTL-S2340 `COMPILER/`) | 17081b8e39a92078 | 2.8.0 SN32 Build 4.0.0007 (PE 1998-02-17) | wibo | FSF 2.8.0 + SN | old signature sweep (4 probes); **1c all 603 rows** |
+| 10 | **genuine JP-4.3 `CC1PSX.EXE`** (sibling `working data jp43_bin (not published)`, from DTL-S2340 `COMPILER/`) | 17081b8e39a92078 | 2.8.0 SN32 Build 4.0.0007 (PE 1998-02-17) | wibo | FSF 2.8.0 + SN | old signature sweep (4 probes); **1c all 603 rows** |
 | 11 | genuine psyq4.3 (EN) / 4.4 / 4.5 `CC1PSX.EXE`; 4.3 ISO `GNU/`; 4.5 MFD `BIN/` | 26eb8259fa3e077d | 2.8.1 SN32 BUILD 4.0.0010 (PE 1998-06-09) | wibo | FSF 2.8.1 + SN | 1b all rows (filled) |
 | 12 | 4.5 MFD archive (`_archives/rar45` = the MFD zip's `mfdpsx0N.zip`) `BIN/WIN/CC1PSX.EXE` | a24ed21b8d371ca5 | SN egcs-2.91.66 (PSX) | wibo | egcs + SN | 1b 2.91.66 rows (filled) |
 | 13 | psyq4.6; `PSYQ_SDK.zip` `psyq/bin/`; `Psy-Q_46.zip` | 0755e509f148b601 | 2.95.2 19991024 BUILD 4.0.0030 | wibo | FSF 2.95.2 + SN | 1b 2.95.2 rows (filled) |
@@ -115,7 +115,7 @@ listed.
 Built by the old project for diagnostics, never used in production: `build_one.sh`, five host-only patches, psx
 target registration.
 
-| # | binary (sibling `work/fable_endgame_20260811/build97/bin/`) | sha256 | version string | runs via | tested |
+| # | binary (sibling `working data bin (not published)`) | sha256 | version string | runs via | tested |
 |---|---|---|---|---|---|
 | 19 | `cc1-970802-testgcc290` | 4559246f95c057cf | testgcc-2.7.90 970802 experimental | native (i386 static) | old 6-probe sweep; **1c all 603 rows** |
 | 20 | `cc1-970821-egcs29001` | ff19514d0e09f480 | egcs-2.90.01 970821 (gcc2-970802 experimental) | native | old sweep; **1c all 603 rows** |
@@ -148,7 +148,7 @@ decision.
   - The pre-4.0 LZH sets (PSX/PSYQ 0125, 0314, 1020, 36jp) hold no cc1.
 - **Other copies:**
   - The decompals tarballs in other worktrees are byte-identical to #2 and #3.
-  - Sibling `work/compiler_repros` (one C file) and `work/i3_compiler_patch_lane` (README only) hold no binaries.
+  - Sibling `work/compiler_repros` (one C file) and evidence from a private lane (not published) (README only) hold no binaries.
   - A sotn-decomp `cc1-psx-26.tar.gz.sha256` exists, but not the tarball.
 
 ## Results

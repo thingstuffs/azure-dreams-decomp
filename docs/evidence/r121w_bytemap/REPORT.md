@@ -76,10 +76,10 @@ Detailed raw logs and generated build products remain in ignored lane `scratch/`
 2. Reproduce and check the sample maps from the repo root:
 
    ```sh
-   python3 work/native_lane/r121w_bytemap/prototype.py
-   python3 tools/byte_map.py check --labels work/native_lane/r121w_bytemap/prototype_labels.jsonl
+   python3 evidence from a private lane (not published)
+   python3 tools/byte_map.py check --labels evidence from a private lane (not published)
    python3 tools/extract_assets.py --disc 'bin/Azure Dreams.bin'
-   PYTHONPATH=tools/tests TMPDIR="$PWD/work/native_lane/r121w_bytemap/scratch" python3 -m unittest tools.tests.test_byte_map tools.tests.test_linklist tools.tests.test_source_layout tools.tests.test_overlay_scoped_fingerprint tools.tests.test_module_scoped_fingerprint -q
+   PYTHONPATH=tools/tests TMPDIR="$PWD/evidence from a private lane (not published)" python3 -m unittest tools.tests.test_byte_map tools.tests.test_linklist tools.tests.test_source_layout tools.tests.test_overlay_scoped_fingerprint tools.tests.test_module_scoped_fingerprint -q
    ```
 
 3. Place a current, evidenced census2 disjoint-span export inside the authorized private root. Adapt it to the documented `azure-clean.census-map.v1` JSONL headers/spans. Preserve all seven classes, evidence kinds, padding-vs-leftover distinction, actual asset boundaries, and code/data type evidence. Compute asset SHA-256 from the user's own bytes. Use opaque format only for independently proved non-code. If a code-placement span disagrees with the census snapshot, resolve that evidence mismatch first.
@@ -92,4 +92,4 @@ Detailed raw logs and generated build products remain in ignored lane `scratch/`
    ```
 
 5. Compare the resulting global and per-container totals with the same census export, retaining unresolved and typing-pending holds. Refresh the generated view with `bash tools/build/mk_ovl_root.sh`; gate only windows intersecting newly touched maps, using four workers. Gate-tool changes invalidate older certificates; retain their historical receipts and refresh the affected proofs through the normal owner workflow.
-6. Once this lane changes again, run `python3 work/native_lane/r121w_bytemap/deliver.py` to reconstruct the cumulative text patch and compare every applied file with the delivery manifest. The existing scoped gate receipt applies only to the exact tool/map hashes it records.
+6. Once this lane changes again, run `python3 evidence from a private lane (not published) to reconstruct the cumulative text patch and compare every applied file with the delivery manifest. The existing scoped gate receipt applies only to the exact tool/map hashes it records.

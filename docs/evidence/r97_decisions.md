@@ -23,10 +23,10 @@ and the pickup recommendations and agreed with all of them (2026-10-06).
     selected sites only is still compiler imitation. Volatiles kept. No C row writes these words (all accesses are
     reads), so whether `volatile` is the original's (a pad/VSync callback writer) is open. Type phase 14: one
     declaration (PadState) for the six spellings, volatile where exactness needs it (OPEN_ITEMS 26).
-19. **Hard basket +2: dungeon/func_819112CC, slus/w_800463EC (OPAQUE-BASE/LOOP).** Both were served by Opus and
-    astra at their current texts and worked by the Fable OPAQUE-BASE lane (r95_fable_opaque) and r95_opus_A; they
+19. **Hard basket +2: dungeon/func_819112CC, slus/w_800463EC (OPAQUE-BASE/LOOP).** Both were served by agent D and
+    agent A at their current texts and worked by the agent F OPAQUE-BASE lane (a round-95 lane) and a round-95 lane; they
     are the loop.c-invariance siblings of 81910A9C. Normal lanes skip them (basket 31 -> 33 rows).
-20. **Held candidates need more work (owner 10-06)**: r96_sonnet_pr3/held (false 2-arg prototype, OPEN_ITEMS 23),
+20. **Held candidates need more work (owner 10-06)**: a round-96 lane/held (false 2-arg prototype, OPEN_ITEMS 23),
     main/func_8000F774 fake dependency (OPEN_ITEMS 25).
 21. **slus/w_8004CAA0 register globals: surfaced, not yet counted as pins.** `$sp` is real machine state (stack
     switch to scratchpad 0x1F8003FC); keeping only `$sp` bound is not exact (total 16, length drift), so the
@@ -39,7 +39,7 @@ and the pickup recommendations and agreed with all of them (2026-10-06).
     DTL-S3040 2.7.2, 2.5.7/2.6.0/2.6.3, 2.8.1 SN 4.0.0010, 2.95.2 4.0.0030, egcs 2.91.66 and our rebuilds).
     Nothing new on disk. Targeted follow-up: the 39 gcc2 trunk snapshots hunt B left built
     (work/fidelity/lostcc/B/bin, 970403-970802 + 2.8.x variants) run on the pin-erased OPAQUE-BASE rows
-    (work/native_lane/r97_trunk_opaque) - **RESULT: NEGATIVE.** Harness calibrated (pinned texts: identical bodies
+    (evidence from a private lane (not published)) - **RESULT: NEGATIVE.** Harness calibrated (pinned texts: identical bodies
     under cdk and r13838-noeh on all six rows; r13838-noeh = cdk on 58/58 erased rows). Over 41 cc1s (hunt-B set +
     r14477): no snapshot makes 81329AC4 (17), 800AED64 (39), 81910A9C (161), 8196096C fence-free (12), 819112CC (356)
     or w_800463EC (126) exact, and none changes the deciding order (81329AC4: the D_800E296C RMW still sinks below the
@@ -53,7 +53,7 @@ and the pickup recommendations and agreed with all of them (2026-10-06).
     images (two Azure Dreams prototypes in ~/prototype, a non-toolchain bfm.img) or SDK archives whose cc1s are known -
     the one never-extracted SDK zip (toolchain/psyq/_archives/PSYQ_SDK.zip) holds CC1PSX 2.95.2 BUILD 4.0.0030 and
     2.6.3, both already catalogued (sha 0755e509f1.., d383902b6e..). Nothing left behind.
-23. **dungeon/func_800A8714 (r97_opus_a2, 1 -> 0): the function-scope `idle_ally_range` also carries case 36's
+23. **dungeon/func_800A8714 (a round-97 lane, 1 -> 0): the function-scope `idle_ally_range` also carries case 36's
     x_delta copy** (`idle_ally_range = x_delta; x_delta <<= 16; ... distance = idle_ally_range;`) - one variable
     in two roles in different switch cases: the accepted two-role temp class (r93/r94 trades, r96 decision 11's
     w_80047054). Mechanism (REPORT.md): a copy target whose last mention is this block never becomes the cse class
@@ -61,7 +61,7 @@ and the pickup recommendations and agreed with all of them (2026-10-06).
     (the reuse exists for its allocation effect, the same reason item 11 was flagged; w_80047054's reuse was codegen-neutral).
     800995D0 (store reordered after an independent global read, roles split into locals) and 8028BAA4
     (`entry = &a[i]; entry--; x = *entry;`) are ordinary C. SECOND LOOK: no.
-24. **dungeon/func_81989558 (r97_opus_a3, 1 -> 0): a static inline `grid_cell(grid, row, col)` accessor** (16 x 16
+24. **dungeon/func_81989558 (a round-97 lane, 1 -> 0): a static inline `grid_cell(grid, row, col)` accessor** (16 x 16
     grid of 4-byte points; `grid += row << 6; col <<= 2; return grid + col;`) replaces the open-coded case-1 address;
     ASM_KEEP_NV(ring) gone. Mechanism: the inlined `col` is set twice inside the loop, so loop.c
     consec_sets_invariant_p (loop.c:2951) refuses it as a movable and ring*4 is not hoisted / spilled (.cse/.loop
@@ -69,13 +69,13 @@ and the pickup recommendations and agreed with all of them (2026-10-06).
     at ONE site (case 2 through the same helper scores 20), which is the weak point. SECOND LOOK: yes (single-use
     helper whose shape matters to loop.c; refuse -> revert to the KEEP and record in ledger/refused_trades.jsonl).
     Kit note: the lane's tools/loopsum.py (loop movables per candidate) found this - harvest into lanekit.
-25. **REFUSED: slus/w_80054B08 negated-base subtraction (r97_astra_t2, exact at 1 pin, 3 -> 1).** The candidate
+25. **REFUSED: slus/w_80054B08 negated-base subtraction (a round-97 lane, exact at 1 pin, 3 -> 1).** The candidate
     writes `offset_base = -offset_base; status->field14 = second_offset - offset_base;` for `second_offset +
     offset_base`: cancelling arithmetic whose only job is a second set of offset_base through flow (combine erases the
     negation) - the refused fake-dependency class. The literal 0xFFFFFF masks in the same candidate are natural but
     alone give 1 pin at listing 2 / total 2. Candidate moved to the lane's held/; ledger/refused_trades.jsonl records
     what matched and the next lead (a real second set). SECOND LOOK: no (owner rule: still refuse fake deps).
-26. **(r98) Per-row compiler evidence for two stock town rows** (r98_sol61_cell1 EVIDENCE.md; owner reminder that the
+26. **(r98) Per-row compiler evidence for two stock town rows** (a round-98 lane EVIDENCE.md; owner reminder that the
     epilogue pattern was studied before - the brief separated the step-1b production-compiler epilogue oddity, which
     constrains game code only, from the 2.6.3 reorg needed-set signature). town/func_808B2B04 stays 2.6.3-G0
     (supported: faithful 2.6.3/2.7.2 reorg traces reproduce the 2.6.3-only rule; the census module merges two index
@@ -87,7 +87,7 @@ and the pickup recommendations and agreed with all of them (2026-10-06).
     what would confirm):** 808B2B04 = supported (exempt); 806D30B4 = UNCONFIRMED - stays in the tracker, and
     ledger/recipe_evidence.jsonl `to_confirm` lists the measurements (a discriminating construct elsewhere in the same
     object, the object boundary near 0x653018-0x653434, or a 2.7.2-exact text). SECOND LOOK: no.
-27. **(r98) The main_seg3 object (806D2898..806D35DC, 21 contiguous rows) is stock 2.6.3 - CONFIRMED** (r98_sol61_seg3
+27. **(r98) The main_seg3 object (806D2898..806D35DC, 21 contiguous rows) is stock 2.6.3 - CONFIRMED** (a round-98 lane
     VERDICT.md). The only 2.7.2-only signal (806D2C3C) was text: computing the loop-invariant control word before
     the loop makes it exact at both stock compilers (landed). The two rows that did not build at 2.6.3 had `//`
     comments (landed as C89 comments; exact at both). 806D30B4's /20 expansion is 2.6.3-only under every natural
@@ -95,7 +95,7 @@ and the pickup recommendations and agreed with all of them (2026-10-06).
     ledger/recipe_evidence.jsonl. The census module main_seg3.c also holds 7 non-contiguous rows (8094D004..80950CC0)
     that are a different grouping; the census still names stock 2.7.2 for the module (most rows are exact at both).
     Next (CPU, no lane): re-run the module recipe census with the contiguous object split from the 7 outliers.
-28. **(r98) sn_main index 77 (808B2B04..808B3620, 13 rows) is stock 2.6.3 - CONFIRMED** (r98_sol61_snmain VERDICT.md).
+28. **(r98) sn_main index 77 (808B2B04..808B3620, 13 rows) is stock 2.6.3 - CONFIRMED** (a round-98 lane VERDICT.md).
     The only counter-signals were text: 808B2B98 / 808B2CB0's `addu` operand order comes from `p = base + q` (2.6.3
     expand_binop puts the REG ahead of the MEM operand); `p = base; p += q` is exact at both stock compilers (landed).
     808B34B0 did not build at 2.6.3 because of a `//` comment and a typedef-level `__attribute__((packed))` (C89
@@ -109,25 +109,25 @@ and the pickup recommendations and agreed with all of them (2026-10-06).
     STATUS lists them on their own "carve debt" line (112 rows) - not in the generic inline-asm row, and not as accepted;
     levels.py keeps them as L5 `inline_asm` residue (L5_EXCLUDE_COMPOSITE_ASM stays False). Resolution = module placement:
     a module built as one TU emits its switch tables / data in its own sections and the prefix arrays and `.size` stamps go
-    (r99_astra_mod2 "complete function + data accounting"). Also r99: town/func_808BB138's r98 tail-lane text turned a
-    tail_jump into two LABEL_AS_CALL fidelity sites (func_800009FC / func_80000A24) - in r99_sol61_fid*. Lander: equal-pin
+    (a round-99 lane "complete function + data accounting"). Also r99: town/func_808BB138's r98 tail-lane text turned a
+    tail_jump into two LABEL_AS_CALL fidelity sites (func_800009FC / func_80000A24) - in a round-99 lane*. Lander: equal-pin
     prototype / typing lanes land via READABLE_LANES=<lanes>; tools/land_admit.py admits live fidelity-site reductions.
-30. **(r99) LOCAL-GLOBAL class (r99_opus_lg):** 81888810 / 8188E3A0 1 -> 0 landed - the address assignment folded into its
+30. **(r99) LOCAL-GLOBAL class (a round-99 lane):** 81888810 / 8188E3A0 1 -> 0 landed - the address assignment folded into its
     first use as the last term of the x-sum (`... + (lower_right = &vertices[...])->x) >> 2`; an assignment inside an
     expression = uglier but pure C, owner ruling). The column was never global in retail: a longer local-alloc life
     (lreg_explain GEOMETRY "live past uid U") is the lever. REFUSED: 818B6AFC's always-false `if ((u32)tick >> 16) abort();`
     (byte-exact pin-free, but the check exists only to give flow a block boundary - same class r98 declined); recorded in
     ledger/refused_trades.jsonl with the lead. Hard basket 32 -> 30 rows. SECOND LOOK: no.
 31. **(r101) Carve-debt re-carve representation (orchestrator, delegated):** for the 61 b-route prefixes whose table
-    consumers have clone templates (r100_sol61_unreg PREFIXES.tsv), each unregistered physical consumer becomes its OWN
+    consumers have clone templates (a round-100 lane PREFIXES.tsv), each unregistered physical consumer becomes its OWN
     row (split record + rowbase record + C file copied from the template with its bank's own addresses) - `instances` in
     ledger/splits is a count only and no c_path serves two records, so this is the existing representation, not a new
     one. The composite prefix splits into owner-specific data rows (r95 item 8 / 116005735 precedent): each jump table
     owned by its consumer and written as `func + offset` against that consumer's symbol; entry/vector/numeric words as
     their own data rows with census-evidenced owners (unknown owner = own address-named data row, recorded as
     owner-unresolved); the `asm("func_X")` alias + `.size` stamp leave the composite row. Native table emission by the
-    consumer's own switch stays the later module-placement step. Lanes r101_sol61_rc1-rc7 (rc1 pilot), the 2 GAP
-    functions in r101_sol61_gap, module-gate native .rodata in r101_astra_gate. SECOND LOOK: yes (row identity).
+    consumer's own switch stays the later module-placement step. Lanes a round-101 lane (rc1 pilot), the 2 GAP
+    functions in a round-101 lane, module-gate native .rodata in a round-101 lane. SECOND LOOK: yes (row identity).
 32. **(r105) A prefix that crosses a bank boundary is split AT the boundary (orchestrator, delegated).** town/func_806D23A4
     (packed CD pairs [0x651000,0x652800) / [0x652800,0x654000), both to 0x80016000) and town/func_80950CC0 (candidate
     0x8D1000 boundary) hold bytes of TWO load images. Representation: one rowbase record PER load image, each with its
@@ -138,7 +138,7 @@ and the pickup recommendations and agreed with all of them (2026-10-06).
     SECOND LOOK: no (follows decision 31 + the r103 brief's "no overlapping/spanning region without a load receipt").
 33. **(r105) An orphan code fragment is stale-image residue DATA, not code (orchestrator, delegated).** town/func_802F100C's
     trailing 372 B at file [0x271220,0x271394) equal the tail of MAIN's func_804081AC [0x2711AC,0x271394) (same file
-    offsets); TOWN zeroes the parent's first 116 B incl. the prologue, so no callable TOWN entry exists (r103_sol61_own3).
+    offsets); TOWN zeroes the parent's first 116 B incl. the prologue, so no callable TOWN entry exists (a round-103 lane).
     Representation: the 488 B at the parent's exact extent [0x2711AC,0x271394) become ONE data row (bytes as `.word`
     data in a C initializer, zero head kept as zeros) named for its address, `ownership_status: owner-unresolved`,
     `residue: stale-image` with the MAIN parent id and the byte-equality receipt in its evidence; the rest of the prefix
@@ -147,14 +147,14 @@ and the pickup recommendations and agreed with all of them (2026-10-06).
 34. **(r105) Bank loader receipts before tool changes (orchestrator, delegated).** own3's static receipt (DUNGEON loader
     func_800A982C, selector s -> LBA 0x607F + (s-1)*12, 12 sectors to 0x80024000; DUNGEON extent LBA 0x3016) puts every
     normal-selector bank on a 0x6000 grid from file 0x1834800. All three held modules and both GAP functions sit on it
-    (arithmetically consistent - only selector 49 has a receipt so far; per-selector receipts pending r105_sol61_bank: 1870800 = selector 11 incl. its callback at +0x7DC; 197281c = 54, assets to +0x9A8; 7e6a5800 = 56, grid to
+    (arithmetically consistent - only selector 49 has a receipt so far; per-selector receipts pending a round-105 lane: 1870800 = selector 11 incl. its callback at +0x7DC; 197281c = 54, assets to +0x9A8; 7e6a5800 = 56, grid to
     +0x35B8; GAP A = 44 at +0x1408 -> base 0x80025408; GAP B = 65 at +0x58C -> 0x8002458C). Where a receipt proves ONE
     load covering both of 1870800's adjacent intervals, one region record spanning them is the r103 brief's permitted
     representation and the r103 adjacent-regions gate patch is NOT landed (it voids every certificate for no consumer);
     it lands only if a module is found that genuinely needs two loads. SECOND LOOK: no.
 35. **(r105) Placement-independent data rows may be gated without a proven rowbase region (orchestrator, delegated).**
     The window gate links a rodata-owner row at its proven true vram (overlay_local_gate.py:1660) because relocated
-    words (pointers) only come out right at the right address. r105_sol61_own4's three town/func_802F100C rows (104 B
+    words (pointers) only come out right at the right address. a round-105 lane's three town/func_802F100C rows (104 B
     u16 table, 312 B zero pad, 488 B stale-image residue) compile to objects with ZERO relocations, no undefined
     symbols, no text (evidence/D_802F*.object.txt, data_object_accounting.json): their bytes cannot depend on the link
     address, so the region requirement protects nothing there and only keeps decision 33's representation out.
@@ -164,7 +164,7 @@ and the pickup recommendations and agreed with all of them (2026-10-06).
     claim). Any row with a relocation still needs a proven region. Tool lane with tests + gate --all + a real
     certification run; then 802F100C lands as decision 33 drafted it. SECOND LOOK: yes (gate tool change).
 36. **(r106) An identical-arm test on a field retail really loads is accepted, its unknown bit commented (orchestrator,
-    delegated).** GAP B dungeon/func_81994D8C (r106_opus_gapB): retail loads `lhu actor+0x98` at five sites and then
+    delegated).** GAP B dungeon/func_81994D8C (a round-106 lane): retail loads `lhu actor+0x98` at five sites and then
     discards it. `fl = pl->unk_98; fl &= BIT; if (fl) S; else S;` keeps exactly that load (the and-insn writes its own
     pseudo, no REG_DEAD note, jump2 deletes branch + and but stops before the load). The read itself is retail-evidenced
     - the original source read the field there and its two outcomes compiled identically (e.g. equal constants) -
@@ -174,7 +174,7 @@ and the pickup recommendations and agreed with all of them (2026-10-06).
     both arms compile identically */`), never imply evidence; prefer a bit the sibling census tests on the same actor.
     SECOND LOOK: yes.
 37. **(r108) Weak groups inside one bank image merge when one whole-bank TU reproduces every section placement
-    (orchestrator, delegated).** r108_sol61_big1-6 found existing L3 rows inside banks 19de800, 7ce800, 1960800, 18a0800,
+    (orchestrator, delegated).** a round-108 lane found existing L3 rows inside banks 19de800, 7ce800, 1960800, 18a0800,
     1924800, 19c6800, 1918800 assigned to OTHER weak ledger groups. No weak dungeon group spans two bank images (census
     10-09: 443 groups, 0 multi-bank), and the "other" groups are naming twins of the same image (e.g. ovl_7e67b800.c =
     delta 0x80024000 - 0x19A8800 = bank 63 = ovl_19a8800.c; r107 gap1 reassigned func_819892A4 on that basis). An image
@@ -198,7 +198,7 @@ and the pickup recommendations and agreed with all of them (2026-10-06).
     that shows real multi-TU evidence (duplicated static helpers, data between text runs, a recipe change) is HELD as
     genuinely multi-TU. 7e6a5800 joins the next module lane. SECOND LOOK: no (owner-approved).
 39. **(r109, owner-approved 10-10) A no-op read-modify-write that keeps a retail-evidenced read is accepted.** GAP B
-    dungeon/func_81994D8C (r109_opus_gapB v52, byte-exact 873/873, promoted at 0x8002458C): retail performs `lhu
+    dungeon/func_81994D8C (a round-109 lane v52, byte-exact 873/873, promoted at 0x8002458C): retail performs `lhu
     actor+0x98` at five sites and discards it; at three of them retail's sched2 order needs the read to have NO in-block
     consumer at sched2, which the decision-36 identical-arm form cannot reach (MECHANISM.md section 4). The accepted
     spelling `p->unk_98 = p->unk_98;` gives the load a consumer through flow/combine/sched1; reload_cse_noop_set_p then
@@ -212,12 +212,12 @@ and the pickup recommendations and agreed with all of them (2026-10-06).
     (GAP B prefix re-carve, decision 31): raw/dungeon/func_81994800.c is the frozen composite text (92 B data prefix +
     168 B body, 260 B); its ledger/baseline.jsonl record (65 words exact, 2026-09-07) measured that composite carve. The
     re-carve moves the 92 B into a data row; the fresh production window proves the 92 B data / 168 B code partition
-    (r111_sol61_integ). Ruling: keep the historical record as the L0 fact about the frozen raw text, as for
+    (a round-111 lane). Ruling: keep the historical record as the L0 fact about the frozen raw text, as for
     dungeon/func_80A1D000 (r101 rc1: 150-word composite record, row now 468 B); no invented 42-word raw measurement.
     The current partition is proven by the production window, not by the baseline. SECOND LOOK: yes (a data-row-aware
     re-baseline tool would let the record match the current carve; data-row baselining is an open tool gap, r105).
 41. **(r112) DUNGEON bank 41 (file 0x1924800) is THREE TUs: a recipe change inside the bank (decision 38's criterion).**
-    r112_sonnet_1924 (work/native_lane/r112_sonnet_1924/REPORT.md): func_819059A0 (runtime func_800251A0, 244 B) is exact
+    a round-112 lane (evidence from a private lane (not published)): func_819059A0 (runtime func_800251A0, 244 B) is exact
     only WITHOUT sched1 (`-fno-schedule-insns`, its registered row recipe); in the one-TU build at the bank recipe 3 words
     (1134/1138/1139) differ in ~370 pure-C compiles, all 315 dependency-legal orders of its 7 prologue statements included.
     Mechanism: sched1's birthing boost (single-set plain-register dest -> priority 0x7f000001) applies to the lui of
@@ -236,7 +236,7 @@ and the pickup recommendations and agreed with all of them (2026-10-06).
     dest that cse does not copy-propagate) so LUID breaks the tie 26 > 20 > 16, or (3) 16 queued (cost > 1 / extra
     dependence). Bank 41 stays ONE TU (decision 38) pending that work.
 42. **(r117, orchestrator, delegated) A descriptor in the runtime-proven TOWN scene-descriptor array is placement evidence
-    for its image even when no code selects it.** r115_opus_town found the scene loader (set_next_scene 0x8003BAF8 ->
+    for its image even when no code selects it.** a round-115 lane found the scene loader (set_next_scene 0x8003BAF8 ->
     commit 0x8003BD34 -> load_cur_scene 0x80053C6C -> Control_CD(6, record) -> CD ring 0x80083968; dest = (w0 &
     0x7FFFFF)|0x80000000, sectors = w0>>23, LBA = w1) and confirmed it in four savestates (sstate5 mid-flight: record
     0x8001C27C, ring entry 15, slot = TOWN 0x617000). Descriptor 16 (TOWN [0x652800,0x654000) -> 0x80016000, 3 sectors)
@@ -249,8 +249,8 @@ and the pickup recommendations and agreed with all of them (2026-10-06).
     at +-0x800). Accepted as placement for town/func_8094D004 and town/func_80950CC0's data sides, recorded as
     `placement: link-evidence` (distinct from loader-receipt placement). SECOND LOOK: yes.
 44. **(r118, OWNER ruling 2026-10-13) A plain integer page pointer is admissible where retail's load order proves a
-    non-constant base.** r118_fable_f3 (Fable #3; REPORT.md + LEARNINGS.md in work/native_lane/_r118/root2/work/native_lane/
-    r118_fable_f3) traced cdk sched.c: memrefs_conflict_p reduces LO_SUM/HIGH addresses to their CONSTANT_P symbol, so a
+    non-constant base.** a round-118 lane (agent F #3; REPORT.md + LEARNINGS.md in evidence from a private lane (not published)
+    a round-118 lane) traced cdk sched.c: memrefs_conflict_p reduces LO_SUM/HIGH addresses to their CONSTANT_P symbol, so a
     symbol-relocated load never depends on the sp-based prologue saves. Retail schedules the page-word load after every save, so
     its base was a register the alias code could not reduce: an integer page (`lui $r,0x8001` + reg+offset), which cc1 keeps in
     a register only when it has >= 2 uses (combine folds a single-use constant SET). Admitted only with (a) >= 2 genuine uses of
@@ -259,8 +259,8 @@ and the pickup recommendations and agreed with all of them (2026-10-06).
     The general rule "no literal address where a symbol exists" stands everywhere else. First rows: dungeon/func_81329AC4,
     slus/w_80042560. dungeon/func_813274E4 stays pinned (a single page access). SECOND LOOK: no (owner decided).
 45. **(r118, OWNER ruling 2026-10-13) A one-arm conditional over a retail-evidenced value, whose arm sets a local nothing
-    reads, is admissible.** r118_fable_f4 (REPORT.md + LEARNINGS.md in work/native_lane/_r118/root3/work/native_lane/
-    r118_fable_f4) traced the dead-instruction class: retail's dead load/copy/reread is the operand of a conditional branch whose
+    reads, is admissible.** a round-118 lane (REPORT.md + LEARNINGS.md in evidence from a private lane (not published)
+    a round-118 lane) traced the dead-instruction class: retail's dead load/copy/reread is the operand of a conditional branch whose
     only statement stored to a never-read local. flow deletes the store but keeps the test's operands live; jump2 (after reload)
     deletes the jump-to-next branch; jump.c delete_computation (3594) fails to delete the operands across a SUBREG dest, a
     CALL_INSN, a JUMP_INSN or a CODE_LABEL; sched2 keeps flow's stale blocks, so the load delay stays a nop (the fingerprint). An
@@ -277,8 +277,8 @@ and the pickup recommendations and agreed with all of them (2026-10-06).
     three-argument handler; the second parameter's variable is reused as the loop-carried successor node. Lands 2 -> 1 under
     this decision. Lesson (owner): check how a function is reached before calling a parameter fake.
 46. **(r118, OWNER ruling 2026-10-13) A never-taken arm over a never-reassigned local, which combine folds only after flow
-    has counted it, is admissible as a tracked reconstruction.** r118_opus_o5 rounds 1-3 (REPORT_round1.md, REPORT_round2.md,
-    REPORT.md in work/native_lane/_r118/root4/work/native_lane/r118_opus_o5) on dungeon/func_80DE48EC: retail's 80-byte frame
+    has counted it, is admissible as a tracked reconstruction.** a round-118 lane rounds 1-3 (REPORT_round1.md, REPORT_round2.md,
+    REPORT.md in evidence from a private lane (not published)) on dungeon/func_80DE48EC: retail's 80-byte frame
     has 20 unreferenced bytes above output's reload spill, and its `a0 <- actor` copy precedes the X-table add. At cdk only code
     that dies after combine reproduces both: combine folds `if (result != 0)` (result set once to 0) after flow counted the arm,
     so sched1 sees x_delta's second set (no birthing boost), global/reload spill two never-assigned s16 locals read in the arm
@@ -296,13 +296,13 @@ and the pickup recommendations and agreed with all of them (2026-10-06).
     EXISTING variable of the function (present for its own purpose; assigned only by its initialiser) - never a newly
     invented flag such as `u8 debugMode = 0`; and (g) there is independent retail evidence of the dead code beyond the
     matched bytes (unreferenced frame words the arm's locals account for, a nop fingerprint, a pass trace ordinary code
-    cannot explain, or a variant build with live code there). Reason: r118_opus_o7 made dungeon/func_800A1020 (2 -> 0) and
+    cannot explain, or a variant build with live code there). Reason: a round-118 lane made dungeon/func_800A1020 (2 -> 0) and
     slus/w_8005914C (1 -> 0) exact with an invented debugMode flag whose arms only steer priorities / register preferences;
-    without (g) the decision would erase any pin. Both texts are HELD as evidence (root5 r118_opus_o7/out). JP check
-    (r118_sonnet_jpdead): no live code at the arm positions in JP for any of the 5 rows examined - inconclusive for arms
+    without (g) the decision would erase any pin. Both texts are HELD as evidence (root5 a round-118 lane/out). JP check
+    (a round-118 lane): no live code at the arm positions in JP for any of the 5 rows examined - inconclusive for arms
     compiled out in both builds; JP frames are larger with more unreferenced bytes (80DE48EC: 44 vs 20), beyond the paired
     calibration range for 800CA184.
-    EVIDENCE (r118, 2026-10-14, r118_sonnet_deadev REPORT.md): condition (g) for dungeon/func_80DE48EC is met independently -
+    EVIDENCE (r118, 2026-10-14, a round-118 lane REPORT.md): condition (g) for dungeon/func_80DE48EC is met independently -
     compiled at the JP-family compilers (stock 2.7.2 = genuine PsyQ 4.0 CC1PSX.EXE 0002; 2.6.3) the dead-arm family reproduces
     the JP build's frame size, the exact positions of its unreferenced frame bytes and its instruction ordering, which same-size
     padding does not (5 dead locals over the existing `result`: frame 112 / 48 orphan bytes = JP, masked distance 47 vs 76-120
@@ -333,14 +333,14 @@ and the pickup recommendations and agreed with all of them (2026-10-06).
     The 22 town rows on the `--aspsx-version=2.40`/2.34 dial (expand_li) are retail-exact (0 differing, 0 masked)
     under GENUINE Sony ASPSX 2.34 (PsyQ 3.5/3.6, byte-identical ASPSX.EXE, run under dosemu2); 2.21 matches 11/22,
     2.56+ misses by 1-6 words. Those TUs were assembled with the older SDK assembler: they retire once ASPSX 2.34 is
-    a first-class genuine cell (work/native_lane/_r120/oldaspsx/).
+    a first-class genuine cell (evidence from a private lane (not published)).
     Evidence: docs/evidence/r120_mdep_stale.jsonl + r120_mdep_stale/ (receipts), study
-    work/native_lane/_r120/maspsx_dep/FINDINGS.md, measurement work/native_lane/_r120/mdep_retire/. SECOND LOOK: no.
+    evidence from a private lane (not published) measurement evidence from a private lane (not published) SECOND LOOK: no.
 
 50. **(r121, orchestrator, delegated) Twins rows land with their exact promotion record as baseline.** 1,909 twins
     rows have failing m2c first passes (raw/ is the genuine first pass and may not compile), which put them at level
     -1 and crashed gate_all. B3 patch 038 appends each row's exact promotion record as its baseline, the same treatment
-    HEAD already gives the r120 rawfill rows. Evidence: work/native_lane/_r120/b3/REPORT.md. SECOND LOOK: no.
+    HEAD already gives the r120 rawfill rows. Evidence: evidence from a private lane (not published) SECOND LOOK: no.
 51. **(r121, orchestrator, delegated) Both hardholds packages held.** They place town 0x5FF770 at load base 0x7FA17000
     ("proven") while the landed r121_remnants chain uses 0x7FA3A800 ("solved"); the remnants chain came first in B3,
     so hardholds stay out until the conflict is investigated. SECOND LOOK: yes (which base is right).
@@ -348,7 +348,7 @@ and the pickup recommendations and agreed with all of them (2026-10-06).
     `unrelocated-object-code-projection` class.** They are fully linked zero-base builds of town facility scenario
     scripts (older alternates of retail scene-table records 4/6/7), not objects or data; A and B already had proven
     rowbase records in this class. Rows carry runtime_placement unproven and a coverage_class tag so coverage can be
-    reported with and without them. Evidence: work/native_lane/_r120/vram0/REPORT.md, SCENES.md. SECOND LOOK: no.
+    reported with and without them. Evidence: evidence from a private lane (not published) SCENES.md. SECOND LOOK: no.
 53. **(r121, OWNER ruling 2026-10-16) Land fast, gate once.** Backlog batches land with cheap checks only (patches,
     privacy scrub, unit, row_db, SLUS, regen); one full gate + certificate renewal runs after the backlog is in, and
     whatever it finds is fixed then. Temporary breakage is accepted over tracking many disjoint deliveries.
@@ -373,11 +373,11 @@ and the pickup recommendations and agreed with all of them (2026-10-06).
     happens only where matched C reads the bytes or a loader is found. (b) Partial instances (a byte-exact copy of part
     of a C function, 690 KB) stay in label 1, proven code. (c) gcc-shaped spans without a reference (T4) or without a
     placed base (T5) are admitted as a separate, visible sub-tier "strongly code (shape only)" at their measured
-    precision (1.0 on proven spans). Method and validation: work/native_lane/_r120/census/REPORT.md. SECOND LOOK: no.
+    precision (1.0 on proven spans). Method and validation: evidence from a private lane (not published) SECOND LOOK: no.
 58. **(r121, orchestrator, delegated) Census corrections land in existing ledger conventions; the explicit-parent
     revision mechanism is declined.** r121_census2 delivered 370 corrections (175 split data_segment view cuts /
     withdrawals, 195 coverage data_excluded cuts / withdrawals) through a new `revision_of_sha256` reader in
-    tools/common.py and tools/gate/gate_read_cache.py. Review (work/native_lane/_r120/b8/review/REVIEW_r121_census2.md):
+    tools/common.py and tools/gate/gate_read_cache.py. Review (evidence from a private lane (not published)):
     readers outside the helper see parent + revision (gate_all validate_view roster check fails on every main/town/
     dungeon window; coverage.py keeps the full-size exclusion, ~75 KB disagreement), and row writers (set_row_cfg,
     promote_honest) write back the effective view and break the chain. Splits are edited in place (row_db convention,
@@ -392,7 +392,7 @@ and the pickup recommendations and agreed with all of them (2026-10-06).
     leftovers/ area: gated byte-exact like everything else, outside the game totals, with a README per item.
     (d) raw/ m2c first passes: work towards removing them so the tree holds only the clean source; remove the copies'
     raw/ now if nothing still needs it and it does not impede the process, else as soon as the dependants are moved.
-    Design: work/native_lane/_r120/linklist/REPORT.md. SECOND LOOK: no.
+    Design: evidence from a private lane (not published) SECOND LOOK: no.
 60. **(r121, OWNER rulings 2026-10-17) Plan to the clean tree.** (a) The taxonomy tree (LL7 layout by feature) is
     reviewed by the owner once LL1-LL6 are done (the TU set is fixed then); everything up to that point proceeds on
     delegated decisions. (b) Link lists are extended to cover each image completely, in address order: code TUs,
@@ -400,7 +400,7 @@ and the pickup recommendations and agreed with all of them (2026-10-06).
     mapping follows the code migration. (c) The tree and git history hold no actual retail data, only the way to
     derive it from a copy the user supplies (offsets, sizes, types, extraction tools). (d) The history rewrite
     (filter-repo + force-push) happens after the repo cleanup, with owner confirmation at that point. (e) Model
-    routing as standing guidelines: Opus 1-2 concurrent, Sonnet < 3, codex tiers at the orchestrator's discretion.
+    routing as standing guidelines: agent D 1-2 concurrent, agent E < 3, the agent client tiers at the orchestrator's discretion.
     (f) STANDING: git never holds binaries or asset data (retail bytes, retail-equal compiled objects, images,
     textures, audio, video); lane deliveries keep hashes and receipts only. (g) No releases for now: a plain source
     repo; the raw/ removal drops its release-archive step; a first release (e.g. 0.95) is decided later.
@@ -429,7 +429,7 @@ and the pickup recommendations and agreed with all of them (2026-10-06).
     of being original (125, e.g. CheckBuildBuildingLandNo, flgtst) keep their spelling; everything else converts to
     snake_case with the binary prefix dropped (4,670 converted, 3,773 prefixes dropped). (b) Global data names follow
     the same convention as functions (snake_case: gameWork -> game_work), types stay PascalCase, macros UPPER_SNAKE.
-    (c) New luna proposals land as "(medium)" after filtering (no `_copy_N`, no embedded addresses, no generic or
+    (c) New agent C proposals land as "(medium)" after filtering (no `_copy_N`, no embedded addresses, no generic or
     truncated names); spot checks: 0 of 40 wrong after filtering, about 20% weak but accurate. (d) Collisions inside
     one link resolve by address order with existing names winning, suffix `_2`/`_3`. SECOND LOOK: no.
 64. **(r121, delegated 2026-10-17) Placement baselines.** A link-list placement compiles the same object as its home
@@ -531,8 +531,8 @@ and the pickup recommendations and agreed with all of them (2026-10-06).
     (f) A complete file owns its .rdata pool as real C literals instead of retail imports, file by file, proven by the build.
     (g) In-image placement copies become their own home rows (per-file static copies) ONLY where the literal evidence
     proves the copy belongs to that file; otherwise LL4 placements stand.
-    Tools: tools/tu/{tu_evidence,boundary_map,tu_merge}.py (lanes opus_tu5/opus_tu6).
-    (h) (delegated 2026-10-20, opus_tu7) Inferred grouping as built: tools/tu/infer_groups.py cuts on any non-bank image
+    Tools: tools/tu/{tu_evidence,boundary_map,tu_merge}.py (lanes an automated lane/agent_tu6).
+    (h) (delegated 2026-10-20, an automated lane) Inferred grouping as built: tools/tu/infer_groups.py cuts on any non-bank image
     that places a neighbour next to a different function, joins on call locality / private data / private rodata /
     always-together short blocks; dungeon banks are treated as template files (bank order is only a weak cut);
     compiler cells are only a weak cut. Inferred-strong groups merge now (Psy-Q library holdout precision 0.94, 0 false
@@ -549,14 +549,14 @@ and the pickup recommendations and agreed with all of them (2026-10-06).
     variable, parameter (definition and every prototype), cast, global, struct field or function-pointer slot changes
     together with everything it is assigned/passed/compared to, only when the component has an anchor, a node-slot
     load or a proven entity kind and every member it touches fits; otherwise the component keeps EntityRec with a
-    recorded reason (lane opus_entity2: 852 components / 9,529 sites applied, 2,567 held). (b) D_800814A8 / D_800E3D7C
+    recorded reason (lane an automated lane: 852 components / 9,529 sites applied, 2,567 held). (b) D_800814A8 / D_800E3D7C
     are ActorRecord *; player-only fields are spelled ((PlayerRecord *)p)->field (41 sites) - the cast marks "this is
     the player specifically" (owner). (c) EntityRec remains only as the documented legacy view for held users; new code
     must not use it. (d) Actor +0x24/+0x25 is MP, not a food meter: the stat panel prints it under HP with the next
     icon glyph, spells spend a per-spell cost table, feeding refills it by the species' like/dislike, at 0 the monster
     stops its special behaviour, the player has none. Names: mp_fraction, mp, max_mp (+0x66); spend_actor_mp,
     feed_actor_restore_mp ("food meter" was a naming-lane guess). (e) Relinked copies keep their spellings only until
-    they become link-list placements (lane opus_place1 places them; that step clears the 22 implicit conversions and
+    they become link-list placements (lane placement places them; that step clears the 22 implicit conversions and
     renames unk_58 previous_actor_header). (f) Proof: complete-TU identity (raw, canonical assembly, canonical object)
     for every consumer; two unedited SLUS TUs differ only in `.extern D_80083780, 300 -> 24` with objects equal (-G8);
     SLUS SHA-1 and make check MATCH.
@@ -583,6 +583,6 @@ and the pickup recommendations and agreed with all of them (2026-10-06).
     commands). (C) An image's rowbase is proven by its load record + at least one absolute internal reference + every
     row inside linking at foff+delta + matching windows; such rowbase may be written as gap records (existing records
     untouched). (D) Placements live in the enclosing view; entries may move between same-delta views when every
-    reference resolves exactly as before. Lane opus_place1: 349 copies placed (228 within a container, including all 45
+    reference resolves exactly as before. Lane placement: 349 copies placed (228 within a container, including all 45
     decision-73 copies, and 121 across containers from 11 home files), 98 placements re-homed; 56 copies held with
     their reason (no load image covers the address, home owns .rodata tables, bytes differ, jump-table naming).

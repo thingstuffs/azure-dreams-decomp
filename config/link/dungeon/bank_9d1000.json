@@ -55,7 +55,7 @@
         "0x800C7930": "0x800C7930",
         "0x80175E70": "0x80163E70"
       },
-      "evidence": "LL4: current home/copy object shape and complete rebound byte equality; canonical address bindings; destination window proof required; opus_place1 view_merge: moved from dungeon/region_9d1294_9d657c (same load delta) so the merged file's members share one view"
+      "evidence": "LL4: current home/copy object shape and complete rebound byte equality; canonical address bindings; destination window proof required; placement view_merge: moved from dungeon/region_9d1294_9d657c (same load delta) so the merged file's members share one view"
     },
     {
       "row": "dungeon/func_809B2B58",
@@ -71,7 +71,7 @@
         "0x8009A350": "0x8009A350",
         "0x80175EA8": "0x80163EA8"
       },
-      "evidence": "LL4: current home/copy object shape and complete rebound byte equality; canonical address bindings; destination window proof required; opus_place1 view_merge: moved from dungeon/region_9d1294_9d657c (same load delta) so the merged file's members share one view"
+      "evidence": "LL4: current home/copy object shape and complete rebound byte equality; canonical address bindings; destination window proof required; placement view_merge: moved from dungeon/region_9d1294_9d657c (same load delta) so the merged file's members share one view"
     },
     {
       "row": "dungeon/func_809B2C80",
@@ -197,7 +197,7 @@
         "0x800ABDBC": "0x800AC480",
         "0x800B2A60": "0x8015F0EC"
       },
-      "evidence": "opus_place1: re-homed from relinked copy dungeon/func_800ADA84 onto dungeon/func_800AD94C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
+      "evidence": "placement: re-homed from relinked copy dungeon/func_800ADA84 onto dungeon/func_800AD94C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
     {
       "row": "dungeon/func_809B4ED8",
@@ -210,7 +210,7 @@
         "0x800ABDBC": "0x800AC5C8",
         "0x800B2A60": "0x8015F0EC"
       },
-      "evidence": "opus_place1: re-homed from relinked copy dungeon/func_800ADABC onto dungeon/func_800AD94C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
+      "evidence": "placement: re-homed from relinked copy dungeon/func_800ADABC onto dungeon/func_800AD94C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
     {
       "row": "dungeon/func_809B4F48",
@@ -223,7 +223,7 @@
         "0x800ABDBC": "0x800ACE34",
         "0x800B2A60": "0x8015F0EC"
       },
-      "evidence": "opus_place1: re-homed from relinked copy dungeon/func_800ADAF4 onto dungeon/func_800AD94C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
+      "evidence": "placement: re-homed from relinked copy dungeon/func_800ADAF4 onto dungeon/func_800AD94C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
     {
       "row": "dungeon/func_809B4F80",
@@ -262,7 +262,7 @@
         "0x801750E4": "0x801630E4",
         "0x801C9E40": "0x801C9E40"
       },
-      "evidence": "LL4: current home/copy object shape and complete rebound byte equality; canonical address bindings; destination window proof required; opus_place1 view_merge: moved from dungeon/region_9d1294_9d657c (same load delta) so the merged file's members share one view"
+      "evidence": "LL4: current home/copy object shape and complete rebound byte equality; canonical address bindings; destination window proof required; placement view_merge: moved from dungeon/region_9d1294_9d657c (same load delta) so the merged file's members share one view"
     },
     {
       "row": "dungeon/func_809B55A0",

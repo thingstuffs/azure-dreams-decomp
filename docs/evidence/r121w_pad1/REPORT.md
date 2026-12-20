@@ -27,7 +27,7 @@ Emitting link-list files participate in window input hashes even when a word has
 - Targeted link-list, extraction, map and source-layout tests: 93 PASS, including a real MIPS link with a retained data symbol. Census tests: 13 PASS.
 - Disc extraction: 140 verified words / 560 bytes. Metadata preflight: all 80 active touched windows / 140 unique words.
 - Whole-container public byte maps: PASS for all five roots, 50,952,192 bytes.
-- Fresh census `regenerate.py --root . --disc 'bin/Azure Dreams.bin' --output work/native_lane/r121w_pad1/census_final --check`: PASS, **diff empty**, 1783 files. Map-set SHA-256: `10d258990ab2b7f35da42bbd9e97826441f77b1d9308405c96326195294c543e`.
+- Fresh census `regenerate.py --root . --disc 'bin/Azure Dreams.bin' --output evidence from a private lane (not published) --check`: PASS, **diff empty**, 1783 files. Map-set SHA-256: `10d258990ab2b7f35da42bbd9e97826441f77b1d9308405c96326195294c543e`.
 - **One** fresh scoped `gate_all.py --all --workers 4` invocation with 80 explicit `--only-window` arguments: **80/80 MATCH**, exit 0. Its closing input audit passed. Scope and per-window input hashes are in `touched_windows.txt` and `gate_journal.jsonl`. No cached window proof was substituted.
 
 Tool changes affect global tool identities. This lane's byte proof covers its 80 touched production windows; normal integration consolidation covers the remaining windows and renews affected module certificates. No new module-level certificate claim is made here.

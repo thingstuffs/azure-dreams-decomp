@@ -10,7 +10,7 @@ verified against their Git blob IDs. All writes and ref changes stay private.
 ## Ordered patches
 
 1. `0001-gate-release.patch`: reviewed release, including LL34 tools and all
-   Opus fixes. Applies cleanly on the supplied B16 source files.
+   agent D fixes. Applies cleanly on the supplied B16 source files.
 2. `0002-ll34-content.patch`: LL3c/LL4 content; tools excluded because patch 1
    already contains them. Shared link lists union by row and retain both sets of
    fields; no home or split-field disagreements. Append-only baseline, instance
@@ -27,7 +27,7 @@ verified against their Git blob IDs. All writes and ref changes stay private.
    `main_card_save_request`; retain TU1's physical owner and omit duplicate glue
    and three alternate evidence files. The 33 input items represent 32 distinct
    new TUs. TU4 adds one previously unassigned membership row. Its alternate
-   negative-record branch conflicts with Opus: preserve the release's shared
+   negative-record branch conflicts with agent D: preserve the release's shared
    eligibility helper and explicit false eligibility/unavailable measurements;
    adapt the incoming negative tests to those semantics. MAIN support merges once.
 5. `0005-required-fixes.patch`: five p04 destination reviews become pending in

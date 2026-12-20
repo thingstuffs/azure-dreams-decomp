@@ -1,4 +1,4 @@
-Working paths in this review snapshot refer to `work/native_lane/r41_pair/`.
+Working paths in this review snapshot refer to evidence from a private lane (not published).
 
 # `town/func_800AB37C` 24-byte Pair reconstruction
 

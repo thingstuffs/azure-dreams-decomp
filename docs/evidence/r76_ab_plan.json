@@ -1,12 +1,12 @@
 {
  "seed": 76,
  "quota_per_band": {
-  "luna6": 10,
-  "sol6": 10,
-  "agy": 10,
-  "opus": 10,
-  "sonnet": 10,
-  "astra": 5
+  "agent C": 10,
+  "agent B": 10,
+  "the agent client": 10,
+  "agent D": 10,
+  "agent E": 10,
+  "agent A": 5
  },
  "overlap_per_band": 5,
  "bands": {
@@ -14,7 +14,7 @@
    "eligible": 248,
    "sampled": 60,
    "arms": {
-    "luna6": [
+    "agent C": [
      {
       "row": "dungeon/func_80088964",
       "pins": 1,
@@ -76,7 +76,7 @@
       "stratum": "other/mid"
      }
     ],
-    "sol6": [
+    "agent B": [
      {
       "row": "dungeon/func_80D69D94",
       "pins": 1,
@@ -138,7 +138,7 @@
       "stratum": "other/easy"
      }
     ],
-    "agy": [
+    "the agent client": [
      {
       "row": "dungeon/func_8108726C",
       "pins": 2,
@@ -200,7 +200,7 @@
       "stratum": "dungeon/mid"
      }
     ],
-    "opus": [
+    "agent D": [
      {
       "row": "dungeon/func_80DFB054",
       "pins": 2,
@@ -262,7 +262,7 @@
       "stratum": "dungeon/hard"
      }
     ],
-    "sonnet": [
+    "agent E": [
      {
       "row": "dungeon/func_80C180E0",
       "pins": 1,
@@ -324,7 +324,7 @@
       "stratum": "dungeon/easy"
      }
     ],
-    "astra": [
+    "agent A": [
      {
       "row": "dungeon/func_80C6B878",
       "pins": 2,
@@ -390,40 +390,40 @@
     }
    ],
    "strata_mix": {
-    "luna6": {
+    "agent C": {
      "dungeon/easy": 3,
      "dungeon/hard": 3,
      "other/easy": 1,
      "dungeon/mid": 2,
      "other/mid": 1
     },
-    "sol6": {
+    "agent B": {
      "dungeon/hard": 3,
      "dungeon/easy": 3,
      "dungeon/mid": 3,
      "other/easy": 1
     },
-    "agy": {
+    "the agent client": {
      "dungeon/mid": 3,
      "other/hard": 1,
      "dungeon/easy": 2,
      "dungeon/hard": 3,
      "other/mid": 1
     },
-    "opus": {
+    "agent D": {
      "dungeon/hard": 4,
      "dungeon/easy": 2,
      "other/mid": 1,
      "dungeon/mid": 3
     },
-    "sonnet": {
+    "agent E": {
      "dungeon/easy": 3,
      "dungeon/mid": 3,
      "other/easy": 1,
      "dungeon/hard": 2,
      "other/mid": 1
     },
-    "astra": {
+    "agent A": {
      "dungeon/easy": 2,
      "other/hard": 1,
      "dungeon/mid": 2
@@ -440,7 +440,7 @@
    "eligible": 144,
    "sampled": 60,
    "arms": {
-    "luna6": [
+    "agent C": [
      {
       "row": "dungeon/func_80089368",
       "pins": 7,
@@ -502,7 +502,7 @@
       "stratum": "dungeon/easy"
      }
     ],
-    "sol6": [
+    "agent B": [
      {
       "row": "dungeon/func_80A1FBBC",
       "pins": 7,
@@ -564,7 +564,7 @@
       "stratum": "other/hard"
      }
     ],
-    "agy": [
+    "the agent client": [
      {
       "row": "dungeon/func_81988C1C",
       "pins": 3,
@@ -626,7 +626,7 @@
       "stratum": "dungeon/hard"
      }
     ],
-    "opus": [
+    "agent D": [
      {
       "row": "dungeon/func_800AC3B0",
       "pins": 4,
@@ -688,7 +688,7 @@
       "stratum": "other/mid"
      }
     ],
-    "sonnet": [
+    "agent E": [
      {
       "row": "dungeon/func_80094DE0",
       "pins": 5,
@@ -750,7 +750,7 @@
       "stratum": "dungeon/mid"
      }
     ],
-    "astra": [
+    "agent A": [
      {
       "row": "dungeon/func_8009C5EC",
       "pins": 4,
@@ -816,38 +816,38 @@
     }
    ],
    "strata_mix": {
-    "luna6": {
+    "agent C": {
      "dungeon/mid": 2,
      "dungeon/easy": 3,
      "dungeon/hard": 3,
      "other/hard": 1,
      "other/easy": 1
     },
-    "sol6": {
+    "agent B": {
      "dungeon/easy": 3,
      "dungeon/hard": 3,
      "other/mid": 1,
      "dungeon/mid": 2,
      "other/hard": 1
     },
-    "agy": {
+    "the agent client": {
      "dungeon/easy": 3,
      "dungeon/mid": 3,
      "other/easy": 1,
      "dungeon/hard": 3
     },
-    "opus": {
+    "agent D": {
      "dungeon/mid": 2,
      "dungeon/hard": 3,
      "other/mid": 2,
      "dungeon/easy": 3
     },
-    "sonnet": {
+    "agent E": {
      "dungeon/easy": 3,
      "dungeon/mid": 5,
      "dungeon/hard": 2
     },
-    "astra": {
+    "agent A": {
      "dungeon/hard": 2,
      "dungeon/easy": 1,
      "dungeon/mid": 2
@@ -862,7 +862,7 @@
   },
   "8+": {
    "eligible": 116,
-   "astra_cluster": [
+   "agent_cluster": [
     "dungeon/func_8197C800",
     "dungeon/func_800969CC",
     "dungeon/func_800CA184",

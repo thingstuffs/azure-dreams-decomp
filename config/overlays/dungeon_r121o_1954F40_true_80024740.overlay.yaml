@@ -1,4 +1,4 @@
-# r121_rem_opus bounded C window: selector-49 bank function at 0x80024740.
+# r121 remnant escalation bounded C window: selector-49 bank function at 0x80024740.
 # BASE PROOF: retail loader receipt r103_1954800_loader49 (dungeon.rowbase.jsonl): selector 49 reads
 # 12 sectors (0x6000 bytes) from DUNGEON file 0x1954800 to 0x80024000, so delta 0x7E6CF800 holds
 # for [0x1954800, 0x195A800); this window's body is byte-exact C at that base.

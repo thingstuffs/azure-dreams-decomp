@@ -6,8 +6,8 @@
     "generated_matches": [
       "D_80080AFE = 0x80080AFE;"
     ],
-    "splat_log": "work/native_lane/gp_cache_afe_link/splat.log",
-    "stage": "work/native_lane/gp_cache_afe_link/stage"
+    "splat_log": "evidence from a private lane (not published)",
+    "stage": "evidence from a private lane (not published)"
   },
   "inputs": {
     "original_member_sha256": "67390771583e5e1d79d9ef2f6f2a7b606abe5e7c0e960259bd02972e3a4f9743",

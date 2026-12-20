@@ -1,4 +1,4 @@
-Working paths in this review snapshot refer to `work/native_lane/r43_field_init`.
+Working paths in this review snapshot refer to evidence from a private lane (not published).
 
 # Round 43 follow-up: `town/func_800BEA7C` / `func_800BC1DC`
 

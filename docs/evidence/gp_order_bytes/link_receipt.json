@@ -13,7 +13,7 @@
       "sha256": "320c7d2a9d36142cf062cbdcb4a2746bb5c285c9fa7db964db700d3b51dfa4f0"
     },
     "candidate_source": {
-      "path": "work/native_lane/gp_order_bytes/guard_before_marker/candidate.c",
+      "path": "evidence from a private lane (not published)",
       "sha256": "b6faa63327ca26472cda02992d722eee347d639c75daffe7b17f4a03368da388"
     },
     "asset": {
@@ -49,7 +49,7 @@
       "sha256": "f2c5472906bece3da0288974834c256e33a0dfc305e8c1159e9a7bb9194622c3"
     },
     "trace_source": {
-      "path": "work/native_lane/gp_order_bytes/trace_corrected.py",
+      "path": "evidence from a private lane (not published)",
       "sha256": "36fce1836c80a5ae2ed1e556045da10bea0ae8d93003be903a738ba87ba4704e"
     }
   },

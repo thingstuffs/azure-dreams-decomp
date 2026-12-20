@@ -47,11 +47,11 @@ rows with 875 physical C inputs. This removes three dependency records:
 flock build_ovl/work/land.lock \
   python3 tools/fidelity/prove_slus_ownership.py \
     konami_runtime_gp_count gp_shared_slots \
-    --output work/native_lane/gp_count_and_slots/recheck.json
+    --output evidence from a private lane (not published)
 ```
 
 The private candidate and additional pilot checks are reproducible with
-`work/native_lane/gp_count_and_slots/probe.py` against its original 13-module
+evidence from a private lane (not published) against its original 13-module
 snapshot; its retained receipt records that pre-landing state. Current-state
 rechecks should use the production command above. No global assembler semantic
 switch, pass removal or new module-placement certificate is part of this change.

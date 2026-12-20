@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Land accepted Layer-2 bodies into src/ — the only tree the gates compile — and journal it.
 
-    python3 tools/promote.py [--dry-run] [--workers 6] [--only id,id] [--source refine|agents:<model-effort>]
+    python3 tools/promote.py [--dry-run] [--workers 6] [--only id,id] [--source refine|agents:<out-dir>]
+
+The journal's `source` names the tier only (lint/ledger_public.neutral_source drops a model id from agents:<out-dir>).
 
 Why: the campaign used to write accepted bodies to refine/ while every proof (window gates, SLUS gate,
 reverify), every sweep (T1..T10) and every level measurement read src/.  A body that is not in src/ is not
@@ -26,6 +28,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import ROOT, LEDGER, NICE, rows, read_jsonl, append_jsonl, sha_text, clean_path, raw_path, covering_windows
 from verify import verify, gate_root, window_lock, run_window_gate, needs_gate
+from lint.ledger_public import neutral_source  # the journal records the tier, never the model
 
 def gate(yaml_name, locked=False):
     """The window gate over src/ for one window YAML, uncached; the caller holds the window lock
@@ -85,7 +88,7 @@ def promote_text(row, text, source, dry_run=False, pre_verified_sha=None):
     text = normalise(text)
     cp = clean_path(row)
     before = cp.read_text(errors="replace") if cp.exists() else raw_path(row).read_text(errors="replace")
-    rec = {"id": row["id"], "source": source, "body_sha": sha_text(text), "src_before_sha": sha_text(before), "size": row["size"],
+    rec = {"id": row["id"], "source": neutral_source(source), "body_sha": sha_text(text), "src_before_sha": sha_text(before), "size": row["size"],
            "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     if text == before:
         return dict(rec, outcome="noop", out_sha=sha_text(text))
@@ -168,7 +171,7 @@ def main():
         try:
             return promote_text(r, p.read_text(errors="replace"), a.source, a.dry_run)
         except Exception as e:
-            return {"id": r["id"], "source": a.source, "outcome": "error", "err": repr(e)[:200]}
+            return {"id": r["id"], "source": neutral_source(a.source), "outcome": "error", "err": repr(e)[:200]}
     with ThreadPoolExecutor(max_workers=a.workers) as ex:
         for i, rec in enumerate(ex.map(work, jobs), 1):
             if not a.dry_run: append_jsonl(JOURNAL, rec)

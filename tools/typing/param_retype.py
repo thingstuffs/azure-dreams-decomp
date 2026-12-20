@@ -120,7 +120,7 @@ STATEMENT_PARENTS = {'CompoundStmt', 'IfStmt', 'ForStmt', 'WhileStmt', 'DoStmt',
 SDK = 'SDK stand-in'
 ALIAS_CAST = False  # callbacks spec "alias_cast": `V *a = p;` aliases get an explicit cast (net debt guarded)
 SIGN_REMAP = False  # callbacks spec "sign_remap": same-width loads may change signedness (identity-proven)
-# kit_v2 (opus_actorholds1) callbacks spec keys; all default off, every change still goes through the transaction
+# kit_v2 (an automated lane) callbacks spec keys; all default off, every change still goes through the transaction
 TAIL_TYPE = ''  # "tail_type": "PlayerRecord *": an access past the target's size maps to ((TAIL *)p)->member ...
 TAIL_ANY = False  # ... only inside `if (p == <player global>)` unless the symbol is listed in "tail_symbols"
 PLAYER_GLOBALS = {'dungeon_actor_ring_anchor', 'primary_actor_record', 'D_800814A8', 'D_800E3D7C'}  # all the player body (record_ptrs.h)

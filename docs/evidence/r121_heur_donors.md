@@ -1,4 +1,4 @@
-# r121w_opus_heur: volatile-free donors and their twelve bank twins
+# round 121 heuristic donors: volatile-free donors and their twelve bank twins
 
 Base: B16d (`cefe76079`). Twelve heuristic-only DUNGEON spans (16,920 B) become link-list placements of two
 existing home TUs, after the homes' `volatile` stores were replaced by ordinary C. No new TU, no pins, asm,

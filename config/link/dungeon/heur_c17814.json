@@ -28,7 +28,7 @@
         "0x80174254": "0x80168254",
         "0x8017425C": "0x8016825C"
       },
-      "evidence": "opus_place1: re-homed from relinked copy dungeon/func_80BFD814 onto dungeon/func_80BEB814; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
+      "evidence": "placement: re-homed from relinked copy dungeon/func_80BFD814 onto dungeon/func_80BEB814; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     }
   ]
 }

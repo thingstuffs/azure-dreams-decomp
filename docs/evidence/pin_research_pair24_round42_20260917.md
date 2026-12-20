@@ -1,4 +1,4 @@
-Working paths refer to `work/native_lane/r42_pair/`.
+Working paths refer to evidence from a private lane (not published).
 
 # Round 42 Pair24 object-identity follow-up
 

@@ -71,14 +71,14 @@
  "headers_sha256": "d2f27c97e9b7966f712a70587984e1e3c63c11f7fbd21449cadd5756719ce753",
  "window_gate": {
   "command": [
-   "work/native_lane/r121_twins2/staging/workers/w06/staging/root/.venv/bin/python",
+   "evidence from a private lane (not published)",
    "tools/overlay_local_gate.py",
    "--config",
    "config/overlays/dungeon_deep_e2f004_truebase_80172804.overlay.yaml",
    "--clean",
    "--stage-match",
    "func_80E0F14C",
-   "work/native_lane/r121_twins2/evidence/continue3/prototype_variants/053c12d9b87462d24d83/variant.c",
+   "evidence from a private lane (not published)",
    "2.7.2-cdk-G0"
   ],
   "returncode": 0,
@@ -90,7 +90,7 @@
   "file_start": "0xE2F14C",
   "vram": "0x8017294C",
   "size": 272,
-  "source": "work/native_lane/r121_twins2/evidence/continue3/prototype_variants/053c12d9b87462d24d83/variant.c",
+  "source": "evidence from a private lane (not published)",
   "config": "2.7.2-cdk-G0",
   "source_group": "staged",
   "module": null,

@@ -23,18 +23,18 @@
    "pins": 5,
    "ledger": "ledger/pins_joint_custom.jsonl"
   },
-  "gemini_pack_r56_unserved2": {
+  "agent_pack_r56_unserved2": {
    "rows": [
     "dungeon/func_800BB144"
    ],
    "pins": 1,
    "of_rows": 12
   },
-  "codex_pack_r56_unserved1": {
+  "agent_pack_r56_unserved1": {
    "rows": [],
    "pins": 0,
    "of_rows": 12,
-   "notes": "work/native_lane/r56_unserved1/last_message.txt"
+   "notes": "evidence from a private lane (not published)"
   },
   "coherence_scan": {
    "rows": [
@@ -290,30 +290,30 @@
   "rows_pin_free": 1304,
   "rows_pinned": 111,
   "pins_on_pinned": 313,
-  "list": "scratchpad silent_switches.json (rebuild from work/native_lane/r55_census)"
+  "list": "scratchpad silent_switches.json (rebuild from evidence from a private lane (not published))"
  },
  "model_capacity": [
   {
    "date": "2026-09-18T03:35Z",
    "probe": "trivial prompt, reply OK",
-   "codex": {
-    "model": "gpt-5.6-luna",
+   "the agent client": {
+    "model": "agent C",
     "ok": true,
     "tokens": 3786
    },
-   "gemini": {
-    "model": "gemini-3.8-flash-high",
+   "agent G": {
+    "model": "agent G (flash-high)",
     "ok": true
    },
-   "note": "owner 09-18: codex usage basically gone; a trivial call still works, quota for a lane pack unknown - try one small pack and journal"
+   "note": "owner 09-18: the agent client usage basically gone; a trivial call still works, quota for a lane pack unknown - try one small pack and journal"
   },
   {
    "date": "2026-09-18T04:00Z",
-   "codex": {
-    "note": "owner: quota nearly used up; resets ~2026-09-19T06:00Z (26 h from 04:00Z). One pack r56_unserved1 is the probe; queue no more codex packs before the reset"
+   "the agent client": {
+    "note": "owner: quota nearly used up; resets ~2026-09-19T06:00Z (26 h from 04:00Z). One pack r56_unserved1 is the probe; queue no more the agent client packs before the reset"
    },
-   "gemini": {
-    "note": "available; use for lane packs meanwhile (agy mode of launch_lane.sh)"
+   "agent G": {
+    "note": "available; use for lane packs meanwhile (the agent client mode of launch_lane.sh)"
    }
   }
  ],

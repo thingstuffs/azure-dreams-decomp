@@ -6666,7 +6666,7 @@
    "output": "overlay: dungeon_deep_129b060_truebase_8016f860\nconfig: config/overlays/dungeon_deep_129b060_truebase_8016f860.overlay.yaml\ncontainer: work/s3_splat/extract/DUNGEON_DUNGEON.BIN\nwindow: 0x129B060..0x129E68C -> 0x8016F860..0x80172E8C\nsegments: 45 total, 44 c, 0 platform asm, 0 game asm, 0 asm, 1 raw\nmatched source counts: overlays/dungeon=44\nmanifest: work/s3_splat/dungeon_deep_129b060_truebase_8016f860/dungeon_deep_129b060_truebase_8016f860_manifest.json\nMATCH: rebuilt overlay window byte-identical (13868 bytes)\n",
    "stderr": "",
    "command": [
-    "work/native_lane/r121_twins/private_root/.venv/bin/python",
+    "evidence from a private lane (not published)",
     "tools/overlay_local_gate.py",
     "--config",
     "config/overlays/dungeon_deep_129b060_truebase_8016f860.overlay.yaml",
@@ -6680,7 +6680,7 @@
    "output": "overlay: dungeon_deep_12a1060_truebase_80169860\nconfig: config/overlays/dungeon_deep_12a1060_truebase_80169860.overlay.yaml\ncontainer: work/s3_splat/extract/DUNGEON_DUNGEON.BIN\nwindow: 0x12A1060..0x12A468C -> 0x80169860..0x8016CE8C\nsegments: 43 total, 41 c, 0 platform asm, 0 game asm, 0 asm, 2 raw\nmatched source counts: overlays/dungeon=41\nmanifest: work/s3_splat/dungeon_deep_12a1060_truebase_80169860/dungeon_deep_12a1060_truebase_80169860_manifest.json\nMATCH: rebuilt overlay window byte-identical (13868 bytes)\n",
    "stderr": "",
    "command": [
-    "work/native_lane/r121_twins/private_root/.venv/bin/python",
+    "evidence from a private lane (not published)",
     "tools/overlay_local_gate.py",
     "--config",
     "config/overlays/dungeon_deep_12a1060_truebase_80169860.overlay.yaml",
@@ -6694,7 +6694,7 @@
    "output": "overlay: dungeon_deep_12a7060_truebase_80163860\nconfig: config/overlays/dungeon_deep_12a7060_truebase_80163860.overlay.yaml\ncontainer: work/s3_splat/extract/DUNGEON_DUNGEON.BIN\nwindow: 0x12A7060..0x12AA68C -> 0x80163860..0x80166E8C\nsegments: 43 total, 41 c, 0 platform asm, 0 game asm, 0 asm, 2 raw\nmatched source counts: overlays/dungeon=41\nmanifest: work/s3_splat/dungeon_deep_12a7060_truebase_80163860/dungeon_deep_12a7060_truebase_80163860_manifest.json\nMATCH: rebuilt overlay window byte-identical (13868 bytes)\n",
    "stderr": "",
    "command": [
-    "work/native_lane/r121_twins/private_root/.venv/bin/python",
+    "evidence from a private lane (not published)",
     "tools/overlay_local_gate.py",
     "--config",
     "config/overlays/dungeon_deep_12a7060_truebase_80163860.overlay.yaml",
@@ -6708,7 +6708,7 @@
    "output": "overlay: dungeon_deep_12ad060_truebase_8015d860\nconfig: config/overlays/dungeon_deep_12ad060_truebase_8015d860.overlay.yaml\ncontainer: work/s3_splat/extract/DUNGEON_DUNGEON.BIN\nwindow: 0x12AD060..0x12B068C -> 0x8015D860..0x80160E8C\nsegments: 45 total, 44 c, 0 platform asm, 0 game asm, 0 asm, 1 raw\nmatched source counts: overlays/dungeon=44\nmanifest: work/s3_splat/dungeon_deep_12ad060_truebase_8015d860/dungeon_deep_12ad060_truebase_8015d860_manifest.json\nMATCH: rebuilt overlay window byte-identical (13868 bytes)\n",
    "stderr": "",
    "command": [
-    "work/native_lane/r121_twins/private_root/.venv/bin/python",
+    "evidence from a private lane (not published)",
     "tools/overlay_local_gate.py",
     "--config",
     "config/overlays/dungeon_deep_12ad060_truebase_8015d860.overlay.yaml",
@@ -6722,7 +6722,7 @@
    "output": "overlay: dungeon_deep_12b3060_truebase_80157860\nconfig: config/overlays/dungeon_deep_12b3060_truebase_80157860.overlay.yaml\ncontainer: work/s3_splat/extract/DUNGEON_DUNGEON.BIN\nwindow: 0x12B3060..0x12B668C -> 0x80157860..0x8015AE8C\nsegments: 43 total, 41 c, 0 platform asm, 0 game asm, 0 asm, 2 raw\nmatched source counts: overlays/dungeon=41\nmanifest: work/s3_splat/dungeon_deep_12b3060_truebase_80157860/dungeon_deep_12b3060_truebase_80157860_manifest.json\nMATCH: rebuilt overlay window byte-identical (13868 bytes)\n",
    "stderr": "",
    "command": [
-    "work/native_lane/r121_twins/private_root/.venv/bin/python",
+    "evidence from a private lane (not published)",
     "tools/overlay_local_gate.py",
     "--config",
     "config/overlays/dungeon_deep_12b3060_truebase_80157860.overlay.yaml",
@@ -6736,7 +6736,7 @@
    "output": "overlay: dungeon_deep_12b9060_truebase_80151860\nconfig: config/overlays/dungeon_deep_12b9060_truebase_80151860.overlay.yaml\ncontainer: work/s3_splat/extract/DUNGEON_DUNGEON.BIN\nwindow: 0x12B9060..0x12BC68C -> 0x80151860..0x80154E8C\nsegments: 43 total, 41 c, 0 platform asm, 0 game asm, 0 asm, 2 raw\nmatched source counts: overlays/dungeon=41\nmanifest: work/s3_splat/dungeon_deep_12b9060_truebase_80151860/dungeon_deep_12b9060_truebase_80151860_manifest.json\nMATCH: rebuilt overlay window byte-identical (13868 bytes)\n",
    "stderr": "",
    "command": [
-    "work/native_lane/r121_twins/private_root/.venv/bin/python",
+    "evidence from a private lane (not published)",
     "tools/overlay_local_gate.py",
     "--config",
     "config/overlays/dungeon_deep_12b9060_truebase_80151860.overlay.yaml",
@@ -6750,7 +6750,7 @@
    "output": "overlay: dungeon_deep_12bf060_truebase_8014b860\nconfig: config/overlays/dungeon_deep_12bf060_truebase_8014b860.overlay.yaml\ncontainer: work/s3_splat/extract/DUNGEON_DUNGEON.BIN\nwindow: 0x12BF060..0x12C268C -> 0x8014B860..0x8014EE8C\nsegments: 43 total, 41 c, 0 platform asm, 0 game asm, 0 asm, 2 raw\nmatched source counts: overlays/dungeon=41\nmanifest: work/s3_splat/dungeon_deep_12bf060_truebase_8014b860/dungeon_deep_12bf060_truebase_8014b860_manifest.json\nMATCH: rebuilt overlay window byte-identical (13868 bytes)\n",
    "stderr": "",
    "command": [
-    "work/native_lane/r121_twins/private_root/.venv/bin/python",
+    "evidence from a private lane (not published)",
     "tools/overlay_local_gate.py",
     "--config",
     "config/overlays/dungeon_deep_12bf060_truebase_8014b860.overlay.yaml",

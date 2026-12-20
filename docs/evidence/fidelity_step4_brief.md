@@ -20,13 +20,13 @@ slus/w_8005A1D0 in the plan's log (commit ca253080: the first slus recipe change
 
 ## Part B - measurement: which candidates have a natural pin-free text at the evidenced recipe?
 For each of the 72 rows: generate natural spellings (the page-constant pins become the symbol they encode -
-tools/xform/t86_symaddr.py and the sceptic's examples in work/native_lane/r77_fable_splitaddr/cands/ show how; scaffold
+tools/xform/t86_symaddr.py and the sceptic's examples in evidence from a private lane (not published) show how; scaffold
 removal per the charter) and score them at the evidenced recipe (the module census best_recipe when it splits;
 otherwise 2.7.2-cdk vs 2.8.1 per the ruling: the cell where natural C is exact, tie -> TU neighbours' cell) with
 verify.py / lab.py cellscore. Also score the CURRENT pinned text there (rule 2: if exact, a plain byte-neutral switch).
 Output work/fidelity/step4/results.jsonl + docs/evidence/fidelity_step4_measure.md: per row - evidenced recipe, pinned
 text exact there?, best natural candidate (path, pins before/after, exact?), residue if not exact. Stage exact
-candidates under work/native_lane/r77_step4/out/<container>/<name>.c with .base_sha (the kit's convention) and
+candidates under evidence from a private lane (not published) with .base_sha (the kit's convention) and
 cells.jsonl lines ({"id","to","coherence"}) so the orchestrator can land them.
 
 Rules: measurement + tooling only: never edit src/, include/, ledger/, config/, recipes, tools/maspsx, tools/build

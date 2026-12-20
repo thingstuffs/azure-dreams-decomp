@@ -3,7 +3,7 @@
  "result": "MATCH",
  "windows": 65,
  "workers": 4,
- "scope": "work/native_lane/r121w_s2/touched_windows.txt",
+ "scope": "evidence from a private lane (not published)",
  "command": {
   "cwd": ".",
   "argv": [
@@ -14,7 +14,7 @@
    "4",
    "--all",
    "--receipts",
-   "work/native_lane/r121w_s2/evidence/gate_receipts_canonical",
+   "evidence from a private lane (not published)",
    "--transaction",
    "r121w_s2-final",
    "--only-window",

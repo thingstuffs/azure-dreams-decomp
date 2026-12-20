@@ -177,7 +177,7 @@
         "0x80174158": "0x8016E158",
         "0x80174160": "0x8016E160"
       },
-      "evidence": "LL4: current home/copy object shape and complete rebound byte equality; canonical address bindings; destination window proof required; opus_place1 view_merge: moved from dungeon/s2_img_99b060_8016a860 (same load delta) so the merged file's members share one view"
+      "evidence": "LL4: current home/copy object shape and complete rebound byte equality; canonical address bindings; destination window proof required; placement view_merge: moved from dungeon/s2_img_99b060_8016a860 (same load delta) so the merged file's members share one view"
     },
     {
       "row": "dungeon/func_8097E2AC",
@@ -214,7 +214,7 @@
         "0x800ABDBC": "0x800AC480",
         "0x800B2A60": "0x8016B4D4"
       },
-      "evidence": "opus_place1: re-homed from relinked copy dungeon/func_800ADA84 onto dungeon/func_800AD94C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
+      "evidence": "placement: re-homed from relinked copy dungeon/func_800ADA84 onto dungeon/func_800AD94C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
     {
       "row": "dungeon/func_8097E800",
@@ -227,7 +227,7 @@
         "0x800ABDBC": "0x800AC5C8",
         "0x800B2A60": "0x8016B4D4"
       },
-      "evidence": "opus_place1: re-homed from relinked copy dungeon/func_800ADABC onto dungeon/func_800AD94C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
+      "evidence": "placement: re-homed from relinked copy dungeon/func_800ADABC onto dungeon/func_800AD94C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
     {
       "row": "dungeon/func_8097E838",
@@ -240,7 +240,7 @@
         "0x800ABDBC": "0x800ACE34",
         "0x800B2A60": "0x8016B4D4"
       },
-      "evidence": "opus_place1: re-homed from relinked copy dungeon/func_800ADAF4 onto dungeon/func_800AD94C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
+      "evidence": "placement: re-homed from relinked copy dungeon/func_800ADAF4 onto dungeon/func_800AD94C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
     {
       "row": "dungeon/func_8097E870",

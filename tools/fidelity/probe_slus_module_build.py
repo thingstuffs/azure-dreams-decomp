@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Private end-to-end proof of the optional SLUS module build path.
 
-All generated inputs and build roots stay under work/native_lane/slus_module_build/.
+All generated inputs and build roots stay under the lane's private slus_module_build/ directory.
 No production manifest, source, ledger, or pinned build output is modified.
 """
 

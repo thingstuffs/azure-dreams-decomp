@@ -18,7 +18,7 @@ Generators t100 and t103-t117 were in neither list, although several have landed
 | `tools/lanes/cascade_list.py` (new) | the ONE parser: strips `#` comments anywhere, drops duplicates (one warning per token with its count), drops tokens that are not `tools/xform/<tok>.py` and tokens already in land_lanes.sh's built-in `for T in ...` list, each with a stderr warning.  `builtin()` parses land_lanes.sh; `full()` = built-in + extras + t2_pins |
 | `tools/lanes/land_gap.sh` | EXTRA_T from `python3 $HERE/cascade_list.py` (the grep is the fallback); installed by atomic `mv` (land_finished2 was running) |
 | `tools/lanes/coherence_sweep.py` | default `--transforms` = `cascade_list.full()` (68 generators) instead of its hand-kept literal, which stopped at t87 (the literal is the fallback) |
-| `tools/lanes/gen_drive.py` | `--catchup`: count as done every (id, in_sha) this generator already scored in its other lanes (`work/native_lane/*<gen>*`, not `_check`/`probe`, journals newer than the module file) and in `ledger/sweeps/<gen>.jsonl` (records whose `at` is newer than the module file) - a tree-wide catch-up then scores only rows whose text changed since |
+| `tools/lanes/gen_drive.py` | `--catchup`: count as done every (id, in_sha) this generator already scored in its other lanes (evidence from a private lane (not published), not `_check`/`probe`, journals newer than the module file) and in `ledger/sweeps/<gen>.jsonl` (records whose `at` is newer than the module file) - a tree-wide catch-up then scores only rows whose text changed since |
 | tests | `tools/tests/test_cascade_list.py` (repo file clean, sed corruption harmless, stray/built-in tokens dropped, built-in parse); `test_land_gap.py` (EXTRA_T deduplicated, corrupted list end to end); `test_gen_drive_flags.py` (`--catchup`); `test_compose2.py` |
 
 Not edited: `land_lanes.sh` (the running lander re-reads it each landing; nothing needed changing), `land_finished2.sh`.
@@ -92,10 +92,10 @@ the staged copies can never land):
 
 | row | exemplar lane | pins | composition | the doc's diagnosis |
 |---|---|---|---|---|
-| dungeon/func_80BEE4EC | r73_opus_a6 | 3 -> 0 | t113_sibarity (d13) -> t77_symplace | "80BEE4EC d13 needs the symbol store" - reproduced |
-| town/func_8032CE94 | r73_astra_a2 | 4 -> 0 | t108_globalreg (d4) -> t86_symaddr | t108 exemplar miss d4 |
-| dungeon/func_80977E0C | r71_kit_astra9 | 7 -> 0 | t102_gotojoin (d2) -> t86_symaddr | t102 exemplar miss d2 |
-| dungeon/func_8199AAD4 | r73_opus_p3 | 6 -> 4 | t86_symaddr (d5) -> t86_symaddr | H3-2 row "also needs a symbol move" |
+| dungeon/func_80BEE4EC | a round-73 lane | 3 -> 0 | t113_sibarity (d13) -> t77_symplace | "80BEE4EC d13 needs the symbol store" - reproduced |
+| town/func_8032CE94 | a round-73 lane | 4 -> 0 | t108_globalreg (d4) -> t86_symaddr | t108 exemplar miss d4 |
+| dungeon/func_80977E0C | a round-71 lane | 7 -> 0 | t102_gotojoin (d2) -> t86_symaddr | t102 exemplar miss d2 |
+| dungeon/func_8199AAD4 | a round-73 lane | 6 -> 4 | t86_symaddr (d5) -> t86_symaddr | H3-2 row "also needs a symbol move" |
 
 Every win's second move is a **symbol spelling** (t77 / t86): the first generator's move is right but leaves an address
 spelled as a constant, and the symbol generator refused or missed on the original text because the move had not been
@@ -169,7 +169,7 @@ The symbol-B negative on 303 rows says the 3a mechanism (a move that leaves an a
 text: the landed tree has already taken those.  Best-B distance over the 303 rows: d0 8 rows (listing-exact,
 byte-inexact), d1 30, d2 22, d3-9 49, >= 10 69 (the rest had no eligible B).
 
-**fullB wins (staged in `work/native_lane/r76_compose_near_fullB`, landed below):**
+**fullB wins (staged in evidence from a private lane (not published), landed below):**
 
 | row | pins | composition | the move |
 |---|---|---|---|
@@ -186,7 +186,7 @@ are t51_sched_order (2,011 s over the 81 candidates), t72 (1,600), t67 (1,269), 
 
 All landings isolated (build_ovl_gate), GATE_RC=0, SLUS SHA-1 MATCH.  STATUS.md pin line: **3,701 in 902 rows** at the
 start -> **3,585 in 879 rows** after `r76cmp` (the difference includes other sessions' lanes landed in the same window:
-r76_partials, r76_clones*, r76_gemf_*, r76_opus_*/astra/sol6, t118/t119).
+r76_partials, r76_clones*, r76_gemf_*, a round-76 lane*/agent A/agent B, t118/t119).
 
 | landing | lanes of this round | rows / pins | STATUS after |
 |---|---|---|---|
@@ -203,7 +203,7 @@ the built-in t51 / t66.
 
 `r76_compose_near_fullB2`: compose2 with the full B set over the other 211 near rows (D <= 2, >= 2 pins, t101 not as A),
 8 workers, est. 3 h+ (the first 40 rows took 34 min; these are larger).  It lands itself (land_finished2 globs r7[0-9]_*
-and lands a generator lane when no process names it).  Journal: `work/native_lane/r76_compose_near_fullB2/journal.jsonl`
+and lands a generator lane when no process names it).  Journal: evidence from a private lane (not published)
 (resumable: rerun the same command to continue).  Expected from the fullB hit rate (4/40): ~15-20 rows.
 
 ## 6. Negatives and leads
@@ -296,7 +296,7 @@ src/ text:**
 
 | row | pins | composition | the second move | lane | state |
 |---|---|---|---|---|---|
-| dungeon/func_80D3C944 | 1 -> 0 | t102_gotojoin (d1) -> t37_localwidth (also t112 d1 -> t37) | `old_x`, `old_x_early` `u8` -> `s16` | r76_compose_pf_near | landed: land_finished2 `fin1314` (with r76_astra_b8c_1), GATE_RC=0 |
+| dungeon/func_80D3C944 | 1 -> 0 | t102_gotojoin (d1) -> t37_localwidth (also t112 d1 -> t37) | `old_x`, `old_x_early` `u8` -> `s16` | r76_compose_pf_near | landed: land_finished2 `fin1314` (with a round-76 lane), GATE_RC=0 |
 | dungeon/func_81977FB8 | 1 -> 0 | t113_sibarity (d4) -> t37_localwidth | `height_or_shade` -> `s16` (t113: `func_8004491C` at its 2-argument arity) | r76_compose_pf_near2 | staged |
 | dungeon/func_809DB054 | 1 -> 0 | t115_carrierfold (d0) -> t37_localwidth (A-move anchor) | `flag_bits` -> `u32` | r76_compose_pf_d0 | staged |
 

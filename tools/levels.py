@@ -181,7 +181,7 @@ def real_tail_call_targets(text):
     tail statement.  A DATA-object alias -- `static const u32 bank_words[] asm("func_X")`,
     `void (*const module_entry)(..) asm("func_X") = f`, the composite row's data prefix -- is the
     row's own symbol name, not a tail call: 112 of the 124 rows the old tail_idiom flagged are those
-    (work/native_lane/r95_wa1/CENSUS.md).  A bare noreturn attribute with no tail call counts 0."""
+    (evidence from a private lane (not published)).  A bare noreturn attribute with no tail call counts 0."""
     text = resolve_spellings(text)
     if HAS_PP_RE.search(text):
         text = "\n".join("" if lab in ("port", "dead") else ln
@@ -195,7 +195,7 @@ def real_tail_call_targets(text):
 
 def fidelity_blocking_sites(r, text, keyed_sites, tail_targets, defidx=None):
     """The live audit sites that block L5 (`fidelity_site` residue); owner decision 2026-10-06
-    (docs/evidence/r95_decisions.md item 9, census work/native_lane/r95_pt/CENSUS.md section 4).
+    (docs/evidence/r95_decisions.md item 9, census evidence from a private lane (not published) section 4).
     The baseline audit records byte-derived sites a correct C still carries (95% of 2,894 live
     sites), so a site counts only when the CURRENT C shows a defect:
       * every class: the keyed function must be DEFINED in this row's text (SLUS rows share

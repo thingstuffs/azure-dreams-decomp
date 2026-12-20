@@ -1,10 +1,10 @@
 > Research checkpoint, 2026-09-17. Experiment paths below are relative to
-> `work/native_lane/r39_rebuild`. This snapshot preserves findings and unresolved
+> evidence from a private lane (not published). This snapshot preserves findings and unresolved
 > next experiments; ongoing lane work may add newer results.
 
-# r39 whole-function reconstruction: dungeon/func_8180B064 (sol)
+# r39 whole-function reconstruction: dungeon/func_8180B064 (agent B)
 
-This lane applies `az-wall-deconstruct` before `az-c-rebuild`, plus Steps 0–3 of `tools/learnings/hard_gap_playbook.md`. It was executed by a Sol collaboration-runtime agent. The pinned C is diagnostic evidence, not proof that its pins are necessary.
+This lane applies `az-wall-deconstruct` before `az-c-rebuild`, plus Steps 0–3 of `tools/learnings/hard_gap_playbook.md`. It was executed by a agent B collaboration-runtime agent. The pinned C is diagnostic evidence, not proof that its pins are necessary.
 
 ## Identity and comparison contract
 

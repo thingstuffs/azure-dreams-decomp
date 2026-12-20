@@ -1841,7 +1841,7 @@ def func_symbols(root):
 
 
 def sched2_function(asm, symbols, lit):
-    """The r118_fable_f3 observable for one routine of a cc1 listing: is the integer page kept in a register,
+    """The round-118 observable for one routine of a cc1 listing: is the integer page kept in a register,
     and is a page-relative access of the prologue block (sched2 block 0) ordered after a prologue save?  A
     register base conflicts with sp-relative saves (memrefs_conflict_p); a %lo/LO_SUM symbol base reduces to
     CONSTANT_P and never does, so such an order cannot come from a symbol spelling."""
@@ -1997,7 +1997,7 @@ def page_check(worklist, out, decisions=()):
     """Owner 10-13 check per integer page pointer site (keep_literal_bytes): the page local's use count (every
     occurrence that is not an assignment of the page), whether it has the 2+ uses the ruling admits, and the
     sched2 proof state (on record when a decision row names the file and routine; else it can be run: compile the
-    unit and check that the page base load follows the prologue saves, as r118_fable_f3 did)."""
+    unit and check that the page base load follows the prologue saves, as a round-118 lane did)."""
     rows = []
     rec = collections.defaultdict(list)
     for d in decisions:

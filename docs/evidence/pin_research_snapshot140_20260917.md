@@ -44,7 +44,7 @@ object must be larger. The [independent semantic review](pin_research_snapshot14
 supports ordinary nonvolatile RAM, a disjoint second copy and a disjoint-or-exact-self
 first copy in recognized writers. Common types and indirect writers remain open.
 
-Artifacts: `work/native_lane/r42_snapshot140/` contains the complete retail map,
+Artifacts: evidence from a private lane (not published) contains the complete retail map,
 source controls, compiler output, scores and identity receipt. These bounded
 negatives establish neither an architectural limit nor a unique compiler
 release.

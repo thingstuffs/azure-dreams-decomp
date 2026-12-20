@@ -32,7 +32,7 @@ python3 tools/fidelity/audit_main_kernel.py
 ```
 
 Outputs: `work/fidelity/main_kernel_audit/` (slices, disassemblies, `SHA256SUMS`).
-Luna's detailed inventory: `work/native_lane/main_coverage_inventory/REPORT.md`.
+an automated agent's detailed inventory: evidence from a private lane (not published).
 
 The initial audit left incoming callers unverified; the follow-up below now
 identifies direct calls. No source-name hits alone could establish that these

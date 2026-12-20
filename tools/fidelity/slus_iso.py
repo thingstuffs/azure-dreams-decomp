@@ -6,7 +6,7 @@ Why this exists (fidelity step 4, docs/TOOLCHAIN_FIDELITY_PLAN.md).  tools/verif
 object identity (or masked disassembly) against the cached PINNED object (ledger/cache/slus_dis, built from
 raw/ at the registered recipe).  A pinned page-constant text assembles `lui $2,0x8008` as a literal
 immediate, while its natural spelling carries `lui $2,%hi(D_80082E60)` + an R_MIPS_HI16 relocation: the
-linked bytes can be identical and verify still reads ~100 "differences" (lane r77_fable_splitaddr's 95 / 97
+linked bytes can be identical and verify still reads ~100 "differences" (a round-77 lane's 95 / 97
 / 187 cellscore totals against 0 / 7 / 40 relocation-resolved words).  The link resolves every relocation
 the way the real gate does, so it is the only honest scorer for a symbol respelling of a slus row.
 
@@ -21,7 +21,7 @@ next call starts from the gated tree.  Residue when not MATCH: differing 4-byte 
 changed TUs' functions (addresses from the copy's linked ELF), and the size drift of those functions.
 
 `strip_externs=True` models genuine ASPSX's small-data rule (every `.extern` absolute; only TU-defined
-small .comm/.sbss `$gp`-relative - lane r77_fable_splitaddr, docs/evidence/fidelity_step1_aspsx_diff.md)
+small .comm/.sbss `$gp`-relative - a round-77 lane, docs/evidence/fidelity_step1_aspsx_diff.md)
 by withholding the `.extern` lines from maspsx for the swapped TUs only (AZURE_MASPSX_COMPANION wrapper),
 except `keep_externs`: the symbols retail proves `$gp`-relative (R_MIPS_GPREL16 in the pinned object,
 `gp_symbols()`), which the original TU must have defined.

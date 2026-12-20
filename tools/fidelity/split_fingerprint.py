@@ -570,7 +570,7 @@ def reloc_words(path):
 
 
 def sceptic_kinds(words):
-    """The round-77 sceptic's scan (work/native_lane/r77_fable_splitaddr, REPORT item 5), verbatim."""
+    """The round-77 sceptic's scan (evidence from a private lane (not published) REPORT item 5), verbatim."""
     kinds = set()
     for i, (mn, args, rel, _) in enumerate(words):
         if mn != "lui" or not rel or rel[0] != "R_MIPS_HI16": continue
@@ -802,7 +802,7 @@ def report(args):
     with open(ROOT / "work/fidelity/step4_candidates.tsv", "w") as fh:
         fh.write("\t".join(cols) + "\n")
         for r in cands + weak: fh.write("\t".join(map(str, line(r))) + "\n")
-    P("\n## Table 5 - page-constant pin rows (work/native_lane/r77_fable_splitaddr/cands/page_pin_rows.txt)\n")
+    P("\n## Table 5 - page-constant pin rows (evidence from a private lane (not published))\n")
     P("| registered cell | splits? | rows | page-pin sites | retail fp | weak only | no evidence |")
     P("|---|---|---:|---:|---:|---:|---:|")
     t6 = collections.defaultdict(lambda: [0, 0, 0, 0, 0])

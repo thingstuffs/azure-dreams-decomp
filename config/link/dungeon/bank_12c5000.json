@@ -255,7 +255,7 @@
         "0x800ABDBC": "0x800AC480",
         "0x800B2A60": "0x80171FA4"
       },
-      "evidence": "opus_place1: re-homed from relinked copy dungeon/func_800ADA84 onto dungeon/func_800AD94C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
+      "evidence": "placement: re-homed from relinked copy dungeon/func_800ADA84 onto dungeon/func_800AD94C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
     {
       "row": "dungeon/func_812A99DC",
@@ -268,7 +268,7 @@
         "0x800ABDBC": "0x800AC5C8",
         "0x800B2A60": "0x80171FA4"
       },
-      "evidence": "opus_place1: re-homed from relinked copy dungeon/func_800ADABC onto dungeon/func_800AD94C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
+      "evidence": "placement: re-homed from relinked copy dungeon/func_800ADABC onto dungeon/func_800AD94C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
     {
       "row": "dungeon/func_812A9A14",
@@ -281,7 +281,7 @@
         "0x800ABDBC": "0x800ACE34",
         "0x800B2A60": "0x80171FA4"
       },
-      "evidence": "opus_place1: re-homed from relinked copy dungeon/func_800ADAF4 onto dungeon/func_800AD94C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
+      "evidence": "placement: re-homed from relinked copy dungeon/func_800ADAF4 onto dungeon/func_800AD94C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
     {
       "row": "dungeon/func_812A9A4C",
@@ -322,7 +322,7 @@
         "0x80174fc0": "0x800f7a38",
         "0x801750e4": "0x80175964"
       },
-      "evidence": "docs/evidence/r121w_s1.receipt.json: dungeon/func_812A9DA0; opus_place1 view_merge: moved from dungeon/region_12c5000_12cb000 (same load delta) so the merged file's members share one view"
+      "evidence": "docs/evidence/r121w_s1.receipt.json: dungeon/func_812A9DA0; placement view_merge: moved from dungeon/region_12c5000_12cb000 (same load delta) so the merged file's members share one view"
     },
     {
       "row": "dungeon/func_812AA06C",
@@ -335,7 +335,7 @@
         "0x80174AD4": "0x801755A0",
         "0x80175F90": "0x80175D7C"
       },
-      "evidence": "opus_place1: relinked copy -> placement; home object == copy object outside relocation fields, relocation map derived by tools/tu/copy_place.py derive; window gate MATCH"
+      "evidence": "placement: relinked copy -> placement; home object == copy object outside relocation fields, relocation map derived by tools/tu/copy_place.py derive; window gate MATCH"
     },
     {
       "row": "dungeon/func_812AA164",

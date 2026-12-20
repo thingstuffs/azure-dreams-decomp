@@ -15,7 +15,7 @@
       "vma": "0x80170800",
       "size": 952,
       "body_offset": 124,
-      "evidence": "docs/evidence/r124_opus_carve2.md: module member dungeon_resource06_slot0 keeps the 124-byte entry/switch-table prefix; copies place the 828-byte body only"
+      "evidence": "docs/evidence/r124_carve2.md: module member dungeon_resource06_slot0 keeps the 124-byte entry/switch-table prefix; copies place the 828-byte body only"
     },
     {
       "row": "dungeon/func_80A473B8",

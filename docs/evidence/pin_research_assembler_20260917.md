@@ -1,5 +1,5 @@
 > Research checkpoint, 2026-09-17. Experiment paths below are relative to
-> `work/native_lane/r39_assembler`. This snapshot preserves findings and unresolved
+> evidence from a private lane (not published). This snapshot preserves findings and unresolved
 > next experiments; ongoing lane work may add newer results.
 
 # `slus/w_80041CBC` delay-slot provenance checkpoint

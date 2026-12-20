@@ -38,9 +38,9 @@ record establishes original assembly authorship; it remains an inference.
 The original member was retrieved from the archived Programmer Tools 3.6 disc.
 Only bounded sectors were retained, and the entire remote archive checksum was
 not verified. The exact library/member hashes, LNK records, catalogue match and
-relocation replay are retained by `work/native_lane/r112_sol61_sdk`. See its
+relocation replay are retained by evidence from a private lane (not published). See its
 `REPORT.md`, `PROOF.md`, and the reproduction in
-`work/native_lane/r113_sol61_sdk2/PROOF.md`. No SDK binary is installed by this
+evidence from a private lane (not published). No SDK binary is installed by this
 package; the generator reads the user's existing MAIN disc container.
 
 `tools/build/main_sdk_asm.py` checks the complete object hash and the private

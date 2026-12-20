@@ -21,7 +21,7 @@ Compiler: gcc-2.7.2-cdk -O2 -G0; ASPSX 2.79 conventions. This working
 lineage matches adjacent rows; the byte fingerprint alone is family-neutral.
 Retail SHA-256: 6a7e30512d42bdf6ba9177e6fe813d9a626e76bb4f948b59bde898d1b84c1db9.
 The bounded production window is dungeon_native_1972e54_recovered;
-r103_astra_hold/PROOF.md contains the gate_all and independent assembler receipts.
+a round-103 lane/PROOF.md contains the gate_all and independent assembler receipts.
 
 Weak assignment to index 192 records the callback relationship, not strong
 membership. No native-module promotion, baseline, L2 promotion, reviewer

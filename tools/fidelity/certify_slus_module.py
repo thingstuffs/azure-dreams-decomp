@@ -18,6 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 from common import rows
+from lint.ledger_public import names_model
 from slus_module_context import fingerprint, modules
 from slus_module_evidence import certificate_reason, digest, verifier_fingerprint, physical_descriptor
 from fidelity import aspsx_diff as A
@@ -25,6 +26,8 @@ from fidelity.slus_iso import SlusView
 
 
 def certify(name, reviewer):
+    if names_model(reviewer):
+        raise ValueError("the reviewer names a model or vendor; use a neutral label such as 'automated review'")
     module = next((m for m in modules() if m["name"] == name), None)
     if module is None:
         raise ValueError("module is not declared: " + name)

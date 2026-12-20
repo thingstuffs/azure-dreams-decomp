@@ -5,7 +5,7 @@
 three pins; the repository remains 401 pins / 161 rows. This pass corrects
 an incomplete allocation target in the r89 diagnosis.
 
-Lane: `work/native_lane/r90_sol_80095160`. The baseline is byte-exact,
+Lane: evidence from a private lane (not published). The baseline is byte-exact,
 736 bytes / 184 words. `REPORT_TABLE.md` records 22 scored variants,
 including the inherited narrow-coordinate control; none is exact. Source
 changes stayed in the lane. No recipe, compiler, or assembler was changed.

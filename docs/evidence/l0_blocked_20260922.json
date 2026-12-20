@@ -89,8 +89,8 @@
   "itc_targets": [],
   "served": [
    "fences17",
-   "r67_sol_big8",
-   "r70_kit_sol10"
+   "a round-67 lane",
+   "a round-70 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -112,8 +112,8 @@
   "cached_passthru_sites": 1,
   "served_strict": [
    "fences17",
-   "r67_sol_big8",
-   "r70_kit_sol10"
+   "a round-67 lane",
+   "a round-70 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-D",
@@ -211,7 +211,7 @@
    "alloc55",
    "r36_width",
    "r37_bool",
-   "r60_sol_largep4_1"
+   "a round-60 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -235,7 +235,7 @@
    "alloc55",
    "r36_width",
    "r37_bool",
-   "r60_sol_largep4_1"
+   "a round-60 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "LAC-M",
@@ -268,7 +268,7 @@
   "served": [
    "probe4",
    "r36_width",
-   "r71_kit_astra12"
+   "a round-71 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -295,7 +295,7 @@
   "served_strict": [
    "probe4",
    "r36_width",
-   "r71_kit_astra12"
+   "a round-71 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-A2",
@@ -430,7 +430,7 @@
    "alloc74",
    "r36_width",
    "r37_param",
-   "r72_kit_astra11"
+   "a round-72 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -458,7 +458,7 @@
    "alloc74",
    "r36_width",
    "r37_param",
-   "r72_kit_astra11"
+   "a round-72 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-D",
@@ -613,8 +613,8 @@
   "served": [
    "alloc72",
    "r36_width",
-   "r60_sol_midp4_1",
-   "r72_kit_astra10"
+   "a round-60 lane",
+   "a round-72 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -637,8 +637,8 @@
   "served_strict": [
    "alloc72",
    "r36_width",
-   "r60_sol_midp4_1",
-   "r72_kit_astra10"
+   "a round-60 lane",
+   "a round-72 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-C1",
@@ -797,8 +797,8 @@
    "alloc34",
    "r36_width",
    "r37_bool",
-   "r67_sol_big11",
-   "r71_kit_astra11"
+   "a round-67 lane",
+   "a round-71 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -826,8 +826,8 @@
    "alloc34",
    "r36_width",
    "r37_bool",
-   "r67_sol_big11",
-   "r71_kit_astra11"
+   "a round-67 lane",
+   "a round-71 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-D",
@@ -888,7 +888,7 @@
   "served": [
    "fences4",
    "fx1",
-   "r59_sol_large3"
+   "a round-59 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -911,7 +911,7 @@
   "served_strict": [
    "fences4",
    "fx1",
-   "r59_sol_large3"
+   "a round-59 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-A1",
@@ -950,9 +950,9 @@
   "served": [
    "alloc36",
    "r37_param",
-   "r67_sol_big3",
-   "r69_astra_q8",
-   "r72_kit_astra7"
+   "a round-67 lane",
+   "a round-69 lane",
+   "a round-72 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -975,9 +975,9 @@
   "served_strict": [
    "alloc36",
    "r37_param",
-   "r67_sol_big3",
-   "r69_astra_q8",
-   "r72_kit_astra7"
+   "a round-67 lane",
+   "a round-69 lane",
+   "a round-72 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-C1",
@@ -1061,7 +1061,7 @@
   "itc_targets": [],
   "served": [
    "alloc20",
-   "r59_sol_large9"
+   "a round-59 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -1083,7 +1083,7 @@
   "cached_passthru_sites": 1,
   "served_strict": [
    "alloc20",
-   "r59_sol_large9"
+   "a round-59 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-D",
@@ -1115,9 +1115,9 @@
   "itc_targets": [],
   "served": [
    "alloc34",
-   "r67_sol_big3",
-   "r69_astra_q8",
-   "r72_kit_astra7"
+   "a round-67 lane",
+   "a round-69 lane",
+   "a round-72 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -1143,9 +1143,9 @@
   "cached_passthru_sites": 1,
   "served_strict": [
    "alloc34",
-   "r67_sol_big3",
-   "r69_astra_q8",
-   "r72_kit_astra7"
+   "a round-67 lane",
+   "a round-69 lane",
+   "a round-72 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-A2",
@@ -1528,7 +1528,7 @@
   "served": [
    "alloc50",
    "r37_bool",
-   "r59_sol_mid"
+   "a round-59 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -1555,7 +1555,7 @@
   "served_strict": [
    "alloc50",
    "r37_bool",
-   "r59_sol_mid"
+   "a round-59 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-E",
@@ -1853,7 +1853,7 @@
   "itc_targets": [],
   "served": [
    "alloc16",
-   "r59_sol_large8"
+   "a round-59 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -1875,7 +1875,7 @@
   "cached_passthru_sites": 2,
   "served_strict": [
    "alloc16",
-   "r59_sol_large8"
+   "a round-59 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-C2",
@@ -1968,7 +1968,7 @@
   "served": [
    "alloc17",
    "lac_lane/batch1",
-   "r61_sol_far13_2"
+   "a round-61 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -1994,7 +1994,7 @@
   "cached_passthru_sites": 2,
   "served_strict": [
    "alloc17",
-   "r61_sol_far13_2"
+   "a round-61 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-B",
@@ -2027,7 +2027,7 @@
   "served": [
    "alloc17",
    "r36_width",
-   "r59_sol_large8"
+   "a round-59 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -2054,7 +2054,7 @@
   "served_strict": [
    "alloc17",
    "r36_width",
-   "r59_sol_large8"
+   "a round-59 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-A3",
@@ -2094,8 +2094,8 @@
    "alloc54",
    "r37_bool",
    "r58_order9",
-   "r61_sol_gemmoved_1",
-   "r63_astra_loadmove"
+   "a round-61 lane",
+   "a round-63 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -2119,8 +2119,8 @@
    "alloc54",
    "r37_bool",
    "r58_order9",
-   "r61_sol_gemmoved_1",
-   "r63_astra_loadmove"
+   "a round-61 lane",
+   "a round-63 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-C1",
@@ -2386,7 +2386,7 @@
   "itc_targets": [],
   "served": [
    "alloc2",
-   "r61_sol_far13_2"
+   "a round-61 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -2408,7 +2408,7 @@
   "cached_passthru_sites": 2,
   "served_strict": [
    "alloc2",
-   "r61_sol_far13_2"
+   "a round-61 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-C1",
@@ -2718,7 +2718,7 @@
   "itc_targets": [],
   "served": [
    "alloc33",
-   "r72_kit_astra10"
+   "a round-72 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -2740,7 +2740,7 @@
   "cached_passthru_sites": 1,
   "served_strict": [
    "alloc33",
-   "r72_kit_astra10"
+   "a round-72 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-D",
@@ -2941,8 +2941,8 @@
   "served": [
    "keepx3",
    "r36_width",
-   "r67_sol_big6",
-   "r71_kit_astra1"
+   "a round-67 lane",
+   "a round-71 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -2965,8 +2965,8 @@
   "served_strict": [
    "keepx3",
    "r36_width",
-   "r67_sol_big6",
-   "r71_kit_astra1"
+   "a round-67 lane",
+   "a round-71 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-C1",
@@ -2999,7 +2999,7 @@
   "served": [
    "grid1",
    "r37_prototypes",
-   "r71_kit_astra10"
+   "a round-71 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -3026,7 +3026,7 @@
   "served_strict": [
    "grid1",
    "r37_prototypes",
-   "r71_kit_astra10"
+   "a round-71 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-D",
@@ -3131,8 +3131,8 @@
   "served": [
    "r36_width",
    "r37_bool",
-   "r60_sol_farp4_3",
-   "r72_kit_sol8"
+   "a round-60 lane",
+   "a round-72 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -3155,8 +3155,8 @@
   "served_strict": [
    "r36_width",
    "r37_bool",
-   "r60_sol_farp4_3",
-   "r72_kit_sol8"
+   "a round-60 lane",
+   "a round-72 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-C3",
@@ -3195,8 +3195,8 @@
   "served": [
    "r36_width",
    "r37_bool",
-   "r60_sol_farp4_3",
-   "r72_kit_sol8"
+   "a round-60 lane",
+   "a round-72 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -3219,8 +3219,8 @@
   "served_strict": [
    "r36_width",
    "r37_bool",
-   "r60_sol_farp4_3",
-   "r72_kit_sol8"
+   "a round-60 lane",
+   "a round-72 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-C3",
@@ -3414,7 +3414,7 @@
   "lac": [],
   "itc_targets": [],
   "served": [
-   "r60_sol_farp4_1"
+   "a round-60 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -3435,7 +3435,7 @@
   "t8b_refusal_now": "several PASSTHRU_NO_ARGS sites in the file",
   "cached_passthru_sites": 8,
   "served_strict": [
-   "r60_sol_farp4_1"
+   "a round-60 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-C2",
@@ -3539,7 +3539,7 @@
   "itc_targets": [],
   "served": [
    "alloc10",
-   "r61_sol_far13_3"
+   "a round-61 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -3561,7 +3561,7 @@
   "cached_passthru_sites": 2,
   "served_strict": [
    "alloc10",
-   "r61_sol_far13_3"
+   "a round-61 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-B",
@@ -3598,7 +3598,7 @@
   "lac": [],
   "itc_targets": [],
   "served": [
-   "r61_sol_far13_3"
+   "a round-61 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -3619,7 +3619,7 @@
   "t8b_refusal_now": "several PASSTHRU_NO_ARGS sites in the file",
   "cached_passthru_sites": 2,
   "served_strict": [
-   "r61_sol_far13_3"
+   "a round-61 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-C1",
@@ -4214,7 +4214,7 @@
   "lac": [],
   "itc_targets": [],
   "served": [
-   "r61_sol_far13_3"
+   "a round-61 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -4235,7 +4235,7 @@
   "t8b_refusal_now": "several PASSTHRU_NO_ARGS sites in the file",
   "cached_passthru_sites": 2,
   "served_strict": [
-   "r61_sol_far13_3"
+   "a round-61 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-C1",
@@ -4272,7 +4272,7 @@
   "lac": [],
   "itc_targets": [],
   "served": [
-   "r58_opus3"
+   "a round-58 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -4293,7 +4293,7 @@
   "t8b_refusal_now": "several PASSTHRU_NO_ARGS sites in the file",
   "cached_passthru_sites": 2,
   "served_strict": [
-   "r58_opus3"
+   "a round-58 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-C1",
@@ -4388,7 +4388,7 @@
   "lac": [],
   "itc_targets": [],
   "served": [
-   "r61_sol_far13_3"
+   "a round-61 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -4409,7 +4409,7 @@
   "t8b_refusal_now": "several PASSTHRU_NO_ARGS sites in the file",
   "cached_passthru_sites": 2,
   "served_strict": [
-   "r61_sol_far13_3"
+   "a round-61 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-C1",
@@ -4448,7 +4448,7 @@
   "served": [
    "alloc10",
    "r37_param",
-   "r59_sol_mid3"
+   "a round-59 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -4471,7 +4471,7 @@
   "served_strict": [
    "alloc10",
    "r37_param",
-   "r59_sol_mid3"
+   "a round-59 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-C1",
@@ -4511,7 +4511,7 @@
    "r36_width",
    "r37_param",
    "r38_large",
-   "r59_sol_mid"
+   "a round-59 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -4535,7 +4535,7 @@
    "r36_width",
    "r37_param",
    "r38_large",
-   "r59_sol_mid"
+   "a round-59 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-C1",
@@ -4637,7 +4637,7 @@
    "r37_bool",
    "r37_param",
    "r38_large",
-   "r60_sol_largep4_1"
+   "a round-60 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -4663,7 +4663,7 @@
    "r37_bool",
    "r37_param",
    "r38_large",
-   "r60_sol_largep4_1"
+   "a round-60 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-C1",
@@ -4703,8 +4703,8 @@
    "alloc37",
    "r36_width",
    "r37_param",
-   "r67_sol_big6",
-   "r71_kit_astra1"
+   "a round-67 lane",
+   "a round-71 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -4728,8 +4728,8 @@
    "alloc37",
    "r36_width",
    "r37_param",
-   "r67_sol_big6",
-   "r71_kit_astra1"
+   "a round-67 lane",
+   "a round-71 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-C1",
@@ -4822,7 +4822,7 @@
   "served": [
    "alloc22",
    "probe1",
-   "r59_sol_large3"
+   "a round-59 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -4845,7 +4845,7 @@
   "served_strict": [
    "alloc22",
    "probe1",
-   "r59_sol_large3"
+   "a round-59 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-C1",
@@ -4882,7 +4882,7 @@
   "lac": [],
   "itc_targets": [],
   "served": [
-   "r59_sol_large3"
+   "a round-59 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -4903,7 +4903,7 @@
   "t8b_refusal_now": "several PASSTHRU_NO_ARGS sites in the file",
   "cached_passthru_sites": 2,
   "served_strict": [
-   "r59_sol_large3"
+   "a round-59 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-C1",
@@ -4940,7 +4940,7 @@
   "lac": [],
   "itc_targets": [],
   "served": [
-   "r59_sol_far2"
+   "a round-59 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -4961,7 +4961,7 @@
   "t8b_refusal_now": "several PASSTHRU_NO_ARGS sites in the file",
   "cached_passthru_sites": 2,
   "served_strict": [
-   "r59_sol_far2"
+   "a round-59 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-C1",
@@ -5001,8 +5001,8 @@
    "r36_width",
    "r37_param",
    "r38_large",
-   "r67_sol_big10",
-   "r71_kit_astra2"
+   "a round-67 lane",
+   "a round-71 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -5026,8 +5026,8 @@
    "r36_width",
    "r37_param",
    "r38_large",
-   "r67_sol_big10",
-   "r71_kit_astra2"
+   "a round-67 lane",
+   "a round-71 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-C1",
@@ -5282,7 +5282,7 @@
   "lac": [],
   "itc_targets": [],
   "served": [
-   "r59_sol_far2"
+   "a round-59 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -5303,7 +5303,7 @@
   "t8b_refusal_now": "several PASSTHRU_NO_ARGS sites in the file",
   "cached_passthru_sites": 2,
   "served_strict": [
-   "r59_sol_far2"
+   "a round-59 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-C1",
@@ -5343,8 +5343,8 @@
    "r36_width",
    "r37_param",
    "r38_large",
-   "r67_sol_big9",
-   "r70_kit_sol12"
+   "a round-67 lane",
+   "a round-70 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -5368,8 +5368,8 @@
    "r36_width",
    "r37_param",
    "r38_large",
-   "r67_sol_big9",
-   "r70_kit_sol12"
+   "a round-67 lane",
+   "a round-70 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-C1",
@@ -5409,7 +5409,7 @@
    "probe6",
    "r37_param",
    "r38_large",
-   "r59_sol_large9"
+   "a round-59 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -5433,7 +5433,7 @@
    "probe6",
    "r37_param",
    "r38_large",
-   "r59_sol_large9"
+   "a round-59 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-C1",
@@ -5533,8 +5533,8 @@
    "fences32",
    "r36_width",
    "r37_param",
-   "r60_sol_midp4_1",
-   "r71_kit_astra8"
+   "a round-60 lane",
+   "a round-71 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -5558,8 +5558,8 @@
    "fences32",
    "r36_width",
    "r37_param",
-   "r60_sol_midp4_1",
-   "r71_kit_astra8"
+   "a round-60 lane",
+   "a round-71 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-C1",
@@ -5598,7 +5598,7 @@
   "served": [
    "r37_param",
    "r38_large",
-   "r59_sol_large7"
+   "a round-59 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -5621,7 +5621,7 @@
   "served_strict": [
    "r37_param",
    "r38_large",
-   "r59_sol_large7"
+   "a round-59 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-C1",
@@ -5821,7 +5821,7 @@
   "lac": [],
   "itc_targets": [],
   "served": [
-   "r59_sol_far2"
+   "a round-59 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -5842,7 +5842,7 @@
   "t8b_refusal_now": "several PASSTHRU_NO_ARGS sites in the file",
   "cached_passthru_sites": 2,
   "served_strict": [
-   "r59_sol_far2"
+   "a round-59 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-C1",
@@ -5935,7 +5935,7 @@
   "served": [
    "alloc12",
    "lac_lane/batch2",
-   "r59_sol_mid2"
+   "a round-59 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -5961,7 +5961,7 @@
   "cached_passthru_sites": 2,
   "served_strict": [
    "alloc12",
-   "r59_sol_mid2"
+   "a round-59 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-C1",
@@ -5999,7 +5999,7 @@
   "itc_targets": [],
   "served": [
    "r36_width",
-   "r64_astra_bivhide"
+   "a round-64 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -6021,7 +6021,7 @@
   "cached_passthru_sites": 2,
   "served_strict": [
    "r36_width",
-   "r64_astra_bivhide"
+   "a round-64 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-C1",
@@ -6290,7 +6290,7 @@
   "lac": [],
   "itc_targets": [],
   "served": [
-   "r59_sol_far2"
+   "a round-59 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -6311,7 +6311,7 @@
   "t8b_refusal_now": "several PASSTHRU_NO_ARGS sites in the file",
   "cached_passthru_sites": 2,
   "served_strict": [
-   "r59_sol_far2"
+   "a round-59 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-C1",
@@ -7456,7 +7456,7 @@
    "r36_width",
    "r37_param",
    "r38_large",
-   "r60_sol_largep4_2"
+   "a round-60 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -7481,7 +7481,7 @@
    "r36_width",
    "r37_param",
    "r38_large",
-   "r60_sol_largep4_2"
+   "a round-60 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-C1",
@@ -7685,7 +7685,7 @@
    "r36_width",
    "r37_param",
    "r38_large",
-   "r71_kit_astra8"
+   "a round-71 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -7709,7 +7709,7 @@
    "r36_width",
    "r37_param",
    "r38_large",
-   "r71_kit_astra8"
+   "a round-71 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-C1",
@@ -7749,7 +7749,7 @@
    "r36_width",
    "r37_param",
    "r38_large",
-   "r71_kit_astra7"
+   "a round-71 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -7773,7 +7773,7 @@
    "r36_width",
    "r37_param",
    "r38_large",
-   "r71_kit_astra7"
+   "a round-71 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-C1",
@@ -7812,7 +7812,7 @@
   "served": [
    "alloc23",
    "probe1",
-   "r59_sol_large4"
+   "a round-59 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -7835,7 +7835,7 @@
   "served_strict": [
    "alloc23",
    "probe1",
-   "r59_sol_large4"
+   "a round-59 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-C1",
@@ -7874,7 +7874,7 @@
   "served": [
    "alloc23",
    "probe1",
-   "r59_sol_large4"
+   "a round-59 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -7897,7 +7897,7 @@
   "served_strict": [
    "alloc23",
    "probe1",
-   "r59_sol_large4"
+   "a round-59 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-C1",
@@ -7936,7 +7936,7 @@
   "served": [
    "alloc23",
    "probe2",
-   "r59_sol_large4"
+   "a round-59 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -7959,7 +7959,7 @@
   "served_strict": [
    "alloc23",
    "probe2",
-   "r59_sol_large4"
+   "a round-59 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-C1",
@@ -8111,7 +8111,7 @@
    "fences8",
    "r37_param",
    "r38_large",
-   "r60_sol_largep4_1"
+   "a round-60 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -8135,7 +8135,7 @@
    "fences8",
    "r37_param",
    "r38_large",
-   "r60_sol_largep4_1"
+   "a round-60 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-C1",
@@ -8175,7 +8175,7 @@
    "fences8",
    "r37_param",
    "r38_large",
-   "r60_sol_largep4_1"
+   "a round-60 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -8199,7 +8199,7 @@
    "fences8",
    "r37_param",
    "r38_large",
-   "r60_sol_largep4_1"
+   "a round-60 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-C1",
@@ -8239,7 +8239,7 @@
    "fences8",
    "r37_param",
    "r38_large",
-   "r60_sol_largep4_1"
+   "a round-60 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -8263,7 +8263,7 @@
    "fences8",
    "r37_param",
    "r38_large",
-   "r60_sol_largep4_1"
+   "a round-60 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-C1",
@@ -8303,7 +8303,7 @@
    "fences9",
    "r37_param",
    "r38_large",
-   "r60_sol_largep4_1"
+   "a round-60 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -8327,7 +8327,7 @@
    "fences9",
    "r37_param",
    "r38_large",
-   "r60_sol_largep4_1"
+   "a round-60 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-C1",
@@ -8364,7 +8364,7 @@
   "lac": [],
   "itc_targets": [],
   "served": [
-   "r61_sol_far13_3"
+   "a round-61 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -8385,7 +8385,7 @@
   "t8b_refusal_now": "several PASSTHRU_NO_ARGS sites in the file",
   "cached_passthru_sites": 2,
   "served_strict": [
-   "r61_sol_far13_3"
+   "a round-61 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-C1",
@@ -8419,7 +8419,7 @@
    "alloc64",
    "r37_bool",
    "r58_order13",
-   "r61_sol_gemmoved_3"
+   "a round-61 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -8447,7 +8447,7 @@
    "alloc64",
    "r37_bool",
    "r58_order13",
-   "r61_sol_gemmoved_3"
+   "a round-61 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-A2",
@@ -8539,7 +8539,7 @@
    "alloc71",
    "r37_param",
    "r38_large",
-   "r63_astra_prologue"
+   "a round-63 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -8563,7 +8563,7 @@
    "alloc71",
    "r37_param",
    "r38_large",
-   "r63_astra_prologue"
+   "a round-63 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-C3",
@@ -8709,7 +8709,7 @@
   "itc_targets": [],
   "served": [
    "keeps1",
-   "r58_opus3"
+   "a round-58 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -8731,7 +8731,7 @@
   "cached_passthru_sites": 2,
   "served_strict": [
    "keeps1",
-   "r58_opus3"
+   "a round-58 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-C1",
@@ -9043,8 +9043,8 @@
   "served": [
    "fences29",
    "lackeep1",
-   "r63_astra_big3",
-   "r70_kit_astra2"
+   "a round-63 lane",
+   "a round-70 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -9067,8 +9067,8 @@
   "served_strict": [
    "fences29",
    "lackeep1",
-   "r63_astra_big3",
-   "r70_kit_astra2"
+   "a round-63 lane",
+   "a round-70 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "ITC",
@@ -9283,9 +9283,9 @@
    "lac_r1",
    "lackeep3",
    "r61_t81_base",
-   "r66_sol_big10",
-   "r69_astra_q3",
-   "r72_kit_astra8"
+   "a round-66 lane",
+   "a round-69 lane",
+   "a round-72 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -9310,9 +9310,9 @@
    "lac_r1",
    "lackeep3",
    "r61_t81_base",
-   "r66_sol_big10",
-   "r69_astra_q3",
-   "r72_kit_astra8"
+   "a round-66 lane",
+   "a round-69 lane",
+   "a round-72 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "LAC-M",
@@ -9398,7 +9398,7 @@
    "alloc70",
    "lackeep5",
    "r37_param",
-   "r59_sol_large7"
+   "a round-59 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -9422,7 +9422,7 @@
    "alloc70",
    "lackeep5",
    "r37_param",
-   "r59_sol_large7"
+   "a round-59 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "ITC",
@@ -9474,8 +9474,8 @@
   "served": [
    "fences28",
    "lackeep2",
-   "r63_astra_big7",
-   "r70_kit_astra6"
+   "a round-63 lane",
+   "a round-70 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -9498,8 +9498,8 @@
   "served_strict": [
    "fences28",
    "lackeep2",
-   "r63_astra_big7",
-   "r70_kit_astra6"
+   "a round-63 lane",
+   "a round-70 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "ITC",
@@ -9537,8 +9537,8 @@
    "fences28",
    "lackeep1",
    "r38_cast",
-   "r63_astra_big6",
-   "r70_kit_astra4"
+   "a round-63 lane",
+   "a round-70 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -9562,8 +9562,8 @@
    "fences28",
    "lackeep1",
    "r38_cast",
-   "r63_astra_big6",
-   "r70_kit_astra4"
+   "a round-63 lane",
+   "a round-70 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "ITC",
@@ -9769,8 +9769,8 @@
   "served": [
    "fences27",
    "lackeep3",
-   "r63_astra_big9",
-   "r70_kit_astra8"
+   "a round-63 lane",
+   "a round-70 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -9793,8 +9793,8 @@
   "served_strict": [
    "fences27",
    "lackeep3",
-   "r63_astra_big9",
-   "r70_kit_astra8"
+   "a round-63 lane",
+   "a round-70 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "ITC",
@@ -9831,8 +9831,8 @@
   "served": [
    "fences29",
    "lackeep1",
-   "r63_astra_big4",
-   "r70_kit_astra3"
+   "a round-63 lane",
+   "a round-70 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -9855,8 +9855,8 @@
   "served_strict": [
    "fences29",
    "lackeep1",
-   "r63_astra_big4",
-   "r70_kit_astra3"
+   "a round-63 lane",
+   "a round-70 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "ITC",
@@ -9946,7 +9946,7 @@
   "served": [
    "fences9",
    "lackeep4",
-   "r59_luna_moved"
+   "a round-59 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -9969,7 +9969,7 @@
   "served_strict": [
    "fences9",
    "lackeep4",
-   "r59_luna_moved"
+   "a round-59 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "ITC",
@@ -10100,8 +10100,8 @@
    "lac6",
    "lac_r2",
    "r58_order2",
-   "r59_sol_residues",
-   "r63_astra_moveli"
+   "a round-59 lane",
+   "a round-63 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -10128,8 +10128,8 @@
    "lac6",
    "lac_r2",
    "r58_order2",
-   "r59_sol_residues",
-   "r63_astra_moveli"
+   "a round-59 lane",
+   "a round-63 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "LAC-EM",
@@ -10307,7 +10307,7 @@
    "r36_width",
    "r37_param",
    "r38_large",
-   "r72_kit_sol2"
+   "a round-72 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -10334,7 +10334,7 @@
    "r36_width",
    "r37_param",
    "r38_large",
-   "r72_kit_sol2"
+   "a round-72 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "ITC",
@@ -10418,8 +10418,8 @@
   "served": [
    "fences27",
    "lac_hard",
-   "r63_astra_big8",
-   "r70_kit_sol3",
+   "a round-63 lane",
+   "a round-70 lane",
    "sw2"
   ],
   "t8": {
@@ -10443,8 +10443,8 @@
   "served_strict": [
    "fences27",
    "lac_hard",
-   "r63_astra_big8",
-   "r70_kit_sol3",
+   "a round-63 lane",
+   "a round-70 lane",
    "sw2"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
@@ -10477,8 +10477,8 @@
   "served": [
    "lac_r3",
    "lackeep2",
-   "r60_sol_farp4_5",
-   "r71_kit_astra5"
+   "a round-60 lane",
+   "a round-71 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -10501,8 +10501,8 @@
   "served_strict": [
    "lac_r3",
    "lackeep2",
-   "r60_sol_farp4_5",
-   "r71_kit_astra5"
+   "a round-60 lane",
+   "a round-71 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "ITC",
@@ -10564,7 +10564,7 @@
   "itc_targets": [],
   "served": [
    "r36_width",
-   "r71_kit_sol2"
+   "a round-71 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -10586,7 +10586,7 @@
   "cached_passthru_sites": 0,
   "served_strict": [
    "r36_width",
-   "r71_kit_sol2"
+   "a round-71 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "LAC-Mx",
@@ -10623,9 +10623,9 @@
   "served": [
    "alloc38",
    "lackeep1",
-   "r66_sol_big12",
-   "r69_astra_q9",
-   "r72_kit_astra5"
+   "a round-66 lane",
+   "a round-69 lane",
+   "a round-72 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -10648,9 +10648,9 @@
   "served_strict": [
    "alloc38",
    "lackeep1",
-   "r66_sol_big12",
-   "r69_astra_q9",
-   "r72_kit_astra5"
+   "a round-66 lane",
+   "a round-69 lane",
+   "a round-72 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "ITC",
@@ -10753,7 +10753,7 @@
    "fences23",
    "fx2",
    "lacf1",
-   "r59_sol_mid4"
+   "a round-59 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -10778,7 +10778,7 @@
    "fences23",
    "fx2",
    "lacf1",
-   "r59_sol_mid4"
+   "a round-59 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "ITC",
@@ -11361,7 +11361,7 @@
    "fences3",
    "lac_lane/batch18",
    "r58_order3",
-   "r61_sol_gemmoved_1"
+   "a round-61 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -11385,7 +11385,7 @@
    "fences22",
    "fences3",
    "r58_order3",
-   "r61_sol_gemmoved_1"
+   "a round-61 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "LAC-Mx",
@@ -12349,7 +12349,7 @@
   "itc_targets": [],
   "served": [
    "alloc44",
-   "r59_sol_large8"
+   "a round-59 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -12371,7 +12371,7 @@
   "cached_passthru_sites": 1,
   "served_strict": [
    "alloc44",
-   "r59_sol_large8"
+   "a round-59 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "LAC-M",
@@ -12408,7 +12408,7 @@
    "alloc13",
    "lac_lane/batch3",
    "r58_order7",
-   "r61_sol_gemmid_1"
+   "a round-61 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -12431,7 +12431,7 @@
   "served_strict": [
    "alloc13",
    "r58_order7",
-   "r61_sol_gemmid_1"
+   "a round-61 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "LAC-E",
@@ -12615,7 +12615,7 @@
   "itc_targets": [],
   "served": [
    "fakedep3",
-   "r59_sol_mid2"
+   "a round-59 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -12637,7 +12637,7 @@
   "cached_passthru_sites": 2,
   "served_strict": [
    "fakedep3",
-   "r59_sol_mid2"
+   "a round-59 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-B",
@@ -15286,8 +15286,8 @@
   "served": [
    "fences28",
    "lackeep1",
-   "r63_astra_big9",
-   "r70_kit_sol1"
+   "a round-63 lane",
+   "a round-70 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -15310,8 +15310,8 @@
   "served_strict": [
    "fences28",
    "lackeep1",
-   "r63_astra_big9",
-   "r70_kit_sol1"
+   "a round-63 lane",
+   "a round-70 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "LAC-M",
@@ -15368,8 +15368,8 @@
   "served": [
    "alloc70",
    "lac3",
-   "r59_sol_large5",
-   "r62_astra_alloc"
+   "a round-59 lane",
+   "a round-62 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -15392,8 +15392,8 @@
   "served_strict": [
    "alloc70",
    "lac3",
-   "r59_sol_large5",
-   "r62_astra_alloc"
+   "a round-59 lane",
+   "a round-62 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-C2",
@@ -15463,7 +15463,7 @@
   "served": [
    "fences25",
    "lackeep3",
-   "r72_kit_astra11",
+   "a round-72 lane",
    "sw3"
   ],
   "t8": {
@@ -15487,7 +15487,7 @@
   "served_strict": [
    "fences25",
    "lackeep3",
-   "r72_kit_astra11",
+   "a round-72 lane",
    "sw3"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
@@ -15692,7 +15692,7 @@
    "alloc44",
    "lac5",
    "lac_r3",
-   "r59_sol_large3"
+   "a round-59 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -15716,7 +15716,7 @@
    "alloc44",
    "lac5",
    "lac_r3",
-   "r59_sol_large3"
+   "a round-59 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "LAC-EM",
@@ -16194,7 +16194,7 @@
    "lac5",
    "lac_r3",
    "lackeep3",
-   "r59_sol_mid3"
+   "a round-59 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -16219,7 +16219,7 @@
    "lac5",
    "lac_r3",
    "lackeep3",
-   "r59_sol_mid3"
+   "a round-59 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-A1",
@@ -16662,7 +16662,7 @@
   "itc_targets": [],
   "served": [
    "alloc47",
-   "r59_sol_large5"
+   "a round-59 lane"
   ],
   "t8": {
    "outcome": "refused",
@@ -16688,7 +16688,7 @@
   "cached_passthru_sites": 1,
   "served_strict": [
    "alloc47",
-   "r59_sol_large5"
+   "a round-59 lane"
   ],
   "served_outcome": "failed (row is still L0-blocked)",
   "subclass": "PT-A2",

@@ -115,7 +115,7 @@
   },
   "rtl": {
     "observation": "The aggregate copy remains mem:BLK parallel operations through RTL, scheduling, and local allocation, including the four-byte tail. Tail load/store emits together; assembler supplies load-delay nop. No source asm remains.",
-    "artifact": "work/native_lane/r40_callback/aggregate_final_observe.json"
+    "artifact": "evidence from a private lane (not published)"
   },
   "semantic_review": "docs/evidence/pin_research_record_copy_review_20260917.md",
   "landing": "ledger/sweeps/r40_record_copy.jsonl",

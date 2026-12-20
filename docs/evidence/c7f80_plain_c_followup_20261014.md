@@ -8,7 +8,7 @@ proposal resulted; the full record below preserves the causal investigation.
 
 No exact pin-free candidate and no production edit for this function.
 The best valid source remains
-`work/native_lane/plain_callarg_c7f80_20261014/candidates/base.c`: zero pins,
+evidence from a private lane (not published): zero pins,
 aligned byte distance 2 (0 substitutions, 2 indels), solely the exchanged order
 of `sll a1,s1,2` and `li a0,1293`. This reproduces an inherited frontier rather
 than claiming a new improvement. The registered recipe is `2.7.2-cdk-G0`.
@@ -72,11 +72,11 @@ The pinned source's byte calibration is exact, and the diagnostic output
 equals its complete function assembly including directives, after internal
 label-name normalization. This is a compiler diagnostic, not exact plain C.
 No production source was modified. Reproducible scripts, mappings and limits:
-`work/native_lane/c7f80_allocation_probe_20261014/RESULTS.md`.
+evidence from a private lane (not published).
 
 ### Plain-C allocation follow-up
 
-`work/native_lane/c7f80_causal_rebuild_20261014/candidates/v_hybrid_x.c`
+evidence from a private lane (not published)
 changes only the X-coordinate scratch into a separate `x_delta` relative to
 `d_fresh.c`. It naturally produces all the desired register roles, retains
 the 48-byte frame and 140-word length, and scores total 7 (1 substitution,
@@ -116,14 +116,14 @@ New sample-width, direct-coordinate, split-arithmetic and assignment-expression
 checks did not improve the source frontier. The shared X/Y index reconstruction
 also hoisted the Y base during loop optimization and grew the frame. Full
 measurements, rejected hypotheses and the exact scheduler control are recorded
-in `work/native_lane/c7f80_shape_bridge_20261014/REPORT.md`. No exact plain C
+in evidence from a private lane (not published). No exact plain C
 or production edit resulted from this follow-up.
 
 Route: **az-c-rebuild**, `C7F80-SCHED1-OVERLAP`.
 
 The two causal handoff sources are `v_hybrid_x.c` above (natural allocation)
 and the single-set source (corrected scheduling under the allocation control):
-`work/native_lane/_r118/root7/work/native_lane/r118_opus_o17/c/d_fresh.c`.
+evidence from a private lane (not published).
 The allocation discriminator above is now satisfied. The source target is
 a meaningful value relationship that preserves the 48-byte frame, scale=a1,
 position=a2, color=a3, and transient address calculations in v0, while producing
@@ -136,9 +136,9 @@ be reviewed by the owner before production application.
 
 ## Receipts
 
-- `work/native_lane/plain_callarg_c7f80_20261014/REPORT.md`, `lab_log.jsonl`
-- `work/native_lane/plain_callarg_boundary_20261014/c7f80/COMPILER_AUDIT.md`
-- `work/native_lane/plain_callarg_c7f80_fresh_20261014/EVIDENCE.md`
-- `work/native_lane/plain_callarg_review_20261014/lab_log.jsonl`
-- `work/native_lane/plain_callarg_review_20261014/dumps/c7f_single_scale/`
-- `work/native_lane/plain_callarg_review_20261014/c7f_single_scale_prio.txt`
+- evidence from a private lane (not published), `lab_log.jsonl`
+- evidence from a private lane (not published)
+- evidence from a private lane (not published)
+- evidence from a private lane (not published)
+- evidence from a private lane (not published)
+- evidence from a private lane (not published)

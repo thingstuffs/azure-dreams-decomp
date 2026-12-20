@@ -2,7 +2,7 @@
 
 ## Decision
 
-`work/native_lane/r48_switch_address/candidate_final.c` is an ordinary-C,
+evidence from a private lane (not published) is an ordinary-C,
 zero-pin reconstruction of `dungeon/func_818B15F4`.  It replaces the inherited
 computed-goto table, label-address keepalive array, `ASM_KEEP`, and false
 external-noreturn epilogue calls with one natural `switch`.  It also passes all
@@ -15,7 +15,7 @@ At stock `2.7.2-cdk-G0` it is linked-strict exact for all 28 words, with no
 relocation masking, against target SHA-256
 `0e6615288977cd29f588d47eea333d4569d7e96c1874b0d5cda20344cd7f2f03`.
 The receipt is
-`work/native_lane/r48_switch_address/final_strict.json`, SHA-256
+evidence from a private lane (not published), SHA-256
 `79a8e633dd7f07f9940a4524d19d859b601218bfdd058b79b7b8281ca7d1694e`.
 
 The candidate contains no inline assembly, `ASM_*`, `NON_MATCHING`, volatile
@@ -111,7 +111,7 @@ changing bytes:
 | `helper_818B1484_void_context.c` | third formal to `void *`; prototype `func_80024610` as returning `s32` with pointer contexts | `2.7.2-cdk` | 92/92 exact | `0c7c53b8acb60b0571649a9a4ca89e9349d4463cf0f2058034442601a7a377cd` |
 
 Their verification receipts are in
-`work/native_lane/r48_switch_review/`; SHA-256 values are
+evidence from a private lane (not published); SHA-256 values are
 `3b60bc67285ebcf2aacbd3766b8dc8efe5cd39e54f0c823b09820606fe20d406`,
 `24596c6ce68c20339b5db17c2495f6f388447cb6604b61ade90ff44b57a45343`,
 and `ea9e8bb124d3373f42436e2c02b2f9a04283f49626871dafacf35efee933a03`
@@ -126,7 +126,7 @@ unchanged.  The final contract addendum below verifies and closes that cleanup.
 ## Provenance and limits
 
 This review used the complete retail disassembly
-`work/native_lane/r48_switch_address/retail.dis` (SHA-256
+evidence from a private lane (not published) (SHA-256
 `ac42de8a46b930489cd6089e71be4f0a51740dd5c06c0be34b810e4a7b3d1c18`),
 the decoded table receipt `table.json` (SHA-256
 `949d5592e61b9c582d739e7f48bfc2b004a44774619a27e1a22a93149c05110c`),
@@ -187,7 +187,7 @@ The final source identities and checks are:
 | registration source | `registration_contract.c` | `166853dcb155437ba9e65f5853104ed0d9a8f25135bf8c9f1be2b96887cfaaea` | 650/650 exact at recorded recipe |
 
 The four callee/helper results are recorded in
-`work/native_lane/r48_switch_address/final_contract_controls.json`, SHA-256
+evidence from a private lane (not published), SHA-256
 `60220d993c2504d5651dbbcdd20295a9d62b4f4391287d86b559ac6266973b82`.
 The registration result, callee compatibility control, and three
 narrow-formal negative controls are in `complete_contract_controls.json`,

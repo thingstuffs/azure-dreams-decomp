@@ -15,7 +15,7 @@
       "foff": "0xD2B06C",
       "vma": "0x8014C86C",
       "size": 1152,
-      "evidence": "docs/evidence/opus_sp22.md"
+      "evidence": "docs/evidence/species22_motion_lines.md"
     },
     {
       "row": "dungeon/func_80D0B4EC",
@@ -279,7 +279,7 @@
         "0x80172edc": "0x8014eedc",
         "0x80172f30": "0x8014ef30"
       },
-      "evidence": "Complete retail donor comparison; exact ELF replay and full production windows in work/native_lane/r121_heur/evidence/placements.json; opus_place1 view_merge: moved from dungeon/heur_d2d4c0 (same load delta) so the merged file's members share one view"
+      "evidence": "Complete retail donor comparison; exact ELF replay and full production windows in work/native_lane/r121_heur/evidence/placements.json; placement view_merge: moved from dungeon/heur_d2d4c0 (same load delta) so the merged file's members share one view"
     },
     {
       "row": "dungeon/func_80D0D758",
@@ -308,7 +308,7 @@
         "0x80175EA4": "0x80151EA4",
         "0x80175EAC": "0x80151EAC"
       },
-      "evidence": "Complete retail donor comparison; exact ELF replay and full production windows in work/native_lane/r121_heur/evidence/placements.json; B10 re-homed from dungeon/func_80CF5E78 (now an LL placement of dungeon/func_80CE9E78): bindings translated through dungeon/func_80CF5E78's object-screen resolution; opus_place1 view_merge: moved from dungeon/heur_d2de78 (same load delta) so the merged file's members share one view"
+      "evidence": "Complete retail donor comparison; exact ELF replay and full production windows in work/native_lane/r121_heur/evidence/placements.json; B10 re-homed from dungeon/func_80CF5E78 (now an LL placement of dungeon/func_80CE9E78): bindings translated through dungeon/func_80CF5E78's object-screen resolution; placement view_merge: moved from dungeon/heur_d2de78 (same load delta) so the merged file's members share one view"
     },
     {
       "row": "dungeon/func_80D0E6AC",

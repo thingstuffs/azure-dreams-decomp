@@ -1348,8 +1348,8 @@
     "config/overlays/ovmovie.overlay.yaml",
     "config/overlays/town_deep_t8b_2714dc.overlay.yaml"
   ],
-  "window_results": "work/native_lane/r121_remnants/evidence/window_results.json",
-  "hold": "work/native_lane/r121_remnants/holds/state_base.md",
+  "window_results": "evidence from a private lane (not published)",
+  "hold": "evidence from a private lane (not published)",
   "production_proofs": [
     {
       "config": "config/overlays/dungeon_engine.overlay.yaml",

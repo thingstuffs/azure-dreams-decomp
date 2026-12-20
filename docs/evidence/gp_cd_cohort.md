@@ -122,11 +122,11 @@ and the existing owner sign-off step remain. The overall goal is active.
 
 ## Reproduction and archive
 
-The current private workspace is `work/native_lane/gp_cd_contract/combined8/`.
+The current private workspace is evidence from a private lane (not published).
 Run its `probe.py` using the fidelity Python environment. Full-link work uses
-`work/native_lane/gp_cd_cohort_link/`; the passing merged rehearsal is in
-`work/native_lane/gp_ready26_cd/`, and the all-object audit is in
-`work/native_lane/gp_all858_probe/`.
+evidence from a private lane (not published); the passing merged rehearsal is in
+evidence from a private lane (not published), and the all-object audit is in
+evidence from a private lane (not published).
 
 The [closure archive index](gp_cd_cohort/closure_archive.json),
 [linked-proof archive index](gp_cd_cohort/linked_archive.json),

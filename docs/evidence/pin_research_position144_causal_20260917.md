@@ -1,4 +1,4 @@
-Working paths in this review snapshot refer to `work/native_lane/r43_position144`.
+Working paths in this review snapshot refer to evidence from a private lane (not published).
 
 # Round 43 position-copy prologue diagnosis
 

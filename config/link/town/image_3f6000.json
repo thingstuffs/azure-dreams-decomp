@@ -240,7 +240,7 @@
         "0x80019f94": "0x80019160",
         "0x8001D280": "0x800184E0"
       },
-      "evidence": "docs/evidence/r121w_s1.receipt.json: town/func_80478210; opus_place1 view_merge: moved from town/region_3f6298_3f86e8 (same load delta) so the merged file's members share one view"
+      "evidence": "docs/evidence/r121w_s1.receipt.json: town/func_80478210; placement view_merge: moved from town/region_3f6298_3f86e8 (same load delta) so the merged file's members share one view"
     },
     {
       "row": "town/func_803D8570",
@@ -274,7 +274,7 @@
       "bindings": {
         "0x80016000": "0x80016000"
       },
-      "evidence": "opus_place1: re-homed from relinked copy town/func_8046D7E4 onto town/func_804737B0; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
+      "evidence": "placement: re-homed from relinked copy town/func_8046D7E4 onto town/func_804737B0; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     }
   ],
   "symbols": {

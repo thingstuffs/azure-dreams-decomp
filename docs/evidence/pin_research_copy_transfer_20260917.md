@@ -1,6 +1,6 @@
 # Round 40: independent aggregate-copy transfer
 
-Snapshot of `work/native_lane/r40_copy_transfer/candidates/REPORT.md`. Relative
+Snapshot of evidence from a private lane (not published). Relative
 experiment paths below refer to that directory. The exact candidate has since
 landed through `ledger/sweeps/r40_record_copy_transfer.jsonl`.
 
@@ -65,7 +65,7 @@ The promoted file also removes the now-unused `Copy16` typedef and `unused_value
 ## Independent 88-byte controls
 
 Two additional fixed-recipe controls were investigated in
-`work/native_lane/r40_copy_transfer/return_probe/`. Both original sources are
+evidence from a private lane (not published). Both original sources are
 exact. The 88-byte aggregate in `town/func_8080E838` (2.95.2-G0,
 `-mno-split-addresses`) retains all 87 instructions and differs in exactly 18
 copy-region register operands. The same reconstruction in `town/func_8081DD70`
@@ -91,7 +91,7 @@ attribution. The fifth inventory candidate, `town/func_800AB37C`, has an existin
 The independently landed 84-byte candidate was also observed with the existing
 RTL tool. Its 16-byte chunks and four-byte tail persist as `mem/s:BLK` through
 scheduling; the later ten-byte detail copy remains a separate operation.
-Artifact: `work/native_lane/r40_copy_transfer/candidates/evidence/final_observe.json`.
+Artifact: evidence from a private lane (not published).
 
 ## Gated outcome and lineage follow-up
 
@@ -115,5 +115,5 @@ means the current pinned-source-exact recipe-switch control does not pass.
 The next phase must investigate actual source lifetimes and lineage evidence;
 it must not silently treat a close alternative compiler as established history
 or bypass the recipe review. All four receipts and full diff maps are in
-`work/native_lane/r40_copy_transfer/return_probe/maps/lineage_272_runs.json`
+evidence from a private lane (not published)
 and its named verifier files. No candidate from this follow-up landed.

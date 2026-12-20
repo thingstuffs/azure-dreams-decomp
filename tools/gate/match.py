@@ -84,7 +84,7 @@ DEFAULT_FUNC_AS_FLAGS = _default_func_as_flags()
 UNDEF_SYMS = os.path.join(ROOT, "config", "generated", "slus_006.14.undefined_syms.txt")
 UNDEF_FUNCS = os.path.join(ROOT, "config", "generated", "slus_006.14.undefined_funcs.txt")
 NAMED_SYMS = os.path.join(ROOT, "config", "slus_006.14.symbols.txt")
-# Absolute-address symbol files (round 95 equate migration, work/native_lane/r95_opus_equ/DESIGN.md): the
+# Absolute-address symbol files (round 95 equate migration, evidence from a private lane (not published)): the
 # addresses rows used to carry as in-row `__asm__(".set NAME, 0xADDR")` equates.  config/overlays/abs_syms.txt
 # serves every overlay container, config/slus_006.14.c_syms.txt the SLUS image (its C_SYMS file).  A
 # name-encoded D_<ADDR>/func_<ADDR> needs no line (inject_name_encoded_symbols resolves it by name); a

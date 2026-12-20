@@ -1,4 +1,4 @@
-# Devkit card server: functions without C, recovered (opus_nobody1)
+# Devkit card server: functions without C, recovered (an automated lane)
 
 MAIN carries a devkit build of the memory-card server at file offsets 0x269000..0x275800. Its assertion
 strings name the source `c_server.c`, and its internal calls and jumps place it at 0x80400000

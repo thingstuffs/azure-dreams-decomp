@@ -120,7 +120,7 @@
     {
       "row": "dungeon/func_80084340",
       "variant": "pending_loop",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_80084340_pending_loop.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "86dc8c7903a59caf0414c11d4266f71bb468217a98c99259cfeb62ad36f4fca3",
       "gotos": 3,
       "measurement": {
@@ -140,7 +140,7 @@
     {
       "row": "dungeon/func_800A8714",
       "variant": "return_ability",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_800A8714_return_ability.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "b2dde66e54fa719ca4ef49dfce0d81b08dae922c162c1a073c2ebc8ea13e7c03",
       "gotos": 5,
       "measurement": {
@@ -160,7 +160,7 @@
     {
       "row": "dungeon/func_800A8714",
       "variant": "return_default",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_800A8714_return_default.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "4f5dc87f0e84351575c478cb5b2bb11fb52d9b7297c5388aad60d9cd5b76f01b",
       "gotos": 5,
       "measurement": {
@@ -180,7 +180,7 @@
     {
       "row": "dungeon/func_800A8714",
       "variant": "return_wait",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_800A8714_return_wait.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "0f2cb9b69d44a56a1578b6c9ba5da56dff5ca5f9c98112446997836334062d16",
       "gotos": 5,
       "measurement": {
@@ -206,7 +206,7 @@
     {
       "row": "dungeon/func_800CA184",
       "variant": "edge_loop",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_800CA184_edge_loop.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "81ca5fc57676fbace31cff0d2d6f37b91b1bec129359f46c0ecb3daa73d02c0e",
       "gotos": 8,
       "measurement": {
@@ -230,7 +230,7 @@
     {
       "row": "dungeon/func_80287C4C",
       "variant": "direct_failure",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_80287C4C_direct_failure.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "69d2e791a76e7298e423bc420c325b656d19fd91acd57aaf25ea5e3ab62cc976",
       "gotos": 0,
       "measurement": {
@@ -253,7 +253,7 @@
     {
       "row": "dungeon/func_80A20A28",
       "variant": "indexed_stable_base",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_80A20A28_indexed_stable_base.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "3e92e0e12ce88c6a6e0bead7d0e68e44ef3b81ca770feebca0605c4e24692bd1",
       "gotos": 0,
       "measurement": {
@@ -273,7 +273,7 @@
     {
       "row": "dungeon/func_80A20A28",
       "variant": "indexed_storage_base",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_80A20A28_indexed_storage_base.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "b46f9df5bb98925d5e2be2ad61b9cffea89d5e58f3ccb9106c27ae7a454cc1a8",
       "gotos": 0,
       "measurement": {
@@ -298,7 +298,7 @@
     {
       "row": "dungeon/func_80A20A28",
       "variant": "indexed_vertices",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_80A20A28_indexed_vertices.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "2ee47836d4e36cb3c5c733f45787a66181101fb236c1536a02f9cff30779f965",
       "gotos": 0,
       "measurement": {
@@ -322,7 +322,7 @@
     {
       "row": "dungeon/func_80ABF07C",
       "variant": "direct_object",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_80ABF07C_direct_object.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "19f230c59e9e2d4ebb8177aa2a92a1302aa823df967cad111fa0aeb9352fadef",
       "gotos": 0,
       "measurement": {
@@ -344,7 +344,7 @@
     {
       "row": "dungeon/func_80ABF07C",
       "variant": "positive_random",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_80ABF07C_positive_random.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "e0278fc889015569a5f731b9d5e78209b372af9ba9cc8ed06041fc234ad4da9e",
       "gotos": 0,
       "measurement": {
@@ -366,7 +366,7 @@
     {
       "row": "dungeon/func_80ABF07C",
       "variant": "random_switch",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_80ABF07C_random_switch.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "727b3a9dc9e30f38a0d043ed3a03e17366cec72a9750c82249388939c93c6c0e",
       "gotos": 0,
       "measurement": {
@@ -388,7 +388,7 @@
     {
       "row": "dungeon/func_80B467DC",
       "variant": "base_after",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_80B467DC_base_after.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "091e7dfed419114d3c203fb74e9132e48fcd086bc41a13803df6a4faca5918e2",
       "gotos": 0,
       "measurement": {
@@ -416,7 +416,7 @@
     {
       "row": "dungeon/func_80B467DC",
       "variant": "cursor",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_80B467DC_cursor.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "22a956ce5b69d890de9d73887a2a041cdf983d47bca14d96280957dcfc64fa32",
       "gotos": 0,
       "measurement": {
@@ -436,7 +436,7 @@
     {
       "row": "dungeon/func_80B467DC",
       "variant": "cursor_base_copy",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_80B467DC_cursor_base_copy.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "26cb992cdb7e65cff1d9b49ae0822e1c666dab1563eea8715d6f4bce95891699",
       "gotos": 0,
       "measurement": {
@@ -460,7 +460,7 @@
     {
       "row": "dungeon/func_80B467DC",
       "variant": "cursor_reverse",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_80B467DC_cursor_reverse.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "deb65c955e9a01c806888386b8fc9eb2078a5a8b5325df4d6784493162b6ccf6",
       "gotos": 0,
       "measurement": {
@@ -484,7 +484,7 @@
     {
       "row": "dungeon/func_80B467DC",
       "variant": "desc_base",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_80B467DC_desc_base.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "d6b199ac2178a1817924948336cf79dc31f04801bf0d87cd9db41cfdd6f52392",
       "gotos": 0,
       "measurement": {
@@ -506,7 +506,7 @@
     {
       "row": "dungeon/func_80B467DC",
       "variant": "flat_do",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_80B467DC_flat_do.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "b246ec68fe2dd9c92870bdc451a3947e1e1e322000574ec5f6129fcb7dfca5dc",
       "gotos": 0,
       "measurement": {
@@ -526,7 +526,7 @@
     {
       "row": "dungeon/func_80B467DC",
       "variant": "flat_while",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_80B467DC_flat_while.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "2053b0ff164f8191c65ba9744f312b4928da0541236ea1d305dda931f44db89d",
       "gotos": 0,
       "measurement": {
@@ -551,7 +551,7 @@
     {
       "row": "dungeon/func_80B467DC",
       "variant": "inner_cursor",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_80B467DC_inner_cursor.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "1ac8776165b9dba78e33cf3bdde65f705480214505d97cadd580254ac80c1d23",
       "gotos": 1,
       "measurement": {
@@ -571,7 +571,7 @@
     {
       "row": "dungeon/func_80B467DC",
       "variant": "inner_only",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_80B467DC_inner_only.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "13aa8a1d2f93e1c80fda14b577251dbef9d6cd626213ebf3faec2d0bfc69a5e0",
       "gotos": 1,
       "measurement": {
@@ -591,7 +591,7 @@
     {
       "row": "dungeon/func_80B467DC",
       "variant": "outer_cursor",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_80B467DC_outer_cursor.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "8986dd691d01ba80bd9b071c1b27d68c9b9cacc8ac6b093cd5e7338fd6a96e20",
       "gotos": 1,
       "measurement": {
@@ -611,7 +611,7 @@
     {
       "row": "dungeon/func_80B467DC",
       "variant": "outer_only",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_80B467DC_outer_only.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "d4f85b927d363137e22c051ea7f5f092753e5ce9434f93ad5f88b15c09316581",
       "gotos": 1,
       "measurement": {
@@ -631,7 +631,7 @@
     {
       "row": "dungeon/func_80B467DC",
       "variant": "structured",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_80B467DC_structured.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "b5fff8dee90477e6cce52e8ea8f94a232e49b567e13d90d0066d170acff8ab2d",
       "gotos": 0,
       "measurement": {
@@ -655,7 +655,7 @@
     {
       "row": "dungeon/func_80CE9F34",
       "variant": "attack_continue",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_80CE9F34_attack_continue.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "81aee4ff9d3fd02267dfd56865dbfd717c1d08884598f4ad475272b5f5bd86f5",
       "gotos": 1,
       "measurement": {
@@ -675,7 +675,7 @@
     {
       "row": "dungeon/func_80CE9F34",
       "variant": "traverse_continue",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_80CE9F34_traverse_continue.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "40c2a930708c001195f16460809fb0e48fa47a76791ebab587cedff78558653b",
       "gotos": 0,
       "measurement": {
@@ -697,7 +697,7 @@
     {
       "row": "dungeon/func_80CEA348",
       "variant": "attack_continue",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_80CEA348_attack_continue.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "59145fd5643cda9f623daa5f37a635aabcbb2aed34f8352f3bc77af6377564ba",
       "gotos": 1,
       "measurement": {
@@ -717,7 +717,7 @@
     {
       "row": "dungeon/func_80CEA348",
       "variant": "traverse_continue",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_80CEA348_traverse_continue.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "0c25cf0bd5bd01b3a5b0b25aa73f20e9027b03b33654254305a145d61b40015d",
       "gotos": 0,
       "measurement": {
@@ -739,7 +739,7 @@
     {
       "row": "dungeon/func_80E64FF0",
       "variant": "fall_guard",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_80E64FF0_fall_guard.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "591ea189a1273d32db5d84d5292188c1e78fa146bec8f5271fcaea0b7e884335",
       "gotos": 1,
       "measurement": {
@@ -765,7 +765,7 @@
     {
       "row": "dungeon/func_80E64FF0",
       "variant": "fall_inside",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_80E64FF0_fall_inside.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "a4e61902d111b36eaf5a718cb543da14fb44f29ed28bd61eeecc2f5cc0e34306",
       "gotos": 1,
       "measurement": {
@@ -791,7 +791,7 @@
     {
       "row": "dungeon/func_80E64FF0",
       "variant": "settle_guard",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_80E64FF0_settle_guard.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "5725a77c444649637c52ddd38b7dd9bc9e0c8fa7297d58cde24b68408e130ed5",
       "gotos": 1,
       "measurement": {
@@ -820,7 +820,7 @@
     {
       "row": "dungeon/func_80E64FF0",
       "variant": "settle_inside",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_80E64FF0_settle_inside.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "3baa50ace9d6648c17d6be39801f7eac43ced096ebb8b1a317f5d02689fa354a",
       "gotos": 1,
       "measurement": {
@@ -849,7 +849,7 @@
     {
       "row": "dungeon/func_80F90E88",
       "variant": "indexed_endpoints",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_80F90E88_indexed_endpoints.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "8713009bf6fa2ae086183b9a90f5e44913675488c6f15c56b701618c7d31a051",
       "gotos": 2,
       "measurement": {
@@ -876,7 +876,7 @@
     {
       "row": "dungeon/func_80F90E88",
       "variant": "loop_0_only",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_80F90E88_loop_0_only.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "d21cbfc8676d8e7ec86ecaada3c107f67459d5c488eff162e0abb62c20ddc3d1",
       "gotos": 2,
       "measurement": {
@@ -902,7 +902,7 @@
     {
       "row": "dungeon/func_80F90E88",
       "variant": "loop_1_only",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_80F90E88_loop_1_only.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "76b8b6c9e50fd0b07293e614111f5f053fee5321126c5da648f2174934886fd4",
       "gotos": 2,
       "measurement": {
@@ -927,7 +927,7 @@
     {
       "row": "dungeon/func_80FB402C",
       "variant": "second_direct_actor",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_80FB402C_second_direct_actor.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "3c75b18ab83d6b8fdb7bfd130b87614a1e559fb340b35f7ef16f50f988944d7a",
       "gotos": 0,
       "measurement": {
@@ -949,7 +949,7 @@
     {
       "row": "dungeon/func_80FB402C",
       "variant": "split_actor_arg",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_80FB402C_split_actor_arg.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "a45e36d4cb48d85c2315b1722934c00b3f7b377ba5abda76497b4a3d6a7a4e85",
       "gotos": 0,
       "measurement": {
@@ -971,7 +971,7 @@
     {
       "row": "dungeon/func_80FB402C",
       "variant": "split_random",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_80FB402C_split_random.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "90a4c5e2bc31fce60f94bdf17ff394862b725e19644fcbaef8584a3fe7394e45",
       "gotos": 0,
       "measurement": {
@@ -993,7 +993,7 @@
     {
       "row": "dungeon/func_80FB4C24",
       "variant": "indexed_channels",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_80FB4C24_indexed_channels.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "415a6e211a0ce4629c13c9585b79b550ded11d05bc030c53e2f03eef7760193f",
       "gotos": 0,
       "measurement": {
@@ -1019,7 +1019,7 @@
     {
       "row": "dungeon/func_80FB4C24",
       "variant": "unpack_continue",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_80FB4C24_unpack_continue.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "44b66f6e8c34ecd591d38f1ac7fcd3b46da7954d2e40510ea2409c98f9f7ac8e",
       "gotos": 0,
       "measurement": {
@@ -1045,7 +1045,7 @@
     {
       "row": "dungeon/func_80FB5398",
       "variant": "indexed_vertices",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_80FB5398_indexed_vertices.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "c07db865ded833048141c9c99a8f5c37430d8affbe966b2ce379b08d091ec391",
       "gotos": 0,
       "measurement": {
@@ -1065,7 +1065,7 @@
     {
       "row": "dungeon/func_8102FCB8",
       "variant": "case12_first",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_8102FCB8_case12_first.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "4465213ceb1715e113f221f7b74452d287023dab33e331eac406b3cb252b82bb",
       "gotos": 0,
       "measurement": {
@@ -1085,7 +1085,7 @@
     {
       "row": "dungeon/func_8102FCB8",
       "variant": "case12_status",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_8102FCB8_case12_status.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "9149b1b6454d77a5dd1180a5c1859b78bce5adaf161626bbdafd567f90536d31",
       "gotos": 0,
       "measurement": {
@@ -1105,7 +1105,7 @@
     {
       "row": "dungeon/func_8102FCB8",
       "variant": "inline_cleanups",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_8102FCB8_inline_cleanups.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "178526566e24d0687fc4caac20fea3552e1a3b96452ae393b1b777c1a1f17c87",
       "gotos": 0,
       "measurement": {
@@ -1125,7 +1125,7 @@
     {
       "row": "dungeon/func_812A524C",
       "variant": "all_structured_indexed",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_812A524C_all_structured_indexed.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "1cdcf6ff4c4b49ea35d7e3c6b4d17b57c928afc045c5980f6f9326e0fdd369cd",
       "gotos": 0,
       "measurement": {
@@ -1149,7 +1149,7 @@
     {
       "row": "dungeon/func_812A524C",
       "variant": "group_pointer",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_812A524C_group_pointer.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "2f7bce0ae73ae3692532de7aee113f036a7c336ba1dc0ffa49ae059524d89456",
       "gotos": 10,
       "measurement": {
@@ -1171,7 +1171,7 @@
     {
       "row": "dungeon/func_812A524C",
       "variant": "indexed_scan",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_812A524C_indexed_scan.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "c54956077c99781e35c6b84202e4785027a14fc8cfdf1888132084cd416d3745",
       "gotos": 10,
       "measurement": {
@@ -1191,7 +1191,7 @@
     {
       "row": "dungeon/func_812A524C",
       "variant": "indexed_through_10",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_812A524C_indexed_through_10.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "81f41412a7aadf4a62624f5483578a99c6499dbbd48c9751ddf13828c99b49c9",
       "gotos": 10,
       "measurement": {
@@ -1211,7 +1211,7 @@
     {
       "row": "dungeon/func_812A524C",
       "variant": "indexed_through_100",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_812A524C_indexed_through_100.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "f01dfc6cb16986dab7599a79909b80c8d948722d5b33b503aa4d0f1cbee9414f",
       "gotos": 8,
       "measurement": {
@@ -1231,7 +1231,7 @@
     {
       "row": "dungeon/func_812A524C",
       "variant": "indexed_through_80",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_812A524C_indexed_through_80.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "858a2a04a16e69663476ae74ed0431f1815c21e5ee817aedeab4ad5561c78a37",
       "gotos": 9,
       "measurement": {
@@ -1251,7 +1251,7 @@
     {
       "row": "dungeon/func_812A524C",
       "variant": "int_cursor",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_812A524C_int_cursor.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "d35569f3ac07cac2a78f77bab40f5420b21977e17388bf5984449188ddbf41f4",
       "gotos": 10,
       "measurement": {
@@ -1273,7 +1273,7 @@
     {
       "row": "dungeon/func_812A524C",
       "variant": "scan_10",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_812A524C_scan_10.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "314cf84350181fc3eae8e9a24f04fe16fcec3f815302a5da2c2bd6dab63dd55d",
       "gotos": 10,
       "measurement": {
@@ -1295,7 +1295,7 @@
     {
       "row": "dungeon/func_812A524C",
       "variant": "scan_100",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_812A524C_scan_100.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "0b7a7345bbcf97ae9bef9db2d3f471228ec328951283bde7f2a1cd41b343e209",
       "gotos": 10,
       "measurement": {
@@ -1317,7 +1317,7 @@
     {
       "row": "dungeon/func_812A524C",
       "variant": "scan_80",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_812A524C_scan_80.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "a82adba4d35fb1130639fc2b4a585b04672853bb0fbc361a37bbe91497f1ba4d",
       "gotos": 10,
       "measurement": {
@@ -1339,7 +1339,7 @@
     {
       "row": "dungeon/func_812A524C",
       "variant": "search_then_action",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_812A524C_search_then_action.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "0e84a1cded1912ff4dce9e216c82a1ce64ab92aaf1962865da1766e4c928b3bf",
       "gotos": 10,
       "measurement": {
@@ -1364,7 +1364,7 @@
     {
       "row": "dungeon/func_812A524C",
       "variant": "uint_cursor",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_812A524C_uint_cursor.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "d6611bbb2fd670367eadf4ba200beba9d9461f3a5d08212345fc13564c75fcbc",
       "gotos": 10,
       "measurement": {
@@ -1386,7 +1386,7 @@
     {
       "row": "dungeon/func_8133336C",
       "variant": "state_fields_copy",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_8133336C_state_fields_copy.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "cbf25a8fb466cd96069d81148f605385a8fd5385eafcaaa26823c7f2e957968b",
       "gotos": 2,
       "measurement": {
@@ -1409,7 +1409,7 @@
     {
       "row": "dungeon/func_8133336C",
       "variant": "state_pose_copy",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_8133336C_state_pose_copy.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "629496ead905a1984324990f68dfce81827697f2ccbe2348005c3a66cac2963b",
       "gotos": 2,
       "measurement": {
@@ -1435,7 +1435,7 @@
     {
       "row": "dungeon/func_8133AD74",
       "variant": "case13_only",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_8133AD74_case13_only.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "730c6e8e704091b0e99973358bdf5d9c1db4b32e25fc7ccefb20a418c05005af",
       "gotos": 1,
       "measurement": {
@@ -1455,7 +1455,7 @@
     {
       "row": "dungeon/func_8133AD74",
       "variant": "cases_only",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_8133AD74_cases_only.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "f9dc3259dec4f33ec0647d859923afeb91830b028d154d8cf8e8447df2e9f2db",
       "gotos": 1,
       "measurement": {
@@ -1475,7 +1475,7 @@
     {
       "row": "dungeon/func_8133AD74",
       "variant": "duplicate_tail",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_8133AD74_duplicate_tail.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "316c278f2eff1393d50c16753396a829a7c5a56f4f039614d0b78d1d653af5ef",
       "gotos": 0,
       "measurement": {
@@ -1495,7 +1495,7 @@
     {
       "row": "dungeon/func_8133AD74",
       "variant": "move_real_cases",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_8133AD74_move_real_cases.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "26f443442c31b690d02b174bc55cb78adc9da968e72621530a400fed2341e8cf",
       "gotos": 0,
       "measurement": {
@@ -1515,7 +1515,7 @@
     {
       "row": "dungeon/func_8187C45C",
       "variant": "clear_busy_copy",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_8187C45C_clear_busy_copy.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "fefa9e9990a0d0a35ad64d619d9437573fa910480e2ff1b833e2859b951a36ab",
       "gotos": 4,
       "measurement": {
@@ -1535,7 +1535,7 @@
     {
       "row": "dungeon/func_8187C45C",
       "variant": "finish_fade_copy",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_8187C45C_finish_fade_copy.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "27efd5411a76391f534b5aceb58ecda3c6221d75650cd692dcde496c5cc83044",
       "gotos": 4,
       "measurement": {
@@ -1555,7 +1555,7 @@
     {
       "row": "dungeon/func_819835AC",
       "variant": "duplicate_retirement",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_819835AC_duplicate_retirement.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "90d693d96ff3e8250b1bb59fbd1e1181585a9ef42d26977564b23ccaaad98b06",
       "gotos": 1,
       "measurement": {
@@ -1575,7 +1575,7 @@
     {
       "row": "dungeon/func_819835AC",
       "variant": "guard_retirement",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_819835AC_guard_retirement.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "b4e69c48eacb5247bc7decc1b5c61b1b2687f94951e7c9be0c61e306a0e2d4f3",
       "gotos": 0,
       "measurement": {
@@ -1595,7 +1595,7 @@
     {
       "row": "dungeon/func_819A1654",
       "variant": "duplicate_cleanup",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_819A1654_duplicate_cleanup.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "15dab3f031e05d88fec044ad3066b6500cbedb6225c706421bbfc7432a8d91ff",
       "gotos": 1,
       "measurement": {
@@ -1615,7 +1615,7 @@
     {
       "row": "dungeon/func_819A1654",
       "variant": "local_interpolation",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_819A1654_local_interpolation.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "85308942573e6bdd4a17191fd985277da17f268fdb9f7323cea275330a166363",
       "gotos": 0,
       "measurement": {
@@ -1637,7 +1637,7 @@
     {
       "row": "dungeon/func_819A1654",
       "variant": "local_trail_index",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_819A1654_local_trail_index.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "bc75b0bfcc76a98ef66bab29b6f0ff043b6b80b0b2dc711ab02289e839203ad4",
       "gotos": 0,
       "measurement": {
@@ -1659,7 +1659,7 @@
     {
       "row": "dungeon/func_819A1654",
       "variant": "timer_and_for",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_819A1654_timer_and_for.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "6c0c3a447e60d3cb93b34af864ed494af58e8a318ff9e51d5fdf31257a0f93dc",
       "gotos": 0,
       "measurement": {
@@ -1681,7 +1681,7 @@
     {
       "row": "dungeon/func_819A1654",
       "variant": "timer_and_loop",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_819A1654_timer_and_loop.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "bf6bda7cdba343d1e5095e6b0444206f73627353f22c2a0a11cc6d2bd3cd4997",
       "gotos": 0,
       "measurement": {
@@ -1703,7 +1703,7 @@
     {
       "row": "dungeon/func_819A1654",
       "variant": "timer_condition",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_819A1654_timer_condition.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "6fe36127ed0fe444554d39fb139667cfcd8b1f1fc2f829482213a7f10b41f7fe",
       "gotos": 1,
       "measurement": {
@@ -1723,7 +1723,7 @@
     {
       "row": "dungeon/func_819A1654",
       "variant": "timer_if_else",
-      "candidate": "work/native_lane/r121w_goto3/candidates/dungeon/func_819A1654_timer_if_else.c",
+      "candidate": "evidence from a private lane (not published)",
       "sha256": "653f919afef726bfa858d7adcdb4baa41e813849cb3c09a2f58d81a229b392ba",
       "gotos": 1,
       "measurement": {

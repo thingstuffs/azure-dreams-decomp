@@ -1,4 +1,4 @@
-Working paths in this snapshot refer to `work/native_lane/r41_copy88/`.
+Working paths in this snapshot refer to evidence from a private lane (not published).
 
 # Recipe acceptance review: `town/func_8080E838`
 

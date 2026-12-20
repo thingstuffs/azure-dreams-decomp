@@ -1,6 +1,6 @@
 # r78 type consolidation phase 8 - design
 
-Model: claude-opus-5-5[1m].  Lane: work/native_lane/r78_types_p8.  Nothing under src/, include/, config/, tools/ or
+Agent run.  Lane: evidence from a private lane (not published)  Nothing under src/, include/, config/, tools/ or
 ledger/ was edited; apply8.sh lands everything (payload8/: 3 header updates + 2 new headers + the respell tools;
 cand8/MANIFEST.tsv: 757 rows).  draft8/ is regenerated from the current src/ by `bash build8.sh`
 (respell8 -> hand8 -> variants8 -> preamble8); tools/manifest8.py then builds cand8/ (task-3 texts from cand8x/).

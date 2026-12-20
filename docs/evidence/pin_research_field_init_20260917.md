@@ -1,4 +1,4 @@
-Working paths in this review snapshot refer to `work/native_lane/r42_field_init/`.
+Working paths in this review snapshot refer to evidence from a private lane (not published).
 
 # Round 42 field-initializer diagnosis: `func_800BC1DC`
 

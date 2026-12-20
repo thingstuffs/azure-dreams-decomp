@@ -51,7 +51,7 @@
     "row": "dungeon/func_8132B300",
     "source": "src/dungeon/func_8132B300.c",
     "source_sha": "132d02176aab823864fa24c45ec8b12d0073bbae42e8d550d6cdc91eefb27377",
-    "candidate": "work/native_lane/r43_dungeon_copy/out/dungeon/func_8132B300.c",
+    "candidate": "evidence from a private lane (not published)",
     "candidate_sha": "4c2e98b3ab10551a7b789261d6c565d9848717cdd0f50dd227d3b69b0afecf2e",
     "pins_source": 1,
     "pins_candidate": 0,
@@ -119,7 +119,7 @@
     "compiler": "toolchain/compilers/gcc-2.7.2-cdk/gcc",
     "compiler_assembly": {
       "bytes": 7050,
-      "path": "../work/native_lane/r43_points36/aggregate_clean.s",
+      "path": "../evidence from a private lane (not published)",
       "sha256": "049a65d6b1db7738b56ba55e9579ff42e5e0825895d1c3dc4ae0d244232560d7"
     },
     "compiler_sha": "7a571911a97cef0c6b7b5d4174e89ac54f9806ce3d4b233c0f8620e3503c672b",
@@ -136,7 +136,7 @@
     },
     "maspsx_assembly": {
       "bytes": 9398,
-      "path": "../work/native_lane/r43_points36/aggregate_clean.maspsx.s",
+      "path": "../evidence from a private lane (not published)",
       "sha256": "5608fe9823a7ebb981e4cd65286b130c31eebaa819e3c747d6afd2fbdf81a37e"
     },
     "positional_words_off": 0,
@@ -225,7 +225,7 @@
       "signals": []
     },
     "schema": "azure-clean.compiler-oracle.v1",
-    "source": "work/native_lane/r43_points36/aggregate_clean.c",
+    "source": "evidence from a private lane (not published)",
     "source_sha": "24fe10483994f2a6d2efae72cb66923dd4af581e8250809d6347bd87f45284d7",
     "status": "MATCH",
     "target_sha": "4d0c0e0373e9bc87a1e7f8131aec2bd229e908b5173ae83b6961c3eb6f2f6b46",

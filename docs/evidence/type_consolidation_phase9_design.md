@@ -1,6 +1,6 @@
 # r78 type consolidation phase 9 - design
 
-Model: claude-opus-5-5[1m].  Lane: work/native_lane/r78_types_p9.  Nothing under src/, include/, config/, tools/ or ledger/
+Agent run.  Lane: evidence from a private lane (not published)  Nothing under src/, include/, config/, tools/ or ledger/
 was edited; apply9.sh lands everything (payload9/: include/globals.h update + NEW include/shared/sound_volume.h +
 names_add9.tsv; cand9/MANIFEST.tsv: 207 rows).  draft9/ is regenerated from the current src/ by `python3 tools/build9.py`
 (it composes every stage per row), then `python3 tools/check9.py` (check() on every draft) and `python3 tools/manifest9.py`.

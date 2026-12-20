@@ -40,7 +40,7 @@ That graph's collector-file bridges require function-level analysis before
 choosing module boundaries. Production still has 197 dependency records and
 29 GP rows; none are removed by this experiment.
 
-Reproduce with `python3 work/native_lane/gp_ready14_combined/probe.py`.
+Reproduce with `python3 evidence from a private lane (not published).
 [The script hash](gp_ready14/reproducer.json) identifies this measured run.
 The next global correction gate must apply the correction to **all** inputs,
 include the remaining coordinated source/ownership repairs, and refresh the

@@ -1,19 +1,19 @@
 # r78 type consolidation phase 10 - report
 
-Model: claude-opus-5-5[1m].  Deliverable: apply10.sh + payload10/ (UPDATES.tsv: include/shared/game_work.h and
+Agent run.  Deliverable: apply10.sh + payload10/ (UPDATES.tsv: include/shared/game_work.h and
 include/shared/dir_step.h updated; names_add10.tsv: dirSpriteFlag -> D_8006CCF8) + cand10/MANIFEST.tsv (327 rows:
 156 `opt`, 101 `hdr`, 70 `post`; dungeon 260, town 47, slus 13, main 7) + sample10_rows.txt (40 opt rows: dungeon 31,
 town 7, slus 2 - main's 7 rows all need the header update, so the no-header sample cannot include main).
-`bash work/native_lane/r78_types_p10/apply10.sh --dry-run` -> 326 to land, 1 skipped (dungeon/func_80A473B8, busy in
-r78_astra_b11; a `post` row, it just stays as it is); with `--no-hdr --rows .../sample10_rows.txt` -> 40, 0 skipped.
+`bash evidence from a private lane (not published) --dry-run` -> 326 to land, 1 skipped (dungeon/func_80A473B8, busy in
+a round-78 lane; a `post` row, it just stays as it is); with `--no-hdr --rows .../sample10_rows.txt` -> 40, 0 skipped.
 
 Run order (from the repo root; the script takes build_ovl/work/land.lock itself):
-1. `bash work/native_lane/r78_types_p10/apply10.sh --no-hdr --rows work/native_lane/r78_types_p10/sample10_rows.txt`
+1. `bash evidence from a private lane (not published) --no-hdr --rows evidence from a private lane (not published)
    (40 opt rows; headers untouched; verify.py on the landed rows, gate_all, SLUS SHA-1).
-2. `VERIFY_WORKERS=16 bash work/native_lane/r78_types_p10/apply10.sh` (both header updates + names row + every other row;
+2. `VERIFY_WORKERS=16 bash evidence from a private lane (not published) (both header updates + names row + every other row;
    verify.py on EVERY row ~11 min, gate_all, SLUS SHA-1).  Resumable.  A stale/busy `opt`/`post` row is skipped; a
    stale/busy `hdr` row (or any src row outside the landing that still spells an old GameWork member) refuses the run -
-   re-derive: `cd work/native_lane/r78_types_p10 && python3 tools/build10.py && python3 tools/manifest10.py`.
+   re-derive: `cd evidence from a private lane (not published) && python3 tools/build10.py && python3 tools/manifest10.py`.
 
 | task | result |
 |---|---|

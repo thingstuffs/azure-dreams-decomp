@@ -1,11 +1,11 @@
 # r121_twins: 278 exact C rows / 85,380 bytes
 
-Base: `9fe78bff5269271682eeb182c738bdb15d4d8203` (`SCRATCH_HEAD` of the supplied external root). Work and outputs are confined to this lane and `private_root/`; the supplied root was never mutated and no commits were made. The separate Opus6 package is not installed or included.
+Base: `9fe78bff5269271682eeb182c738bdb15d4d8203` (`SCRATCH_HEAD` of the supplied external root). Work and outputs are confined to this lane and `private_root/`; the supplied root was never mutated and no commits were made. The separate agent D package is not installed or included.
 
 | item | status | delivery / reason |
 |---|---|---|
 | 1. 28 queued pieces / 1,372 bytes | 7 leads; 21 refused as relocation-only twins | No queued piece admitted. Two complete 36-byte bodies have relocation-shaped twins but lack placement/low-address object provenance; five full switch bodies have fragment leads. The other 21 fail the exact twin rule or lack a complete containing extent. Per-piece table below. |
-| 2. Seven stale monster banks | exact | 278 new C rows / 85,380 bytes; 7/7 full production windows byte-identical. Only the seven 40-byte floor wrappers from Opus6 remain raw code; they were explicitly excluded. Five banks also retain 56-byte raw header fragments, which are not relabelled. |
+| 2. Seven stale monster banks | exact | 278 new C rows / 85,380 bytes; 7/7 full production windows byte-identical. Only the seven 40-byte floor wrappers from agent D remain raw code; they were explicitly excluded. Five banks also retain 56-byte raw header fragments, which are not relabelled. |
 | 3. Remaining raw code / window-gap sweep | complete census; hits are leads | 1297 unique spans across all configured overlay windows; 1174 have at least one whole-body-shaped hit. All overlay MATCH code rows and 1,153 SLUS definition units were included; see `twin_census.tsv`, with word counts and full compressed hit details. |
 
 ## Bank deliveries
@@ -86,12 +86,12 @@ Census spans can overlap between window views and include untyped gaps; their by
 
 `delivery_twins/` contains guarded `apply.py`, before/after SHA-256 inventories, append-only ledger transactions, sources/raw first passes, the graph, five rowbase promotions, receipts, census and continuation tables. The full before-images are retained for review. `--live --dry-run` is supported and dry-run wins. Protected/header/ledger drift and symlinks refuse before writes; installer failure rolls back. No live tree is changed by creating the package.
 
-The package shares ledgers, physical graph, bank windows and rowbase inputs with other lanes. If Opus6 or another package lands first, rebuild against that combined base and rerun the normal proofs; do not bypass hash guards. Coverage events are supplied as integration records only, because this bank work is not the old 28-piece coverage queue.
+The package shares ledgers, physical graph, bank windows and rowbase inputs with other lanes. If agent D or another package lands first, rebuild against that combined base and rerun the normal proofs; do not bypass hash guards. Coverage events are supplied as integration records only, because this bank work is not the old 28-piece coverage queue.
 
 ## HOW TO CONTINUE
 
 1. Apply this package to a review root at the recorded base with `python3 delivery_twins/apply.py --root R --live --dry-run`, then `--live`; an immediate repeat dry-run must be empty. Run the registry, row-db check, graph regeneration and the seven production window gates listed in `manifest.json`.
-2. Land the separate Opus6 floor wrappers with guards rebased to the combined tree. They are the only raw code left in these seven bank windows; do not count their 280 bytes as this delivery.
+2. Land the separate agent D floor wrappers with guards rebased to the combined tree. They are the only raw code left in these seven bank windows; do not count their 280 bytes as this delivery.
 3. For queue item 1, use `queue_analysis.tsv` for exact differing words and `fragment_leads.tsv` for full-body source leads. Resolve zero-HI object provenance/placement and the listed literal or opcode differences before admission. Preserve the containing-function and mixed-data holds.
 4. For a subsequent sweep, sort `twin_census.tsv` by `words`. Its hits include incidental tiny stubs and untyped window gaps: prove an entry/extent and imports, then compile and gate the complete body. Re-run `scripts/census_post.py` only in an isolated root after any new admissions.
 

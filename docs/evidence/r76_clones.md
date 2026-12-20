@@ -38,14 +38,14 @@ predicted position; reads numbers from the hunk's own lines and never refuses on
 | v2 | 12 | 20 | 8 rows / 16 pins |
 
 v2 is a superset of v1 (no v1-only row). v2-only wins: the F5 family (`func_80B1B010`, `80F0B2A8`, `80B6F204`,
-`80B452F8`, `809CB224`, each 2 -> 0 from `r74_astra_a2`'s `func_80D91070`) and `func_80BCDBA8` 3 -> 2.
-Journals: `work/native_lane/ab76_v1/`, `work/native_lane/ab76_v2/` (control runs, nothing staged).
+`80B452F8`, `809CB224`, each 2 -> 0 from `a round-74 lane`'s `func_80D91070`) and `func_80BCDBA8` 3 -> 2.
+Journals: evidence from a private lane (not published), evidence from a private lane (not published) (control runs, nothing staged).
 
 ## Staged (production run: both aligners + composition + transplant)
 
 | lane | rows | pins | note |
 |---|---|---|---|
-| `r76_partials` | 2 | 4 | r70_kit_astra8's byte-exact outs for `func_80A170DC`/`func_80C1509C` (14 -> 12) had a stale `.base_sha`; re-based, LANDED |
+| `r76_partials` | 2 | 4 | a round-70 lane's byte-exact outs for `func_80A170DC`/`func_80C1509C` (14 -> 12) had a stale `.base_sha`; re-based, LANDED |
 | `r76_clones` | 15 | 26 | 26 exact steps over 19 rows: 15 lane exemplars (v2), 11 transplants (9 v2, 2 v1); 4 rows withdrawn (below) |
 | `r76_clones3` | 4 | 6 | `func_809F90DC`/`80A0B0DC` 11 -> 10, `func_80A170DC`/`80C1509C` 12 -> 10, re-run with the scaffolding guard |
 
@@ -55,7 +55,7 @@ and the JUDGE now refuses any candidate on which a scaffolding kind of `land_lan
 (`scaffold_grew`), as does `clone_families.py --stage-partials` (plus the unscored-arm guard). Total staged:
 36 pins (4 landed with `r76_partials`, 32 queued).
 
-F0 (`func_80C1B09C` + 9) goes down by 1-2 pins on 9 of its 10 members (the r70_kit_sol6 move now transfers;
+F0 (`func_80C1B09C` + 9) goes down by 1-2 pins on 9 of its 10 members (the a round-70 lane move now transfers;
 `func_80A050DC` gained nothing), F4 `func_80BC7BA8`
 7 -> 2, F7 `func_80EE5000` 4 -> 1 (transplant of `func_80EDF000`), `func_80AD7000` 8 -> 7, `func_80BD3BA8` 7 -> 6.
 Landing is automatic (`land_finished2.sh`).

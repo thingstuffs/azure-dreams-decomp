@@ -3,6 +3,7 @@
 
     ledger_public.py census [--root DIR] [--top N]        per-file counts of lane-local strings (all public files)
     ledger_public.py scrub [--root DIR] [--write]          rewrite them in SCRUB_FILES (dry run without --write)
+    ledger_public.py scrub --models [--files F...] [--write]  rewrite model words (MODEL_SCRUB_FILES by default)
     ledger_public.py check BASE [--root DIR]               fail on strings that are on the working tree but not on BASE
 
 Public files: ledger/*.jsonl and ledger/*.json (top level), tools/**/*baseline*.json and config/*.tsv.
@@ -19,7 +20,7 @@ keys such as r86_census) and is not counted either.  ALLOW lists exact tokens th
 
 `scrub` rewrites each lane-local string in SCRUB_FILES to a neutral description of the evidence kind: first the
 exact VALUE_MAP / PHRASE_MAP entries (whole JSON string values, then substrings), then a generic description (a
-round-NNN lane, an Opus lane, candidate <file> (not published), ...).  It edits the raw line text in place, so every
+round-NNN lane, an automated lane, candidate <file> (not published), ...).  It edits the raw line text in place, so every
 other byte of a row stays identical and the transformation can be re-applied to a ledger another lane edited
 (it is idempotent: the replacements contain no lane-local strings).  Ledgers outside SCRUB_FILES (the pin-campaign
 journals, whose `lane`/`event_id` columns are cross-referenced keys, and the configure/levels inputs such as
@@ -63,6 +64,10 @@ import atomic_io  # noqa: E402
 _HOME = '/ho' 'me/'  # split so the prepublish scan does not flag this file
 _SCRATCH = '/tmp/' 'claude-'
 MODELS = ('opus', 'sonnet', 'sol', 'luna', 'astra', 'fable', 'gemini', 'terra')
+# Model and vendor words a writer must not record (promote.py `source`, tu_merge / certify reviewers): MODELS plus the
+# vendor and client names.  A word counts at a word or `_`/`-` boundary, with an optional version digit run.
+VENDORS = ('claude', 'codex', 'haiku', 'agy', 'argon', 'neon')
+MODEL_WORD = re.compile(r'(?<![a-z0-9])(?:' + '|'.join(MODELS + VENDORS) + r')\d*(?![a-z])|(?<![a-z0-9])gpt-\d', re.I)
 _PRE = r'(?<![\w./-])'
 _POST = r'(?!\w|":)'
 PATTERNS = {
@@ -114,7 +119,7 @@ PHRASE_MAP = {
     '+opus_entity2': '+EntityRec split patch',
     'during r150w_audit_fixes run': 'during the approach-audit fixes run',
     'r150w_audit_fixes': 'the approach-audit fixes',
-    'keep_astra lane': 'an Astra lane',
+    'keep_astra lane': 'an automated lane',
     'r96_sonnet_ot1..ot7 REPORT.md': 'r96 one-trip unwrap measurements',
     'r86_opus_census tmp/scores.jsonl': 'r86 module recipe census scores',
     'r121_remnants_continue4': 'r121 remnants census',
@@ -133,10 +138,15 @@ PHRASE_MAP = {
 }
 # PHRASE_MAP keys match only where a lane-local string could start and end (not inside a repo path such as
 # docs/evidence/r121_remnants.md)
+# Phrases an earlier scrub wrote with the model family in them ("a round-95 Opus lane", "an Astra lane"): the family
+# is dropped, so a re-run of the scrub brings those rows to the current wording too.
+for _m in MODELS:
+    PHRASE_MAP.setdefault(f'an {_m.capitalize()} lane', 'an automated lane')
+    PHRASE_MAP.setdefault(f'a {_m.capitalize()} lane', 'an automated lane')
+    PHRASE_MAP.setdefault(f'{_m.capitalize()} lane', 'lane')
 _PHRASES = [(re.compile((r'(?<![\w./-])' if k[:1].isalnum() else '') + re.escape(k) +
                         (r'(?![\w-])' if k[-1:].isalnum() else '')), v)
             for k, v in sorted(PHRASE_MAP.items(), key=lambda kv: -len(kv[0]))]
-_ART = {'opus': 'an Opus', 'astra': 'an Astra'}
 
 
 def _model(token):
@@ -157,12 +167,42 @@ def lane_phrase(token):
         return f'type consolidation phase {m.group(1)}' if m.group(1) else 'type consolidation pilot'
     if re.match(r'c1\d\d_', token):
         return 'an accuracy lane'
-    model = _model(token)
     m = re.match(r'_?r(\d{2,3})', token)
-    who = (f'{model.capitalize()} lane' if model else 'lane')
     if m:
-        return f'a round-{m.group(1)} {who}'
-    return (_ART.get(model, 'a ' + model.capitalize()) + ' lane') if model else 'a lane'
+        return f'a round-{m.group(1)} lane'
+    return 'an automated lane' if _model(token) else 'a lane'
+
+
+def names_model(text):
+    """True when TEXT carries a model or vendor word (MODEL_WORD): a label a writer must not record."""
+    return isinstance(text, str) and bool(MODEL_WORD.search(text))
+
+
+def neutral_source(source):
+    """A promotion journal `source` without the model: `agent:<model>-<effort>[-<tag>]` -> `agent:<effort>[-<tag>]`.
+
+    The effort and tag stay (they are the tier); the model id, its version numbers and a round-prefixed lane id
+    are dropped (`agents:r109_<model>_l2` -> `agents:l2`); a vendor-client prefix (`codex:<tag>`) becomes `agent:`.
+    Any other source is returned unchanged."""
+    if not isinstance(source, str) or ':' not in source:
+        return source
+    kind, rest = source.split(':', 1)
+    if kind.lower() not in ('agent', 'agents') and not names_model(kind):
+        return source
+    if names_model(kind):
+        kind = 'agent'
+    elif not names_model(rest):
+        return source
+    keep, dropped = [], False
+    for part in (p for p in re.split(r'[-_]', rest) if p):
+        if MODEL_WORD.fullmatch(part) or part.lower() == 'gpt' or re.fullmatch(r'_?r\d{2,3}[a-z]?w?', part):
+            dropped = True
+            continue
+        if dropped and re.fullmatch(r'\d+(?:\.\d+)*', part):
+            continue
+        dropped = False
+        keep.append(part)
+    return f"{kind}:{'-'.join(keep) or 'automated'}"
 
 
 def path_phrase(path):
@@ -212,6 +252,123 @@ def scrub_text(text):
     sub('out', path_phrase)
     sub('lane', lane_phrase)
     return text
+
+
+# ---- model words (the family names, vendor ids and model-prefixed labels; see MODEL_WORD) -------------------------
+# Ledgers whose model-bearing values `scrub --models` rewrites.  Only tokens that carry a model word change, so the
+# round-prefixed lane ids these journals key on (event_id, lane) stay as they are; the two model-named lane ids
+# that join across ledgers are renamed consistently by MODEL_LANE_IDS in every file that cites them.
+MODEL_SCRUB_FILES = (
+    'ledger/promotions.jsonl', 'ledger/recipe_trades.jsonl', 'ledger/union_trades.jsonl',
+    'ledger/module_recipe_census.jsonl', 'ledger/onetrip_barrier_rows.jsonl', 'ledger/recipe_evidence.jsonl',
+    'ledger/spelling_revisits.jsonl', 'ledger/fields.jsonl', 'ledger/rows.jsonl', 'ledger/baseline.jsonl',
+    'ledger/instances.jsonl', 'ledger/splits/dungeon.jsonl', 'ledger/splits/main.jsonl', 'ledger/splits/town.jsonl',
+)
+# Evidence files whose names carried a model word, and their new names (renamed with git mv; references follow).
+MODEL_RENAMES = {
+    'docs/evidence/r121_rem_' 'opus.receipt.json': 'docs/evidence/r121_rem_escalation.receipt.json',
+    'docs/evidence/r121_rem_' 'opus.md': 'docs/evidence/r121_rem_escalation.md',
+    'docs/evidence/r121w_' 'opus_heur.md': 'docs/evidence/r121_heur_donors.md',
+    'docs/evidence/r124_' 'opus_carve2.md': 'docs/evidence/r124_carve2.md',
+    'docs/evidence/' 'opus_nobody1.md': 'docs/evidence/devkit_card_server1.md',
+    'docs/evidence/' 'opus_nobody2.md': 'docs/evidence/devkit_card_server2.md',
+    'docs/evidence/' 'opus_sp22.md': 'docs/evidence/species22_motion_lines.md',
+    'docs/evidence/' 'opus_nearmatch1.md': 'docs/evidence/nearmatch1.md',
+    'docs/evidence/lane_log_mining_' 'astra_20260921.md': 'docs/evidence/lane_log_mining_20260921.md',
+    'docs/evidence/lane_log_mining_' 'gpt6_20260923.md': 'docs/evidence/lane_log_mining_ab_20260923.md',
+    'docs/evidence/r121w_ll5b_review/REVIEW_' 'OPUS.md': 'docs/evidence/r121w_ll5b_review/REVIEW_AGENT.md',
+    'docs/evidence/lane_log_mining_' 'sol_20260921.md': 'docs/evidence/lane_log_mining_b_20260921.md',
+}
+# Model-named lane ids cited as keys (lane, event_id prefix) in several ledgers: one neutral name each, everywhere.
+MODEL_LANE_IDS = {
+    'r121_rem_' 'opus': 'r121 remnant escalation',
+    'r121w_' 'opus_heur': 'r121 heuristic donors',
+    'op' 'us_place1': 'placement',  # the placement pass label in config/link evidence and rowbase records
+}
+# Free-text phrases, exact, applied before the generic token rule.
+MODEL_PHRASES = {
+    'reviewed r118 co' 'dex/Opus batch': 'reviewed r118 automated batch',
+    'cla' 'ude-opus-5 (1M context)': 'an agent run',
+    'cla' 'ude-opus-5 (1M)': 'an agent run',
+}
+# PHRASE_MAP entries that name a model lane ('r84_..._build' -> 'r84 module build census'), the R12 wording
+_MODEL_PHRASES = [(pat, new) for (pat, new), key in zip(_PHRASES, sorted(PHRASE_MAP, key=lambda k: -len(k)))
+                  if MODEL_WORD.search(key) and not key.endswith(' lane')]
+_MODEL_PATH = re.compile(r'(?<![\w./-])(?:work|ledger/agents)/[\w./-]*[\w/]')
+_TOKEN = re.compile(r'(?<![\w./\\-])\w[\w.-]*(?:\[1m\])?(?!\w|":)')
+_SEP = re.compile(r'([_-])')
+
+
+def _drop_model_parts(token):
+    """TOKEN without its model components (and the version numbers after them); '' when nothing else is left."""
+    parts = _SEP.split(token)
+    words, seps = parts[0::2], parts[1::2]
+    keep, dropped = [], False
+    for i, w in enumerate(words):
+        if MODEL_WORD.fullmatch(w) or w.lower() == 'gpt' or (dropped and re.fullmatch(r'\d+(?:\.\d+)*(?:\[1m\])?', w)):
+            dropped = True
+            continue
+        dropped = False
+        keep.append((seps[i - 1] if i and keep else '', w))
+    return ''.join(s + w for s, w in keep)
+
+
+def model_token_phrase(token):
+    """A neutral replacement for one identifier-like token that carries a model word."""
+    tail = ''
+    while token and token[-1] in '.-':
+        token, tail = token[:-1], token[-1] + tail
+    if not MODEL_WORD.search(token):
+        return token + tail
+    if PATTERNS['lane'].fullmatch(token):
+        return lane_phrase(token) + tail
+    rest = _drop_model_parts(token)
+    return (rest if rest and not re.fullmatch(r'[\d.\[\]m]*', rest) else 'an automated agent') + tail
+
+
+def scrub_models_text(text):
+    """TEXT with every model word rewritten (idempotent): renamed evidence paths, the joined lane ids, exact phrases,
+    `"source"` values (neutral_source), then each remaining token that carries a model word (lane names to a lane
+    phrase, other identifiers lose their model component).  Repo paths keep their other components."""
+    for old, new in MODEL_RENAMES.items():
+        text = text.replace(old, new)
+        o, n = old.rsplit('/', 1)[-1], new.rsplit('/', 1)[-1]
+        text = re.sub(r'(?<![\w./-])' + re.escape(o) + r'(?!\w)', n, text)
+    for old, new in MODEL_LANE_IDS.items():
+        text = re.sub(r'(?<![\w.-])' + re.escape(old) + r'(?![\w-])', new, text)
+    for old, new in sorted(MODEL_PHRASES.items(), key=lambda kv: -len(kv[0])):
+        text = text.replace(old, new)
+    for pat, new in _MODEL_PHRASES:
+        text = pat.sub(lambda m, new=new: new, text)
+    # a private path (work/..., a model-named ledger/agents/ output) that names a model: the R12 path description
+    text = _MODEL_PATH.sub(lambda m: path_phrase(m.group(0)) if MODEL_WORD.search(m.group(0)) else m.group(0), text)
+    text = re.sub(r'("source":\s*")([^"\\]*)(")', lambda m: m.group(1) + neutral_source(m.group(2)) + m.group(3), text)
+    # a reviewer that names a model (module manifests, certificates, placement review records): one neutral label,
+    # applied alike to every file that must agree (overlay_module_evidence compares them)
+    text = re.sub(r'("reviewer":\s*")([^"\\]*)(")',
+                  lambda m: m.group(1) + ('automated review' if names_model(m.group(2)) else m.group(2)) + m.group(3), text)
+    return _TOKEN.sub(lambda m: model_token_phrase(m.group(0)) if MODEL_WORD.search(m.group(0)) else m.group(0), text)
+
+
+def model_words(text):
+    """Number of model-word hits in TEXT (MODEL_WORD), the count `scrub --models` drives to zero."""
+    return len(MODEL_WORD.findall(text))
+
+
+def scrub_models(root, write=False, files=MODEL_SCRUB_FILES):
+    root = Path(root)
+    report = []
+    for rel in files:
+        p = root / rel
+        if not p.is_file():
+            continue
+        text = p.read_text()
+        new = scrub_models_text(text)
+        lines = sum(1 for a, b in zip(text.split('\n'), new.split('\n')) if a != b)
+        report.append((rel, model_words(text), model_words(new), lines))
+        if write and new != text:
+            atomic_io.write_text(p, new)
+    return report
 
 
 def public_files(root):
@@ -384,6 +541,8 @@ def main(argv=None):
     ap.add_argument('base', nargs='?')
     ap.add_argument('--root', type=Path, default=Path(__file__).resolve().parents[2])
     ap.add_argument('--write', action='store_true')
+    ap.add_argument('--models', action='store_true', help='scrub: rewrite model words (MODEL_SCRUB_FILES or --files)')
+    ap.add_argument('--files', nargs='+', help='scrub --models: these files instead of MODEL_SCRUB_FILES')
     ap.add_argument('--top', type=int, default=3)
     ap.add_argument('--public-ref', action='append', default=[],
                     help='a ref whose ancestors are public history (repeatable; HEAD and master always count)')
@@ -406,6 +565,11 @@ def main(argv=None):
             if trees:
                 print(f'{rel}: {sum(trees.values())} "tree" commit hashes outside public history '
                       f'({len(trees)} distinct; refs {", ".join(refs)})')
+        return 0
+    if a.cmd == 'scrub' and a.models:
+        for rel, before, after, lines in scrub_models(root, a.write, a.files or MODEL_SCRUB_FILES):
+            print(f'{rel}: {before} -> {after} model words, {lines} lines changed')
+        print('written' if a.write else 'dry run (--write to apply)')
         return 0
     if a.cmd == 'scrub':
         for rel, before, after, lines in scrub(root, a.write):

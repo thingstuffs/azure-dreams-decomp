@@ -277,7 +277,7 @@ Per-module records (rates, verdict, fingerprint rows registered non-splitting): 
 (the plan asked for this as a column of `ledger/module_recipe_census.jsonl`; the brief forbids ledger edits, so it is a
 separate file - merging it is an orchestrator call).
 
-### Table 5 - page-constant pin rows (work/native_lane/r77_fable_splitaddr/cands/page_pin_rows.txt)
+### Table 5 - page-constant pin rows (evidence from a private lane (not published))
 
 | registered cell | splits? | rows | page-pin sites | retail fp | weak only | no evidence |
 |---|---|---:|---:|---:|---:|---:|

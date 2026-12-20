@@ -8,7 +8,7 @@ Publication update: the accepted candidate has landed and passed all affected
 windows and SLUS; see [the round-43 receipt](pin_research_round43_20260917.json).
 The review below records its pre-publication state.
 
-Working paths in this review snapshot refer to `work/native_lane/r43_dungeon_copy`.
+Working paths in this review snapshot refer to evidence from a private lane (not published).
 
 # Independent review: `dungeon/func_8132B300`
 
@@ -49,7 +49,7 @@ I ran the candidate through the row scorer at the row's true linked address:
 python3 tools/aligned_score.py \
   --func func_8132B300 --overlay dungeon \
   --configs 2.7.2-cdk-G0 --summary-json \
-  work/native_lane/r43_dungeon_copy/raw/8132B300/aggregate_real_call.c
+  evidence from a private lane (not published)
 ```
 
 The oracle reported:
@@ -121,7 +121,7 @@ python3 tools/verify.py slus/w_8004491C src/slus/w_8004491C.c
 
 It returned `status: ok`, `exact: true`, with object SHA-256
 `3a4e53898ac90709a7330e6a4bcd827b4ff4e348b2d75264d727b9d404f5de7b`,
-matching `work/native_lane/r43_helper_abi/helper_verify.json`.
+matching evidence from a private lane (not published).
 
 The candidate preserves `effect_object` and `&D_80045340` as the first two
 arguments. The deleted third and fourth arguments were the local values

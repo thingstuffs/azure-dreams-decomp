@@ -1,6 +1,6 @@
 # SLUS rodata migration: switch rows own their jump tables
 
-Lane `r80_opus_slusrodata` (2026-09-29). Seven SLUS rows whose computed-goto dispatches became honest
+Lane `a round-80 lane` (2026-09-29). Seven SLUS rows whose computed-goto dispatches became honest
 `switch` statements now own their compiler-emitted jump tables. The complete SLUS links to the retail
 SHA-1 `e6bfbb95ff6676899e077481221d73ddd4d3bf52`, both for each row alone and for all seven together.
 
@@ -89,7 +89,7 @@ the data-piece splitter. `aspsx_diff.tool_fingerprint` lists `slus_rodata_trim.p
 
 The production ownership receipt is written at landing to
 `docs/evidence/slus_rodata_migration/ownership_receipt.json` (see LANDING.md in the lane). The lane
-measurements it reproduces are in `work/native_lane/r80_opus_slusrodata/results/`:
+measurements it reproduces are in evidence from a private lane (not published):
 
 - **Isolated gates.** `gate_<row>.json` for each of the 7 rows and `gate_joint7.json` are SHA-1 MATCH.
   Each is a fresh copy of build_slus with only that row migrated, and records the map placement.
