@@ -23,15 +23,25 @@ check: asm-check
 all: images
 check: images
 	@$(NICE) python3 tools/build/mkbuild.py check
+# Source-set stamp (tools/source_set.py): rewritten only when a .c/.h file under src/ or include/ is added, deleted or
+# renamed. A deletion or a move dates no surviving file, so without it a plan made before the change (a seeded root, or
+# one configured before the change) kept naming the old path and make check failed until a manual make configure.
+# Configure and the build.mk remake rule touch build.mk after generate: the plan is verified for the current inputs
+# (as land_make acknowledges it), so the stamp does not regenerate it again.
+SOURCE_SET := build/.state/source-set.txt
+SOURCE_SET_UPDATE := $(shell python3 tools/source_set.py --stamp $(SOURCE_SET))
+$(SOURCE_SET): ;
 configure: build/.state/setup.ok
 	@$(NICE) python3 tools/build/mkbuild.py generate
+	@touch build/build.mk
 # layout_inline.jsonl is not a prerequisite: every batch rewrites its source-derived extents, which bootstrap does not
 # read, and generate (configure and the build.mk remake rule) runs bootstrap first, which rebuilds the views when its
 # structure changes.
 build/.state/setup.ok: $(wildcard tools/gate/*.py tools/gate/*.sh) config/overlays/modules.json config/overlays/module_placements.json tools/build/mk_slus_root.sh tools/build/mk_ovl_root.sh tools/build/configure.py tools/source_layout.py config/slus_006.14.yaml config/slus_modules.json config/slus_partitions.json ledger/rows.jsonl ledger/layout.jsonl ledger/tu_layout.jsonl
 	@$(NICE) python3 tools/build/mkbuild.py bootstrap
-build/build.mk: build/.state/setup.ok tools/build/mkbuild.py
+build/build.mk: build/.state/setup.ok tools/build/mkbuild.py $(SOURCE_SET)
 	@$(NICE) python3 tools/build/mkbuild.py generate
+	@touch $@
 ifeq ($(filter configure,$(MAKECMDGOALS)),)
 include build/build.mk
 # Every compile rule depends on this stamp: the order-only prerequisite makes each of them wait for the assembler

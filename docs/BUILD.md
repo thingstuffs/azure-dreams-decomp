@@ -112,6 +112,9 @@ make check
 
 `make configure` generates the managed build views (`build_slus/`,
 `build_ovl/`) and `build/build.mk` from the registered sources and recipes.
+Any later `make` regenerates them by itself when a configure input changes or
+when a source file under `src/` or `include/` is added, deleted or renamed
+(`tools/source_set.py` keeps the list in `build/.state/source-set.txt`).
 `make -j4` builds the images with at most four Make jobs. Compilation commands
 run with reduced priority. `make check` rebuilds outdated products, compares
 the images with your disc, and writes `build/check.json`. Success prints

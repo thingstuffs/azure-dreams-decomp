@@ -182,3 +182,27 @@ name/link changes. `measure --plan <dir>/plan.tsv --out <receipt>` counts visibl
 and comparison edges from codemap's compressed type-flow facts. Refresh the codemap first.
 Use `retire --dry-run` to audit remaining users before a name/link batch.
 Every source batch still needs the complete build, native and debt proofs described above.
+
+## Cross-folder declaration homing (home_sweep)
+
+`tools/headers/home_sweep.py` re-plans the open homing rows of a finish-line
+census (one owning header per source folder holds the one declaration of each
+routine and data name) from the live tree and applies them one name per
+commit. `worklist` writes the plan only (`worklist.tsv`, `disagree.tsv`,
+`sweep_claims.tsv`, `skipped_q02.tsv`); `apply --expect-head <commit>` commits
+the planned names; `prove --base <commit> --remote <dir>` runs the worker
+roundtrip through the `rcompare`/`rcheck` wrappers in `<dir>` (or
+`$AZURE_REMOTE_HELPERS`) and reverts every name whose commits touch a differing
+unit; `refuse` reverts names on other gate evidence; `fold` plans (with
+`--apply`, commits) header folds, see `home_fold.py`. Old paths in exclude
+lists are resolved through `ledger/file_moves.tsv`.
+
+```sh
+python3 tools/headers/home_sweep.py worklist --census <census dir> \
+    --codemap build/codemap.db --out <dir> [--only-folders 'src/engine/*']
+```
+
+`tools/headers/signature_evidence.py NAME...` prints, from the code map, a
+routine's definitions, each distinct declaration spelling with its sites and
+every call site's argument count, types and return use: the evidence for
+settling a signature before its homing row can apply.
