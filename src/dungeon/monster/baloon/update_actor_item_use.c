@@ -92,7 +92,7 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
 
         if (*item_slot != 0) {
             u8 is_special;
-            SpriteFrameState *item_id;
+            SpriteFrameState *target_sprite;
 
             body->action_state_flags &= 0xFF7F;
 
@@ -100,17 +100,17 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
             if (is_special != 0) {
                 target = primary_actor_record;
                 actor->target = target;
-                item_id = NODE_HEADER(target)->sprite;
-                actor->target_tile_x = item_id->tile_x;
-                actor->target_tile_y = item_id->tile_y;
+                target_sprite = NODE_HEADER(target)->sprite;
+                actor->target_tile_x = target_sprite->tile_x;
+                actor->target_tile_y = target_sprite->tile_y;
             } else {
-                item_id = (void *)(*item_slot);
-                if (item_action_definitions[((u8)item_id)].kind == 2) {
+                u8 item_id = *item_slot;
+                if (item_action_definitions[item_id].kind == 2) {
                     target = actor->target;
                     if (target != 0) {
-                        item_id = NODE_HEADER(target)->sprite;
-                        actor->target_tile_x = item_id->tile_x;
-                        actor->target_tile_y = item_id->tile_y;
+                        target_sprite = NODE_HEADER(target)->sprite;
+                        actor->target_tile_x = target_sprite->tile_x;
+                        actor->target_tile_y = target_sprite->tile_y;
                     }
                 } else {
                     s32 dx;

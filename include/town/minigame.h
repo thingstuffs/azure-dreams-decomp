@@ -16,7 +16,7 @@ struct SpinPhaseWork;
 
 /* Slot-payout pickup body received by update_bouncing_pickup_after_hit. */
 typedef struct BouncingPickupAfterHitObject {
-    /* 0x00 */ State8081FF68 *slot_state;
+    /* 0x00 */ SlotMachineState *slot_state;
     /* 0x04 */ s16 state;
     /* 0x06 */ s16 timer;
     /* 0x08 */ SceneCollider scene;
@@ -41,7 +41,7 @@ typedef struct MinigameImageAnimationObject {
 
 /* Per-column scroll state and position for the minigame display children. */
 typedef struct MinigameDisplayObjectsBody {
-    /* 0x00 */ State8081FF68 *parent;
+    /* 0x00 */ SlotMachineState *parent;
     /* 0x04 */ s16 state;
     /* 0x06 */ u16 ticks;
     /* 0x08 */ s16 column;
@@ -58,7 +58,7 @@ typedef struct MinigameReelNode {
 } MinigameReelNode;
 
 typedef struct MinigameGaugeBody {
-    /* 0x00 */ State8081FF68 *machine;
+    /* 0x00 */ SlotMachineState *machine;
     /* 0x04 */ s16 state;
     /* 0x06 */ s16 timer;
     /* 0x08 */ SceneCollider scene;
@@ -236,7 +236,7 @@ void D_800223E8(MinigameTextValueObject *);
 void D_8002241C(struct TownCollectionLine *);
 void D_80022454(struct TownCollectionLine *);
 void D_80022698(struct SnowballTargetBody *, ObjectPosition *, SpriteFrameState *);
-void D_80022768(State8081FF68 *, struct ObjectPosition *);
+void D_80022768(SlotMachineState *, struct ObjectPosition *);
 extern u8 D_80022B80[];
 void D_80022F60(struct GymState *);
 struct KeimaExitState;

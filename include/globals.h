@@ -6,11 +6,6 @@
  * original -G8 build. Addresses are resolved by the linker from
  * config/generated/*.undefined_syms.txt. Names/types provisional. */
 
-extern int sound_payload_buffer;
-extern int message_handler_mode;
-extern int message_command_start_index;
-extern int message_command_write_index;
-
 extern unsigned char D_80071298[];
 
 extern volatile int D_80071250[];

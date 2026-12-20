@@ -31,8 +31,8 @@ ObjectNodeHeader *create_emote_sprite_object(IntVector3 *position, EmoteObjectCa
 
         *height = (s32) (position->z + 0xFFDC0000);
     }
-    transform->velocity_x.v = emote_initial_xy_velocity;
-    transform->velocity_y.v = ((ObjectPosition *)(&emote_initial_xy_velocity))->y.v;
+    transform->velocity_x.v = emote_initial_xy_velocity[0];
+    transform->velocity_y.v = emote_initial_xy_velocity[1];
     object->update_callback = &invoke_emote_object_callback;
     object_state->handler = on_ground;
     object_state->unk_90 = 2;

@@ -26,7 +26,7 @@ extern s32 generate_random_value(void);
 extern void update_actor_status_and_mp(ActorRecord *entity);
 extern s32 begin_ready_actor_directional_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_frames);
 extern void func_801743F0(void *, void *, void *, void *);
-extern s32 death_action_resume_address;
+void death_action_resume_address(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
 #include "dungeon/monster/death_frames.h"
 extern u8 death_frame_set_3[];
 

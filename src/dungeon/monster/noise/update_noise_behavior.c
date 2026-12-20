@@ -49,7 +49,7 @@ void update_noise_behavior(ActorRecord *motion, ObjectPosition *render_ctx, Spri
         if (map_entity->frameTable != noise_frame_set) {
             (map_entity->frameTable) = noise_frame_set_3;
             select_sprite_entry(map_entity,
-                *(u8 *)((((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7) + (u32)noise_frame_set_3),
+                noise_frame_set_3[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                 0);
             return;
         }

@@ -9,35 +9,35 @@ struct SpriteFrameState;
 
 
 /* Tables passed to register_object_slot_with_tables, grouped by the registering slot. */
-extern u8 D_800D69B8[];
-extern u8 D_800D69BC[];
-extern u8 D_800D6988[];
-extern u8 D_800D6990[];
+extern u8 town_slot_8_state_handlers[];
+extern u8 town_slot_8_indexed_handlers[];
+extern u8 town_slot_8_animation_tables[];
+extern u8 town_slot_8_descriptor[];
 
-extern u8 D_800D71F4[];
-extern u8 D_800D71F8[];
-extern u8 D_800D71C4[];
-extern u8 D_800D71CC[];
+extern u8 town_slot_50_shared_state_handlers[];
+extern u8 town_slot_50_shared_indexed_handlers[];
+extern u8 town_slot_50_shared_animation_tables[];
+extern u8 town_slot_50_shared_descriptor[];
 
-extern u8 D_800D60C0[];
-extern u8 D_800D60C4[];
-extern u8 D_800D6090[];
-extern u8 D_800D6098[];
+extern u8 town_slot_4_state_handlers[];
+extern u8 town_slot_4_indexed_handlers[];
+extern u8 town_slot_4_animation_tables[];
+extern u8 town_slot_4_descriptor[];
 
-extern u8 D_800D6718[];
-extern u8 D_800D671C[];
-extern u8 D_800D66E8[];
-extern u8 D_800D66F0[];
+extern u8 town_slot_45_shared_state_handlers[];
+extern u8 town_slot_45_shared_indexed_handlers[];
+extern u8 town_slot_45_shared_animation_tables[];
+extern u8 town_slot_45_shared_descriptor[];
 
-extern u8 D_800D57A4[];
-extern u8 D_800D57A8[];
-extern u8 D_800D5774[];
-extern u8 D_800D577C[];
+extern u8 town_slot_35_shared_state_handlers[];
+extern u8 town_slot_35_shared_indexed_handlers[];
+extern u8 town_slot_35_shared_animation_tables[];
+extern u8 town_slot_35_shared_descriptor[];
 
-extern u8 D_800D6C7C[];
-extern u8 D_800D6C80[];
-extern u8 D_800D6C4C[];
-extern u8 D_800D6C54[];
+extern u8 town_slot_33_shared_state_handlers[];
+extern u8 town_slot_33_shared_indexed_handlers[];
+extern u8 town_slot_33_shared_animation_tables[];
+extern u8 town_slot_33_shared_descriptor[];
 
 extern u8 town_actor_slot_16_animation_tables[];
 extern u8 town_actor_slot_16_descriptor[];

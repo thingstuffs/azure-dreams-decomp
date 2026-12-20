@@ -19,6 +19,9 @@
 #endif
 
 /* GPU color/command word embedded in SpriteFrameState; sprite constructors initialize it. */
+/* UNION: update_following_color_blend_effect compares and stores the red byte of its tint colour (c.r) and
+ * adds one step to all three colour bytes through the whole word (word) of the same sprite colour. The
+ * unsigned_word member is a sign view of word. */
 typedef union SpriteColor {
     int word; /* packed little-endian R/G/B/command word copied into the primitive */
     unsigned int unsigned_word; /* follow_brighten copies the same packed color through an unsigned word view */
@@ -90,15 +93,6 @@ typedef struct SpriteAnimationTableView {
 
 
 /* Exact access views shared across registered binary consumers. */
-
-/* Sprite tile bytes and byte-addressed animation table, preserving pointer type. */
-typedef struct SpriteTableView {
-    unsigned char pad_00[0x24];
-    unsigned char tile_x; /* map column, in tiles */
-    unsigned char tile_y; /* map row, in tiles */
-    unsigned char pad_26[6];
-    unsigned char *frame_table; /* direction-indexed animation table */
-} SpriteTableView;
 
 /* Sprite status flags and signed map index; sparse 0x28 view. */
 

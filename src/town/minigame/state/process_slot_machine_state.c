@@ -30,7 +30,7 @@ extern s32 town_money[];
 extern s16 D_800834C8;
 
 /* Updates slot machine bets, reel stops, winning lines, and coin payouts. */
-void process_slot_machine_state(State8081FF68 *state, ObjectPosition *position)
+void process_slot_machine_state(SlotMachineState *state, ObjectPosition *position)
 {
     GameWork *input = &g_game_work;
     u8 *payout_callback;

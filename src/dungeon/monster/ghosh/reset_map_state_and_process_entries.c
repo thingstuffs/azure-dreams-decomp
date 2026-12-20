@@ -37,7 +37,7 @@ void reset_map_state_and_process_entries(void) {
     active_object = ghosh_actor_node;
     sys_work->log.head.flags = (sys_work->log.head.flags | 9) & 0xFFEF;
     lookup_key = actor_direction_dispatch_key;
-    sys_work->log.data = (u8 *)(unsigned long)(u32)ghosh_direction_log_scripts[(lookup_key >> 9) & 7];
+    sys_work->log.data = ghosh_direction_log_scripts[(lookup_key >> 9) & 7];
     map_object = active_object->sprite;
     spell_effect_selector_cache = -1;
     map_data = NODE_BODY(active_object);

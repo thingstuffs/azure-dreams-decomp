@@ -251,6 +251,9 @@ typedef struct ActorRecord {
         unsigned char *byte_ptr; /* Step 0b width view: a handler address stored through a byte-pointer view */
         int *word_ptr; /* ghosh/clown install the address of an action entry word */
     } unk_8C;
+    /* UNION: update_actor_gravity adds the fall speed to the whole 16.16 word of its actor (value) and, when
+     * the actor meets the ground, stores the integer half alone (parts.high) on the same actor. A store into
+     * half of the word has no plain spelling. The layout is that of Fixed1616. */
     /* 0x090 */ union {
         int value;
         struct { unsigned short low; short high; } parts;
@@ -269,22 +272,28 @@ typedef struct ActorRecord {
         int value;
         struct { short low; short high; } parts;
     } unk_A0; /* callback scratch word with signed halves */
+    /* UNION: wait_death_status_and_animate reads the high half of its body (halves.high), reads the whole
+     * word (value) and then clears the high half alone, all on the one body it is called with;
+     * select_creature_action_and_target reads the high half and its top byte (bytes[3]) on one creature. The
+     * address and child_nodes members are pointer views of the same word that other action handlers keep
+     * here; no overlapping use of those on one body is cited. */
     /* 0x0A4 */ union {
         int value; /* landing uses it for accumulated 16.16 vertical displacement */
         ActorScratchHalves halves;
         unsigned char bytes[4];
         void *address; /* kraken links its child ObjectNodeHeader through this scratch slot */
         struct ObjectNodeHeader *child_nodes[1]; /* the child node a spawner allocates and keeps here, indexed by its loop below unk_9E, which kid, univern and kraken set to 1. Flame keeps three from this word on, over unk_A8 and unk_AC; those are not read through this member */
-        unsigned char *byte_address; /* byte-addressed callback scratch pointer */
     } unk_A4; /* callback scratch with word/halfword/byte views */
     /* 0x0A8 */ short unk_A8; /* action scratch: a halfword (saved species, tile coordinate, move or fade ticks) in the 65 units
                                * that use it, kept short by opposite-sign compile trial; some action handlers use +0xA8..+0xAB as
                                * one word instead (ashra's jump keeps a vertical accumulator there, the snowman transition its
                                * tint-restore effect node, death's handlers a saved +0xA4 scratch word) through a word view */
     /* 0x0AA */ short unk_AA;
-    /* UNION: create_actor_node_at_tile installs dispatch_target_action on the actor initialized
-     * by initialize_entity_sprite_effect. The initializer sets the action marker and the installed
-     * handler clears it. Actor setup and familiar selection also use the whole slot as an address. */
+    /* UNION: advance_damage_effect_and_particles passes the whole word of its effect actor (value) to the
+     * particle spawner and then steps three colour bytes of the same word one by one (parts.mode,
+     * parts.action_marker, parts.effect_state); update_actor_callbacks_movement_and_terrain accumulates into
+     * the whole word of its body and reads the high half (halves.high). The address member is the whole word
+     * as a pointer (the first familiar slot of the player); no overlapping use of it on one body is cited. */
     /* 0x0AC */ union {
         void *address;
         int value;
@@ -309,8 +318,11 @@ typedef struct ActorRecord {
             unsigned char phase; /* Handler scratch: U-Boat movement phase; Ghosh and Shade handlers also use it. */
         } parts;
     } unk_B0; /* familiar slot 1 or callback scratch */
-    /* UNION: enter_actor_aura_mode sets aura_active on its actor, and leave_actor_aura_mode clears it.
-     * The same U-Boat actor saves its X tile halfword in update_actor_timed_effect_action. */
+    /* UNION: update_flame_motion_and_facing accumulates the bob offset in the whole word of its actor
+     * (value) and subtracts the integer half of the same word (halves.high) from the drawn height; reading
+     * that half as a shift of the word changes the compiled unit. The parts bytes are views other handlers
+     * keep in the same word (a mode byte and an aura flag in the U-Boat handlers, a counter byte in the
+     * Ghosh handlers); no overlapping use of parts with value or halves on one body is cited. */
     /* 0x0B4 */ union {
         int value;
         ActorScratchHalves halves; /* plain signed halves: a choice, no use found that tells the sign */
@@ -343,9 +355,7 @@ typedef struct PlayerRecord {
     unsigned char pad_C4[4];
     /* 0x0C8 */ void * wait_object; /* borrowed menu/selection/transition node; waiters test its header flag 0x8000, then clear this pointer */
     /* 0x0CC */ unsigned char *action_frames;
-    unsigned char pad_D0[2];
-    /* 0x0D2 */ unsigned char unk_D2;
-    /* 0x0D3 */ unsigned char pad_D3[5];
+    /* 0x0D0 */ struct DungeonItemEntry *familiar_items[2]; /* the inventory entry bound to each deployed familiar, parallel to the two familiar actor slots the player keeps at +0xAC and +0xB0 (actor.unk_AC.address, actor.unk_B0.address): the floor restore stores &GAME_STATE->items[n] from the saved familiar item indexes, recall reads the familiar record index from the low five bits of the entry's flags byte, clears bit 0x20 there and clears the slot. FamiliarItemSlotView.item (dungeon/player.h) reads these two words at player + 4 * slot */
     /* 0x0D8 */ DungeonItemEntry *additional_display_item;
     /* 0x0DC */ unsigned char pad_DC[8];
     /* 0x0E4 */ void *menu_alternate[2]; /* menu cache alternate familiar slots */

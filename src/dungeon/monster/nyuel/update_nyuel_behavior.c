@@ -50,8 +50,8 @@ void update_nyuel_behavior(ActorRecord *entity, ObjectPosition *context, SpriteF
             return;
         }
         (sprite->frameTable) = nyuel_frame_set_3;
-        select_sprite_entry(sprite, *(u8 *)((((s32)(g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100)
-            >> 9) & 7) + (u32)&nyuel_frame_set_3), 0);
+        select_sprite_entry(sprite, nyuel_frame_set_3[((s32)(g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100)
+            >> 9) & 7], 0);
         return;
     }
     state_flags = state->flags1C;

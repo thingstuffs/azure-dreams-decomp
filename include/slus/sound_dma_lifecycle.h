@@ -4,6 +4,7 @@
 #include "common.h"
 #include "sdk/libc.h"
 #include "slus.h"
+#include "engine/audio/spu.h"
 
 typedef volatile u16 SoundTransferRegister16;
 typedef union SoundHalfwordCell {
@@ -55,17 +56,14 @@ extern SoundTransferRegisters *spu_registers;
 extern s32 *spu_dma_ram_address_register;
 extern s32 * volatile spu_dma_block_control_register;
 extern s32 *spu_dma_channel_control_register;
-extern void (* volatile spu_transfer_callback)(u32);
 extern s32 spu_dma_read_direction;
 extern s32 spu_dma_ram_address;
 extern s32 spu_dma_block_count;
-extern s32 *spu_dma_priority_register;
 extern s32 D_80079978;
 #include "slus/data.h"
 #include "engine/audio/spu/sound_range_records.h"
 extern volatile s32 D_80079994;
 extern u16 spu_cold_start_sample[8];
-extern u16 spu_keyon_shadow[10];
 extern char spu_init_timeout_label[];
 extern char spu_timeout_format[];
 extern char spu_fifo_busy_timeout_label[];

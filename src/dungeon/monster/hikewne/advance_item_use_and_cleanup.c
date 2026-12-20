@@ -205,7 +205,7 @@ void advance_item_use_and_cleanup(ActorRecord *action, ObjectPosition *motion, S
         play_sound_if_enabled(0x703);
         (actor->frameTable) = hikewne_item_use_direction_frames;
         select_sprite_entry(actor,
-            *((u8 *)((((g_game_work.view.camera_rotation.parts.viewAngle + item->facing + 0x100) >> 9) & 7) + (u32)hikewne_item_use_direction_frames)),
+            hikewne_item_use_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + item->facing + 0x100) >> 9) & 7],
             0);
         return;
 
@@ -363,8 +363,8 @@ void advance_item_use_and_cleanup(ActorRecord *action, ObjectPosition *motion, S
 
         (actor->frameTable) = hikewne_frame_set_17;
         select_sprite_entry(actor,
-            *((u8 *)((((g_game_work.view.camera_rotation.parts.viewAngle + item->facing + 0x100) >> 9) & 7)
-                + (u32)hikewne_frame_set_17)),
+            hikewne_frame_set_17[
+                ((g_game_work.view.camera_rotation.parts.viewAngle + item->facing + 0x100) >> 9) & 7],
             0);
         return;
 

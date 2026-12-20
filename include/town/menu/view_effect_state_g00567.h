@@ -12,8 +12,8 @@
 
 
 /* Functions defined in this translation unit. */
-void spawn_flickering_triangles_from_view(State *state);
-void *create_flickering_triangle(State *state_value);
+void spawn_flickering_triangles_from_view(FlickeringTriangleSpawner *state);
+void *create_flickering_triangle(FlickeringTriangleSpawner *state_value);
 
 extern ObjectNodeHeader flickering_triangle_spawner_node;
 

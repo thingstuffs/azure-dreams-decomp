@@ -158,7 +158,7 @@ void finish_staged_jump_at_tile_center(ActorRecord *action, ObjectPosition *moti
             return;
         }
         spend_actor_mp(actor, 0x100);
-        action->unk_8C.address = &death_action_resume_address;
+        action->unk_8C.handler = death_action_resume_address;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
         motion->velocity_y.v = 0;

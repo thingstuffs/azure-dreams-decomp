@@ -3,7 +3,8 @@
 
 #include "common.h"
 
-/* Camera-derived source state sampled by fading triangle effects. */
+/* create_flickering_triangle_spawner installs the view update on this body.
+ * Each fading triangle keeps a pointer to it for camera and intensity updates. */
 typedef struct {
     s16 base_x;
     s16 angle;
@@ -11,6 +12,6 @@ typedef struct {
     u16 camera_y;
     s32 intensity_scale;
     s16 spawn_cooldown;
-} State;
+} FlickeringTriangleSpawner;
 
 #endif

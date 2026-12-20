@@ -53,48 +53,6 @@ struct SpriteFrameState;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-typedef struct CL_CC5000_8017102C_S_8017102C_0 {
-    u8 pad_00[0x8C];
-    s32 unk_8C;
-    u8 pad_90[0x8];
-    u16 unk_98;
-    u8 unk_9A;
-    s8 unk_9B;
-} CL_CC5000_8017102C_S_8017102C_0;   /* arg0 in func_8015F02C */
-
-
-typedef struct CL_CC5000_8017102C_S_8017102C_2 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-    u8 pad_16[0xE];
-    u8 pad_24[0x2];
-    s8 unk_26;
-    u8 pad_27[0x5];
-    u8 *unk_2C;
-} CL_CC5000_8017102C_S_8017102C_2;   /* arg2 in func_8015F02C */
-
-
-
 /* Advance the action dispatcher and select the actor's next movement or animation state. */
 
 
@@ -385,7 +343,6 @@ extern s16 sample_terrain_surface_height(s32,s32,s16);
 void init_neutral_sprite_effect_at_position(ObjectNodeHeader *object, ActorRecord *owner, ObjectPosition *source_coords);
 void update_growing_rotating_fade_slot_d(ExpandShrinkEffectBody *effect, ObjectPosition *unused, SpriteFrameState *visual);
 void *spawn_block_slot_d(s16 spawn_flags, s16 attr_a, s16 attr_b, s32 attr_c);
-void func_8015F02C(CL_CC5000_8017102C_S_8017102C_0 *state, void *motion, CL_CC5000_8017102C_S_8017102C_2 *sprite, ActorRecord *actor);
 void advance_block_path_slot_d(ActorRecord *motion, ObjectPosition *update_param, SpriteFrameState *entity, ActorRecord *state);
 void choose_block_move_slot_d(ActorRecord *move_data, ObjectPosition *context, SpriteFrameState *position_data, ActorRecord *actor_data);
 s32 try_begin_block_attack_slot_d(ActorRecord *action_state, ObjectPosition *motion_param, SpriteFrameState *sprite_arg, ActorRecord *actor);
@@ -408,7 +365,6 @@ void finish_block_terrain_move_slot_d(ActorRecord *state,ObjectPosition *positio
 void finish_block_spinning_fall_slot_d(ActorRecord *state,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
 void finish_block_fade_in_slot_d(ActorRecord *state,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
 void spin_and_fade_gray_sprite_slot_d(TimedPrimitiveFade *effect, s32 unused, SpriteFrameState *sprite);
-void func_80162BE8(u8 *task, void *context, u8 *input);
 void finish_block_floor_trap_slot_d(ActorRecord *state,ObjectPosition *position,SpriteFrameState *sprite,ActorRecord *entity);
 void finish_block_action_flag_slot_d(ActorRecord *state,ObjectPosition *position,SpriteFrameState *sprite,ActorRecord *entity);
 #endif

@@ -223,14 +223,6 @@ typedef struct S_8195FD40_0 {
     u16 unk_104;
 } S_8195FD40_0;
 typedef struct {
-    s32 x;
-    s32 y;
-    s32 z;
-    s32 dx;
-    s32 dy;
-    s32 dz;
-} Motion;
-typedef struct {
     u8 pad0[0xC];
     u8 red;
     u8 green;

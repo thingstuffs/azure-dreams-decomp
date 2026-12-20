@@ -2,6 +2,7 @@
 #include "common.h"
 #include "shared/sound_volume.h"
 #include "engine/audio.h"
+#include "engine/audio/data.h"
 #include "slus.h"
 
 /* Canonical "task/timer object" struct shared with func_80055990's own SoundTask
@@ -17,7 +18,6 @@
    field30..33@0x30..0x33) with the additional fields this function touches in the
    0x18-0x29 window. */
 
-extern s32 audio_stream_request_count[];
 
 /* Resets global status and initializes two task objects with callbacks and defaults. */
 void reset_audio_status(void) {

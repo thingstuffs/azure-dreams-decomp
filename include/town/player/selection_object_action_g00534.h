@@ -11,18 +11,12 @@ struct TownPlayerRecord;
 #include "shared/dungeon_item_entries.h"
 #include "town/shop/item_menu_scene_state_data.h"
 
-typedef struct {
-    u8 unk0;
-    u8 unk1;
-    u8 unk2;
-    u8 unk3;
-} Unk96134Bytes;
-
+/* The selected item follows the position and three reserved words. */
 typedef struct {
     Fixed1616 pos[3];
     u8 padC[0xC];
-    Unk96134Bytes bytes;
-} Unk96134Work;
+    DungeonItemEntry item;
+} TownSelectionWork;
 
 extern void write_resource_command(void *ptr, s32 value);
 #include "town/player/item.h"

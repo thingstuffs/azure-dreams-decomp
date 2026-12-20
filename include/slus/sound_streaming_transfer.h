@@ -5,7 +5,6 @@
 
 #include "engine/audio/spu/reverb_start_address.h"
 #include "engine/audio/spu/sound_range_records.h"
-extern void (* volatile spu_transfer_callback)(u32);
 #include "slus/data.h"
 extern u8 spu_reverb_clear_buffer[];
 #include "engine/audio/spu/event_service_data.h"

@@ -63,7 +63,7 @@ void initialize_enabled_scene_object(void) {
             state->unk_A0 = position_y;
             init_scene_list_node(state, position, &bicycle_collision_bounds);
             initialize_optional_object_state(state, position, object_resource, bicycle_object_state_handlers);
-            initialize_object_entries(state, object_resource, (s32 *)D_80100E24_R);
+            initialize_object_entries(state, object_resource, D_80100E24_R);
             NODE_HEADER(state)->update_callback = D_800A6684;
             set_flagged_entry_values(bicycle_flagged_entry_lists, 0);
         }

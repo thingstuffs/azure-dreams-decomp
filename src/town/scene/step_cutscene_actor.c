@@ -10,14 +10,10 @@
 #include "town/data.h"
 #include "town/devkit/old_minigame_imports.h"
 
-typedef struct Copy12 {
-    s32 word[3];
-} Copy12;
-
 
 /* Per-frame step for the town cutscene actor: dispatch its state and drive its motion, colour fade and timers. */
 void step_cutscene_actor(SnowballTargetBody *obj, ObjectPosition *motion, SpriteFrameState *part) {
-    Copy12 scratch;
+    SceneWordTriple scratch;
     s16 state;
     s32 result;
     s32 *scratch_words;
@@ -34,7 +30,7 @@ void step_cutscene_actor(SnowballTargetBody *obj, ObjectPosition *motion, Sprite
     scratch_words = scratch.word;
     flag = 0;
     target = sequence->owner->position;
-    scratch = *(Copy12 *)D_80526430;
+    scratch = D_80526430;
     func_8003EA54(part);
     func_80245C10(motion);
     state = obj->mode;

@@ -34,55 +34,19 @@ typedef struct TownScriptBuffer {
 
 typedef void (*func_8009FE60_InitCallback)(void *, s32, s32);
 
-typedef struct func_800A0284_S_8009D9E4_0 {
-    u16 unk_00;
-    u16 unk_02;
-    u16 unk_04;
-    u16 unk_06;
-    u16 unk_08;
-    u16 unk_0A;
-} func_800A0284_S_8009D9E4_0;
-
-typedef struct func_800A0284_S_8009D9E4_1 {
-    s16 unk_00;
-    s16 unk_02;
-    s16 unk_04;
-    s16 unk_06;
-    s16 unk_08;
-    s16 unk_0A;
-    s16 unk_0C;
-    s16 unk_0E;
-} func_800A0284_S_8009D9E4_1;
+/* The corner builder adds the two unsigned offsets before applying width and height. */
+typedef struct TownWindowRectangle {
+    u16 x;
+    u16 y;
+    u16 offset_x;
+    u16 offset_y;
+    u16 width;
+    u16 height;
+} TownWindowRectangle;
 
 typedef struct func_800A0C10_TownRecord {
     u8 bytes[0x54];
 } func_800A0C10_TownRecord;
-
-typedef struct func_800A0C10_TownIndexEntry {
-    u8 value;
-    u8 pad[3];
-} func_800A0C10_TownIndexEntry;
-
-typedef struct func_800A0C10_TownPage {
-    u8 pad[0x980];
-    func_800A0C10_TownIndexEntry entries[0x40];
-} func_800A0C10_TownPage;
-
-typedef struct func_800A0C74_S_8009E3D4_0 {
-    u8 pad_00[0x1E];
-    u16 unk_1E;
-} func_800A0C74_S_8009E3D4_0;
-
-typedef struct func_800A0D8C_S_8009E4EC_0 {
-    u8 pad_00[0x1E];
-    u16 unk_1E;
-} func_800A0D8C_S_8009E4EC_0;
-
-
-typedef struct func_800A10FC_S_8009E85C_6 {
-    u8 pad_00[0xA94];
-    s32 unk_A94;
-} func_800A10FC_S_8009E85C_6;
 
 typedef struct TownWindowItemRecord { u8 pad_00[0x14]; u8 unk_14; u8 pad_15[0x37]; u8 kind; u8 type; s8 value; u8 monster_index; } TownWindowItemRecord;
 
@@ -98,7 +62,7 @@ void clear_script_entry_statuses(TownRectangle **entries);
 void clear_record_status_bytes(TownSpawnEntry *records);
 void compute_four_point_coordinate_bounds(u16 *points, SignedPair16 *max_point, SignedPair16 *min_point);
 void collect_overlapping_rectangles(SignedPair16 *query_max, SignedPair16 *query_min, TownRectangle **entries, TownRectangle **matches);
-void rectangle_to_four_corners(func_800A0284_S_8009D9E4_0 *rectangle, func_800A0284_S_8009D9E4_1 *vertices);
+void rectangle_to_four_corners(TownWindowRectangle *rectangle, SignedPair16 *vertices);
 void process_eligible_entries(TownSpawnEntry *entries, const u16 *bounds, s32 origin_x, s32 origin_y);
 void retire_or_run_record_callback(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 void invoke_entity_callback_and_follow_up(TownObjectRecord *entity, ObjectPosition *position, SpriteFrameState *callback_data);
@@ -153,13 +117,14 @@ extern struct CollisionBounds item_object_bounds;
 extern struct CollisionBounds tall_item_object_bounds;
 extern u8 item_object_state_handlers[];
 extern u8 alternate_item_object_state_handlers[];
-extern void *D_80100B0C;
+extern s32 D_80100B0C;
 extern TownWindowItemRecord *town_target_record;
 extern s32 item_kind_script_words[];
 #include "town/data.h"
 extern void *monster_status_window;
-extern func_800A0C74_S_8009E3D4_0 *active_item_view;
-extern s32 storage_window_handle;
+/* Each window opener returns the allocated node. Closing sets its removal flag. */
+extern ObjectNodeHeader *active_item_view;
+extern ObjectNodeHeader *storage_window_handle;
 extern u8 D_80010000[];
 
 void func_800C65C8(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);

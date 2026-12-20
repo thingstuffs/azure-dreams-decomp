@@ -12,21 +12,13 @@ struct SpriteFrameState;
 #include "shared/vector.h"
 #include "sdk/libgte.h"
 
-
-typedef struct Record {
-    u8 flags;
-    u8 pad1;
-    s8 scale;
-    s8 height;
-} Record;
-
 extern void *fallback_position_action_callbacks[];
 extern void *fallback_position_sub_callbacks[];
 extern IntVector3 town_fallback_origin;
 
 /* The published box at 0x800D0AFC has three coordinates followed by
  * three extents, initialized to 0x400000 on each axis. */
-typedef struct S_800A2A18_1 {
+typedef struct TownOverlapBox {
     s32 x, y, z;
     s32 extent_x, extent_y, extent_z;
 } TownOverlapBox;

@@ -21,13 +21,13 @@ void advance_effect_ramp_and_spawn_pair(TownObjectRecord *updateState, s32 unuse
         accumulatorState->angle_x = accumulatedValue;
     }
     if (accumulatorState->angle_x == 0x400) {
-        create_paired_offset_effects(updateState, (S_800A6F48_0 *)updateState,
+        create_paired_offset_effects(updateState, (PairedEffectState *)updateState,
             (IntVector3 *)unused2, accumulatorState);
     }
 }
 
 /* Creates two offset objects, adjusts their components, and initializes the owner and color. */
-void create_paired_offset_effects(TownObjectRecord *owner, S_800A6F48_0 *spawn_state, IntVector3 *origin, SpriteFrameState *color) {
+void create_paired_offset_effects(TownObjectRecord *owner, PairedEffectState *spawn_state, IntVector3 *origin, SpriteFrameState *color) {
     s32 position[5];
     PairedEffectOffsets *offset_data;
     PairedEffectOffsets *second_offset_data;
@@ -40,10 +40,10 @@ void create_paired_offset_effects(TownObjectRecord *owner, S_800A6F48_0 *spawn_s
     ObjectPosition *first_z_data;
     ObjectPosition *second_y_data;
 
-    spawn_state->unk_0C = &paired_effect_spawn_offsets;
+    spawn_state->offsets = &paired_effect_spawn_offsets;
     offset_sum = paired_effect_spawn_offsets.first_component + paired_effect_spawn_offsets.second_component;
     position[0] = origin->x + ((s32) (offset_sum + (offset_sum >> 0x1F)) >> 1);
-    offset_data = spawn_state->unk_0C;
+    offset_data = spawn_state->offsets;
     position[1] = origin->y + offset_data->first_component + offset_data->second_component;
     position[2] = origin->z;
     first_object = create_preset_sprite_object(position);
@@ -57,7 +57,7 @@ void create_paired_offset_effects(TownObjectRecord *owner, S_800A6F48_0 *spawn_s
     object_body = NODE_BODY(first_object);
     object_body->unk_90 = 0;
     spawn_person_radial_effects(position);
-    second_offset_data = spawn_state->unk_0C;
+    second_offset_data = spawn_state->offsets;
     position[0] = origin->x - ((second_offset_data->first_component
         + second_offset_data->second_component) / 3);
     first_object = create_preset_sprite_object(position);

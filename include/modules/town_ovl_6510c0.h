@@ -4,7 +4,6 @@
 
 struct TownObjectSet;
 
-extern s32 func_80016A2C(void *, void *, s32, s32);
 extern u8 D_800173B4[];
 extern u8 D_80017474[];
 

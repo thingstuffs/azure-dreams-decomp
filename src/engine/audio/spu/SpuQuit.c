@@ -6,14 +6,12 @@
 #include "slus/sound_streaming_transfer.h"
 #include "slus/sound_dma_lifecycle.h"
 
-extern s32 spu_register_buffer_flags[];
-
 
 /* Shuts down SPU event/callback state when the SPU service flag is active. */
 void SpuQuit(void)
 {
     if (spu_event_service_active == 1) {
-        spu_register_buffer_flags[1] = 0;
+        spu_event_service_active = 0;
         EnterCriticalSection();
         {
             void (*null_callback)(void) = 0;

@@ -10,16 +10,9 @@
 struct R03_80170A28_S_80170A28_2;
 struct ObjectNodeHeader;
 
-   /* work in func_8014C894 */
-
-   /* part_a in func_8014C894 */
-
-   /* actor in func_8014C894 */
-
 extern ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
 extern ObjectNodeHeader *func_8003FD64(s32 flags, ObjectNodeHeader **list_head);
 extern s32 generate_random_value(); /* Unprototyped: zero or one ignored argument; retail overwrites a0. */
 s16 set_or_clear_actor_status_slot(ActorRecord *owner, s8 id, s8 value);
 
-void * func_8014C894(s16 flags, s16 kind_id, s16 variant, s16 spawn_value);
 #endif

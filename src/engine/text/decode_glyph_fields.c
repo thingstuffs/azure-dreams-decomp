@@ -3,9 +3,6 @@
 #include "slus/data.h"
 #include "shared/sprite_part_command.h"
 
-/* Flags table indexed by a full byte value (0-255); bit 0x10/0x20 => "range A",
-   bit 0x40 => "range B", bit 0x80 => "range C" encoding selector. */
-extern u8 glyph_code_flags[];
 /* Pre-packed word table, one s32 per byte-index, used for the "range C" case. */
 
 /* Sets a glyph entry's texture rectangle (u0, v0, width, height) from a code using its table-selected encoding:

@@ -6,7 +6,7 @@
 /* Create the spawner object in its static node buffer, install its update, and clear its spawn countdown. */
 void create_flickering_triangle_spawner(void) {
     ObjectNodeHeader *object;
-    State *state;
+    FlickeringTriangleSpawner *state;
 
     object = initialize_scene_object_in_buffer(0x136, &flickering_triangle_spawner_node, 0x49);
     state = NODE_BODY(object);

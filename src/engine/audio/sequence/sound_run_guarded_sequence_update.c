@@ -3,8 +3,8 @@
 #include "slus.h"
 #include "slus/audio_sequence_state_data.h"
 #include "slus/data.h"
+#include "engine/audio/data.h"
 
-extern s32 audio_sequence_active[];
 
 /* Prevents re-entry while processing active state updates and running cleanup. */
 void sound_run_guarded_sequence_update(void) {

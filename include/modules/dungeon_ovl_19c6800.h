@@ -2,8 +2,6 @@
 #define DUNGEON_OVL_19C6800_H
 #include "modules/dungeon_native_abi.h"
 #include "sdk/libgpu.h"
-struct S_800244BC_2;
-void func_800244BC(void *, struct S_800244BC_2 *, s32);
 struct SpriteTrailBody;
 void update_jittered_effect_points(struct SpriteTrailBody *);
 s32 draw_chained_trail_quads(struct SpriteTrailBody *);

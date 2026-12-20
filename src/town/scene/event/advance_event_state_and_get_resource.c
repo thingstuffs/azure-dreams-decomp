@@ -5,7 +5,7 @@
 
 
 /* Increment the record's byte counter and return scene_dispatch_step_resource. */
-s32 *advance_event_state_and_get_resource(void) {
+void *advance_event_state_and_get_resource(void) {
     town_event_state->dispatchState = (u8) (town_event_state->dispatchState + 1);
     return &scene_dispatch_step_resource;
 }

@@ -394,7 +394,6 @@ void finish_block_spinning_fall_slot_c(ActorRecord *state,ObjectPosition *positi
 void finish_block_fade_in_slot_c(ActorRecord *state,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
 void spin_and_fade_gray_sprite_slot_c(TimedPrimitiveFade *effect, s32 unused, SpriteFrameState *sprite);
 void begin_block_action_23_slot_c(ActorRecord *state, ObjectPosition *unused_position, SpriteFrameState *unused_render_state, ActorRecord *entity);
-void func_8015CBE8(u8 *task, void *context, u8 *input);
 void update_block_replacement_slot_c(ActorRecord *state, ObjectPosition *position, SpriteFrameState *entity, ActorRecord *actor);
 void finish_block_floor_trap_slot_c(ActorRecord *state,ObjectPosition *position,SpriteFrameState *sprite,ActorRecord *entity);
 void finish_block_action_flag_slot_c(ActorRecord *state,ObjectPosition *position,SpriteFrameState *sprite,ActorRecord *entity);

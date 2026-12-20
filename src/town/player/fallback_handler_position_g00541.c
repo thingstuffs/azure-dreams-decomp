@@ -3,6 +3,7 @@
 #include "town/player/fallback_handler_position_g00541.h"
 #include "town/player.h"
 #include "engine/graphics.h"
+#include "engine/graphics/sprite_attachments.h"
 #include "town/player/record.h"
 #include "shared/sprite_frame_state.h"
 
@@ -49,24 +50,24 @@ void clear_town_overlap_origin(void) {
 }
 
 /*
- * Looks up the flagged resource record and computes a rotated scale/height offset from town_fallback_origin
- * plus the supplied vector, publishing computed_position through town_overlap_origin. Clears the
+ * Rotates the attachment point's horizontal offset and uses its vertical offset as height.
+ * Publishes the result relative to town_fallback_origin and the supplied vector. Clears the
  * published pointer when no record is found.
  */
 void compute_fallback_position_offset(TownPlayerRecord *object, ObjectPosition *offset, SpriteFrameState *sprite) {
-    Record *record;
+    SpriteAttachmentEntry *attachment;
     s32 angle;
     s32 x;
     s32 y;
     s32 height;
 
-    record = find_flagged_record_by_id(
+    attachment = find_flagged_record_by_id(
         lookup_entry_by_byte_index(sprite, object->direction_frames, 4), 0);
-    if (record != 0) {
+    if (attachment != 0) {
         angle = ((u16)object->facing - 0xC00) & 0xFFF;
-        x = (record->scale * rcos(angle)) << 5;
-        y = (-record->scale * rsin(angle)) << 5;
-        height = record->height;
+        x = (attachment->offset_x * rcos(angle)) << 5;
+        y = (-attachment->offset_x * rsin(angle)) << 5;
+        height = attachment->offset_y;
         town_overlap_origin = &computed_position;
         computed_position.x = town_fallback_origin.x + offset->x.v + x;
         computed_position.y = town_fallback_origin.y + offset->y.v + y;

@@ -50,7 +50,7 @@ void update_death_motion_and_facing(ActorRecord *body, ObjectPosition *motion, S
         ActorActionHandler entry_callback;
 
         entry_callback = body->unk_8C.handler;
-        if (entry_callback == (ActorActionHandler)&death_action_resume_address) {
+        if (entry_callback == death_action_resume_address) {
             entry_callback(entry_entity, motion, sprite, entry_entity);
             return;
         }

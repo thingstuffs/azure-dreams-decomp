@@ -4,7 +4,7 @@
 #include "dungeon/monster/beldo_large.h"
 
 /* Increment three dungeon state bytes by two, or set flags when the first reaches 0x80. */
-void brighten_encounter_view_color(u16 *dataCursor)
+void brighten_encounter_view_color(EncounterDarkenerBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
 {
     u8 firstStateByte = g_game_work.view.tint.parts.tint_r;
 
@@ -16,6 +16,6 @@ void brighten_encounter_view_color(u16 *dataCursor)
         return;
     }
 
-    dataCursor[-1] |= 0x8000;
+    NODE_HEADER(effect)->flags |= NODE_REMOVE;
     object_flag_block.flags |= OBJECT_REMOVE_PENDING;
 }

@@ -13,7 +13,7 @@ typedef struct SlotValueLabel {
     s16 step_y;
     char *text;
     u16 *units;
-    State8081FF68 *machine;
+    SlotMachineState *machine;
     u8 pad_10[6];
     s16 y;
 } SlotValueLabel;
@@ -23,7 +23,7 @@ typedef struct SlotValueLabel {
 void update_minigame_outbound_motion(void *object)
 {
     SlotValueLabel *label;
-    State8081FF68 *machine;
+    SlotMachineState *machine;
     s16 state;
     register u16 units;
 

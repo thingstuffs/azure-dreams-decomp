@@ -10,8 +10,8 @@
  * clears flag 0x100 in halfword 10.
  */
 void configure_actor_slot_64_and_render_state(TownObjectRecord *context, ObjectPosition *unused, struct SpriteFrameState *stateWords) {
-    register_object_slot_with_tables(context, 0x40, D_800D71F4, D_800D71F8, D_800D71C4,
-                  D_800D71CC);
+    register_object_slot_with_tables(context, 0x40, town_slot_50_shared_state_handlers, town_slot_50_shared_indexed_handlers, town_slot_50_shared_animation_tables,
+                  town_slot_50_shared_descriptor);
     stateWords->clut = 0x280;
     stateWords->flags &= ~0x100;
 }

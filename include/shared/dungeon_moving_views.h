@@ -10,18 +10,6 @@ typedef struct SignedHalfView {
     u16 unk_00;
 } SignedHalfView;   /* D_80026474 in func_80024050 */
 
-typedef struct UnsignedWordView {
-    u16 quad_count;
-} UnsignedWordView;   /* D_80026476 in func_80024050 */
-
-typedef struct UnsignedHalfView {
-    u32 top_color;
-} UnsignedHalfView;   /* D_800265C0 in func_80024050 */
-
-typedef struct UnsignedByteView {
-    u32 bottom_color;
-} UnsignedByteView;   /* D_800265C4 in func_80024050 */
-
 typedef struct MovingParameter {
     u8 pad_00[0x8];
     u32 outer_color;
@@ -37,11 +25,6 @@ typedef struct MovingPosition {
     u8 pad_08[0x2];
     u16 z; /* integer height component, in world units */
 } MovingPosition;   /* record in func_80024050 */
-
-typedef struct OriginOffsetView {
-    u8 pad_00[0x4];
-    u16 z;
-} OriginOffsetView;   /* scratch in func_80024050 */
 
 typedef struct MovingHeight {
     u16 target_height;

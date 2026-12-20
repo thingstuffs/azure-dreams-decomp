@@ -19,7 +19,7 @@
 
 extern void register_node(void *base, void *handler);
 extern void *bzero(void *ptr, s32 size);
-extern u8 menu_backdrop_tag[];
+#include "engine/menu/backdrop_node_data.h"
 extern u8 card_boot_message_dialog_node[];
 
 

@@ -23,8 +23,9 @@ typedef struct FixedInteractionEffectBody {
     /* 0x6C */ u16 counter;
 } FixedInteractionEffectBody;
 
-/* Casino slot-machine state and its three reel objects. */
-typedef struct State8081FF68 {
+/* create_minigame_display_objects gives the controller this body. Each reel
+ * points back to it, and process_slot_machine_state reads the three reel headers. */
+typedef struct SlotMachineState {
     /* 0x00 */ SceneCollider scene;
     /* 0x18 */ u8 pad_18[0x30];
     /* 0x48 */ void *parent;
@@ -35,7 +36,7 @@ typedef struct State8081FF68 {
     /* 0x60 */ s16 timer2;
     /* 0x62 */ u16 flags;
     /* 0x64 */ u16 count;
-} State8081FF68;
+} SlotMachineState;
 
 /* Body shared by the zero-state text callback and its creator. */
 typedef struct TextEntryObject {
@@ -73,7 +74,7 @@ void advance_actor_state_nearby_activation(struct TownObjectRecord *actor, s32 *
 void advance_interaction_state_animating_cursor(FixedInteractionEffectBody *self, struct ObjectPosition *position, struct LitMeshSprite *cursor_data);
 
 /* process_slot_machine_state.c */
-void process_slot_machine_state(State8081FF68 *state, struct ObjectPosition *position);
+void process_slot_machine_state(SlotMachineState *state, struct ObjectPosition *position);
 
 struct TownTextSpriteInit;
 /* retire_text_when_linked_removed.c */

@@ -29,7 +29,7 @@ void create_minigame_display_objects(void)
     ObjectNodeHeader *node;
     PairedIndicators *indicator;
     MinigameDisplayObjectsBody *reel;
-    State8081FF68 *parent_state;
+    SlotMachineState *parent_state;
     u8 *callback;
     ObjectPosition *prim;
     SpriteFrameState *draw_state;

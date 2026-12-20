@@ -11,6 +11,6 @@
 
 /* Initialize the object with resource 0x4A and set its state to 1. */
 void init_reaction_object_slot_clut(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *state) {
-    register_object_slot_with_tables(object, 0x4A, D_800D6718, D_800D671C, D_800D66E8, D_800D66F0);
+    register_object_slot_with_tables(object, 0x4A, town_slot_45_shared_state_handlers, town_slot_45_shared_indexed_handlers, town_slot_45_shared_animation_tables, town_slot_45_shared_descriptor);
     state->clut = 1;
 }

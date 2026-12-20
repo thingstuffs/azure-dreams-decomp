@@ -21,18 +21,17 @@ typedef struct PairedEffectOffsets {
     s32 second_component;
 } PairedEffectOffsets;
 
-typedef struct S_800A6F48_0 {
+/* The ramp passes its own body again for the offsets used by both spawns. */
+typedef struct PairedEffectState {
     u8 pad_00[0xC];
-    PairedEffectOffsets *unk_0C;
-} S_800A6F48_0;
+    PairedEffectOffsets *offsets;
+} PairedEffectState;
 
 #include "town/menu/object/create_positioned_sprite_object_g01142.h"
 #include "shared/entity.h"
 
-
-extern void D_800A70EC(struct TownObjectRecord *, s32, s32, struct SpriteFrameState *);
 extern PairedEffectOffsets paired_effect_spawn_offsets;
 
-void create_paired_offset_effects(struct TownObjectRecord *owner, S_800A6F48_0 *spawn_state, IntVector3 *origin, struct SpriteFrameState *color);
+void create_paired_offset_effects(struct TownObjectRecord *owner, PairedEffectState *spawn_state, IntVector3 *origin, struct SpriteFrameState *color);
 
 #endif

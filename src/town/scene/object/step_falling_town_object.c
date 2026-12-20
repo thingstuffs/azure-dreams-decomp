@@ -9,17 +9,14 @@
 #include "town/devkit/old_minigame_imports.h"
 #include "town/scene/animation/score_motion_data.h"
 
-typedef struct {
-    s32 v[3];
-} Copy12;
-
+#include "town/scene/animation.h"
 
 #include "town/scene/value_total_data.h"
-extern Copy12 falling_object_kind_values;
+extern SceneWordTriple falling_object_kind_values;
 
 /* Per-frame step for the falling town object: integrate its motion and bounce it when it reaches the ground. */
 void step_falling_town_object(SlotPayoutBody *obj, ObjectPosition *motion, SpriteFrameState *part) {
-    Copy12 values;
+    SceneWordTriple values;
     s32 *valuep;
     s32 object_value;
     s16 state;
@@ -29,7 +26,7 @@ void step_falling_town_object(SlotPayoutBody *obj, ObjectPosition *motion, Sprit
     s32 call_result;
 
     values = falling_object_kind_values;
-    valuep = values.v;
+    valuep = values.word;
 
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
@@ -94,7 +91,7 @@ void step_falling_town_object(SlotPayoutBody *obj, ObjectPosition *motion, Sprit
         }
         call_result = func_80240810(falling_object_update_address, motion, score_bounce_motion_data, &town_motion_state);
         if (call_result != 0) {
-            scene_value_total = values.v[obj->place] * 1000 + scene_value_total;
+            scene_value_total = values.word[obj->place] * 1000 + scene_value_total;
             /* BYTES: the state is stored through a computed address; a member store is scheduled across the scene_value_total update, which changes the store order */
             {
                 u16 *state_word = &obj->state;

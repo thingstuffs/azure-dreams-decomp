@@ -66,6 +66,17 @@ Batch many views into one family file before proving; tidy refusals afterwards. 
 objects (a reused variable) is refused rather than renamed.  Raw-offset folds (`--raw-fold`) can change
 gcc 2.x alias decisions and are left to `cast_wave.py`, which proves them site by site.
 
+## One declaration per data object
+
+A data object has one declaration, in the header of the folder that owns it, typed as its readers use it. Units
+that used to carry their own `extern` line (an unsized array over a header scalar, a second extent, a missing
+`volatile`) take the header's declaration when a compile trial shows their object is unchanged. Three things can
+make a unit's code depend on the declaration: the declared size in units built with the default small-data
+threshold, array or record access being loaded again after a store through a pointer where a plain scalar is not,
+and `volatile`. `ledger/sized_declarations.tsv` is the register of the exceptions: one row per unit and object that
+keeps its own declaration, with the shared declaration, the trial that showed the shared one changes that unit's
+code, and the likely cause. A differing declaration without a row there is debt; a row is added only with its trial.
+
 ## Object kinds (callback bodies)
 
 Most generated views with no shared type are object bodies that reach their functions as the `void *`

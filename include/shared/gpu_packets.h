@@ -74,11 +74,6 @@ typedef struct DisplayPositionWords {
     int unk8;
 } DisplayPositionWords;
 
-/* Unsigned display coordinate read from the overlay drawing global. */
-typedef struct DisplayXHalfView {
-    unsigned short x;
-} DisplayXHalfView;
-
 /* Eight-byte screen rectangle: unsigned X/size and signed Y. */
 typedef struct GpuRect {
     unsigned short x;

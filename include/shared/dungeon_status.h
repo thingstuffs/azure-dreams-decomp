@@ -16,6 +16,9 @@ typedef struct DungeonGlobalStatus {
     /* 0x02 */ unsigned short flags; /* dungeon activity/control bits; reset to zero on floor runtime initialization */
     /* 0x04 */ short movement_frames_left; /* remaining movement-frame counter; reset to zero with floor runtime state */
     /* 0x06 */ short monster_spawn_timer;            /* lhu 1, sh 3 (sign unproven) */
+    /* UNION: update_player_and_actor_turns compares the whole word of g_dungeon_status with its saved copy
+     * and tests it against zero, and clears the two counters (parts.pending_movement_count,
+     * parts.pending_action_count) one halfword at a time on the same status record. */
     /* 0x008 */ union {
         unsigned int word;
         struct {

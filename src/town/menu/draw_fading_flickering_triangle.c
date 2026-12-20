@@ -37,7 +37,7 @@ void draw_fading_flickering_triangle(FadingTriangleEffectBody *effect)
     s32 wave_sum;
     s32 intensity;
     s32 draw_page;
-    State *params;
+    FlickeringTriangleSpawner *params;
     GpuContext *render_state;
     FlickeringTrianglePacket *triangle;
     DR_MODE *draw_packet;

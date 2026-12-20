@@ -142,7 +142,7 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
         primary_actor_record->unk_A4.halves.high--;
         advance_status_timers(actor);
         actor->pending_turn_updates--;
-        body->unk_8C.address = &death_action_resume_address;
+        body->unk_8C.handler = death_action_resume_address;
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;
         (actor->action_flags) &= 0x7FFF;
@@ -322,7 +322,7 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
                 return;
             }
             g_dungeon_status.activity_counts.parts.pending_action_count--;
-            body->unk_8C.address = &death_action_resume_address;
+            body->unk_8C.handler = death_action_resume_address;
             advance_status_timers(actor);
             actor->target_tile_y = 0;
             actor->target_tile_x = 0;

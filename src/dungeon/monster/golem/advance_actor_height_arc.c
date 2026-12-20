@@ -107,15 +107,15 @@ void advance_actor_height_arc(ActorRecord *action, ObjectPosition *motion, Sprit
             if (actor->target != 0) {
                 s32 height_delta;
                 s32 arc_sample;
-                void *owner;
+                ActorRecord *target = actor->target;
+                ObjectPosition *target_position;
 
-                owner = actor->target;
-                owner = NODE_HEADER(owner)->position;
+                target_position = NODE_HEADER(target)->position;
                 arc_sample = rsin(action->action_timer << 7) >> 4;
                 fall_step = entity_height_offsets[
                     actor->target->species] + 0x20;
                 scaled_arc = arc_sample * fall_step;
-                height_delta = (((ObjectPosition *)owner)->z.w.i - actor->ground_height) << 13;
+                height_delta = (target_position->z.w.i - actor->ground_height) << 13;
                 height_delta *= 0x11 - action->action_timer;
                 arc_sample = scaled_arc << 8;
                 next_height = height_delta - arc_sample;
@@ -208,12 +208,12 @@ void advance_actor_height_arc(ActorRecord *action, ObjectPosition *motion, Sprit
                 s32 height_delta;
                 s32 arc_sample;
                 s32 height_offset;
-                void *owner;
+                ActorRecord *target = actor->target;
+                ObjectPosition *target_position;
 
-                owner = actor->target;
-                owner = NODE_HEADER(owner)->position;
+                target_position = NODE_HEADER(target)->position;
                 arc_sample = rsin(action->action_timer << 8);
-                height_delta = ((ObjectPosition *)owner)->z.w.i -
+                height_delta = target_position->z.w.i -
                            entity_height_offsets[actor->target->species] -
                            actor->ground_height;
                 height_delta <<= 13;

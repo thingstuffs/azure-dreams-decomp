@@ -40,8 +40,8 @@ void arrange_ten_objects_in_menu_columns(ItemMenuPart **objects);
 void update_paged_menu_record(AlternateStorageOwner *record);
 
 struct ObjectPosition;
-struct S_800A2A18_1;
-s32 test_three_axis_box_overlap(struct S_800A2A18_1 *box, struct ObjectPosition *offset);
+struct TownOverlapBox;
+s32 test_three_axis_box_overlap(struct TownOverlapBox *box, struct ObjectPosition *offset);
 
 void create_entry_builder_controller(void);
 struct TownRectangle;

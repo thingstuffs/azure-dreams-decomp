@@ -11,8 +11,8 @@ typedef void *(*TownCallback)(void);
 void *invoke_event_state_callback(void)
 {
     TownCallback callbacks[2] = {
-        (TownCallback)advance_event_state_and_get_resource,
-        (TownCallback)reset_event_entry_and_get_resource,
+        advance_event_state_and_get_resource,
+        reset_event_entry_and_get_resource,
     };
 
     return callbacks[town_event_state->dispatchState]();

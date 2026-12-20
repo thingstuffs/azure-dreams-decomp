@@ -190,5 +190,10 @@ extern u8 D_80288F88[];
 extern u8 D_80288FF0[];
 extern u8 D_80289030[];
 extern u8 D_80289058[];
-extern s32 D_80526430[3];
+/* Three words a routine copies into its scratch as one block. */
+typedef struct SceneWordTriple {
+    s32 word[3];
+} SceneWordTriple;
+
+extern SceneWordTriple D_80526430;
 #endif

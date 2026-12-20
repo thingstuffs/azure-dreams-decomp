@@ -38,7 +38,7 @@ void initialize_ghosh_boss_script(void)
     state_page->log.head.cursor = 0;
     state_page->log.head.repeat = 0;
     state_page->log.head.length = 0;
-    state_page->log.data = (u8 *)&ghosh_boss_script_log_data;
+    state_page->log.data = ghosh_boss_script_log_data.bytes;
     state_page->log.head.flags = (state_page->log.head.flags | 9) & 0xFFEF;
 
     for (entry_index = 0; entry_index < 2; entry_index++) {

@@ -6,12 +6,7 @@
 #include "common.h"
 
 
-typedef struct {
-    void *key;
-    void *resource_data;
-} Func8003C6F8Entry;
-
-extern Func8003C6F8Entry runtime_resource_directory[];
+#include "slus/runtime_directory.h"
 
 
 /* Stores data in the selected entry, activates its pointers, and applies a mode-specific flag. */

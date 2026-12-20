@@ -423,4 +423,16 @@ s32 *D_80017530(void);
 s32 *D_80017598(void);
 s32 *D_800175A4(void);
 
+/* Choice predicates of TownSceneChoice.predicate (include/town/scene/object.h), installed by scene data and
+ * called by find_first_eligible_entry; each returns zero to select the choice. */
+s32 advance_town_scene_finish_early(struct TownObjectSet *kind, s32 entry_index);
+s32 store_built_value_block_in_entry(struct TownObjectSet *set, s32 entry_index);
+s32 store_current_value_if_state_zero(struct TownObjectSet *set, s32 index);
+s32 store_entry_buffer_in_mode_two(struct TownObjectSet *set, s32 entry_index);
+s32 store_lookup_in_state_9_entry(struct TownObjectSet *set, s32 entry_index);
+s32 store_lookup_in_state_7_entry(struct TownObjectSet *set, s32 entry_index);
+s32 store_mode_2_selection_in_entry(struct TownObjectSet *set, s32 entry_index);
+s32 store_state_selected_entry_pointer(struct TownObjectSet *set, s32 entry_index);
+s32 store_value_in_state_1_record(struct TownObjectSet *set, s32 record_index);
+
 #endif

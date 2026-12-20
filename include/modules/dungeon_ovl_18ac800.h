@@ -16,6 +16,5 @@ extern void draw_textured_ellipse(void *, GpuRect *, u16, u16);
 extern struct SpriteAttachmentEntry *get_sprite_attachment_vector(void *, void *, void *, s16);
 extern s32 func_8003DF74(void *, void *, void *, s32);
 extern void register_node(void *, void *);
-extern void func_8002495C(void *, void *);
 #include "dungeon/effect/travel_callbacks_api.h"
 #endif

@@ -40,12 +40,6 @@ typedef struct PointPacket { u32 tag; /* DMA chain address/count word; point til
 
 /* Signed word at +8 containing a primitive resource or style selection. */
 
-/* Signed state/default word at +8 used by effect setup and callback contexts. */
-typedef struct EffectStateWordView {
-    unsigned char pad_00[0x8];
-    int selected_entry;
-} EffectStateWordView;
-
 /* Three copied initialization words in the menu/effect allocation payload. */
 
 /* Signed +A halfword in timed-scale setup; keeps its original 0xC view. */

@@ -3,9 +3,9 @@
 
 #include "common.h"
 
-/* Both the encounter log and item drop copy one word without assuming word alignment. */
+/* The script starts with four bytes copied together without assuming word alignment. */
 typedef struct {
-    u32 value;
+    u8 bytes[4];
 } __attribute__((packed)) Unaligned32;
 
 #endif

@@ -52,10 +52,4 @@ typedef struct MonsterInitialStats {
     /* 0x14 */ unsigned int flags;
 } MonsterInitialStats;
 
-/* Trap table = D_80072CD0 (adrando trapTable, 12B/record). */
-typedef struct { unsigned char data[12]; } Trap;                 /* g_TrapTable */
-
-/* Stat-growth table (adrando statGrowth, 8B/record; lives in an overlay, D_800DDCBC). */
-typedef struct { unsigned char data[8]; } StatGrowth;
-
 #endif /* GAME_H */

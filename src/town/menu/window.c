@@ -577,24 +577,24 @@ void collect_overlapping_rectangles(SignedPair16 *query_max, SignedPair16 *query
 }
 
 /* Builds four corner vertices from a rectangle with position offsets. */
-void rectangle_to_four_corners(func_800A0284_S_8009D9E4_0 *rectangle, func_800A0284_S_8009D9E4_1 *vertices) {
+void rectangle_to_four_corners(TownWindowRectangle *rectangle, SignedPair16 *vertices) {
     s16 left;
     s16 right;
     s16 top;
     s16 bottom;
 
-    left = rectangle->unk_00 + rectangle->unk_04;
-    vertices->unk_08 = left;
-    vertices->unk_00 = left;
-    right = rectangle->unk_08 + (rectangle->unk_00 + rectangle->unk_04);
-    vertices->unk_0C = right;
-    vertices->unk_04 = right;
-    top = rectangle->unk_02 + rectangle->unk_06;
-    vertices->unk_06 = top;
-    vertices->unk_02 = top;
-    bottom = rectangle->unk_0A + (rectangle->unk_02 + rectangle->unk_06);
-    vertices->unk_0E = bottom;
-    vertices->unk_0A = bottom;
+    left = rectangle->x + rectangle->offset_x;
+    vertices[2].x = left;
+    vertices[0].x = left;
+    right = rectangle->width + (rectangle->x + rectangle->offset_x);
+    vertices[3].x = right;
+    vertices[1].x = right;
+    top = rectangle->y + rectangle->offset_y;
+    vertices[1].y = top;
+    vertices[0].y = top;
+    bottom = rectangle->height + (rectangle->y + rectangle->offset_y);
+    vertices[3].y = bottom;
+    vertices[2].y = bottom;
 }
 
 /* Process eligible entries and mark those handled successfully as active. */
@@ -782,8 +782,7 @@ ObjectNodeHeader *create_selection_entry_object(DungeonItemEntry *entry, Fixed16
         TownSlotSnapshot *copy_table = GAME_STATE->item_monsters;
         TownSlotSnapshot *copy_src;
 
-        copy_src = (TownSlotSnapshot *)((u32)(object->unk_4F & 0x1F) * 84U
-                              + (u8 *)copy_table);
+        copy_src = &copy_table[object->unk_4F & 0x1F];
         town_slot_snapshot = *copy_src;
     }
 
@@ -833,7 +832,7 @@ s32 store_target_record_script_state(void) {
 
 /* Initializes the shared state from the selected table entry and stores the result. */
 s32 open_monster_status_window(void) {
-    TownSlotSnapshot *record_table = (TownSlotSnapshot *)0x80010A80;
+    TownSlotSnapshot *record_table = GAME_STATE->town_monsters;
     u32 record_index = town_target_record->monster_index & 0x3F;
     struct ActorRecord *state = &town_actor_scratch;
 
@@ -857,13 +856,13 @@ s32 create_selected_record_view(void)
     active_item_view = create_item_view_for_entry(
         0,
         townRecords[selectedRecordIndex].bytes,
-        ((func_800A0C10_TownPage *)0x80010000)->entries[selectedRecordIndex].value);
+        GAME_STATE->town_monster_entries[selectedRecordIndex].subtype);
     return 0;
 }
 
 /* Returns flag 0x8000 from the active item-view record. */
 s32 get_current_high_bit_flag(void) {
-    return active_item_view->unk_1E & 0x8000;
+    return active_item_view->flags & NODE_REMOVE;
 }
 
 /* kewn_namewin_open: Open the name window and store its handle. */
@@ -878,7 +877,7 @@ s32 kewn_namewin_close_check(void) {
     s32 close_flag;
     DungeonItemEntry *matched_item;
 
-    close_flag = active_item_view->unk_1E & 0x8000 & 0xFFFF;
+    close_flag = active_item_view->flags & NODE_REMOVE & 0xFFFF;
     if (close_flag != 0) {
         strcpy(GAME_STATE->kewne_name, (void *)0x80010AB4);
         matched_item = find_item_by_kind_and_type(2, 0x13);
@@ -901,7 +900,7 @@ s32 t_soukowin_open(void) {
 
 /* t_soukowin_close_check: Returns the storage window close flag. */
 s32 t_soukowin_close_check(void) {
-    return ((func_800A0D8C_S_8009E4EC_0 *)storage_window_handle)->unk_1E & 0x8000;
+    return storage_window_handle->flags & NODE_REMOVE;
 }
 
 /* Sets object type fields and selects the corresponding resource. */
@@ -951,15 +950,13 @@ void initialize_town_object_by_mode(TownObjectRecord *object, ObjectPosition *po
     if (type == 0x12) {
         resource = item_effect_descriptor;
     } else if (type == 0x13) {
-        u8 *data_base = (u8 *)0x80010000;
+        GameState *game = GAME_STATE;
 
         set_window_sprite_for_mode(
             object,
             output,
             object->item_subtype,
-            *(s32 *)&data_base[
-                ((data_base[object->item_slot * 4 + 0x983] & 0x3F) * 0x54)
-                    + 0xA94]);
+            game->town_monsters[game->town_monster_entries[object->item_slot].flags & 0x3F].flags14);
         return;
     } else {
         resource = lookup_item_category_mapped_value(object->item_kind, object->item_subtype);
@@ -1014,7 +1011,7 @@ void update_object_pulse_brightness(TownObjectRecord *object, ObjectPosition *po
 
 /* Initialize the entity from its table entry and invoke its callback. */
 void init_pulsing_item_entity(TownObjectRecord *entity, ObjectPosition *placement, SpriteFrameState *state) {
-    u8 *table_page = (u8 *)0x80010000;
+    GameState *game = GAME_STATE;
     s32 active;
     s32 init_flags;
     TownObjectRecord *tail_entity;
@@ -1028,15 +1025,14 @@ void init_pulsing_item_entity(TownObjectRecord *entity, ObjectPosition *placemen
     NODE_HEADER(entity)->update_callback = update_object_pulse_brightness;
     entity->unk_A0 = 0xFFE00000;
     placement->z.v = 0xFFE00000;
-    entity->item_subtype = table_page[(entity->item_slot * 4) + 0x980];
-    entry_type = table_page[(entity->item_slot * 4) + 0x981];
+    entity->item_subtype = game->town_monster_entries[entity->item_slot].subtype;
+    entry_type = game->town_monster_entries[entity->item_slot].kind;
     entity->item_kind = entry_type;
     if (entry_type == 0x12) {
         state->source = item_effect_descriptor;
     } else {
         set_window_sprite_for_mode(entity, state, entity->item_subtype,
-            ((func_800A10FC_S_8009E85C_6 *)(table_page + ((table_page[(entity->item_slot * 4)
-            + 0x983] & 0x3F) * 0x54)))->unk_A94);
+            game->town_monsters[game->town_monster_entries[entity->item_slot].flags & 0x3F].flags14);
     }
     register_node_if_unregistered(entity, project_sprite_chain);
     init_flags = 0x20;

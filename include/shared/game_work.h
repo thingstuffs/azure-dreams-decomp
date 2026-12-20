@@ -61,6 +61,9 @@ typedef struct GameView {
     /* 0x088 */ int projection_distance; /* GTE projection distance; dungeon initialization sets 0x200 */
     /* 0x08C */ short unk_08C;           /* sh 1 (1 rows) */
     /* 0x08E */ unsigned char pad_08E[0x2];
+    /* UNION: initialize_floor_generation_state stores the whole tint word of g_game_work.view, and
+     * advance_paired_object_sequence reads and steps its red byte (parts.tint_r) on the same view while
+     * writing the other bytes through the address of the word. */
     /* 0x090 */ union {
         unsigned int word;
         struct {
@@ -70,6 +73,10 @@ typedef struct GameView {
             unsigned char unk_93;
         } parts;
     } tint;
+    /* UNION: reset_camera_transition_fields stores both words of g_game_work.view.view_offset from the
+     * default pair and update_current_and_saved_coordinates compares the first word with a saved coordinate
+     * pair, while initialize_random_effect_position stores the z halfword (parts.view_offset_z) of the same
+     * view and update_current_and_saved_coordinates reads the three halfwords one by one. */
     /* 0x094 */ union {
         unsigned int words[2];
         struct {
@@ -91,6 +98,9 @@ typedef struct GameView {
         short camera_position_z; /* camera height target component, in integer world units */
         unsigned char pad_0AA[0x2];
     } camera_position;
+    /* UNION: reset_camera_transition_fields stores both words of g_game_work.view.camera_rotation from the
+     * default pair, and set_camera_targets stores the three angle halfwords (parts) of the same view one by
+     * one; project_vector_by_view_angle reads the view angle halfword. */
     /* 0x0AC */ union {
         unsigned int words[2];
         struct {

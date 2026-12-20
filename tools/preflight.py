@@ -178,8 +178,13 @@ def parse_refusals(stderr):
     return found, other
 
 
-def read_rises(path):
-    """Accepted rises TSV (file, function, class, before, after, reason) -> set of keys as parse_refusals spells them."""
+SCAN_CLASS = 'debt-scan:'
+
+
+def read_rises(path, scan=False):
+    """Accepted rises TSV (file, function, class, before, after, reason) -> set of keys as parse_refusals spells them.
+    Rows whose class is debt-scan:<kind> belong to the debt-scan step, not to debt_check: left out here, and with
+    scan=True the only rows read, as (file, kind, before, after)."""
     keys = set()
     if not path:
         return keys
@@ -189,7 +194,12 @@ def read_rises(path):
             continue
         if len(cells) < 5:
             raise StepFailure('accepted rises %s line %d: need file, function, class, before, after' % (path, i+1))
-        keys.add((cells[0], cells[1], cells[2], int(cells[3]), int(cells[4])))
+        if cells[2].startswith(SCAN_CLASS) != scan:
+            continue
+        if scan:
+            keys.add((cells[0], cells[2][len(SCAN_CLASS):], int(cells[3]), int(cells[4])))
+        else:
+            keys.add((cells[0], cells[1], cells[2], int(cells[3]), int(cells[4])))
     return keys
 
 
@@ -532,21 +542,32 @@ class Preflight:
         renames = self.renamed()
         script = (
             'import json,subprocess,sys\nsys.path.insert(0,"tools/build")\nimport land_make as L\n'
-            'base,files,renames=sys.argv[1],json.loads(sys.argv[2]),json.loads(sys.argv[3]);grown=[]\n'
+            'base,files,renames=sys.argv[1],json.loads(sys.argv[2]),json.loads(sys.argv[3]);grown=[];tb={};ta={}\n'
             'for f in files:\n'
             ' old=subprocess.run(["git","show",base+":"+renames.get(f,f)],capture_output=True,text=True).stdout\n'
             ' try:new=open(f,errors="replace").read()\n'
             ' except FileNotFoundError:new=""\n'
             ' b,a=L.debt_counts(old),L.debt_counts(new)\n'
             ' grown+=[(f,k,b[k],a[k]) for k in L.DEBT if a[k]>b[k]]\n'
-            'print(json.dumps(grown))\n')
+            ' for k in L.DEBT: tb[k]=tb.get(k,0)+b[k]; ta[k]=ta.get(k,0)+a[k]\n'
+            'print(json.dumps([grown,tb,ta]))\n')
         code, out, err = self.tool('-c', script, self.base, json.dumps(files), json.dumps(renames))
         if code:
             raise StepFailure('debt counter did not run: %s' % last_line(err))
-        grown = json.loads(last_line(out) or '[]')
+        grown, before, after = json.loads(last_line(out) or '[[], {}, {}]')
+        # A file's rise passes only as an accepted row (class debt-scan:<kind>, exact counts) and only while that kind's
+        # total over the changed files does not grow (tools/build/land_make.py debt_scan's own rule); asm never passes.
+        accepted = read_rises(self.args.accept_rises, scan=True)
+        refused = [g for g in grown if g[1] == 'asm' or tuple(g) not in accepted
+                   or after.get(g[1], 0) > before.get(g[1], 0)]
+        if refused:
+            f, k, b, a = refused[0]
+            raise StepFailure('new debt in changed C (%d): %s %s %d -> %d%s' % (
+                len(refused), f, k, b, a, ' (total over the changed files %d -> %d)' % (before.get(k, 0), after.get(k, 0))
+                if tuple(refused[0]) in accepted else ''))
         if grown:
-            f, k, b, a = grown[0]
-            raise StepFailure('new debt in changed C (%d): %s %s %d -> %d' % (len(grown), f, k, b, a))
+            return '%d accepted per-file rise(s) (%s), totals over %d changed C files not grown' % (
+                len(grown), ', '.join('%s %s %d -> %d' % tuple(g) for g in grown)[:120], len(files))
         return 'no asm/volatile/NON_MATCHING/pragma/goto/M2C_ growth in %d changed C files' % len(files)
 
     def step_scrub(self):

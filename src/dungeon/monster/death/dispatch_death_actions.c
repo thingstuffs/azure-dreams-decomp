@@ -196,7 +196,7 @@ void dispatch_death_actions(ActorRecord *motion_in, ObjectPosition *context_in, 
             player = primary_actor_record;
             actor_in->facing = heading;
             if (player->action_id == 0x11) {
-                begin_actor_spell_action(motion_in, context_in, entity_in, death_frame_set_8, &death_action_resume_address);
+                begin_actor_spell_action(motion_in, context_in, entity_in, death_frame_set_8, death_action_resume_address);
                 return;
             }
         }
@@ -208,7 +208,7 @@ void dispatch_death_actions(ActorRecord *motion_in, ObjectPosition *context_in, 
         case 0:
         case 1:
         case 2:
-            begin_actor_spell_action(motion_in, context_in, entity_in, death_frame_set_8, &death_action_resume_address);
+            begin_actor_spell_action(motion_in, context_in, entity_in, death_frame_set_8, death_action_resume_address);
             return;
 
         case 3:

@@ -5,9 +5,6 @@
 #include "common.h"
 #include "town/devkit.h"
 
-/* The stage and input code also needs the three-slot extent for the external symbol. */
-extern DevkitFlagState *devkit_state_slots[3];
-
 /* run_devkit_page_1_failure_callback.c */
 void run_devkit_page_1_failure_callback(void);
 

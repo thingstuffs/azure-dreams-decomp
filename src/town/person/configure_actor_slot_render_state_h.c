@@ -10,8 +10,8 @@
  * clears bit 0x100 in render word 10.
  */
 void configure_actor_slot_21_and_render_state(TownObjectRecord *context, ObjectPosition *unused, struct SpriteFrameState *stateWords) {
-    register_object_slot_with_tables(context, 0x15, D_800D6C7C, D_800D6C80, D_800D6C4C,
-                  D_800D6C54);
+    register_object_slot_with_tables(context, 0x15, town_slot_33_shared_state_handlers, town_slot_33_shared_indexed_handlers, town_slot_33_shared_animation_tables,
+                  town_slot_33_shared_descriptor);
     stateWords->clut = 0x240;
     stateWords->flags &= ~0x100;
 }

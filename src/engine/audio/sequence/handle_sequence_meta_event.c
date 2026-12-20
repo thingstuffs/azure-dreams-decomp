@@ -2,9 +2,9 @@
 #include "engine/audio/sequence.h"
 #include "slus.h"
 #include "slus/audio_sequence_state_data.h"
+#include "engine/audio/data.h"
 
 
-extern s32 audio_sequence_format[];
 
 /* Handles sequence metadata events, updating tempo and marking track endings. */
 void handle_sequence_meta_event(SequenceTrack *track, s32 event_type)

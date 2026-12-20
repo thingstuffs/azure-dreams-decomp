@@ -138,8 +138,8 @@ void update_actor_item_use_animation(ActorRecord *action, ObjectPosition *positi
         }
         (sprite->frameTable) = manoeva_item_use_direction_frames;
         select_sprite_entry(sprite,
-            *(u8 *)((uptr)(((g_game_work.view.camera_rotation.parts.viewAngle + act->facing + 0x100) >> 9) & 7) +
-                    (uptr)manoeva_item_use_direction_frames),
+            manoeva_item_use_direction_frames[
+                ((g_game_work.view.camera_rotation.parts.viewAngle + act->facing + 0x100) >> 9) & 7],
             0);
         action->action_phase++;
         return;
@@ -159,8 +159,8 @@ void update_actor_item_use_animation(ActorRecord *action, ObjectPosition *positi
 
         (sprite->frameTable) = manoeva_frame_set_2;
         select_sprite_entry(sprite,
-            *(u8 *)((uptr)(((g_game_work.view.camera_rotation.parts.viewAngle + act->facing + 0x100) >> 9) & 7) +
-                    (uptr)manoeva_frame_set_2),
+            manoeva_frame_set_2[
+                ((g_game_work.view.camera_rotation.parts.viewAngle + act->facing + 0x100) >> 9) & 7],
             0);
         action->action_phase++;
         return;

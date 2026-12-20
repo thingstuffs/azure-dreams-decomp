@@ -46,7 +46,7 @@ void update_entity_motion_facing_and_ground(ActorRecord *entity, ObjectPosition 
         ActorActionHandler entry_callback;
 
         entry_callback = entity->unk_8C.handler;
-        if (entry_callback == (ActorActionHandler)&death_slot_d_action_resume_address) {
+        if (entry_callback == death_slot_d_action_resume_address) {
             entry_callback(entry_entity, motion, sprite, entry_entity);
             return;
         }

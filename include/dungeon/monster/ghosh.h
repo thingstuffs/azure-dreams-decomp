@@ -171,7 +171,7 @@ extern u8 ghosh_wake_direction_frames[];
 extern u8 ghosh_attack_direction_frames[];
 extern u8 ghosh_spell_direction_frames[];
 extern u8 ghosh_defeat_direction_frames[];
-extern s32 ghosh_direction_log_scripts[];
+extern u8 *ghosh_direction_log_scripts[8];
 extern u8 ghosh_default_action_script[];
 extern u8 *ghosh_encounter_action_scripts[];
 extern u8 *ghosh_direction_action_scripts[];

@@ -121,4 +121,8 @@ s32 func_80017410(struct TownObjectSet *, s32);
 /* query_referenced_flag_for_table_entry at 0x80019DA0. */
 s32 resolve_entry_second_flag(struct ScenePositionEntry *, struct TownObjectSet *, s32);
 
+/* Choice predicates of TownSceneChoice.predicate, installed by scene data and called by find_first_eligible_entry. */
+s32 is_state_at_least_two(struct TownObjectSet *set, s32 choice_index);
+s32 is_state_at_least_three(struct TownObjectSet *set, s32 choice_index);
+
 #endif

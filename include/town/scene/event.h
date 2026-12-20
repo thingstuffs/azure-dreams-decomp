@@ -31,8 +31,10 @@ void clear_script_flag_sbs14_pad02(void);
 
 s32 query_priority_event_state(void);
 
-s32 *advance_event_state_and_get_resource(void);
-u8 *reset_event_entry_and_get_resource(void);
+/* The two event-state callbacks of invoke_event_state_callback: its slot returns a generic pointer (one returns a
+ * counter resource, the other a byte table). */
+void *advance_event_state_and_get_resource(void);
+void *reset_event_entry_and_get_resource(void);
 
 extern s8 D_8001ED72;
 extern s8 D_8001F092;
@@ -40,5 +42,16 @@ struct ObjectPosition;
 struct SpriteFrameState;
 struct TownObjectRecord;
 void D_800CA0D4(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
+
+/* Choice predicates of TownSceneChoice.predicate, installed by scene data and called by find_first_eligible_entry. */
+s32 store_prepared_buffer_if_mode_three(struct TownObjectSet *set, s32 index);
+s32 store_selected_buffer_if_mode_five(struct TownObjectSet *set, s32 index);
+s32 store_value_pair_if_mode_four(struct TownObjectSet *set, s32 index);
+s32 store_value_pair_if_mode_six(struct TownObjectSet *set, s32 index);
+/* Choice text selector of TownSceneChoice.text, called by save_context_and_dispatch_entry_type. */
+char *select_message_text_by_pad14(struct TownObjectSet *unused_set, s32 unused_1, s32 dialogue_id);
+/* Map-exit callback (MapChangeCallback) that change_map stores and calls. */
+struct MapRuntimeState;
+void advance_dispatch_state_on_request(struct MapRuntimeState *unused_transition, void *unused_map_data);
 
 #endif

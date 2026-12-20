@@ -32,7 +32,7 @@ typedef struct {
  * Projects each linked effect into two color-gradient quads and queues them with a drawing-mode
  * packet by depth.
  */
-s32 draw_linked_gradient_quads(CylindricalEffectWork *object) {
+s32 draw_linked_gradient_quads(CylindricalEffectWork *object, ObjectPosition *position, SpriteFrameState *sprite) {
     SVECTOR work[2];
     VertexTransformRequest transform_rec;
     void *transform;

@@ -8,7 +8,6 @@
 #include "slus.h"
 
 #include "engine/menu/backdrop_node_data.h"
-extern u8 menu_backdrop_tag[16];
 
 /* Initialize or reset the shared node, link its owner and state, and select its active sub-object. */
 ObjectNodeHeader *create_menu_backdrop(struct ObjectNodeHeader *owner, s32 *selection)

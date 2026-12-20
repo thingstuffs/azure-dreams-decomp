@@ -6,8 +6,8 @@
 #include "town/minigame/object.h"
 #include "town/minigame/position.h"
 
-/* Allocate an object, copy its record, set its value, and pass it for initialization. */
-void create_menu_line_object(void *object_value, const SceneTileObject *record) {
+/* The snowball panels copy their tile body before installing its fade or delay callback. */
+void create_menu_line_object(TownCollectionPanelUpdate update, const SceneTileObject *record) {
     ObjectNodeHeader *object;
 
     object = allocate_list_node(1, &scene_object_list_anchor.next);
@@ -15,7 +15,7 @@ void create_menu_line_object(void *object_value, const SceneTileObject *record) 
         SceneTileObject *panel = NODE_BODY(object);
 
         *panel = *record;
-        object->update_callback = object_value;
+        object->update_callback = update;
         register_node(object, build_menu_line_tile_packets);
     }
 }

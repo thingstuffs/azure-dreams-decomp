@@ -49,7 +49,7 @@ void run_entity_callbacks_and_update_ground(ActorRecord *body, ObjectPosition *m
         ActorActionHandler entry_callback;
 
         entry_callback = body->unk_8C.handler;
-        if (entry_callback == (ActorActionHandler)&death_slot_e_action_resume_address) {
+        if (entry_callback == death_slot_e_action_resume_address) {
             entry_callback(entry_entity, motion, sprite, entry_entity);
             return;
         }

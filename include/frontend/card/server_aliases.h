@@ -43,8 +43,7 @@ void card_dev_refresh_slot_window(void *part);
 struct CardDevLoadNode;
 void card_dev_prepare_save_heading_layout(struct CardDevMenu4 *state, struct CardDevLoadNode *owner); /* the server copy of prepare_save_heading_layout */
 
-/* the card UI dirty word (0x8008DAB4) as the server's load-screen release reads and writes it: one scalar word
- * (its other users still declare their own array views locally) */
+/* the card UI dirty word (0x8008DAB4) as the server's load-screen release reads and writes it: one scalar word */
 extern s32 card_ui_dirty_flags;
 
 #endif

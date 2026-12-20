@@ -2,11 +2,10 @@
 #include "common.h"
 #include "slus.h"
 #include "engine/audio.h"
+#include "engine/audio/data.h"
 
 
 
-/* D_80084850 accessed via %hi/%lo (lui+lw/sw); size > 8 forces non-gp. */
-extern s32 audio_stream_request_count[3];
 
 /* Dispatch commands by type until a zero code, then finalize processing. */
 void drain_audio_commands_and_service_channels(void) {

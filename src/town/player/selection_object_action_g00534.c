@@ -43,7 +43,7 @@ void initialize_town_context_action(void) {
 
 /* Checks the current selection, displays rejection messages, or creates and selects an object. */
 void create_selected_town_object(void) {
-    Unk96134Work work;
+    TownSelectionWork work;
     ObjectNodeHeader *data;
     TownPlayerRecord *object;
     ObjectPosition *position;
@@ -63,11 +63,11 @@ void create_selected_town_object(void) {
     if (item_menu_scene_state.unk8 == 3) {
         DungeonItemEntry *source = (DungeonItemEntry *)(unsigned long)(u32)item_menu_scene_state.unk0;
 
-        work.bytes.unk0 = source->subtype;
+        work.item.subtype = source->subtype;
         state_code = source->kind;
-        work.bytes.unk1 = state_code;
-        work.bytes.unk2 = source->amount;
-        work.bytes.unk3 = source->flags;
+        work.item.kind = state_code;
+        work.item.amount = source->amount;
+        work.item.flags = source->flags;
         state_index = state_code - 0x12;
         state_is_12_or_13 = (u32)state_index < 2;
         is_available = is_map_state_in_special_range() == 1;
@@ -78,7 +78,7 @@ void create_selected_town_object(void) {
                 write_resource_command(item_suffix_strings_ball_fruit_seed, 0x11);
             } else if (count_live_item_links() >= 0x12) {
                 write_resource_command(item_suffix_strings_herb, 0x11);
-            } else if (work.bytes.unk1 == 0x13) {
+            } else if (work.item.kind == 0x13) {
                 write_resource_command(town_drop_monster_rejected_message, 0x11);
             } else {
                 break;
@@ -89,8 +89,8 @@ void create_selected_town_object(void) {
             return;
         }
         default: {
-            if (work.bytes.unk1 != 0x13) {
-                if (work.bytes.unk1 == 0x12) {
+            if (work.item.kind != 0x13) {
+                if (work.item.kind == 0x12) {
                     mode = find_target_index_in_list();
                     if (find_free_entry_index(GAME_STATE->town_monster_entries, town_record_capacities[mode]) == -1) {
                         write_resource_command(town_monster_entries_full_message, 0x11);

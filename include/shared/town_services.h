@@ -75,7 +75,7 @@ typedef struct TownServiceTable {
     /* 0x258 */ void (*callback_258)(int); /* anyone_now_pos_get */
     /* 0x25C */ unsigned char pad_25C[0x8];
     /* 0x264 */ void (*callback_264)(int, int, int, int); /* mia_storker_set */
-    /* 0x268 */ unsigned char pad_268[4];
+    /* 0x268 */ int (*callback_268)(int *, int); /* called with the address of the scene handler request word and 1; result unused */
     /* 0x26C */ int (*callback_26C)(unsigned char *, unsigned char *);
     /* 0x270 */ int (*callback_270)(void *); /* event_tori_in */
     /* 0x274 */ unsigned char pad_274[0x4];
@@ -103,7 +103,9 @@ typedef struct TownServiceTable {
     /* 0x2F0 */ unsigned char pad_2F0[4];
     /* 0x2F4 */ void (*callback_2F4)(int, int); /* town_se_reserve */
     /* 0x2F8 */ int (*callback_2F8)(int, int); /* town_seq_reserve; event service receiving the selected pair of signed town-event arguments */
-    /* 0x2FC */ unsigned char pad_2FC[0x10];
+    /* 0x2FC */ unsigned char pad_2FC[8];
+    /* 0x304 */ void (*callback_304)(int, int); /* receives a matched entry's value id and its selected value */
+    /* 0x308 */ unsigned char pad_308[4];
     /* 0x30C */ int (*callback_30C)(int); /* town_sd_sq_callagain_sub */
     /* 0x310 */ int (*callback_310)(int, int, int); /* tw_sd_sq_ld_call_sub */
     /* 0x314 */ unsigned char pad_314[0x1C];

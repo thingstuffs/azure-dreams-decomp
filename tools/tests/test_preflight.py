@@ -275,6 +275,48 @@ class StepTests(unittest.TestCase):
         self.assertEqual(receipt['steps'][-1]['status'], 'FAIL')
 
 
+class DebtScanRiseTests(unittest.TestCase):
+    """A per-file debt-scan rise passes only as an accepted row (class debt-scan:<kind>, exact counts) while that kind's
+    total over the changed files does not grow (land_make's own rule); such rows are not debt_check rises."""
+    def scratch(self):
+        s = Scratch()
+        s.commit({'tools/build/land_make.py': (ROOT/'tools/build/land_make.py').read_text(),
+                  'include/a.h': 'extern volatile int x;\nextern volatile int y;\n', 'include/b.h': 'extern int z;\n'})
+        s.base = git(s.root, 'rev-parse', 'HEAD').strip()
+        return s
+
+    def rows(self, s, *rows):
+        path = s.root.parent/(s.root.name + '_rises.tsv')
+        path.write_text('file\tfunction\tclass\tbefore\tafter\treason\n' + ''.join(
+            '%s\t<file>\t%s\t%d\t%d\twhy\n' % r for r in rows))
+        self.addCleanup(path.unlink)
+        return str(path)
+
+    def test_a_moved_declaration_needs_its_row(self):
+        s = self.scratch()
+        s.commit({'include/a.h': '', 'include/b.h': 'extern volatile int x;\n'})
+        with self.assertRaisesRegex(P.StepFailure, 'new debt in changed C .1.: include/b.h volatile 0 -> 1$'):
+            s.preflight().step_debt_scan()
+        rises = self.rows(s, ('include/b.h', 'debt-scan:volatile', 0, 1))
+        self.assertIn('1 accepted per-file rise', s.preflight(accept_rises=rises).step_debt_scan())
+        self.assertEqual(P.read_rises(rises), set())
+        self.assertEqual(P.read_rises(rises, scan=True), {('include/b.h', 'volatile', 0, 1)})
+
+    def test_a_row_does_not_pass_a_growing_total(self):
+        s = self.scratch()
+        s.commit({'include/b.h': 'extern volatile int x2;\n'})
+        rises = self.rows(s, ('include/b.h', 'debt-scan:volatile', 0, 1))
+        with self.assertRaisesRegex(P.StepFailure, r'include/b.h volatile 0 -> 1 \(total over the changed files 0 -> 1\)'):
+            s.preflight(accept_rises=rises).step_debt_scan()
+
+    def test_a_row_with_other_counts_does_not_pass(self):
+        s = self.scratch()
+        s.commit({'include/a.h': '', 'include/b.h': 'extern volatile int x;\n'})
+        rises = self.rows(s, ('include/b.h', 'debt-scan:volatile', 0, 2))
+        with self.assertRaisesRegex(P.StepFailure, 'include/b.h volatile 0 -> 1$'):
+            s.preflight(accept_rises=rises).step_debt_scan()
+
+
 class ExactMoveTests(unittest.TestCase):
     """LL8: debt-scan and debt follow exact moves only (tools/lint/exact_moves.py); anything else stays strict."""
     GOTO = 'void f(void) {\n    goto done;\ndone:\n    return;\n}\n'

@@ -4,7 +4,7 @@
 #include "town/player/fallback_handler_position_g00541.h"
 
 /* Tests whether the offset box overlaps the active collision box on all three axes. */
-s32 test_three_axis_box_overlap(struct S_800A2A18_1 *box, ObjectPosition *offset) {
+s32 test_three_axis_box_overlap(struct TownOverlapBox *box, ObjectPosition *offset) {
     s32 other_z;
     s32 box_z;
     s32 other_x;
