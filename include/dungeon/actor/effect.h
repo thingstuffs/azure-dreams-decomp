@@ -167,4 +167,29 @@ extern SpriteSourceEntry source_linked_fading_effect_sprite_sources[];
 
 ObjectNodeHeader *create_timed_effect_at_tile(s32 tile_x, s32 tile_y, s32 z, DungeonItemEntry *init_data);
 
+typedef struct BouncingItemBody {
+    u8 pad_00[0x98];
+    s32 item_descriptor;
+    u8 pad_9C[4];
+    u16 state;
+    u16 pad_a2;
+    u16 counter;
+    u16 remaining;
+} BouncingItemBody;
+
+void update_effect_bounce_and_fade(BouncingItemBody *effect, ObjectPosition *motion, SpriteFrameState *visual);
+
+typedef struct ThrownItemBody {
+    u8 pad0[0x98];
+    s32 item_descriptor;
+    u8 pad9C[4];
+    s16 remaining_steps;
+    u8 padA2[8];
+    s16 target_tile_x;
+    s16 target_tile_y;
+    s16 target_height;
+} ThrownItemBody;
+
+void update_floor_object_motion(ThrownItemBody *obj, ObjectPosition *pos, SpriteFrameState *target);
+
 #endif

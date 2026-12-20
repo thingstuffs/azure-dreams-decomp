@@ -3,6 +3,7 @@
 struct ActorRecord;
 
 #include "dungeon/effect/particle/vertex_transform.h"
+#include "shared/vec3s.h"
 #include "dungeon/monster/action_entries.h"
 #include "shared/dungeon_effect_status.h"
 #include "shared/sound_state.h"
@@ -70,14 +71,10 @@ typedef struct ArachneActionEffectBody {
     u16 facing;
     s16 ground_delta;
 } ArachneActionEffectBody;
-/* Body of a line-segment node of the wireframe sphere: its creator sets the two countdown halfwords and the
- * segment endpoints, the node update counts the first halfword down, and the draw callback reads the endpoints. */
-typedef struct ArachneVertex {
-    s16 x;
-    s16 y;
-    s16 z;
-} ArachneVertex;
+typedef Vec3s ArachneVertex;
 
+/* The creator sets the line segment endpoints and the two countdown halfwords.
+ * The node update counts the first halfword down and the draw callback reads both endpoints. */
 typedef struct ArachneLineSegmentBody {
     u8 pad_00[0x1A];
     u16 ticks;

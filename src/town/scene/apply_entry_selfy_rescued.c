@@ -1,12 +1,11 @@
 #include "town/scene.h"
+#include "town/scene/map_entry_responses.h"
 #include "town/player/script_flags.h"
 #include "town/scene/record_actions.h"
 #include "town/scene/event.h"
 #include "town/scene/flags.h"
 #include "town/scene/hooks/entry_buffer_data.h"
 #include "town/scene/hooks.h"
-
-extern void *select_response_checking_free_slots(SquareSceneEntry *, s32, s32);
 
 s32 apply_entry_selfi_rescued(TownObjectSet *entry, s32 entry_index) {
     if (get_script_flag_mask(5000) != 0) {

@@ -1,11 +1,10 @@
 #include "script_symbols.h"
+#include "town/scene/service.h"
 #include "common.h"
 #include "town/scene.h"
 #include "town/player/state.h"
 
-typedef struct {
-    s32 values[3];
-} ValueTable;
+typedef SceneCommandWords ValueTable;
 
 extern ValueTable scene_event_data;
 

@@ -3,6 +3,7 @@
 /* Prototypes of the functions defined in src/dungeon/item/effect/ (one true prototype each; maintained by tools/headers). */
 
 #include "common.h"
+#include "dungeon/monster/direction_offset.h"
 #include "shared/entity.h"
 
 struct SpriteFrameState;
@@ -109,4 +110,7 @@ void tick_height_restore_effect(HeightRestoreTask *task);
 void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPosition *position, struct SpriteFrameState *transform);
 
 extern u8 orbiting_particle_sprite_source[];
+
+extern DirectionOffsetTable resolved_item_direction_table;
+
 #endif

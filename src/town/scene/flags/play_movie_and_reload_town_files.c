@@ -8,7 +8,7 @@
 #include "town/scene/flags.h"
 
 #include "town/scene/resource_request_data.h"
-extern u32 D_800D1D54[2];
+#include "town/data.h"
 
 /* Sets the global flag, runs the setup sequence, and processes both global data blocks. */
 void play_movie_and_reload_town_files(void) {
@@ -20,5 +20,5 @@ void play_movie_and_reload_town_files(void) {
     play_movie_with_fixed_display_flag(0x13, 0xC6);
     SetDispMask(1);
     file_load_com(town_scene_resource_descriptor);
-    file_load_com(D_800D1D54);
+    file_load_com(town_map_kind_5_default_resource);
 }

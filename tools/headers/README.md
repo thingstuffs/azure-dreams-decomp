@@ -189,7 +189,7 @@ Every source batch still needs the complete build, native and debt proofs descri
 census (one owning header per source folder holds the one declaration of each
 routine and data name) from the live tree and applies them one name per
 commit. `worklist` writes the plan only (`worklist.tsv`, `disagree.tsv`,
-`sweep_claims.tsv`, `skipped_q02.tsv`); `apply --expect-head <commit>` commits
+`sweep_claims.tsv`, `skipped_code_addresses.tsv`); `apply --expect-head <commit>` commits
 the planned names; `prove --base <commit> --remote <dir>` runs the worker
 roundtrip through the `rcompare`/`rcheck` wrappers in `<dir>` (or
 `$AZURE_REMOTE_HELPERS`) and reverts every name whose commits touch a differing

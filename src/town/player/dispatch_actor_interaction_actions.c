@@ -32,7 +32,6 @@ void dispatch_actor_interaction_actions(TownPlayerRecord *actor, ObjectPosition 
     s16 height;
     s32 action_result;
     s32 interaction_result;
-    u8 *page_base;
     struct TownVec **height_data;
     GameWork *input_state = &g_game_work;
 
@@ -83,8 +82,9 @@ void dispatch_actor_interaction_actions(TownPlayerRecord *actor, ObjectPosition 
             init_movement_action(actor, record, sprite);
             return;
         }
-        page_base = (u8 *)(u32)(input_state->buttons & 0xF000);
-        if (page_base != 0) {
+
+        /* A held direction starts ordinary movement only when no interaction was selected. */
+        if (input_state->buttons & 0xF000) {
             initialize_motion_action(actor, record, sprite);
         }
     }

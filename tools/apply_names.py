@@ -175,6 +175,69 @@ def reword_evidence(symbol, text, scope=None, dry_run=False, out=print):
     out("written: config/names.tsv, one row's evidence column")
     return 0
 
+def key_legacy_scope(pair, dry_run=False, out=print, sweep=None):
+    """Write the scope cell of the one unscoped D_ data row OLD:NEW from its own verified placement, so a second
+    object at the same address in another image can get its own scoped row.  The location is derived, never given:
+    the row's evidence file must resolve the address to exactly one location (rename_precheck.CalleeSweep.expected,
+    the same rule --from-readers uses), and every C file that spells NEW must resolve to that location too.
+    0 written or unchanged, 2 refused."""
+    from name_scope import format_scope
+
+    def refuse(why):
+        out(f"refuse --key-legacy-scope {pair}: {why}")
+        return 2
+
+    if ":" not in pair:
+        return refuse("name the row as OLD:NEW")
+    old, new = pair.split(":", 1)
+    if not DATA_NAME.fullmatch(old):
+        return refuse("only D_<addr> data rows are keyed by this path")
+    lines = NAMES.read_text().splitlines(keepends=True)
+    hits = [(i, raw.rstrip("\n").split("\t")) for i, raw in enumerate(lines)
+            if raw.strip() and not raw.lstrip().startswith("#") and len(raw.split("\t")) >= 4
+            and raw.split("\t")[1].strip() == old]
+    mine = [(i, c) for i, c in hits if c[2].strip() == new]
+    if len(mine) != 1:
+        return refuse(f"{len(mine)} rows name {old} -> {new}")
+    index, cols = mine[0]
+    if len(cols) > 4 and cols[4].strip():
+        return refuse(f"the row already has the scope {cols[4].strip()}")
+    if cols[0].strip().lower() != "0x" + old[2:].lower():
+        return refuse("row address and symbol differ")
+    address = int(old[2:], 16)
+    if sweep is None:
+        from rename_precheck import CalleeSweep
+        sweep = CalleeSweep(ROOT)
+    expected = sweep.expected(address, old, "", cols[3], "", None)
+    if not expected:
+        return refuse("the row's evidence file does not resolve the address to one placement")
+    users = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "src").rglob("*.c")
+                   if re.search(r"\b" + re.escape(new) + r"\b", p.read_text(errors="replace")))
+    if not users:
+        return refuse(f"no C file spells {new}")
+    for rel in users:
+        actual = {loc for _, loc in sweep.targets(rel, address)}
+        if not actual or None in actual or not actual <= expected:
+            return refuse(f"{rel} does not resolve {old} to the row's placement")
+    scope = format_scope(expected)
+    out(f"row {index + 1}: {old} -> {new} scope {scope} ({len(users)} C file(s) agree)")
+    if dry_run:
+        out("dry run: nothing written")
+        return 0
+    expected_line = lines[index]
+
+    def replace(data):
+        current = data.decode().splitlines(keepends=True)
+        if index >= len(current) or current[index] != expected_line:
+            raise ValueError("config/names.tsv changed while keying; run again")
+        row = current[index].rstrip("\n").split("\t")[:4] + [scope]
+        current[index] = "\t".join(row) + ("\n" if current[index].endswith("\n") else "")
+        return "".join(current).encode()
+
+    atomic_io.update_bytes(NAMES, replace)
+    out("written: config/names.tsv, one row's scope cell")
+    return 0
+
 def load_tree():
     """{path: text} for every src/ file, and the set of identifiers the tree uses."""
     texts = {}
@@ -208,6 +271,7 @@ def main():
     ap.add_argument("--reword-evidence", metavar="SYMBOL", help="replace the evidence text of the one names.tsv row of SYMBOL (old symbol, new name, or OLD:NEW) with --evidence-file's text")
     ap.add_argument("--evidence-file", type=Path, help="with --reword-evidence, the new evidence text")
     ap.add_argument("--scope", help="with --reword-evidence, the row's scope cell (an address reused across images)")
+    ap.add_argument("--key-legacy-scope", metavar="OLD:NEW", help="write the scope cell of the one unscoped D_ data row OLD:NEW from its own verified placement (its evidence file and every C user must resolve to one location); then a second object at that address can get its own scoped row")
     ap.add_argument("tsv", nargs="?"); ap.add_argument("--limit", type=int); ap.add_argument("--only")
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--dry-run", action="store_true")
@@ -221,6 +285,7 @@ def main():
     ap.add_argument("--symbol-scope-map", type=Path, help="with --batch, JSON proposal symbol -> relative rewrite paths; new-name keys distinguish reused addresses (functions require explicit identities and deferred proof)")
     ap.add_argument("--scope-map", type=Path, help="explicit source/header scopes for deferred aliases; data keys may be new names")
     ap.add_argument("--reference-map", type=Path, help="explicit original-symbol reference sites for separately linked overlays")
+    ap.add_argument("--image-data-header", action="store_true", help="with --data --scope-map: declare each new name in the reader image's data header include/<image>/data.h and include it from the rewritten sources; a shared header keeps the address declaration other images use")
     ap.add_argument("--restored-uses", type=Path, help="check address spellings restored in the named source files")
     a = ap.parse_args()
     if a.apply and not (a.batch and a.defer_verification):
@@ -232,6 +297,10 @@ def main():
         if not (a.reword_evidence and a.evidence_file) or a.tsv or a.batch or a.data or a.comments_only:
             ap.error("--reword-evidence SYMBOL --evidence-file FILE [--scope SCOPE] [--dry-run] takes no proposal table")
         sys.exit(reword_evidence(a.reword_evidence, a.evidence_file.read_text(), a.scope, a.dry_run))
+    if a.key_legacy_scope:
+        if a.tsv or a.batch or a.data or a.comments_only or a.apply:
+            ap.error("--key-legacy-scope OLD:NEW [--dry-run] takes no proposal table")
+        sys.exit(key_legacy_scope(a.key_legacy_scope, a.dry_run))
     if not a.tsv:
         ap.error("the proposal table (tsv) is required")
     if a.comments_only:
@@ -241,6 +310,8 @@ def main():
         return comments_main(a, ROOT)
     if a.scope_map and (not a.batch or not a.defer_verification or (not a.data and not a.identity_map)):
         ap.error("--scope-map requires --batch --defer-verification (functions also require --identity-map) and independent complete-TU proof")
+    if a.image_data_header and not (a.data and a.batch and (a.scope_map or a.symbol_scope_map)):
+        ap.error("--image-data-header requires a --data --batch with a scope map")
     if a.scope_map and a.symbol_scope_map:
         ap.error("choose one scope map")
     if a.reference_map and (not a.batch or a.data):

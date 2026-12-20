@@ -23,12 +23,12 @@ void update_map_cursor_from_input(void) {
     s32 masked_buttons;
 
     if (input_flags < 0) {
-        D_800D185C += 0x20;
+        town_map_cursor_secondary_index += 0x20;
     }
     if (input_flags & 0x20000000) {
-        D_800D185C++;
+        town_map_cursor_secondary_index++;
     }
-    D_800D185C %= 33;
+    town_map_cursor_secondary_index %= 33;
     if (input_flags & 0x40000000) {
         town_map_cursor_building_index += 0x42;
     }

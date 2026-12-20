@@ -11,13 +11,13 @@ void set_linked_data_pointers_variant_1(TownObjectRecord *record, ObjectPosition
 
 /* Set both object references to D_800D58F4. */
 void set_linked_data_pointers_variant_2(TownObjectRecord *object) {
-    *object->animation_tables.as_pps32 = D_800D58F4;
-    object->descriptor->entries[1] = D_800D58F4;
+    *object->animation_tables.as_pps32 = person_linked_variant_animation_entries;
+    object->descriptor->entries[1] = person_linked_variant_animation_entries;
 }
 
 /* Sets the object's linked data pointer to D_800D5930. */
 void set_linked_data_field_pointer(TownObjectRecord *object) {
-    object->descriptor->entries[1] = D_800D5930;
+    object->descriptor->entries[1] = person_linked_field_descriptor_entries;
 }
 
 /* Check whether both actor data references match owner_followed_heading_entries. */

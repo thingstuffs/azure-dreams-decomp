@@ -1,12 +1,9 @@
 #ifndef TOWN_SCENE_FLAG_LIST_H
 #define TOWN_SCENE_FLAG_LIST_H
 
-#include "common.h"
+#include "town/data.h"
 
-typedef struct SceneFlagListLink {
-    u16 first;
-    u16 next;
-} SceneFlagListLink;
+typedef DevkitShopFlagLink SceneFlagListLink;
 
 extern SceneFlagListLink D_00000F28[];
 

@@ -3,6 +3,7 @@
  */
 #include "town/scene/history.h"
 #include "engine/item.h"
+#include "town/data.h"
 
 /* Advance the group counter and prepend the entry to its twelve-entry history. */
 void prepend_entry_to_group_history(s32 entry_index, s32 lookup_arg1, s32 lookup_arg2, s32 lookup_arg3) {
@@ -68,8 +69,8 @@ void *get_indexed_vertex_and_trace(s32 group, s32 n, s32 lookup_variant) {
     lookup_flag = group_history_slots[group][lookup_variant].flag;
     head = town_scene_root->town_state->headIndices[group];
     ptr = group_history_slots[group][lookup_variant].entries;
-    town_scene_root->services->callback_168(D_8001916C, D_80019178, n);
-    town_scene_root->services->callback_168(D_8001916C, &history_head_label, head);
+    town_scene_root->services->callback_168(history_trace_format, history_vertex_index_label, n);
+    town_scene_root->services->callback_168(history_trace_format, &history_head_label, head);
     delta = n - head;
     if (lookup_flag != 0) {
         if (delta >= 0) {
@@ -79,8 +80,8 @@ void *get_indexed_vertex_and_trace(s32 group, s32 n, s32 lookup_variant) {
             n = head - n - 1;
         }
     }
-    town_scene_root->services->callback_168(D_8001916C, D_80019178, n);
-    town_scene_root->services->callback_168(D_8001916C, history_vertex_x_label, ptr[n].vx);
-    town_scene_root->services->callback_168(D_8001916C, D_80019190, ptr[n].vy);
+    town_scene_root->services->callback_168(history_trace_format, history_vertex_index_label, n);
+    town_scene_root->services->callback_168(history_trace_format, history_vertex_x_label, ptr[n].vx);
+    town_scene_root->services->callback_168(history_trace_format, history_vertex_y_label, ptr[n].vy);
     return &ptr[n];
 }

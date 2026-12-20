@@ -8,7 +8,8 @@ live tree with the existing planner (tools/typing/declaration_worklist.py, decla
   worklist  writes out/worklist.tsv (one row per name: owning folder, home header, every declaration to delete,
             every file to edit, in-folder or cross-folder, plan or hold with the reason), out/disagree.tsv (rows
             whose declarations disagree in type: not homing, never touched), out/sweep_claims.tsv (file, name,
-            class) and out/skipped_q02.tsv (names that are code addresses or interior aliases: the Q02 sweep's).
+            class) and out/skipped_code_addresses.tsv (names that are code addresses or interior aliases: left to
+            the code-address sweep).
   apply     commits the planned names of the window, ONE COMMIT PER NAME, cumulatively rendered from the planned
             tree (a later name that relies on an include an earlier name added is recorded as its dependant in
             out/commits.tsv).  Refuses to start unless HEAD is --expect-head and src/ include/ are clean.
@@ -51,7 +52,7 @@ HOMING = ('local_redeclaration', 'declared_in_several_headers', 'definition_does
           'unprototyped_declaration', 'no_header_prototype', 'declared_outside_header')
 DISAGREE = ('several_signatures', 'declared_with_several_types')
 FROZEN_DIRS = ('include/modules/', 'include/sdk/', 'include/shared/', 'include/records/')
-Q02_REASONS = ('address binds a C routine', 'import has a separate C entry')
+CODE_ADDRESS_REASONS = ('address binds a C routine', 'import has a separate C entry')
 ADDRESS_FILE = re.compile(r'(^|/)(func|D)_[0-9A-Fa-f]{8}[^/]*\.[ch]$')
 # the worker wrappers (rcompare, rcheck) live outside the tree: --remote DIR or $AZURE_REMOTE_HELPERS
 REMOTE_ENV = 'AZURE_REMOTE_HELPERS'
@@ -436,8 +437,8 @@ def build_worklist(root, census, globs, exclude, codemap, layout, tag_blind=True
             detail = planner.protected_detail(name, clause)
             kind = sorted({d.split()[0] for d in detail}) or ['other']
             r['reason'] = 'protected anchor: %s (%s)' % ('+'.join(kind), ' '.join(detail[:4]))
-        if r['status'] == 'hold' and verdict['reason'] in Q02_REASONS:
-            r['status'] = 'skip_q02'
+        if r['status'] == 'hold' and verdict['reason'] in CODE_ADDRESS_REASONS:
+            r['status'] = 'skip_code_address'
         if r['status'] == 'plan':
             deletes, adds, touched = planner.edits_of(name)
         else:
@@ -459,7 +460,7 @@ def build_worklist(root, census, globs, exclude, codemap, layout, tag_blind=True
         if r['status'] == 'plan' and not window_match(globs, r['folder']):
             r['status'] = 'outside_window'
         if r['status'] == 'plan' and r['scope'] == 'in-folder' and not in_folder_too:
-            r['status'], r['reason'] = 'plan_in_folder', "the folder lane's (--in-folder-too to apply)"
+            r['status'], r['reason'] = 'plan_in_folder', "left to the folder's owner (--in-folder-too to apply)"
         out.append(r)
     return out, disagree, planner
 
@@ -495,9 +496,9 @@ def write_outputs(out_dir, rows, disagree):
             for p in r['touched']:
                 claims.append(dict(file=p, name=r['name'], **{'class': r['hclass']}))
     write_tsv(out_dir / 'sweep_claims.tsv', ('file', 'name', 'class'), claims)
-    write_tsv(out_dir / 'skipped_q02.tsv', ('name', 'clause', 'class', 'reason', 'touched'),
+    write_tsv(out_dir / 'skipped_code_addresses.tsv', ('name', 'clause', 'class', 'reason', 'touched'),
               [dict(name=r['name'], clause=r['clause'], **{'class': r['hclass']}, reason=r['reason'],
-                    touched=' '.join(r['touched'])) for r in rows if r.get('status') == 'skip_q02'])
+                    touched=' '.join(r['touched'])) for r in rows if r.get('status') == 'skip_code_address'])
     counts = collections.Counter((r.get('status'), r.get('scope', '')) for r in rows)
     return counts, len(dis)
 
@@ -857,7 +858,7 @@ def main(argv=None):
         p.add_argument('--names', nargs='*', default=[], help='apply only these planned names (e.g. rows a settled '
                                                                'signature unblocked)')
         p.add_argument('--in-folder-too', action='store_true',
-                       help='also apply rows whose every edit is inside the owning folder (default: the lanes\')')
+                       help='also apply rows whose every edit is inside the owning folder (default: left to the folder\'s owner)')
         p.add_argument('--strict-tags', action='store_true',
                        help="the planner's own key (`struct X *` differs from `X *`); default: tag-blind")
         p.add_argument('--renamed-table', help='extra table of old paths and layout row ids (columns file, '

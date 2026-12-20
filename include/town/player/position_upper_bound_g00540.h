@@ -21,7 +21,7 @@ s16 max_position_minus_z(LocalVec *context, TownProbeSample *offsets, s32 count)
 s16 query_offset_position_minus_z(LocalVec *position, TownProbeSample *offsets, s32 offset_index);
 extern TownProbeSample *town_upper_bound_probe_samples_pointer;
 
-extern s8 D_800CFCE8;
+extern s8 player_z_sync_flag;
 
 extern s32 position_upper_bound_z_offset;
 

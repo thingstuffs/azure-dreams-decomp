@@ -18,7 +18,7 @@ void apply_conditional_target_effect(ActorRecord *target, s32 packedValue, Actor
          * try_apply_confusion_status uses the nonnegative success test.
          */
         if ((set_or_clear_actor_status_slot(target, 0x17, lowByteQuarter + 2) << 16) != 0) {
-            adjust_source_value_and_finalize(target, D_800E1D28);
+            adjust_source_value_and_finalize(target, conditional_status_message);
         }
     }
 }

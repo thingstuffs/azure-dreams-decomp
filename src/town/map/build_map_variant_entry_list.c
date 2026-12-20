@@ -6,7 +6,6 @@
 #include "town/map/map_cursor_input_g00641.h"
 #include "town/map/event_entry_data.h"
 
-extern u32 D_800D1D54[2];
 /* Builds a null-terminated entry list for the current map kind and variant. */
 void build_map_variant_entry_list(void) {
     s32 count;
@@ -27,7 +26,7 @@ void build_map_variant_entry_list(void) {
     switch (map_records[town_map_selection_state[6]].entry_kind) {
     case 5:
         switch ((GAME_STATE->map_variant)) {
-        default: town_map_entry_list[count++] = D_800D1D54; break;
+        default: town_map_entry_list[count++] = town_map_kind_5_default_resource; break;
         case 0xB: town_map_entry_list[count++] = D_800D1D5C; break;
         case 0xC: town_map_entry_list[count++] = D_800D1D64; break;
         case 0xD: town_map_entry_list[count++] = D_800D1D6C; break;

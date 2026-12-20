@@ -2558,7 +2558,7 @@ void advance_snowman_cd_image_sequence(ActorRecord *transition, ObjectPosition *
         }
         node->update_callback = restore_snowman_scene_tint;
         register_node(node, project_snowman_sprite_chain);
-        /* BYTES: This action stores and reloads the tint-restoration effect node as one word. */
+        /* BYTES: A pointer-sized copy changes the single word store across the two action fields (bytes-20261220-643). */
         *(ObjectNodeHeader **)&transition->unk_A8 = node;
         node->position->x.v = position->x.v;
         node->position->y.v = position->y.v;
@@ -2592,7 +2592,7 @@ void advance_snowman_cd_image_sequence(ActorRecord *transition, ObjectPosition *
                 update_count++;
             } while (update_count < 8);
         }
-        /* BYTES: This action stores and reloads the tint-restoration effect node as one word. */
+        /* BYTES: A pointer-sized copy changes the single word load across the two action fields (bytes-20261220-644). */
         node = *(ObjectNodeHeader **)&transition->unk_A8;
         effect_sprite = node->sprite;
         if (effect_sprite->flags & 0xE000) {

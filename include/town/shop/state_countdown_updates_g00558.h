@@ -10,7 +10,7 @@
 
 
 extern s32 find_nearest_unflagged_record_result(s32 record_set, ObjectPosition *target);
-extern u8 D_80100B3B;
+extern u8 shop_kind_19_target_entry;
 
 
 /* Functions defined in this translation unit. */

@@ -15,5 +15,5 @@ void update_sbs48_pad15_flag(void) {
     } else {
         clear_script_flag_bit(F_sbs48_pad15);
     }
-    D_80017A98 = &sbs48_pad15_next_data;
+    sbs48_active_object_sets = &sbs48_pad15_next_data;
 }

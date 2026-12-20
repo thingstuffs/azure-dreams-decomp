@@ -5,7 +5,7 @@
 #include "common.h"
 
 extern ScenePositionEntry library_entry_fallback_response_entries[];
-extern s32 *D_80018E50;
+extern s32 *library_active_object_sets;
 
 extern ScenePositionEntry library_mia_bikou_position_entries;
 extern ScenePositionEntry library_active_entry_response_entries[];

@@ -8,7 +8,7 @@
 
 /* Resets the town buffer and updates callback-dependent and default flags. */
 void reset_buffer_and_event_flags(void) {
-    D_80019118 = D_80018AF8;
+    event_cycle_active_object_sets = D_80018AF8;
     town_event_cycle_index = 0;
 
     if (town_scene_root->services->rand_sn(4) != 0) {

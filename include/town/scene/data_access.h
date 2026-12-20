@@ -48,8 +48,8 @@ extern s32 D_8001B324;
 extern s32 D_8001B328;
 extern s32 D_8001C328;
 extern s32 D_8001C7C4;
-extern s32 D_8001E960;
-extern s32 D_8001E964;
+extern s32 scene_handler_e_value;
+extern s32 scene_rescan_d_requested;
 extern u8 monster_hut_entry_default_table[];
 extern void *monster_hut_entry_table_pointer;
 #endif

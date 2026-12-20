@@ -153,7 +153,6 @@ typedef struct TownSelectionBuffer {
     TownCdHeaderEntry headers[8];
 } TownSelectionBuffer;
 
-extern TownSelectionBuffer D_80016F88;
 extern u8 D_8001DCD0;
 extern u8 D_80527250[];
 extern u8 D_80527D5C[];

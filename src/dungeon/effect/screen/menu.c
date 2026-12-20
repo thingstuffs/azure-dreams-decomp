@@ -1,4 +1,6 @@
 #include "dungeon/effect/shaded_quad_scratch.h"
+#include "dungeon/effect/mesh.h"
+#include "shared/vec3s.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/effect/screen/actor_linked_particle.h"
 #include "dungeon/effect/screen.h"
@@ -37,10 +39,7 @@ struct ObjectPosition;
 
 extern void SetDrawArea(void *, void *);
 extern void AddPrim(void *, void *, ...);
-typedef struct Position {
-    u16 x;
-    s16 y;
-} Position;
+typedef StripScreenPoint Position;
 
 /* Draw at the rectangle center and optionally emit a filled rectangle. */
 void draw_textured_ellipse(void *draw_value, GpuRect *rect, u16 fill_rect, u16 draw_mode) {
@@ -116,7 +115,7 @@ extern s32 rcos(s32, ...);
 extern void AddPrim(void *, void *, ...);
 extern void SetPolyGT4(u8 *);
 /* Emit textured ellipse segments around the given position. */
-void draw_textured_ellipse_segments(Position *position, DungeonParameters *parameters, s32 draw_order, s32 blend_mode)
+void draw_textured_ellipse_segments(struct StripScreenPoint *position, DungeonParameters *parameters, s32 draw_order, s32 blend_mode)
 {
     EllipseWork *scratchpad;
     u8 *cursor;
@@ -242,14 +241,9 @@ draw_ellipse_segment:
 #include "shared/dungeon_moving_views.h"
 
 
-typedef struct ShortVec {
-    s16 x;
-    s16 y;
-    s16 z;
-} ShortVec;
-
 #include "dungeon/player/actor_sprite_sources.h"
 
+typedef Vec3s ShortVec;
 extern void *resolve_record_orientation_or_fallback(void *, void *, ShortVec *, s16);
 
 
@@ -2005,8 +1999,6 @@ void update_pulsing_color_fade(void *effect_data, register S_800BB14C *effect, S
 extern void AddPrim(void *, void *, ...);
 extern void SetDrawArea(void *, void *);
 extern void SetPriority(void *, s32, s32);
-struct Position;
-struct Position;
 
 /* Queues a line or filled rectangle with optional content and drawing state commands. */
 void draw_sprite_or_fill_rect(s32 *line_start, s32 *line_end, GpuRect *rect, s16 fill, void *content_id)

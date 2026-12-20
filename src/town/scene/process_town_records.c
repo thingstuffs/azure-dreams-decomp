@@ -5,7 +5,7 @@
 
 static inline const TownFlagDependency *flag_dependency_at(u32 address, s32 index)
 {
-    /* BYTES: Scaling the index before adding the image address preserves addu operand order. */
+    /* BYTES: Indexing a typed dependency table changes the address calculation (bytes-20261220-657). */
     return (const TownFlagDependency *)(index * sizeof(TownFlagDependency) + (unsigned long)address);
 }
 

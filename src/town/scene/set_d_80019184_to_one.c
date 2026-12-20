@@ -1,5 +1,5 @@
 #include "common.h"
+#include "town/data.h"
 
-extern s32 D_80019184[];
 /* Sets D_80019184 to one. */
-void set_d_80019184_to_one(void) { D_80019184[0] = 1; }
+void set_d_80019184_to_one(void) { scene_choice_rescan_requested[0] = 1; }

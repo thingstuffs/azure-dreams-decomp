@@ -368,8 +368,8 @@ s32 draw_layered_vertical_sprite_chain(StagedColorFlashBody *first_node)
     GpuContext *alloc_ctx_2;
     GpuContext *ot_entry;
     POLY_FT4 *prim;
-    ProjectedXY *screen_base;
-    ProjectedXY *screen_pos;
+    SignedPair16 *screen_base;
+    SignedPair16 *screen_pos;
     /* The projection scratch address and the height reuse one register. */
     register void *scratch_or_height;
     s32 index_or_jitter;

@@ -375,7 +375,6 @@ s32 draw_fading_linked_quads(ViperTrailBody *item);
 
 void create_source_positioned_object(ObjectPosition *source_pos, s16 initial_value);
 
-void scatter_landing_sparks_on_grid(struct ObjectNodeHeader *source);
 
 /* Body of the coloured particle emitter the colored-effect creators make (each image's copy of the creator stores
  * the node it follows, the colour and the lifetime): the callbacks increment age and decrement lifetime. */
@@ -430,5 +429,7 @@ void create_rotating_clipped_sprite(u32 *source_pos, s16 variant);
 void create_targeted_ribbon_trail(ActorRecord *source, ObjectPosition *origin, SpriteFrameState *unused, ObjectPosition *target, s32 input_color_mode);
 void advance_rising_quad_countdown(RisingPointEffectBody *state, ObjectPosition *position);
 s32 project_scaled_colored_point(RisingPointEffectBody *record, ObjectPosition *position);
+
+void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *motion, SpriteFrameState *sprite);
 
 #endif

@@ -31,7 +31,7 @@ void create_collection_center_group(void)
     s32 unit_scale;
 
     game = 0;
-    /* BYTES: sched1/sched2 region barrier or tie: unwrap reorders independent insns (no memory dependence) (ledger/onetrip_loadbearing.jsonl: town/func_8080E59C). */
+    /* BYTES: Removing the one-trip loop reschedules the rectangle copy (bytes-20261220-652). */
     do {
         upload_rect = collection_center_upload_rectangles[0];
     } while (0);

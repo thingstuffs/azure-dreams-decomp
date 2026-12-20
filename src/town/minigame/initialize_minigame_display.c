@@ -12,7 +12,7 @@
 
 
 /* Initializes display resources and creates rectangle and image objects. */
-void initialize_minigame_display(void *context)
+void initialize_minigame_display(SpritePartTexture *glyphs)
 {
     TownBannerPositions setup_words;
     ObjectNodeHeader *rect_obj;
@@ -23,7 +23,7 @@ void initialize_minigame_display(void *context)
 
     setup_words = minigame_banner_entry_positions;
     create_positioned_callback_object(&setup_words.text, D_800223D8,
-                  decode_fullwidth_text(context, minigame_display_banner_message_address, 0));
+                  decode_fullwidth_text(glyphs, minigame_display_banner_message_address, 0));
     create_positioned_callback_object(&setup_words.sprite, D_800223D8, banner_sprite_commands);
 
     rect_obj = allocate_flagged_object_node(1);

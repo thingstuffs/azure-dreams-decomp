@@ -18,7 +18,7 @@ void advance_timed_script_controller(TownPlayerRecord *record, ObjectPosition *c
         if ((countdown << 0x10) > 0) {
             return;
         }
-        if (record->direction_frames == D_800CFFF0) {
+        if (record->direction_frames == flagged_action_direction_frames) {
             init_flagged_entity_action(record, call_arg_1, call_arg_2);
             return;
         }

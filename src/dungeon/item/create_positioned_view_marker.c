@@ -1,4 +1,5 @@
 #include "dungeon/effect/shaded_quad_scratch.h"
+#include "shared/vec3s.h"
 #include "slus/stream_cue.h"
 #include "sdk/libgpu_packets.h"
 #include "sdk/libgpu_types.h"
@@ -850,20 +851,11 @@ void create_converging_color_particle(ObjectNodeHeader *spawn_arg, ObjectPositio
 #include "dungeon/item/converging_color_particle.h"
 #include "shared/object_flags.h"
 
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-} Offset3;
-
-
-
-
 /* Position the effect and fade its selected color channels in, then out. */
 void update_owner_attached_color_effect(OwnerAttachedColorBody *effect, ObjectPosition *position, SpriteFrameState *tint)
 {
     ObjectNodeHeader *effect_base;
-    Offset3 offset;
+    Vec3s offset;
     ObjectPosition *source_pos;
     s32 intensity;
     u16 source_x;

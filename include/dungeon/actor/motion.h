@@ -6,6 +6,7 @@ struct ObjectPosition;
 struct SpriteFrameState;
 
 #include "common.h"
+#include "shared/dungeon_trail_views.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
@@ -63,14 +64,13 @@ typedef union TrailCoord {
     struct { u16 fraction; TrailHalf whole; } parts;
 } TrailCoord;
 typedef struct TrailVector { TrailCoord x, y, z; } TrailVector;
-typedef struct TrailPoint { u16 x, y, z, pad; } TrailPoint;
 typedef struct ActorTrailWork {
     /* 0x00 */ TrailVector *target;
     /* 0x04 */ ActorRecord *owner;
     /* 0x08 */ ObjectNodeHeader *follow;
     /* 0x0C */ TrailVector position;
     /* 0x18 */ TrailVector previous;
-    /* 0x24 */ TrailPoint history[8];
+    /* 0x24 */ DungeonVertex history[8];
     /* 0x64 */ TrailHalf state, timer;
     /* 0x68 */ u16 ticks;
     /* 0x6A */ TrailHalf brightness;

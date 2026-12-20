@@ -1,5 +1,5 @@
 #include "common.h"
 #include "town.h"
+#include "town/data.h"
 
-extern s32 D_800190E0;
-void set_scene_entry_flag_r(void) { D_800190E0 = 1; }
+void set_scene_entry_flag_r(void) { scene_entry_r_rescan_requested = 1; }

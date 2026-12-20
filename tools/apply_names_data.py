@@ -5,6 +5,7 @@ allocated object identity, row measurements and final image/window gates.
 Staging never claims exactness and never supplies fabricated verifier results.
 """
 import csv
+from difflib import SequenceMatcher
 import hashlib
 import json
 from pathlib import Path
@@ -70,9 +71,16 @@ def inline_plan(root, texts, changed, pattern, mapping, file_rules=None, path_ma
         old, new = sources[name]
         if name not in offsets:
             a, b = line_offsets(old), line_offsets(new)
-            if len(a) != len(b):
-                raise ValueError('inline rewrite changed line count: ' + name)
-            offsets[name] = dict(zip(a, b))
+            if len(a) == len(b):
+                offsets[name] = dict(zip(a, b))
+            else:
+                # Lines added or removed outside the reviewed fragments (an include line): only the boundaries
+                # of unchanged lines map, so a fragment boundary inside an edit stays unmapped and refuses.
+                offsets[name] = {}
+                for tag, i1, i2, j1, j2 in SequenceMatcher(None, old.splitlines(keepends=True),
+                                                           new.splitlines(keepends=True), autojunk=False).get_opcodes():
+                    if tag == 'equal':
+                        offsets[name].update(zip(a[i1:i2 + 1], b[j1:j2 + 1]))
         start, end = rec['offset'], rec['offset'] + rec['inlined_bytes']
         if start not in offsets[name] or end not in offsets[name] or end > len(old):
             raise ValueError('stale inline line boundary: ' + rec['member_id'])
@@ -185,6 +193,32 @@ def reader_body(scan, function):
     return item.decls[0], scan.masked[start:end]
 
 
+def reader_table(scan, name):
+    """A file-scope data definition whose initializer cites the object: the reader of an object that only
+    appears in placed tables (its pointer is stored in a table entry, and a consumer reads it from there).
+    Returns the masked initializer text, or None when the file has no such definition of that name."""
+    matches = [item for item in scan.items if item.kind == 'decl' and 'extern' not in item.storage
+               and len(item.decls) == 1 and not item.decls[0].is_function and item.decls[0].name == name]
+    if not matches:
+        return None
+    if len(matches) != 1 or matches[0].cond_depth:
+        raise ValueError('need one unconditional reader definition: ' + name)
+    item = matches[0]
+    if any(item.start <= directive.start < item.end for directive in scan.directives):
+        raise ValueError('reader contains preprocessor directives: ' + name)
+    text = scan.masked[item.start:item.end]
+    if '=' not in text:
+        raise ValueError('reader table has no initializer: ' + name)
+    return text[text.index('=') + 1:]
+
+
+def table_uses_object(initializer, symbol):
+    """An initializer credits the global only as a value, never as a designator or member name."""
+    if symbol not in identifiers(initializer):
+        return False
+    return not re.search(r'(?:\.|->)\s*' + re.escape(symbol) + r'\b', initializer)
+
+
 def check_slot_fields(scan):
     """Check the formal positions against the stores before naming any caller's tables."""
     decl, body = reader_body(scan, SLOT_REGISTER)
@@ -267,8 +301,14 @@ def reader_proposals(path, root, texts, configured, sweep, scopes=None):
             source, function = row['source'], row['function']
             if not re.fullmatch(r'D_[0-9A-Fa-f]{8}', old) or '#' in evidence or not evidence.strip():
                 raise ValueError('invalid reader symbol or evidence: ' + old)
-            decl, body = reader_body(scan(source), function)
+            table = None
+            if not any(item.kind == 'def' and item.decls[0].name == function for item in scan(source).items):
+                table = reader_table(scan(source), function)
+            if table is None:
+                decl, body = reader_body(scan(source), function)
             stem = row.get('slot_stem')
+            if stem and table is not None:
+                raise ValueError('slot roles need a registering function: ' + old)
             if stem:
                 if new:
                     raise ValueError('choose a stem or a name: ' + old)
@@ -285,7 +325,7 @@ def reader_proposals(path, root, texts, configured, sweep, scopes=None):
             if paths is not None and source not in paths:
                 raise ValueError('rewrite scope omits the cited reader: ' + source)
             current = new if (old, new) in configured else old
-            if not reader_uses_object(decl, body, current):
+            if not (table_uses_object(table, current) if table is not None else reader_uses_object(decl, body, current)):
                 raise ValueError('cited reader does not use ' + current + ': ' + function)
             evidence = f'{source}: {function} {evidence}'
             addr = '0x' + old[2:]
@@ -393,6 +433,99 @@ def decoded_binding_plan(root, texts, changed, per_path, mapping):
     return metadata
 
 
+SINGLE_DECLARATION = r'^[ \t]*extern\b[^;{{}}()=#,]*?\b{name}\b(?:[ \t]*\[[^\]\n]*\])*[ \t]*;[ \t]*\n'
+INCLUDE_LINE = re.compile(r'^[ \t]*#[ \t]*include[ \t]*"([^"\n]+)"', re.M)
+
+
+def single_declarations(text, name):
+    """Top-level single-declarator `extern` lines of one name (comments and strings masked)."""
+    masked = NONCODE.sub(lambda hit: re.sub(r'[^\n]', ' ', hit[0]), text)
+    pattern = re.compile(SINGLE_DECLARATION.format(name=re.escape(name)), re.M)
+    return [text[m.start():m.end()] for m in pattern.finditer(masked)]
+
+
+def declaration_view(line):
+    view = re.sub(r'\s+', ' ', line).strip()
+    return re.sub(r'\[\s*\]', '[]', view)
+
+
+def include_closure(root, texts, path):
+    """The source and every header it reaches by quoted include (project include/ and its own folder)."""
+    seen, todo = [], [path]
+    while todo:
+        cur = todo.pop()
+        if cur in seen or cur not in texts:
+            continue
+        seen.append(cur)
+        for name in INCLUDE_LINE.findall(texts[cur]):
+            for base in (root / 'include', cur.parent):
+                if (base / name) in texts:
+                    todo.append(base / name)
+                    break
+    return seen
+
+
+def declare_in_image_headers(root, texts, changed, per_path):
+    """--image-data-header: a scoped data rename whose address spelling is declared in a header shared with
+    images that place another object there.  The shared header keeps its address declaration while any source
+    still spells the address (it is removed with the last use); the new name is declared once in the reader image's data header include/<image>/data.h, with the view of
+    the old declaration the reader sees (exactly one), and each rewritten source includes that header (a local
+    declaration of the new name is removed).  Type visibility is left to the mandatory complete-TU proof."""
+    headers = {}
+    for path in sorted(changed):
+        parts = path.relative_to(root).parts
+        if path.suffix != '.c' or parts[0] != 'src' or len(parts) < 3:
+            raise ValueError('--image-data-header rewrites sources under src/<image>/ only, not '
+                             + path.relative_to(root).as_posix())
+        header = root / 'include' / parts[1] / 'data.h'
+        if header not in texts:
+            raise ValueError(f'no image data header include/{parts[1]}/data.h: follow the project convention before creating one')
+        text = changed[path]
+        visible = include_closure(root, texts, path)
+        for old, new in sorted(per_path.get(path, {}).items()):
+            if not re.search(r'\b' + re.escape(new) + r'\b', text):
+                continue
+            views = {declaration_view(line) for p in visible for line in single_declarations(texts[p], old)}
+            if len(views) != 1:
+                raise ValueError(f'{path.relative_to(root).as_posix()}: {len(views)} visible declaration views of {old}; '
+                                 'the image data header needs exactly one')
+            view = re.sub(r'\b' + re.escape(old) + r'\b', new, views.pop())
+            if headers.setdefault(header, {}).setdefault(new, view) != view:
+                raise ValueError(f'{new}: readers see different declarations')
+            for line in single_declarations(text, new):
+                text = text.replace(line, '', 1)
+        include = f'#include "{parts[1]}/data.h"'
+        if f'{parts[1]}/data.h' not in INCLUDE_LINE.findall(text):
+            last = list(re.finditer(r'^[ \t]*#[ \t]*include[^\n]*\n', text, re.M))
+            if not last:
+                raise ValueError(path.relative_to(root).as_posix() + ': no include to place the image data header after')
+            text = text[:last[-1].end()] + include + '\n' + text[last[-1].end():]
+        changed[path] = text
+    # An address declaration that no source uses any more leaves the headers with the last use.
+    for old in sorted({old for local in per_path.values() for old in local}):
+        word = re.compile(r'\b' + re.escape(old) + r'\b')
+
+        def undeclared(text):
+            for line in single_declarations(text, old):
+                text = text.replace(line, '', 1)
+            return text
+        current = {p: changed.get(p, text) for p, text in texts.items() if word.search(changed.get(p, text))}
+        if any(word.search(NONCODE.sub(' ', undeclared(text))) for text in current.values()):
+            continue
+        for p, text in current.items():
+            if p.suffix == '.h':
+                changed[p] = undeclared(text)
+    for header, views in headers.items():
+        text = changed.get(header, texts[header])
+        block = ''.join(views[new] + '\n' for new in sorted(views)
+                        if not re.search(r'\b' + re.escape(new) + r'\b', text))
+        end = text.rfind('\n#endif')
+        if end < 0:
+            raise ValueError(header.relative_to(root).as_posix() + ': no closing #endif')
+        changed[header] = text[:end].rstrip('\n') + '\n' + block + text[end:]
+    return changed
+
+
 def main(a, N):
     if not a.rewrite or not a.defer_verification:
         raise ValueError('data batches require --rewrite --defer-verification; this path stages only, and an independent complete-TU proof is mandatory')
@@ -457,6 +590,10 @@ def main(a, N):
             pat = re.compile(r'\b(?:' + '|'.join(map(re.escape, local)) + r')\b')
             changed[p] = rewrite(texts[p], pat, local)
     changed = {p: t for p, t in changed.items() if t != texts[p]}
+    if getattr(a, 'image_data_header', False):
+        if not scopes:
+            raise ValueError('--image-data-header requires a scope map that names the reader sources')
+        changed = declare_in_image_headers(root, texts, changed, per_path)
     from rename_precheck import validate_plan
     checked = [(*row, locations[row[2]]) for row in proposed] if locations else proposed
     validate_plan(root, checked, texts, changed, restored=getattr(a, 'restored_uses', None), sweep=sweep)

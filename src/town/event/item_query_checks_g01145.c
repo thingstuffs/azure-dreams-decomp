@@ -245,9 +245,11 @@ void *select_response_text(struct SceneCollider *source, TownObjectRecord *targe
                 u8 *text5;
                 void *data_base;
                 if (*(u16 *)&target->item_subtype == 0xB05) {
+                    /* BYTES: Copying the pointer to the named script changes the shared store (bytes-20261220-625-248, bytes-20261220-636-248). */
                     data_base = (void *)0x80100000;
                     text5 = D_8006C8F7;
                 } else {
+                    /* BYTES: Copying the pointer to the named script changes the shared store (bytes-20261220-625-251, bytes-20261220-636-251). */
                     data_base = (void *)0x80100000;
                     text5 = D_8006C982;
                 }

@@ -85,7 +85,7 @@ s8 *select_next_dialogue_line(void) {
                 if (state_one == 1) {
                     if (town_scene_root->services->callback_2D4(0) == state_five) {
                         if (count_listed_enabled_records() >= 3) {
-                            return D_80016D77;
+                            return home_multi_entry_response;
                         }
                         if (count_listed_enabled_records() == state_one) {
                             TownEventState *phase;

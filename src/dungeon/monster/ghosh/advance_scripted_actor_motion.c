@@ -19,7 +19,7 @@
  * object. */
 void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite) {
 
-    GhoshEffectDirectionTable direction_vectors;
+    PackedDirectionOffsets direction_vectors;
     s32 path_angle;
     s32 final_direction;
     s16 sprite_direction;

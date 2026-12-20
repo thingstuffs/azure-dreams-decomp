@@ -235,19 +235,8 @@ s32 find_valid_floor_item_position(s16 x, s16 y, s16 z, s16 *out_x, s16 *out_y, 
 #include "shared/object_flags.h"
 #include "sdk/libgte.h"
 
-typedef struct {
-    u8 pad_00[0x98];
-    s32 item_descriptor;
-    u8 pad_9C[4];
-    u16 state;
-    u16 pad_a2;
-    u16 counter;
-    u16 remaining;
-} BounceFadeEffectBody;
-
-
 /* Updates a two-phase visual effect's size, brightness, and motion. */
-void update_effect_bounce_and_fade(BounceFadeEffectBody *effect, ObjectPosition *motion, SpriteFrameState *visual) {
+void update_effect_bounce_and_fade(BouncingItemBody *effect, ObjectPosition *motion, SpriteFrameState *visual) {
     s16 phase;
     u16 updated_value;
     u16 min_counter;
@@ -294,22 +283,10 @@ void update_effect_bounce_and_fade(BounceFadeEffectBody *effect, ObjectPosition 
 }
 #include "shared/object_node.h"
 
-
-typedef struct {
-    u8 pad0[0x98];
-    s32 item_descriptor;
-    u8 pad9C[4];
-    s16 remaining_steps;
-    u8 padA2[8];
-    s16 target_tile_x;
-    s16 target_tile_y;
-    s16 target_height;
-} ThrownItemBody;
-
 /* Create a dungeon descriptor centered on the given tile at the specified z coordinate. */
 ObjectNodeHeader *create_timed_effect_at_tile(s32 tile_x, s32 tile_y, s32 z, DungeonItemEntry *init_data) {
     ObjectNodeHeader *descriptor;
-    BounceFadeEffectBody *body;
+    BouncingItemBody *body;
     ObjectPosition *inner;
 
     descriptor = create_item_render_object(((&scene_object_list_anchor)), init_data, 0, 0, 0);

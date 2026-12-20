@@ -4,6 +4,6 @@
 
 /* Initialize the object's referenced data pointers. */
 void initialize_object_referenced_data_pointers(TownObjectRecord *object, ObjectPosition *unused_context, struct SpriteFrameState *unused_output) {
-    *object->animation_tables.as_pps32 = D_800D685C;
-    object->descriptor->entries[1] = D_800D6870;
+    *object->animation_tables.as_pps32 = person_initial_animation_entries;
+    object->descriptor->entries[1] = person_initial_descriptor_entries;
 }

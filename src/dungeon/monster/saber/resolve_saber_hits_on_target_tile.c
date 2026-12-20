@@ -17,7 +17,7 @@
 /* Process nodes at the target tile and height, triggering type-specific effects. */
 void resolve_saber_hits_on_target_tile(ActorRecord *actor, s32 target_x, s32 target_y, s32 target_height)
 {
-    SaberTileOffsets offsets = saber_direction_tile_offsets;
+    EffectDirectionOffsets offsets = saber_direction_tile_offsets;
     ActorRecord *head = actor;
     register ActorRecord *owner = head;
     s32 match_x = target_x;

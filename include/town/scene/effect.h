@@ -25,7 +25,7 @@ void spawn_offset_seed_effect(struct ObjectPosition *seed);
 void spawn_scattered_seed_effect(struct ObjectPosition *seed);
 
 extern u8 shop_display_counter_text_template[];
-extern u8 D_805267AC[];
+extern u8 shop_display_panel_resource[];
 extern u8 D_805301F0[];
 
 extern u8 offset_seed_effect_frames[];

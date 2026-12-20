@@ -126,6 +126,43 @@ class ImageTests(unittest.TestCase):
         self.assertIn('dungeon/bank_c', hits[0])
 
 
+    def scene_copies_sweep(self, shift=-0x10):
+        # One source placed in two scene images that both load at one address; each image's link entry binds
+        # the reference to its own copy, the second 0x10 lower because its module layout differs.
+        target = 0x80016080
+        sweep = object.__new__(P.CalleeSweep)
+        sweep.root = Path('sample')
+        sweep.geometry = Geometry(sweep.root, rows=[
+            dict(id='town/a', container='town', foff=0x1000, size=0x100),
+            dict(id='town/b', container='town', foff=0x3000, size=0x100),
+        ], images=Images.empty())
+        sweep.views = {
+            'town/scene_a': dict(container='town', vma=0x80016000, foff=0x1000, size=0x100),
+            'town/scene_b': dict(container='town', vma=0x80016000, foff=0x3000, size=0x100),
+        }
+        entries = {
+            'town/f': dict(row='town/f', home='town/f', vma=0x80016000, image='town/scene_a'),
+            'town/f2': dict(row='town/f2', home='town/f', vma=0x80016000, image='town/scene_b',
+                            bindings={target: target + shift}),
+        }
+        sweep.links = (sweep.views, {}, entries, {})
+        sweep.names = P.NameTable([])
+        sweep.placements_by_file = defaultdict(dict, {'src/town/scene/a.c': dict(entries)})
+        sweep.rows_by_file = defaultdict(list)
+        return sweep, target
+
+    def test_evidence_file_copies_in_several_scene_images_are_each_copy(self):
+        sweep, target = self.scene_copies_sweep()
+        expected = sweep.expected(target, 'D_80016080', 'fallback', 'src/town/scene/a.c: fallback', '', None)
+        self.assertEqual(expected, {Location('town', 0x1080), Location('town', 0x3070)})
+        self.assertEqual(list(sweep.disagreements('D_80016080', target, expected, ['src/town/scene/a.c'])), [])
+
+    def test_a_copy_bound_outside_its_image_leaves_the_copies_unresolved(self):
+        sweep, target = self.scene_copies_sweep(shift=0x100)
+        self.assertEqual(sweep.expected(target, 'D_80016080', 'fallback', 'src/town/scene/a.c: fallback', '', None),
+                         set())
+
+
 class VisibilityTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()

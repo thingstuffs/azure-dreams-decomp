@@ -4,7 +4,7 @@
 #include "common.h"
 
 extern u8 *slot_position_action_direction_frames[];
-extern u8 D_800CFFF0[];
+extern u8 flagged_action_direction_frames[];
 extern u8 *indexed_object_state_direction_frames[];
 extern u8 *stopped_target_action_direction_frames[];
 

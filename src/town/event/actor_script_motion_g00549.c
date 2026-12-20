@@ -47,11 +47,13 @@ s32 dispatch_active_town_object_script(TownObjectRecord *object, MovingCollider 
                 }
             }
         }
+        /* BYTES: Reusing the collider pointer changes the lookup after the branches join (bytes-20261220-624-50). */
         control_page = (MovingCollider *)0x800D0000;
     } else {
+        /* BYTES: Reusing the collider pointer changes the lookup after the branches join (bytes-20261220-624-52). */
         control_page = (MovingCollider *)0x800D0000;
     }
-    /* BYTES: keep this page-relative control lookup so the address does not receive a symbol relocation. */
+    /* BYTES: Reusing the collider pointer changes the lookup after the branches join (bytes-20261220-624-55). */
     owner_control = (MovingCollider *)((u8 *)control_page - 0x34C);
     if (((owner_control->pending_flags[0] != 0) && (owner_control->slots[0] == &owner->head)) ||
         ((owner->pending_flags[1] != 0) &&
@@ -68,7 +70,7 @@ s32 dispatch_active_town_object_script(TownObjectRecord *object, MovingCollider 
 }
 
 /* Update movement and height, transition the actor state, and copy its value to the context. */
-void update_actor_surface_motion(TownObjectRecord *actor, void *subject, ObjectPosition *motion, SpriteFrameState *context) {
+void update_actor_surface_motion(TownObjectRecord *actor, MovingCollider *subject, ObjectPosition *motion, SpriteFrameState *context) {
     s16 surface_height;
     void *actor_callback;
     HeightBandValues *values;
@@ -76,7 +78,7 @@ void update_actor_surface_motion(TownObjectRecord *actor, void *subject, ObjectP
     surface_height = get_min_surface_probe_capped(motion, &position_query_scratch);
     apply_bound_adjustments(subject, motion);
     resolve_collider_overlaps(subject, motion);
-    if (*((u8 *)subject + 0x3B) == 0) {
+    if (subject->pending_flags[1] == 0) {
         if (surface_height - motion->z.w.i >= 4) {
             set_actor_drop_state(actor, subject, motion, context);
         } else {
@@ -97,8 +99,7 @@ void update_actor_surface_motion(TownObjectRecord *actor, void *subject, ObjectP
 }
 
 /* Runs handlers when any slot flag is set and copies the stored value for eligible states. */
-void update_actor_slots_and_output(TownObjectRecord *state_owner, void *update_target, ObjectPosition *update_context, SpriteFrameState *output) {
-    Rec_D_800CFCB4 *target;
+void update_actor_slots_and_output(TownObjectRecord *state_owner, MovingCollider *update_target, ObjectPosition *update_context, SpriteFrameState *output) {
     s32 slot;
     void *current_state;
     HeightBandValues *values;
@@ -109,9 +110,8 @@ void update_actor_slots_and_output(TownObjectRecord *state_owner, void *update_t
         }
     }
     if (slot < 6) {
-        target = update_target;
-        if (target->unk_3B == 0) {
-            set_actor_motion_state(state_owner, update_target, update_context, output);
+        if (update_target->pending_flags[1] == 0) {
+            set_actor_motion_state(state_owner, &update_target->head, update_context, output);
         }
         resolve_collider_overlaps(update_target, update_context);
         dispatch_active_town_object_script(state_owner, update_target, update_context, output);

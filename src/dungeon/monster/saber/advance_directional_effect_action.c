@@ -17,7 +17,7 @@
 
 /* Advances a timed directional action, triggers its effects, and resets the actor state. */
 void advance_directional_effect_action(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
-    SaberTileOffsets offsets = saber_direction_tile_offsets;
+    EffectDirectionOffsets offsets = saber_direction_tile_offsets;
     s32 coord_value;
 
     switch (action->action_phase) {

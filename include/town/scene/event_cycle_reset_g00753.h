@@ -12,7 +12,7 @@
 
 extern s8 D_80018AF8[];
 extern u16 town_event_cycle_index;
-extern s8 *D_80019118;
+extern s8 *event_cycle_active_object_sets;
 extern void func_80018548(s32);
 extern void func_800185C0(s32);
 extern s32 func_80018640(s32);

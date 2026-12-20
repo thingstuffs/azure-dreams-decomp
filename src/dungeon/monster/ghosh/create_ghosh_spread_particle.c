@@ -15,7 +15,7 @@ struct ObjectNodeHeader;
 void create_ghosh_spread_particle(ObjectNodeHeader *source, s16 angle, s32 initial_value, s32 unused, s16 spread_mode)
 {
     u16 saved_angle = angle;
-    GhoshEffectDirectionTable direction_table = ghosh_effect_direction_vectors;
+    PackedDirectionOffsets direction_table = ghosh_effect_direction_vectors;
     ObjectPosition *y_position;
     ObjectPosition *x_position;
     ObjectPosition *motion;

@@ -3,11 +3,11 @@
 #include "town/scene/resource.h"
 
 #include "town/scene/resource_request_data.h"
-extern u32 D_800D1D54[2];
+#include "town/data.h"
 
 /* Process both global objects with file_load_com, then call reserve_twch_load with 3. */
 void load_global_movie_resources(void) {
     file_load_com(&town_scene_resource_descriptor);
-    file_load_com(D_800D1D54);
+    file_load_com(town_map_kind_5_default_resource);
     reserve_twch_load(3);
 }

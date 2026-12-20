@@ -5,6 +5,7 @@
 #include "town/scene/flags.h"
 #include "town/scene/object.h"
 #include "town/scene.h"
+#include "town/data.h"
 
 /* Build object-set records and object-select lists, then report their counts and the CD-header count. */
 void build_object_set_and_select_lists_rev_b(TownObjectSet *entries, TownSpawnEntry *ost_w, TownSpawnEntry **osel_w)
@@ -106,10 +107,10 @@ void build_object_set_and_select_lists_rev_b(TownObjectSet *entries, TownSpawnEn
     first_header = D_80016FCC;
 
     if (first_header != 0) {
-        cd_header_2 = D_80016F88.headers;
+        cd_header_2 = rev_b_object_selection_buffer.headers;
         cdhd_cnt = 1;
     } else {
-        cd_header_2 = D_80016F88.headers;
+        cd_header_2 = rev_b_object_selection_buffer.headers;
         cdhd_cnt = 1;
     }
     if (first_header != 0) {

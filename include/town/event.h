@@ -17,8 +17,8 @@ struct MeshQuadRecord;
 struct SpriteFrameState;
 
 /* actor_script_motion_g00549.c */
-void update_actor_surface_motion(TownObjectRecord *actor, void *subject, ObjectPosition *motion, SpriteFrameState *context);
-void update_actor_slots_and_output(TownObjectRecord *state_owner, void *update_target, ObjectPosition *update_context, SpriteFrameState *output);
+void update_actor_surface_motion(TownObjectRecord *actor, struct MovingCollider *subject, ObjectPosition *motion, SpriteFrameState *context);
+void update_actor_slots_and_output(TownObjectRecord *state_owner, struct MovingCollider *update_target, ObjectPosition *update_context, SpriteFrameState *output);
 
 /* advance_timed_action_handler.c */
 void advance_timed_action_handler(struct TownPlayerRecord *object);

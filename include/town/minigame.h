@@ -1,9 +1,11 @@
 #ifndef TOWN_MINIGAME_H
 #define TOWN_MINIGAME_H
 #include "town/minigame/object.h"
+#include "shared/sprite_part_command.h"
 
 #include "common.h"
 #include "town/scene/collection.h"
+#include "town/scene/collision.h"
 #include "town/scene/list_setup.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"
@@ -129,7 +131,7 @@ typedef struct ApproachMotionObject {
 } ApproachMotionObject;
 
 /* initialize_minigame_display.c */
-void initialize_minigame_display(void *context);
+void initialize_minigame_display(SpritePartTexture *glyphs);
 
 /* Object-pool callbacks: motion is the separate node +8 position record. */
 void update_bouncing_pickup(minigame_pickup_source *pickup, ObjectPosition *motion, SpriteFrameState *sprite);
@@ -169,9 +171,9 @@ void update_minigame_transition(MinigameTransitionObject *digit, ObjectPosition 
 #include "town/data.h"
 extern u8 D_80020014[];             /* callback data word shared by the casino models */
 extern RECT casino_palette_rect_init;   /* initializer of the casino palette rectangle (112, 449, 48, 1) */
-extern u8 casino_banner_glyph_buffer[];             /* casino display context */
+extern SpritePartTexture casino_banner_glyph_buffer[];
 extern u8 casino_main_model_bounds[];             /* betting model mode-three parameters */
-extern u8 casino_digit_bounds[];             /* payout digit mode-three parameters */
+extern CollisionBounds casino_digit_bounds[];
 extern s32 casino_digit_source_ids[];            /* payout digit mesh ids */
 extern u32 D_800245C8[];            /* saved casino palette row */
 struct KeimaPathActor;

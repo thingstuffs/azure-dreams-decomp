@@ -126,7 +126,7 @@ void create_alternating_tick_color_effect(struct ColorEffectSource *source, u32 
 
 extern u8 D_800241D4[9];
 extern u8 D_80025098[9];
-extern u8 D_800E1D28[9];
+extern u8 conditional_status_message[9];
 
 /* The directed spell retains child progress and the travel duration. */
 typedef struct DirectedMovementSpell {

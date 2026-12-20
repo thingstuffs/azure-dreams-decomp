@@ -31,7 +31,6 @@ void try_halve_actor_counter(ActorRecord *entity, s32 chance, ActorRecord *caste
     s32 removed_count;
     s32 roll_remainder;
     s32 passes_chance;
-    void *effect_input;
 
     if (try_trigger_target_record_effect(entity, 2, caster) != 0) {
         return;
@@ -43,22 +42,24 @@ void try_halve_actor_counter(ActorRecord *entity, s32 chance, ActorRecord *caste
     } else {
         roll_remainder = 0;
     }
+
+    /* A chance byte of 255 bypasses the roll check. */
     chance_value = chance & 0xff;
     passes_chance = roll_remainder < (chance_value << 5);
-    effect_input = (void *)roll;
     if (!passes_chance) {
-        effect_input = entity;
         if (chance_value != 0xff) {
-            adjust_source_value_and_finalize(effect_input, counter_halve_failed_message);
+            adjust_source_value_and_finalize(entity, counter_halve_failed_message);
             create_actor_value_popup(0x53, entity, -1, 1);
             return;
         }
     }
+
     if (entity->current_defense >= 2) {
         void *message_arg;
         s32 format_code;
         void *result_arg;
 
+        /* Round the reduction up so the remaining defense rounds down. */
         removed_count = (entity->current_defense + 1) >> 1;
         entity->current_defense -= removed_count;
 
@@ -75,8 +76,7 @@ void try_halve_actor_counter(ActorRecord *entity, s32 chance, ActorRecord *caste
         return;
     }
 
-    effect_input = entity;
-    adjust_source_value_and_finalize(effect_input, counter_halve_failed_message);
+    adjust_source_value_and_finalize(entity, counter_halve_failed_message);
     create_actor_value_popup(0x53, entity, -1, 1);
 }
 

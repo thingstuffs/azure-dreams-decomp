@@ -420,7 +420,7 @@ settle_done:
                         spawn_data.body.kind = random_kind;
                         coins_left = spawn_data.remaining[random_kind];
                     } while (coins_left <= 0);
-                    /* BYTES: sched1/sched2 region barrier or tie: unwrap reorders independent insns (no memory dependence) (ledger/onetrip_loadbearing.jsonl: town/func_8080F4A4). */
+                    /* BYTES: Removing the one-trip loop reschedules the count update (bytes-20261220-653). */
                     do {
                         spawn_data.remaining[random_kind] = (s16) (coins_left - 1);
                     } while (0);

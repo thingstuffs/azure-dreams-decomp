@@ -141,7 +141,7 @@ extern u8 town_slot_2_state_handlers[];
 extern u8 town_slot_2_indexed_handlers[];
 extern s32 reaction_object_heading_entries[];
 extern s32 entity_action_state_heading_entries[];
-extern u16 D_80100D62;
+extern u16 town_saved_motion_heading;
 
 extern s8 D_80082710;
 void D_800CBFAC(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);

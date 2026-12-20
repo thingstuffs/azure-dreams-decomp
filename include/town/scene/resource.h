@@ -15,7 +15,7 @@ void reserve_twch_load(s32 character_id);
 void load_reserved_slot_resources(void);
 
 
-extern u8 D_80526640[];
+extern u8 gym_test_format_argument[];
 
 extern u8 D_80080F48;
 extern u8 D_80080F98;

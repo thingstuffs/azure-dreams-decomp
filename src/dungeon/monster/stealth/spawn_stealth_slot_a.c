@@ -20,7 +20,6 @@
 /* Creates Stealth with frames at stealth_slot_a_direction_frames; a random display variant changes sprite flags and unlinks the
  * node. */
 void *spawn_stealth_slot_a(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c) {
-    s32 unused_spawn_byte;
     s32 kind;
     s32 variant;
     void *obj_alt;
@@ -30,8 +29,6 @@ void *spawn_stealth_slot_a(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c) 
     ObjectNodeHeader *object;
     ActorRecord *work;
 
-    /* BYTES: The signed byte is loaded before allocation and never consumed. */
-    unused_spawn_byte = (s32) *(s8 *)-0x149C;
     work = NULL;
     variant = 1;
     object = allocate_list_node(0x112, &scene_object_list_anchor.next);

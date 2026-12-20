@@ -52,7 +52,7 @@ s32 start_event_or_init_selection(s32 fallback_first, s32 fallback_second) {
 
         page->scene_root->services->callback_2F8(0x27, 0x200);
 
-        /* BYTES: The named scene-root load changes the script store's compiler output. */
+        /* BYTES: Reading the named root member changes the script store (bytes-20261220-650). */
         (((Rec_D_80016000 *)((*(void * *)((u8 *)page + 0x6000))))->position)->default_script = home_default_script;
 
         if (page->scene_root->services->callback_2D4(0) == 2) {

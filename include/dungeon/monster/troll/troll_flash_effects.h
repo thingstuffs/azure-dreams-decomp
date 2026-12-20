@@ -1,6 +1,7 @@
 #ifndef DUNGEON_OVL_7F469800_P01_H
 #define DUNGEON_OVL_7F469800_P01_H
 #include "engine/node/registration.h"
+#include "shared/vector.h"
 #include "dungeon/monster/action_effects.h"
 #include "sdk/libc.h"
 #include "sdk/libgte.h"
@@ -121,11 +122,7 @@ typedef struct TrackedAttachmentSpriteBody {
 extern s16 sample_terrain_surface_height(u16 x, u16 y, s16 min_height);
 #include "engine/scene.h"
 extern s32 generate_random_value(void);
-typedef struct TrollFacingOffset {
-    s16 x;
-    s16 y;
-} TrollFacingOffset;
-extern TrollFacingOffset troll_facing_effect_xy_offsets[8];
+extern SignedPair16 troll_facing_effect_xy_offsets[8];
 extern u8 troll_ranged_effect_direction_frames[];
 extern SpritePartTexture troll_rotating_flash_sprite_source;
 #include "dungeon/monster/troll_frames.h"

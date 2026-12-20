@@ -84,7 +84,7 @@ void advance_building_texture_and_palette(BuildingSelectionHandlerBody *state, s
         rect->y = 0x80;
         rect->w = 8;
         rect->h = 0x20;
-        LoadImage(rect, D_801118C8);
+        LoadImage(rect, building_texture_phase_4);
         break;
 
     case 8:
@@ -95,7 +95,7 @@ void advance_building_texture_and_palette(BuildingSelectionHandlerBody *state, s
         tile_height = 0x20;
         rect->w = tile_width;
         rect->h = tile_height;
-        LoadImage(rect, D_80111AC8);
+        LoadImage(rect, building_texture_phase_8);
         break;
 
     case 12:
@@ -107,7 +107,7 @@ void advance_building_texture_and_palette(BuildingSelectionHandlerBody *state, s
         tile_height_2 = 0x20;
         rect->w = tile_width;
         rect->h = tile_height_2;
-        LoadImage(rect, D_80111CC8);
+        LoadImage(rect, building_texture_phase_12);
     }
 
     phase = state->animation_tick % 8;
@@ -127,7 +127,7 @@ void advance_building_texture_and_palette(BuildingSelectionHandlerBody *state, s
         rect->y = 0x1FB;
         rect->w = 0x10;
         rect->h = 1;
-        LoadImage(rect, D_80111EE8);
+        LoadImage(rect, building_palette_phase_2);
         return;
 
     case 4:
@@ -136,7 +136,7 @@ void advance_building_texture_and_palette(BuildingSelectionHandlerBody *state, s
         rect->y = 0x1FB;
         rect->w = 0x10;
         rect->h = 1;
-        LoadImage(rect, D_80111F08);
+        LoadImage(rect, building_palette_phase_4);
         return;
 
     case 6:
@@ -146,6 +146,6 @@ void advance_building_texture_and_palette(BuildingSelectionHandlerBody *state, s
         rect->y = 0x1FB;
         rect->w = 0x10;
         rect->h = 1;
-        LoadImage(rect, D_80111F28);
+        LoadImage(rect, building_palette_phase_6);
     }
 }

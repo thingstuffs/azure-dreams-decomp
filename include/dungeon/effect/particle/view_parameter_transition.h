@@ -1,17 +1,13 @@
 #ifndef DUNGEON_OVL_188E800_H
 #define DUNGEON_OVL_188E800_H
 #include "shared/dungeon_effect_views.h"
+#include "dungeon/monster/direction_offset.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/sprite_part_command.h"
 #include "modules/dungeon_native_abi.h"
 #include "shared/entity.h"
 #include "shared/vector.h"
 #include "dungeon/effect/spell_effect.h"
-
-/* One XY displacement per facing, copied to the update stack. */
-typedef struct EffectDirectionOffsets {
-    SignedPair16 entries[8];
-} EffectDirectionOffsets;
 
 /* The rotating child circles the target position captured at creation. */
 typedef struct RotatingFadeBody {

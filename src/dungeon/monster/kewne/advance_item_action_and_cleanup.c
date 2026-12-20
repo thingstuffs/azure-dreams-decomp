@@ -111,7 +111,7 @@ void advance_item_action_and_cleanup(ActorRecord *body, ObjectPosition *motion, 
         return;
     }
     if (item_or_audio_base != 0) {
-        D_800DCF50 = *item_addr;
+        kewne_effect_item_id = *item_addr;
         actor->species |= 0x80;
     }
     direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;

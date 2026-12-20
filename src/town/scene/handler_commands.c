@@ -15,15 +15,13 @@
 #include "shared/town_root.h"
 #include "town/data.h"
 
-extern DungeonItemEntry D_80016020;
-
 /* Set the state to 9 and cache the callback result using a copy of the global arguments. */
 s32 request_handler_state_9(void) {
     DungeonItemEntry callback_args;
     Rec_D_80016000 *context;
     TownServiceTable *callback_table;
 
-    callback_args = D_80016020;
+    callback_args = carpenter_buy_price_item;
     context = town_scene_root;
     callback_table = context->services;
     carpenter_selected_building_id = 9;

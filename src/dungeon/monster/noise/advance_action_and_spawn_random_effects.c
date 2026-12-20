@@ -37,7 +37,7 @@ void advance_action_and_spawn_random_effects(ActorRecord *action, ObjectPosition
     SpriteFrameState *effect_sprite;
     NoiseAttackParticleBody *effect_data;
     ObjectNodeHeader *effect;
-    NoiseAttackSteps *direction_source = &noise_attack_direction_steps;
+    PackedDirectionOffsets *direction_source = &noise_attack_direction_steps;
 
     effect_work.steps = *direction_source;
     owner = NODE_HEADER(action);

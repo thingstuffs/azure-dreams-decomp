@@ -11,12 +11,12 @@
 #include "town/scene/motion.h"
 
 extern TownSpawnOffset *home_entry_list_kind_entries[3];
-extern TownSpawnOffset *D_80017AE8[3];
-extern TownSpawnOffset *D_80017AF4[3];
-extern TownSpawnOffset *D_80017B00[3];
-extern TownSpawnOffset *D_80017B0C[3];
-extern TownSpawnOffset *D_80017B18[3];
-extern TownSpawnOffset *D_80017B24[3];
+extern TownSpawnOffset *home_entry_list_mode_spawn_offsets[3];
+extern TownSpawnOffset *home_large_block_mode_spawn_offsets[3];
+extern TownSpawnOffset *home_entry_one_marked_spawn_offsets[3];
+extern TownSpawnOffset *home_alternate_mode_spawn_offsets[3];
+extern TownSpawnOffset *home_shared_mode_spawn_offsets[3];
+extern TownSpawnOffset *home_four_record_mode_spawn_offsets[3];
 extern TownSpawnOffset *home_selected_record_kind_entries[3];
 
 /* The last record in each array carries the end flag. */

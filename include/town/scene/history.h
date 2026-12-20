@@ -20,11 +20,8 @@ typedef struct {
 } Lookup;
 
 #include "town/scene/event.h"
-extern s8 D_8001916C[];
-extern s32 D_80019178[];
 extern s32 *history_head_label;
 extern s32 history_vertex_x_label[];
-extern s8 D_80019190[];
 
 /* Functions defined in this translation unit. */
 void prepend_entry_to_group_history(s32 entry_index, s32 lookup_arg1, s32 lookup_arg2, s32 lookup_arg3);

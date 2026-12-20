@@ -7,5 +7,5 @@
 
 /* Set the object's linked data pointer to D_800D6960. */
 void set_linked_data_pointer(TownObjectRecord *object) {
-    object->descriptor->entries[1] = D_800D6960;
+    object->descriptor->entries[1] = person_linked_object_descriptor_entries;
 }

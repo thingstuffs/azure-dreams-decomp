@@ -14,7 +14,7 @@ extern void *home_repeat_event_response_pointers[];
 extern s8 home_default_dialogue_response[];
 extern s8 home_mam_pan_give_response[];
 extern s8 home_goods_first_response[];
-extern s8 D_80016D77[];
+extern s8 home_multi_entry_response[];
 extern s8 home_temple_first_response[];
 extern s8 home_huusya_first_response[];
 extern s8 home_huusya_repeat_response[];

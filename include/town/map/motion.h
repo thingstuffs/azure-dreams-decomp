@@ -61,14 +61,14 @@ void update_player_minigame_motion(struct TownPlayerRecord *actor, ObjectPositio
 extern const u8 *random_wander_interaction_script_pointer;
 
 extern SpriteSourceEntry *town_wander_walk_sprite_sources[4];
-extern SpriteSourceEntry D_800E9CD4[];
-extern SpriteSourceEntry D_800E9CFC[];
-extern SpriteSourceEntry D_800E9D0C[];
-extern SpriteSourceEntry D_800E9D34[];
-extern SpriteSourceEntry D_800E9D54[];
-extern SpriteSourceEntry D_800E9D8C[];
-extern SpriteSourceEntry D_800E9DAC[];
-extern SpriteSourceEntry D_800E9DD4[];
-extern SpriteSourceEntry D_800E9DEC[];
+extern SpriteSourceEntry town_wander_state_64_start_sprites[];
+extern SpriteSourceEntry town_wander_state_64_repeat_sprites[];
+extern SpriteSourceEntry town_wander_state_64_finish_sprites[];
+extern SpriteSourceEntry town_wander_state_96_start_sprites[];
+extern SpriteSourceEntry town_wander_state_96_finish_sprites[];
+extern SpriteSourceEntry town_wander_state_97_finish_sprites[];
+extern SpriteSourceEntry town_wander_state_128_start_sprites[];
+extern SpriteSourceEntry town_wander_state_128_repeat_sprites[];
+extern SpriteSourceEntry town_wander_state_128_finish_sprites[];
 
 #endif

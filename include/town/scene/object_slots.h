@@ -75,7 +75,7 @@ extern u8 vivian_pool_animation_tables[];
 extern u8 vivian_pool_descriptor[];
 extern u8 vivian_pool_state_handlers[];
 extern u8 vivian_pool_indexed_handlers[];
-extern u8 D_800D79B0[];
+extern u8 town_slot_11_animation_tables[];
 extern u8 town_slot_11_descriptor[];
 extern u8 town_slot_11_state_handlers[];
 extern u8 town_slot_11_indexed_handlers[];

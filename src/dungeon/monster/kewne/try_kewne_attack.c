@@ -97,6 +97,7 @@ s32 try_kewne_attack(ActorRecord *action_state, ObjectPosition *action_param, Sp
         actor->flags1C &= 0xFFFBFFFF;
     }
 
+    /* BYTES: Loading the named angle changes the frame selection code (bytes-20261220-681). */
     phase_page = (u8 *)0x80080000;
     frame_table = visual_data->frameTable;
 

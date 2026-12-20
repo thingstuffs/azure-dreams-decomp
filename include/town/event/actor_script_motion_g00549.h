@@ -33,8 +33,8 @@ typedef struct {
 extern void D_800924EC(void *context, EntityRec *entity, s32 update_arg);
 extern s32 D_800CFCCC;
 extern s32 selected_face_owner_flag_indices[];
-extern void actor_surface_callback_address(void *actor, void *subject, void *motion, void *context);
-extern void actor_output_update_address(void *state_owner, void *update_target, void *update_context, void *output);
+extern void actor_surface_callback_address(TownObjectRecord *actor, MovingCollider *subject, ObjectPosition *motion, struct SpriteFrameState *context);
+extern void actor_output_update_address(TownObjectRecord *state_owner, MovingCollider *update_target, ObjectPosition *update_context, struct SpriteFrameState *output);
 
 
 /* Functions defined in this translation unit. */

@@ -9,7 +9,7 @@
 
 #include "town/scene/apply_global_delta_record_b_g01233.h"
 
-extern M2C_UNK D_80017BA8;
+extern M2C_UNK scene_delta_g_input;
 
 /* Functions defined in this translation unit. */
 void apply_global_delta_record_f(void);

@@ -3,6 +3,12 @@
 
 #include "common.h"
 
+typedef struct {
+    u8 flags[4];
+    s32 next;
+} HomeFlagPattern;
+
+extern HomeFlagPattern home_flag_pattern_records[];
 extern s16 home_flag_pattern_check_flags[];
 extern u8 home_flag_pattern_fallback_value[];
 

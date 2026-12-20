@@ -4,6 +4,7 @@
 #include "town/scene/flags.h"
 #include "town/scene/hooks/entry_buffer_data.h"
 #include "town/scene/hooks.h"
+#include "town/data.h"
 
 
 s32 apply_entry_mia_bikou_start(TownObjectSet *entry, s32 entry_index) {
@@ -17,6 +18,6 @@ s32 apply_entry_mia_bikou_start(TownObjectSet *entry, s32 entry_index) {
 TownSceneChoice square_gate_choices[4] = {
     { apply_entry_mia_bikou_start, get_shared_entry_buffer, D_8001C33C, 3463, 0 },
     { advance_mia_bikou_counter, get_shared_entry_buffer, D_8001C33C, 3464, 0 },
-    { return_zero_fn, select_record_by_mode, D_8001E36C, 3465, 0 },
+    { return_zero_fn, select_record_by_mode, town_map_square_gate_spawn_entries, 3465, 0 },
     { return_zero_fn, get_shared_entry_buffer, D_8001C33C, 0, 0 },
 };

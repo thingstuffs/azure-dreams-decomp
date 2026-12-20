@@ -9,7 +9,6 @@
 extern void create_short_lived_child_particle(void *, s32, s32, s32, s32, s32, s32); /* Unprototyped: the wide local parameters preserve this call; canonical s16 parameters change its bytes */
 extern void create_short_lived_colored_particle(void *, s32, s32, s32, s32, s32, s32);
 extern void create_ballistic_landing_particle(void *, s32, s32, s32, s32, s32, s32);
-extern void scatter_landing_sparks_on_grid(struct ObjectNodeHeader *source); /* owner include/dungeon/effect/particle.h: not included here because its create_short_lived_child_particle prototype changes this file's bytes */
 extern void create_short_lived_red_spark(void *, s32, s32, s32, s32, s32, s32);
 
 /* Advances a timed particle effect, emitting particles and sounds until completion. */

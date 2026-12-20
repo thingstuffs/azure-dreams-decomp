@@ -11,7 +11,7 @@ void apply_global_delta_record_j(void) {
 
 /* Passes D_80017BAC to func_80019D60. */
 void apply_global_delta_record_k(void) {
-    func_80019D60(&D_80017BAC);
+    func_80019D60(&scene_delta_k_input);
 }
 
 /* Pass town_scene_delta_words_b to apply_half_step_position_deltas. */

@@ -1,4 +1,5 @@
 #include "shared/object_node_flags.h"
+#include "dungeon/effect/particle.h"
 #include "dungeon/effect/screen.h"
 #include "slus/imports.h"
 #include "shared/audio_commands.h"
@@ -20,7 +21,6 @@
 #include "dungeon/data.h"
 #include "engine/node.h"
 
-void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *motion, SpriteFrameState *sprite);
 void (*const dungeon_1870800_entry)(TimedSpellBody *, ObjectPosition *, SpriteFrameState *) = update_ground_trail_strike_spell;
 
 /* Emits a ground-following particle trail and target burst, applies the attack, and waits for effect

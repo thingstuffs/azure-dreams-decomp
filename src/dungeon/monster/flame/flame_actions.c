@@ -1972,6 +1972,7 @@ s32 append_linked_shaded_point_packets(PointRecord *point, ObjectPosition *verte
             s32 tile_code;
             u32 mode_address;
 
+            /* BYTES: Splitting the color word changes the subsequent per-channel scaling code (bytes-20261220-601, bytes-20261220-602). */
             *(u32 *)&packet->r = point->color;
             shade_or_page = packet->r * point->brightness;
             if (shade_or_page < 0) {

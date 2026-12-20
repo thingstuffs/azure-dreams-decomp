@@ -2,13 +2,10 @@
 #define DUNGEON_MONSTER_SABER_H
 
 #include "common.h"
+#include "dungeon/monster/direction_offset.h"
 #include "shared/vector.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"
-
-typedef struct SaberTileOffsets {
-    SignedPair16 entries[8];
-} SaberTileOffsets;
 
 /* Lifetime, facing, and reference position for selected-item effects. */
 typedef struct SelectedItemActionEffectBody {
@@ -40,7 +37,7 @@ typedef struct ReturningSpriteEffect {
 void update_shrinking_sprite_effect(ReturningSpriteEffect *effect, ObjectPosition *position,
                                     SpriteFrameState *sprite);
 
-extern SaberTileOffsets saber_direction_tile_offsets;
+extern EffectDirectionOffsets saber_direction_tile_offsets;
 
 /* Monster-owned imports; preserve their registered declaration contracts. */
 void saber_behavior_entry(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);

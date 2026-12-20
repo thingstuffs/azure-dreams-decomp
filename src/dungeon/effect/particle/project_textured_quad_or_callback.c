@@ -1,4 +1,5 @@
 #include "common.h"
+#include "dungeon/monster/direction_offset.h"
 #include "shared/dungeon_floor.h"
 #include "shared/entity.h"
 #include "shared/gpu_packets.h"
@@ -866,14 +867,6 @@ void update_effect_quad_and_completion(RotatingEffectQuadBody *effect, ObjectPos
 
 
 
-typedef struct DirectionOffset {
-    s16 x;
-    u16 y;
-} DirectionOffset;
-typedef struct DirectionOffsetTable {
-    DirectionOffset pairs[8];
-} DirectionOffsetTable;
-
 
 /* These resident data/code addresses are not present in the catalog for this
  * cold overlay row; the binds retain real link-resolved symbols. */
@@ -975,7 +968,7 @@ L0_adjust_z:
                 s32 resident_copy;
                 resident_delta = entity->x.w.i;
                 resident_delta = resident_delta - target_position->x.w.i;
-                resident_copy = copy.pairs[effect->direction].x;
+                resident_copy = copy.entries[effect->direction].x;
                 resident_delta = abs(resident_delta);
                 resident_copy = abs(resident_copy);
                 effect->travel_ticks = resident_delta / resident_copy;
@@ -986,7 +979,7 @@ L0_adjust_z:
                 resident_delta = entity->y.w.i;
                 cidx = effect->direction;
                 resident_delta = resident_delta - target_position->y.w.i;
-                resident_copy = copy.pairs[cidx].y;
+                resident_copy = copy.entries[cidx].y;
                 resident_delta = abs(resident_delta);
                 resident_copy = (s32)((u32)resident_copy << 16) >> 16;
                 resident_copy = abs(resident_copy);
@@ -995,14 +988,14 @@ L0_adjust_z:
         } else {
             effect->travel_ticks = 0x80;
             effect->dest_x = entity->x.w.i +
-                ((u16)copy.pairs[effect->direction].x << 7);
+                ((u16)copy.entries[effect->direction].x << 7);
             effect->dest_y = entity->y.w.i +
-                (copy.pairs[effect->direction].y *
+                (copy.entries[effect->direction].y *
                  (u16)effect->travel_ticks);
             effect->dest_z = obj->ground_height - 0x50;
         }
-        entity->velocity_x.v = copy.pairs[effect->direction].x << 16;
-        entity->velocity_y.v = copy.pairs[effect->direction].y << 16;
+        entity->velocity_x.v = copy.entries[effect->direction].x << 16;
+        entity->velocity_y.v = copy.entries[effect->direction].y << 16;
         entity->velocity_z.v =
             ((effect->dest_z << 16) - entity->z.v) /
             effect->travel_ticks;

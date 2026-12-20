@@ -10,7 +10,7 @@
 
 
 #include "modules/town_ovl_3fe0d0_p00.h"
-extern M2C_UNK D_80019148[3];
+#include "town/data.h"
 
 
 /* Close the 0x11FC dialogue if it is open, then hand the scene's queued record to the handler slot. */
@@ -33,5 +33,5 @@ void restore_pending_town_event(void) {
         state->position->default_script = pending;
         *(s32 **)((s8 *)state->event_data + (state->entry_index * 8)) = 0;
     }
-    *(s32 **)&D_80019148[0] = &scene_pending_event_reset_data;
+    *(s32 **)&pending_event_active_sets[0] = &scene_pending_event_reset_data;
 }

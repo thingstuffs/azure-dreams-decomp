@@ -20,4 +20,9 @@ extern ScenePositionEntry town_map_nico_ghosh_response_entries;
 
 extern s32 scene_dispatch_started;
 
+struct TownObjectSet;
+void *select_response_checking_free_slots(struct TownObjectSet *request, s32 unused, s32 mode);
+void *select_response_setting_slefy_talk(struct TownObjectSet *context, s32 unused, s32 entry_key);
+void *select_response_with_override(struct TownObjectSet *context, s32 unused, s32 entry_id);
+
 #endif

@@ -7,5 +7,5 @@
 
 /* Sets the record's associated data pointer to D_800D6924. */
 void set_record_data_pointer(TownObjectRecord *record) {
-    record->descriptor->entries[1] = D_800D6924;
+    record->descriptor->entries[1] = person_record_descriptor_entries;
 }

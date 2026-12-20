@@ -86,16 +86,20 @@ void *spawn_nyuel(s16 spawn_flags, s16 tile_x, s32 tile_y, s32 spawn_height)
             test = held_flags & ~3;
             test <<= 16;
             if (test != 0) {
+                /* BYTES: Naming the callback changes the code for the shared stores (bytes-20261220-623-89, bytes-20261220-638). */
                 callback_page = (u8 *)0x80170000;
             } else {
                 if (actor->flags14 & ACTOR_RESIST_SLEEP) {
+                    /* BYTES: Naming the callback changes the code for the shared stores (bytes-20261220-623-92, bytes-20261220-637-92). */
                     callback_page = (u8 *)0x80170000;
                 } else if (!(generate_random_value() & 1)) {
+                    /* BYTES: Naming the callback changes the code for the shared stores (bytes-20261220-623-94, bytes-20261220-637-94). */
                     callback_page = (u8 *)0x80170000;
                 } else {
                     set_or_clear_actor_status_slot(work, STATUS_SLEEP,
                                   (generate_random_value() & 0x3F) | 0x20);
                     part_b->frameTable = func_80174F00;
+                    /* BYTES: Naming the callback changes the code for the shared stores (bytes-20261220-623-99, bytes-20261220-637-99). */
                     callback_page = (u8 *)0x80170000;
                 }
                 actor->unk_8C.address = callback_page + 0xE9C;

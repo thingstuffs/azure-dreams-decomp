@@ -76,7 +76,7 @@ s32 create_shop_display(void)
             part->scale_x = scale;
             func_80034A1C(part, shop_panel_sprite_entries, 0, position);
             part->color.word = 0x00808080;
-            panel->resource = D_805267AC;
+            panel->resource = shop_display_panel_resource;
             func_8023FA58(panel->work, obj->position, D_805301F0);
         }
         i--;

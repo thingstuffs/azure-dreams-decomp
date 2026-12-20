@@ -68,6 +68,16 @@ class CalleeSweep:
                 return set()
             literal = list(self.targets(file[1], address, rebind=False))
             candidates = {location for _, location in literal if location}
+            if len(candidates) > 1:
+                # The evidence file is placed in several images at one load address, each reading its own copy:
+                # the object is each copy only when every placement binds the address (as its link entry
+                # rebinds it) to exactly one location inside its image.
+                bound = defaultdict(set)
+                for view, location in self.targets(file[1], address):
+                    bound[view].add(location)
+                if all(len(found) == 1 and None not in found for found in bound.values()):
+                    return {location for found in bound.values() for location in found}
+                return set()
             if len(candidates) != 1:
                 return set()
             # A placement whose view does not hold the literal address is a copy of the evidence file linked
@@ -412,9 +422,11 @@ class DeclarationVisibility:
 
     @staticmethod
     def declarations(text, symbol):
-        if not symbol.startswith('D_'):
-            return {row[1] for row in decl_agreement.declarations(text, {symbol}, {}, positions=True)}
-        sites = {m.start(2) for m in decl_agreement.DEFINITION_LINE.finditer(text)
+        # Address names are objects; any other name may be a function (its declarator) or named data
+        # (a definition line or an extern statement, as for address names).
+        sites = set() if symbol.startswith('D_') else {
+            row[1] for row in decl_agreement.declarations(text, {symbol}, {}, positions=True)}
+        sites |= {m.start(2) for m in decl_agreement.DEFINITION_LINE.finditer(text)
                  if m[2] == symbol and m[1].split()[0] not in decl_agreement.KEYWORD_HEADS}
         for match in decl_agreement.EXTERN_STATEMENT.finditer(text):
             if any(row[0] == symbol for row in decl_agreement.object_declarators(match[1], {})):
@@ -529,6 +541,19 @@ def changed_references(before, after, renamed):
     return gained & renamed.keys(), removed
 
 
+def declaration_only(before, after, name):
+    """True when NAME is new to the header and occurs in it only in top-level `extern` declarations."""
+    def masked(text):
+        return NONCODE.sub(lambda hit: re.sub(r'[^\n]', ' ', hit[0]), splice(text))
+    word = re.compile(r'\b' + re.escape(name) + r'\b')
+    if word.search(masked(before)):
+        return False
+    text = masked(after)
+    declared = re.compile(r'^[ \t]*extern\b[^;{}()=#]*?\b' + re.escape(name) + r'\b[^;{}()=#]*;', re.M)
+    spans = [m.span() for m in declared.finditer(text)]
+    return bool(spans) and all(any(a <= hit.start() < b for a, b in spans) for hit in word.finditer(text))
+
+
 def validate_plan(root, rows, before, changes, *, identities=None, restored=None, previous_names=None, sweep=None):
     """Fail before writes for a quoted value, a different loaded object or a lost declaration."""
     rows = list(rows)
@@ -546,6 +571,11 @@ def validate_plan(root, rows, before, changes, *, identities=None, restored=None
         rel = path.relative_to(root).as_posix()
         additions, deletions = changed_references(before[path] or '', after or '', renamed)
         if path.suffix == '.h':
+            # A header that only gains an extern declaration of a new name (nothing renamed in it) makes the
+            # name visible, not used: its users are the sources that spell it, already counted below.
+            additions = {name for name in additions
+                         if not (not (deletions & renamed[name]) and
+                                 declaration_only(before[path] or '', after or '', name))}
             if additions:
                 header_gains[rel] = additions
             if deletions & old_names:
@@ -553,6 +583,14 @@ def validate_plan(root, rows, before, changes, *, identities=None, restored=None
         elif path.suffix == '.c':
             for name in additions:
                 gained[name].add(rel)
+    # Data has no implicit declaration: a rewritten source must see the new data name declared.
+    sources = {(file, name) for name, files in gained.items() if by_new[name][1].startswith('D_') for file in files}
+    if sources:
+        unseen = {pair: issue for pair, issue in check_restored(root, changes, explicit=sources).items()
+                  if issue == MISSING_DECLARATION}
+        if unseen:
+            raise ValueError('rename precheck: a rewritten source would use a name it cannot see declared:\n'
+                             + '\n'.join(f'{file}: {name} {issue}' for (file, name), issue in sorted(unseen.items())))
     retained = set()
     if header_gains or header_losses:
         parents, unresolved = staged_include_graph(root, changes)

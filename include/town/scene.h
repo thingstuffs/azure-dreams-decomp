@@ -335,7 +335,6 @@ void initialize_scene_slot_82(TownObjectRecord *object, ObjectPosition *unused, 
 
 s32 rand_sn(s32 limit);
 
-extern s32 D_80018AD0;
 extern u8 D_8001C33C[];
 extern s32 devkit_scene_list_cursor_index;
 extern u8 D_8001A730[9];

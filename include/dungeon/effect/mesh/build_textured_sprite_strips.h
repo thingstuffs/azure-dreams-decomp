@@ -1,6 +1,7 @@
 #ifndef DUNGEON_OVL_1924800_H
 #define DUNGEON_OVL_1924800_H
 #include "dungeon/effect/mesh.h"
+#include "dungeon/effect/particle/display_copy_records.h"
 #include "shared/dungeon_effect_views.h"
 #include "common.h"
 #include "slus/data.h"
@@ -24,12 +25,7 @@ typedef struct ScreenRect {
     s32 size;
 } ScreenRect;
 
-typedef struct {
-    u16 x;
-    u16 y;
-    u16 w;
-    u16 h;
-} Box __attribute__((packed));
+typedef Rect16 Box;
 
 typedef struct {
     u8 bytes[32];

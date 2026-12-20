@@ -4,6 +4,7 @@
 /* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800AF9D8, PD:town/engine:800D1548. */
 
 #include "common.h"
+#include "shared/dungeon_trail_views.h"
 #include "town/map/surface_queries.h"
 #include "engine/effect.h"
 #include "shared/game_work.h"
@@ -106,10 +107,6 @@ typedef struct MapEdgeCursor {
     ScanEdge edge;
 } MapEdgeCursor;
 
-typedef struct MapQuadVertex {
-    u16 x, y, z, pad;
-} MapQuadVertex;
-
 
 typedef struct MapQuadScratch {
     s32 color;
@@ -128,7 +125,7 @@ typedef struct MapQuadScratch {
     s32 last_depth;
     s32 unused_D8;
     s32 clip_area;
-    MapQuadVertex vertices[4];
+    DungeonVertex vertices[4];
     u8 pad_100[0x14];
     s32 step_x;
     s32 step_y;

@@ -1,6 +1,8 @@
 #ifndef DUNGEON_OVL_1864800_H
 #define DUNGEON_OVL_1864800_H
 #include "dungeon/effect/sprite/fading_entries.h"
+#include "shared/vector.h"
+#include "shared/vec3s.h"
 #include "dungeon/effect/screen.h"
 #include "common.h"
 #include "shared/sprite_frame_state.h"
@@ -39,17 +41,6 @@ typedef struct StagedColorFlashBody {
     u16 phase;
 } StagedColorFlashBody;
 
-typedef struct Vec3 {
-    s16 x;
-    s16 y;
-    s16 z;
-} Vec3;
-
-typedef struct ProjectedXY {
-    s16 x;
-    s16 y;
-} ProjectedXY; /* RotTransPers screen-XY output word */
-
 /* UNION: draw_layered_vertical_sprite_chain stores the projection word and reads back its low halfword and
  * its low byte from the same slot. Byte trial: as one s32 the byte read is folded into the register instead
  * of the lbu reload. */
@@ -60,11 +51,12 @@ typedef union Scratch {
 } Scratch;
 
 typedef struct VerticalSpriteProjection {
-    ProjectedXY endpoints[2];
+    SignedPair16 endpoints[2]; /* RotTransPers screen coordinates */
     Scratch work;
 } VerticalSpriteProjection;
 
 extern s32 get_spell_range(s16 entry_index);
+typedef Vec3s Vec3;
 extern void *resolve_record_orientation_or_fallback(void *, void *, Vec3 *, s32);
 void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosition *motion, SpriteFrameState *source_render);
 void update_staged_color_flash_effect(s32 effect_or_count);

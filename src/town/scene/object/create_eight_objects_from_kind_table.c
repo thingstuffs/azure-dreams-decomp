@@ -6,14 +6,7 @@
 #include "town/scene/score_sprite_data.h"
 #include "town/devkit/old_minigame_imports.h"
 
-#include "town/minigame/snowball.h"
-
-typedef struct TableEntry {
-    u16 x;
-    u16 y;
-} TableEntry;
-
-extern TableEntry kind_table_object_positions[][8];
+#include "town/scene/object/menu_visual_data.h"
 
 /* Create and initialize the owner's eight objects using its kind-specific table. */
 void create_eight_objects_from_kind_table(TownCollectionSequence *owner)

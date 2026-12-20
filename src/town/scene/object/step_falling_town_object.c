@@ -92,7 +92,7 @@ void step_falling_town_object(SlotPayoutBody *obj, ObjectPosition *motion, Sprit
         call_result = func_80240810(falling_object_update_address, motion, score_bounce_motion_data, &town_motion_state);
         if (call_result != 0) {
             scene_value_total = values.word[obj->place] * 1000 + scene_value_total;
-            /* BYTES: the state is stored through a computed address; a member store is scheduled across the scene_value_total update, which changes the store order */
+            /* BYTES: A direct state store changes the order around the scene total update (bytes-20261220-654). */
             {
                 u16 *state_word = &obj->state;
                 *state_word = 255;
@@ -111,7 +111,7 @@ void step_falling_town_object(SlotPayoutBody *obj, ObjectPosition *motion, Sprit
         call_result = func_80240810(falling_object_update_address, motion, score_bounce_motion_data, &town_motion_state);
         if (call_result != 0) {
             scene_value_total = valuep[obj->place] * 1000 + scene_value_total;
-            /* BYTES: the state is stored through a computed address; a member store is scheduled across the scene_value_total update, which changes the store order */
+            /* BYTES: A direct state store changes the order around the scene total update (bytes-20261220-655). */
             {
                 u16 *state_word = &obj->state;
                 *state_word = 255;
@@ -122,7 +122,7 @@ void step_falling_town_object(SlotPayoutBody *obj, ObjectPosition *motion, Sprit
     case 4:
         if (func_80240810(falling_object_update_address, motion, score_bounce_motion_data, &town_motion_state) != 0) {
             scene_value_total = valuep[obj->place] * 1000 + scene_value_total;
-            /* BYTES: the state is stored through a computed address; a member store is scheduled across the scene_value_total update, which changes the store order */
+            /* BYTES: A direct state store changes the order around the scene total update (bytes-20261220-656). */
             {
                 u16 *state_word = &obj->state;
                 *state_word = 255;

@@ -48,16 +48,16 @@ void update_random_idle_wander(TownWanderBody *actor, ObjectPosition *motion, Sp
         }
         actor->ticks = (rand() & 0x1F) + 0x28;
         if (choice < 4) {
-            anim_script = D_800E9CD4;
+            anim_script = town_wander_state_64_start_sprites;
             actor->state = 0x40;
         }
         if (choice == 4) {
             actor->direction = rand() & 1;
-            anim_script = D_800E9D34;
+            anim_script = town_wander_state_96_start_sprites;
             actor->state = 0x60;
         } else if (choice < 8) {
             actor->direction = rand() & 1;
-            anim_script = D_800E9DAC;
+            anim_script = town_wander_state_128_start_sprites;
             actor->state = 0x80;
         } else {
             x_steps = dir_step_x;
@@ -95,36 +95,36 @@ void update_random_idle_wander(TownWanderBody *actor, ObjectPosition *motion, Sp
         break;
     case 0x40:
         if (sprite->flags & 0x6000) {
-            anim_script = D_800E9CFC;
+            anim_script = town_wander_state_64_repeat_sprites;
         }
         if (timer > 0) {
             break;
         }
-        anim_script = D_800E9D0C;
+        anim_script = town_wander_state_64_finish_sprites;
         actor->state = 0;
         break;
     case 0x60:
         if (timer > 0) {
             break;
         }
-        anim_script = D_800E9D54;
+        anim_script = town_wander_state_96_finish_sprites;
         actor->state = 0x61;
         break;
     case 0x61:
         if (!(sprite->flags & 0x6000)) {
             break;
         }
-        anim_script = D_800E9D8C;
+        anim_script = town_wander_state_97_finish_sprites;
         actor->state = 0xF0;
         break;
     case 0x80:
         if (sprite->flags & 0x6000) {
-            anim_script = D_800E9DD4;
+            anim_script = town_wander_state_128_repeat_sprites;
         }
         if (timer > 0) {
             break;
         }
-        anim_script = D_800E9DEC;
+        anim_script = town_wander_state_128_finish_sprites;
         actor->state = 0xF0;
         break;
     case 0xA0:

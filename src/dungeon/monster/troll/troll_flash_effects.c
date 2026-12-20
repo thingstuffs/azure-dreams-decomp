@@ -184,7 +184,7 @@ void create_targeted_motion_effect(ActorRecord *body, ObjectPosition *position, 
     SpriteFrameState *source;
     SpriteFrameState *part;
     ObjectPosition *target_coords;
-    TrollFacingOffset *direction_table;
+    SignedPair16 *direction_table;
     ActorRecord *tracked_target;
     s32 delta_x;
     s32 delta_z;
@@ -373,7 +373,7 @@ void create_actor_action_effect(ActorRecord *source_object, ObjectPosition *sour
         0);
     effect_position = effect->position;
     if ((actor->target) != 0 && (actor->flags14 & 0x04000000) == 0) {
-        TrollFacingOffset *direction_offsets = troll_facing_effect_xy_offsets;
+        SignedPair16 *direction_offsets = troll_facing_effect_xy_offsets;
         linked_pos = NODE_HEADER((actor->target))->position;
         effect_position->x.w.i = linked_pos->x.w.i
         - (direction_offsets[(actor->facing >> 9) & 7].x * 0x10);

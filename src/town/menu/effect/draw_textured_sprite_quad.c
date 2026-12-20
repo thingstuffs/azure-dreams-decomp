@@ -92,7 +92,7 @@ void draw_textured_sprite_quad(void *sprite_arg, struct ObjectPosition *position
     quad_packet = textured_quad;
     state->packetCursor = textured_quad + 1;
     color |= 0x8080;
-    /* Retail fills the four RGB/code bytes with one packed word store. */
+    /* BYTES: Both channel stores and a second typed cursor change quad setup (bytes-20261220-607, bytes-20261220-608). */
     *(s32 *)&textured_quad->r0 = color;
     SetPolyFT4(quad_packet);
 

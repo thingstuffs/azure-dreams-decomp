@@ -603,7 +603,7 @@ void draw_empty_map_cell_quads(u8 *packet_limit)
     u32 addr_mask;
     u32 length_mask;
     s32 edge_active;
-    MapQuadVertex *vertices;
+    DungeonVertex *vertices;
     s32 initial_size;
     s32 draw_rect[2];
     s32 x_shift;

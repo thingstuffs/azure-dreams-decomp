@@ -75,6 +75,7 @@ void prepare_actor_directional_action(ActorRecord *entity, ObjectPosition *actio
         if ((player->unk_98 & 0x3000) == 0x2000 &&
             player->unk_A6 != special_action) {
             player->unk_A6 = special_action;
+            /* BYTES: The actor and halfword views both change the flags update (bytes-20261220-661, bytes-20261220-662). */
             *(u16 *)&player->unk_98 |= 0x1000;
             g_dungeon_status.activity_counts.parts.pending_action_count++;
         } else {

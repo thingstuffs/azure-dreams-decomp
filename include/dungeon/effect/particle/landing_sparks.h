@@ -44,6 +44,7 @@ typedef struct ScatterLandingSparksOnGridBody {
 } ScatterLandingSparksOnGridBody;
 
 struct ObjectNodeHeader;
+void scatter_landing_sparks_on_grid(struct ObjectNodeHeader *source);
 void create_jittered_landing_spark(struct ObjectNodeHeader *source);
 
 #endif

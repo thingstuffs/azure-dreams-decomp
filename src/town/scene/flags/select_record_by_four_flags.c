@@ -12,21 +12,13 @@ typedef struct S_8001C7A0_1 {
     void * unk_10;
 } S_8001C7A0_1;   /* owner in select_record_by_four_flags */
 
-
-typedef struct {
-    u8 flags[4];
-    s32 next;
-} TownRecord;
-
-extern TownRecord home_flag_pattern_records[];
-
 /* Selects the first record matching all four flag checks, or the default data. */
 void select_record_by_four_flags(void)
 {
     if (home_flag_pattern_records[0].next != 0) {
         s16 *check_values = home_flag_pattern_check_flags;
         s32 ri = 0;
-        TownRecord *record;
+        HomeFlagPattern *record;
         s16 *check_value;
         s32 flag_index;
 

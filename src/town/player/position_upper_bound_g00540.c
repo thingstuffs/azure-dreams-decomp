@@ -18,7 +18,7 @@ s32 query_position_upper_bound(ObjectPosition *position) {
 
 /* Set the record value, clear its secondary value, and refresh it with the global flag set. */
 void set_player_z_and_sync_collision(ObjectPosition *record, s32 value) {
-    D_800CFCE8 = 1;
+    player_z_sync_flag = 1;
     record->z.v = value;
     record->velocity_z.v = 0;
     copy_z_to_collision_motion(record);

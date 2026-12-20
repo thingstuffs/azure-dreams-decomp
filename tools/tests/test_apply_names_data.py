@@ -209,6 +209,183 @@ class DataNamesTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'placement'):
             self.run_names(*args, '--apply')
 
+    def test_table_initializer_is_a_placed_reader(self):
+        self.reader_sweep()
+        args = self.reviewed(function='entries')
+        self.source.write_text('extern int D_80001234;\nint *entries[2] = { &D_80001234, 0 };\n'
+                               'int func_80000000(void) { return 0; }\n')
+        self.run_names(*args, '--dry-run')
+        self.assertEqual(self.table.read_text(), '# aliases\n')
+        self.run_names(*args, '--apply')
+        self.assertIn('int *entries[2] = { &current_total, 0 };', self.source.read_text())
+        alias = self.table.read_text()
+        self.assertIn('src/town/func_80000000.c: entries reads the total.\ttown:0x100\n', alias)
+        self.run_names(*args, '--apply')
+        self.assertEqual(self.table.read_text(), alias)
+
+    def test_table_reader_refuses_missing_designator_extern_conditional_and_slots(self):
+        self.reader_sweep()
+        cases = (
+            ('int *entries[2] = { 0, 0 };\nint use(void) { return D_80001234; }\n', 'cited reader'),
+            ('struct S { int D_80001234; } entries = { .D_80001234 = 1 };\n'
+             'int use(void) { return D_80001234; }\n', 'cited reader'),
+            ('extern int *entries[];\nint use(void) { return D_80001234; }\n', 'reader definition'),
+            ('#if ENABLED\nint *entries[1] = { &D_80001234 };\n#endif\n', 'reader definition'),
+            ('int *entries[1];\nint use(void) { return D_80001234; }\n', 'no initializer'),
+        )
+        for code, message in cases:
+            self.table.write_text('# aliases\n')
+            self.source.write_text('extern int D_80001234;\n' + code)
+            with self.subTest(code=code), self.assertRaisesRegex(ValueError, message):
+                self.run_names(*self.reviewed(function='entries'), '--apply')
+            self.assertEqual(self.table.read_text(), '# aliases\n')
+        self.source.write_text('extern int D_80001234;\nint *entries[1] = { &D_80001234 };\n')
+        with self.assertRaisesRegex(ValueError, 'registering function'):
+            self.run_names(*self.reviewed(name='', stem='town_slot', function='entries'), '--apply')
+
+    def key(self, pair='D_80001234:legacy_total', dry_run=False):
+        said = []
+        with mock.patch.object(names, 'ROOT', self.root), mock.patch.object(names, 'NAMES', self.table):
+            code = names.key_legacy_scope(pair, dry_run, out=said.append)
+        return code, said
+
+    def test_legacy_row_is_keyed_from_its_own_placement_then_a_second_object_gets_its_row(self):
+        from name_scope import Location
+        sweep = self.reader_sweep()
+        self.source.write_text('extern int legacy_total;\nint func_80000000(void) { return legacy_total; }\n')
+        legacy = '0x80001234\tD_80001234\tlegacy_total\tsrc/town/func_80000000.c: func_80000000 reads it\n'
+        self.table.write_text('# aliases\n' + legacy)
+        self.assertEqual(self.key(dry_run=True)[0], 0)
+        self.assertEqual(self.table.read_text(), '# aliases\n' + legacy)
+        self.assertEqual(self.key()[0], 0)
+        self.assertEqual(self.table.read_text(), '# aliases\n' + legacy.rstrip('\n') + '\ttown:0x100\n')
+        code, said = self.key()
+        self.assertEqual(code, 2)
+        self.assertIn('already has the scope', said[-1])
+        # The other object at the same address, read in another image, now gets its own scoped row.
+        second = self.source.with_name('second.c')
+        second.write_text('extern int D_80001234;\nint second(void) { return D_80001234; }\n')
+        sweep.expected.return_value = {Location('town', 512)}
+        sweep.targets.side_effect = lambda file, address: [('town/engine', Location(
+            'town', 512 if file.endswith('second.c') else 256))]
+        self.proposed.write_text('symbol\tsource\tfunction\tnew_name\tevidence\tslot_stem\n'
+                                 'D_80001234\tsrc/town/second.c\tsecond\tsecond_total\treads it too.\t\n')
+        paths = self.root / 'paths.json'
+        paths.write_text(json.dumps({'second_total': ['src/town/second.c']}))
+        self.run_names('--batch', '--rewrite', '--defer-verification', '--from-readers', '--apply',
+                       '--scope-map', str(paths))
+        self.assertIn('return second_total;', second.read_text())
+        self.assertIn('return legacy_total;', self.source.read_text())
+        self.assertIn('src/town/second.c: second reads it too.\ttown:0x200\n', self.table.read_text())
+
+    def test_legacy_keying_refuses_unresolved_disagreeing_scoped_and_function_rows(self):
+        from name_scope import Location
+        sweep = self.reader_sweep()
+        self.source.write_text('extern int legacy_total;\nint func_80000000(void) { return legacy_total; }\n')
+        legacy = '0x80001234\tD_80001234\tlegacy_total\tsrc/town/func_80000000.c: func_80000000 reads it\n'
+        cases = []
+        sweep.expected.return_value = set()
+        cases.append(('D_80001234:legacy_total', legacy, 'does not resolve the address'))
+        for pair, row, why in cases:
+            self.table.write_text('# aliases\n' + row)
+            code, said = self.key(pair)
+            self.assertEqual((code, why in said[-1]), (2, True), said)
+        sweep.expected.return_value = {Location('town', 256)}
+        sweep.targets.return_value = [('town/engine', Location('town', 512))]
+        self.table.write_text('# aliases\n' + legacy)
+        code, said = self.key()
+        self.assertEqual(code, 2)
+        self.assertIn('does not resolve D_80001234 to the row', said[-1])
+        sweep.targets.return_value = [('town/engine', Location('town', 256))]
+        for pair, row, why in (('D_80001234:legacy_total', legacy.rstrip('\n') + '\ttown:0x100\n', 'already has'),
+                               ('func_80001234:legacy_total', legacy, 'data rows'),
+                               ('D_80001234:other_name', legacy, '0 rows'),
+                               ('D_80001234', legacy, 'OLD:NEW')):
+            self.table.write_text('# aliases\n' + row)
+            code, said = self.key(pair)
+            self.assertEqual((code, why in said[-1]), (2, True), said)
+            self.assertEqual(self.table.read_text(), '# aliases\n' + row)
+
+    def image_header_case(self):
+        """A shared folder header declares the address; another image's source reads another object there."""
+        from name_scope import Location
+        sweep = self.reader_sweep()
+        (self.root / 'ledger/rows.jsonl').write_text('')
+        (self.root / 'include/town').mkdir()
+        shared = self.root / 'include/town/shared.h'
+        shared.write_text('extern int D_80001234[ ];\n')
+        data = self.root / 'include/town/data.h'
+        data.write_text('#ifndef TOWN_DATA_H\n#define TOWN_DATA_H\nextern int older;\n\n#endif\n')
+        self.source.write_text('#include "town/shared.h"\nint func_80000000(void) { return D_80001234[0]; }\n')
+        other = self.source.with_name('other_image.c')
+        other.write_text('#include "town/shared.h"\n#include "town/data.h"\nint other(void) { return D_80001234[1]; }\n')
+        sweep.targets.side_effect = lambda file, address: [('town/engine', Location(
+            'town', 512 if file.endswith('other_image.c') else 256))]
+        sweep.disagreements.side_effect = lambda old, address, expected, files: [
+            f'{file}: resolves {old} elsewhere' for file in sorted(files) if file.endswith('other_image.c')]
+        paths = self.root / 'paths.json'
+        paths.write_text(json.dumps({'current_total': ['src/town/func_80000000.c']}))
+        return shared, data, other, ('--scope-map', str(paths))
+
+    def test_image_data_header_declares_the_scoped_name_and_keeps_the_shared_header(self):
+        shared, data, other, scope = self.image_header_case()
+        kept = {p: p.read_text() for p in (shared, other)}
+        args = self.reviewed()
+        with self.assertRaisesRegex(ValueError, 'without a visible declaration|declaration'):
+            self.run_names(*args, *scope, '--apply')
+        self.assertEqual(self.table.read_text(), '# aliases\n')
+        self.run_names(*args, *scope, '--image-data-header', '--dry-run')
+        self.assertEqual(self.table.read_text(), '# aliases\n')
+        self.run_names(*args, *scope, '--image-data-header', '--apply')
+        self.assertEqual(self.source.read_text(), '#include "town/shared.h"\n#include "town/data.h"\n'
+                         'int func_80000000(void) { return current_total[0]; }\n')
+        self.assertEqual(data.read_text(), '#ifndef TOWN_DATA_H\n#define TOWN_DATA_H\nextern int older;\n'
+                         'extern int current_total[];\n\n#endif\n')
+        for p, text in kept.items():
+            self.assertEqual(p.read_text(), text)
+        self.assertIn('\ttown:0x100\n', self.table.read_text())
+
+    def test_image_data_header_drops_the_shared_address_declaration_with_its_last_use(self):
+        shared, data, other, scope = self.image_header_case()
+        other.write_text('#include "town/shared.h"\n#include "town/data.h"\nint other(void) { return 0; }\n')
+        shared.write_text('/* shared */\nextern int D_80001234[ ];\nextern int kept;\n')
+        self.run_names(*self.reviewed(), *scope, '--image-data-header', '--apply')
+        self.assertEqual(shared.read_text(), '/* shared */\nextern int kept;\n')
+        self.assertIn('extern int current_total[];\n', data.read_text())
+        self.assertIn('return current_total[0];', self.source.read_text())
+
+    def test_image_data_header_refuses_header_scopes_missing_header_and_two_views(self):
+        shared, data, other, scope = self.image_header_case()
+        args = self.reviewed()
+        paths = self.root / 'paths.json'
+        paths.write_text(json.dumps({'current_total': ['src/town/func_80000000.c', 'include/town/shared.h']}))
+        with self.assertRaisesRegex(ValueError, 'sources under src'):
+            self.run_names(*args, *scope, '--image-data-header', '--apply')
+        paths.write_text(json.dumps({'current_total': ['src/town/func_80000000.c']}))
+        self.source.write_text('#include "town/shared.h"\nextern short D_80001234[];\n'
+                               'int func_80000000(void) { return D_80001234[0]; }\n')
+        with self.assertRaisesRegex(ValueError, '2 visible declaration views'):
+            self.run_names(*args, *scope, '--image-data-header', '--apply')
+        self.source.write_text('#include "town/shared.h"\nint func_80000000(void) { return D_80001234[0]; }\n')
+        shared.write_text('extern int D_80000004, D_80001234[ ];\n')
+        with self.assertRaisesRegex(ValueError, '0 visible declaration views'):
+            self.run_names(*args, *scope, '--image-data-header', '--apply')
+        shared.write_text('extern int D_80001234[ ];\n')
+        self.source.write_text('#include "town/shared.h"\nint func_80000000(void) { return D_80001234[0]; }\n')
+        data.unlink()
+        with self.assertRaisesRegex(ValueError, 'no image data header'):
+            self.run_names(*args, *scope, '--image-data-header', '--apply')
+        self.assertEqual(self.table.read_text(), '# aliases\n')
+        self.assertIn('return D_80001234[0];', self.source.read_text())
+
+    def test_declaration_only_header_gain_does_not_count_its_consumers(self):
+        from rename_precheck import declaration_only
+        self.assertTrue(declaration_only('extern int a;\n', 'extern int a;\nextern int b[];\n', 'b'))
+        self.assertFalse(declaration_only('extern int b;\n', 'extern int b;\n', 'b'))
+        self.assertFalse(declaration_only('', 'extern int b;\n#define USE (b + 1)\n', 'b'))
+        self.assertFalse(declaration_only('', 'static inline int f(void) { return b; }\nextern int b;\n', 'b'))
+        self.assertFalse(declaration_only('', '/* extern int b; */\n', 'b'))
+
     def test_scoped_review_must_include_the_reader(self):
         self.reader_sweep()
         args = self.reviewed()

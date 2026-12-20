@@ -11,7 +11,7 @@ void apply_global_delta_record_f(void) {
 
 /* Pass D_80017BA8 to func_80019D60. */
 void apply_global_delta_record_g(void) {
-    func_80019D60(&D_80017BA8);
+    func_80019D60(&scene_delta_g_input);
 }
 
 /* Passes D_80017B98 to apply_half_step_position_deltas by address. */

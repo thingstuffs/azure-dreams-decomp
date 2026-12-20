@@ -3,19 +3,24 @@
 /* Imported data declarations for this image; maintained by tools/headers. */
 
 #include "common.h"
+#include "town/scene/collision.h"
 #include "shared/gpu_packets.h"
 #include "shared/item_menu.h"
 #include "shared/movie_list.h"
 #include "shared/object_node.h"
 #include "shared/sprite_source.h"
+#include "shared/town_object.h"
 #include "shared/town_state.h"
 #include "shared/vector.h"
+#include "m2c_compat.h"
+#include "shared/dungeon_item_entries.h"
 
 struct DisplayPair;
 struct Entry;
 struct Func808816D8Owner;
 struct S_800C830C_0;
 struct S_8065C17C_0;
+struct TownSelectionBuffer;
 
 /* The slots hold routines that receive the state itself. */
 struct MapSecondaryCallbackState;
@@ -72,7 +77,7 @@ extern s16 keima_payout_factors[ ];
 extern u8 map_particle_first_sprite_entries[ ];
 extern void *map_particle_part_parameters[ ];
 extern u8 map_particle_second_sprite_entries[ ];
-extern u8 minigame_actor_bounds[ ];
+extern CollisionBounds minigame_actor_bounds[];
 extern u8 minigame_display_callback_b[ ];
 extern u32 minigame_image_backup[ ];
 extern u8 minigame_motion_frames[ ];
@@ -282,7 +287,7 @@ extern u8 collection_cutscene_angle_format[];
 
 extern s32 level_line_indent[2];
 extern ItemMenuPart catalog_display_parts[98];
-extern u8 slot_machine_trigger_bounds[];
+extern CollisionBounds slot_machine_trigger_bounds[];
 extern SpriteSourceEntry bouncing_pickup_frames[6];
 extern u32 score_minigame_tint_color;
 extern s32 casino_override_response_entries;
@@ -308,5 +313,35 @@ extern s32 library_entry_count_response_entries;
 extern u8 nico_house_sero_repeat_response[];
 extern u8 nico_house_gated_cycle_response_entries[16];
 extern u32 scene_money_adjustment;
+
+extern DungeonItemEntry carpenter_buy_price_item;
+extern s32 history_entry_set_values[];
+extern M2C_UNK pending_event_active_sets[3];
+extern s32 scene_choice_rescan_requested[];
+extern s32 scene_entry_buffer_word;
+extern M2C_UNK scene_entry_e_buffer;
+extern s32 scene_entry_r_rescan_requested;
+extern void *scene_event_script_active_sets;
+extern s32 scene_event_script_set_data;
+extern M2C_UNK scene_mode_one_record;
+extern M2C_UNK scene_request_default_data;
+extern M2C_UNK scene_service_map_change_input;
+extern M2C_UNK shared_town_service_record;
+extern s32 *shop_selected_active_sets[];
+extern u32 town_map_kind_5_default_resource[2];
+extern s32 *town_slot_10_animation_tables[];
+extern PersonDescriptor town_slot_10_descriptor;
+extern TownIndexedHandler town_slot_10_indexed_handlers[];
+extern s32 town_slot_10_state_handlers[];
+extern u8 casino_build_response_entries[];
+extern u8 scene_event_terminal_spawn_entries[];
+extern u8 town_map_square_gate_spawn_entries[];
+extern u8 town_map_square_record_spawn_entries[];
+extern s32 weapon_shop_required_entry_flags;
+extern struct TownSelectionBuffer rev_b_object_selection_buffer;
+extern s32 shop_slot_fallback_spawn_entries;
+extern s8 history_trace_format[];
+extern s32 history_vertex_index_label[];
+extern s8 history_vertex_y_label[];
 
 #endif

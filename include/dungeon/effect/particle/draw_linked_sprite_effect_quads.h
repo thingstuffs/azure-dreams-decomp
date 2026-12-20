@@ -27,6 +27,7 @@ typedef struct RadialGridEffectBody {
     s16 initialized;
 } RadialGridEffectBody;
 
+void update_radial_grid_area_strike_spell(DirectionalTargetSpell *effect, ObjectPosition *position);
 void advance_radial_grid_age_and_expire(RadialGridEffectBody *grid);
 s32 draw_fading_radial_effect_grid(RadialGridEffectBody *grid);
 

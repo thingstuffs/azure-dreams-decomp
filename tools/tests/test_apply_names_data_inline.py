@@ -69,6 +69,23 @@ class InlineDataStaging(unittest.TestCase):
     def snapshot(self):
         return {p: p.read_bytes() for p in (self.source, self.index, self.names, self.journal)}
 
+    def test_an_include_line_outside_the_fragments_rebases_them(self):
+        texts = {self.source: self.source.read_bytes().decode()}
+        line = '#include "image/data.h"\n'
+        prefix = texts[self.source].split('\n', 1)[0] + '\n'
+        renamed = texts[self.source].replace(OLD, NEW)
+        pattern = re.compile(r'\b' + OLD + r'\b')
+        metadata, rebases = D.inline_plan(self.root, texts, {self.source: renamed.replace(prefix, prefix + line, 1)},
+                                          pattern, {OLD: NEW})
+        records = [json.loads(x) for x in metadata[self.index][1].decode().splitlines()]
+        self.assertEqual([r['offset'] for r in records],
+                         [self.records[0]['offset'] + len(line),
+                          self.records[1]['offset'] + len(line) + 2 * (len(NEW) - len(OLD))])
+        self.assertEqual(len(rebases), 2)
+        inside = renamed.replace('int second', line + 'int second', 1)
+        with self.assertRaisesRegex(ValueError, 'differs beyond the spelling map|stale inline|provenance differs'):
+            D.inline_plan(self.root, texts, {self.source: inside}, pattern, {OLD: NEW})
+
     def test_same_members_after_different_length_name(self):
         original = self.source.read_bytes()
         plan = self.run_stage()

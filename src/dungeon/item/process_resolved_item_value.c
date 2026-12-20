@@ -21,9 +21,7 @@
  * src/dungeon/item/apply_genus_change_item.c and func_800940E4.c).  Evidence:
  * docs/evidence/r121_rem_escalation.md. */
 extern s16 set_or_clear_actor_status_slot(void *, s8, s8);
-typedef struct { s16 x; u16 y; } DirectionPair;
-typedef struct { DirectionPair v[8]; } DirectionTable;
-extern DirectionTable resolved_item_direction_table;
+#include "dungeon/item/effect.h"
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
 #include "shared/sprite_source.h"
@@ -45,7 +43,7 @@ enum ResolvedEffectPhase {
 /* Creates and follows a directional sprite copy, sets target status slot 29, and displays its
    completion message. */
 void process_resolved_item_value(ResolvedItemEffect *effect_state, ObjectPosition *motion, SpriteFrameState *sprite) {
-    DirectionTable directions;
+    DirectionOffsetTable directions;
     s16 phase;
     s32 done_flag;
     u16 direction;
@@ -94,8 +92,8 @@ void process_resolved_item_value(ResolvedItemEffect *effect_state, ObjectPositio
         spawned = allocate_list_node(0x112, &scene_object_list_anchor.next);
         if (spawned != 0) {
             spawn_state = NODE_BODY(spawned);
-            (spawn_state->velocity_x) = (s32) (directions.v[effect_state->direction].x << 0x10);
-            (spawn_state->velocity_y) = (s32) (directions.v[effect_state->direction].y << 0x10);
+            (spawn_state->velocity_x) = (s32) (directions.entries[effect_state->direction].x << 0x10);
+            (spawn_state->velocity_y) = (s32) (directions.entries[effect_state->direction].y << 0x10);
             (spawn_state->phase) = 0;
             (spawn_state->owner) = owner;
             (spawn_state->target) = owner->target;

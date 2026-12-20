@@ -7,6 +7,7 @@
 #include "town/scene/object.h"
 #include "town/player/state.h"
 #include "town/scene/event/active_entry_data.h"
+#include "town/data.h"
 
 
 /* Shop slot fill: take the next entry (or the default record) into slot arg1 and redraw. */
@@ -23,7 +24,7 @@ s32 fill_shop_slot_and_redraw(TownObjectSet *owner, s32 slot_index)
     if (value != 0) {
         owner->choices[slot_index].value = copy_indexed_entry_value(value);
     } else {
-        owner->choices[slot_index].value = &D_800170B4;
+        owner->choices[slot_index].value = &shop_slot_fallback_spawn_entries;
     }
 
     scene_progress_event_entry[5] = value;

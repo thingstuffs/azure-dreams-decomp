@@ -6,6 +6,6 @@
 
 /* Set D_80018E50 to library_entry_pointer_target and return its address. */
 void *point_d_80018e50_at_d_80018ce8(s32 unused) {
-    D_80018E50 = &library_entry_pointer_target;
+    library_active_object_sets = &library_entry_pointer_target;
     return &library_entry_pointer_target;
 }

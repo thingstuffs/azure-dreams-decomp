@@ -1072,7 +1072,6 @@ void * detach_record_and_update_slot_state(void *record_arg) {
     D_800E3E48_Entry *saved;
     void *copy_src;
     S_800A32A4_1 *page_base;
-    u8 *status_page;
     D_800E3E48_Entry *copy_base;
     void **registry;
     void *copy_end;
@@ -1132,8 +1131,7 @@ scan_slots:
         state_flags = record->flags14;
         update_mode = 3;
         if (!(state_flags & 0x4000)) {
-            status_page = (u8 *)(state_flags & 0x2000);
-            if (status_page) {
+            if (state_flags & 0x2000) {
                 counter_base = &g_dungeon_status;
                 if (counter_base->monster_count != 0) {
                     counter_base->monster_count = (s16)(((u16)counter_base->monster_count) - 1);

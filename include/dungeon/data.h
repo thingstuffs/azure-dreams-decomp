@@ -1,6 +1,7 @@
 #ifndef DUNGEON_DATA_H
 #define DUNGEON_DATA_H
 #include "dungeon/monster/garuda_frames.h"
+#include "shared/vector.h"
 #include "dungeon/monster/picket_frames.h"
 #include "dungeon/monster/pulunpa_frames.h"
 #include "dungeon/globals.h"
@@ -208,10 +209,7 @@ extern u8 tinted_sprite_entries[];
 
 /* Dungeon data with no C definition (decision 74), formerly one-symbol headers. */
 /* Direction-indexed signed x/y steps at 0x800E2468. */
-typedef struct {
-    s16 x;
-    s16 y;
-} ActorDirectionStep;
+typedef SignedPair16 ActorDirectionStep;
 
 extern ActorDirectionStep actor_direction_step_pairs[];
 

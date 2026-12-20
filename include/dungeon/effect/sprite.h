@@ -2,6 +2,7 @@
 #define DUNGEON_EFFECT_SPRITE_H
 struct OrbitBurstSpell;
 #include "common.h"
+#include "shared/dungeon_trail_views.h"
 #include "dungeon/effect/spell_effect.h"
 #include "sdk/libgpu_types.h"
 #include "sdk/libgte_matrix.h"
@@ -351,24 +352,16 @@ void update_spiral_effect(RadialEffectBody *effect, ObjectPosition *motion, Spri
 struct LinkedObjectChainBody;
 void update_linked_object_chain(struct LinkedObjectChainBody *effect_in, ObjectPosition *motion_in, SpriteFrameState *sprite_in);
 
-/* Integer center copied from the controller to each new particle. */
-typedef struct RotatingEffectCenter {
-    u16 x;
-    u16 y;
-    u16 z;
-    u16 pad;
-} RotatingEffectCenter;
-
 /* State and spawn center for the controller that emits orbiting particles. */
 typedef struct RotatingEffectBody {
     s16 phase;
     u16 ticks;
-    RotatingEffectCenter center;
+    DungeonVertex center;
 } RotatingEffectBody;
 
 typedef struct OrbitingEffectParticleBody {
     u8 pad_00[0xC];
-    RotatingEffectCenter origin;
+    DungeonVertex origin;
     u8 pad_14[4];
     s16 angle;
     u8 pad_1A[2];

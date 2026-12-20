@@ -36,7 +36,7 @@ void advance_selected_actor_action(ActorRecord *action, ObjectPosition *transfor
     s32 target_mode;
     s32 flagged_action;
     s32 action_kind;
-    s32 action_value;
+    ActorRecord *target;
     s32 target_y;
     s32 magnitude_x;
     s16 mode_copy;
@@ -90,22 +90,22 @@ void advance_selected_actor_action(ActorRecord *action, ObjectPosition *transfor
             }
         }
         if (*action_slot != 0) {
-            action_value = action->action_state_flags & 0xFF7F;
-            action->action_state_flags = action_value;
+            s32 action_flags = action->action_state_flags & 0xFF7F;
+            action->action_state_flags = action_flags;
             mode_copy = target_mode;
             if (mode_copy != 0) {
-                action_value = (s32)primary_actor_record;
-                actor->target = (void *)action_value;
-                action_control = ((SpriteLinkPrefixView *)action_value)[-1].sprite;
+                target = primary_actor_record;
+                actor->target = target;
+                action_control = ((SpriteLinkPrefixView *)target)[-1].sprite;
                 actor->target_tile_x = action_control[0x24];
                 actor->target_tile_y = action_control[0x25];
             } else {
                 u8 *action_defs = item_action_definitions;
-                action_value = (s32)(action_defs + *action_slot * 20);
-                if (((u8 *)action_value)[0x12] == 2) {
-                    action_value = (s32)actor->target;
-                    if (action_value != 0) {
-                        action_control = ((SpriteLinkPrefixView *)action_value)[-1].sprite;
+                u8 *definition = action_defs + *action_slot * 20;
+                if (definition[0x12] == 2) {
+                    target = actor->target;
+                    if (target != 0) {
+                        action_control = ((SpriteLinkPrefixView *)target)[-1].sprite;
                         actor->target_tile_x = action_control[0x24];
                         actor->target_tile_y = action_control[0x25];
                     }

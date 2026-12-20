@@ -19,8 +19,6 @@
 /* Create a dungeon actor and initialize its placement, flags, and behavior. */
 /* Creates Clown with default frames at clown_slot_d_direction_frames, applies spawn flags, and attempts valid tile placement. */
 void *spawn_clown_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_value) {
-    s32 unused_byte_neg_ba0;
-    s32 unused_byte_21d8;
     s32 kind_or_bits;
     ActorRecord *actor_state = NULL;
     ActorRecord *body;
@@ -39,9 +37,6 @@ void *spawn_clown_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_valu
     saved_x = tile_x;
     saved_value = spawn_value;
     saved_y = tile_y;
-    /* BYTES: Both signed byte loads precede allocation. Neither feeds the spawn state. */
-    unused_byte_21d8 = (s32) *(s8 *)0x21D8;
-    unused_byte_neg_ba0 = (s32) *(s8 *)-0xBA0;
     object = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (object != NULL) {
         body = NODE_BODY(object);

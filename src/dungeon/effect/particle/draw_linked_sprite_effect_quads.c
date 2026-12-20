@@ -26,11 +26,6 @@
 #include "sdk/libc.h"
 
 
-
-
-
-void update_radial_grid_area_strike_spell(DirectionalTargetSpell *effect, ObjectPosition *position);
-
 /* The module's entry pointer: the first word of its read-only data, at the row's own address
  * (retail 0x80024000, the row symbol add_flag_adjusted_target_value).  The phase table of the switch below follows
  * it at 0x80024008 (gcc's .align 3 for jump tables), and the code starts after the table. */

@@ -2,6 +2,7 @@
 #define TOWN_PERSON_H
 
 struct GameWork;
+struct MovingCollider;
 struct EntityRec;
 struct Node;
 
@@ -148,7 +149,7 @@ void D_800C9F58(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 void D_800CA020(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 extern TownIndexedHandler reaction_action_handlers[];
 
-void randomize_person_color(TownObjectRecord *object, TownObjectRecord *context, ObjectPosition *position, SpriteFrameState *sprite);
+void randomize_person_color(TownObjectRecord *object, struct MovingCollider *context, ObjectPosition *position, SpriteFrameState *sprite);
 void forward_mother_event_update(TownObjectRecord *object, ObjectPosition *param_1, SpriteFrameState *param_2);
 void *create_bouncing_effect_object(ObjectPosition *source_pos);
 void count_down_and_select_next_setup(TownObjectRecord *object, ObjectPosition *request_data, SpriteFrameState *request_param, s32 check_param);

@@ -15,7 +15,7 @@ void retarget_entity_to_nearest_entry(TownObjectRecord *object, struct MovingCol
     object->state_callback.as_pm = move_item_to_shop_target_and_store;
     object->timer = 0xA;
     if (object->item_kind == 0x13) {
-        result = D_80100B3B;
+        result = shop_kind_19_target_entry;
     } else {
         result = find_nearest_unflagged_record_result(find_target_index_in_list(), position);
     }

@@ -64,9 +64,7 @@ typedef struct SnowmanConvergingSpriteBody {
     s32 acceleration_z;
 } SnowmanConvergingSpriteBody;
 
-typedef struct SnowmanDirectionTable {
-    Resource10DirectionOffset entries[8];
-} SnowmanDirectionTable;
+typedef DirectionOffsetTable SnowmanDirectionTable;
 
 /* Motion, phase, sprite source, and radial extent for oscillating particles. */
 typedef struct RandomizedOscillatingEffectBody {
