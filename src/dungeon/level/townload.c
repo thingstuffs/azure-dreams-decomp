@@ -2,6 +2,7 @@
 #include "dungeon/level/townload.h"
 #include "dungeon/level.h"
 #include "engine/scene.h"
+#include "town/scene/resource/resource_value_table_contains_g01112.h"
 
 
 s32 resource_value_table_contains(void *value) {

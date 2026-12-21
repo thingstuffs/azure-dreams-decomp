@@ -368,7 +368,6 @@ extern s16 relink_entity_and_clear_high_flag(void *context, void *position, Acto
 extern s16 sample_terrain_surface_height(s32,s32,s16);
 
 void initialize_block_sprite_copy_slot_c(ObjectNodeHeader *object, ActorRecord *owner, ObjectPosition *source_coords);
-void expand_then_shrink_effect(ExpandShrinkEffectBody *effect, ObjectPosition *unused, SpriteFrameState *visual);
 void *spawn_block_slot_c(s16 spawn_flags, s16 attr_a, s16 attr_b, s32 attr_c);
 void dispatch_block_turn_actions_slot_c(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_block_path_slot_c(ActorRecord *motion, ObjectPosition *update_param, SpriteFrameState *entity, ActorRecord *state);

@@ -1,11 +1,11 @@
 #include "common.h"
 #include "shared/menu_values.h"
-#include "dungeon/menu.h"
+#include "dungeon/menu/entries.h"
 #include "dungeon/data.h"
 #include "town/menu/catalog_parts.h"
 
 /* Restore 12 referenced values from the backup array. */
-void restore_linked_values_from_backup(void) {
+void restore_linked_values_from_backup(struct CatalogDisplay *unused_display) {
     ItemMenuPart **table_base;
     ItemMenuPart **value_slot;
     ItemMenuPart *value_ptr;

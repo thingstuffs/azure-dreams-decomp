@@ -3,6 +3,7 @@
 #include "town/menu/catalog_parts.h"
 
 #include "shared/menu_values.h"
+#include "town/menu.h"
 
 /* Copy 14 initial values into the referenced records and clear their linked counters. */
 void reset_linked_value_records(void) {

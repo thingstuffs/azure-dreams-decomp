@@ -14,10 +14,12 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import tempfile
 
 TOOLS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TOOLS))
 import source_layout
+from build import slus_partitions
 from decoded_images import rows as decoded_rows
 
 WARNINGS = (
@@ -111,6 +113,66 @@ def module_sources(root):
     return dict(result)
 
 
+def partition_sources(root):
+    """Partition-only owners have no row. Read just the routing fields, without expanding data."""
+    path = root / 'config/slus_modules.json'
+    if not path.is_file():
+        return {}
+    return {source_layout.slus_source(m['source'], root).relative_to(root).as_posix(): m['name']
+            for m in json.loads(path.read_text())['modules'] if m.get('partition_only')}
+
+
+def partition_consumers(root, sources):
+    """A changed collector also supplies code to every partition-only destination."""
+    owners = {name: path for path, name in partition_sources(root).items()}
+    if owners:
+        for parent in slus_partitions.load_plan(root / 'config/slus_partitions.json'):
+            path = source_layout.slus_source(parent['source'], root).relative_to(root)
+            if path.as_posix() in sources:
+                yield from (owners[p['module']] for p in parent['parts'] if p['module'] in owners)
+
+
+def partition_inputs(root, selected, workspace):
+    """Render each selected owner once for both widths and phases, without a configured build."""
+    owners = {s: name for s, name in partition_sources(root).items() if s in selected}
+    if not owners:
+        return {}
+    plan = slus_partitions.load_plan(root / 'config/slus_partitions.json')
+    paths = slus_partitions.output_paths(plan)['parts']
+    aliases = slus_partitions.read_aliases(root / 'config/names.tsv')
+    names = set(owners.values())
+    rendered = set()
+    for parent in plan:
+        if names.isdisjoint(paths[parent['id']]):
+            continue
+        path = source_layout.slus_source(parent['source'], root)
+        text = path.read_text()
+        parts = slus_partitions.render_parent(parent, text, aliases)['parts']
+        # Keep diagnostics on the original definition, even for noncontiguous functions.
+        spans = slus_partitions.spans(text, aliases)
+        for name, fragment in parts.items():
+            if name not in names:
+                continue
+            target = workspace / paths[parent['id']][name]
+            target.parent.mkdir(parents=True, exist_ok=True)
+            for fn, (start, _, _) in reversed(list(slus_partitions.spans(fragment, aliases).items())):
+                line = text.count('\n', 0, spans[fn][0]) + 1
+                marker = f'#line {line} "{path.relative_to(root)}"\n'
+                fragment = fragment[:start] + marker + fragment[start:]
+            target.write_text(fragment)
+            rendered.add(name)
+    if names - rendered:
+        raise ValueError('partition owners without fragments: ' + ', '.join(sorted(names - rendered)))
+    inputs = {}
+    for source in owners:
+        # As in the exported build, ../build is relative to the physical wrapper in src/.
+        wrapper = workspace / 'src' / Path(source).name
+        wrapper.parent.mkdir(exist_ok=True)
+        wrapper.write_text(f'#line 1 "{source}"\n' + (root / source).read_text())
+        inputs[source] = wrapper
+    return inputs
+
+
 def units(root):
     """Enumerate source files and the ordinary, decoded and module rows they supply.  A module source that a
     ledger or decoded row already compiles adds nothing; one that none compiles is a unit of its own."""
@@ -126,6 +188,8 @@ def units(root):
     for source, ids in module_sources(root).items():
         if source not in result:
             result[source] = ids
+    for source, name in partition_sources(root).items():
+        result[source].append('partition:' + name)
     return dict(sorted(result.items()))
 
 
@@ -376,11 +440,13 @@ def main(argv=None):
         source, mode, phase = task
         command = ['nice', '-n', '10', args.cc, '-' + mode, *flags]
         command += ['-fsyntax-only'] if phase == 'syntax' else ['-S', '-o', os.devnull]
-        result = subprocess.run([*command, source], cwd=root, env=environment, capture_output=True, text=True)
+        result = subprocess.run([*command, inputs.get(source, source)], cwd=root, env=environment,
+                                capture_output=True, text=True)
         return task, result.returncode, result.stderr
 
     diagnostics, failures = [], []
-    with ThreadPoolExecutor(max_workers=max(1, min(args.jobs, 4))) as pool:
+    with tempfile.TemporaryDirectory() as tmp, ThreadPoolExecutor(max_workers=max(1, min(args.jobs, 4))) as pool:
+        inputs = partition_inputs(root, selected, Path(tmp))
         for index, (task, returncode, log) in enumerate(pool.map(compile_one, tasks), 1):
             source, mode, phase = task
             rows = parse_diagnostics(log, root, port, source, mode, phase)

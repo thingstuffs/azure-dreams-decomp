@@ -341,7 +341,6 @@ void spend_actor_mp(ActorRecord *entity, s32 base_reduction);
 extern s16 sample_terrain_surface_height(s32,s32,s16);
 
 void initialize_block_sprite_copy(ObjectNodeHeader *object, ActorRecord *owner, ObjectPosition *source_coords);
-void expand_then_shrink_effect(ExpandShrinkEffectBody *effect, ObjectPosition *unused, SpriteFrameState *visual);
 void *create_linked_object_position(s16 spawn_flags, s16 attr_a, s16 attr_b, s32 attr_c);
 void update_block_motion_and_facing(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *monster);
 void dispatch_actor_turn_and_motion(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);

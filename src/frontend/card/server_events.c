@@ -111,8 +111,8 @@ void card_boot_open_events(void) {
 
 /* Initialize shared state once, run its update, and clear the reset fields. */
 void card_boot_init_server(void) {
-    if (card_server_initialized[0] == 0) {
-        card_server_initialized[0] = 1;
+    if (card_server_initialized == 0) {
+        card_server_initialized = 1;
         card_slot_completion_flags[0] = 0;
         card_slot_completion_flags[1] = 0;
         bzero(card_save_slot_metadata, 0x280);

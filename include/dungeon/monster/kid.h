@@ -34,6 +34,7 @@ void update_actor_action_and_animation(ActorRecord *controller_in, ObjectPositio
 
 
 
+void *spawn_kid(s32 kind, s32 tile_x, s32 tile_y, s32 height);
 void advance_kid_defeat_sequence(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
 void update_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *tile, ActorRecord *actor);
 

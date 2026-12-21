@@ -7,7 +7,7 @@ Files named `w_<address>.c` hold one executable row each whose code has no featu
 | file | function | bytes | compiler | level | module | pins |
 |---|---|---:|---|---:|---|---:|
 | code.c | code | 23668 | 2.7.2-cdk | 3 | game_core.c | 0 |
-| ../engine/menu/set_object_cleanup_flag.c | code10 | 44 | 2.7.2-cdk | 3 | object_data.c | 0 |
+| ../engine/menu/set_object_cleanup_flag.c | code10 | 44 | 2.7.2-cdk -G0 | 3 | object_data.c | 0 |
 | ../engine/node/table_set_bit_in_node_global_flags_node_exists.c | code11 | 48 | 2.7.2-cdk | 3 | table_lookup.c | 0 |
 | ../engine/entity/get_scaled_byte_value.c | code12 | 48 | 2.7.2-cdk | 3 | entity_state.c | 0 |
 | ../engine/camera/copy_camera_position_from_object.c | code13 | 44 | 2.7.2-cdk | 3 | interpolation.c | 0 |
@@ -20,7 +20,7 @@ Files named `w_<address>.c` hold one executable row each whose code has no featu
 | ../engine/texture/set_menu_part_vectors.c | code6 | 40 | 2.7.2-cdk | 3 | texture_scroll.c | 0 |
 | ../engine/resource/cd_resource_queue.c | code7 | 328 | 2.7.2-cdk | 3 | texture_atlas.c | 0 |
 | ../engine/entity/is_frame_packet_arena_overflowed.c | code8 | 588 | 2.7.2-cdk | 3 | entity_state.c | 0 |
-| ../engine/text/set_object_and_global_removal_flag.c | code9 | 44 | 2.7.2-cdk | 3 | text_encoding.c | 0 |
+| ../engine/text/set_object_and_global_removal_flag.c | code9 | 44 | 2.7.2-cdk -G0 | 3 | text_encoding.c | 0 |
 | ../engine/runtime/gte_register_storage.c | gte_port_state | 0 | 2.7.2 | 3 | unlocated_runtime.c | 0 |
 | ../engine/script/vm/vm_op_noop.c | konami_runtime | 208 | 2.7.2-cdk | 3 | object_display.c | 0 |
 | ../engine/object/set_resident_bitmap_bit.c | konami_runtime_w_80033AA8 | 64 | 2.7.2-cdk | 3 | object_display.c | 0 |
@@ -634,24 +634,24 @@ Files named `w_<address>.c` hold one executable row each whose code has no featu
 | ../engine/text/fill_string_tail_and_detect_zero.c | w_8004E9EC | 132 | 2.7.2-cdk | 3 | text_encoding.c | 0 |
 | ../engine/text/fill_string_tail_and_detect_zero_second.c | w_8004EA70 | 216 | 2.7.2-cdk | 3 | text_encoding.c | 0 |
 | ../engine/text/write_char_pair.c | w_8004EAC4 | 240 | 2.7.2-cdk | 3 | text_encoding.c | 0 |
-| ../engine/graphics/begin_transition_texture_read.c | w_8004EB3C | 620 | 2.7.2-cdk | 3 | scene_runtime.c | 0 |
-| ../engine/scene/scene_begin_transition_data_read.c | w_8004EB8C | 620 | 2.7.2-cdk | 3 | scene_runtime.c | 0 |
-| ../engine/text/is_sound_mode_unblocked.c | w_8004EBDC | 68 | 2.7.2-cdk | 3 | text_encoding.c | 0 |
-| ../engine/effect/dispatch_after_controller_release.c | w_8004EC20 | 336 | 2.7.2-cdk | 3 | scene_effects.c | 0 |
-| ../engine/text/set_object_and_global_removal_flag_second.c | w_8004ECAC | 128 | 2.7.2-cdk | 3 | text_encoding.c | 0 |
-| ../engine/resource/entry_scene_begin_transition_data_read.c | w_8004ED00 | 752 | 2.7.2-cdk | 3 | resource_load.c | 0 |
-| ../engine/effect/create_deferred_resource_transition_task.c | w_8004ED5C | 548 | 2.7.2-cdk | 3 | scene_effects.c | 0 |
-| ../engine/scene/scene_create_resource_transition.c | w_8004EDA8 | 584 | 2.7.2-cdk | 3 | scene_runtime.c | 0 |
-| ../engine/menu/update_menu_backdrop_variant.c | w_8004EEBC | 64 | 2.7.2-cdk | 3 | text_encoding.c | 0 |
-| ../engine/text/initialize_text_entity_templates.c | w_8004EEFC | 148 | 2.7.2-cdk | 3 | text_encoding.c | 0 |
-| w_8004EF90.c | w_8004EF90 | 100 | 2.7.2-cdk | 3 | text_encoding.c | 0 |
-| w_8004EFF4.c | w_8004EFF4 | 116 | 2.7.2-cdk | 3 | text_encoding.c | 0 |
-| w_8004F068.c | w_8004F068 | 116 | 2.7.2-cdk | 3 | text_encoding.c | 0 |
-| ../engine/menu/layout_menu_backdrop_display_entries.c | w_8004F0DC | 268 | 2.7.2-cdk | 3 | text_encoding.c | 0 |
-| ../engine/graphics/init_tpage_prims.c | w_8004F1E8 | 212 | 2.7.2-cdk | 3 | text_encoding.c | 0 |
-| ../engine/menu/initialize_menu_backdrop_display_nodes.c | w_8004F330 | 160 | 2.7.2-cdk | 3 | text_encoding.c | 0 |
-| ../engine/menu/initialize_menu_backdrop_layout.c | w_8004F3D8 | 296 | 2.7.2-cdk | 3 | text_encoding.c | 0 |
-| ../engine/menu/create_menu_backdrop.c | w_8004F418 | 1188 | 2.7.2-cdk | 3 | scene_runtime.c | 0 |
+| ../engine/graphics/begin_transition_texture_read.c | w_8004EB3C | 620 | 2.7.2-cdk -G0 | 3 | scene_runtime.c | 0 |
+| ../engine/scene/scene_begin_transition_data_read.c | w_8004EB8C | 620 | 2.7.2-cdk -G0 | 3 | scene_runtime.c | 0 |
+| ../engine/text/is_sound_mode_unblocked.c | w_8004EBDC | 68 | 2.7.2-cdk -G0 | 3 | text_encoding.c | 0 |
+| ../engine/effect/dispatch_after_controller_release.c | w_8004EC20 | 336 | 2.7.2-cdk -G0 | 3 | scene_effects.c | 0 |
+| ../engine/text/set_object_and_global_removal_flag_second.c | w_8004ECAC | 128 | 2.7.2-cdk -G0 | 3 | text_encoding.c | 0 |
+| ../engine/resource/entry_scene_begin_transition_data_read.c | w_8004ED00 | 752 | 2.7.2-cdk -G0 | 3 | resource_load.c | 0 |
+| ../engine/effect/create_deferred_resource_transition_task.c | w_8004ED5C | 548 | 2.7.2-cdk -G0 | 3 | scene_effects.c | 0 |
+| ../engine/scene/scene_create_resource_transition.c | w_8004EDA8 | 584 | 2.7.2-cdk -G0 | 3 | scene_runtime.c | 0 |
+| ../engine/menu/update_menu_backdrop_variant.c | w_8004EEBC | 64 | 2.7.2-cdk -G0 | 3 | text_encoding.c | 0 |
+| ../engine/text/initialize_text_entity_templates.c | w_8004EEFC | 148 | 2.7.2-cdk -G0 | 3 | text_encoding.c | 0 |
+| w_8004EF90.c | w_8004EF90 | 100 | 2.7.2-cdk -G0 | 3 | text_encoding.c | 0 |
+| w_8004EFF4.c | w_8004EFF4 | 116 | 2.7.2-cdk -G0 | 3 | text_encoding.c | 0 |
+| w_8004F068.c | w_8004F068 | 116 | 2.7.2-cdk -G0 | 3 | text_encoding.c | 0 |
+| ../engine/menu/layout_menu_backdrop_display_entries.c | w_8004F0DC | 268 | 2.7.2-cdk -G0 | 3 | text_encoding.c | 0 |
+| ../engine/graphics/init_tpage_prims.c | w_8004F1E8 | 212 | 2.7.2-cdk -G0 | 3 | text_encoding.c | 0 |
+| ../engine/menu/initialize_menu_backdrop_display_nodes.c | w_8004F330 | 160 | 2.7.2-cdk -G0 | 3 | text_encoding.c | 0 |
+| ../engine/menu/initialize_menu_backdrop_layout.c | w_8004F3D8 | 296 | 2.7.2-cdk -G0 | 3 | text_encoding.c | 0 |
+| ../engine/menu/create_menu_backdrop.c | w_8004F418 | 1188 | 2.7.2-cdk -G0 | 3 | scene_runtime.c | 0 |
 | ../engine/menu/destroy_animated_selection_menu_owner.c | w_8004F558 | 224 | 2.7.2-cdk | 3 | object_data.c | 0 |
 | ../engine/menu/handle_animated_selection_menu_cancel.c | w_8004F5B0 | 192 | 2.7.2-cdk | 3 | object_data.c | 0 |
 | ../engine/menu/create_animated_selection_menu_owner.c | w_8004F5F4 | 612 | 2.7.2-cdk | 3 | scene_runtime.c | 0 |

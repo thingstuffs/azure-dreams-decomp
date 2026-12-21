@@ -3,6 +3,7 @@
 #include "town/map/object.h"
 #include "town/map.h"
 #include "town/map/state_ids_data.h"
+#include "dungeon/level/townmap.h"
 
 extern void *town_map_state_values[];
 

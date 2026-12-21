@@ -30,7 +30,4 @@ extern u8 kid_slot_c_direction_frames[];
 extern u8 kid_slot_c_child_display_direction_frames[];
 extern u8 kid_slot_c_sleep_direction_frames[];
 
-/* Allocate and initialize an object and its child items for the given kind. */
-
-void *spawn_kid(s32 kind, s32 part_x, s32 part_y, s32 copy_value);
 #endif

@@ -1,18 +1,21 @@
 #include "common.h"
 #include "shared/resident_resources.h"
 #include "town/scene/resource.h"
+#include "dungeon/system/resource.h"
 
 
 // Finds a town entry by its three key fields, returning the end index with its high bit set if absent.
-s32 find_resource_index_by_key(s32 targetField0, s32 targetField1, s32 targetField2) {
-    s32 entryIndex;
+s32 find_resource_index_by_key(s32 first_byte, s32 second_byte, s32 halfword_value) {
+    s32 entry_index;
+    ResourceCacheEntry *entry_table;
+    ResourceCacheEntry *entry;
 
-    for (entryIndex = 0; resource_cache_records[entryIndex].group != -1; entryIndex++) {
-        if (targetField0 == resource_cache_records[entryIndex].kind &&
-            targetField1 == resource_cache_records[entryIndex].group &&
-            targetField2 == resource_cache_records[entryIndex].id) {
-            return entryIndex;
+    entry_table = resource_cache_records;
+    for (entry_index = 0; entry_table[entry_index].group != -1; entry_index++) {
+        entry = &entry_table[entry_index];
+        if ((first_byte == entry->kind) && (second_byte == entry->group) && (halfword_value == entry->id)) {
+            return entry_index;
         }
     }
-    return entryIndex - 0x80000000;
+    return entry_index - 0x80000000;
 }

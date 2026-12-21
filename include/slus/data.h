@@ -90,7 +90,6 @@ extern s32 audio_timer_event_handle;
 extern short audio_voice_drain_suppressed[ 5 ];
 extern s32 bitmap_fallback[ ];
 extern u8 callback_node_storage[ ];
-extern int card_server_initialized[ 3 ];
 extern u8 cd_command_status_flags[ 1 ];
 extern u8 cd_location_second_byte_alias[ 2 ];
 extern u8 cd_location_third_byte_alias[ 1 ];

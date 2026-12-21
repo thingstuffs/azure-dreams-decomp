@@ -3,6 +3,7 @@
 #include "shared/sprite_part_command.h"
 /* Imported data declarations for this image; maintained by tools/headers. */
 
+/* common.h supplies the shared card_server_initialized word through globals.h. */
 #include "common.h"
 #include "town/scene/collision.h"
 #include "town/devkit/runtime_callback_owner_data.h"
@@ -50,7 +51,6 @@ extern u8 building_texture_frame_one[ ];
 extern u8 building_texture_frame_three[ ];
 extern u8 building_texture_frame_two[ ];
 extern u8 building_texture_frame_zero[ ];
-extern int card_server_initialized[ 3 ];
 extern struct Entry *catalog_cache_head;
 extern u8 catalog_detail_fallback[ 16 ];
 extern void *catalog_detail_pages[ 4 ];

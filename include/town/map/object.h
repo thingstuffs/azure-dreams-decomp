@@ -52,9 +52,6 @@ struct ObjectNodeHeader *create_positioned_visual_object(const s32 *source_pos, 
 /* update_player_spun_object.c */
 void update_player_spun_object(struct TownObjectRecord *object, ObjectPosition *position, struct LitMeshSprite *rotation);
 
-/* decrease_town_map_object_field_and_transition.c */
-void lower_town_map_object_value_to_input(struct TownMapBody *body);
-
 /* init_minigame_player_actor.c */
 void init_minigame_player_actor(struct TownPlayerRecord *object_data, struct ObjectPosition *unused_position, SpriteFrameState *render_data);
 

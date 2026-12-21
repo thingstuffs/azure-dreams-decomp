@@ -6,12 +6,12 @@
 
 #include "town/menu/catalog_grid_data.h"
 
-extern void initialize_linked_value_records(void);
-extern void backup_and_clear_linked_values(void *);
-extern void restore_linked_values_from_backup(void *);
+#include "dungeon/menu/entries.h"
 
-/* Initializes, updates, or clears town objects according to the current action. */
-/* The display vector halfword at +2, read as master did through a local view. */
+/* The previous-detail transition temporarily clears the catalog handlers.
+ * The display argument is passed through both calls while the slots are saved globally. */
+
+/* Vertical display offset shared by the two scrolling steps. */
 typedef struct S_801260E8_4 {
     u8 pad_00[0x2];
     u16 unk_02;

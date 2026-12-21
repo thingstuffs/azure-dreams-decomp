@@ -24,6 +24,9 @@ void init_view_reference_entity(void);
 /* spawn_paired_radial_effects.c */
 void spawn_paired_radial_effects(struct TownObjectRecord *unused_owner, struct ObjectPosition *position);
 
+struct IntVector3;
+s16 evaluate_summed_position_minus_y_offset(struct IntVector3 *position, struct TownProbeSample *offsets, s32 offset_index);
+
 /* query_offset_position_minus_x.c */
 s16 query_offset_position_minus_x(struct TownProbeSample *vector, struct TownProbeSample *entries, s32 entry_index);
 

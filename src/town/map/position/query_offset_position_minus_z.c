@@ -10,8 +10,7 @@ s16 query_offset_position_minus_z(LocalVec *position, TownProbeSample *offsets, 
     TownProbeSample *offset;
     s16 result;
 
-    offset_index *= sizeof(TownProbeSample);
-    offset = (TownProbeSample *)(offset_index + (unsigned long)offsets);
+    offset = offsets - (-offset_index);
     query_position.position.x.v = position->x + offset->x;
     query_position.position.y.v = position->y + offset->y;
     query_position.position.z.v = position->z + offset->z;

@@ -3,11 +3,11 @@
 #include "shared/sprite_part_command.h"
 
 #include "common.h"
+#include "shared/animation_views.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_node.h"
 #include "dungeon/effect/spell_effect.h"
-
 
 
 /* Target-tracking work passed at node +0x20 to update_accelerating_condition_projectile. The signed
@@ -137,6 +137,7 @@ typedef struct WarpTrailSpriteBody {
     s16 fade_parameter;
 } WarpTrailSpriteBody;
 
+void copy_anim_entry_and_widen_fields(AnimFrame *dst, AnimEntry *src);
 void fade_warp_color_by_quarter(WarpTrailSpriteBody *record, ObjectPosition *unused, SpriteFrameState *color);
 
 /* Work initialized by create_tinted_travel_sprite for its motion and fade callback. */

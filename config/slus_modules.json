@@ -3394,6 +3394,42 @@
       },
       "data": [],
       "evidence": "docs/evidence/slus_r120_sound_reverb_writer.md"
+    },
+    {
+      "data": [],
+      "evidence": "docs/evidence/scene_transition_partition.md",
+      "headers": [
+        "include/engine/scene.h"
+      ],
+      "members": [],
+      "name": "scene_transition",
+      "partition_only": true,
+      "recipe": {
+        "asflags": "-G0",
+        "ccflags": "-G0",
+        "ccver": "2.7.2-cdk"
+      },
+      "source": "src/scene_transition_owned.c"
+    },
+    {
+      "data": [],
+      "evidence": "docs/evidence/menu_backdrop_partition.md",
+      "headers": [
+        "include/engine/graphics/sprite_packet.h",
+        "include/slus.h",
+        "include/engine/menu.h",
+        "include/engine/texture.h",
+        "include/slus/data.h"
+      ],
+      "members": [],
+      "name": "menu_backdrop",
+      "partition_only": true,
+      "recipe": {
+        "asflags": "-G0",
+        "ccflags": "-G0",
+        "ccver": "2.7.2-cdk"
+      },
+      "source": "src/menu_backdrop_owned.c"
     }
   ],
   "version": 1

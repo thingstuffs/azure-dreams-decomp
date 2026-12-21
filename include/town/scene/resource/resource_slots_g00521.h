@@ -8,7 +8,6 @@
 
 
 extern void *town_resource_descriptors[16];
-s32 resource_value_table_contains(s32 target_value);
 
 /* Functions defined in this translation unit. */
 

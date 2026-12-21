@@ -706,7 +706,7 @@ void noop_display_setup_hook(void) {
 
 /* Clear the first word of the global state. */
 void clear_card_server_initialized_flag(void) {
-    card_server_initialized[0] = 0;
+    card_server_initialized = 0;
 }
 
 /* Create an object task with mode zero. */

@@ -6,24 +6,24 @@
 
 /* Initialize fourteen entries from the value table and clear their linked counters. */
 void reset_linked_value_records(void) {
-    ItemMenuPart **entry_slot;
-    ItemMenuPart *entry;
+    CatalogInitialHandler *initial_values;
     void *initial_value;
-    CatalogInitialHandler *value_pair;
-    s32 entry_index;
-    ItemMenuPart **state_base;
+    ItemMenuPart *record_value;
+    s32 record_index;
+    ItemMenuPart **table_base;
+    ItemMenuPart **record_slot;
 
-    entry_index = 0;
-    state_base = catalog_display_node_slots;
-    entry_slot = state_base + 14;
-    value_pair = menu_initial_value_pairs;
+    record_index = 0;
+    table_base = catalog_display_node_slots;
+    record_slot = table_base + 14;
+    initial_values = menu_initial_value_pairs;
     do {
-        entry = *entry_slot;
-        initial_value = value_pair->handler;
-        value_pair++;
-        entry->handler = initial_value;
-        entry_index += 1;
-        (*entry_slot)->vector->position.rotation_y = 0;
-        entry_slot += 1;
-    } while (entry_index < 0xE);
+        record_value = *record_slot;
+        initial_value = initial_values->handler;
+        initial_values++;
+        record_value->handler = initial_value;
+        record_index += 1;
+        (*record_slot)->vector->position.rotation_y = 0;
+        record_slot++;
+    } while (record_index < 0xE);
 }

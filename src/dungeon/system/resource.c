@@ -57,33 +57,28 @@ s32 find_resource_index_by_key(s32 first_byte, s32 second_byte, s32 halfword_val
 }
 
 /* Shifts cache records back one slot and moves their data backward by the requested byte offset. */
-void shift_resource_entries_and_data(s32 record_count, s32 data_offset) {
-    u8 *data_addr;
-    s32 record_value;
-    s32 src_index;
-    s32 dst_index;
-    ResourceCacheEntry *dst_record;
-    ResourceCacheEntry *src_record;
-    long records_base;
+void shift_resource_entries_and_data(s32 count, s32 data_offset) {
+    ResourceCacheEntry *entries;
     TownResourceContext *state;
+    s32 src_index;
+    s32 entry_value;
+    u8 *entry_data;
 
-    dst_index = record_count;
-    if (dst_index != 0) {
-        records_base = (long)resource_cache_records;
+    if (count != 0) {
+        entries = resource_cache_records;
         state = &town_resource_context;
         do {
-            dst_record = (ResourceCacheEntry *)(dst_index * 8 + records_base);
-            src_index = dst_index - 1;
-            src_record = (ResourceCacheEntry *)(src_index * 8 + records_base);
-            dst_record->kind = src_record->kind;
-            dst_record->group = src_record->group;
-            dst_record->id = src_record->id;
-            record_value = src_record->size;
-            dst_record->size = record_value;
-            data_addr = state->cache_buffer + sum_resource_bytes(src_index);
-            copy_words_backward_from_offset(data_addr + data_offset, data_addr, record_value);
-            dst_index = src_index;
-        } while (dst_index != 0);
+            ResourceCacheEntry *dst_entry = (ResourceCacheEntry *)((count << 3) + (unsigned long)entries);
+            src_index = count - 1;
+            dst_entry->kind = entries[src_index].kind;
+            dst_entry->group = entries[src_index].group;
+            dst_entry->id = entries[src_index].id;
+            entry_value = entries[src_index].size;
+            dst_entry->size = entry_value;
+            entry_data = state->cache_buffer + sum_resource_bytes(src_index);
+            copy_words_backward_from_offset(entry_data + data_offset, entry_data, entry_value);
+            count = src_index;
+        } while (count != 0);
     }
 }
 
@@ -142,48 +137,48 @@ u32 *find_packed_resource_descriptor(s32 key_flag, s32 key_high, s32 key_low) {
 }
 
 /* Makes room at the front of the resource cache, records the descriptor, and starts its CD read. */
-s32 install_resource_descriptor_at_front(s32 resource_kind, s32 resource_group, s32 resource_id, s32 entry_index) {
-    s32 entry = entry_index;
-    u32 *resource;
+s32 install_resource_descriptor_at_front(s32 kind, s32 state, s32 value, s32 start_index)
+{
     s32 alloc_size;
-    register s32 free_bytes;
-    ResourceCacheEntry *entry_ptr;
-    s32 block_count;
-    register s32 capacity;
-    s32 used_bytes;
+    s32 available;
+    s32 index;
+    u32 *allocation;
+    ResourceCacheEntry *entry;
+    ResourceCacheEntry *entry_base;
+    ResourceCacheEntry *table;
 
-    resource = find_packed_resource_descriptor(resource_kind, resource_group, resource_id);
-    block_count = 0;
-    if (resource == NULL)
-        return block_count;
+    index = start_index;
+    allocation = find_packed_resource_descriptor(kind, state, value);
+    if (allocation == 0) {
+        return 0;
+    }
 
-    block_count = (u32) *resource >> 0xB;
-    alloc_size = (block_count + 1) << 0xB;
-    used_bytes = sum_resource_bytes(entry);
-    capacity = 0x8000;
-    free_bytes = capacity - used_bytes;
+    alloc_size = ((*allocation >> 11) + 1) << 11;
+    available = 0x8000 - sum_resource_bytes(index);
     if (alloc_size > 0x7FFF) {
-        entry = 0;
-        func_8008AC84(entry);
-    } else if (free_bytes < alloc_size) {
-        ResourceCacheEntry *entries = resource_cache_records;
-        entry_ptr = entries + entry;
-        free_bytes += entry_ptr->size;
-        func_8008AC84(entry);
-        while (free_bytes < alloc_size) {
-            entry_ptr--;
+        index = 0;
+        reset_resource_entry(index);
+    } else if (available < alloc_size) {
+        entry_base = resource_cache_records;
+        entry = &entry_base[index];
+        available += entry->size;
+        reset_resource_entry(index);
+        while (available < alloc_size) {
             entry--;
-            free_bytes += entry_ptr->size;
-            func_8008AC84(entry);
+            index--;
+            available += entry->size;
+            reset_resource_entry(index);
         }
     }
-    shift_resource_entries_and_data(entry, alloc_size);
-    func_8008AC84(entry + 1);
-    resource_cache_records[0].kind = resource_kind;
-    resource_cache_records[0].group = resource_group;
-    resource_cache_records[0].id = resource_id;
-    resource_cache_records[0].size = alloc_size;
-    start_cd_read(resource, town_resource_buffer);
+
+    shift_resource_entries_and_data(index, alloc_size);
+    reset_resource_entry(index + 1);
+    table = resource_cache_records;
+    table[0].kind = kind;
+    table[0].group = state;
+    table[0].id = value;
+    table[0].size = alloc_size;
+    start_cd_read(allocation, town_resource_buffer);
     return 0;
 }
 

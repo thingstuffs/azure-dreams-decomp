@@ -737,6 +737,43 @@ class EndToEndTest(unittest.TestCase):
         git(root, 'commit', '-qm', 'base')
         return root, port
 
+    def test_partition_owner_uses_its_revisions_rendered_parent(self):
+        root, port = self.module_tree()
+        owner = 'src/slus/view.c'
+        parent = 'src/slus/collector.c'
+        (root / 'src/slus').mkdir()
+        (root / owner).write_text('#define ARG int\n#include "../build/partition_sources/collector__view.c"\n')
+        good = '#define ARG int *\nint *moved(ARG value) { return 0; }\nint kept(void) { return 2; }\n'
+        (root / parent).write_text(good)
+        with (root / 'ledger/rows.jsonl').open('a') as rows:
+            rows.write(json.dumps(dict(id='slus/collector', container='slus', c_path='collector.c')) + '\n')
+        module = dict(name='view', source='src/view.c', partition_only=True, members=[])
+        (root / 'config/slus_modules.json').write_text(json.dumps(dict(version=1, modules=[module])))
+        ids = ['func_' + digit * 8 for digit in '12']
+        (root / 'config/names.tsv').write_text(f'x\t{ids[0]}\tmoved\nx\t{ids[1]}\tkept\n')
+        spec = dict(id='slus/collector', source='src/collector.c', raw_sha256='0' * 64,
+                    recipe=dict(ccver='test', ccflags='', asflags=''), functions=ids,
+                    parts=[dict(module='view', functions=ids[:1])])
+        (root / 'config/slus_partitions.json').write_text(json.dumps(dict(version=1, parents=[spec])))
+        git(root, 'add', 'src', 'config', 'ledger')
+        git(root, 'commit', '-qm', 'Add 1 partition owner')
+        self.assertEqual(C.lint_build.units(root)[owner], ['partition:view'])
+        (root / parent).write_text(good.replace('return 0;', 'return value;'))
+        with redirect_stdout(io.StringIO()) as out:
+            code = C.main(['HEAD', '--root', str(root), '--port', str(port), '--out', str(root / 'out')])
+        self.assertEqual(code, 1, out.getvalue())
+        self.assertIn('NEW -Wint-conversion src/slus/collector.c moved', out.getvalue())
+        result = json.loads((root / 'out/closure_result.json').read_text())
+        self.assertIn(owner, result['plan']['closure'])
+        self.assertEqual(result['base_failures'], [])
+        self.assertEqual(result['head_failures'], [])
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(C.lint_build.main(['--root', str(root), '--port', str(port),
+                                                 '--only', owner, '--out', str(root / 'out')]), 0)
+        findings = (root / 'out/lint_findings.tsv').read_text()
+        self.assertIn('src/slus/collector.c:2:', findings)
+        self.assertFalse((root / 'src/build').exists())
+
     def test_changed_module_copy_is_linted(self):
         root, port = self.module_tree()
         (root / 'src/town/system/copy.c').write_text('int copy(int *p) { int *q = 5; return *p + *q; }\n')

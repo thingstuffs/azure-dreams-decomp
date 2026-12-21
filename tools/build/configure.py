@@ -179,8 +179,8 @@ CC_VER = {
     "src/code6.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r98r98_slus1): retail-proven splitting recipe
     "src/code7.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r98r98_slus1): retail-proven splitting recipe
     "src/code8.c": ("2.7.2-cdk", ""),
-    "src/code9.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r98r98_slus1): retail-proven splitting recipe
-    "src/code10.c": ("2.7.2-cdk", ""),  # SLUS physical TU recipe alignment
+    "src/code9.c": ("2.7.2-cdk", "-G0"),  # fidelity step 4 (r98r98_slus1): retail-proven splitting recipe
+    "src/code10.c": ("2.7.2-cdk", "-G0"),  # SLUS physical TU recipe alignment
     "src/code11.c": ("2.7.2-cdk", ""),  # SLUS physical TU recipe alignment
     "src/code12.c": ("2.7.2-cdk", ""),  # SLUS physical TU recipe alignment
     "src/code13.c": ("2.7.2-cdk", ""),  # SLUS physical TU recipe alignment
@@ -207,8 +207,8 @@ CC_VER = {
     "src/w_8004AFE8.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
     "src/w_8004B324.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
     "src/w_8004DCEC.c": ("2.7.2-cdk", ""),
-    "src/w_8004EEBC.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
-    "src/w_8004F3D8.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
+    "src/w_8004EEBC.c": ("2.7.2-cdk", "-G0"),  # fidelity step 4 (r86slus): retail-proven splitting recipe
+    "src/w_8004F3D8.c": ("2.7.2-cdk", "-G0"),  # fidelity step 4 (r86slus): retail-proven splitting recipe
     "src/w_800541E8.c": ("2.7.2-cdk", "-G0"),  # fidelity step 4 (r86slus): retail-proven splitting recipe
     "src/w_8005A2FC.c": ("2.7.2-cdk", "-G0"),  # fidelity step 4 (cdk211): retail-proven splitting recipe
     "src/w_8005A33C.c": ("2.7.2-cdk", "-G0"),
@@ -218,7 +218,7 @@ CC_VER = {
     "src/w_80049330.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
     "src/w_8004B2E0.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86sonnetsl2): retail-proven splitting recipe
     "src/w_8004CAE8.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
-    "src/w_8004EBDC.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
+    "src/w_8004EBDC.c": ("2.7.2-cdk", "-G0"),  # fidelity step 4 (r86slus): retail-proven splitting recipe
     "src/w_8004F5B0.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
     "src/w_80053D64.c": ("2.7.2-cdk", "-G0"),  # fidelity step 4 (r86slus): retail-proven splitting recipe
     "src/w_800543C8.c": ("2.7.2-cdk", "-G0"),  # fidelity step 4 (r86slus): retail-proven splitting recipe
@@ -269,7 +269,7 @@ CC_VER = {
     "src/w_80047738.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
     "src/w_8004A0C0.c": ("2.7.2-cdk", ""),
     "src/w_8004D75C.c": ("2.7.2-cdk", ""),
-    "src/w_8004ED5C.c": ("2.7.2-cdk", ""),  # fidelity step 4 (cdk211): retail-proven splitting recipe
+    "src/w_8004ED5C.c": ("2.7.2-cdk", "-G0"),  # fidelity step 4 (cdk211): retail-proven splitting recipe
     "src/w_80051164.c": ("2.7.2-cdk", ""),  # fidelity step 4 (cdk211): retail-proven splitting recipe
     "src/w_8004FFA8.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
     "src/w_80058850.c": ("2.7.2-cdk", "-G0"),  # fidelity step 4 (cdk211): retail-proven splitting recipe
@@ -306,8 +306,8 @@ CC_VER = {
     "src/w_8004D45C.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
     "src/w_8004D70C.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
     "src/w_8004DA24.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
-    "src/w_8004EB3C.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
-    "src/w_8004EB8C.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
+    "src/w_8004EB3C.c": ("2.7.2-cdk", "-G0"),  # fidelity step 4 (r86slus): retail-proven splitting recipe
+    "src/w_8004EB8C.c": ("2.7.2-cdk", "-G0"),  # fidelity step 4 (r86slus): retail-proven splitting recipe
     "src/w_80050EA8.c": ("2.7.2-cdk", ""),  # fidelity step 4 (cdk211): retail-proven splitting recipe
     "src/w_800401FC.c": ("2.7.2-cdk", ""),  # fidelity step 4 (decl): retail-proven splitting recipe
     "src/w_8004FDE0.c": ("2.7.2-cdk", ""),
@@ -332,7 +332,7 @@ CC_VER = {
     "src/w_8004DA74.c": ("2.7.2-cdk", ""),
     "src/w_8004EA70.c": ("2.7.2-cdk", ""),  # fidelity step 4 (cdk211): retail-proven splitting recipe
     "src/w_8004EAC4.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
-    "src/w_8004ECAC.c": ("2.7.2-cdk", ""),
+    "src/w_8004ECAC.c": ("2.7.2-cdk", "-G0"),
     "src/w_80050640.c": ("2.7.2-cdk", ""),  # fidelity step 4 (cdk211): retail-proven splitting recipe
     "src/w_800505BC.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
     "src/w_800504B4.c": ("2.7.2-cdk", ""),  # fidelity step 4 (cdk211): retail-proven splitting recipe
@@ -402,7 +402,7 @@ CC_VER = {
     "src/w_8004A10C.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
     "src/w_8004B028.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
     "src/w_8004CE68.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
-    "src/w_8004EF90.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
+    "src/w_8004EF90.c": ("2.7.2-cdk", "-G0"),  # fidelity step 4 (r86slus): retail-proven splitting recipe
     "src/w_8003DF0C.c": ("2.7.2-cdk", ""),
     "src/w_8003E0C4.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
     "src/w_80040490.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
@@ -428,7 +428,7 @@ CC_VER = {
     "src/w_80048088.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
     "src/w_8004450C.c": ("2.7.2-cdk", ""),
     "src/w_8004CCBC.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
-    "src/w_8004EEFC.c": ("2.7.2-cdk", ""),
+    "src/w_8004EEFC.c": ("2.7.2-cdk", "-G0"),
     "src/w_80050550.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
     "src/w_800590E0.c": ("2.7.2-cdk", "-G0"),  # fidelity step 4 (r86slus): retail-proven splitting recipe
     "src/w_80058ABC.c": ("2.7.2-cdk", "-G0"),  # fidelity step 4 (r86slus): retail-proven splitting recipe
@@ -445,11 +445,11 @@ CC_VER = {
     "src/w_80040574.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
     "src/w_800405E8.c": ("2.7.2-cdk", ""),  # fidelity step 4 (decl): retail-proven splitting recipe
     "src/w_80047270.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
-    "src/w_8004EFF4.c": ("2.7.2-cdk", ""),
-    "src/w_8004F068.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
+    "src/w_8004EFF4.c": ("2.7.2-cdk", "-G0"),
+    "src/w_8004F068.c": ("2.7.2-cdk", "-G0"),  # fidelity step 4 (r86slus): retail-proven splitting recipe
     "src/w_800511B4.c": ("2.7.2-cdk", ""),
     "src/w_8004B364.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
-    "src/w_8004EDA8.c": ("2.7.2-cdk", ""),  # fidelity step 4 (cdk211): retail-proven splitting recipe
+    "src/w_8004EDA8.c": ("2.7.2-cdk", "-G0"),  # fidelity step 4 (cdk211): retail-proven splitting recipe
     "src/w_800525D4.c": ("2.7.2-cdk", ""),
     "src/w_80054A7C.c": ("2.7.2-cdk", "-G0"),  # fidelity step 4 (r86slus): retail-proven splitting recipe
     "src/w_80053F98.c": ("2.7.2-cdk", "-G0"),  # fidelity step 4 (cdk211): retail-proven splitting recipe
@@ -494,7 +494,7 @@ CC_VER = {
     "src/w_8004FF20.c": ("2.7.2-cdk", ""),
     "src/w_800537D0.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r83bn3): retail-proven splitting recipe
     "src/w_80044698.c": ("2.7.2-cdk", ""),  # r86 module recipe move (owned_80044698)
-    "src/w_8004EC20.c": ("2.7.2-cdk", ""),
+    "src/w_8004EC20.c": ("2.7.2-cdk", "-G0"),
     "src/w_80049CF4.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
     "src/w_800508F0.c": ("2.7.2-cdk", ""),  # r86 module recipe move (entry_words)
     "src/w_80050AF0.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
@@ -507,7 +507,7 @@ CC_VER = {
     "src/w_80047F90.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
     "src/w_8004B660.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
     "src/w_8004D12C.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
-    "src/w_8004ED00.c": ("2.7.2-cdk", ""),  # fidelity step 4 (dec3): retail-proven splitting recipe
+    "src/w_8004ED00.c": ("2.7.2-cdk", "-G0"),  # fidelity step 4 (dec3): retail-proven splitting recipe
     "src/w_80053DF0.c": ("2.7.2-cdk", "-G0"),  # fidelity step 4 (r86slus): retail-proven splitting recipe
     "src/w_800558FC.c": ("2.7.2-cdk", "-G0"),  # fidelity step 4 (decl): retail-proven splitting recipe
     "src/w_8005DF80.c": ("2.7.2", ""),  # fidelity step 4 (r86slusb): retail-proven splitting recipe
@@ -536,7 +536,7 @@ CC_VER = {
     "src/w_8003E02C.c": ("2.7.2-cdk", ""),
     "src/w_80041E70.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
     "src/w_8004A83C.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
-    "src/w_8004F330.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
+    "src/w_8004F330.c": ("2.7.2-cdk", "-G0"),  # fidelity step 4 (r86slus): retail-proven splitting recipe
     "src/w_8004CB2C.c": ("2.7.2-cdk", ""),
     "src/w_80042560.c": ("2.7.2-cdk", ""),
     "src/w_8004DE88.c": ("2.7.2-cdk", ""),
@@ -598,7 +598,7 @@ CC_VER = {
     "src/w_8004AA78.c": ("2.7.2-cdk", ""),
     "src/w_8004AEC4.c": ("2.7.2-cdk", ""),  # fidelity step 4 (sc1): retail-proven splitting recipe
     "src/w_80043568.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
-    "src/w_8004F0DC.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
+    "src/w_8004F0DC.c": ("2.7.2-cdk", "-G0"),  # fidelity step 4 (r86slus): retail-proven splitting recipe
     "src/w_800542BC.c": ("2.7.2-cdk", "-G0"),  # fidelity step 4 (r86slus): retail-proven splitting recipe
     "src/w_8004B08C.c": ("2.7.2-cdk", ""),
     "src/w_80049374.c": ("2.7.2-cdk", ""),
@@ -620,10 +620,10 @@ CC_VER = {
     "src/w_800434E4.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
     "src/w_80058510.c": ("2.7.2-cdk", "-G0"),
     "src/w_8005B070.c": ("2.7.2-cdk", "-G0"),
-    "src/w_8004F418.c": ("2.7.2-cdk", ""),  # fidelity step 4 (cdk211): retail-proven splitting recipe
+    "src/w_8004F418.c": ("2.7.2-cdk", "-G0"),  # fidelity step 4 (cdk211): retail-proven splitting recipe
     "src/w_8003FE78.c": ("2.7.2-cdk", ""),  # fidelity step 4 (decl): retail-proven splitting recipe
     "src/w_800402F4.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
-    "src/w_8004F1E8.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
+    "src/w_8004F1E8.c": ("2.7.2-cdk", "-G0"),  # fidelity step 4 (r86slus): retail-proven splitting recipe
     "src/w_8004FC98.c": ("2.7.2-cdk", ""),
     "src/w_80047468.c": ("2.7.2-cdk", ""),
     "src/w_80059BC4.c": ("2.7.2-cdk", "-G0"),  # fidelity step 4 (r83sn5): retail-proven splitting recipe
@@ -1060,6 +1060,28 @@ CC_VER = {
 CC_VER["src/main.c"] = ("2.7.2-cdk", "")
 DEFAULT_CC = ("2.7.2", "")
 AS_FLAGS = {
+    # Menu backdrop functions use the same threshold at both stages.
+    "src/w_8004EEBC.c": "-G0",
+    "src/w_8004EEFC.c": "-G0",
+    "src/w_8004EF90.c": "-G0",
+    "src/w_8004EFF4.c": "-G0",
+    "src/w_8004F068.c": "-G0",
+    "src/w_8004F0DC.c": "-G0",
+    "src/w_8004F1E8.c": "-G0",
+    "src/w_8004F330.c": "-G0",
+    "src/w_8004F3D8.c": "-G0",
+    "src/w_8004F418.c": "-G0",
+    "src/code10.c": "-G0",
+    # Scene transition functions use the same threshold at both stages.
+    "src/w_8004EB3C.c": "-G0",
+    "src/w_8004EB8C.c": "-G0",
+    "src/w_8004EBDC.c": "-G0",
+    "src/w_8004EC20.c": "-G0",
+    "src/w_8004ECAC.c": "-G0",
+    "src/w_8004ED00.c": "-G0",
+    "src/w_8004ED5C.c": "-G0",
+    "src/w_8004EDA8.c": "-G0",
+    "src/code9.c": "-G0",
     # Sound driver block: built without small-data addressing (cc1 and assembler -G0).
     "src/w_80053D64.c": "-G0",
     "src/w_80053DF0.c": "-G0",

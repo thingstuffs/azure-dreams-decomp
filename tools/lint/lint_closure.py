@@ -13,7 +13,7 @@ Rule 2 is capped: a header whose include closure exceeds --cap TUs contributes o
 the includers that reference an identifier its changed lines declare (function,
 field, typedef, macro).  Capping is printed; --full covers what a cap leaves out.
 
-The registered TUs are lint_build.units(): ledger and decoded rows plus the overlay module copies
+The registered TUs are lint_build.units(): ledger and decoded rows, partition-only SLUS owners and overlay copies
 (config/overlays/modules.json sources no row compiles).  A changed .c/.inc under src/ that no registered TU is or
 includes cannot be linted: it is an ERROR (the gate fails, also with --plan and on an empty closure).
 
@@ -385,11 +385,14 @@ def diff_lines(old_text, new_text):
 
 
 def materialize(root, rev, dest):
-    """Extract rev's src/ and include/ into dest (about 20 MB; no worktree, no ledger)."""
+    """Extract sources and the routing inputs needed to render this revision's partitions."""
     if dest.exists():
         shutil.rmtree(dest)
     dest.mkdir(parents=True)
-    data = subprocess.run(['git', 'archive', '--format=tar', rev, '--', 'src', 'include'],
+    routing = ('config/slus_modules.json', 'config/slus_partitions.json', 'config/names.tsv',
+               'ledger/rows.jsonl', 'ledger/layout.jsonl', 'ledger/layout_inline.jsonl', 'ledger/tu_layout.jsonl')
+    present = git(root, 'ls-tree', '--name-only', rev, '--', *routing).splitlines()
+    data = subprocess.run(['git', 'archive', '--format=tar', rev, '--', 'src', 'include', *present],
                           cwd=root, capture_output=True, check=True).stdout
     with tarfile.open(fileobj=io.BytesIO(data)) as archive:
         archive.extractall(dest, filter='data') if hasattr(tarfile, 'data_filter') else archive.extractall(dest)
@@ -467,6 +470,8 @@ def compute_closure(root, base, head, registered, cap=DEFAULT_CAP, head_tree=Non
                 caller_tus |= reach
     if macro_skipped:
         notes.append('macro/inline header users over the cap, not linted: ' + '; '.join(macro_skipped))
+    # Generated includes do not appear in the canonical include graph.
+    changed_tus.update(lint_build.partition_consumers(head_tree, changed_tus | header_tus | caller_tus))
     total = changed_tus | header_tus | caller_tus
     return dict(changed=sorted(changed_tus), header=sorted(header_tus - changed_tus),
                 callers=sorted(caller_tus - changed_tus - header_tus), closure=sorted(total),
@@ -491,12 +496,13 @@ def lint_tree(tree_root, tus, port, cc='gcc', jobs=2, unlisted=None):
         source, mode, phase = task
         command = ['nice', '-n', '10', cc, '-' + mode, *flags]
         command += ['-fsyntax-only'] if phase == 'syntax' else ['-S', '-o', os.devnull]
-        result = subprocess.run([*command, source], cwd=tree_root, env=environment,
+        result = subprocess.run([*command, inputs.get(source, source)], cwd=tree_root, env=environment,
                                 capture_output=True, text=True)
         return task, result.returncode, result.stderr
 
     diagnostics, failures = [], []
-    with ThreadPoolExecutor(max_workers=max(1, min(jobs, 4))) as pool:
+    with tempfile.TemporaryDirectory() as tmp, ThreadPoolExecutor(max_workers=max(1, min(jobs, 4))) as pool:
+        inputs = lint_build.partition_inputs(tree_root, tus, Path(tmp))
         for (source, mode, phase), code, log in pool.map(compile_one, tasks):
             rows = lint_build.parse_diagnostics(log, tree_root, port, source, mode, phase)
             diagnostics.extend(rows)

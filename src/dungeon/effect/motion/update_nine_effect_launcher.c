@@ -9,13 +9,13 @@
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor.h"
 #include "dungeon/effect/motion.h"
+#include "dungeon/effect/travel.h"
 #include "engine/graphics.h"
 #include "dungeon/system.h"
 
 void (*const dungeon_ovl_19a332c_entry)(ImageTintTransitionBody *transition) = advance_image_tint_transition;
 
-/* Loads effect graphics, starts a paired object effect, dims and restores the scene tint, and waits
-   for cleanup. */
+/* Load the paired effects, dim and restore the scene tint, then wait for cleanup. */
 void advance_image_tint_transition(ImageTintTransitionBody *transition) {
     GpuRectBuffer setup_args;
     s16 restore_frames;

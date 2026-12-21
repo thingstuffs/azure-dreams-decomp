@@ -146,7 +146,6 @@ void fade_effect_color_by_quarter(TrailFadeBody *effect_data, ObjectPosition *un
 ObjectNodeHeader *spawn_effect_actor_or_curved_trail(s16 x, s16 y, s16 z, s16 angle, s16 spawn_actor);
 void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, ObjectPosition *motion, SpriteFrameState *visual);
 void *create_nine_linked_effects(s32 x, s32 y, s32 z, s32 angle);
-void copy_anim_entry_and_widen_fields(AnimFrame *dst, AnimEntry *src);
 void select_sprite_entry_and_clear_flags(SpriteFrameState *sprite, s16 entry_index);
 void step_and_clamp_entry_index(SpriteFrameState *sprite, s16 *index_step, s32 min_index, s32 max_index);
 void set_animation_entry_address(SpriteFrameState *sprite, s16 entry_index);

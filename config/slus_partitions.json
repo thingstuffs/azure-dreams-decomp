@@ -217,6 +217,23 @@
             "func_8005E78C",
             "func_8005EC0C"
           ]
+        },
+        {
+          "module": "scene_transition",
+          "functions": [
+            "func_8004EB30",
+            "func_8004EE30",
+            "func_8004EE50",
+            "func_8004EE70"
+          ]
+        },
+        {
+          "module": "menu_backdrop",
+          "functions": [
+            "func_8004F2BC",
+            "func_8004F308",
+            "func_8004F3D0"
+          ]
         }
       ]
     },

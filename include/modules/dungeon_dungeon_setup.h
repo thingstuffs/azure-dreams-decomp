@@ -146,6 +146,7 @@ extern u8 familiar_record_slots[];
 extern void D_800C7B38();
 struct GameView;
 static __inline__ void set_light_vectors(struct GameView *view_state, s16 x, s16 y);
+void init_dungeon_view(void);
 void initialize_floor_generation_state(void);
 void reset_dungeon_runtime_state(void);
 void initialize_dungeon_floor_state(void);

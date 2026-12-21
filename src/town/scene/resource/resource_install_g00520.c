@@ -128,21 +128,18 @@ void submit_object_resource_data(ScriptedSceneObject *object) {
 }
 
 /* Unpack and dispatch each entry until its second word is zero. */
-void ensure_packed_resource_list(PackedResourceEntry *entries_in) {
-    PackedResourceEntry *entries;
+void ensure_packed_resource_list(PackedResourceEntry *entries) {
     u32 packed_fields;
-    entries = entries_in;
 
-    entries_in = entries;
-    if (entries_in->descriptor != 0) {
+    if (entries->descriptor != 0) {
         do {
-            packed_fields = entries_in->packed_key;
+            packed_fields = entries->packed_key;
             ensure_resource_at_front(
                 (packed_fields >> 0x17) & 1,
                 (u32)(packed_fields & 0x3F000000) >> 0x18,
                 (u32)(packed_fields & 0x7F0000) >> 0x10
                 );
-            entries_in++;
-        } while (entries_in->descriptor != 0);
+            entries++;
+        } while (entries->descriptor != 0);
     }
 }

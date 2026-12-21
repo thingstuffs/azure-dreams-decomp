@@ -6,6 +6,9 @@
 #include "shared/sprite_frame_state.h"
 
 #include "shared/sprite_part_command.h"
+#include "dungeon/monster/block/expand_shrink_effect.h"
+
+void expand_then_shrink_effect(ExpandShrinkEffectBody *effect, ObjectPosition *unused, SpriteFrameState *visual);
 
 /* Color and lifetime of the rotating primitive created by the Block burst: create_randomized_rotated_effect (and
  * each module's create_gray_fading_sprite_slot_* copy) sets a 0x30 gray and a five-update lifetime;

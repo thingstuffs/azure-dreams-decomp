@@ -6,8 +6,6 @@
 #include "town/scene/resource.h"
 #include "dungeon/system/resource.h"
 
-extern void shift_resource_entries_and_data(s32, s32);
-
 /* Move the selected entry and its data to the first slot. */
 void move_resource_to_front(s32 entry_index) {
     ResourceCacheEntry *entries;

@@ -1,7 +1,7 @@
 #include "common.h"
-#include "shared/item_menu.h"
 #include "dungeon/menu.h"
 #include "town/menu/catalog_parts.h"
+#include "town/menu.h"
 
 /* Slots 14 through 27 use the frame layout. The last two override the default vector. */
 void initialize_catalog_slot_records(void) {

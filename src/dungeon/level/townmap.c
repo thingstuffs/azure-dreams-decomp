@@ -210,21 +210,18 @@ void advance_town_map_countdown_callback(TownMapBody *state, ObjectPosition *pos
 }
 
 /* Reduces the map object's field at 0x0A by 256 until zero, then installs its input handler. */
-void lower_town_map_object_value_to_input(TownMapBody *state) {
-    WindowModel *object;
-    WindowModel *checked_object;
-    void *next_value;
+void lower_town_map_object_value_to_input(TownMapBody *body)
+{
+    void *next_update;
 
-    object = state->context;
-    object->rotation_y = (u16) (object->rotation_y - 0x100);
-    checked_object = state->context;
-    if ((s16) checked_object->rotation_y < 0) {
-        checked_object->rotation_y = 0U;
-        state->update = handle_town_map_input;
-        state->timer = (s16) (s8) town_map_state_ids[state->type_id];
-        next_value = town_map_state_values[state->type_id];
-        state->timer = 0x16;
-        state->next_update = next_value;
+    body->context->rotation_y = body->context->rotation_y - 0x100;
+    if (body->context->rotation_y < 0) {
+        body->context->rotation_y = 0;
+        body->update = handle_town_map_input;
+        body->timer = (s8)town_map_state_ids[body->type_id];
+        next_update = town_map_state_values[body->type_id];
+        body->timer = 0x16;
+        body->next_update = next_update;
     }
 }
 

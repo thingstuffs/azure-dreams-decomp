@@ -5,8 +5,7 @@
 
 /* Initializes dungeon projection, lighting, draw colors, screen clipping, and the default monster
    spawn table. */
-void init_dungeon_view(void)
-{
+void init_dungeon_view(void) {
     GameWork *render_data = &g_game_work;
     GameView *render_state = &render_data->view;
     void *light_matrix;

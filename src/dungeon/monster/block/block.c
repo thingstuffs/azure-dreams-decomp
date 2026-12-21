@@ -65,10 +65,10 @@ void initialize_block_sprite_copy(ObjectNodeHeader *object, ActorRecord *owner, 
 
 
 /* Expands and brightens the rotating effect, then shrinks and fades it until its timer expires. */
-void expand_then_shrink_effect(ExpandShrinkEffectBody *effect_arg, ObjectPosition *unused, SpriteFrameState *visual_arg)
+void expand_then_shrink_effect(ExpandShrinkEffectBody *effect,
+                               ObjectPosition *unused,
+                               SpriteFrameState *visual)
 {
-    SpriteFrameState *visual = visual_arg;
-    ExpandShrinkEffectBody *effect = effect_arg;
     s16 state;
     s32 fade_brightness;
     u8 brightness;

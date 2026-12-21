@@ -27,8 +27,4 @@ void D_80170BF8(ActorRecord *body, ObjectPosition *position, struct SpriteFrameS
 #include "dungeon/monster/kid_frames.h"
 #include "dungeon/effect/sprite.h"
 
-
-/* Allocate and initialize an object and its child entries. */
-
-void *spawn_kid(s32 kind, s32 part_x, s32 part_y, s32 copy_value);
 #endif

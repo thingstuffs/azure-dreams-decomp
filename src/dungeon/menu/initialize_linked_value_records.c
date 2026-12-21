@@ -1,5 +1,5 @@
 #include "common.h"
-#include "dungeon/menu.h"
+#include "dungeon/menu/entries.h"
 #include "town/menu/catalog_parts.h"
 
 #include "shared/menu_values.h"

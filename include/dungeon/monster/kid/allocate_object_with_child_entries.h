@@ -31,7 +31,4 @@ void D_8015F400(ActorRecord *body, ObjectPosition *position, struct SpriteFrameS
 extern u8 kid_slot_d_direction_frames[];
 extern u8 kid_slot_d_sleep_direction_frames[];
 
-/* Allocate and initialize an object and its child entries. */
-
-void *spawn_kid(s32 kind, s32 part_byte_24, s32 part_byte_25, s32 copy_value);
 #endif

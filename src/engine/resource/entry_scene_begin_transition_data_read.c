@@ -6,13 +6,13 @@
 #include "engine/scene.h"
 #include "sdk/libgpu.h"
 #include "engine/text.h"
+#include "slus/gpu_scratch_data.h"
 
-extern s32 gpu_scratch_write_pointer[];
 
 /* Processes flagged state with drawing synchronization and installs the next callback. */
 void load_transition_image_and_begin_data_read(struct ResourceTransitionBody *record) {
     if (record->image_ready != 0) {
-        run_image_load_commands(0x80020000, gpu_scratch_write_pointer[0]);
+        run_image_load_commands(0x80020000, gpu_scratch_write_pointer);
         DrawSync(0);
         scene_begin_transition_data_read(&record->data_ready);
         NODE_HEADER(record)->update_callback = &propagate_linked_removal_request;
