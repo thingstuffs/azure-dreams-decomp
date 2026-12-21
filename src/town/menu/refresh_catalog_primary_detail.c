@@ -15,9 +15,9 @@ void refresh_catalog_primary_detail(CatalogDisplay *obj)
     catalog_scroll_offset = 0;
 
     if (obj->selected_entry == 0x31) {
-        obj->parts.nodes[7]->handler = catalog_detail_fallback;
+        obj->parts->entries[7]->handler = catalog_detail_fallback;
     } else {
-        obj->parts.nodes[7]->handler = catalog_detail_pages[obj->selected_entry / 16];
+        obj->parts->entries[7]->handler = catalog_detail_pages[obj->selected_entry / 16];
     }
 
     D_80129748->position->x = (5 - catalog_glyphs[obj->selected_entry].detail_value) * 6 + 0xD2;

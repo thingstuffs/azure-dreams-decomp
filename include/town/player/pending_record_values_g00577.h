@@ -14,7 +14,7 @@ typedef struct {
 extern struct TownRecordDirectory {
     TownRecord ****records;
     s32 pad[2];
-} D_80082EA8;
+} reference_tile_record_directory_alias;
 
 extern TownRecord ****loaded_town_resource_attributes;
 

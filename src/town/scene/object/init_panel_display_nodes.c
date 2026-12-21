@@ -10,6 +10,7 @@
 #include "town/devkit/old_minigame_imports.h"
 #include "town/scene/object/menu_visual_data.h"
 #include "town/minigame/position.h"
+#include "town/data.h"
 
 
 
@@ -71,8 +72,8 @@ s32 init_panel_display_nodes(void) {
 
     remaining = 7;
     initial_offset = 0x30;
-    offset_entry = D_805306D6;
-    clear_entry = D_80530666;
+    offset_entry = collection_round_score_texts_tail;
+    clear_entry = collection_round_item_counts_tail;
     do {
         *clear_entry = 0;
         *offset_entry = initial_offset;
@@ -126,7 +127,7 @@ s32 init_panel_display_nodes(void) {
     color_or_content = 0x00808080;
     content_record.color = color_or_content;
     /* The word at 0x805300C0 points to the SCORE label. */
-    color_or_content = D_805300C0;
+    color_or_content = collection_score_label_pointer;
     content_record.x = 0x34;
     content_record.y = 0xB6;
     content_record.style = 3;

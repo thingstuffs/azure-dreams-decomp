@@ -101,7 +101,8 @@ void process_dungeon_menu_selection(PlayerRecord *state, ObjectPosition *positio
     default:
         return;
     }
-    if (((ObjectNodeHeader *)(state->wait_object))->flags & 0x8000) {
+    menu = state->wait_object;
+    if (menu->flags & 0x8000) {
         update_selection_tile_markers(0, 0);
         ui_flags = dungeon_floor_flags;
         state->wait_object = NULL;

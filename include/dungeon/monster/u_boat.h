@@ -10,6 +10,7 @@
 
 /* Facing, countdown, and reference position for the spawned item-action effect. */
 typedef struct ActorItemActionEffectBody {
+    /* PAD: Bytes 0x00-0x29, 0x2C-0x93, 0x98-0xAB keep the body layout. No use after node clearing in source or traces. */
     u8 pad_00[0x2A];
     s16 facing_angle;
     u8 pad_2C[0x68];

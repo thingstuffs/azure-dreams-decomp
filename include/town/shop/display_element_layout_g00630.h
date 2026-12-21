@@ -9,7 +9,7 @@
 #include "shared/entity.h"
 
 
-extern s32 D_80077FBC[];
+extern s32 status_display_shared_sprite_commands[];
 extern SpritePartCommand hp_bar_sprite_commands[];
 
 /* Functions defined in this translation unit. */

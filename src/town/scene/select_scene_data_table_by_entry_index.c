@@ -1,5 +1,5 @@
 #include "town/scene/data_access.h"
-#include "common.h"
+#include "town/scene/event.h"
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
 

@@ -20,7 +20,7 @@ typedef struct KidTrailParticleBody {
     SVECTOR translation;
     SVECTOR rotation;
     u8 pad_1C[0x2C];
-    s16 unk_48;
+    s16 trail_parameter;
     u8 pad_4A[0x2];
     u16 phase;
 } KidTrailParticleBody;

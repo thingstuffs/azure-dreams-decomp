@@ -28,15 +28,8 @@ extern s32 devkit_shop_selection;
 /* Selected shop row, the word before it. */
 extern s32 devkit_selected_shop_row;
 
-extern s32 D_807014C8[];
 extern u16 devkit_shop_advance_guard_flag[];
 extern s16 *devkit_shop_flag_list_pointers[];
-extern s32 D_80701DC4_0[];
-extern s32 D_80701DC4_1[];
-extern s32 D_80701DC4_2[];
-extern s32 D_80701DC4_3[];
-extern s32 D_80701DC8_0[];
-extern s32 D_80701DC8_1[];
 extern char devkit_shop_report_value_format[];
 extern char devkit_shop_report_kind_label[];
 extern char devkit_shop_report_mode_label[];

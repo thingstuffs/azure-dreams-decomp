@@ -17,7 +17,7 @@
 extern u32 D_800D1D54[2];
 
 /* Synchronize rendering, enable display output, and run runtime setup. */
-void setup_town_scene(void) {
+void setup_town_scene(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
     VSync(0);
     VSync(0);
     DrawSync(0);

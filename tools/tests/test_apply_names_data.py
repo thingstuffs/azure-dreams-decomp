@@ -1,5 +1,6 @@
 """The data alias path runs entirely against a temporary source/config tree."""
 import contextlib
+import hashlib
 import io
 import json
 import sys
@@ -124,6 +125,71 @@ class DataNamesTests(unittest.TestCase):
         sweep.reviewed_region.return_value = {Location('town', 512)}
         with self.assertRaisesRegex(ValueError, 'reviewed region changed'):
             self.run_names(*args, '--apply')
+
+    def test_region_header_move_excludes_only_declarations(self):
+        from name_scope import Location
+        sweep = self.reader_sweep()
+        sweep.reviewed_region.return_value = {Location('town', 256)}
+        args = self.reviewed()
+        head, row = self.proposed.read_text().splitlines()
+        self.proposed.write_text(head + '\tregion_scope\n' + row + '\ttown:0x100\n')
+        (self.root / 'include/town').mkdir()
+        (self.root / 'include/town/data.h').write_text('#ifndef DATA_H\n#define DATA_H\n#endif\n')
+        h = self.root / 'include/old.h'
+        h.write_text('extern int D_80001234;\n#define COUNT D_80001234\n')
+        self.source.write_text('#include "old.h"\nint func_80000000(void) { return D_80001234; }\n')
+        other = self.source.with_name('peer.c')
+        other.write_text('#include "old.h"\nint peer(void) { return 0; }\n')
+        paths = self.root / 'scope.json'
+        paths.write_text(json.dumps({'current_total': ['src/town/func_80000000.c']}))
+        flags = (*args, '--scope-map', str(paths), '--image-data-header', '--apply')
+        with self.assertRaisesRegex(ValueError, 'beyond the declaration'):
+            self.run_names(*flags)
+        h.write_text('extern int D_80001234;\n')
+        self.run_names(*flags)
+        self.assertEqual(sweep.reviewed_region.call_args.args[-1], {'src/town/func_80000000.c'})
+        self.assertNotIn('D_80001234', h.read_text())
+
+    def test_frontend_imports_use_the_main_data_header(self):
+        self.reader_sweep()
+        args = self.reviewed()
+        (self.root / 'src/frontend').mkdir()
+        (self.root / 'include/main').mkdir()
+        header = self.root / 'include/main/data.h'
+        header.write_text('#ifndef MAIN_H\n#define MAIN_H\n#endif\n')
+        (self.root / 'include/common.h').write_text('extern int D_80001234;\n')
+        path = 'src/frontend/display.c'
+        self.source.rename(self.root / path)
+        (self.root / path).write_text('#include "common.h"\nint func_80000000(void) { return D_80001234; }\n')
+        self.proposed.write_text(self.proposed.read_text().replace('src/town/func_80000000.c', path))
+        paths = self.root / 'scope.json'
+        paths.write_text(json.dumps({'current_total': [path]}))
+        self.run_names(*args, '--scope-map', str(paths), '--image-data-header', '--apply')
+        self.assertIn('#include "main/data.h"', (self.root / path).read_text())
+        self.assertIn('extern int current_total;', header.read_text())
+
+    def test_home_scope_checks_copy_targets_and_writes_only_the_home(self):
+        from name_scope import Location
+        sweep = self.reader_sweep()
+        home = Location('town', 256)
+        sweep.reader_home.return_value = home, {home, Location('town', 512)}
+        args = self.reviewed()
+        head, row = self.proposed.read_text().splitlines()
+        self.proposed.write_text(head + '\thome_scope\n' + row + '\ttown:0x100\n')
+        (self.root / 'include/town').mkdir()
+        (self.root / 'include/town/data.h').write_text('#ifndef DATA_H\n#define DATA_H\n#endif\n')
+        (self.root / 'include/shared.h').write_text('extern int D_80001234;\n')
+        self.source.write_text('#include "shared.h"\nint func_80000000(void) { return D_80001234; }\n')
+        paths = self.root / 'scope.json'
+        paths.write_text(json.dumps({'current_total': ['src/town/func_80000000.c']}))
+        flags = (*args, '--scope-map', str(paths), '--image-data-header', '--apply')
+        with self.assertRaisesRegex(ValueError, 'one reader'):
+            self.run_names(*args, '--apply')
+        self.run_names(*flags)
+        self.assertTrue(self.table.read_text().endswith('\ttown:0x100\n'))
+        self.proposed.write_text(head + '\thome_scope\n' + row + '\ttown:0x200\n')
+        with self.assertRaisesRegex(ValueError, 'reader home changed'):
+            self.run_names(*flags)
 
     def test_reader_writes_proven_location_and_replays(self):
         self.reader_sweep()
@@ -345,6 +411,27 @@ class DataNamesTests(unittest.TestCase):
             self.assertEqual(p.read_text(), text)
         self.assertIn('\ttown:0x100\n', self.table.read_text())
 
+    def test_image_header_precedes_inline_member_and_preserves_its_includes(self):
+        shared, data, other, scope = self.image_header_case()
+        index = self.root / 'ledger/layout_inline.jsonl'
+        self.source.write_text(self.source.read_text() + '\n/* wrapper */\n')
+        def record(piece, offset):
+            original = piece.replace(b'town/shared.h', b'shared.h')
+            return dict(tu_new=self.source.relative_to(self.root).as_posix(), member_id='town/member',
+                        offset=offset, inlined_bytes=len(piece), bytes=len(original),
+                        source_sha256=hashlib.sha256(original).hexdigest(), original_includes=['shared.h'])
+        member = self.source.read_bytes().split(b'\n/* wrapper */')[0]
+        index.write_text(json.dumps(record(member, 0)) + '\n')
+        before = index.read_bytes()
+        args = (*self.reviewed(), *scope, '--image-data-header')
+        self.run_names(*args, '--dry-run')
+        self.assertEqual(index.read_bytes(), before)
+        self.run_names(*args, '--apply')
+        prefix = b'#include "town/data.h"\n'
+        updated = member.replace(b'D_80001234', b'current_total')
+        self.assertEqual(self.source.read_bytes(), prefix + updated + b'\n/* wrapper */\n')
+        self.assertEqual(json.loads(index.read_text()), record(updated, len(prefix)))
+
     def test_image_data_header_drops_the_shared_address_declaration_with_its_last_use(self):
         shared, data, other, scope = self.image_header_case()
         other.write_text('#include "town/shared.h"\n#include "town/data.h"\nint other(void) { return 0; }\n')
@@ -406,6 +493,57 @@ class DataNamesTests(unittest.TestCase):
         evidence.write_text('symbol\taddress\tsize\tsha256\nD_80001234\t0x80016010\t4\t-\n')
         return manifest, evidence
 
+    def shared_decoded_sample(self):
+        self.reader_sweep()
+        (self.root / 'ledger/rows.jsonl').write_text('')
+        manifest, evidence = self.decoded_sample()
+        image = json.loads(manifest.read_text())
+        image['symbols'] = image['units'][0].pop('bindings')
+        other = self.source.with_name('other.c')
+        other.write_text(self.source.read_text().replace('func_80000000', 'other'))
+        image['units'].append(dict(source='src/town/other.c', functions=[]))
+        manifest.write_text(json.dumps(image, indent=2))
+        self.proposed.write_text('symbol\tnew_name\tevidence\n'
+                                 'D_80001234\tcurrent_total\tsrc/town/other.c: reads the total\n')
+        return manifest, evidence, other
+
+    def test_ordinary_data_rename_updates_shared_decoded_symbol_and_evidence(self):
+        manifest, evidence, other = self.shared_decoded_sample()
+        files = manifest, evidence, self.source, other
+        before = [p.read_bytes() for p in files]
+        args = '--batch', '--rewrite', '--defer-verification'
+        self.run_names(*args, '--dry-run')
+        self.assertEqual(before, [p.read_bytes() for p in files])
+        self.run_names(*args, '--apply')
+        self.run_names(*args, '--apply')
+        for p, data in zip(files, before):
+            self.assertEqual(p.read_bytes(), data.replace(b'D_80001234', b'current_total'))
+
+    def test_shared_external_target_retires_only_its_empty_fallback(self):
+        manifest, evidence, other = self.shared_decoded_sample()
+        image = json.loads(manifest.read_text())
+        image['symbols']['D_80001234'] = '0x80001234'
+        manifest.write_text(json.dumps(image))
+        header = 'symbol\taddress\tsize\tsha256\n'
+        evidence.write_text(header + 'D_80001234\t0x80001234\t0\t-\n')
+        args = '--batch', '--rewrite', '--defer-verification'
+        self.run_names(*args, '--dry-run')
+        self.assertIn('D_80001234', evidence.read_text())
+        self.run_names(*args, '--apply')
+        self.run_names(*args, '--apply')
+        self.assertEqual(evidence.read_text(), header)
+        self.assertEqual(json.loads(manifest.read_text())['symbols'], {'current_total': '0x80001234'})
+
+    def test_ordinary_data_rename_refuses_partial_shared_binding_rewrite(self):
+        manifest, evidence, other = self.shared_decoded_sample()
+        files = manifest, evidence, self.source, other, self.table
+        before = [p.read_bytes() for p in files]
+        scope = self.root / 'scope.json'
+        scope.write_text(json.dumps({'current_total': ['src/town/other.c']}))
+        with self.assertRaisesRegex(ValueError, 'partial shared decoded binding rewrite'):
+            self.run_names('--batch', '--rewrite', '--defer-verification', '--scope-map', str(scope), '--apply')
+        self.assertEqual(before, [p.read_bytes() for p in files])
+
     def test_decoded_placement_and_evidence_follow_source_only(self):
         self.reader_sweep()
         args = self.reviewed()
@@ -417,6 +555,39 @@ class DataNamesTests(unittest.TestCase):
         self.run_names(*args, '--apply')
         for p, data in zip(files, before):
             self.assertEqual(p.read_bytes(), data.replace(b'D_80001234', b'current_total'))
+
+    def test_decoded_import_tracks_the_placed_binding(self):
+        from decoded.import_ranges import text_targets
+        self.reader_sweep()
+        args = self.reviewed()
+        manifest, evidence = self.decoded_sample()
+        image = json.loads(manifest.read_text())
+        image['import_layout'] = dict(text_symbols=[], text_placements=[
+            dict(placement='first', symbol='D_80001234')])
+        manifest.write_text(json.dumps(image, indent=2))
+        before = manifest.read_bytes(), evidence.read_bytes()
+        self.run_names(*args, '--dry-run')
+        self.assertEqual(before, (manifest.read_bytes(), evidence.read_bytes()))
+        self.run_names(*args, '--apply')
+        self.run_names(*args, '--apply')
+        for p, data in zip((manifest, evidence), before):
+            self.assertEqual(p.read_bytes(), data.replace(b'D_80001234', b'current_total'))
+        self.assertEqual(text_targets(json.loads(manifest.read_text()), lambda x: int(x, 0)),
+                         {('first', 'current_total'): 0x80016010})
+
+    def test_decoded_import_in_a_different_placement_refuses_the_edit(self):
+        self.reader_sweep()
+        args = self.reviewed()
+        manifest, evidence = self.decoded_sample()
+        image = json.loads(manifest.read_text())
+        image['import_layout'] = dict(text_symbols=[], text_placements=[
+            dict(placement='other', symbol='D_80001234')])
+        manifest.write_text(json.dumps(image))
+        files = manifest, evidence, self.source, self.table
+        before = [p.read_bytes() for p in files]
+        with self.assertRaisesRegex(ValueError, 'ambiguous decoded import placement'):
+            self.run_names(*args, '--apply')
+        self.assertEqual(before, [p.read_bytes() for p in files])
 
     def test_decoded_evidence_disagreement_refuses_the_whole_edit(self):
         self.reader_sweep()
@@ -462,6 +633,37 @@ class DataNamesTests(unittest.TestCase):
         self.run_names(*args, '--apply')
         self.assertIn('second, shop_animation_tables, last', self.source.read_text())
         self.assertEqual(self.table.read_text().count('shop_animation_tables'), 1)
+
+    def test_distinct_aliases_keep_their_lowering_keys_and_asm_label(self):
+        from build.name_inputs import table
+        self.source.write_text('extern int D_80001234, D_80001234_2;\n'
+                               'extern int D_80001234_initial __asm__("D_80001234");\n'
+                               'int read(void) { return D_80001234 + D_80001234_2 + D_80001234_initial; }\n')
+        self.proposed.write_text('symbol\tnew_name\tevidence\n'
+                                 'D_80001234_2\tsecond_total\tSecond view.\n'
+                                 'D_80001234_initial\tinitial_total\tInitial view.\n')
+        self.run_names('--batch', '--rewrite', '--defer-verification', '--apply')
+        self.assertEqual(table(self.table), {'second_total': 'D_80001234_2',
+                                             'initial_total': 'D_80001234_initial'})
+        self.assertIn('extern int initial_total __asm__("D_80001234");', self.source.read_text())
+        self.assertIn('return D_80001234 + second_total + initial_total;', self.source.read_text())
+        self.assertIn('0x80001234\tD_80001234_2\t', self.table.read_text())
+
+    def test_bad_alias_address_or_suffix_refuses_before_writes(self):
+        before = self.table.read_bytes()
+        for old in ['D_80001234_', 'D_80001234bad', 'D_80001235_R']:
+            self.source.write_text(f'extern int {old};\nint read(void) {{ return {old}; }}\n')
+            self.proposed.write_text(f'0x80001234\t{old}\tnew_total\tSecond view.\n')
+            with self.assertRaisesRegex(ValueError, 'address mismatch'):
+                self.run_names('--batch', '--rewrite', '--defer-verification', '--apply')
+            self.assertEqual(before, self.table.read_bytes())
+
+    def test_tagged_extern_only_declares_the_outer_object(self):
+        from rename_precheck import DeclarationVisibility
+        text = 'extern struct Directory { int count; int *items; } current_directory;'
+        self.assertEqual(DeclarationVisibility.declarations(text, 'current_directory'),
+                         {text.index('current_directory')})
+        self.assertFalse(DeclarationVisibility.declarations(text, 'items'))
 
     def test_data_alias_appends_without_rewrite(self):
         before = self.source.read_text()

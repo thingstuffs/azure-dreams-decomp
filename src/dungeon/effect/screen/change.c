@@ -429,7 +429,7 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
     g_dungeon_status.pending_display_owner = NODE_HEADER(target);
     if (attacker->flags1C & 0x01000000) {
         play_sound_if_enabled(0x700);
-        effect_flags = *(u16 *)&attacker->flags14;
+        effect_flags = (u16)attacker->flags14;
         effect_flags &= 0x2000;
         effect_flags <<= 0x10;
         effect_flags >>= 0x10;
@@ -619,7 +619,7 @@ s32 get_masked_record_flags(ActorRecord *record, s32 mask, s32 mode) {
     s32 kind;
     DungeonItemEntry *detail;
 
-    base_flags = (*(u16 *)&record->flags14) & mask;
+    base_flags = (u16)record->flags14 & mask;
     shifted_mode = mode << 16;
     flags = base_flags;
     if (shifted_mode != 0) {

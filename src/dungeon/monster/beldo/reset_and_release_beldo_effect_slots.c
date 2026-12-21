@@ -4,6 +4,7 @@
 #include "dungeon/monster/beldo/command_ticks_data.h"
 #include "shared/game_state.h"
 #include "dungeon/level/unlink_entity_node_api.h"
+#include "dungeon/data.h"
 
 /* Resets state and processes occupied entries in the two-slot object table. */
 void reset_and_release_beldo_effect_slots(void) {
@@ -32,7 +33,7 @@ void reset_and_release_beldo_effect_slots(void) {
     *(s16 *)&page->log.head.length = 0;
     state_flags = (state_flags | 9) & 0xFFEF;
     page->log.head.flags = state_flags;
-    saved_state = D_80173F90;
+    saved_state = beldo_reset_log_script_pointer;
     page->log.data = saved_state;
     beldo_effect_stream = beldo_effect_scripts[0];
     active_state->script_index = 0;

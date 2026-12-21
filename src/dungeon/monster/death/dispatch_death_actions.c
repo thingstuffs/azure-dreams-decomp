@@ -58,7 +58,7 @@ void dispatch_death_actions(ActorRecord *motion_in, ObjectPosition *context_in, 
         if (entity_in->frameTable == death_frame_set_2) {
             motion_in->action_id = 0xD;
             motion_in->action_phase = 1;
-            motion_in->unk_8C.word = 0;
+            motion_in->unk_8C.handler = 0;
             actor_in->flags1C &= 0xFFFBFFFF;
             return;
         }

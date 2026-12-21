@@ -478,6 +478,7 @@ next_face:
                         /* Keep the scaled index first. Array indexing reverses the address add. */
                         vertex = (MapVertex *)(vertex_value * sizeof(MapVertex) +
                                                (s32)vertices);
+                        /* BYTES: Splitting the UV, count and flags changes the face transfer (P20-24a, P20-24b). */
                         *(s32 *)&scratch->face_uv3 = vertex_offset;
                         vertex_value = vertex->xy;
                         vertex_offset = (u16)scratch->cell_height;

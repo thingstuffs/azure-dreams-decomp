@@ -3,21 +3,8 @@
 #include "shared/dungeon_status.h"
 #include "dungeon/actor/object.h"
 
-
-typedef struct Func8180F0F4_Obj {
-    u8 pad00[0x11];
-    u8 level;
-    u8 pad12[2];
-    u16 flags14;
-    u8 pad16[2];
-    u32 experience;
-    u8 pad1c[0x38];
-    s32 status_flags;
-} Func8180F0F4_Obj;
-
-
 /* Selects an object by flags and comparison keys and writes the resolved low-bit mask. */
-void *select_object_by_flags_and_keys(Func8180F0F4_Obj *first, Func8180F0F4_Obj *second, s16 *out_mask) {
+void *select_object_by_flags_and_keys(ActorRecord *first, ActorRecord *second, s16 *out_mask) {
     s16 first_mask;
     u16 resolved_mask;
     s32 first_flags;
@@ -27,7 +14,7 @@ void *select_object_by_flags_and_keys(Func8180F0F4_Obj *first, Func8180F0F4_Obj 
     u16 second_traits;
     u32 second_key;
     u32 first_key;
-    Func8180F0F4_Obj *selected;
+    ActorRecord *selected;
     void *result;
 
     first_flags = first->status_flags;

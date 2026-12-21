@@ -85,7 +85,7 @@ void advance_actor_recovery_sequence(ActorRecord *body, ObjectPosition *motion, 
         motion->velocity_x.v = 0;
         body->action_phase++;
 
-        switch (body->tail.scratch.beldo_large.action.parts.mode) {
+        switch (body->tail.scratch.beldo_large.pose) {
         case 0:
             anim_table = beldo_large_frame_set_2;
             if (sprite->frameTable == anim_table) {
@@ -167,7 +167,7 @@ void advance_actor_recovery_sequence(ActorRecord *body, ObjectPosition *motion, 
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
-            switch (body->tail.scratch.beldo_large.action.parts.mode) {
+            switch (body->tail.scratch.beldo_large.pose) {
             case 0:
                 begin_actor_display_action(body, motion, sprite, beldo_initial_form_defeat_direction_frames);
                 return;

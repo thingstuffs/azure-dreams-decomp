@@ -16,14 +16,14 @@ extern u16 town_tile_grid[];
 
 struct GameWork;
 
-extern u16 D_80126494[];
-extern u16 D_8012669C[];
-extern u16 D_80126884[];
-extern u16 D_80126A6C[];
-extern u16 D_80126C54[];
-extern u16 D_80126E3C[];
-extern u16 D_80127024[];
-extern u16 D_80127FA8[];
+extern u16 map_entry_kind_38_slot_16_overlay_tiles[];
+extern u16 map_entry_kind_38_slot_31_variant_0_tiles[];
+extern u16 map_entry_kind_38_slot_31_variant_2_tiles[];
+extern u16 map_entry_kind_38_slot_31_variant_3_tiles[];
+extern u16 map_entry_kind_38_slot_31_variant_5_tiles[];
+extern u16 map_entry_kind_38_slot_31_variant_6_tiles[];
+extern u16 map_entry_kind_38_slot_18_overlay_tiles[];
+extern u16 map_entry_kind_39_slot_16_overlay_tiles[];
 extern u8 D_800133A6;
 extern u8 D_800133BA;
 extern u8 D_800133C8;
@@ -35,10 +35,9 @@ typedef struct {
     u8 texture_v;
 } Event6;
 
-typedef struct {
+typedef struct TownFourWords {
     s32 value[4];
 } TownFourWords;
 
-extern TownFourWords D_800895F0;
 
 #endif

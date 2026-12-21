@@ -13,7 +13,7 @@ s32 update_flagged_selection_index(s32 initial_index, s32 input1, s32 input2, s3
 
     index = initial_index;
     if (func_80700304(initial_index, input1, input2, input3) > 0) {
-        value = *(s16 *)(devkit_overlay_page + (index * 2) + 0xF34);
+        value = devkit_overlay_page.leading_flag_ids[index];
         offset = value;
         offset /= 32;
         byte_ptr = devkit_state_block_pointer;

@@ -164,9 +164,9 @@ void upload_movie_strip_and_advance_buffer(void) {
     RECT rectangle;
     MovieState *movie;
     if (movie_rgb24_mode & 1) {
-        if (D_80086D8C) {
+        if (movie_rgb24_one_shot_pending) {
             func_8006390C();
-            D_80086D8C = 0;
+            movie_rgb24_one_shot_pending = 0;
         }
     }
     rectangle = active_movie->buffers.strip;

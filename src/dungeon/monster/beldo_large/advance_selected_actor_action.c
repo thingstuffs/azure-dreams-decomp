@@ -139,7 +139,7 @@ void advance_selected_actor_action(ActorRecord *action, ObjectPosition *transfor
         primary_actor_record->unk_A4.halves.high--;
         advance_status_timers(actor);
         actor->pending_turn_updates--;
-        action->unk_8C.address = beldo_large_action_resume_address;
+        action->unk_8C.handler = beldo_large_action_resume_address;
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
@@ -178,7 +178,7 @@ void advance_selected_actor_action(ActorRecord *action, ObjectPosition *transfor
         transform->velocity_x.v = 0;
         set_record_integer_tile_center(transform, sprite->tile_x, sprite->tile_y);
 
-        switch (action->tail.scratch.beldo_large.action.parts.mode) {
+        switch (action->tail.scratch.beldo_large.pose) {
         case 0:
             current_table = sprite->frameTable;
             direction_table = beldo_large_frame_set_2;
@@ -220,7 +220,7 @@ void advance_selected_actor_action(ActorRecord *action, ObjectPosition *transfor
             return;
         }
         status_block->activity_counts.parts.pending_action_count--;
-        action->unk_8C.address = beldo_large_action_resume_address;
+        action->unk_8C.handler = beldo_large_action_resume_address;
         advance_status_timers(actor);
         actor->pending_turn_updates--;
         actor->target_tile_y = 0;

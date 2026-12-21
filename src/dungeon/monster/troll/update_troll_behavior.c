@@ -86,7 +86,7 @@ void update_troll_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFr
             if (sprite->frameTable == &troll_kind13_direction_frames) {
                 actor->action_id = transition_mode;
                 actor->action_phase = 1;
-                actor->unk_8C.word = 0;
+                actor->unk_8C.handler = 0;
                 state->flags1C = (state->flags1C & 0xFFFBFFFF);
                 return;
             }
@@ -98,7 +98,7 @@ void update_troll_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFr
             if (sprite->frameTable == &troll_kind14_direction_frames) {
                 actor->action_id = 0xDU;
                 actor->action_phase = 1;
-                actor->unk_8C.word = 0;
+                actor->unk_8C.handler = 0;
                 state->flags1C = (state->flags1C & 0xFFFBFFFF);
                 return;
             }
@@ -110,7 +110,7 @@ void update_troll_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFr
             if (sprite->frameTable == &troll_kind15_direction_frames) {
                 actor->action_id = 0xDU;
                 actor->action_phase = 1;
-                actor->unk_8C.word = 0;
+                actor->unk_8C.handler = 0;
                 state->flags1C = (state->flags1C & 0xFFFBFFFF);
                 return;
             }

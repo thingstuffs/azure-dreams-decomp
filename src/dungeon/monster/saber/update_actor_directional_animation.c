@@ -110,7 +110,7 @@ void update_actor_directional_animation(ActorRecord *actor_in, ObjectPosition *p
     }
 
     g_dungeon_status.activity_counts.parts.pending_action_count--;
-    actor_in->unk_8C.address = &saber_behavior_entry;
+    actor_in->unk_8C.handler = saber_behavior_entry;
 
     return;
     default:

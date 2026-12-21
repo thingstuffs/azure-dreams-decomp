@@ -88,7 +88,7 @@ void update_owner_sprite_facing(OwnerFacingEffectBody *owner_data, ObjectPositio
             appearance_type == uboat_aura_cancel_frames ||
             appearance_type == u_boat_frame_set ||
             appearance_type == uboat_action_frames ||
-            appearance_type == D_800E2450 ||
+            appearance_type == u_boat_frame_set_2 ||
             appearance_type == uboat_timed_motion_frames ||
             appearance_type == uboat_timed_motion_frames_alt ||
             appearance_type == uboat_aura_later_frames ||

@@ -14,7 +14,7 @@ void reset_actor_motion_at_sprite_tile(ActorRecord *state, ObjectPosition *motio
         1);
     state->action_id = 8;
     state->action_phase = 0;
-    state->unk_8C.address = 0;
+    state->unk_8C.handler = 0;
     clear_player_linked_action_flags();
     actor->flags1C &= ~0x1638;
     motion->velocity_y.v = 0;

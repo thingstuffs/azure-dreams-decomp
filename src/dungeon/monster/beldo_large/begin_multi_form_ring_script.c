@@ -24,14 +24,14 @@ typedef struct S_8016EE8C_1 {
 void begin_multi_form_ring_script(void) {
     ActorRecord *familiar;
     s32 slot_index;
-    BeldoScriptControl *active_data;
+    ActorRecord *active_data;
     GameState *page_8001;
     ObjectNodeHeader *object_header;
 
     slot_index = 0;
     page_8001 = GAME_STATE;
     active_data = NODE_BODY(beldo_actor_nodes);
-    active_data->script_active = 1;
+    active_data->tail.scratch.beldo_large.script_active = 1;
     page_8001->log.head.cursor = 0;
     page_8001->log.head.repeat = 0;
     page_8001->log.head.length = 0;
@@ -39,9 +39,9 @@ void begin_multi_form_ring_script(void) {
     beldo_script_timer = 0;
     dungeon_floor_flags = (s32) (dungeon_floor_flags | 0x08000000);
     GAME_STATE->log.head.flags = (u16) ((GAME_STATE->log.head.flags | 9) & 0xFFEF);
-    GAME_STATE->log.data = D_80173C94[0];
+    GAME_STATE->log.data = beldo_directional_log_scripts_entry_2_alias[0];
     encounter_script_cursor = multi_form_action_scripts[0];
-    active_data->script_index = 0;
+    active_data->tail.scratch.beldo_large.script_index = 0;
     do {
         familiar = dungeon_actor_ring_anchor->tail.player.familiars[slot_index];
         if (familiar != 0) {

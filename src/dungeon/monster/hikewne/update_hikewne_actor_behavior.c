@@ -64,7 +64,7 @@ void update_hikewne_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
         if (sprite->frameTable == hikewne_frame_set_2) {
             actor_arg->action_id = 13;
             actor_arg->action_phase = 1;
-            actor_arg->unk_8C.word = 0;
+            actor_arg->unk_8C.handler = 0;
             stats->flags1C &= ~0x40000;
             return;
         }

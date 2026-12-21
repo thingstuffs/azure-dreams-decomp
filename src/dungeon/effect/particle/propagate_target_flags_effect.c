@@ -93,7 +93,7 @@ s32 draw_flagged_particle_points(PointRecord *first_point, ObjectPosition *first
                                        &scratch->xy, &scratch->depth);
 
         if (scratch->index < 0x1E0U) {
-            *(u32 *)&tile->r = point->color;
+            __builtin_memcpy(&tile->r, &point->color, sizeof(point->color));
 
             color_value = (s32)tile->r * point->brightness;
             if (color_value < 0) {
@@ -281,20 +281,20 @@ void advance_terrain_colliding_sprite(LingeringBallisticSpriteBody *motion_arg, 
     motion->ticks_left = remaining_ticks - 1;
     advance_sprite_animation_and_textures(update_id);
     position->x.v += motion->velocity_x;
-    motion->velocity_x += motion->unk_98;
+    motion->velocity_x += motion->accel_x;
     if ((check_left_tile_and_center_height(position->x.w.i & 0xFFFF, position->y.w.i & 0xFFFF,
         position->z.w.i) << 16) != 0) {
         position->x.v -= motion->velocity_x;
         motion->velocity_x = 0;
-        motion->unk_98 = 0;
+        motion->accel_x = 0;
     }
     position->y.v += motion->velocity_y;
-    motion->velocity_y += motion->unk_9C;
+    motion->velocity_y += motion->accel_y;
     if ((check_left_tile_and_center_height(position->x.w.i & 0xFFFF, position->y.w.i & 0xFFFF,
         position->z.w.i) << 16) != 0) {
         position->y.v -= motion->velocity_y;
         motion->velocity_y = 0;
-        motion->unk_9C = 0;
+        motion->accel_y = 0;
     }
     position->z.v += motion->velocity_z;
     motion->velocity_z += motion->accel_z;

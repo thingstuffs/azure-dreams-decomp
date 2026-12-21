@@ -101,7 +101,7 @@ print_message:
     player->held_item = item;
     held_word = *(s32 *)item;
     state->item = &held_item_record;
-    player->actor.unk_8C.word = 0;
+    player->actor.unk_8C.handler = 0;
     player->unk_124 = NULL;
     *(s32 *)&held_item_record = held_word;
     player->actor.action_id = 0x1B;

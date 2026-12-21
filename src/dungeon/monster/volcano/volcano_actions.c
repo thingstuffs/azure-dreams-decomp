@@ -246,7 +246,7 @@ void update_volcano_turn_action(ActorRecord *actor_in, ObjectPosition *context_i
         if (sprite_in->frameTable == volcano_frame_set_2) {
             actor_in->action_id = 0xD;
             actor_in->action_phase = 1;
-            actor_in->unk_8C.word = 0;
+            actor_in->unk_8C.handler = 0;
             status->flags1C &= ~0x40000;
             return;
         }
@@ -717,10 +717,10 @@ void advance_actor_path_step(ActorRecord *action, ObjectPosition *action_id, Spr
     if (move_result == 3 && !(g_dungeon_status.flags & 0x80)
         && !(entity->flags & 0x8000)) {
         set_actor_directional_animation(action, action_id, entity, state);
-        action->unk_8C.word = 0;
+        action->unk_8C.handler = 0;
     } else {
         action->action_id = 0x0F;
-        action->unk_8C.word = 0;
+        action->unk_8C.handler = 0;
     }
     state->flags1C |= 0x40000000;
     if (g_dungeon_status.flags & 0x80) {
@@ -791,7 +791,7 @@ s32 begin_actor_directional_attack(ActorRecord *action_state, ObjectPosition *ac
     if ((try_claim_dungeon_action_slot(actor) << 0x10) == 0) {
         action_state->action_id = 0x11;
         action_state->action_phase = 0;
-        action_state->unk_8C.word = 0;
+        action_state->unk_8C.handler = 0;
         actor->accuracy = 0x7C;
         actor->attack_bonus = 0;
         direction_table = volcano_frame_set_10;
@@ -813,7 +813,7 @@ void begin_actor_attack_after_status_check(ActorRecord *action_state, ObjectPosi
         apply_camera_offset_and_select_target(NODE_HEADER(actor), action_context, 8, 0x300);
         if ((try_claim_dungeon_action_slot(actor) << 0x10) == 0) {
             action_state->action_id = 0x11;
-            action_state->unk_8C.word = 0;
+            action_state->unk_8C.handler = 0;
             action_state->action_phase = 0;
             (sprite->frameTable) = volcano_frame_set_10;
             select_sprite_entry(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)
@@ -906,7 +906,7 @@ return_tail:
         return result;
     }
     action_state->action_phase = 0;
-    action_state->unk_8C.run = 0;
+    action_state->unk_8C.handler = 0;
     action_state->action_id = 0x17;
     (sprite->frameTable) = volcano_frame_set_9;
     select_sprite_entry(sprite,
@@ -937,7 +937,7 @@ void start_actor_directional_animation(ActorRecord *actor_state, ObjectPosition 
         apply_camera_offset_and_select_target(NODE_HEADER(actor), action_param, 8, 0x300);
         if ((try_claim_dungeon_action_slot(actor) << 0x10) == 0) {
             actor_state->action_id = 0x18;
-            actor_state->unk_8C.word = 0;
+            actor_state->unk_8C.handler = 0;
             actor_state->action_phase = 0;
             sprite->frameTable = &volcano_frame_set_9;
             select_sprite_entry(sprite,
@@ -1728,7 +1728,7 @@ void advance_actor_state_with_child(ActorRecord *actor, ObjectPosition *context,
             return;
         }
 
-        gray_sprite_node = (ObjectNodeHeader *)actor->unk_A4.address;
+        gray_sprite_node = actor->unk_A4.address;
         gray_sprite_node->flags |= 0x8000;
 
         global_flags = object_flag_block.flags;

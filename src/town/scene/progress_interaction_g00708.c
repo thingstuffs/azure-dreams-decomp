@@ -5,7 +5,7 @@
 #include "town/player/state.h"
 
 void mark_progress_state_ready(void) {
-    town_scene_root->event_data->unk_B0 = 1;
+    town_scene_root->event_data[TOWN_PROGRESS_CHOICE_ENTRY].value = 1;
 }
 
 /* Installs an indexed interaction handler and data once, sets its flag, and marks the state ready. */

@@ -3,8 +3,6 @@
 #include "common.h"
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
-extern char D_800173FC[];
-extern char *D_80017494;
 #include "town/scene/hooks/init_sbs09_scene.h"
 #include "town/scene/hooks/invoke_callback_and_set_shared_pointer_second.h"
 void init_scene_camera_preset(void);

@@ -1,3 +1,4 @@
+#include "shared/vector.h"
 #include "engine/scene.h"
 
 struct ObjectPosition;
@@ -14,7 +15,7 @@ struct ObjectPosition;
 
 typedef struct LocalWork {
     ObjectPosition base;
-    u16 delta[3];
+    GteOffset offset;
 } LocalWork;
 
 /*
@@ -26,23 +27,22 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Object
     SpriteFrameState *sprite_2;
     LocalWork work;
 #define base work.base
-#define delta work.delta
     u32 state;
 
     motion->phase_ticks++;
     advance_sprite_animation_and_textures(context);
 
     base = *motion->owner_position;
-    delta[0] = delta[1] = delta[2] = 0;
+    work.offset.distance[0] = work.offset.distance[1] = work.offset.distance[2] = 0;
     sprite_2 = motion->owner_sprite;
     if ((sprite_2->flags & 0x9FFF) == 0 &&
-        resolve_record_orientation_or_fallback(sprite_2->source, sprite_2, delta, 3) != 0) {
-        base.x.w.i += delta[0];
-        base.y.w.i += delta[1];
-        base.z.w.i += delta[2];
-        motion->attach_offset_x = delta[0];
-        motion->attach_offset_y = delta[1];
-        motion->attach_offset_z = delta[2];
+        resolve_record_orientation_or_fallback(sprite_2->source, sprite_2, &work.offset.orientation, 3) != 0) {
+        base.x.w.i += work.offset.distance[0];
+        base.y.w.i += work.offset.distance[1];
+        base.z.w.i += work.offset.distance[2];
+        motion->attach_offset_x = work.offset.distance[0];
+        motion->attach_offset_y = work.offset.distance[1];
+        motion->attach_offset_z = work.offset.distance[2];
     } else {
         base.x.w.i += motion->attach_offset_x;
         base.y.w.i += motion->attach_offset_y;
@@ -79,13 +79,13 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Object
             motion->unk_30.w.i = distance_x;
 
             base_y = base.y.w.i;
-            delta[0] = abs(motion->unk_28.w.i - base.x.w.i);
+            work.offset.distance[0] = abs(motion->unk_28.w.i - base.x.w.i);
             tile_x = motion->unk_2C.w.i - base_y;
             tile_x = abs(tile_x);
-            delta[1] = tile_x;
-            motion->travel_steps = delta[0];
-            if (motion->travel_steps < (s16)delta[1]) {
-                motion->travel_steps = delta[1];
+            work.offset.distance[1] = tile_x;
+            motion->travel_steps = work.offset.distance[0];
+            if (motion->travel_steps < (s16)work.offset.distance[1]) {
+                motion->travel_steps = work.offset.distance[1];
             }
             motion->travel_steps = motion->travel_steps >> 5;
             if (motion->travel_steps == 0) {
@@ -122,20 +122,20 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Object
             origin_y = base.y.w.i;
             x_distance -= origin_x;
             x_distance = abs(x_distance);
-            delta[0] = x_distance;
+            work.offset.distance[0] = x_distance;
             distance_y = motion->unk_2C.w.i - origin_y;
             distance_y = abs(distance_y);
-            delta[1] = distance_y;
+            work.offset.distance[1] = distance_y;
             distance_z = motion->unk_30.w.i;
             origin_z = base.z.w.i;
             distance_z -= origin_z;
             distance_z = abs(distance_z);
-            delta[2] = distance_z;
+            work.offset.distance[2] = distance_z;
 
-            motion->travel_steps = delta[0];
+            motion->travel_steps = work.offset.distance[0];
             for (axis = 1; axis < 3; axis++) {
-                if ((s16)delta[axis] > motion->travel_steps) {
-                    motion->travel_steps = (s16)delta[axis];
+                if ((s16)work.offset.distance[axis] > motion->travel_steps) {
+                    motion->travel_steps = (s16)work.offset.distance[axis];
                 }
             }
             motion->travel_steps = motion->travel_steps >> 5;
@@ -301,6 +301,5 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Object
     if (motion->phase != 0) {
         select_nearby_target_and_initialize_slot((u8 *)motion - 0x20, trajectory, 8, 0x300);
     }
-#undef delta
 #undef base
 }

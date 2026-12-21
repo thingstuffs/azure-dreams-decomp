@@ -8,11 +8,15 @@ struct TownObjectSet;
 struct ScriptContext;
 struct ScriptEntry8;
 
+/* find_eligible_entry skips the choice when its predicate returns nonzero. */
+s32 has_fixed_town_pair_entry(struct TownObjectSet *unused_0, s32 unused_1);
+s32 read_current_state_value(struct TownObjectSet *unused_0, s32 unused_1);
+
 s32 set_entry_flag_if_viv_theater_ok(struct TownObjectSet *target, s32 value);
 s32 set_sbs24_pad04_if_ready(void);
 s32 set_taiin_if_ready(void);
 
-extern u16 D_00003F5A[];
+extern u16 scene_entry_first_value_flag_alias[];
 extern u8 D_80018CC0[9];
 extern u8 D_80018D9F[9];
 extern u8 D_80018E42[9];

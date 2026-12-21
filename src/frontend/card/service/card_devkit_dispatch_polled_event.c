@@ -23,7 +23,7 @@ s32 card_devkit_dispatch_polled_event(void)
     s32 result;
 
     callbacks.software = card_devkit_software_event_callbacks;
-    callbacks.hardware = D_80400068;
+    callbacks.hardware = card_devkit_hardware_event_callbacks;
     result = 0;
     state = card_ui_event_mode;
     tables = &callbacks;

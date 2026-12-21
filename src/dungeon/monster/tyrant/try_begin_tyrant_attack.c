@@ -52,7 +52,7 @@ s32 try_begin_tyrant_attack(ActorRecord *action_state, ObjectPosition *action_id
     }
     action_state->action_id = 0x11;
     action_state->action_phase = 0;
-    action_state->unk_8C.word = 0;
+    action_state->unk_8C.handler = 0;
     actor->accuracy = 0x7C;
     actor->attack_bonus = 0;
     state_flag = action_state->action_state_flags & 0x8000;

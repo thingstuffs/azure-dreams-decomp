@@ -189,7 +189,7 @@ void advance_item_interaction_and_save_creature(
                 set_sprite_animation_frame(sprite, familiar_save_alt_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                     0, 1);
                 sprite->flags = sprite->flags & 0xF7FF;
-                action->actor.unk_8C.address = NULL;
+                action->actor.unk_8C.handler = NULL;
                 action->actor.action_phase = 4U;
                 return;
             }
@@ -232,7 +232,7 @@ void advance_item_interaction_and_save_creature(
         set_sprite_animation_frame(sprite, familiar_save_alt_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0, 1);
         sprite->flags = sprite->flags & 0xF7FF;
         play_sound_if_enabled(0x515);
-        action->actor.unk_8C.address = NULL;
+        action->actor.unk_8C.handler = NULL;
         action->actor.action_phase = 4U;
         return;
     case 3:
@@ -428,7 +428,7 @@ read_next_state:
             return;
         }
         sprite->flags = final_flags & 0xFDFF;
-        action->actor.unk_8C.address = handle_player_input;
+        action->actor.unk_8C.handler = handle_player_input;
         return;
     default:
         return;

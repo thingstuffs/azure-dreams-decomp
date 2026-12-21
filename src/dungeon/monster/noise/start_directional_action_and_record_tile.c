@@ -18,7 +18,7 @@ void start_directional_action_and_record_tile(ActorRecord *action_state, ObjectP
         if ((try_claim_dungeon_action_slot(actor) << 0x10) == 0) {
             action_state->action_id = 0x17;
             action_state->action_timer = 0xF;
-            action_state->unk_8C.word = 0;
+            action_state->unk_8C.handler = 0;
             action_state->action_phase = 0;
             (sprite->frameTable) = noise_action_23_direction_frames;
             select_sprite_entry(
@@ -201,7 +201,7 @@ void advance_noise_sprite_copy_action(ActorRecord *effect_state, ObjectPosition 
             try_apply_magic_bind_scaled(actor, target);
         }
         spend_actor_mp(actor, 0x400);
-        effect_state->unk_8C.address = update_noise_behavior;
+        effect_state->unk_8C.handler = update_noise_behavior;
         g_dungeon_status.active_actor = 0;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
 

@@ -13,6 +13,7 @@ void *build_menu_backdrop_corner_glow(void *cursor)
     s32 center_color;
     s32 edge_color;
 
+    /* The corner preset stores centre colour, extent and edge colour in three adjacent words. */
     glow->fan.opcode = 0xB0;
     glow->fan.extent = object_header_b_default_word_08[0];
     center_color = object_header_b_default_word_04[0];

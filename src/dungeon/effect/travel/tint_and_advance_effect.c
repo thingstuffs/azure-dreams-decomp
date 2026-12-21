@@ -643,7 +643,7 @@ void *create_tinted_travel_sprite(ObjectPosition *source_pos, s16 effect_param, 
         render_state->angle_x = 0x400;
         effect_state->direction_index = size;
         effect_state->height_limit = effect_param;
-        effect_state->unk_1E = signed_size * 2;
+        effect_state->double_direction_index = signed_size * 2;
         tint_effect_phase_counts[0] = object_count + 1;
     }
     return object;

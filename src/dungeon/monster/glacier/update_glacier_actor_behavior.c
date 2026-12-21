@@ -83,7 +83,7 @@ void update_glacier_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
         if (sprite->frameTable == glacier_frame_set_2) {
             actor->action_id = 0xD;
             actor->action_phase = 1;
-            actor->unk_8C.word = 0;
+            actor->unk_8C.handler = 0;
             stats->flags1C &= ~0x40000;
             return;
         }

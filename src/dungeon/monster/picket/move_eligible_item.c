@@ -8,6 +8,7 @@
 #include "dungeon/actor/effect.h"
 #include "shared/entity.h"
 #include "dungeon/monster/picket.h"
+#include "dungeon/data.h"
 
 extern void clear_item_slot(void *, void *); /* Unprototyped: retail call passes more arguments than the callee reads */
 
@@ -28,7 +29,7 @@ DungeonItemEntry *move_eligible_item(SpriteFrameState *origin, ActorRecord *acto
     if (tile_slot >= 0) {
         DungeonItemEntry *shared_base;
         DungeonItemEntry *shared_slot;
-        shared_base = D_80162FE4;
+        shared_base = picket_slot_d_item_result;
         shared_slot = shared_base;
         *(s32 *)shared_base = *(s32 *)&dungeon_ground_items[tile_slot];
         *(s32 *)&dungeon_ground_items[tile_slot] = 0;
@@ -82,7 +83,7 @@ DungeonItemEntry *move_eligible_item(SpriteFrameState *origin, ActorRecord *acto
 
             item_ptr = (DungeonItemEntry *)(count + (u8 *)GAME_STATE->items);
             item_data = *(s32 *)item_ptr;
-            shared_base = D_80162FE4;
+            shared_base = picket_slot_d_item_result;
             *(s32 *)shared_base = item_data;
 
             clear_item_slot(item_ptr, page);
@@ -95,7 +96,7 @@ DungeonItemEntry *move_eligible_item(SpriteFrameState *origin, ActorRecord *acto
             return 0;
         }
 
-        shared_base_2 = D_80162FE4;
+        shared_base_2 = picket_slot_d_item_result;
 
         shared_slot = shared_base_2;
         *(s32 *)shared_base_2 = (*(s32 *)&target->carried_item);

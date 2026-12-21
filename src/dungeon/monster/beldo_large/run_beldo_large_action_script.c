@@ -50,7 +50,7 @@ top:
     command_byte = (u8) command;
     if (command_byte == 0) {
         /* Clear the active flag set at script startup. */
-        entity->tail.scratch.beldo_large.action.parts.motion_flag = 0;
+        entity->tail.scratch.beldo_large.script_active = 0;
     } else {
         duration = script[0];
         timer = (u16)(beldo_script_timer + 1);
@@ -86,7 +86,7 @@ top:
             return 0;
 
         case 0x10:
-            animation = entity->tail.scratch.beldo_large.action.parts.mode;
+            animation = entity->tail.scratch.beldo_large.pose;
             switch (animation) {
             case 0:
                 old_sequence = aux->frameTable;
@@ -126,7 +126,7 @@ top:
             {
                 s16 *angle_base;
 
-                if (entity->tail.scratch.beldo_large.action.parts.mode != 0) {
+                if (entity->tail.scratch.beldo_large.pose != 0) {
                     break;
                 }
                 old_sequence = aux->frameTable;
@@ -153,7 +153,7 @@ top:
                 if ((s16)timer < 0x28) {
                     break;
                 }
-                entity->tail.scratch.beldo_large.action.parts.mode = 2;
+                entity->tail.scratch.beldo_large.pose = 2;
                 angle_base = &g_game_work.view.camera_rotation.parts.viewAngle;
                 frame_slot = &aux->frameTable;
                 sequence = (*frame_slot = beldo_large_frame_set_1);
@@ -174,7 +174,7 @@ top:
                 s16 *angle_base;
                 u8 *event_sequence;
 
-                if (entity->tail.scratch.beldo_large.action.parts.mode != 2) {
+                if (entity->tail.scratch.beldo_large.pose != 2) {
                     break;
                 }
                 event_sequence = beldo_final_transform_direction_frames;
@@ -209,7 +209,7 @@ top:
                 if (entity->action_timer < 0x2C) {
                     break;
                 }
-                entity->tail.scratch.beldo_large.action.parts.mode = 3;
+                entity->tail.scratch.beldo_large.pose = 3;
                 angle_base = &g_game_work.view.camera_rotation.parts.viewAngle;
                 frame_slot = &aux->frameTable;
                 sequence = (*frame_slot = beldo_large_frame_set_3);
@@ -269,7 +269,7 @@ top:
                         reference_tile_object.tile_x, reference_tile_object.tile_y, angle_out);
                     idle_sequence = beldo_large_frame_set_2;
                     angle_base = &g_game_work.view.camera_rotation.parts.viewAngle;
-                    entity->tail.scratch.beldo_large.action.parts.mode = 0;
+                    entity->tail.scratch.beldo_large.pose = 0;
                     frame_slot = &aux->frameTable;
                     *frame_slot = idle_sequence;
                     sequence_index = ((*angle_base + actor->facing + 0x100) >> 9) & 7;

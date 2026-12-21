@@ -14,7 +14,13 @@ struct Node;
 #include "town/person/object/initialize_object_entries_api.h"
 #include "town/person/object.h"
 
+void initialize_person_projection(void);
+void mia_storker_set(s32 timer, s32 variant, s32 x, s32 y);
+void trget_psn_ang_set(s32 object_slot, s32 angle_index);
+
 void install_person_global_state_handler(TownObjectRecord *object);
+void no_op_transform_callback(TownObjectRecord *unused_0, ObjectPosition *unused_1, SpriteFrameState *unused_2);
+void mascot_anime_chg(s32 value_index);
 
 struct ReactionAccumulators;
 struct ReactionFlagState;
@@ -109,6 +115,7 @@ void set_bounce_velocity(TownObjectRecord *object, ObjectPosition *position, Spr
 void move_object_velocity(TownObjectRecord *owner, ObjectPosition *position, SpriteFrameState *unused_output);
 void step_falling_object(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *output);
 void set_record_data_pointer(TownObjectRecord *record);
+void set_linked_data_pointer(TownObjectRecord *object);
 
 void update_person_coordinates(TownObjectRecord *state, ObjectPosition *coords);
 

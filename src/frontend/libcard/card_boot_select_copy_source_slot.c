@@ -17,7 +17,7 @@
 void card_boot_select_copy_source_slot(CardSlotMenuState *menu) {
     s32 entry_id = menu->selected_slot;
 
-    if (card_save_slot_metadata[entry_id].words[0] != 0) {
+    if (card_save_slot_metadata[entry_id].marker != 0) {
         menu->copy_source_slot = entry_id;
         card_boot_refresh_copy_slot_markers(menu);
         (NODE_HEADER(menu))->update_callback = card_boot_update_copy_destination_selection;

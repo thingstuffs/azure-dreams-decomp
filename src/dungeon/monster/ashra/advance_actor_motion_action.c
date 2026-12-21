@@ -134,7 +134,7 @@ void advance_actor_motion_action(ActorRecord *action_state, ObjectPosition *posi
         primary_actor_record->unk_A4.halves.high = primary_actor_record->unk_A4.halves.high - 1;
         advance_status_timers(actor);
         actor->pending_turn_updates = actor->pending_turn_updates - 1;
-        action_state->unk_8C.address = ashra_action_continuation_address;
+        action_state->unk_8C.handler = ashra_action_continuation_address;
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
@@ -182,7 +182,7 @@ void advance_actor_motion_action(ActorRecord *action_state, ObjectPosition *posi
         }
         action_globals->activity_counts.parts.pending_action_count--;
         sprite->flags &= 0xF7FF;
-        action_state->unk_8C.address = ashra_action_continuation_address;
+        action_state->unk_8C.handler = ashra_action_continuation_address;
         advance_status_timers(actor);
         if (actor->pending_turn_updates > 0) {
             actor->pending_turn_updates = actor->pending_turn_updates - 1;

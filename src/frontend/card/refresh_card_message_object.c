@@ -19,7 +19,7 @@ s32 refresh_card_message_object(s32 flag_linked_object) {
         }
         process_four_referenced_values(state_data);
         NODE_HEADER(state_data)->flags = (u16) (NODE_HEADER(state_data)->flags | 0x8000);
-        D_8008DAB4_2[0] = card_ui_dirty_flags | 0x8000;
+        card_ui_dirty_flags_store_alias[0] = card_ui_dirty_flags | 0x8000;
     }
     return state_data->selection;
 }

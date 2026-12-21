@@ -11,5 +11,5 @@ void flag_fade_manager_dirty(void)
 
     unlink_node_if_registered(manager);
     NODE_HEADER(manager)->flags |= 0x8000;
-    D_800814A0_scalar |= 0x8000;
+    object_flag_block_scalar_alias |= 0x8000;
 }

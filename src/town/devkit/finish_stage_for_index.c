@@ -15,9 +15,9 @@ s32 finish_stage_for_index(s32 index) {
         test_indexed_flag(0x278) != 0 &&
         test_flag_list_terminator(index) != 0) {
         if (test_indexed_flag(0x281) != 0) {
-            clear_indexed_flag_bit_unless_index_one_80700d20(D_80700658[0]);
-            clear_indexed_flag_bit_unless_index_one_80700d20(D_8070065C[0]);
-            clear_indexed_flag_bit_unless_index_one_80700d20(D_80700660[0]);
+            clear_indexed_flag_bit_unless_index_one_80700d20(devkit_stage_clear_flag_0[0]);
+            clear_indexed_flag_bit_unless_index_one_80700d20(devkit_stage_clear_flag_1[0]);
+            clear_indexed_flag_bit_unless_index_one_80700d20(devkit_stage_clear_flag_2[0]);
             clear_indexed_flag_bit_unless_index_one_80700d20(0x281);
             clear_indexed_flag_bit_unless_index_one_80700d20(0x280);
             clear_indexed_flag_bit_unless_index_one_80700d20(0x278);

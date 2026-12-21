@@ -7,6 +7,7 @@
 #include "dungeon/actor.h"
 #include "dungeon/actor/effect.h"
 #include "dungeon/monster/picket.h"
+#include "dungeon/data.h"
 extern void clear_item_slot(void *, void *); /* Unprototyped: retail call passes more arguments than the callee reads */
 
 
@@ -25,7 +26,7 @@ DungeonItemEntry *pick_up_adjacent_item(SpriteFrameState *origin, ActorRecord *a
     if (ground_slot >= 0) {
         DungeonItemEntry *item_dest;
         DungeonItemEntry *item_slot;
-        item_dest = D_8015CFE4;
+        item_dest = picket_slot_c_item_result;
         item_slot = item_dest;
         *(s32 *)item_dest = *(s32 *)&dungeon_ground_items[ground_slot];
         *(s32 *)&dungeon_ground_items[ground_slot] = 0;
@@ -78,7 +79,7 @@ DungeonItemEntry *pick_up_adjacent_item(SpriteFrameState *origin, ActorRecord *a
 
             item_ptr = (DungeonItemEntry *)(count + (u8 *)GAME_STATE->items);
             item_data = *(s32 *)item_ptr;
-            item_dest = D_8015CFE4;
+            item_dest = picket_slot_c_item_result;
             *(s32 *)item_dest = item_data;
 
             clear_item_slot(item_ptr, page);
@@ -91,7 +92,7 @@ DungeonItemEntry *pick_up_adjacent_item(SpriteFrameState *origin, ActorRecord *a
             return 0;
         }
 
-        item_dest_2 = D_8015CFE4;
+        item_dest_2 = picket_slot_c_item_result;
 
         item_slot = item_dest_2;
         *(s32 *)item_dest_2 = (*(s32 *)&target->carried_item);

@@ -7,7 +7,8 @@
 
 /* Clears the object slot and sets the object and global removal flags. */
 void clear_object_slot_and_mark_removed(void *object) {
-    s32 slot = ((TownObjectRecord *)object)->slot;
+    TownObjectRecord *record = object;
+    s32 slot = record->slot;
 
     object_index_slots[slot].object = 0;
     NODE_HEADER(object)->flags |= NODE_REMOVE;

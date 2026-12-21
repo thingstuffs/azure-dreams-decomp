@@ -127,7 +127,7 @@ void advance_actor_action_and_direction(ActorRecord *action, ObjectPosition *con
                 saber_action_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor_in->facing + 0x100) >> 9) & 7],
                 0);
             if (sprite_in->flags & 0x8000) {
-                action->unk_8C.address = &saber_behavior_entry;
+                action->unk_8C.handler = saber_behavior_entry;
                 return;
             }
             g_dungeon_status.activity_counts.parts.pending_action_count++;
@@ -140,7 +140,7 @@ void advance_actor_action_and_direction(ActorRecord *action, ObjectPosition *con
             saber_action_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor_in->facing + 0x100) >> 9) & 7],
             0);
         if (sprite_in->flags & 0x8000) {
-            action->unk_8C.address = &saber_behavior_entry;
+            action->unk_8C.handler = saber_behavior_entry;
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count++;
@@ -154,7 +154,7 @@ void advance_actor_action_and_direction(ActorRecord *action, ObjectPosition *con
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
 
-        action->unk_8C.address = &saber_behavior_entry;
+        action->unk_8C.handler = saber_behavior_entry;
 
         return;
     }

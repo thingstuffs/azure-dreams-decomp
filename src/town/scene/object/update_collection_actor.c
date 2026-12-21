@@ -96,7 +96,7 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
         if (motion->y.v > 0x0477FFFF) {
             primitive->flags = (u16) (primitive->flags | 1);
             motion->velocity_x.v = 0x80000;
-            animation_descriptor = D_80289334;
+            animation_descriptor = collection_actor_turn_frames;
             in0->state = 2;
         }
         if (animation_descriptor != 0) {
@@ -105,7 +105,7 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
         return;
     case 2:
         if (primitive->flags & 0x6000) {
-            animation_descriptor = D_802893C4;
+            animation_descriptor = collection_actor_advance_frames;
         }
         if (motion->y.v > 0x048FFFFF) {
             tmpx = 3;
@@ -116,7 +116,7 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
         break;
     case 3:
         if (primitive->flags & 0x6000) {
-            animation_descriptor = D_802893C4;
+            animation_descriptor = collection_actor_advance_frames;
         }
         if (motion->x.v > 0x03DFFFFF) {
             motion->velocity_z.v = -0x100000;
@@ -246,7 +246,7 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
                         follower->remaining = 0x78;
                         follower->motion = motion;
                         spawned_object->update_callback = D_80529080;
-                        func_80034A1C(spawned_primitive, D_8028954C, (s16)(loop_index * 4));
+                        func_80034A1C(spawned_primitive, collection_follower_sprite_frames, (s16)(loop_index * 4));
                     }
                 } while (--loop_index >= 0);
             } else {
@@ -319,8 +319,8 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
             loop_index -= 1;
             count_sum_or_color += slot_count;
         } while (loop_index >= 0);
-        if ((D_800133A0 < count_sum_or_color) || (count_sum_or_color == 0x40)) {
-            D_800133A0 = count_sum_or_color;
+        if ((collection_round_best_score < count_sum_or_color) || (count_sum_or_color == 0x40)) {
+            collection_round_best_score = count_sum_or_color;
             func_80050BFC(0x5DA);
         } else {
             func_80050BD8(0x5DA);
@@ -352,7 +352,7 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
         }
         break;
     case 0x104:
-        animation_descriptor = D_80289334;
+        animation_descriptor = collection_actor_turn_frames;
         next_state = phase + 1;
         in0->state = next_state;
         break;
@@ -362,7 +362,7 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
         in0->state = next_state;
         break;
     case 0x106:
-        animation_descriptor = D_802893C4;
+        animation_descriptor = collection_actor_advance_frames;
         next_state = phase + 1;
         in0->state = next_state;
         break;

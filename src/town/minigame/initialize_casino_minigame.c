@@ -9,6 +9,7 @@
 #include "shared/entity.h"
 #include "slus.h"
 #include "sdk/libgpu.h"
+#include "town/data.h"
 
 typedef struct CasinoNode CasinoNode;
 
@@ -118,7 +119,7 @@ s32 initialize_casino_minigame(void)
     rect.y = 0x1C1;
     rect.w = 0x30;
     rect.h = 1;
-    StoreImage(&rect, D_800245C8);
+    StoreImage(&rect, casino_palette_row_backup);
     DrawSync(0);
     return 0;
 }

@@ -582,7 +582,7 @@ advance_ring_point_angle:
     case 1:
         header = NODE_HEADER(entity);
         target_info = header->sprite;
-        if (resolve_record_orientation_or_fallback(target_info->source, target_info, work.distance, 0) == 0) {
+        if (resolve_record_orientation_or_fallback(target_info->source, target_info, &work.distance, 0) == 0) {
             if (!(header->sprite->flags & 0x8000)) {
                 break;
             }
@@ -595,9 +595,9 @@ advance_ring_point_angle:
         source_z = source_position->z.w.i;
         motion_arg->z.w.i = source_z;
         if (!(header->sprite->flags & 0x8000)) {
-            motion_arg->x.w.i += work.distance[0];
-            motion_arg->y.w.i += work.distance[1];
-            motion_arg->z.w.i += work.distance[2];
+            motion_arg->x.w.i += work.distance.vx;
+            motion_arg->y.w.i += work.distance.vy;
+            motion_arg->z.w.i += work.distance.vz;
         } else {
             lowered_z = source_z - 64;
             motion_arg->z.w.i = lowered_z;
@@ -616,18 +616,18 @@ advance_ring_point_angle:
             cleanup_base = NODE_HEADER(entity->target)->position;
 
             color = motion_arg->x.w.i;
-            work.distance[0] = abs(cleanup_base->x.w.i - color);
-            work.distance[1] = abs(cleanup_base->y.w.i - motion_arg->y.w.i);
+            work.distance.vx = abs(cleanup_base->x.w.i - color);
+            work.distance.vy = abs(cleanup_base->y.w.i - motion_arg->y.w.i);
             if (entity->target->flags1C & 0x40000) {
                 color = motion_arg->z.w.i;
                 color -= 16;
-                work.distance[2] = abs(cleanup_base->z.w.i - color);
+                work.distance.vz = abs(cleanup_base->z.w.i - color);
             } else {
-                work.distance[2] = abs(cleanup_base->z.w.i - motion_arg->z.w.i);
+                work.distance.vz = abs(cleanup_base->z.w.i - motion_arg->z.w.i);
             }
             index = 1;
 
-            state_arg->duration = work.distance[0];
+            state_arg->duration = work.distance.vx;
             distance_cursor = &work.target.x.w.i;
             do {
                 if (distance_cursor[12] > state_arg->duration) {
@@ -707,11 +707,11 @@ advance_ring_point_angle:
         destination = (ObjectPosition *)target;
         destination->y.w.i = target_y;
         destination->z.w.i = motion_arg->z.w.i + 32;
-        work.distance[0] = abs(destination->x.w.i - motion_arg->x.w.i);
-        work.distance[1] = abs(destination->y.w.i - motion_arg->y.w.i);
-        work.distance[2] = abs(destination->z.w.i - motion_arg->z.w.i);
+        work.distance.vx = abs(destination->x.w.i - motion_arg->x.w.i);
+        work.distance.vy = abs(destination->y.w.i - motion_arg->y.w.i);
+        work.distance.vz = abs(destination->z.w.i - motion_arg->z.w.i);
 
-        state_arg->duration = work.distance[0];
+        state_arg->duration = work.distance.vx;
         do {
             if (target_cursor[12] > state_arg->duration) {
                 state_arg->duration = (u16)target_cursor[12];

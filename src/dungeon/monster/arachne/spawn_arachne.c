@@ -5,6 +5,7 @@
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
 #include "dungeon/actor/state.h"
+#include "dungeon/data.h"
 
 /* Update callback, action continuation and frame tables (default, then the
  * sleeping set).  They are the shared dragon/arachne code and data at this bank's
@@ -44,7 +45,7 @@ void *spawn_arachne(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
         kind = spawn_flags & 3;
         sprite->tile_y = saved_tile_y;
         actor = work;
-        sprite->frameTable = D_80169A54;
+        sprite->frameTable = arachne_slot_e_direction_frames;
         sprite->tile_x = saved_tile_x;
         if (kind == 1) {
             left = work->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
@@ -61,7 +62,7 @@ void *spawn_arachne(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
                 left = generate_random_value();
                 if (left & 1) {
                     set_or_clear_actor_status_slot(work, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
-                    sprite->frameTable = D_80169A9C;
+                    sprite->frameTable = arachne_slot_e_sleep_direction_frames;
                 }
             }
         }

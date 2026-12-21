@@ -128,7 +128,7 @@ void update_battnel_recoil(ActorRecord *action, ObjectPosition *motion, SpriteFr
         if (actor_ref == (s32)NODE_HEADER(actor)) {
             g_dungeon_status.pending_display_owner = actor_ref & 0x7FFFFFFF;
         }
-        action->unk_8C.address = battnel_action_resume_address;
+        action->unk_8C.handler = battnel_action_resume_address;
         return;
 
     default:

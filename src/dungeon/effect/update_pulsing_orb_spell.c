@@ -30,6 +30,7 @@ s32 try_apply_action_by_chance(void *actor, s32 chance, s32 action);
 /* The ellipse parameter block is local to the selector 37 bank. */
 /* The absolute operand at DUNGEON +0x190e704 selects the fading child texture. */
 #include "dungeon/effect.h"
+#include "dungeon/data.h"
 /* The absolute operand at DUNGEON +0x190e590 selects the ramp child textures. */
 /* The bank-local texture operand at DUNGEON +0x190deb4 supplies the spell sprite. */
 
@@ -216,7 +217,7 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
                 child_sprite->scale_x = child_sprite->scale_y = ONE;
                 child_sprite->color.c.r = child_sprite->color.c.g = child_sprite->color.c.b = 0x80;
                 for (i = 0; i < 1; i++) {
-                    child->parts[i] = D_800263EC[i];
+                    child->parts[i] = pulsing_orb_fade_part_textures[i];
                 }
                 child_sprite->source = child->parts;
             }
@@ -244,7 +245,7 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
                 child_sprite = node->sprite;
                 child_sprite->scale_x = child_sprite->scale_y = 0x1400;
                 child_sprite->color.c.r = child_sprite->color.c.g = child_sprite->color.c.b = 0x80;
-                child->parts[0] = D_800263E0;
+                child->parts[0] = pulsing_orb_rectangle_part_texture;
                 child_sprite->source = child->parts;
             }
             if (spell->timer == 4) {
@@ -305,7 +306,7 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
                 child_sprite = node->sprite;
                 child_sprite->scale_x = child_sprite->scale_y = 0x800;
                 child_sprite->color.c.r = child_sprite->color.c.g = child_sprite->color.c.b = 0;
-                child->parts[0] = D_800263EC[0];
+                child->parts[0] = pulsing_orb_fade_part_textures[0];
                 child_sprite->source = child->parts;
             }
         }

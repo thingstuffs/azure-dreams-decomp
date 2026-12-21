@@ -45,7 +45,6 @@ extern s32 card_paired_choice_initial_enables[2];
 extern s32 card_paired_choice_initial_updates[2];
 extern void (*card_chooser_status_callbacks[])(struct CardChooserBody *menu);
 extern s32 card_save_description_fragments[ ];
-extern s32 D_800282A0;
 extern void *card_boot_empty_slot_messages[ 3 ];
 extern u8 card_boot_save_heading_message[ ];
 extern SpritePartTexture card_choice_left_label_payload[];
@@ -58,9 +57,9 @@ extern u8 card_boot_choice_panel_node[ ];
 extern u8 card_save_heading_object[ ];
 extern s32 text_sprite_builder_address[ 4 ];
 extern SpritePartCommand settings_screen_panel_sprite_source[];
-extern s32 D_80079054;
-extern s32 D_800790B4;
-extern s32 D_80079114;
+extern s32 card_file_list_entry_0_display_payload;
+extern s32 card_file_list_entry_1_display_payload;
+extern s32 card_file_list_entry_2_display_payload;
 extern void *card_boot_empty_slot_display_payload;
 extern SpritePartTexture card_dev_command_panel_sprite_commands[];
 /* First texture command word for the left row (flags, code and two signed offsets). */
@@ -132,11 +131,9 @@ extern u8 D_80408ADD[ ] [ 4 ];
 extern u8 D_80408ADE[ ];
 extern u8 D_80408ADF[ ];
 /* First packed word of the dialog link indices. The panel linker takes a separate entry limit. */
-extern u32 D_80408C84;
 /* First pointer of the four row labels. */
 extern u8 *card_dev_command_panel_row_label_pointers;
 extern u8 card_dev_command_panel_template[];
-extern u8 *D_80408CB0[ ];
 /* First packed word of the slot window link indices. The panel linker takes a separate entry limit. */
 extern u32 card_dev_slot_window_template;
 /* First packed word of the background dialog link indices. The panel linker takes a separate entry limit. */
@@ -153,9 +150,7 @@ extern s32 card_dev_slot_panel_label_message;
 extern short card_dev_save_header_template[ ];
 extern void (*card_dev_chooser_status_callbacks[])(struct CardChooserBody *menu);
 /* First texture command word for the left slot label (flags, code and two signed offsets). */
-extern u32 D_80409110;
 /* First texture command word for the right slot label (flags, code and two signed offsets). */
-extern u32 D_80409128;
 extern s32 card_slot_state_repeat_count[ ];
 extern s32 card_last_polled_slot_state[ ];
 extern s32 card_channel_state_repeat_count[ ];
@@ -168,7 +163,7 @@ extern s32 dev_card_hw_done_event;
 extern s32 dev_card_hw_error_event;
 extern s32 dev_card_hw_timeout_event;
 extern s32 dev_card_hw_new_event;
-extern s32 D_804094EC_2[ ];
+extern s32 card_selected_channel_store_alias[ ];
 extern s32 card_stable_slot_state[ ];
 extern s32 card_debounced_channel_flags[ ];
 extern s32 card_dev_hardware_status;
@@ -203,5 +198,15 @@ typedef struct DevCardDirectoryEntry {
 extern DevCardDirectoryEntry dev_card_directory[];
 
 extern u8 card_dialog_window_packet_tags[];
+extern s32 card_background_fan_defaults[3];
+extern s16 card_boot_alternate_slot_display_payload;
+extern char card_boot_saved_slot_detail_blank_text[0x100];
+extern u32 card_dev_slot_menu_entry_0_display_payload;
+extern u32 card_dev_slot_menu_entry_1_display_payload;
+extern u8 *card_dev_title_text_table[];
+extern u32 card_dialog_template;
+extern const char card_directory_search_wildcard[];
+extern s32 card_save_description_fragment_3_alias;
+extern const char card_slot_file_name_prefix[];
 
 #endif

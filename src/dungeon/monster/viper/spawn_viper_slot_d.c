@@ -17,6 +17,7 @@
 #include "engine/node.h"
 
 #include "dungeon/monster/viper.h"
+#include "dungeon/data.h"
 
 /* Allocate an actor and initialize its parts and behavior from the spawn flags. */
 /* Creates Viper with default frames at D_80162A7C, applies spawn flags, and attempts valid tile placement. */
@@ -51,7 +52,7 @@ void *spawn_viper_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 part_value
         kind = spawn_flags & 3;
         part_b->tile_y = saved_y;
         actor = work;
-        part_b->frameTable = D_80162A7C;
+        part_b->frameTable = viper_slot_d_idle_direction_frames;
         part_b->tile_x = saved_x;
 
         if (kind == 1) {

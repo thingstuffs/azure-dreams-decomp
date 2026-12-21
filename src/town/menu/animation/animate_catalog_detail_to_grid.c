@@ -6,12 +6,6 @@
 #include "town/menu/catalog_grid_data.h"
 
 /* Updates town object data according to the current state. */
-/* The display vector halfword at +2, read as master did through a local view. */
-typedef struct S_80125FB8_3 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-} S_80125FB8_3;
-
 void animate_catalog_detail_to_grid(CatalogDisplay *state)
 {
     s32 state_index;
@@ -20,7 +14,7 @@ void animate_catalog_detail_to_grid(CatalogDisplay *state)
     s8 *initial_base;
     TownInitialPosition *initial_entry;
     ItemMenuPart *object;
-    S_80125FB8_3 *object_data;
+    ItemMenuDisplayPosition *vector;
     void *initial_data;
     u16 data_value;
 
@@ -43,10 +37,10 @@ void animate_catalog_detail_to_grid(CatalogDisplay *state)
     case 3:
         object_index = 0x1C;
         do {
-            object_data = (S_80125FB8_3 *)catalog_display_node_slots[object_index]->vector;
-            data_value = object_data->unk_02;
+            vector = catalog_display_node_slots[object_index]->vector;
+            data_value = vector->position.rotation_y;
             object_index += 1;
-            object_data->unk_02 = (u16)(data_value - 0x100);
+            vector->position.rotation_y = (u16)(data_value - 0x100);
         } while (object_index < 0x62);
         break;
     case 4:
@@ -57,10 +51,10 @@ void animate_catalog_detail_to_grid(CatalogDisplay *state)
     case 7:
         object_index = 0x1C;
         do {
-            object_data = (S_80125FB8_3 *)catalog_display_node_slots[object_index]->vector;
-            data_value = object_data->unk_02;
+            vector = catalog_display_node_slots[object_index]->vector;
+            data_value = vector->position.rotation_y;
             object_index += 1;
-            object_data->unk_02 = (u16)(data_value - 0x100);
+            vector->position.rotation_y = (u16)(data_value - 0x100);
         } while (object_index < 0x62);
     case 12:
     default:

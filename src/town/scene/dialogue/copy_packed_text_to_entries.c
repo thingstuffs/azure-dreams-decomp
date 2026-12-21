@@ -1,22 +1,23 @@
-#include "common.h"
+#include "shared/dungeon_item_entries.h"
 #include "town/scene/dialogue.h"
 
 /* Copies packed text into initialized entries and appends a terminator. */
-DialogueTextCell *copy_packed_text_to_entries(DialogueTextCell *entries)
+/* The shop treats each nonzero byte as a subtype and stops at the first free item slot. */
+DungeonItemEntry *copy_packed_text_to_entries(DungeonItemEntry *entries)
 {
-    DialogueTextWord packed_text;
-    s32 char_index;
+    DialogueTextWord subtypes;
+    s32 index;
 
-    packed_text = dialogue_packed_text_word;
-    char_index = 0;
-    while (packed_text.characters[char_index] != 0) {
-        entries[char_index].character = packed_text.characters[char_index];
-        entries[char_index].field1 = 0x19;
-        entries[char_index].field3 = 0;
-        entries[char_index].field2 = 0;
-        char_index++;
+    subtypes = dialogue_packed_text_word;
+    index = 0;
+    while (subtypes.characters[index] != 0) {
+        entries[index].subtype = subtypes.characters[index];
+        entries[index].kind = 0x19;
+        entries[index].flags = 0;
+        entries[index].amount = 0;
+        index++;
     }
-    entries[char_index].field1 = 0;
-    entries[char_index].character = 0;
+    entries[index].kind = 0;
+    entries[index].subtype = 0;
     return entries;
 }

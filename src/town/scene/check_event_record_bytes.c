@@ -5,11 +5,11 @@
 
 /* Check for record bytes 13 and 4 with flag 0x20 set. */
 s32 check_event_record_bytes(void) {
-    if (town_event_records[5] != 13) {
+    if (town_event_records[1].kind != 13) {
         return 0;
     }
-    if (town_event_records[4] == 4) {
-        if (town_event_records[7] & 0x20) {
+    if (town_event_records[1].subtype == 4) {
+        if (town_event_records[1].flags & 0x20) {
             return 1;
         }
     }

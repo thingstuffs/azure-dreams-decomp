@@ -85,11 +85,11 @@ void advance_aura_actor_turn_path(ActorRecord *actor, ObjectPosition *actor_slot
         if (move_result == 3 && (actor->tail.scratch.u_boat.aura_active == 0) && !(g_dungeon_status.flags & 0x80) &&
             !(entity->flags & 0x8000)) {
             begin_dragon_directional_animation(actor, actor_slot, entity, state);
-            actor->unk_8C.word = 0;
+            actor->unk_8C.handler = 0;
             state->flags1C |= ACTOR_REFRESH_GROUND;
         } else {
             actor->action_id = 0xF;
-            actor->unk_8C.word = 0;
+            actor->unk_8C.handler = 0;
             state->flags1C |= ACTOR_REFRESH_GROUND;
         }
         if (g_dungeon_status.flags & 0x80) {

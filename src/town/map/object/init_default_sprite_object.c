@@ -21,12 +21,12 @@ void init_default_sprite_object(TownPropAnimationActor *object, ObjectPosition *
     state->flags |= 0x1C;
     NODE_HEADER(object)->update_callback = cycle_prop_animation_until_done;
     object->unk_50 = 0;
-    object->interaction_script = D_80089634;
+    object->interaction_script = default_prop_interaction_script;
     register_node(NODE_HEADER(object), project_sprite_chain);
 
     object->sources[0] = town_object_defaults[0];
     object->sources[1] = town_object_defaults[1];
     object->sources[2] = town_object_defaults[2];
-    init_scene_node_mode_3(&object->scene, init_arg, D_800D20F4);
+    init_scene_node_mode_3(&object->scene, init_arg, default_prop_scene_bounds);
     select_record_entry_and_value(state, town_object_defaults[2], 0);
 }

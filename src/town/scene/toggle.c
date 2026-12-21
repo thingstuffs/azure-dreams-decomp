@@ -1,6 +1,6 @@
 #include "script_symbols.h"
 #include "town/scene/event/dispatch_resources.h"
-#include "common.h"
+#include "town/scene/event.h"
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
 #include "town/scene.h"

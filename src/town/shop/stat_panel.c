@@ -1,3 +1,4 @@
+#include "town/data.h"
 #include "sdk/libc.h"
 /* Initialize display entries and draw entity statistics panels.
  * Evidence: proven (string literals).
@@ -63,7 +64,7 @@ void initialize_three_display_entries(ActorRecord *actor, ItemMenuPart **entries
 
     entries[0]->position->x = -0x38;
     entries[0]->position->y = entry_offset;
-    entries[0]->handler = &D_80077FBC[0];
+    entries[0]->handler = &status_display_shared_sprite_commands[0];
 
     entries[1]->position->x = -0x38;
     entries[1]->position->y = entry_offset;
@@ -88,7 +89,7 @@ void draw_formatted_monster_status_text(ActorRecord *entry, ItemMenuPart **displ
 
     memcpy(text, status_name_line_prefix_text, 5);
     strcat(text, entry->name);
-    strcat(text, D_8008933C);
+    strcat(text, monster_status_name_separator_text);
     strcat(text, get_monster_status_label(entry));
     set_display_entry_text_and_position(display[4], text, 0, 0x47, 0x88);
 }

@@ -37,20 +37,6 @@ typedef struct ColorCommand {
     /* 0x0B */ u8 height;
 } ColorCommand;
 
-/* Textured quad (0x2C) and textured shaded quad (0x3C, followed by a colour slot): texture page, palette
- * and the texel rectangle. */
-typedef struct TexturedCommand {
-    /* 0x00 */ u8 flags;
-    /* 0x01 */ u8 code;
-    /* 0x02 */ s8 x;
-    /* 0x03 */ s8 y;
-    /* 0x04 */ u16 tpage;
-    /* 0x06 */ u16 clut;
-    /* 0x08 */ u8 u0;
-    /* 0x09 */ u8 v0;
-    /* 0x0A */ u8 width;
-    /* 0x0B */ u8 height;
-} TexturedCommand;
 
 /* Shaded ellipse fan (opcode 0xB0 | 2) with its colour slot; build_elliptical_triangle_fan expands it. */
 typedef struct EllipseFanCommand {

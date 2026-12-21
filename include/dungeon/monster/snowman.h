@@ -68,6 +68,7 @@ typedef DirectionOffsetTable SnowmanDirectionTable;
 
 /* Motion, phase, sprite source, and radial extent for oscillating particles. */
 typedef struct RandomizedOscillatingEffectBody {
+    /* PAD: Bytes 0x00-0x17, 0x1C-0x27, 0x34-0x61 keep the body layout. No use after node clearing in source or traces. */
     u8 pad_00[0x18];
     s16 heading;
     s16 age;

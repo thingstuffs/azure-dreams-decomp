@@ -10,11 +10,11 @@ s32 test_town_counter_threshold(void);
 s32 get_current_nested_record_value(void);
 s32 func_8001A220(void);
 
-extern s32 D_00000DC8[3];
-extern s32 D_00000E50[3];
-extern s32 D_00000F08;
-extern s32 D_00000F4C[3];
-extern s32 D_00001028[3];
+extern s32 devkit_scene_selected_entry_offsets[3];
+extern s32 devkit_scene_selected_entry_base[3];
+extern s32 scene_table_query_selected_index;
+extern s32 scene_table_query_entry_offsets[3];
+extern s32 scene_table_query_entry_base[3];
 extern ScenePositionEntry D_800189AC[2];
 extern u8 D_80018FFC[16];
 extern s32 weapon_shop_gym_build_response;

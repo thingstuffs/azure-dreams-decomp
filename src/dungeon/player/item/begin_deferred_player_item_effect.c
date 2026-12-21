@@ -12,6 +12,6 @@ void begin_deferred_player_item_effect(void *object_in, ObjectPosition *unused_p
     } else {
         object->action_phase = 0;
     }
-    object->unk_8C.word = 0;
+    object->unk_8C.handler = 0;
     return;
 }

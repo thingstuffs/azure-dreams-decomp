@@ -110,10 +110,10 @@ void advance_troll_stored_path(ActorRecord *movement, ObjectPosition *actor_inde
     state->facing = heading;
     if (move_result == 3 && !(g_dungeon_status.flags & 0x80) && !(actor->flags & 0x8000)) {
         reset_troll_facing_animation(movement, actor_index, actor, state);
-        movement->unk_8C.word = 0;
+        movement->unk_8C.handler = 0;
     } else {
         movement->action_id = 0xF;
-        movement->unk_8C.word = 0;
+        movement->unk_8C.handler = 0;
     }
     state->flags1C |= 0x40000000;
     if (g_dungeon_status.flags & 0x80) {
@@ -455,7 +455,7 @@ s32 try_begin_troll_attack(ActorRecord *action_state, ObjectPosition *facing, Sp
     }
 
     action_state->action_phase = 0;
-    action_state->unk_8C.word = 0;
+    action_state->unk_8C.handler = 0;
     action_state->action_id = 0x11;
 
     switch (actor->carried_item.subtype) {
@@ -574,7 +574,7 @@ void begin_troll_attack(ActorRecord *action_input, ObjectPosition *x_offset_inpu
         return;
     }
 
-    action_input->unk_8C.word = 0;
+    action_input->unk_8C.handler = 0;
     action_input->action_id = 0x11;
     action_input->action_phase = 0;
     actor->pending_turn_updates--;

@@ -31,6 +31,7 @@ typedef struct EncounterOverlayBody {
 
 /* create_encounter_view_darkener attaches the copied command to its sprite. */
 typedef struct EncounterDarkenerBody {
+    /* PAD: Bytes 0x00-0x27 keep the body layout. No use after node clearing in source or traces. */
     u8 pad_00[0x28];
     SpritePartTexture command;
 } EncounterDarkenerBody;
@@ -64,6 +65,7 @@ typedef struct ActionOffsetObjectBody {
 
 /* Motion state, source link, tile coordinates, and height accumulator for the linked encounter object. */
 typedef struct LinkedObjectPositionBody {
+    /* PAD: The 82 padding bytes preserve body offsets. Source and traces show no use after the node clear. */
     u8 pad_00[0x12];
     s16 phase;
     u8 pad_14[0x4];
@@ -79,6 +81,7 @@ typedef struct LinkedObjectPositionBody {
 
 /* Phase and frame counter for the secondary encounter blink callback. */
 typedef struct SecondaryEncounterObjectBody {
+    /* PAD: Bytes 0x00-0x11, 0x14-0x17 keep the body layout. No use after node clearing in source or traces. */
     u8 pad_00[0x12];
     s16 phase;
     u8 pad_14[0x4];
@@ -87,6 +90,7 @@ typedef struct SecondaryEncounterObjectBody {
 
 /* Phase, frame count and launch velocity for the installed player-centered emitter. */
 typedef struct PlayerCenteredSequenceEffectBody {
+    /* PAD: The 84 padding bytes preserve body offsets. Source and traces show no use after the node clear. */
     u8 pad_00[0x12];
     s16 phase;
     u8 pad_14[4];
@@ -99,6 +103,7 @@ typedef struct PlayerCenteredSequenceEffectBody {
 /* Body of the burst effect that create_encounter_actor_object starts (allocate_flagged_object_node(0x112), the
  * update callback update_beldo_particle_burst, drawn through project_sprite_chain). */
 typedef struct EncounterBurstBody {
+    /* PAD: Bytes 0x00-0x11, 0x14-0x17 keep the body layout. No use after node clearing in source or traces. */
     u8 pad_00[0x12];
     s16 phase; /* 0 waits for the ring anchor actor's action 0x11, 1 brightens the reference tile and ramps the particle
                 * emission, 2 emits the projectile bursts and fades the tile back, 3 removes the node; each of 0, 1 and
@@ -171,7 +176,6 @@ extern u8 beldo_final_form_defeat_direction_frames[];
 extern u8 beldo_final_transform_direction_frames[];
 extern u8 beldo_initial_transform_direction_frames[];
 extern u8 timed_offset_motion_effect_commands[];
-extern u8 *D_80173C94[];
 extern u8 *beldo_directional_action_scripts[8];
 extern u8 *beldo_directional_log_scripts[8];
 extern u8 beldo_script_slide_direction_frames[16];

@@ -52,7 +52,7 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, void *out_p
     ObjectNodeHeader *new_object;
     ActorRecord *target_body;
     ActorRecord *counter_object;
-    s16 position_offset[3];
+    SVECTOR position_offset;
     JitteredPointSequenceBody *effect_data;
     SpriteFrameState *sprite;
     PlayerRecord **global_slot;
@@ -111,21 +111,21 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, void *out_p
         record = new_object;
         if (record != 0) {
             if (resolve_record_orientation_or_fallback(owner_object->sprite->source,
-                              owner_object->sprite, position_offset, 0) == 0) {
-                position_offset[2] = 0;
-                position_offset[1] = 0;
-                position_offset[0] = 0;
+                              owner_object->sprite, &position_offset, 0) == 0) {
+                position_offset.vz = 0;
+                position_offset.vy = 0;
+                position_offset.vx = 0;
             }
             record->update_callback = advance_target_chasing_emitter;
             register_node(record, project_sprite_chain);
             sprite = record->sprite;
 
             record->position->x.v =
-                owner_object->position->x.v + ((s32)position_offset[0] << 16);
+                owner_object->position->x.v + ((s32)position_offset.vx << 16);
             record->position->y.v =
-                owner_object->position->y.v + ((s32)position_offset[1] << 16);
+                owner_object->position->y.v + ((s32)position_offset.vy << 16);
             record->position->z.v =
-                owner_object->position->z.v + ((s32)position_offset[2] << 16);
+                owner_object->position->z.v + ((s32)position_offset.vz << 16);
 
             effect_data = NODE_BODY(record);
             effect_data->origin.vx = (u16)record->position->x.w.i;
@@ -244,7 +244,7 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, void *out_p
 
 /* Move toward the target while spawning effects, then mark the sequence complete. */
 void advance_target_chasing_emitter(JitteredPointSequenceBody *object, ObjectPosition *position, SpriteFrameState *context) {
-    s16 target_pos[3];
+    SVECTOR target_pos;
     s16 phase;
     s32 effects_left;
     SpriteTrailBody *effect_data;
@@ -261,13 +261,13 @@ void advance_target_chasing_emitter(JitteredPointSequenceBody *object, ObjectPos
         object->stage = (s16) ((u16) object->stage + 1);
                         /* fall through */
     case 1:
-        if (resolve_record_orientation_or_fallback((struct SpriteAttachmentEntry *)reference_tile_object.source, &reference_tile_object, target_pos, 0) != 0) {
+        if (resolve_record_orientation_or_fallback(reference_tile_object.source, &reference_tile_object, &target_pos, 0) != 0) {
             advance_sprite_animation_and_textures(context);
-            position->x.v = (s32) (position->x.v + (((target_pos[0] + view_reference_entity.x.w.i)
+            position->x.v = (s32) (position->x.v + (((target_pos.vx + view_reference_entity.x.w.i)
                 - position->x.w.i) << 0xE));
-            position->y.v = (s32) (position->y.v + (((target_pos[1] + view_reference_entity.y.w.i)
+            position->y.v = (s32) (position->y.v + (((target_pos.vy + view_reference_entity.y.w.i)
                 - position->y.w.i) << 0xE));
-            position->z.v = (s32) (position->z.v + (((target_pos[2] + view_reference_entity.z.w.i)
+            position->z.v = (s32) (position->z.v + (((target_pos.vz + view_reference_entity.z.w.i)
                 - position->z.w.i) << 0xE));
             effects_left = 0;
             position->z.v = (s32) (position->z.v
@@ -302,13 +302,13 @@ void advance_target_chasing_emitter(JitteredPointSequenceBody *object, ObjectPos
         }
         break;
     case 2:
-        if (resolve_record_orientation_or_fallback((struct SpriteAttachmentEntry *)reference_tile_object.source, &reference_tile_object, target_pos, 0) != 0) {
+        if (resolve_record_orientation_or_fallback(reference_tile_object.source, &reference_tile_object, &target_pos, 0) != 0) {
             advance_sprite_animation_and_textures(context);
-            position->x.v = (s32) (position->x.v + (((target_pos[0] + view_reference_entity.x.w.i)
+            position->x.v = (s32) (position->x.v + (((target_pos.vx + view_reference_entity.x.w.i)
                 - position->x.w.i) << 0xF));
-            position->y.v = (s32) (position->y.v + (((target_pos[1] + view_reference_entity.y.w.i)
+            position->y.v = (s32) (position->y.v + (((target_pos.vy + view_reference_entity.y.w.i)
                 - position->y.w.i) << 0xF));
-            position->z.v = (s32) (position->z.v + (((target_pos[2] + view_reference_entity.z.w.i)
+            position->z.v = (s32) (position->z.v + (((target_pos.vz + view_reference_entity.z.w.i)
                 - position->z.w.i) << 0xF));
         }
         if ((s16) object->stage_ticks <= 0) {
@@ -328,7 +328,7 @@ void advance_target_chasing_emitter(JitteredPointSequenceBody *object, ObjectPos
 
 /* Update the effect's jittered points between endpoints and advance its animation. */
 void update_jittered_effect_points(SpriteTrailBody *effect) {
-    u16 coord_delta[3];
+    SVECTOR coord_delta;
     s32 phase;
     s32 point_index;
 
@@ -344,24 +344,24 @@ void update_jittered_effect_points(SpriteTrailBody *effect) {
     effect->points[0].vx = view_reference_entity.x.w.i;
     effect->points[0].vy = view_reference_entity.y.w.i;
     effect->points[0].vz = view_reference_entity.z.w.i;
-    if (resolve_record_orientation_or_fallback((struct SpriteAttachmentEntry *)reference_tile_object.source, &reference_tile_object, coord_delta, 0) != 0) {
-        effect->points[0].vx = (effect->points[0].vx + coord_delta[0]);
-        effect->points[0].vy = (effect->points[0].vy + coord_delta[1]);
-        effect->points[0].vz = (effect->points[0].vz + coord_delta[2]);
+    if (resolve_record_orientation_or_fallback(reference_tile_object.source, &reference_tile_object, &coord_delta, 0) != 0) {
+        effect->points[0].vx = (effect->points[0].vx + coord_delta.vx);
+        effect->points[0].vy = (effect->points[0].vy + coord_delta.vy);
+        effect->points[0].vz = (effect->points[0].vz + coord_delta.vz);
     }
-    coord_delta[0] = (u16) ((s32) (effect->points[4].vx - effect->points[0].vx)
+    coord_delta.vx = (u16) ((s32) (effect->points[4].vx - effect->points[0].vx)
         >> 2);
     point_index = 1;
-    coord_delta[1] = (u16) ((s32) (effect->points[4].vy - effect->points[0].vy)
+    coord_delta.vy = (u16) ((s32) (effect->points[4].vy - effect->points[0].vy)
         >> 2);
-    coord_delta[2] = (u16) ((s32) (effect->points[4].vz - effect->points[0].vz) >> 2);
+    coord_delta.vz = (u16) ((s32) (effect->points[4].vz - effect->points[0].vz) >> 2);
     do {
         effect->points[point_index].vx = (s16) ((effect->points[0].vx
-            + ((s16) coord_delta[0] * point_index) + (rand() & 0x3F)) - 0x20);
+            + (coord_delta.vx * point_index) + (rand() & 0x3F)) - 0x20);
         effect->points[point_index].vy = (s16) ((effect->points[0].vy
-            + ((s16) coord_delta[1] * point_index) + (rand() & 0x3F)) - 0x20);
+            + (coord_delta.vy * point_index) + (rand() & 0x3F)) - 0x20);
         effect->points[point_index].vz = (s16) ((effect->points[0].vz
-            + ((s16) coord_delta[2] * point_index)) - (rand() & 0x3F));
+            + (coord_delta.vz * point_index)) - (rand() & 0x3F));
         point_index += 1;
     } while (point_index < 4);
     effect->tex_u = (s16) (((effect->anim_frame & 3) << 5) + 0x80);

@@ -207,7 +207,7 @@ void animate_collection_center_sprite(CollectionCenterControlBody *ctrl, ObjectP
             local.rect.x = dy;
             local.rect.w = 6;
             x = ((s16)ctrl->phase_value >> 1) + dx;
-            func_8006E854(&local.rect, D_8053067C + ((x % 3) << 5));
+            func_8006E854(&local.rect, collection_center_image_cycle_tiles_alias + ((x % 3) << 5));
             dy += 0x10;
             dx++;
             if (dx >= 3) {

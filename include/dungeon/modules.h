@@ -12,6 +12,7 @@
  * fade_timed_primitive_effect (the modules' spin_and_fade_gray_sprite_slot_*) scales the gray into the sprite colour
  * by ticks / 5 each update and removes the node when ticks reaches zero. */
 typedef struct TimedPrimitiveFade {
+    /* PAD: Bytes 0x03-0x23, 0x26-0x79 keep the body layout. No use after node clearing in source or traces. */
     u8 red, green, blue;
     u8 pad_03[0x21];
     s16 ticks;

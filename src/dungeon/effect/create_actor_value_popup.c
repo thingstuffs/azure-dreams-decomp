@@ -1,3 +1,4 @@
+#include "shared/sprite_part_command.h"
 #include "dungeon/effect.h"
 #include "dungeon/effect/popup_body.h"
 #include "shared/sprite_frame_state.h"
@@ -33,7 +34,7 @@ void *create_actor_value_popup(s32 flags, ActorRecord *actor, s16 value, u16 cal
     u16 anchor_z;
     ObjectPosition *position;
     SpriteFrameState *text_link;
-    TexturedCommand *text_metrics;
+    SpritePartTexture *text_metrics;
     void *text_position;
     void *text;
     ActorValuePopup *state;
@@ -159,16 +160,16 @@ void *create_actor_value_popup(s32 flags, ActorRecord *actor, s16 value, u16 cal
         if (callback_kind == 1) {
             callback = &update_attached_fading_effect;
             (object->update_callback) = callback;
-            text_metrics = (TexturedCommand *)find_record_list_end(text);
+            text_metrics = (SpritePartTexture *)find_record_list_end(text);
             text_position = state->glyphs;
         } else {
             callback = &update_anchored_fading_effect;
             (object->update_callback) = callback;
-            text_metrics = (TexturedCommand *)find_record_list_end(text);
+            text_metrics = (SpritePartTexture *)find_record_list_end(text);
             text_position = state->glyphs;
         }
-        offset_record_coordinates(text_position, 0x80 - ((s32) (text_metrics->x + 0x88) / 2),
-            (s16) ((0 - state->glyphs[0].y) - 4));
+        offset_record_coordinates(text_position, 0x80 - ((s32) (text_metrics->offset_x + 0x88) / 2),
+            (s16) ((0 - state->glyphs[0].offset_y) - 4));
         or_record_list_halfword_flags(text_position, 0x20);
     }
     return object;

@@ -67,7 +67,7 @@ s32 select_nearby_target_and_start_action(ActorRecord *action_state, ObjectPosit
         update_actor_status_and_mp(target);
         action_state->action_id = 0x17;
         action_state->action_phase = 0;
-        action_state->unk_8C.word = 0;
+        action_state->unk_8C.handler = 0;
         target_pos = NODE_HEADER(actor->target)->sprite;
         actor->facing = get_rounded_facing_and_rounding_flag(actor_pos_arg->tile_x,
             actor_pos_arg->tile_y, target_pos->tile_x,

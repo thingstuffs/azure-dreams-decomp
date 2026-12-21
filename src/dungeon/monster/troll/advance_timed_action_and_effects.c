@@ -12,6 +12,7 @@
 #include "dungeon/system.h"
 #include "dungeon/actor.h"
 #include "dungeon/effect/screen.h"
+#include "dungeon/data.h"
 
 
 
@@ -44,15 +45,15 @@ void advance_timed_action_and_effects(ActorRecord *action, ObjectPosition *motio
         action->action_phase++;
         switch (entity->carried_item.subtype) {
         case 13:
-            sprite->frameTable = D_80163DDC;
+            sprite->frameTable = troll_slot_d_form_13_attack_direction_frames;
             select_sprite_entry(sprite,
-                D_80163DDC[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+                troll_slot_d_form_13_attack_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
                 0);
             return;
         case 14:
-            sprite->frameTable = D_80163DE4;
+            sprite->frameTable = troll_slot_d_form_14_attack_direction_frames;
             select_sprite_entry(sprite,
-                D_80163DE4[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+                troll_slot_d_form_14_attack_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
                 0);
             return;
         case 15:

@@ -17,7 +17,6 @@ void update_effect_motion_and_fade(ShortLivedParticleBody *effect, ObjectPositio
     ShortLivedParticleBody *body;
     ObjectPosition *motion;
     s32 x_decay;
-    void *fade_step;
     register SpriteFrameState *display;
 
     body = effect;
@@ -37,20 +36,21 @@ void update_effect_motion_and_fade(ShortLivedParticleBody *effect, ObjectPositio
             body->phase += 1;
         }
         break;
-    case 1:
+    case 1: {
+        s32 fade_step = -0x101010;
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         x_velocity = motion->velocity_x.v;
         x_decay = x_velocity >> 1;
         motion->velocity_x.v = x_velocity - x_decay;
         motion->velocity_y.v -= (motion->velocity_y.v >> 1);
-        fade_step = (void *)0xFFEFEFF0;
-        display->color.word += (s32)fade_step;
+        display->color.word += fade_step;
         if ((u8) display->color.word < 0x11U) {
             NODE_HEADER(body)->flags |= 0x8000;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
         break;
+    }
     }
     random_drop = (rand() & 7) << 0xF;
     height = motion->z.v;

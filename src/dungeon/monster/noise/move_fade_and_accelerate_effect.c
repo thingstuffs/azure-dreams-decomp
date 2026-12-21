@@ -153,7 +153,7 @@ void *spawn_noise(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
         initialize_actor_sprite_and_animation(obj, part_a, part_b, flags);
         actor->action_id = 0xFF;
         actor->route_room = -1;
-        actor->unk_8C.address = &update_noise_behavior;
+        actor->unk_8C.handler = update_noise_behavior;
         try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }
     return work;

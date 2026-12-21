@@ -40,7 +40,7 @@ void animate_catalog_previous_detail(CatalogDisplay *context)
     action_index = (s16)(context->transition_frame - 1);
     switch (action_index) {
     case 0:
-        context->parts.nodes[28]->handler = 0;
+        context->parts->entries[28]->handler = 0;
         initialize_linked_value_records();
         refresh_catalog_secondary_detail(context);
         store_cached_value_at_pointer();

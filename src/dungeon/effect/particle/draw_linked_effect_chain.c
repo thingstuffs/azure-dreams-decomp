@@ -1,3 +1,4 @@
+#include "dungeon/effect/projected_quad_scratch.h"
 /* Projected effect quads, linked trails, particle animation, and a timed attack sequence. */
 #include "shared/entity.h"
 #include "shared/tile_object.h"
@@ -20,8 +21,8 @@ void project_vertex_shaded_effect_quad(EntityEffectSequencePrefix *quad, ObjectP
     GpuContext *render_context;
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     DR_MODE *mode;
-    POLY_G4 *packet;
-    u8 *texture;
+    ProjectedShadedQuad *packet;
+    const SpritePartTexture *texture;
     s32 ot_index;
     u16 render_flags;
     u8 texture_flags;
@@ -80,22 +81,22 @@ void project_vertex_shaded_effect_quad(EntityEffectSequencePrefix *quad, ObjectP
 
     ot_index = RotAverage4(&scratch->vertices[0], &scratch->vertices[1],
                              &scratch->vertices[2], &scratch->vertices[3],
-                             (s32 *)&packet->x0, (s32 *)&packet->x1,
-                             (s32 *)&packet->x2, (s32 *)&packet->x3,
+                             &packet->xy0.word, &packet->xy1.word,
+                             &packet->xy2.word, &packet->xy3.word,
                              &scratch->depth_cue, &scratch->gte_flag) - depth_bias - 6;
     scratch->ot_index = ot_index;
 
     if ((u32)ot_index < 0x1E0) {
-        if ((((u16)(packet->x0 + 0x20) < 0x181) &&
-             ((u16)(packet->y0 + 0x20) < 0x121)) |
-            (((u16)(packet->x1 + 0x20) < 0x181) &&
-             ((u16)(packet->y1 + 0x20) < 0x121)) |
-            (((u16)(packet->x2 + 0x20) < 0x181) &&
-             ((u16)(packet->y2 + 0x20) < 0x121)) |
-            (((u16)(packet->x3 + 0x20) < 0x181) &&
-             ((u16)(packet->y3 + 0x20) < 0x121))) {
+        if ((((u16)(packet->xy0.parts.x + 0x20) < 0x181) &&
+             ((u16)(packet->xy0.parts.y + 0x20) < 0x121)) |
+            (((u16)(packet->xy1.parts.x + 0x20) < 0x181) &&
+             ((u16)(packet->xy1.parts.y + 0x20) < 0x121)) |
+            (((u16)(packet->xy2.parts.x + 0x20) < 0x181) &&
+             ((u16)(packet->xy2.parts.y + 0x20) < 0x121)) |
+            (((u16)(packet->xy3.parts.x + 0x20) < 0x181) &&
+             ((u16)(packet->xy3.parts.y + 0x20) < 0x121))) {
             render_state->flags &= 0x7FFF;
-            texture_flags = texture[1];
+            texture_flags = texture->code;
             render_state->color.c.code = texture_flags;
             render_flags = scratch->render_flags;
             if (render_flags & 8) {
@@ -103,16 +104,12 @@ void project_vertex_shaded_effect_quad(EntityEffectSequencePrefix *quad, ObjectP
                     (texture_flags | 2) : (texture_flags & 0xFD);
             }
 
-            /* BYTES: Each loaded vertex color is written together with its command or padding byte. Separate members generate four byte stores. */
-            *(u32 *)&packet->red0 = quad->colors[0].word;
-            /* BYTES: Each loaded vertex color is written together with its command or padding byte. Separate members generate four byte stores. */
-            *(u32 *)&packet->red1 = quad->colors[1].word;
-            /* BYTES: Each loaded vertex color is written together with its command or padding byte. Separate members generate four byte stores. */
-            *(u32 *)&packet->red2 = quad->colors[2].word;
-            /* BYTES: Each loaded vertex color is written together with its command or padding byte. Separate members generate four byte stores. */
-            *(u32 *)&packet->red3 = quad->colors[3].word;
+            packet->color0.word = quad->colors[0].word;
+            packet->color1.word = quad->colors[1].word;
+            packet->color2.word = quad->colors[2].word;
+            packet->color3.word = quad->colors[3].word;
             setlen(packet, 8);
-            packet->code = 0x3A;
+            packet->color0.c.code = 0x3A;
 
             packet->tag = (packet->tag & 0xFF000000) |
                 (scratch->ordering_table[scratch->ot_index] & 0x00FFFFFF);

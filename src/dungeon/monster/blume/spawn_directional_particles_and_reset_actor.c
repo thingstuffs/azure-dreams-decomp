@@ -92,7 +92,7 @@ void spawn_directional_particles_and_reset_actor(ActorRecord *state, ObjectPosit
 
                 motion = NODE_BODY(particle);
                 motion->lifetime = 0x28 - state->action_timer;
-                motion->unk_9B = 0;
+                motion->spawn_state = 0;
                 render = particle->sprite;
                 particle->update_callback = update_damped_height_effect;
 

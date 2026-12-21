@@ -1,6 +1,7 @@
 #include "town/player/state.h"
 #include "script_symbols.h"
 #include "common.h"
+#include "town/scene/script_hooks.h"
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
 #include "town/scene.h"

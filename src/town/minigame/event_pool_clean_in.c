@@ -9,6 +9,7 @@
 #include "engine/node.h"
 #include "slus.h"
 #include "town/minigame.h"
+#include "town/minigame/dispatch.h"
 
 
 

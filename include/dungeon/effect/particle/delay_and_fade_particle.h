@@ -9,6 +9,7 @@ struct SpriteFrameState;
 
 /* The ground-trail creator initializes all three particle variants through this body. */
 typedef struct ParticleEffect {
+    /* PAD: Bytes 0x04-0x47 keep the body layout. No use after node clearing in source or traces. */
     struct TimedSpellBody *owner;
     u8 pad_04[0x44];
     s16 delay;

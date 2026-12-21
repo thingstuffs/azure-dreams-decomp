@@ -190,7 +190,6 @@ void update_gym_score_object(struct GymScoreObject *obj, ObjectPosition *motion)
 struct TakoProjectileBody;
 void update_object_movement_proximity_reactions(struct TakoProjectileBody *state, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
-extern u8 D_800200B4[];
 extern SpritePartCommand proximity_reaction_negative_y_sprite_source[];
 extern SpritePartCommand proximity_reaction_positive_y_sprite_source[];
 extern u8 spawn_controller_actor_frames[];

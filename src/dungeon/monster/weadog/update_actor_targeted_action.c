@@ -153,7 +153,7 @@ void update_actor_targeted_action(ActorRecord *action, ObjectPosition *motion, S
         primary_actor_record->unk_A4.halves.high--;
         advance_status_timers(actor);
         actor->pending_turn_updates--;
-        action->unk_8C.address = weadog_action_resume_address;
+        action->unk_8C.handler = weadog_action_resume_address;
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
@@ -254,7 +254,7 @@ void update_actor_targeted_action(ActorRecord *action, ObjectPosition *motion, S
         }
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        action->unk_8C.address = weadog_action_resume_address;
+        action->unk_8C.handler = weadog_action_resume_address;
         advance_status_timers(actor);
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;

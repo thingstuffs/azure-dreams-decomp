@@ -51,8 +51,11 @@ typedef struct CardDevMenu10 {
 
 void card_dev_init_slot_window_menu_entries(CardDevMenu10 *state, s32 entry_count);
 
-struct CardDevRowEntry;
+/* One 12-byte entry of a card-grid row in the devkit server. */
+typedef struct CardDevRowEntry {
+    u8 bytes[12];
+} CardDevRowEntry;
 
-void card_dev_mark_row_entry_range(struct CardDevRowEntry *entries, s32 first, s32 count);
+void card_dev_mark_row_entry_range(CardDevRowEntry *entries, s32 first, s32 count);
 
 #endif

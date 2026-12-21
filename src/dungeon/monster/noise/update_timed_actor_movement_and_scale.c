@@ -137,7 +137,7 @@ void update_timed_actor_movement_and_scale(ActorRecord *state, ObjectPosition *m
             }
         }
         if ((check_actor_floor_trap(sprite, actor) << 16) > 0) {
-            state->unk_8C.address = update_noise_behavior;
+            state->unk_8C.handler = update_noise_behavior;
             on_actor_status_updated(actor);
         }
     }

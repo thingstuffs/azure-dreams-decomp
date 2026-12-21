@@ -8,6 +8,6 @@
 /* Set the state pointer to dispatch_target_action when update_linked_actor_motion succeeds. */
 void advance_linked_actor_motion(ActorRecord *state, ObjectPosition *context, SpriteFrameState *data, ActorRecord *extra_data) {
     if (update_linked_actor_motion(state, context, data, extra_data) != 0) {
-        state->unk_8C.address = &dispatch_target_action;
+        state->unk_8C.handler = dispatch_target_action;
     }
 }

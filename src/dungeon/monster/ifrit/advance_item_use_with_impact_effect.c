@@ -1,3 +1,4 @@
+#include "engine/scene.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "dungeon/actor.h"
 #include "shared/audio_commands.h"
@@ -20,17 +21,11 @@
 #include "dungeon/effect/particle.h"
 #include "sdk/libc.h"
 
-
-
-
-
 #include "dungeon/item.h"
 #include "dungeon/system.h"
 
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
-
-extern s32 resolve_record_orientation_or_fallback(void *, void *, void *, s32);
 
 /* Updates actor action states, movement, and impact effects. */
 /* Starts a targeted spell with two rows of effects, emits impact particles at the sprite attachment, then
@@ -38,7 +33,7 @@ extern s32 resolve_record_orientation_or_fallback(void *, void *, void *, s32);
 void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     u16 pos[3];
-    u16 delta[3];
+    SVECTOR delta;
     s32 state;
     u32 anim_id;
     u32 action_kind;
@@ -169,8 +164,8 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
         sprite->flags &= 0xF7FF;
         body->action_phase++;
     case 2:
-        if (resolve_record_orientation_or_fallback(sprite->source, sprite, delta, 0) == 0) {
-            delta[0] = delta[1] = delta[2] = 0;
+        if (resolve_record_orientation_or_fallback(sprite->source, sprite, &delta, 0) == 0) {
+            delta.vx = delta.vy = delta.vz = 0;
         }
         if ((sprite->frame_index == 3 && (sprite->flags & 0x1000)) ||
             (sprite->flags & 0xE000)) {
@@ -186,11 +181,11 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
                     effect_state = NODE_BODY(effect);
                     effect->update_callback = tick_object_motion_and_expire;
                     effect->position->x.w.i =
-                        ((u16)motion->x.w.i) + delta[0];
+                        ((u16)motion->x.w.i) + delta.vx;
                     effect->position->y.w.i =
-                        ((u16)motion->y.w.i) + delta[1];
+                        ((u16)motion->y.w.i) + delta.vy;
                     effect->position->z.w.i =
-                        ((u16)motion->z.w.i) + delta[2];
+                        ((u16)motion->z.w.i) + delta.vz;
                     effect_state->color_step = 0;
                     effect_state->lifetime = 4;
                     target_sprite = effect->sprite;
@@ -221,11 +216,11 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
                     register_node(effect, project_sprite_chain);
                     effect->update_callback = callback;
                     effect->position->x.w.i =
-                        ((u16)motion->x.w.i) + delta[0] + (rand() & 0xF) - 8;
+                        ((u16)motion->x.w.i) + delta.vx + (rand() & 0xF) - 8;
                     effect->position->y.w.i =
-                        ((u16)motion->y.w.i) + delta[1] + (rand() & 0xF) - 8;
+                        ((u16)motion->y.w.i) + delta.vy + (rand() & 0xF) - 8;
                     effect->position->z.w.i =
-                        ((u16)motion->z.w.i) + delta[2] + (rand() & 0xF) - 8;
+                        ((u16)motion->z.w.i) + delta.vz + (rand() & 0xF) - 8;
                     effect->position->velocity_x.v =
                         ((rand() & 0xFF) - 0x80) << 11;
                     effect->position->velocity_y.v =

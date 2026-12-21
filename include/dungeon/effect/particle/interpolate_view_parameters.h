@@ -1,5 +1,6 @@
 #ifndef DUNGEON_OVL_18E8800_H
 #define DUNGEON_OVL_18E8800_H
+#include "engine/graphics.h"
 struct ActorRecord;
 #include "dungeon/effect/sprite/directional_entries.h"
 #include "common.h"
@@ -52,6 +53,7 @@ typedef struct ParticleSpawningEffectBody {
 /* Body of the accelerating particle update_particle_spawning_effect spawns in its first two phases: updates
  * left to live, an update counter, and a per-update offset that grows by its own step. */
 typedef struct AcceleratingParticleBody {
+    /* PAD: Bytes 0x00-0x01, 0x06-0x57 keep the body layout. No use after node clearing in source or traces. */
     u8 pad0[2];
     u16 life;
     u16 timer;
@@ -66,6 +68,7 @@ typedef struct AcceleratingParticleBody {
 /* Body of the expanding particle update_particle_spawning_effect spawns in its second phase: updates left to
  * live and a fixed per-update offset. */
 typedef struct ExpandingParticleBody {
+    /* PAD: Bytes 0x00-0x01, 0x04-0x57 keep the body layout. No use after node clearing in source or traces. */
     u8 pad0[2];
     u16 life;
     u8 pad4[0x58 - 4];
@@ -81,6 +84,4 @@ extern const SpriteDirectionSteps interpolation_direction_offsets;
 extern s16 moving_particle_effect_updated;
 
 extern s32 generate_random_value(void);
-extern struct SpriteAttachmentEntry *get_sprite_attachment_vector(void *, void *, void *, s16);
-extern void *func_8003DF74(void *, void *, void *, s32);
 #endif

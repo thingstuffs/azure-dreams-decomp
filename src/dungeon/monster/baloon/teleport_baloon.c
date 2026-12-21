@@ -204,7 +204,7 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
             (object->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
         refresh_actor_proximity_state(object);
         spend_actor_mp(object, 0x1000);
-        body->unk_8C.address = update_baloon_turn_action;
+        body->unk_8C.handler = update_baloon_turn_action;
         g_dungeon_status.active_actor = 0;
         position->velocity_z.v = 0;
         position->velocity_y.v = 0;

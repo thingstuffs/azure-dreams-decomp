@@ -17,7 +17,7 @@ void *build_panel_rectangle_packets(void *cursor, const RECT *rect)
     mode->dither = 0;
 
     cursor = mode + 1;
-    half = (ShadedQuadCommand *)cursor;
+    half = cursor;
 
     half->command.code = 0x3A;
     half->command.color = 0x201808;
@@ -33,7 +33,7 @@ void *build_panel_rectangle_packets(void *cursor, const RECT *rect)
     half->command.y = rect->y;
 
     cursor = half + 1;
-    half = (ShadedQuadCommand *)cursor;
+    half = cursor;
 
     half->command.code = 0x3A;
     half->command.color = 0x602820;
@@ -46,7 +46,7 @@ void *build_panel_rectangle_packets(void *cursor, const RECT *rect)
     half->command.y = rect->y;
 
     cursor = half + 1;
-    mode = (DrawModeCommand *)cursor;
+    mode = cursor;
 
     mode->dither = 1;
     mode->opcode = 0x81;

@@ -5,12 +5,13 @@
 #include "slus/imports.h"
 #include "shared/sprite_frame_state.h"
 #include "sdk/libc.h"
-
-typedef struct { u8 pad[0xE]; u16 flags; } SpriteOwner;
+#include "dungeon/actor.h"
+#include "dungeon/effect/particle/update_random_particle_field.h"
 
 /* Randomize color and mark the owner complete when the render flags request it. */
-void randomize_color(SpriteOwner **action, ObjectPosition *unused, SpriteFrameState *render) {
-    (*action)->flags |= 0x8000;
+void randomize_color(struct FallingParticleImpactBody *action, ObjectPosition *unused, SpriteFrameState *render) {
+    FallingParticleFieldSpellBody *owner = action->owner;
+    owner->particle_flags |= 0x8000;
     advance_sprite_animation_and_textures(render);
     render->color.c.r = (rand() & 0x7F) + 0x20;
     render->color.c.g = (rand() & 0x7F) + 0x20;

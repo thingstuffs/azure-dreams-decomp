@@ -51,6 +51,7 @@ typedef struct OwnerLinkedSpriteEffectBody {
     PlacedEffectSpellBody *owner;
 } OwnerLinkedSpriteEffectBody;
 typedef struct TerrainSeekingColoredPointBody {
+    /* PAD: Bytes 0x06-0x0F, 0x14-0xB3 keep the body layout. No use after node clearing in source or traces. */
     u32 color;
     s16 direction;
     u8 pad_06[0xA];

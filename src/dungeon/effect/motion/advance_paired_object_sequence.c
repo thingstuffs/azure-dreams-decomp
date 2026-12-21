@@ -578,7 +578,7 @@ update_familiar_slot:
         value = g_dungeon_status.flags;
         g_dungeon_status.active_actor = 0;
         g_dungeon_status.flags = value | 0x812;
-        sequence->unk_8C.address =handle_player_input;
+        sequence->unk_8C.handler = handle_player_input;
 
     }
     return;

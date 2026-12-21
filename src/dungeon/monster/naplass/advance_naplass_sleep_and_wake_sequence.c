@@ -24,7 +24,6 @@ struct SpriteFrameState;
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "records/Rec_D_80082E80.h"
-#include "records/Rec_func_801732A4_arg0.h"
 
 
 s16 get_tile_chebyshev_distance(void *, void *);
@@ -195,7 +194,7 @@ void advance_naplass_sleep_and_wake_sequence(ActorRecord *body, ObjectPosition *
             >> 9) & 7], 0);
         body->action_phase = (u8)(body->action_phase + 1);
         new_effect = allocate_list_node(0x112, &scene_object_list_anchor.next);
-        ((Rec_func_801732A4_arg0 *)body)->unk_A0 = new_effect;
+        body->unk_A0.effect_node = new_effect;
         /* BYTES: The action register is reused for the effect node after allocation. */
         body = new_effect;
         effect_node = new_effect;
@@ -222,10 +221,10 @@ void advance_naplass_sleep_and_wake_sequence(ActorRecord *body, ObjectPosition *
     case 4:
         if (!(sprite->flags & 0xE000))
             return;
-        active_effect = ((Rec_func_801732A4_arg0 *)body)->unk_A0;
+        active_effect = body->unk_A0.effect_node;
         if (active_effect != NULL) {
             active_effect->body.removal_sentinel = 0xFF;
-            ((Rec_func_801732A4_arg0 *)body)->unk_A0 = NULL;
+            body->unk_A0.effect_node = NULL;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count = (u16)(g_dungeon_status.activity_counts.parts.pending_action_count - 1);
         actor_state->flags1C = (actor_state->flags1C & ~ACTOR_ASLEEP);

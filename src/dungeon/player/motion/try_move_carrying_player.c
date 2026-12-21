@@ -48,7 +48,7 @@ void try_move_carrying_player(ActorRecord *controller, ObjectPosition *motion, S
         cycle_map_cell_flags(actor->tile_x, actor->tile_y, 0x300);
 
         g_dungeon_status.flags |= 8;
-        controller->unk_8C.word = 0;
+        controller->unk_8C.handler = 0;
 
         if (move_result != 4) {
             if (GAME_STATE->log.head.flags & 2) {

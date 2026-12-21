@@ -12,6 +12,7 @@ void *build_ellipse_glow_commands(void *cursor)
     s32 center_color;
     s32 edge_color;
 
+    /* The full ellipse preset stores centre colour, extent and edge colour in three adjacent words. */
     glow->fan.opcode = 0xB0;
     glow->fan.extent = object_header_a_default_word_08[0];
     center_color = object_header_a_default_word_04[0];

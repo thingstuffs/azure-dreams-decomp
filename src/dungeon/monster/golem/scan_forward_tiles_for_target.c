@@ -116,7 +116,7 @@ s32 scan_forward_tiles_for_target(ActorRecord *action_state, ObjectPosition *pos
 
     action_state->action_id = 0x1A;
     action_state->action_phase = 0;
-    action_state->unk_8C.word = 0;
+    action_state->unk_8C.handler = 0;
     action_state->action_timer = 8;
     actor->accuracy = 0x7E;
     actor->attack_bonus = 8;

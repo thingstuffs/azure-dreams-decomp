@@ -122,6 +122,10 @@ typedef struct SelectionController {
 
 typedef struct S_80026190_15 {
     u8 pad_00[0x14A0];
+    /* UNION: update_selection_menu_controller reads the flag word through the volatile member (s), stores
+     * the updated value through the plain member (u) and, when the child holds a second sprite, stores it
+     * again through the volatile member - three accesses of the one word behind flag_page. Byte trial: with
+     * the word declared volatile alone, or plain alone, the unit compiles differently. */
     union { volatile s32 s; s32 u; } unk_14A0;   /* accessed as both */
 } S_80026190_15;   /* flag_page in func_80026190 */
 

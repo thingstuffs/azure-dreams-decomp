@@ -55,7 +55,7 @@ void update_dungeon_entity_action_and_facing(ActorRecord *body, ObjectPosition *
         if (sprite->frameTable == bank_actor_action_frames) {
             body->action_id = 0xD;
             body->action_phase = 1;
-            body->unk_8C.word = 0;
+            body->unk_8C.handler = 0;
             actor->flags1C &= ~0x40000;
             return;
         }

@@ -5,5 +5,5 @@
 
 /* Forwards the target with fixed data D_80408C84 and value 6. */
 MenuDisplayNode *bind_dialog_template(CardMenuDisplayNode **entries) {
-    return func_80047358(entries, &D_80408C84, 6);
+    return func_80047358(entries, &card_dialog_template, 6);
 }

@@ -5,7 +5,7 @@
 
 /* Set flag 0x152 when the selected grid entry has bit 0 set. */
 void grid_run_bit_set_operation_b(s32 row, s32 column) {
-    if (*(s32 *)(devkit_overlay_page + ((((row * 7) + column) * 8)) + 0xA08) & 1) {
+    if (devkit_overlay_page.table_words[(row * 7 + column) * 2] & 1) {
         set_indexed_flag(0x152);
     }
 }

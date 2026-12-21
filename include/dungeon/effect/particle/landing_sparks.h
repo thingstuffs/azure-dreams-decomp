@@ -1,5 +1,6 @@
 #ifndef DUNGEON_EFFECT_PARTICLE_LANDING_SPARKS_H
 #define DUNGEON_EFFECT_PARTICLE_LANDING_SPARKS_H
+#include "shared/sprite_part_command.h"
 
 #include "common.h"
 #include "shared/dungeon_particle_template.h"
@@ -15,7 +16,7 @@ typedef struct ColoredLinearParticleBody {
     u8 pad_16[0x1C];
     u16 ticks_remaining;
     s16 total_ticks;
-    Packed12 sprite_template;
+    SpritePartTexture sprite_template;
     u16 origin_x;
     u16 origin_y;
     u16 origin_z;
@@ -33,7 +34,7 @@ typedef struct ScatterLandingSparksOnGridBody {
     u8 pad_18[0x1A];
     u16 ticks;
     s16 unk_34;
-    Packed12 sprite_template;
+    SpritePartTexture sprite_template;
     u16 origin_x;
     u16 origin_y;
     u16 origin_z;

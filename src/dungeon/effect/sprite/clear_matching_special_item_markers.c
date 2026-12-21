@@ -19,7 +19,7 @@ void clear_matching_special_item_markers(void) {
     do {
         if (table_base->town_monster_entries[slot_index].kind == match_byte1 && table_base->town_monster_entries[slot_index].subtype == match_byte0) {
             record_index = table_base->town_monster_entries[slot_index].flags & 0x3F;
-            ((u8 *)table_base->town_monsters)[record_index * sizeof(TownSlotSnapshot) + 0x13] = 0;
+            (record_index + table_base->town_monsters)->species = 0;
             *(u32 *)entry = 0;
         }
         entry--;

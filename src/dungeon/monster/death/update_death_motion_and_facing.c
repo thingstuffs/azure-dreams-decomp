@@ -167,7 +167,7 @@ void update_death_motion_and_facing(ActorRecord *body, ObjectPosition *motion, S
             height_work = body->unk_A4.value;
             height_accum = body->height_offset.value;
             motion_flags = body->action_state_flags;
-            (*(s16 *)((u8 *)body + 0xB8)) = 0;
+            body->tail.scratch.death.unk_B8 = 0;
             body->unk_A4.value = 0;
             height_accum += height_work;
             body->height_offset.value = height_accum;
@@ -198,7 +198,7 @@ void update_death_motion_and_facing(ActorRecord *body, ObjectPosition *motion, S
             height_work = body->unk_A4.value;
             height_accum = body->height_offset.value;
             motion_flags = body->action_state_flags;
-            (*(s16 *)((u8 *)body + 0xB8)) = 0;
+            body->tail.scratch.death.unk_B8 = 0;
             body->unk_A4.value = 0;
             height_accum -= height_work;
             body->height_offset.value = height_accum;

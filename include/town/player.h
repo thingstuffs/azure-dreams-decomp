@@ -14,6 +14,9 @@ struct TownRectangle;
 struct S_800935BC_0;
 struct TownObjectRecord;
 
+/* Script command for the player sound effect. */
+void invoke_callback_280_c_1(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
+
 /* get_linked_record_field.c */
 s32 get_town_state_count(void);
 
@@ -145,11 +148,7 @@ void initialize_shared_scene_data(struct TownPlayerRecord *out_ptr, ObjectPositi
 void accelerate_toward_angle_capped(s16 angle, s32 max_length, ObjectPosition *vector);
 void update_ground_countdown_unless_busy(struct TownPlayerRecord *state, ObjectPosition *object, struct SpriteFrameState *sprite);
 
-extern s8 D_800CFCE9;
-extern s8 D_800CFCEB;
-extern s8 D_800CFCED;
 extern u8 D_800D04D8[];
-extern u8 D_800D04E0[];
 extern s32 D_80110EC0;
 
 extern u8 player_block_value_script[];

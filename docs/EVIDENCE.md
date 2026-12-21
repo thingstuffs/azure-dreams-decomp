@@ -18,6 +18,7 @@ changing a name, type or compilation boundary.
 | Applied function/global names | `config/names.tsv`, `ledger/names.jsonl` | Current alias spellings and their stated evidence. |
 | Shared layouts | `include/shared/`, `include/records/`, [type consolidation](TYPE_CONSOLIDATION.md) | Field offsets and accesses; unknown field names remain honest limits. |
 | Per-unit data declarations | `ledger/sized_declarations.tsv`, [type consolidation](TYPE_CONSOLIDATION.md) | Which unit keeps its own declaration of a data object and the compile trial that requires it. |
+| Unused padding | `ledger/pad_records.tsv`, [type consolidation](TYPE_CONSOLIDATION.md#unused-padding) | Which byte ranges preserve the layout and what the source and recorded accesses show. |
 
 The script-table investigation retains its original chronology and corrections.
 Do not copy the superseded entry-number offset from an early paragraph or an old

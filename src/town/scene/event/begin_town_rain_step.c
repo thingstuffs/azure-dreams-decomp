@@ -2,6 +2,7 @@
 #include "modules/town_ovl_3fe0d0_p00.h"
 #include "town/player/state.h"
 #include "town/scene/motion.h"
+#include "town/data.h"
 
 /* Installs scene state and a cell handler, invokes town callback 0x3B0/0x100, and updates F_gy_mon_sw. */
 void begin_town_rain_step(void) {
@@ -13,7 +14,7 @@ void begin_town_rain_step(void) {
     state_data = &birth_rain_step_default_script;
     town_scene_root->position->default_script = state_data;
     dispatch_table = town_scene_root->services;
-    *&birth_step_data_slot.pointers[0] = &D_800177C8;
+    birth_step_data_slot._0 = &birth_rain_step_data;
     dispatch_table->callback_2EC(call_code, 0x100);
     clear_script_flag_bit(F_gy_mon_sw);
     ((CallbackEntry *)((s8 *)town_scene_root->event_data

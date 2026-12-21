@@ -12,5 +12,5 @@ s32 get_query_minus_stored_progress(void) {
     queryPair[1] = 0x17;
     queryPair[0] = 5;
     return town_scene_root->services->get_item_buy_money(queryPair)
-    - town_scene_root->event_data->running_total;
+    - town_scene_root->event_data[TOWN_PROGRESS_TOTAL_ENTRY].value;
 }

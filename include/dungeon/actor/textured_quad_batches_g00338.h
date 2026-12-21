@@ -1,5 +1,6 @@
 #ifndef DUNGEON_ACTOR_TEXTURED_QUAD_BATCHES_G00338_H
 #define DUNGEON_ACTOR_TEXTURED_QUAD_BATCHES_G00338_H
+#include "shared/sprite_part_command.h"
 /* Textured quad batches shared declarations. */
 
 #include "common.h"
@@ -46,12 +47,11 @@ void project_position_to_screen(ObjectPosition *position, SpriteFrameState *spri
 void copy_position_with_z_offset(ObjectPosition *position, SpriteFrameState *sprite, QuadBatchScratch *scratch);
 
 struct POLY_FT4;
-struct TexturedCommand;
 
 /* Functions defined in this translation unit. */
 #include "dungeon/actor.h"
 #include "sdk/libgpu_packets.h"
 void *submit_textured_quad(u32 *ordering_bucket, SpriteFrameState *draw_settings,
-                           struct TexturedCommand **texture_cursor, struct POLY_FT4 *packet);
+                           SpritePartTexture **texture_cursor, struct POLY_FT4 *packet);
 
 #endif

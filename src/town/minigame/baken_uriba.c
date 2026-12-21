@@ -1,5 +1,5 @@
 #include "town/minigame/keima.h"
-#include "common.h"
+#include "town/minigame/dispatch.h"
 #include "shared/object_node.h"
 #include "engine/text.h"
 #include "sdk/libc.h"
@@ -17,7 +17,7 @@ typedef struct {
 
 
 /* baken_uriba: Draw a labeled grid with triangular entries of row and column products. */
-void baken_uriba(void)
+void baken_uriba(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
 {
     Screen screen;
     Screen *header_screen;

@@ -76,6 +76,7 @@ typedef struct WrappedTextureScrollBody {
 
 /* Three channel enables packed by the tile-marker creator. */
 typedef struct PulsingTileSpriteBody {
+    /* PAD: Bytes 0x00-0x2F keep the body layout. No use after node clearing in source or traces. */
     u8 pad_00[0x30];
     SpriteColor channels;
 } PulsingTileSpriteBody;

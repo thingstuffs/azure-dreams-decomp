@@ -26,10 +26,10 @@ typedef struct AudioChannelControl {
     /* 0x0C */ s32 unk_0C;
     /* 0x10 */ s32 f10;
     /* 0x14 */ s32 unk_14;
-    /* 0x18 */ u8 f18;
-    u8 pad19[0x1C - 0x19];
+    /* 0x18 */ s32 f18;
     /* 0x1C */ s32 f1C;
-    u8 pad20[0x28 - 0x20];
+    /* 0x20 */ s32 f20;
+    /* 0x24 */ s32 f24;
     /* 0x28 */ u32 f28;
     /* 0x2C */ s32 unk_2C;
     /* 0x30 */ u8 f30;
@@ -39,9 +39,13 @@ typedef struct AudioChannelControl {
     /* 0x3A */ s16 vibrato_offset;
     u8 pad3C[0x40 - 0x3C];
     /* 0x40 */ s16 vibrato_limit;
-    u8 pad42[0x4D - 0x42];
+    u8 pad42[2];
+    /* 0x44 */ s32 vibrato_divisor;
+    /* 0x48 */ s32 vibrato_mode;
+    /* 0x4C */ u8 tone_operation;
     /* 0x4D */ u8 tone_parameter;
-    u8 pad4E[2];
+    /* 0x4E */ u8 tone_value;
+    u8 pad4F;
     /* 0x50 */ s16 portamento_time;
     /* 0x52 */ u16 portamento_offset;
     /* 0x54 */ s16 portamento_step;
@@ -49,7 +53,12 @@ typedef struct AudioChannelControl {
     /* 0x58 */ s32 portamento_rising;
     /* 0x5C */ u8 f5C;
     /* 0x5D */ u8 f5D;
-    u8 pad5E[0x68 - 0x5E];
+    u8 pad5E;
+    /* 0x5F */ u8 f5F;
+    /* 0x60 */ u8 f60;
+    /* 0x61 */ u8 f61;
+    u8 pad62[2];
+    /* 0x64 */ s32 f64;
     /* 0x68 */ s32 f68;
     /* 0x6C */ u8 f6C;
     /* 0x6D */ u8 f6D;
@@ -58,17 +67,25 @@ typedef struct AudioChannelControl {
     /* 0x70 */ s32 f70;
     u8 pad74[0x78 - 0x74];
     /* 0x78 */ u8 f78;
-    u8 pad79[0x84 - 0x79];
+    u8 pad79;
+    /* 0x7A */ u8 f7A;
+    /* 0x7B */ u8 f7B;
+    /* 0x7C */ u8 f7C;
+    u8 pad7D[3];
+    /* 0x80 */ s32 f80;
     /* 0x84 */ s32 f84;
     /* 0x88 */ u8 f88;
     /* 0x89 */ u8 f89;
     /* 0x8A */ u8 f8A;
     u8 pad8B;
     /* 0x8C */ s32 f8C;
-    u8 pad90[0x98 - 0x90];
+    u8 pad90[4];
+    /* 0x94 */ s32 f94;
     /* 0x98 */ u8 f98;
     u8 pad99[0x9C - 0x99];
 } AudioChannelControl;
+
+void apply_tone_parameter_command(AudioChannelControl *command);
 
 /* One of the 24 sound voices of audio_voice_records (0x78 bytes): start_channel_voice and the envelope starter fill
  * it when a note sounds, the volume refreshers read its channel and volumes, audio_update_voice_vibrato steps its

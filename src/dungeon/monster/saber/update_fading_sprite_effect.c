@@ -1,4 +1,5 @@
 #include "shared/object_node.h"
+#include "shared/entity.h"
 #include "common.h"
 #include "shared/object_flags.h"
 
@@ -22,22 +23,18 @@ typedef struct {
     s32 vel[3];
 } Effect;
 
-typedef struct {
-    s32 xyz[3];
-} Vec3;
-
 /* Updates effect motion and color fading, flagging completion near its target or at zero brightness. */
-void update_fading_sprite_effect(Effect *effect, Vec3 *position) {
+void update_fading_sprite_effect(Effect *effect, ObjectPosition *position) {
     s16 next_scale;
 
-    position->xyz[0] += effect->pos[0];
-    position->xyz[1] += effect->pos[1];
-    position->xyz[2] += effect->pos[2];
+    position->x.v += effect->pos[0];
+    position->y.v += effect->pos[1];
+    position->z.v += effect->pos[2];
     effect->pos[0] += effect->vel[0];
     effect->pos[1] += effect->vel[1];
     effect->pos[2] += effect->vel[2];
 
-    if (__builtin_abs(effect->x - *(s16 *)((u8 *)position + 2)) < 0x10) {
+    if (__builtin_abs(effect->x - position->x.w.i) < 0x10) {
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }

@@ -25,6 +25,7 @@ static void *copy_item_entry_to_slot(s32 slot_index, const DungeonItemEntry *sou
     s32 record_index;
     GameState *state;
     void *detail_dst;
+    TownSlotModeDetails *details;
     DungeonItemEntry *entry;
     TownSlotModeDetails *detail_src;
 
@@ -46,7 +47,8 @@ static void *copy_item_entry_to_slot(s32 slot_index, const DungeonItemEntry *sou
         GAME_STATE->item_monsters[record_index] = *copy_src;
         detail_dst = (record_index * 0x54) + (u8 *)0x80010324;
         detail_src = get_mode_table_entry(entry->subtype);
-        *(TownSlotModeDetails *)detail_dst = *detail_src;
+        details = detail_dst;
+        *details = *detail_src;
         entry->flags = (u8) ((entry->flags & 0xC0) | record_index);
     }
     state = GAME_STATE;

@@ -507,7 +507,7 @@ void advance_actor_stored_path(ActorRecord *motion, ObjectPosition *update_param
         }
     }
 
-    motion->unk_8C.word = 0;
+    motion->unk_8C.handler = 0;
     state->flags1C = ((state->flags1C) | (0x40000000));
     if (g_dungeon_status.flags & 0x80) {
         motion->action_timer = 0;
@@ -795,7 +795,7 @@ s32 try_begin_adjacent_actor_attack(ActorRecord *action_state, ObjectPosition *m
     if ((try_claim_dungeon_action_slot(actor) << 16) == 0) {
         action_state->action_id = 0x11;
         action_state->action_phase = 0;
-        action_state->unk_8C.run = 0;
+        action_state->unk_8C.handler = 0;
         actor->accuracy = 0x7C;
         actor->attack_bonus = 0;
         sprite_arg->frameTable = block_slot_g_direction_frames;
@@ -1204,7 +1204,7 @@ void advance_actor_item_action_effect(ActorRecord *work, ObjectPosition *positio
             (active_actor->unk_A4.halves.high)--;
             advance_status_timers(actor);
             actor->pending_turn_updates--;
-            work->unk_8C.address = dispatch_actor_turn_and_motion;
+            work->unk_8C.handler = dispatch_actor_turn_and_motion;
             actor->target_tile_y = 0;
             actor->target_tile_x = 0;
             actor->action_flags &= 0x7FFF;
@@ -1281,7 +1281,7 @@ void advance_actor_item_action_effect(ActorRecord *work, ObjectPosition *positio
         }
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        work->unk_8C.address = dispatch_actor_turn_and_motion;
+        work->unk_8C.handler = dispatch_actor_turn_and_motion;
         advance_status_timers(actor);
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;
@@ -1497,7 +1497,7 @@ void wait_actor_status_and_animate(ActorRecord *action, ObjectPosition *context,
                 block_status_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor_in->facing + 0x100) >> 9) & 7],
                 0);
             if (sprite_in->flags & 0x8000) {
-                action->unk_8C.address = dispatch_actor_turn_and_motion;
+                action->unk_8C.handler = dispatch_actor_turn_and_motion;
                 return;
             }
             g_dungeon_status.activity_counts.parts.pending_action_count++;
@@ -1510,7 +1510,7 @@ void wait_actor_status_and_animate(ActorRecord *action, ObjectPosition *context,
             block_status_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor_in->facing + 0x100) >> 9) & 7],
             0);
         if (sprite_in->flags & 0x8000) {
-            action->unk_8C.address = dispatch_actor_turn_and_motion;
+            action->unk_8C.handler = dispatch_actor_turn_and_motion;
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count++;
@@ -1524,7 +1524,7 @@ void wait_actor_status_and_animate(ActorRecord *action, ObjectPosition *context,
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
 
-        action->unk_8C.address = dispatch_actor_turn_and_motion;
+        action->unk_8C.handler = dispatch_actor_turn_and_motion;
 
         return;
     }
@@ -1620,7 +1620,7 @@ void wait_actor_mp_and_animate(ActorRecord *actor_in, ObjectPosition *actor_inde
     }
 
     g_dungeon_status.activity_counts.parts.pending_action_count--;
-    actor_in->unk_8C.address = dispatch_actor_turn_and_motion;
+    actor_in->unk_8C.handler = dispatch_actor_turn_and_motion;
 
     return;
     default:

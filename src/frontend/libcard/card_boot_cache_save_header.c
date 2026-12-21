@@ -21,5 +21,5 @@ void card_boot_cache_save_header(s32 entry_index, CardSaveImage *source) {
     final_offset = entry_index * sizeof(*base);
     final_base = card_save_slot_metadata;
     final_entry = (CardSaveSlot *)((u8 *)final_base + final_offset);
-    final_entry->fields.marker = 1;
+    final_entry->marker = 1;
 }

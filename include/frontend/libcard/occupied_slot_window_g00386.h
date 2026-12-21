@@ -10,8 +10,7 @@
 #include "frontend/libcard/display_node.h"
 #include "frontend/libcard/slot_list.h"
 
-extern u8 D_80078FD0[16];
-extern s16 D_80027F7C;
+extern u8 card_boot_occupied_slot_display_payload[16];
 /* Fullwidth label text decoded by decode_fullwidth_text; two bytes in this compiler view (gp-relative). */
 extern u8 card_alternate_slot_label_message[2];
 extern u8 *func_80023BE4(u8 *packets, s32 width, s32 height);

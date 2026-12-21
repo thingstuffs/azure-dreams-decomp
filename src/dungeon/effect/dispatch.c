@@ -48,14 +48,9 @@ typedef struct S_800C55F4_1 {
     u8 pad_00[0x20];
     u32 *ordering_table; /* the current draw context's depth buckets */
     u8 pad_24[0x4];
-    s16 unk_28;
-    s16 unk_2A;
-    s16 unk_2C;
-    u8 pad_2E[0x2];
-    u32 unk_30;
-    u32 unk_34;
-    u32 unk_38;
-    u8 pad_3C[0x14];
+    SVECTOR origin;
+    VECTOR scale;
+    u8 pad_40[0x10];
     MATRIX local_matrix; /* RotMatrix and ScaleMatrix output; its translation takes the mesh position */
     PackedQuadVertex vertices[3];
     u8 pad_88[0x38];
@@ -64,7 +59,8 @@ typedef struct S_800C55F4_1 {
     s32 unk_C8;
     s32 unk_CC;
     MATRIX composed_matrix; /* CompMatrix of the caller's matrix and local_matrix; loaded with SetRotMatrix/SetTransMatrix */
-    u8 pad_F0[0x24];
+    s32 origin_screen;
+    u8 pad_F4[0x20];
     s32 unk_114;
 } S_800C55F4_1;   /* scratch in transform_mesh_and_append_draw_packets */
 
@@ -84,11 +80,10 @@ void transform_mesh_and_append_draw_packets(OrbitingTeleportEffectBody *body, Ob
 {
     s32 translation_coord;
     ObjectPosition *record = record_arg;
-    u8 saved_matrix[0x20];
+    MATRIX saved_matrix;
     s16 depth_bias = depth_offset;
     S_800C55F4_1 *scratch;
-    u8 *vector_arg;
-    u8 *screen_arg;
+    s32 shade_base;
     void *perspective_out;
     void *flags_out;
     TeleportMesh *descriptor;
@@ -119,34 +114,31 @@ void transform_mesh_and_append_draw_packets(OrbitingTeleportEffectBody *body, Ob
 
     PushMatrix();
 
-    vector_arg = (u8 *)0x1F800028;
-    screen_arg = (u8 *)0x1F800000;
     scratch = (S_800C55F4_1 *)0x1F800000;
 
-    scratch->unk_30 = sprite->scale_x;
+    scratch->scale.vx = sprite->scale_x;
 
-    screen_arg = (u8 *)((u32)screen_arg | 0xF0);
-    scratch->unk_34 = sprite->scale_y;
-    scratch->unk_38 = sprite->offset_x;
+    scratch->scale.vy = sprite->scale_y;
+    scratch->scale.vz = sprite->offset_x;
 
     translation_coord = record->x.w.i;
     scratch->local_matrix.t[0] = translation_coord;
-    scratch->unk_28 = translation_coord;
+    scratch->origin.vx = translation_coord;
     translation_coord = record->y.w.i;
     scratch->local_matrix.t[1] = translation_coord;
-    scratch->unk_2A = translation_coord;
+    scratch->origin.vy = translation_coord;
     translation_coord = record->z.w.i;
     scratch->local_matrix.t[2] = translation_coord;
-    scratch->unk_2C = translation_coord;
+    scratch->origin.vz = translation_coord;
 
-    result = RotTransPers(vector_arg, screen_arg,
+    result = RotTransPers(&scratch->origin, &scratch->origin_screen,
                            &PACKED_SHADED_QUAD_SCRATCH->depth_cue, &PACKED_SHADED_QUAD_SCRATCH->gte_flag);
     depth_bias = narrow_depth(depth_bias);
     scratch->unk_CC = result - depth_bias;
-    ReadRotMatrix(saved_matrix);
+    ReadRotMatrix(&saved_matrix);
     RotMatrix((SVECTOR *)&sprite->angle_x, &scratch->local_matrix);
-    ScaleMatrix(&scratch->local_matrix, &scratch->unk_30);
-    CompMatrix(saved_matrix, &scratch->local_matrix, &scratch->composed_matrix);
+    ScaleMatrix(&scratch->local_matrix, &scratch->scale);
+    CompMatrix(&saved_matrix, &scratch->local_matrix, &scratch->composed_matrix);
     SetTransMatrix(&scratch->composed_matrix);
     SetRotMatrix(&scratch->composed_matrix);
 
@@ -204,11 +196,10 @@ void transform_mesh_and_append_draw_packets(OrbitingTeleportEffectBody *body, Ob
             if (vertex_depth < 0x1E0) {
                 s32 second_delta;
                 s32 third_delta;
-                /* BYTES: A single typed receiver local changes the mesh draw schedule. */
                 s32 shade;
                 shade = 0x100;
-                vector_arg = (u8 *)(body->shade_offset);
-                shade -= (s32)vector_arg;
+                shade_base = body->shade_offset;
+                shade -= shade_base;
                 shade -=
                     (scratch->unk_CC - vertex_depth) << 5;
                 if (shade < 0x20) {
@@ -221,14 +212,14 @@ void transform_mesh_and_append_draw_packets(OrbitingTeleportEffectBody *body, Ob
                 convert_hsv_to_rgb(body->hue,
                               shade_arg, 0xFF, prim + 4);
 
-                vector_arg = (u8 *)0x100;
+                shade_base = 0x100;
                 shade_arg = body->shade_offset;
                 second_delta = scratch->unk_CC;
                 shade = scratch->unk_C4;
-                vector_arg -= shade_arg;
+                shade_base -= shade_arg;
                 second_delta -= shade;
                 second_delta <<= 5;
-                shade = (s32)vector_arg - second_delta;
+                shade = shade_base - second_delta;
                 if (shade < 0x20) {
                     shade = 0x20;
                 } else if (shade >= 0x100) {
@@ -239,14 +230,14 @@ void transform_mesh_and_append_draw_packets(OrbitingTeleportEffectBody *body, Ob
                               shade_arg, 0xFF,
                               prim + 0xC);
 
-                vector_arg = (u8 *)0x100;
+                shade_base = 0x100;
                 shade_arg = body->shade_offset;
                 third_delta = scratch->unk_CC;
                 shade = scratch->unk_C8;
-                vector_arg -= shade_arg;
+                shade_base -= shade_arg;
                 third_delta -= shade;
                 third_delta <<= 5;
-                shade = (s32)vector_arg - third_delta;
+                shade = shade_base - third_delta;
                 if (shade < 0x20) {
                     shade = 0x20;
                 } else if (shade >= 0x100) {

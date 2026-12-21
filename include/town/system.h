@@ -53,8 +53,8 @@ void toggle_selected_entry_flag(struct GridMenuObject *state);
 s32 sum_flagged_entry_prices(struct DungeonItemEntry *entry, s32 mode);
 
 /* shop_value_dispatch.c */
-void buy_flagged_entries(void *value);
-void sell_flagged_entries(u8 *base_value);
+void buy_flagged_entries(struct DungeonItemEntry *entries);
+void sell_flagged_entries(struct DungeonItemEntry *entries);
 
 extern u8 D_80023FA8[];
 

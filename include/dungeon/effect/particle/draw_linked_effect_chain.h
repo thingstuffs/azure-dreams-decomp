@@ -23,6 +23,7 @@
 struct ObjectNodeHeader;
 
 typedef struct RotatingDirectionalSpriteBody {
+    /* PAD: Bytes 0x00-0x39 keep the body layout. No use after node clearing in source or traces. */
     u8 pad_00[0x3A];
     s16 ticks_left;
     s16 duration;

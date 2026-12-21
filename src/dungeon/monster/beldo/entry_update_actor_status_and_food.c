@@ -26,7 +26,7 @@ s32 replay_actor_direction_commands(ActorRecord *actor, ObjectPosition *action_c
     command_byte = (u8) command;
     if (command_byte == 0) {
         saved_actor = actor;
-        saved_actor->tail.scratch.beldo.unk_BA = 0;
+        saved_actor->tail.scratch.beldo.script_active = 0;
         dispatch_actor = actor;
     } else {
         saved_actor = actor;

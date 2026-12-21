@@ -1,3 +1,4 @@
+#include "shared/sprite_part_command.h"
 #include "common.h"
 #include "sdk/libgpu.h"
 #include "sdk/libc.h"
@@ -9,7 +10,7 @@
 
 /* Build a textured Gouraud quad packet with tinted vertex colors and adjusted UV bounds. */
 void *build_gouraud_quad_packet(SpriteColor *tint_a, SpriteColor *tint_b, POLY_GT4 *packet,
-                                void *record, TexturedCommand *command) {
+                                void *record, SpritePartTexture *command) {
     PacketColorWords *color_record;
     s8 u_end;
     s8 v_end;

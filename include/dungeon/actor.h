@@ -9,6 +9,9 @@ struct ActorRecord;
 #include "shared/dungeon_moving_views.h"
 #include "shared/entity.h"
 struct SpriteFrameState;
+struct FallingParticleImpactBody;
+void randomize_color(struct FallingParticleImpactBody *action, ObjectPosition *unused, SpriteFrameState *render);
+
 void reserve_tw_mon_load(s32 request);
 
 void jyotyu_set_reserve_all(void);
@@ -157,6 +160,8 @@ extern u8 D_800260DC[];
 
 s32 try_attack_target_tile(ActorRecord *object_ptr, void *action_context, SpriteFrameState *target_ptr, ActorRecord *actor_ptr);
 s32 update_spinning_actor_fall(ActorRecord *animation, ObjectPosition *position, SpriteFrameState *tile, ActorRecord *object);
+
+void no_op_hook_third(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
 
 s32 get_action_slot_range(ActorRecord *actor, s32 entry_index);
 

@@ -191,6 +191,5 @@ void emit_particle_then_wait_for_path_release(struct GradientLineParticleBody *e
 void D_800240C0(MotionCopyQuadBody *);
 void D_80024A08(DimmedCopyBody *, ObjectPosition *, SpriteFrameState *);
 s32 D_800D5AC0(u8 *, u16 *);
-extern u8 D_800E2450[];
 
 #endif

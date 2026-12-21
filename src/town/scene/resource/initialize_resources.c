@@ -22,8 +22,8 @@ void initialize_resources(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3
     file_load_com(&town_scene_resource_descriptor);
     resource_data = town_map_kind_5_default_resource;
     file_load_com(resource_data);
-    find_or_load_runtime_resource_key(&D_80080F48);
-    find_or_load_runtime_resource_key(&D_80080F98);
+    find_or_load_runtime_resource_key(&town_init_runtime_resource_key_a);
+    find_or_load_runtime_resource_key(&town_init_runtime_resource_key_b);
     reserve_twch_load(6);
     reserve_twch_load(3);
     town_seq_reserve(0x27, 0x200);

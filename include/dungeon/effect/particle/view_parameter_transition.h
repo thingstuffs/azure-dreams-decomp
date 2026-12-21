@@ -11,6 +11,7 @@
 
 /* The rotating child circles the target position captured at creation. */
 typedef struct RotatingFadeBody {
+    /* PAD: Bytes 0x04-0x09, 0x10-0x4B keep the body layout. No use after node clearing in source or traces. */
     s16 phase;
     u16 timer;
     u8 pad_04[6];

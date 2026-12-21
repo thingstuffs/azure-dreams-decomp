@@ -224,7 +224,7 @@ void create_scaling_impact_sprite(ObjectNodeHeader *scale_target, IntVector3 *so
     if (object != 0) {
         state = NODE_BODY(object);
         state->ticks_left = 0x27;
-        state->unk_2A = 0x27;
+        state->initial_ticks = 0x27;
         state->scale_target = scale_target;
         object->update_callback = scale_effect_by_phase;
         register_node(object, project_sprite_chain);
@@ -583,8 +583,8 @@ void project_visible_textured_quad(ImpactParticleWork *quad, ObjectPosition *pos
             (((u16)(packet->x3 + 0x20) < 0x181) &&
              ((u16)(packet->y3 + 0x20) < 0x121))) {
             render_state->flags &= 0x7FFF;
-            packet->clut = *(u16 *)&quad->face.pad08[2];
-            packet->tpage = *(u16 *)&quad->face.pad08[6];
+            __builtin_memcpy(&packet->clut, &quad->face.pad08[2], sizeof(packet->clut));
+            __builtin_memcpy(&packet->tpage, &quad->face.pad08[6], sizeof(packet->tpage));
             packet->u0 = quad->face.pad08[0];
             packet->u1 = quad->face.pad08[4];
             packet->u2 = quad->face.pad12[0];

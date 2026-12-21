@@ -25,7 +25,6 @@ extern u8 nearby_activation_actor_bounds[];
 extern s32 nearby_activation_interaction_script_pointer[];
 extern s32 snowball_target_sprite_sources[3];
 extern u8 nearby_activation_actor_sprite_sources[];
-extern u32 D_80024660[];
 extern u32 D_800246C0[];
 extern SpritePartCommand minigame_paired_indicator_sprite_source[1];
 extern u16 indicator_blink_flag_masks[8];

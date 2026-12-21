@@ -30,7 +30,7 @@ void *set_complementary_entry_bytes(SpritePartCommand *entry, s16 amount) {
 void *layout_three_display_elements(ActorRecord *actor, ItemMenuPart **elements, SpritePartCommand *content) {
     elements[0]->position->x = -0x38;
     elements[0]->position->y = 8;
-    elements[0]->handler = D_80077FBC;
+    elements[0]->handler = status_display_shared_sprite_commands;
     elements[1]->position->x = -0x38;
     elements[1]->position->y = 8;
     elements[1]->handler = content;

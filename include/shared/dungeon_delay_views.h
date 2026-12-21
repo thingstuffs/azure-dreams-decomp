@@ -18,6 +18,7 @@ typedef struct DelayedTargetEffect {
 /* Delayed-effect work at node +0x20, reserved by allocate_list_node.
  * brighten_accelerate_and_fade_effect advances its brightness, rising and fade phases. */
 typedef struct DelayParticle {
+    /* PAD: Bytes 0x04-0x47, 0x4E-0x4F keep the body layout. No use after node clearing in source or traces. */
     void * owner; /* owner work pointer; its +0x52 child-activity bit is set during updates */
     u8 pad_04[0x44];
     u16 timer; /* phase countdown in update ticks; reset to 16 before the rising phase */

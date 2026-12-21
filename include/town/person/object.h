@@ -227,23 +227,11 @@ extern s32 entity_countdown_entries[];
 
 void advance_counter_and_start_entity_countdown(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
-extern s32 D_800D1200[];
-extern s32 D_800D4FA0[];
-extern s32 D_800D54DC[];
-extern s32 D_800D5598[];
-extern u8 D_800D55E8[];
-extern u8 D_800D5618[];
-extern s32 D_800D6220[];
-extern s32 D_800D627C[];
-extern s32 D_800D6AA8[];
-extern s32 D_800D7284[];
 extern u8 common_object_sprite_sources[];
 
 extern u8 person_approach_state_address[];
 extern PersonDescriptor mia_descriptor;
 extern TownIndexedHandler mia_script_action_handlers[];
-extern PersonDescriptor D_800D55F0;
-extern TownIndexedHandler D_800D561C[];
 
 void create_object_given_position_preset(void *position);
 

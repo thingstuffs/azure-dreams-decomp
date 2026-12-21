@@ -38,7 +38,7 @@ s32 card_dev_run_slot_operation(s32 slot_index)
         counters = dev_card_remaining_8k_blocks;
         counter_dst = counters;
         counter_selector = card_selected_channel;
-        card_slot_header_cache[slot_index].fields.marker = 0;
+        card_slot_header_cache[slot_index].marker = 0;
         if (counter_selector != 0) {
             counter_dst++;
         }

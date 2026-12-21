@@ -21,7 +21,7 @@ extern TownShopHandle *scene_registered_event_handle;
 
 /* Functions defined in this translation unit. */
 s32 check_selected_entry_8(DungeonItemEntry *item);
-u8 *build_town_event_records(u8 *unused);
+DungeonItemEntry *build_town_event_records(DungeonItemEntry *unused);
 TownShopHandle *register_check_event_records(void);
 TownShopHandle *register_coordinate_event_records(void);
 s32 cache_event_handle_value_and_get_id(void);

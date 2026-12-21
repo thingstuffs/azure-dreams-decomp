@@ -368,7 +368,7 @@ void advance_actor_queued_path(ActorRecord *body, ObjectPosition *position, Spri
         } else {
             initialize_actor_direction_table(body, position, sprite, state);
         }
-        body->unk_8C.word = 0;
+        body->unk_8C.handler = 0;
         state->flags1C |= 0x40000000;
         if (g_dungeon_status.flags & 0x80) {
             body->action_timer = 0;
@@ -437,8 +437,8 @@ void advance_actor_traversable_heading(ActorRecord *body, ObjectPosition *contex
 
                     target_direction = (actor->approach_direction
                         + ((s32) ((u16)primary_actor_record->facing << 0x10) >> 0x19)) & 7;
-                    target_x = D_80082E80_initial.tile_x + (u16)dir_step_x[target_direction];
-                    target_y = D_80082E80_initial.tile_y + (u16)dir_step_y[target_direction];
+                    target_x = reference_tile_object_initial.tile_x + (u16)dir_step_x[target_direction];
+                    target_y = reference_tile_object_initial.tile_y + (u16)dir_step_y[target_direction];
                     if ((position->tile_x != (target_x & 0xFFFF))
                         || (position->tile_y != (target_y & 0xFFFF))) {
                         s32 distance_result;

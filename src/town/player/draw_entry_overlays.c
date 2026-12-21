@@ -92,7 +92,7 @@ s32 draw_entry_overlays(void) {
                 overlay_height_in_range = 1;
                 scratch_control = SPRITE_SCRATCH;
                 scratch_control->vertex_y_offset = 0;
-                project_sprite_commands(NULL, coord, D_800D04E0, (s16) (rotation + town_overlay_rotation_offset));
+                project_sprite_commands(NULL, coord, player_overlay_sprite_frame_state, (s16) (rotation + town_overlay_rotation_offset));
                 scratch_control = (void *)0;
                 scratch_control = SPRITE_SCRATCH;
                 scratch_control->vertex_y_offset = 0;

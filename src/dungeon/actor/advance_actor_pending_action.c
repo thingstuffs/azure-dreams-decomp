@@ -21,7 +21,7 @@ s32 advance_actor_pending_action(ActorRecord *actor_state, ObjectPosition *actio
     }
     actor_state->action_id = 5;
     actor_state->action_phase = 0;
-    actor_state->unk_8C.word = 0;
+    actor_state->unk_8C.handler = 0;
     actor_state->action_state_flags &= 0xFFF7;
     *(s16 *)&actor->mp_fraction = 0;
     g_dungeon_status.activity_counts.parts.pending_action_count++;

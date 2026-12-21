@@ -286,7 +286,7 @@ void update_arachne_turn_action(ActorRecord *entity, ObjectPosition *context, Sp
         if (sprite->frameTable == arachne_alt_direction_frames) {
             entity->action_id = 13;
             entity->action_phase = 1;
-            entity->unk_8C.word = 0;
+            entity->unk_8C.handler = 0;
             actor->flags1C &= ~0x40000;
             return;
         }
@@ -512,7 +512,7 @@ void advance_actor_path_script_step(ActorRecord *controller, ObjectPosition *con
         control_flags &= ~8;
         controller->action_state_flags = control_flags;
     }
-    controller->unk_8C.word = 0;
+    controller->unk_8C.handler = 0;
     state->flags1C |= 0x40000000;
     if (g_dungeon_status.flags & 0x80) {
         controller->action_timer = 0;
@@ -811,7 +811,7 @@ void begin_arachne_attack(ActorRecord *action_state, ObjectPosition *action_cont
         apply_camera_offset_and_select_target(NODE_HEADER(actor), action_context, 8, 0x300);
         if ((try_claim_dungeon_action_slot(actor) << 0x10) == 0) {
             action_state->action_id = 0x11;
-            action_state->unk_8C.run = 0;
+            action_state->unk_8C.handler = 0;
             action_state->action_phase = 0;
             sprite->frameTable = arachne_direction_frames;
             select_sprite_entry(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)
@@ -2537,12 +2537,12 @@ void wait_for_arachne_activity(ActorRecord *entity_data, ObjectPosition *unused_
     s32 kind = 0x17;
 
     other->movement_queue_state &= 0x7F;
-    entity->unk_8C.address = wait_for_arachne_activity;
+    entity->unk_8C.handler = wait_for_arachne_activity;
     entity->action_id = kind;
     entity->action_phase = 0;
     other->pending_turn_updates = 0;
     if (!(g_dungeon_status.flags & 0x2000) && ((has_pending_dungeon_activity(other) << 16) == 0)) {
-        entity->unk_8C.address = 0;
+        entity->unk_8C.handler = 0;
         entity->action_id = kind;
         entity->action_phase = 0;
         actor_action_reset_value = 0;
@@ -2674,7 +2674,7 @@ void advance_effect_sequence_and_restore_actor(ActorRecord *sequence, ObjectPosi
         }
         node->update_callback = fade_effect_to_neutral;
         register_node(effect_node, project_arachne_sprite_chain);
-        ((R12_80175470_S_80175470_0 *)sequence)->unk_A8 = node;
+        sequence->tail.scratch.arachne.effect = node;
         model_color = 0x00808080;
         node->position->x.v = position->x.v;
         node->position->y.v = position->y.v;
@@ -2698,7 +2698,7 @@ store_next_state:
         return;
 
     case 5:
-        node = (ObjectNodeHeader *)((R12_80175470_S_80175470_0 *)sequence)->unk_A8;
+        node = sequence->tail.scratch.arachne.effect;
         effect_sprite = node->sprite;
         if (effect_sprite->flags & 0xE000) {
             sequence->action_timer = 0x10;

@@ -13,6 +13,7 @@
 #include "dungeon/monster/weadog.h"
 
 #include "shared/gpu_packets.h"
+#include "dungeon/data.h"
 
 
 
@@ -48,7 +49,7 @@ void update_weadog_projectile_attack(ActorRecord *action_work, ObjectPosition *p
         if (((s16)timer < 0x14) && !(sprite->flags & 0x8000)) {
             return;
         }
-        animations = D_80174F18;
+        animations = weadog_projectile_attack_direction_frames;
         sprite->frameTable = animations;
         select_sprite_entry(sprite,
             animations[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
@@ -144,7 +145,7 @@ void update_weadog_projectile_attack(ActorRecord *action_work, ObjectPosition *p
     case 3:
         if (action_work->unk_A4.halves.low != 0x4D) {
             spend_actor_mp(actor, 0x2000);
-            action_work->unk_8C.address = weadog_action_resume_address;
+            action_work->unk_8C.handler = weadog_action_resume_address;
             g_dungeon_status.active_actor = 0;
             actor->action_flags &= 0x7FFF;
         }

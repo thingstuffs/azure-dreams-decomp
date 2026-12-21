@@ -1,3 +1,4 @@
+#include "dungeon/effect/projected_quad_scratch.h"
 #include "dungeon/effect/particle.h"
 #include "dungeon/effect/sprite/fading_entries.h"
 #include "shared/object_node_flags.h"
@@ -32,7 +33,7 @@ void project_and_queue_visible_shaded_quad(FadingSequenceChildBody *quad, Object
     GpuContext *render_context;
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     DR_MODE *mode;
-    POLY_G4 *packet;
+    ProjectedShadedQuad *packet;
     SpritePartTexture *texture;
     s32 depth;
     u16 draw_flags;
@@ -61,7 +62,7 @@ void project_and_queue_visible_shaded_quad(FadingSequenceChildBody *quad, Object
     SetTransMatrix(&scratch->composed_matrix);
     SetRotMatrix(&scratch->composed_matrix);
 
-    texture = (SpritePartTexture *)object->source;
+    texture = object->source;
     scratch->render_flags = object->flags;
 
     mode = g_game_work.draw_buffer->packetCursor;
@@ -92,20 +93,20 @@ void project_and_queue_visible_shaded_quad(FadingSequenceChildBody *quad, Object
 
     depth = RotAverage4(&scratch->vertices[0], &scratch->vertices[1],
                           &scratch->vertices[2], &scratch->vertices[3],
-                          (s32 *)&packet->x0, (s32 *)&packet->x1,
-                          (s32 *)&packet->x2, (s32 *)&packet->x3,
+                          &packet->xy0.word, &packet->xy1.word,
+                          &packet->xy2.word, &packet->xy3.word,
                           &scratch->depth_cue, &scratch->gte_flag) - depth_bias - 6;
     scratch->ot_index = depth;
 
     if ((u32)depth < 0x1E0) {
-        if ((((u16)(packet->x0 + 0x20) < 0x181) &&
-             ((u16)(packet->y0 + 0x20) < 0x121)) |
-            (((u16)(packet->x1 + 0x20) < 0x181) &&
-             ((u16)(packet->y1 + 0x20) < 0x121)) |
-            (((u16)(packet->x2 + 0x20) < 0x181) &&
-             ((u16)(packet->y2 + 0x20) < 0x121)) |
-            (((u16)(packet->x3 + 0x20) < 0x181) &&
-             ((u16)(packet->y3 + 0x20) < 0x121))) {
+        if ((((u16)(packet->xy0.parts.x + 0x20) < 0x181) &&
+             ((u16)(packet->xy0.parts.y + 0x20) < 0x121)) |
+            (((u16)(packet->xy1.parts.x + 0x20) < 0x181) &&
+             ((u16)(packet->xy1.parts.y + 0x20) < 0x121)) |
+            (((u16)(packet->xy2.parts.x + 0x20) < 0x181) &&
+             ((u16)(packet->xy2.parts.y + 0x20) < 0x121)) |
+            (((u16)(packet->xy3.parts.x + 0x20) < 0x181) &&
+             ((u16)(packet->xy3.parts.y + 0x20) < 0x121))) {
             object->flags &= 0x7FFF;
             tex_flags = texture->code;
             object->color.c.code = tex_flags;
@@ -115,16 +116,12 @@ void project_and_queue_visible_shaded_quad(FadingSequenceChildBody *quad, Object
                     (tex_flags | 2) : (tex_flags & 0xFD);
             }
 
-            /* BYTES: Each loaded vertex color is written together with its command or padding byte. Separate members generate four byte stores. */
-            *(u32 *)&packet->red0 = quad->colors[0].word;
-            /* BYTES: Each loaded vertex color is written together with its command or padding byte. Separate members generate four byte stores. */
-            *(u32 *)&packet->red1 = quad->colors[1].word;
-            /* BYTES: Each loaded vertex color is written together with its command or padding byte. Separate members generate four byte stores. */
-            *(u32 *)&packet->red2 = quad->colors[2].word;
-            /* BYTES: Each loaded vertex color is written together with its command or padding byte. Separate members generate four byte stores. */
-            *(u32 *)&packet->red3 = quad->colors[3].word;
+            packet->color0.word = quad->colors[0].word;
+            packet->color1.word = quad->colors[1].word;
+            packet->color2.word = quad->colors[2].word;
+            packet->color3.word = quad->colors[3].word;
             setlen(packet, 8);
-            packet->code = 0x3A;
+            packet->color0.c.code = 0x3A;
 
             packet->tag = (packet->tag & 0xFF000000) |
                 (scratch->ordering_table[scratch->ot_index] & 0x00FFFFFF);
@@ -184,7 +181,7 @@ s32 project_scaled_colored_point(RisingPointEffectBody *record, ObjectPosition *
     GpuContext **state_ptr;
     SpriteQuadScratch *scratch;
     GpuContext *render_state;
-    TILE_1 *packet;
+    ProjectedPointPacket *packet;
     DR_MODE *mode_packet;
     ObjectNodeHeader *node;
     u8 blue;
@@ -202,17 +199,16 @@ s32 project_scaled_colored_point(RisingPointEffectBody *record, ObjectPosition *
         scratch->position.vz = position->z.w.i;
         scratch->packet_cursor = packet + 1;
 
-        depth_index = RotTransPers(&scratch->position, (s32 *)&packet->x0, &scratch->depth_cue, &scratch->gte_flag);
+        depth_index = RotTransPers(&scratch->position, &packet->xy, &scratch->depth_cue, &scratch->gte_flag);
         scratch->sort_depth = depth_index;
         if (depth_index < 0x1E0U) {
-            /* BYTES: The tile color and command are written together. Separate members generate four byte stores. */
-            *(u32 *)&packet->r0 = record->color;
-            packet->r0 = (packet->r0 * record->scale) / record->scale_max;
-            packet->g0 = (packet->g0 * record->scale) / record->scale_max;
-            blue = (packet->b0 * record->scale) / record->scale_max;
+            packet->color.word = record->color;
+            packet->color.c.r = (packet->color.c.r * record->scale) / record->scale_max;
+            packet->color.c.g = (packet->color.c.g * record->scale) / record->scale_max;
+            blue = (packet->color.c.b * record->scale) / record->scale_max;
             setlen(packet, 2);
-            packet->code = 0x6A;
-            packet->b0 = blue;
+            packet->color.c.code = 0x6A;
+            packet->color.c.b = blue;
 
             setaddr(packet, getaddr(&scratch->ordering_table[scratch->sort_depth]));
             scratch->ordering_table[scratch->sort_depth] = (scratch->ordering_table[scratch->sort_depth] & 0xFF000000) | ((u32)packet & 0x00FFFFFF);
@@ -397,20 +393,21 @@ void fade_timed_quad_vertices(FadingSequenceChildBody *fade)
 /* Advance an effect's fade and mark it finished when its countdown expires. */
 void fade_and_spin_sprite_until_expired(void *effect, s32 unused, void *packet)
 {
+    FadingSequenceChildBody *fade = effect;
+    SpriteFrameState *sprite = packet;
     s32 intensity;
     s16 ticks_left;
 
-    ticks_left = *(u16 *)((u8 *)effect + 0x38) - 1;
-    intensity = ((s32)(ticks_left << 16) >> 9) /
-            *(s16 *)((u8 *)effect + 0x3A);
+    ticks_left = fade->ticks_left - 1;
+    intensity = ((s32)(ticks_left << 16) >> 9) / fade->duration;
     fading_quad_effect_updated = 1;
-    *(u16 *)((u8 *)effect + 0x38) = ticks_left;
-    *(s8 *)((u8 *)packet + 0x0E) = intensity;
-    *(s8 *)((u8 *)packet + 0x0D) = intensity;
-    *(s8 *)((u8 *)packet + 0x0C) = intensity;
-    *((u8 *)effect + 0x84) -= 1;
-    *(u16 *)((u8 *)packet + 0x1A) += *(u16 *)((u8 *)effect + 0x44);
-    if (*(s16 *)((u8 *)effect + 0x38) <= 0) {
+    fade->ticks_left = ticks_left;
+    sprite->color.c.b = intensity;
+    sprite->color.c.g = intensity;
+    sprite->color.c.r = intensity;
+    fade->sprite_source.offset_x--;
+    sprite->angle_z += fade->angle_step;
+    if (fade->ticks_left <= 0) {
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }

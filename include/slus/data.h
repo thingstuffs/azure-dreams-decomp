@@ -40,17 +40,17 @@ extern unsigned char menu_backdrop_link_indices[ 16 ];
 extern unsigned char selection_menu_link_indices[ 16 ];
 extern s32 audio_sequence_reset_state;
 extern int *spu_delay_register_pointer[ 4 ];
-extern u8 D_800809C4[ ];
+extern u8 message_window_sync_trace_format[ ];
 extern int global_cd_command_six_payload;
 extern char secondary_optional_resource_descriptor[ 16 ];
 extern int primary_optional_resource_descriptor[ 4 ];
 extern u8 map_change_optional_resource_descriptor;
 extern s32 D_800814A0_abs;
-extern s32 D_800814A0_load[ 3 ];
-extern s32 D_800814A0_loop;
-extern u32 D_800814A0_scalar;
-extern s32 D_800814A0_store;
-extern s32 D_800814A0_tail;
+extern s32 object_flag_block_load_alias[ 3 ];
+extern s32 object_flag_block_loop_alias;
+extern u32 object_flag_block_scalar_alias;
+extern s32 object_flag_block_store_alias;
+extern s32 object_flag_block_tail_alias;
 extern u16 frame_counter_halfword_alias[ ];
 /* Copied as one nine-byte lookup set by is_message_byte_in_lookup_set. */
 typedef struct MessageAdvanceBytes {

@@ -86,14 +86,14 @@ void advance_entity_along_stored_path(ActorRecord *body, ObjectPosition *motion,
     if (move_result == 3) {
         if (!(g_dungeon_status.flags & 0x80) && !(sprite->flags & 0x8000)) {
             initialize_actor_facing_sprite(body, motion, sprite, state);
-            body->unk_8C.word = 0;
+            body->unk_8C.handler = 0;
         } else {
             body->action_id = 0xF;
-            body->unk_8C.word = 0;
+            body->unk_8C.handler = 0;
         }
     } else {
         body->action_id = 0xF;
-        body->unk_8C.word = 0;
+        body->unk_8C.handler = 0;
     }
     state->flags1C |= 0x40000000;
     if (g_dungeon_status.flags & 0x80) {

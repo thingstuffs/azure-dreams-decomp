@@ -180,6 +180,7 @@ typedef struct BouncingItemBody {
 void update_effect_bounce_and_fade(BouncingItemBody *effect, ObjectPosition *motion, SpriteFrameState *visual);
 
 typedef struct ThrownItemBody {
+    /* PAD: Bytes 0x00-0x97, 0x9C-0x9F, 0xA2-0xA9 keep the body layout. No use after node clearing in source or traces. */
     u8 pad0[0x98];
     s32 item_descriptor;
     u8 pad9C[4];

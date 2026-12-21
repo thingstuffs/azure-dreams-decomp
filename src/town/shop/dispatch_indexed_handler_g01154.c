@@ -27,7 +27,7 @@ void dispatch_entry_change_handler(struct ObjectNodeHeader *node, s32 handler_in
 
 /* Update the active entry index and notify handlers when its index or ten-entry group changes. */
 void update_active_entry_and_notify_handlers(ItemMenuInputObject *state, s32 input) {
-    ObjectNodeHeader **nodes = (ObjectNodeHeader **)state;
+    ObjectNodeHeader **nodes = state->menus;
     s32 active_slot;
     s32 group_slot;
     s32 index_result;
@@ -57,7 +57,7 @@ void update_active_entry_and_notify_handlers(ItemMenuInputObject *state, s32 inp
 
 /* Decrement the selected entry value, update its quotient, and invoke entry callbacks. */
 void decrement_entry_and_notify_handlers(ItemMenuInputObject *state) {
-    ObjectNodeHeader **nodes = (ObjectNodeHeader **)state;
+    ObjectNodeHeader **nodes = state->menus;
     s32 selected_index;
     s32 refresh_index;
     s32 related_index;

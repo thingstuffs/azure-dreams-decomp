@@ -9,6 +9,7 @@
 
 #include "shared/gpu_packets.h"
 #include "shared/entity.h"
+#include "dungeon/data.h"
 
 struct SpriteFrameState;
 
@@ -27,10 +28,10 @@ void select_kind_display_entry(ActorRecord *owner, ObjectPosition *context, Spri
     case 13:
         if ((state->flags1C & ACTOR_ASLEEP) != 0 || state->mp == 0) {
             current_table = display->frameTable;
-            selected_table = D_8015DE54;
+            selected_table = troll_slot_c_form_13_dormant_direction_frames;
         } else {
             current_table = display->frameTable;
-            selected_table = D_8015DE24;
+            selected_table = troll_slot_c_form_13_idle_direction_frames;
         }
         if (current_table != selected_table) {
             display->frameTable = selected_table;
@@ -41,10 +42,10 @@ void select_kind_display_entry(ActorRecord *owner, ObjectPosition *context, Spri
     case 14:
         if ((state->flags1C & ACTOR_ASLEEP) != 0 || state->mp == 0) {
             current_table = display->frameTable;
-            selected_table = D_8015DE5C;
+            selected_table = troll_slot_c_form_14_dormant_direction_frames;
         } else {
             current_table = display->frameTable;
-            selected_table = D_8015DE2C;
+            selected_table = troll_slot_c_form_14_idle_direction_frames;
         }
         if (current_table != selected_table) {
             display->frameTable = selected_table;
@@ -79,22 +80,22 @@ void select_kind_display_entry(ActorRecord *owner, ObjectPosition *context, Spri
 
     switch (state->carried_item.subtype) {
     case 13:
-        if (display->frameTable != D_8015DE54 ||
+        if (display->frameTable != troll_slot_c_form_13_dormant_direction_frames ||
             (state->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) != 0) {
             return;
         }
-        display->frameTable = D_8015DDC4;
+        display->frameTable = troll_slot_c_form_13_wake_direction_frames;
         direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9;
-        select_sprite_entry(display, D_8015DDC4[direction_index & 7], 0);
+        select_sprite_entry(display, troll_slot_c_form_13_wake_direction_frames[direction_index & 7], 0);
         return;
     case 14:
-        if (display->frameTable != D_8015DE5C ||
+        if (display->frameTable != troll_slot_c_form_14_dormant_direction_frames ||
             (state->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) != 0) {
             return;
         }
-        display->frameTable = D_8015DDCC;
+        display->frameTable = troll_slot_c_form_14_wake_direction_frames;
         direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9;
-        select_sprite_entry(display, D_8015DDCC[direction_index & 7], 0);
+        select_sprite_entry(display, troll_slot_c_form_14_wake_direction_frames[direction_index & 7], 0);
         return;
     case 15:
         if (display->frameTable != troll_slot_c_ranged_form_dormant_direction_frames ||

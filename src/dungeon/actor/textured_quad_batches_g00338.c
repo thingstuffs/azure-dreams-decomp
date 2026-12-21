@@ -1,3 +1,4 @@
+#include "shared/sprite_part_command.h"
 #include "shared/gpu_packets.h"
 #include "sdk/libgpu_packets.h"
 #include "shared/entity.h"
@@ -163,7 +164,7 @@ s32 transform_linked_quad_batches(struct QuadBatch *initial_batch, ObjectPositio
 
             if ((primitive->code & 0xFC) == 0x2C) {
                 packet = submit_textured_quad((u32 *)scratch->unk_C0, params,
-                                              (TexturedCommand **)&primitive, packet);
+                                              (SpritePartTexture **)&primitive, packet);
                 multiply_rgb_tint_saturated(&packet[-1].r0, (SpriteColor *)tint);
                 if (primitive != 0) {
                     continue;
@@ -202,15 +203,15 @@ s32 transform_linked_quad_batches(struct QuadBatch *initial_batch, ObjectPositio
 
 /* Fill and submit a textured quad, then advance the primitive and texture cursors. */
 void *submit_textured_quad(u32 *ordering_bucket, SpriteFrameState *draw_settings,
-                           TexturedCommand **texture_cursor, POLY_FT4 *packet) {
+                           SpritePartTexture **texture_cursor, POLY_FT4 *packet) {
     u32 *submit_context;
     u32 texture_page;
     s8 u_end;
     s8 v_end;
     u8 u_start;
     u8 v_start;
-    const TexturedCommand *bounds;
-    TexturedCommand *texture_entry;
+    const SpritePartTexture *bounds;
+    SpritePartTexture *texture_entry;
     u16 page_override;
 
     /* BYTES: Copy the color word before setting the packet command. */

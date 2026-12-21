@@ -4,5 +4,5 @@
 #include "town/scene/flags.h"
 
 void set_current_entry_flag(void) {
-    ((TownEntryStatus *)town_scene_root->event_data)[town_scene_root->entry_index].state = 1;
+    town_scene_root->event_data[town_scene_root->entry_index].state = 1;
 }

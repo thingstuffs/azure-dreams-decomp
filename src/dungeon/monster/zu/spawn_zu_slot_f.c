@@ -81,7 +81,7 @@ void *spawn_zu_slot_f(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
         initialize_actor_sprite_and_animation(obj, part_a, part_b, spawn_flags);
         actor->action_id = 0xFF;
         actor->route_room = -1;
-        actor->unk_8C.address = update_zu_behavior;
+        actor->unk_8C.handler = update_zu_behavior;
         work->flags1C |= 0x40000;
         actor->unk_A0.parts.low = 0;
         actor->height_offset.parts.high = -0x30;

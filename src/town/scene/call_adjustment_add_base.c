@@ -14,7 +14,7 @@ s32 call_adjustment_and_add_base(void) {
 
     func_80003BCC(0x20C);
     base_value = overlay_work_state.unk_00;
-    adjustment = D_00004148[0];
+    adjustment = scene_work_state_fixed_offset_b[0];
     result = base_value + adjustment;
     return result;
 }

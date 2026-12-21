@@ -18,7 +18,6 @@ extern u8 *position_interaction_direction_frames[];
 extern u8 *input_object_direction_frames[];
 extern u8 *target_countdown_direction_frames[];
 extern u8 *reset_countdown_direction_frames[];
-extern u8 *D_800D01A0[];
 extern u8 *target_action_direction_frames[];
 
 extern u8 *D_800D00C0[];

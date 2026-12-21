@@ -56,7 +56,7 @@ void update_creature_animation_action(ActorRecord *actor, ObjectPosition *contex
         if ((sprite->frameTable) == garuda_frame_set_2) {
             actor->action_id = 0xD;
             actor->action_phase = 1;
-            actor->unk_8C.word = 0;
+            actor->unk_8C.handler = 0;
             creature->flags1C = (creature->flags1C & (0xFFFBFFFF));
             return;
         }
@@ -154,7 +154,7 @@ void update_creature_animation_action(ActorRecord *actor, ObjectPosition *contex
         case 8:
         {
             ActorRecord *target = probe_directional_neighbor(creature, sprite->tile_x, sprite->tile_y, creature->facing);
-            ((GarudaPartnerLinkView *)actor)->partner = target;
+            actor->tail.scratch.garuda.partner = target;
             if (target == 0) {
                 choose_block_move_slot_a(actor, context, sprite, creature);
                 return;
@@ -163,7 +163,7 @@ void update_creature_animation_action(ActorRecord *actor, ObjectPosition *contex
                 choose_block_move_slot_a(actor, context, sprite, creature);
                 return;
             }
-            if (((GarudaPartnerLinkView *)actor)->partner->species < 0x33) {
+            if (actor->tail.scratch.garuda.partner->species < 0x33) {
                 begin_garuda_walk(actor, context, sprite, creature);
                 return;
             }

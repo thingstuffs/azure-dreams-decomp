@@ -47,7 +47,7 @@ extern u8 D_800789B8[9];
 extern s32 inventory_shared_entry_value;
 extern u8 item_window_chain_indices[13];
 
-extern u8 D_80078C10[9];
+extern u8 item_window_part_0_widget_resource[9];
 extern u8 item_window_row_widget_resource[9];
 extern u8 item_window_editor_command_labels[9];
 extern void *func_8004DC14(void *, s32);

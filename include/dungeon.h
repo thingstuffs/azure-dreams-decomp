@@ -9,7 +9,6 @@ struct ActorRecord;
 
 struct ActionState;
 struct ActorMotion;
-struct PairAction;
 struct S_800C9F34_3;
 
 /* func_8009A590.c */
@@ -38,7 +37,7 @@ void initialize_nine_entry_links(struct MenuTableSetup *setup, s32 enable_flag);
 #include "dungeon/actor/timed_visual_slot_f.h"
 
 /* func_8100E664.c */
-void restore_bank_actor_callback(struct PairAction *actor, ObjectPosition *motion, SpriteFrameState *sprite, struct ActorRecord *entity);
+void restore_bank_actor_callback(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
 
 /* func_8127E460.c */
 void reset_and_release_beldo_effect_slots_variant(void);

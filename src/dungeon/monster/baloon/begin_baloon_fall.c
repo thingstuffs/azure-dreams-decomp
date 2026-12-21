@@ -14,7 +14,7 @@ void begin_baloon_fall(ActorRecord *body, ObjectPosition *motion, SpriteFrameSta
     if (!(g_dungeon_status.flags & 0x2000) && ((try_claim_dungeon_action_slot(actor) << 0x10) == 0)) {
         apply_camera_offset_and_select_target(NODE_HEADER(actor), motion, 8, 0x300);
         if ((try_claim_dungeon_action_slot(actor) << 0x10) == 0) {
-            body->unk_8C.word = 0;
+            body->unk_8C.handler = 0;
             body->action_id = 0x18;
             body->action_phase = 0;
             body->action_timer = 0;

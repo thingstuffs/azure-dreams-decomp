@@ -2,7 +2,7 @@
 #include "engine/entity.h"
 #include "slus/data.h"
 
-/* Build a cumulative cubic table with a quadratic correction after index 20, then store a fixed constant. */
+/* Build the cumulative cubic experience table with a quadratic correction after index 20. */
 void build_cubic_cumulative_table(void)
 {
     s32 fixed_value;
@@ -21,6 +21,7 @@ void build_cubic_cumulative_table(void)
         }
     }
 
+    /* The constant follows entity_level_thresholds at the position of entry 100. */
     fixed_value = 0xFA56EA00;
     entity_cubic_table_constant[0] = fixed_value;
 }

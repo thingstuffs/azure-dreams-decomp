@@ -9,7 +9,7 @@ typedef struct GrowingTargetBurstBody {
     struct GrowingTargetSpellBody *parent_effect;
     u8 pad4[0x44];
     u16 timer;
-    s16 unk4A;
+    s16 scale_reset_state;
     u16 state;
 } GrowingTargetBurstBody;
 

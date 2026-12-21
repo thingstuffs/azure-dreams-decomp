@@ -108,7 +108,7 @@ void draw_nearby_map_markers(void *ordering_table, InactiveTypeTwelveObjectBody 
                         kind.value = 1;
                     }
                 } else if ((entryType.value = entry->species) != MONSTER_STEALTH ||
-                           ((s16 *)&entry->unk_A4.value)[1] == 0 ||
+                           (entry->unk_A4.value >> 16) == 0 ||
                            (dungeon_floor_flags & FLOOR_MONSTERS_VISIBLE)) {
                     kind.value = 1;
                 }

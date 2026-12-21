@@ -34,7 +34,7 @@ void spawn_offset_seed_effect(ObjectPosition *seed) {
         flags = sprite->flags;
         sprite->frame_entry = offset_seed_effect_frames;
         sprite->flags = flags | 0xD;
-        global_word = D_802843EC[0];
+        global_word = offset_seed_effect_frames_source_alias[0];
         page |= 0x80F0;
         sprite->frame_index = 0;
         sprite->frame_ticks = 0;

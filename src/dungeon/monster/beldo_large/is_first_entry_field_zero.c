@@ -6,7 +6,7 @@
 
 /* Return whether the actor script is inactive. */
 s32 is_first_entry_field_zero(void) {
-    BeldoScriptControl *control = NODE_BODY(beldo_actor_nodes);
+    ActorRecord *control = NODE_BODY(beldo_actor_nodes);
 
-    return control->script_active == 0;
+    return control->tail.scratch.beldo_large.script_active == 0;
 }

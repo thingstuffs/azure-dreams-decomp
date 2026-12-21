@@ -22,6 +22,7 @@ void initialize_building_region_resources(void) {
     reset_script_rect_list();
     append_scaled_rect_to_script_list(0x3FU, 0U, 0x10U, 0x10U, &default_building_region_rectangle);
     slot_counter = 0;
+    /* BYTES: Indexing GameState.building_slots directly changes the size of the resource loop. */
     state_base = (void *)0x80010000;
     resources = town_building_records;
     do {

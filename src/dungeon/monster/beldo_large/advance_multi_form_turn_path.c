@@ -33,7 +33,7 @@ void advance_multi_form_turn_path(ActorRecord *actor, ObjectPosition *unused, Sp
         return;
     }
 
-    behavior = actor->tail.scratch.beldo_large.action.parts.mode;
+    behavior = actor->tail.scratch.beldo_large.pose;
     switch (behavior) {
     case 0:
         if (sprite->frameTable != beldo_large_frame_set_10) {
@@ -86,14 +86,14 @@ void advance_multi_form_turn_path(ActorRecord *actor, ObjectPosition *unused, Sp
         movement->path_x[movement->unk_8A];
     sprite->tile_y =
         movement->path_y[movement->unk_8A];
-    (*(u16 *)&movement->unk_8A)++;
+    movement->unk_8A++;
 
     cycle_map_cell_flags(sprite->tile_x, sprite->tile_y,
                   (movement->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
 
     movement->facing = direction;
     actor->action_id = 0xF;
-    actor->unk_8C.word = 0;
+    actor->unk_8C.handler = 0;
     (movement->flags1C) |= ACTOR_REFRESH_GROUND;
 
     if (g_dungeon_status.flags & 0x80) {

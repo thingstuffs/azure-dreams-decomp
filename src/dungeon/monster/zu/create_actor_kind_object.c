@@ -84,7 +84,7 @@ void *create_actor_kind_object(s16 flags, s16 field24_input, s16 field25_input, 
         initialize_actor_sprite_and_animation(((obj)), part_a, part_b, flags);
         actor->action_id = 0xFF;
         actor->route_room = -1;
-        actor->unk_8C.address = update_zu_behavior;
+        actor->unk_8C.handler = update_zu_behavior;
         work->flags1C |= 0x40000;
         actor->unk_A0.parts.low = 0;
         actor->height_offset.parts.high = -0x30;

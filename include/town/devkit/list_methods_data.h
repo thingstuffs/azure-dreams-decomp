@@ -22,7 +22,6 @@ extern u8 devkit_report_mode_label[];
 extern u8 devkit_rekey_assert_format[16];
 extern u8 devkit_rekey_assert_filename[16];
 extern u8 D_807009B8[];
-extern s32 D_807009E4[];
 extern TownSceneListRow *devkit_grid_scene_row_tables[];
 extern s32 devkit_grid_list_busy_flag;
 extern u8 devkit_grid_assert_format[];

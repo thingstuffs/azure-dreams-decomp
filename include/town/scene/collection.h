@@ -147,12 +147,12 @@ void create_object_pair_word(TownCollectionLineUpdate callback, const Collection
                              const s32 *colors, TownCollectionSequence *owner);
 
 extern char collection_round_score_texts[][2];
-extern u32 D_80012BC8[4];
+extern u32 scene_value_total_base_alias[4];
 extern u8 D_802483B8[];
 extern u8 betting_result_sprite_animation[];
-extern u8 D_80290290[];
-extern u8 D_80290298[];
-extern u8 D_802902A8[];
+extern u8 betting_launch_sprite_animation[];
+extern u8 betting_bounce_sprite_animation_a[];
+extern u8 betting_bounce_sprite_animation_b[];
 extern s32 D_802BC5C8[3];
 extern void *betting_game_score_sprite_sources_end[];
 extern s16 slot_machine_payout_multipliers[];

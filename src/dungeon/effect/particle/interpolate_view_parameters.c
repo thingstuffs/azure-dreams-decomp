@@ -298,7 +298,7 @@ void update_attached_effect_motion(AttachedProjectileSpellBody *state, ObjectPos
 {
     u16 old_timer;
     s16 timer_2;
-    s16 delta[3];
+    SVECTOR delta;
     s32 mode;
     u16 angle;
     u16 frame_count;
@@ -342,7 +342,7 @@ void update_attached_effect_motion(AttachedProjectileSpellBody *state, ObjectPos
 
             owner_part = owner_node->sprite;
 
-            if ((get_sprite_attachment_vector(owner_part->source, owner_part, delta, 0) != 0) ||
+            if ((get_sprite_attachment_vector(owner_part->source, owner_part, &delta, 0) != 0) ||
                 (owner_node->sprite->flags & 0x8000)) {
                 output_pos->x.w.i = owner_pos->x.w.i;
                 output_pos->y.w.i = owner_pos->y.w.i;
@@ -350,10 +350,10 @@ void update_attached_effect_motion(AttachedProjectileSpellBody *state, ObjectPos
                 output_pos->z.w.i = position_z;
 
                 if (!(owner_node->sprite->flags & 0x8000)) {
-                    output_pos->x.w.i += (u16)delta[0];
-                    output_pos->y.w.i += (u16)delta[1];
+                    output_pos->x.w.i += (u16)delta.vx;
+                    output_pos->y.w.i += (u16)delta.vy;
                     final_z = output_pos->z.w.i;
-                    delta_z = (u16)delta[2];
+                    delta_z = (u16)delta.vz;
                     final_z += delta_z;
                     output_pos->z.w.i = final_z;
                 } else {

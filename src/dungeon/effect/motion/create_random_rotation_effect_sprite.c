@@ -9,6 +9,7 @@
 #include "dungeon/effect/spell_effect.h"
 #include "slus.h"
 #include "engine/node/registration.h"
+#include "dungeon/data.h"
 
 
 /* Creates an object with the given owner, position, and a randomized rotation. */
@@ -32,7 +33,7 @@ void *create_random_rotation_effect_sprite(struct OrbitBurstSpell *owner, Object
         visual->color.c.b = 0x80;
         visual->color.c.g = 0x80;
         visual->color.c.r = 0x80;
-        select_record_entry_and_value(visual, D_800DE8E8, 0);
+        select_record_entry_and_value(visual, orbit_burst_effect_sprite_entries, 0);
         visual->scale_y = 0x1000;
         visual->scale_x = 0x1000;
         rounded_value = rand();

@@ -48,7 +48,7 @@ void update_beldo_turn_action(ActorRecord *obj, ObjectPosition *motion, SpriteFr
         if (part->frameTable == beldo_sleep_direction_frames) {
             obj->action_id = 13;
             obj->action_phase = 1;
-            obj->unk_8C.word = 0;
+            obj->unk_8C.handler = 0;
             state->flags1C &= ~0x40000;
             return;
         }

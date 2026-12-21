@@ -23,7 +23,7 @@ typedef struct SpiralingSpriteEffectBody {
     u8 pad1C[0x2C];
     s16 ticks;
     u8 pad4A[2];
-    s16 unk_4C;
+    s16 initial_state;
 } SpiralingSpriteEffectBody;
 
 /* Advances effect motion and sprite appearance, marking completion after 32 ticks. */

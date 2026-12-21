@@ -39,28 +39,23 @@ typedef struct TownResourceLinks {
     /* 0x70 */ struct GameWork *game_work; /* 0x80083160 = g_game_work; the blit reads its map grid */
 } TownResourceLinks;
 
-/* Root +40 has indexed eight-byte views as well as these fixed fields.
- * No extent for that indexed region is asserted here. */
-/* Event cursor within the town root progress state, updated by scene event callbacks.
- * The seven-entry event selector wraps eventIndex; the adjacent counter controls countdown dispatch. */
-typedef struct TownEventCursor {
-    /* 0x00 */ unsigned char pad_00[6];
-    /* 0x06 */ unsigned char eventIndex; /* event table index, incremented modulo 7 */
-    /* 0x07 */ unsigned char counter; /* scene countdown byte; decremented and dispatched when it reaches zero */
-} TownEventCursor;
+/* The scene root points to eight-byte progress entries. Some scenes use
+ * the first word for a choice or total. Others use individual bytes
+ * (TownEntryStatus) or install a callback there. Entry 34 has the
+ * active flag at the same offset as an indexed state byte. */
+typedef struct TownProgressEntry {
+    int value;
+    unsigned char state;
+    unsigned char pad_05;
+    unsigned char event_index; /* selector modulo seven at entry 13 */
+    unsigned char event_countdown;
+} TownProgressEntry;
 
-/* Town event/progress context reached through the scene root at +0x40.
- * Event callbacks update its embedded cursor; the remaining fields have callback-specific uses. */
-typedef struct TownProgressState {
-    /* 0x000 */ unsigned char pad_000[0x68];
-    /* 0x068 */ TownEventCursor eventCursor; /* seven-entry event selector and countdown byte */
-    /* 0x070 */ unsigned char pad_070[0x40];
-    /* 0x0B0 */ int unk_B0;
-    /* 0x0B4 */ unsigned char pad_0B4[0x5C];
-    /* 0x110 */ int running_total;
-    /* 0x114 */ signed char active_flag;
-    /* 0x115 */ unsigned char pad_115[3];
-} TownProgressState;
+enum {
+    TOWN_EVENT_CURSOR_ENTRY = 13,
+    TOWN_PROGRESS_CHOICE_ENTRY = 22,
+    TOWN_PROGRESS_TOTAL_ENTRY = 34
+};
 
 /* Exact access views shared across registered binary consumers. */
 /* Town resource group selector at +0xA, separate from signed motion height. */

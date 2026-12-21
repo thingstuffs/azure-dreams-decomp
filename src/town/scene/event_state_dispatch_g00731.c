@@ -46,30 +46,30 @@ void reset_town_event_state(void) {
 void advance_town_events_and_dispatch_entry(void)
 {
     TownEntry *event_entry;
-    TownEventCursor *event_state;
+    TownProgressEntry *event_state;
     s32 checked_count;
 
-    event_state = &town_scene_root->event_data->eventCursor;
-    event_state->eventIndex += 1;
-    event_state->eventIndex %= 7;
+    event_state = &town_scene_root->event_data[TOWN_EVENT_CURSOR_ENTRY];
+    event_state->event_index += 1;
+    event_state->event_index %= 7;
     reset_town_event_state();
 
     if (are_pool_events_clear() != 0) {
         checked_count = 0;
         do {
-            if ((get_script_flag_mask(pool_event_dispatch_rules[event_state->eventIndex].check) == 0) !=
-                (pool_event_dispatch_rules[event_state->eventIndex].enabled != 0)) {
-                event_entry = &pool_event_dispatch_rules[event_state->eventIndex];
+            if ((get_script_flag_mask(pool_event_dispatch_rules[event_state->event_index].check) == 0) !=
+                (pool_event_dispatch_rules[event_state->event_index].enabled != 0)) {
+                event_entry = &pool_event_dispatch_rules[event_state->event_index];
                 set_script_flag_bit(event_entry->event);
                 break;
             }
 
-            event_state->eventIndex += 1;
-            event_state->eventIndex %= 7;
+            event_state->event_index += 1;
+            event_state->event_index %= 7;
             checked_count += 1;
         } while (checked_count < 7);
 
-        if (event_state->eventIndex != 5) {
+        if (event_state->event_index != 5) {
             set_script_flag_bit(F_sbs13_pad21);
         }
         set_script_flag_bit(F_sbs13_pad13);

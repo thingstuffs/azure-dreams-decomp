@@ -77,7 +77,7 @@ void advance_hikewne_attack_animation(ActorRecord *action_data, ObjectPosition *
             return;
         }
         spend_actor_mp(actor, 0x100);
-        action->unk_8C.address = update_hikewne_actor_behavior;
+        action->unk_8C.handler = update_hikewne_actor_behavior;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
         actor->action_flags &= 0x7FFF;

@@ -265,7 +265,7 @@ s32 choose_usable_ability_or_attack(ActorRecord *actor, ActorRecord *target, u16
             if (ability->range < distance) {
                 continue;
             }
-            score = get_element_advantage(ability->element_flags, *(u16 *)&actor->flags14);
+            score = get_element_advantage(ability->element_flags, (u16)actor->flags14);
             if ((s16)score <= best_score) {
                 continue;
             }

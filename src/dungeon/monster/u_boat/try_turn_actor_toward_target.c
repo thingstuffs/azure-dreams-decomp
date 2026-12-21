@@ -58,7 +58,7 @@ s32 try_turn_actor_toward_target(ActorRecord *action_state, ObjectPosition *acti
         action_state->action_phase = 0;
         if (action_state->tail.scratch.u_boat.aura_active == 0) {
             action_state->action_id = 0x11;
-            action_state->unk_8C.word = 0;
+            action_state->unk_8C.handler = 0;
             actor->accuracy = 0x7C;
             actor->attack_bonus = 0;
             action_state->action_state_flags =

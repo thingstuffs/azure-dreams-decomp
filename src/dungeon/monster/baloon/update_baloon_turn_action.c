@@ -60,7 +60,7 @@ void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position, Spri
         if (sprite->frameTable == baloon_frame_set_1) {
             body->action_id = 0xD;
             body->action_phase = 1;
-            body->unk_8C.word = 0;
+            body->unk_8C.handler = 0;
             move_data->flags1C &= 0xFFFBFFFF;
             return;
         }

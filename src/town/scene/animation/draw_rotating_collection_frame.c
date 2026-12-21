@@ -16,7 +16,7 @@ void draw_rotating_collection_frame(TownCollectionSequence *object)
 
     color[0] = 0x00808080;
     color[1] = 0x00FFFFFF;
-    for (index = 3, origin = D_80132AEA; index >= 0; index--) {
+    for (index = 3, origin = town_motion_state_integer_position_alias; index >= 0; index--) {
         s32 angle_offset = index << 10;
         s32 x;
         s32 y;
@@ -27,7 +27,7 @@ void draw_rotating_collection_frame(TownCollectionSequence *object)
         corner[index].y = (y = (y >> 6) + origin[2]);
         corner[index].z = origin[4] - 0xA0;
     }
-    origin_2 = D_80132AEA;
+    origin_2 = town_motion_state_integer_position_alias;
     center.x = origin_2[0];
     center.y = origin_2[2];
     center.z = origin_2[4] - 0x60;

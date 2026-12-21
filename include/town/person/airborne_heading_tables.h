@@ -3,8 +3,5 @@
 
 #include "common.h"
 
-extern s32 D_800D6290[];
-extern s32 D_800D6ABC;
-extern s32 D_800D6AD0;
 
 #endif

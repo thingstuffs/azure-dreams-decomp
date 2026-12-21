@@ -33,7 +33,7 @@ void update_growing_colliding_effect(GrowingCollidingEffectBody *effect, ObjectP
             position->z.w.i) << 0x10) != 0) {
             position->x.v -= effect->velocity_x;
             effect->velocity_x = 0;
-            effect->unk_6C = 0;
+            effect->acceleration_x = 0;
         }
         position->y.v += effect->velocity_y;
         velocity_y = effect->velocity_y;
@@ -42,7 +42,7 @@ void update_growing_colliding_effect(GrowingCollidingEffectBody *effect, ObjectP
             position->z.w.i) << 0x10) != 0) {
             position->y.v -= effect->velocity_y;
             effect->velocity_y = 0;
-            effect->unk_70 = 0;
+            effect->acceleration_y = 0;
         }
         position->z.v += effect->velocity_z;
         effect->velocity_z += effect->acceleration_z;

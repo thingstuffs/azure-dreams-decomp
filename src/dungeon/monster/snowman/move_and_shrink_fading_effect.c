@@ -529,7 +529,7 @@ void update_snowman_behavior(ActorRecord *actor_arg, ObjectPosition *context_arg
         if (sprite_arg->frameTable == snowman_alt_direction_frames) {
             actor_arg->action_id = 0xD;
             actor_arg->action_phase = 1;
-            actor_arg->unk_8C.word = 0;
+            actor_arg->unk_8C.handler = 0;
             entity_arg->flags1C &= 0xFFFBFFFF;
             return;
         }
@@ -751,14 +751,14 @@ void advance_snowman_stored_path(ActorRecord *body, ObjectPosition *motion, Spri
     if (move_result == 3) {
         if (!(g_dungeon_status.flags & 0x80) && !(sprite->flags & 0x8000)) {
             begin_snowman_step_animation(body, motion, sprite, state);
-            body->unk_8C.word = 0;
+            body->unk_8C.handler = 0;
         } else {
             body->action_id = 0xF;
-            body->unk_8C.word = 0;
+            body->unk_8C.handler = 0;
         }
     } else {
         body->action_id = 0xF;
-        body->unk_8C.word = 0;
+        body->unk_8C.handler = 0;
     }
     state->flags1C |= 0x40000000;
     if (g_dungeon_status.flags & 0x80) {
@@ -1057,7 +1057,7 @@ void begin_snowman_attack(ActorRecord *action_state, ObjectPosition *action_cont
         apply_camera_offset_and_select_target(NODE_HEADER(actor), action_context, 8, 0x300);
         if ((try_claim_dungeon_action_slot(actor) << 0x10) == 0) {
             action_state->action_id = 0x11;
-            action_state->unk_8C.word = 0;
+            action_state->unk_8C.handler = 0;
             action_state->action_phase = 0;
             sprite->frameTable = snowman_direction_frames;
             select_sprite_entry(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)
@@ -1912,7 +1912,7 @@ void advance_snowman_mp_action(ActorRecord *actor_in, ObjectPosition *position, 
     }
 
     g_dungeon_status.activity_counts.parts.pending_action_count--;
-    actor_in->unk_8C.address = &update_snowman_behavior;
+    actor_in->unk_8C.handler = update_snowman_behavior;
 
     return;
     default:
@@ -2069,7 +2069,7 @@ void begin_snowman_action_and_spend_turn(ActorRecord *action_state, ObjectPositi
         apply_camera_offset_and_select_target(NODE_HEADER(actor), effect_arg, 8, 0x300);
         if ((try_claim_dungeon_action_slot(actor) << 0x10) == 0) {
             action_state->action_id = 0x17;
-            action_state->unk_8C.word = 0;
+            action_state->unk_8C.handler = 0;
             action_state->action_phase = 0;
             anim_state->frameTable = (snowman_attack_direction_frames);
             select_sprite_entry(anim_state,
@@ -2431,7 +2431,7 @@ void wait_for_snowman_action_slot(ActorRecord *entity_data, ObjectPosition *moti
     entity->action_phase = 0;
     other_entity->pending_turn_updates = 0;
     if (!(g_dungeon_status.flags & 0x2000) && ((has_pending_dungeon_activity(other_entity) << 16) == 0)) {
-        entity->unk_8C.address = 0;
+        entity->unk_8C.handler = 0;
         entity->action_id = kind;
         entity->action_phase = 0;
         actor_action_reset_value = 0;

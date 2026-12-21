@@ -40,8 +40,8 @@ void *lookup_event_data_with_overrides(TownObjectSet *entry, s32 unused,
         if (resolve_entry_flag(event_table, entry, 0xB) != 0) {
             return &nico_house_sero_repeat_response[0];
         }
-        ((TownEntryStatus *)town_scene_root->event_data)[town_scene_root->entry_index].state++;
-        if (((TownEntryStatus *)town_scene_root->event_data)[town_scene_root->entry_index].state >= 5U) {
+        town_scene_root->event_data[town_scene_root->entry_index].state++;
+        if (town_scene_root->event_data[town_scene_root->entry_index].state >= 5U) {
             set_script_flag_bit(F_s34_sero_quickstart);
         }
         return event_data;

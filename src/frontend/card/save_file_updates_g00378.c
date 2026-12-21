@@ -34,12 +34,12 @@ s32 card_boot_write_save_via_temporary_path(s32 slot, CardSaveImage *save) {
     card_boot_build_slot_path(temporary_name, 5);
     slot_table = card_save_slot_metadata;
     slot_entry = &slot_table[slot];
-    if (slot_entry->words[0] != 0) {
+    if (slot_entry->marker != 0) {
         rename(slot_name, temporary_name);
     }
     save->checksum = 0;
     card_boot_store_save_xor_checksum(save);
-    result = card_boot_write_file_units_128(temporary_name, save, 0xC0, 0, slot_entry->words[0]);
+    result = card_boot_write_file_units_128(temporary_name, save, 0xC0, 0, slot_entry->marker);
     if (result != 0) {
         card_boot_cache_save_header(slot, save);
         card_boot_refresh_directory_summary();
@@ -69,10 +69,10 @@ s32 card_boot_load_save_and_clear_marker(s32 entry_index, CardSaveImage *save, s
                 card_boot_store_save_xor_checksum(save);
                 entry_table = card_save_slot_metadata;
                 entry = &entry_table[entry_index];
-                entry->halfwords[4] = 0;
-                entry->words[1] = save->checksum;
-                card_boot_write_file_units_128(context, entry, 1, 4, entry->words[0]);
-                result = card_boot_write_file_units_128(context, save, 1, 0, entry->words[0]);
+                entry->load_marker = 0;
+                entry->checksum = save->checksum;
+                card_boot_write_file_units_128(context, entry, 1, 4, entry->marker);
+                result = card_boot_write_file_units_128(context, save, 1, 0, entry->marker);
                 save->data.fields.load_marker = saved_state;
             } else {
                 save->data.fields.load_marker = 0;

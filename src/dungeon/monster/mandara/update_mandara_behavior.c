@@ -78,7 +78,7 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entit
         if (sprite->frameTable == mandara_frame_set_1) {
             self_object->action_id = 0xD;
             self_object->action_phase = 1;
-            self_object->unk_8C.word = 0;
+            self_object->unk_8C.handler = 0;
             entity->flags1C &= ~0x40000;
             return;
         }

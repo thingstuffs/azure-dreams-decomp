@@ -109,7 +109,7 @@ void card_boot_refresh_slot_details(CardFileListPanel *object)
     register s32 state;
 
     entry_table = card_save_slot_metadata;
-    if (entry_table[object->selected_slot].words[0] != 0) {
+    if (entry_table[object->selected_slot].marker != 0) {
         card_boot_format_saved_slot_details(object);
         return;
     }

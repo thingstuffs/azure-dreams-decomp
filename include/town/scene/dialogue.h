@@ -5,6 +5,7 @@
 #include "common.h"
 
 struct TownObjectSet;
+struct DungeonItemEntry;
 
 /* advance_delayed_panel_line.c */
 struct SceneTileObject;
@@ -54,19 +55,16 @@ char *select_message_text_marking_pad08(s32 unused_0, s32 unused_1, s32 selector
 s32 process_entry_or_start_message(struct TownObjectSet *object, s32 entry_index);
 
 
-/* The command labels are three bytes followed by a zero terminator. */
+/* Packed shop subtype IDs end with a zero byte. */
 typedef struct DialogueTextWord {
     u8 characters[4];
 } DialogueTextWord;
 
 extern DialogueTextWord dialogue_packed_text_word;
 
-typedef struct {
-    u8 character;
-    u8 field1;
-    u8 field2;
-    u8 field3;
-} DialogueTextCell;
+/* The shop registration uses the same record array for each initializer. */
+struct DungeonItemEntry *copy_packed_text_to_entries(struct DungeonItemEntry *entries);
+struct DungeonItemEntry *copy_packed_text_to_entries_alt(struct DungeonItemEntry *entries);
 
 extern u8 D_80016300[];
 extern u8 D_800164EB[];

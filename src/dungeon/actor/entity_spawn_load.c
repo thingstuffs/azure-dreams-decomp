@@ -198,7 +198,7 @@ case 2:
         copy_entity_record(spawned, entity);
         spawned->flags14 &= ~0x4000;
 
-        tail_dst->unk_8C.word = base->unk_8C.word;
+        tail_dst->unk_8C.handler = base->unk_8C.handler;
         tail_dst->height_offset.value = base->height_offset.value;
         tail_dst->sprite_direction = base->sprite_direction;
         tail_dst->action_state_flags = base->action_state_flags;

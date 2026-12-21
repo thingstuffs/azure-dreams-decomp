@@ -101,6 +101,9 @@ void submit_position_record_copy(void);
 struct SpriteFrameState;
 void update_motion_and_brightness(void *object, ObjectPosition *motion, struct SpriteFrameState *visual);
 
+/* Script command for building on the scene lot. */
+void build_scene_land_building(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
+
 void shift_scene_position_left_down(void);
 
 extern s32 D_80017954;

@@ -45,8 +45,6 @@ extern u8 dungeon_picket_steal_failed_tail_message[];
 extern u8 dungeon_picket_steal_item_lead_message[];
 
 /* Item results filled by pick_up_adjacent_item and move_eligible_item. */
-extern DungeonItemEntry D_8015CFE4[];
-extern DungeonItemEntry D_80162FE4[];
 
 /* Picket places update_dragon_motion_and_facing at this entry. */
 void D_80170CC8(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *part);

@@ -7,6 +7,7 @@
 #include "shared/sprite_frame_state.h"
 
 typedef struct ActionSpriteEffectBody {
+    /* PAD: Bytes 0x00-0x17 keep the body layout. No use after node clearing in source or traces. */
     u8 pad_00[0x18];
     SpriteFrameState *source;
     ObjectPosition *linked_position;

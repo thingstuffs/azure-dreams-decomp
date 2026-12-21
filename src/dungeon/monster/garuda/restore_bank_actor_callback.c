@@ -9,32 +9,12 @@
 #include "dungeon/system.h"
 #include "dungeon/actor/state.h"
 
-typedef struct PairAction {
-    u8 pad_00[0x8C];
-    ActorActionHandler handler;
-    UFixed1616 heightOffset;
-    u8 pad_94[2];
-    s16 ticks;
-    u16 flags;
-    u8 pad_9A[1];
-    u8 phase;
-    u8 pad_9C[0xC];
-    void *partner;
-    s32 savedHandler;
-} PairAction;
 typedef struct AnimationFrame {
     u8 frame;
 } AnimationFrame;
 typedef struct DirectionStep {
     s16 step;
 } DirectionStep;
-typedef struct PartnerAction {
-    u8 pad_00[0x8C];
-    s32 handler;
-    UFixed1616 heightOffset;
-    u8 pad_94[4];
-    u16 flags;
-} PartnerAction;
 
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
@@ -47,7 +27,7 @@ typedef struct PartnerAction {
 #include "dungeon.h"
 
 /* Updates paired actor movement, tile placement, animations, and restored flags. */
-void restore_bank_actor_callback(PairAction *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
+void restore_bank_actor_callback(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
     ObjectPosition *partner_motion;
     s16 saved_x;
     s16 saved_y;
@@ -84,7 +64,7 @@ void restore_bank_actor_callback(PairAction *actor, ObjectPosition *motion, Spri
     u32 final_y;
     void *reset_entity;
     void *finish_entity;
-    u32 saved_handler;
+    ActorActionHandler saved_handler;
     ActorActionHandler next_handler;
     u32 active_count;
     u32 height_value;
@@ -104,7 +84,7 @@ void restore_bank_actor_callback(PairAction *actor, ObjectPosition *motion, Spri
     void *tile_x_ptr;
     SpriteFrameState *partner_sprite;
     ActorRecord *partner;
-    PartnerAction *partner_actor;
+    ActorRecord *partner_actor;
     s16 angle_or_duration;
     s32 return_step_offset;
     u32 restore_flags;
@@ -115,32 +95,32 @@ void restore_bank_actor_callback(PairAction *actor, ObjectPosition *motion, Spri
     u32 restore_x_2;
     u32 restore_y_2;
 
-    partner = actor->partner;
-    state = actor->phase;
-    partner_actor = (PartnerAction *) partner;
+    partner = actor->tail.scratch.garuda.partner;
+    state = actor->action_phase;
+    partner_actor = partner;
     partner_motion = NODE_HEADER(partner)->position;
     partner_sprite = NODE_HEADER(partner)->sprite;
     switch (state) {
     case 0:
-        actor->savedHandler = (s32) partner_actor->handler;
+        actor->tail.scratch.garuda.saved_handler = partner_actor->unk_8C.handler;
         if (partner->flags1C & 0x40000) {
-            actor->flags = (u16) (actor->flags | 0x1000);
+            actor->action_state_flags = (u16) (actor->action_state_flags | 0x1000);
         } else {
-            actor->flags = (u16) (actor->flags & 0xEFFF);
+            actor->action_state_flags = (u16) (actor->action_state_flags & 0xEFFF);
         }
-        if (partner_actor->flags & 8) {
-            actor->flags = (u16) (actor->flags | 0x4000);
+        if (partner_actor->action_state_flags & 8) {
+            actor->action_state_flags = (u16) (actor->action_state_flags | 0x4000);
         } else {
-            actor->flags = (u16) (actor->flags & 0xBFFF);
+            actor->action_state_flags = (u16) (actor->action_state_flags & 0xBFFF);
         }
-        if (partner_actor->flags & 4) {
-            actor->flags = (u16) (actor->flags | 0x2000);
-            partner_actor->handler = 0;
+        if (partner_actor->action_state_flags & 4) {
+            actor->action_state_flags = (u16) (actor->action_state_flags | 0x2000);
+            partner_actor->unk_8C.handler = 0;
             partner_flags = partner->flags1C;
             partner_sprite = NODE_HEADER(partner)->sprite;
         } else {
-            actor->flags = (u16) (actor->flags & 0xDFFF);
-            partner_actor->handler = 0;
+            actor->action_state_flags = (u16) (actor->action_state_flags & 0xDFFF);
+            partner_actor->unk_8C.handler = 0;
             partner_flags = partner->flags1C;
             partner_sprite = NODE_HEADER(partner)->sprite;
         }
@@ -166,21 +146,21 @@ void restore_bank_actor_callback(PairAction *actor, ObjectPosition *motion, Spri
         angle |= 0xFFFF;
         cleared_flags &= angle;
         entity->flags1C = cleared_flags;
-        actor_flags = (actor->flags);
+        actor_flags = (actor->action_state_flags);
         angle = (u16)entity->facing;
         actor_flags |= 0xC;
         angle >>= 9;
-        actor->flags = actor_flags;
+        actor->action_state_flags = actor_flags;
         sprite_grounded = sprite->flags;
         sprite_grounded &= 0x8000;
         direction = angle & 7;
         if (!sprite_grounded) {
-            actor->ticks = 0xC;
+            actor->action_timer = 0xC;
         } else if (!(partner_sprite->flags & 0x8000)) {
-            actor->ticks = 0xC;
+            actor->action_timer = 0xC;
         } else {
-            actor->ticks = 0;
-            actor->phase = 2;
+            actor->action_timer = 0;
+            actor->action_phase = 2;
             return;
         }
         x_velocity = dir_step_x[direction];
@@ -190,30 +170,30 @@ void restore_bank_actor_callback(PairAction *actor, ObjectPosition *motion, Spri
         motion->velocity_x.v = x_velocity;
         y_velocity = dir_step_y[direction];
         y_velocity <<= 0x16;
-        y_velocity = y_velocity / (s16) actor->ticks;
+        y_velocity = y_velocity / (s16) actor->action_timer;
         motion->velocity_z.v = 0;
         motion->velocity_y.v = y_velocity;
         partner->flags1C = (partner->flags1C & 0xFFFBFFFF);
-        partner_actor->flags = (u16) (partner_actor->flags | 0xC);
+        partner_actor->action_state_flags = (u16) (partner_actor->action_state_flags | 0xC);
         anim_table0 = paired_move_start_direction_frames;
         angle_or_count = &g_game_work.view.camera_rotation.parts.viewAngle;
         sprite->frameTable = anim_table0;
         launch_anim = anim_table0 + (((s32) (*angle_or_count + entity->facing + 0x100) >> 9) & 7);
         select_sprite_entry(sprite, *launch_anim, 0);
-        actor->phase = (u8) (actor->phase + 1);
+        actor->action_phase = (u8) (actor->action_phase + 1);
     case 1:
-        launch_ticks = (u16) actor->ticks - 1;
-        actor->ticks = launch_ticks;
+        launch_ticks = (u16) actor->action_timer - 1;
+        actor->action_timer = launch_ticks;
         if (launch_ticks == 8) {
             height_offset = entity_height_offsets[partner->species];
             height_value = partner_motion->z.w.i;
             entity_height = entity->ground_height;
             motion->velocity_z.v = (s32) ((s32) ((((height_value - entity_height) - height_offset) + 0x10)
                 << 0x10) / launch_ticks);
-            partner_actor->heightOffset.w.i = (u16) (partner_actor->heightOffset.w.i + partner->ground_height);
+            partner_actor->height_offset.parts.high = (u16) (partner_actor->height_offset.parts.high + partner->ground_height);
             partner->ground_height = 0U;
         }
-        if (actor->ticks > 0) {
+        if (actor->action_timer > 0) {
             return;
         }
         motion->velocity_y.v = 0;
@@ -222,20 +202,20 @@ void restore_bank_actor_callback(PairAction *actor, ObjectPosition *motion, Spri
         play_sound_if_enabled(0x802);
         fall_anim = 0x10;
         anim_table1 = paired_move_fall_rise_direction_frames;
-        actor->ticks = fall_anim;
+        actor->action_timer = fall_anim;
         angle_or_count = &g_game_work.view.camera_rotation.parts.viewAngle;
         sprite->frameTable = anim_table1;
         fall_anim = ((s32) (*angle_or_count + entity->facing + 0x100) >> 9) & 7;
         fall_anim = fall_anim + (u32) anim_table1;
         select_sprite_entry(sprite, ((AnimationFrame *) fall_anim)->frame, 0);
-        actor->phase = actor->phase + 1;
+        actor->action_phase = actor->action_phase + 1;
         return;
     case 2:
         motion->velocity_z.v = (s32) (motion->velocity_z.v + 0xFFFE0000);
         height_adjust = entity_height_offsets[partner->species];
-        partner_actor->heightOffset.w.i = (u16) ((motion->z.w.i + height_adjust) - 0x10);
-        fall_ticks = (u16) actor->ticks - 1;
-        actor->ticks = fall_ticks;
+        partner_actor->height_offset.parts.high = (u16) ((motion->z.w.i + height_adjust) - 0x10);
+        fall_ticks = (u16) actor->action_timer - 1;
+        actor->action_timer = fall_ticks;
         if ((fall_ticks << 0x10) > 0) {
             if (!(partner_sprite->flags & 0x8000)) {
                 return;
@@ -300,10 +280,10 @@ commit_tile_positions:
         partner_motion->y.v = world_coord;
         motion->y.v = world_coord;
         motion->z.v = (s32) ((partner->ground_height - 0x100) << 0x10);
-        partner_actor->heightOffset.v = (s32) actor->heightOffset.v;
-        actor->ticks = 8;
+        partner_actor->height_offset.value = (s32) actor->height_offset.value;
+        actor->action_timer = 8;
         motion->velocity_z.v = (s32) ((s32) ((entity->ground_height << 0x10)
-            - motion->z.v) / (s16) actor->ticks);
+            - motion->z.v) / (s16) actor->action_timer);
         anim_table2 = paired_move_fall_rise_direction_frames;
         angle_or_count = &g_game_work.view.camera_rotation.parts.viewAngle;
         /* BYTES: the plain member store `sprite->frameTable = anim_table2;` changes the unit (per-site trial) */
@@ -312,13 +292,13 @@ commit_tile_positions:
         select_sprite_entry(sprite, *rise_anim, 0);
         refresh_actor_proximity_state(entity);
         refresh_actor_proximity_state(partner);
-        actor->phase = actor->phase + 1;
+        actor->action_phase = actor->action_phase + 1;
         return;
     case 3:
-        partner_actor->heightOffset.w.i = (u16) (actor->heightOffset.w.i + 0x40);
-        if ((s16) actor->heightOffset.w.i < 0) {
-            rise_ticks = (u16) actor->ticks - 1;
-            actor->ticks = rise_ticks;
+        partner_actor->height_offset.parts.high = (u16) (actor->height_offset.parts.high + 0x40);
+        if ((s16) actor->height_offset.parts.high < 0) {
+            rise_ticks = (u16) actor->action_timer - 1;
+            actor->action_timer = rise_ticks;
             if ((rise_ticks << 0x10) > 0) {
                 return;
             }
@@ -326,35 +306,35 @@ commit_tile_positions:
                 return;
             }
         }
-        actor->heightOffset.v = 0;
-        partner_actor->heightOffset.v = 0;
-        if (actor->flags & 0x1000) {
+        actor->height_offset.value = 0;
+        partner_actor->height_offset.value = 0;
+        if (actor->action_state_flags & 0x1000) {
             partner->flags1C = (partner->flags1C | 0x40000);
         }
-        if (!(actor->flags & 0x4000)) {
-            partner_actor->flags = (u16) (partner_actor->flags & 0xFFF7);
+        if (!(actor->action_state_flags & 0x4000)) {
+            partner_actor->action_state_flags = (u16) (partner_actor->action_state_flags & 0xFFF7);
         }
-        if (!(actor->flags & 0x2000)) {
-            partner_actor->flags = (u16) (partner_actor->flags & 0xFFFB);
+        if (!(actor->action_state_flags & 0x2000)) {
+            partner_actor->action_state_flags = (u16) (partner_actor->action_state_flags & 0xFFFB);
         }
         entity->flags1C = (entity->flags1C | 0x40000000);
         partner->flags1C = (partner->flags1C | 0x40000000);
 
         angle_or_duration = (u16)entity->facing;
         motion->velocity_z.v = 0;
-        actor->ticks = 8;
+        actor->action_timer = 8;
         direction = angle_or_duration >> 8;
         return_step_offset = direction & 0xE;
         angle_or_duration = 8;
         motion->velocity_x.v = -(((DirectionStep *)((u8 *)dir_step_x + return_step_offset))->step << 0x16) / angle_or_duration;
-        motion->velocity_y.v = -(((DirectionStep *)((u8 *)dir_step_y + return_step_offset))->step << 0x16) / actor->ticks;
+        motion->velocity_y.v = -(((DirectionStep *)((u8 *)dir_step_y + return_step_offset))->step << 0x16) / actor->action_timer;
         partner_motion->velocity_z.v = 0;
         motion->velocity_z.v = 0;
-        actor->phase = actor->phase + 1;
+        actor->action_phase = actor->action_phase + 1;
         return;
     case 4:
-        return_ticks = (u16) actor->ticks - 1;
-        actor->ticks = return_ticks;
+        return_ticks = (u16) actor->action_timer - 1;
+        actor->action_timer = return_ticks;
         if ((return_ticks << 0x10) > 0) {
             if (!(partner_sprite->flags & 0x8000)) {
                 return;
@@ -369,17 +349,17 @@ commit_tile_positions:
         motion->velocity_x.v = 0;
         final_y = ((final_y << 6) + 0x20) << 0x10;
         motion->y.v = final_y;
-        saved_handler = actor->savedHandler;
-        partner_actor->handler = saved_handler;
+        saved_handler = actor->tail.scratch.garuda.saved_handler;
+        partner_actor->unk_8C.handler = saved_handler;
         spend_actor_mp(reset_entity, 0x100);
         next_handler = garuda_slot_f_action_callback;
-        actor->handler = next_handler;
+        actor->unk_8C.handler = next_handler;
         active_count = g_dungeon_status.activity_counts.parts.pending_action_count;
         finish_entity = entity;
         active_count -= 1;
         g_dungeon_status.activity_counts.parts.pending_action_count = active_count;
         advance_status_timers(finish_entity);
-        actor->flags = (u16) (actor->flags & 0xFFF3);
+        actor->action_state_flags = (u16) (actor->action_state_flags & 0xFFF3);
 
         restore_flags = entity->flags1C;
         restore_mask = 0x40000;
@@ -410,7 +390,7 @@ commit_tile_positions:
         select_sprite_entry(sprite, *idle_anim, 0);
         entity->pending_turn_updates = 0;
         entity->action_flags = (u16) (entity->action_flags & 0x7FFF);
-        actor->phase = actor->phase + 1;
+        actor->action_phase = actor->action_phase + 1;
     default:
         return;
     }

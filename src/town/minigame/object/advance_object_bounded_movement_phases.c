@@ -19,8 +19,9 @@ void advance_object_bounded_movement_phases(BoundedMovementObject *object, Objec
     u16 linked_state;
     u32 state_index;
     u32 money;
+    TownObjectRecord *linked = object->linked_object;
 
-    linked_state = ((TownObjectRecord *)(object->linked_object))->phase;
+    linked_state = linked->phase;
     if ((linked_state & 1) && object->movement_state == 0)
         object->movement_state = (s16)linked_state;
     move_state = object->movement_state;

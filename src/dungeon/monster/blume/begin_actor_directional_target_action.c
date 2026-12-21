@@ -32,7 +32,7 @@ void begin_actor_directional_target_action(ActorRecord *action_state, ObjectPosi
         apply_camera_offset_and_select_target(NODE_HEADER(actor), action_context, 8, 0x300);
         if ((try_claim_dungeon_action_slot(actor) << 0x10) == 0) {
             action_state->action_id = 0x17;
-            action_state->unk_8C.word = 0;
+            action_state->unk_8C.handler = 0;
             action_state->action_phase = 0;
             (sprite->frameTable) = blume_target_action_direction_frames;
             select_sprite_entry(sprite,

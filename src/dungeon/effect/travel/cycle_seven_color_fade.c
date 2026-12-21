@@ -14,11 +14,11 @@ void (*const dungeon_18d6800_entry)(ReachableTileTravelBody *, ObjectPosition *,
 #include "shared/entity.h"
 
 /* Adds a random gain to the target actor's pending HP delta (doubled when its HP is odd), then caps and applies it. */
-void apply_random_hp_gain(ActorRecord *target, s32 gain_param, void *record) {
+void apply_random_hp_gain(ActorRecord *target, s32 gain_param, ActorRecord *owner) {
     s32 base_gain;
     register s32 gain;
 
-    if (try_trigger_target_record_effect(target, 1, record) == 0) {
+    if (try_trigger_target_record_effect(target, 1, owner) == 0) {
         base_gain = get_random_scaled_value(gain_param & 0xFF) + 8;
         gain = base_gain;
         if (target->hp & 1) {

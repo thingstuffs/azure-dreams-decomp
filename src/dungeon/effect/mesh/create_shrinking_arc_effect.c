@@ -159,9 +159,9 @@ void queue_radial_line_burst(FivePointOrbitBody *effect_data, ObjectPosition *or
         radial_x = ((rsin(angle + effect_data->angle)
             >> 4) * effect_data->scale) << 8;
         start_step_offset = radial_x / scale;
-        projection->step_x = radial_x;
+        projection->step_x.v = radial_x;
         projection->vertices[0].vx += (start_step_offset * prev_step) >> 16;
-        end_step_offset = projection->step_x / scale;
+        end_step_offset = projection->step_x.v / scale;
         projection->vertices[1].vx += (end_step_offset * step) >> 16;
         origin_coord = (u16)origin->y.w.i;
         projection->vertices[1].vy = origin_coord;
@@ -173,9 +173,9 @@ void queue_radial_line_burst(FivePointOrbitBody *effect_data, ObjectPosition *or
         radial_y = ((rcos(angle + effect_data->angle)
             >> 4) * effect_data->scale) << 8;
         start_step_offset = radial_y / scale;
-        projection->step_y = radial_y;
+        projection->step_y.v = radial_y;
         projection->vertices[0].vy += (start_step_offset * prev_step) >> 16;
-        end_step_offset = projection->step_y / scale;
+        end_step_offset = projection->step_y.v / scale;
         render_ptr = &projection->depth_cue;
         projection->vertices[1].vy += (end_step_offset * step) >> 16;
         /* BYTES: the origin pointer is stored before each component read. */
@@ -272,13 +272,12 @@ void build_and_enqueue_five_translucent_quads_between_interpolated_points(FivePo
         scratch->vertices[0].vx = start_x;
 
         coord_delta = shape->x[(edge + 2) % 5].v - shape->x[edge].v;
-        scratch->step_x = coord_delta;
+        scratch->step_x.v = coord_delta;
         if (interpolate) {
-            scratch->step_x = (coord_delta / divisor) * scale;
+            scratch->step_x.v = (coord_delta / divisor) * scale;
         }
 
-        /* BYTES: The integer component is read directly as an unsigned halfword. A shift loads the full fixed-point word first. */
-        coord = (u16)shape->x[edge].w.i + ((u16 *)&scratch->step_x)[1];
+        coord = (u16)shape->x[edge].w.i + scratch->step_x.w.i;
         scratch->vertices[3].vx = coord;
         scratch->vertices[1].vx = coord;
 
@@ -287,13 +286,12 @@ void build_and_enqueue_five_translucent_quads_between_interpolated_points(FivePo
         scratch->vertices[0].vy = vertex_y;
 
         coord_delta = shape->y[(edge + 2) % 5].v - shape->y[edge].v;
-        scratch->step_y = coord_delta;
+        scratch->step_y.v = coord_delta;
         if (interpolate) {
-            scratch->step_y = (coord_delta / divisor) * scale;
+            scratch->step_y.v = (coord_delta / divisor) * scale;
         }
 
-        /* BYTES: The integer component is read directly as an unsigned halfword. A shift loads the full fixed-point word first. */
-        vertex_y = (u16)shape->y[edge].w.i + ((u16 *)&scratch->step_y)[1];
+        vertex_y = (u16)shape->y[edge].w.i + scratch->step_y.w.i;
         scratch->vertices[3].vy = vertex_y;
         scratch->vertices[1].vy = vertex_y;
 
@@ -453,24 +451,24 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect_in, ObjectPositio
         scratch->vertices[2].vx = start_x;
         scratch->vertices[0].vx = start_x;
         delta_x = target_x - effect->x[point_index].v;
-        scratch->step_x = delta_x;
+        scratch->step_x.v = delta_x;
         if (interpolate != 0) {
-            scratch->step_x = (delta_x / duration) * step;
+            scratch->step_x.v = (delta_x / duration) * step;
         }
         /* BYTES: Shifting the step changes the width of the load used for the quad setup. */
-        end_x = effect->x[point_index].w.i + ((u16 *)&scratch->step_x)[1];
+        end_x = effect->x[point_index].w.i + scratch->step_x.w.i;
         scratch->vertices[3].vx = end_x;
         scratch->vertices[1].vx = end_x;
         start_y = effect->y[point_index].w.i;
         scratch->vertices[2].vy = start_y;
         scratch->vertices[0].vy = start_y;
         delta_y = radial_y - effect->y[point_index].v;
-        scratch->step_y = delta_y;
+        scratch->step_y.v = delta_y;
         if (interpolate != 0) {
-            scratch->step_y = (delta_y / duration) * step;
+            scratch->step_y.v = (delta_y / duration) * step;
         }
         /* BYTES: Shifting the step changes the width of the load used for the quad setup. */
-        end_y = effect->y[point_index].w.i + ((u16 *)&scratch->step_y)[1];
+        end_y = effect->y[point_index].w.i + scratch->step_y.w.i;
         scratch->vertices[3].vy = end_y;
         scratch->vertices[1].vy = end_y;
         bottom_z = (u16)origin->z.w.i - effect->quad_height;
@@ -547,25 +545,23 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect_in, ObjectPositio
         scratch->vertices[2].vx = next_start_x;
         scratch->vertices[0].vx = next_start_x;
         next_delta_x = target_x - effect->x[row_off].v;
-        scratch->step_x = next_delta_x;
+        scratch->step_x.v = next_delta_x;
         if (interpolate != 0) {
-            scratch->step_x = (next_delta_x / duration) * step;
+            scratch->step_x.v = (next_delta_x / duration) * step;
         }
-        /* BYTES: The integer component is read directly as an unsigned halfword. A shift loads the full fixed-point word first. */
-        next_end_x = effect->x[row_off].w.i + ((u16 *)&scratch->step_x)[1];
+        next_end_x = effect->x[row_off].w.i + scratch->step_x.w.i;
         scratch->vertices[3].vx = next_end_x;
         scratch->vertices[1].vx = next_end_x;
         next_start_y = effect->y[row_off].w.i;
         scratch->vertices[2].vy = next_start_y;
         scratch->vertices[0].vy = next_start_y;
         next_delta_y = target_y - effect->y[row_off].v;
-        scratch->step_y = next_delta_y;
+        scratch->step_y.v = next_delta_y;
         if (interpolate != 0) {
-            scratch->step_y = (next_delta_y / duration) * step;
+            scratch->step_y.v = (next_delta_y / duration) * step;
         }
         next_end_y = effect->y[row_off].w.i;
-        /* BYTES: The integer component is read directly as an unsigned halfword. A shift loads the full fixed-point word first. */
-        y_step = ((u16 *)&scratch->step_y)[1];
+        y_step = scratch->step_y.w.i;
         scratch->ot_index = RotAverage4(vertex_base, v1, v2, v3,
                                    sxy0, sxy1, sxy2, sxy3,
                                    depth, (next_end_y += y_step,

@@ -32,7 +32,7 @@ s32 apply_monster_equipment_item(ActorRecord *entity, DungeonItemEntry *target, 
     u8 *event_value;
     u8 *external_entity_value;
     u8 *external_event_value;
-    u8 *compare_ptr;
+    u32 address_limit;
     void *script;
     ObjectPosition *position;
 
@@ -46,8 +46,8 @@ s32 apply_monster_equipment_item(ActorRecord *entity, DungeonItemEntry *target, 
         begin_mode_selected_item_action(entity, ((&view_reference_entity)), ((&reference_tile_object)), entity);
         return 0;
     }
-    compare_ptr = (u8 *) 0x9FFFFFFF;
-    if ((u32) entity <= (u32) compare_ptr) {
+    address_limit = 0x9FFFFFFFU;
+    if ((u32) entity <= address_limit) {
         u8 *node_offset;
         u8 *result;
 

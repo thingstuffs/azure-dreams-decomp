@@ -33,7 +33,7 @@ typedef struct Rec_D_80016000 {
     /* 0x34 */ void *unk_34;
     /* 0x38 */ TownStateRecord *town_state; /* town saved/list/history state, viewed as TownStateRecord */
     /* 0x3C */ unsigned char pad_3C[4];
-    /* 0x40 */ TownProgressState *event_data; /* town event/progress context; event entries are addressed with eight-byte stride */
+    /* 0x40 */ TownProgressEntry *event_data; /* indexed by entry_index or a fixed progress slot */
 } Rec_D_80016000;
 
 /* The resident block at 0x80010000 as town code walks it from its base address: the save image, then the word at

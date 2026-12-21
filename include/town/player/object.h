@@ -9,7 +9,6 @@ struct SpriteFrameState;
 #include "shared/entity.h"
 #include "shared/position_views.h"
 
-struct S_func_800A6C4C_0;
 struct TownObject;
 
 /* The callback slot at +0x04 of the state initialized by the binder. */
@@ -21,7 +20,7 @@ void start_ground_motion_adjust(struct TownPlayerRecord *state, ObjectPosition *
 void clear_object_velocity(ObjectPosition *record);
 
 /* retire_object_on_check_or_call_handler.c */
-void retire_object_on_check_or_call_handler(struct S_func_800A6C4C_0 *object, ObjectPosition *position, s32 callback_data);
+void retire_object_on_check_or_call_handler(struct TownObjectRecord *object, ObjectPosition *position, s32 callback_data);
 
 /* initialize_action_object_and_play_sound.c */
 void initialize_action_object_and_play_sound(struct TownPlayerRecord *record, ObjectPosition *unused, struct SpriteFrameState *sprite);

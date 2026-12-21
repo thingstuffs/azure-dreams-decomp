@@ -6,5 +6,5 @@
 
 /* Store the total of the flagged weapon-shop entries and return it to the calling script. */
 s32 store_flagged_entries_total(void) {
-    return town_stored_amount = sum_flagged_terminated_entries(&weapon_shop_registered_scene_entries, 0);
+    return town_stored_amount = sum_flagged_terminated_entries(weapon_shop_registered_scene_entries.entries, 0);
 }

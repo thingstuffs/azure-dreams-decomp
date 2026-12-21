@@ -62,7 +62,7 @@ void dispatch_cyclone_actions(ActorRecord *actor_arg, ObjectPosition *context_ar
         if (sprite_arg->frameTable == cyclone_direction_frames) {
             actor_arg->action_id = 13;
             actor_arg->action_phase = 1;
-            actor_arg->unk_8C.word = 0;
+            actor_arg->unk_8C.handler = 0;
             stats->flags1C &= ~0x40000;
             return;
         }

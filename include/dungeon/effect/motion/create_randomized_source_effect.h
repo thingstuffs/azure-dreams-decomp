@@ -1,5 +1,6 @@
 #ifndef DUNGEON_OVL_193C848_H
 #define DUNGEON_OVL_193C848_H
+#include "engine/scene.h"
 #include "shared/sprite_part_command.h"
 #include "dungeon/effect/spell_effect.h"
 #include "dungeon/level/tile_flags.h"
@@ -65,12 +66,10 @@ typedef struct ScaledRotatingEffectBody {
 /* Scratch storage for the orientation result and its movement deltas. */
 typedef struct RandomSourceMotionScratch {
     ObjectPosition destination; /* fallback tile center when there is no target */
-    s16 movement_delta[3];
-    u8 tail[2];
+    SVECTOR movement_delta;
 } RandomSourceMotionScratch;
 
 /* Updates effect movement, target spinning, and completion across animation states. */
-s32 resolve_record_orientation_or_fallback(void *, void *, void *, s32);
 void initialize_timed_motion_step(u16, u32);
 #include "slus.h"
 void drain_audio_commands_and_service_channels(void);

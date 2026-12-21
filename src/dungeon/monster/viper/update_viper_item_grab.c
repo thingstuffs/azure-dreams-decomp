@@ -105,8 +105,8 @@ void update_viper_item_grab(ActorRecord *entity, ObjectPosition *motion, SpriteF
         index = (actor->facing >> 9) & 7;
         motion->velocity_x.v = -dir_step_x[index] << 16;
         motion->velocity_y.v = -dir_step_y[index] << 16;
-        effect->frameTable = D_80174A74;
-        select_sprite_entry(effect, D_80174A74[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+        effect->frameTable = viper_item_grab_return_frames;
+        select_sprite_entry(effect, viper_item_grab_return_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
         direction = abs(entity->tail.scratch.viper.origin_y - motion->y.w.i);
         distance = abs(entity->tail.scratch.viper.origin_x - motion->x.w.i);
         if (distance < direction) {

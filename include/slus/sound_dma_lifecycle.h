@@ -7,6 +7,11 @@
 #include "engine/audio/spu.h"
 
 typedef volatile u16 SoundTransferRegister16;
+/* UNION: the status and transfer address registers of the one register block behind spu_registers are read
+ * and written through the volatile member (ordered) by _spu_init, _spu_Fr_ and _spu_t and through the plain
+ * member (value) by _spu_FwriteByIO, which polls the status it first read plainly. No function uses both
+ * members; the object is the same hardware block in all four. Byte trial: with both registers declared
+ * volatile alone, or plain alone, the unit compiles differently. */
 typedef union SoundHalfwordCell {
     u16 value;
     SoundTransferRegister16 ordered;

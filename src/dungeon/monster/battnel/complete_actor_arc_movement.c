@@ -96,7 +96,7 @@ void complete_actor_arc_movement(ActorRecord *action, ObjectPosition *motion, Sp
         }
 
         if ((check_actor_floor_trap(destination, entity) << 16) > 0) {
-            action->unk_8C.address = battnel_action_resume_address;
+            action->unk_8C.handler = battnel_action_resume_address;
             on_actor_status_updated(entity);
         }
     }

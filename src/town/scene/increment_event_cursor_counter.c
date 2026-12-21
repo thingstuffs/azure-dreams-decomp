@@ -10,8 +10,8 @@
 
 /* Increment the byte counter in the record at offset 0x68. */
 void increment_event_cursor_counter(void) {
-    TownEventCursor *counter_record;
+    TownProgressEntry *counter_record;
 
-    counter_record = &town_scene_root->event_data->eventCursor;
-    counter_record->counter = (u8) (counter_record->counter + 1);
+    counter_record = &town_scene_root->event_data[TOWN_EVENT_CURSOR_ENTRY];
+    counter_record->event_countdown = (u8) (counter_record->event_countdown + 1);
 }

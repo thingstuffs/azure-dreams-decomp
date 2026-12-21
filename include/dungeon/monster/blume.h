@@ -22,7 +22,7 @@ typedef struct DirectionalParticlesAndResetActorBody {
     u16 lifetime;
     u16 hit_state;
     u8 pad_9A[1];
-    u8 unk_9B;
+    u8 spawn_state;
     u8 pad_9C[2];
     u16 tick_count;
     u8 pad_A0[4];
@@ -43,8 +43,8 @@ typedef struct GrowingCollidingEffectBody {
     s32 velocity_x;
     s32 velocity_y;
     s32 velocity_z;
-    s32 unk_6C;
-    s32 unk_70;
+    s32 acceleration_x;
+    s32 acceleration_y;
     s32 acceleration_z;
 } GrowingCollidingEffectBody;
 

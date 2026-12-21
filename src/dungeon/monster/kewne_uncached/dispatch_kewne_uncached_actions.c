@@ -24,6 +24,7 @@
 #include "dungeon/actor/callback.h"
 
 #include "dungeon/monster/kewne_uncached.h"
+#include "dungeon/data.h"
 
 
 /* Update dungeon actor animation, behavior, and facing. */
@@ -44,7 +45,7 @@ void dispatch_kewne_uncached_actions(ActorRecord *actor, ObjectPosition *actor_a
         if (sprite->frameTable == kewne_uncached_sleep_direction_frames) {
             return;
         }
-        anim_table = D_80175CA0;
+        anim_table = kewne_uncached_reset_direction_frames;
         (sprite->frameTable) = anim_table;
         select_sprite_entry(sprite,
             anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
@@ -56,11 +57,11 @@ void dispatch_kewne_uncached_actions(ActorRecord *actor, ObjectPosition *actor_a
         if (sprite->frameTable == kewne_uncached_sleep_direction_frames) {
             actor->action_id = 0xD;
             actor->action_phase = 1;
-            actor->unk_8C.word = 0;
+            actor->unk_8C.handler = 0;
             entity->flags1C &= 0xFFFBFFFF;
             return;
         }
-        if (reset_actor_action_state(actor, actor_aux, sprite, D_80175CA0) != 0) {
+        if (reset_actor_action_state(actor, actor_aux, sprite, kewne_uncached_reset_direction_frames) != 0) {
             return;
         }
     }

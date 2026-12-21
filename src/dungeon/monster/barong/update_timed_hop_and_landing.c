@@ -15,6 +15,7 @@
 #include "engine/graphics.h"
 #include "dungeon/item.h"
 #include "sdk/libgte.h"
+#include "dungeon/data.h"
 
 
 /* Updates a timed hop toward a tile and handles landing and completion. */
@@ -42,7 +43,7 @@ void update_timed_hop_and_landing(ActorRecord *action, ObjectPosition *motion, S
         if (!(sprite->flags & 0x6000)) {
             break;
         }
-        phase_anims = D_8016F574;
+        phase_anims = barong_slot_f_jump_takeoff_frames;
         (sprite->frameTable) = phase_anims;
         select_sprite_entry(sprite,
             phase_anims[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
@@ -99,7 +100,7 @@ void update_timed_hop_and_landing(ActorRecord *action, ObjectPosition *motion, S
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-            phase_anims = D_8016F57C;
+            phase_anims = barong_slot_f_jump_landing_frames;
             (sprite->frameTable) = phase_anims;
             select_sprite_entry(sprite,
                 phase_anims[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
@@ -110,7 +111,7 @@ void update_timed_hop_and_landing(ActorRecord *action, ObjectPosition *motion, S
     }
         break;
     case 3:
-        idle_anims = D_8016F554;
+        idle_anims = barong_slot_f_direction_frames;
         if (sprite->frameTable != idle_anims) {
             (sprite->frameTable) = idle_anims;
             select_sprite_entry(sprite,

@@ -148,7 +148,7 @@ s32 search_ahead_and_start_action(ActorRecord *action_state, ObjectPosition *act
     }
 
     action_state->action_phase = 0;
-    action_state->unk_8C.word = 0;
+    action_state->unk_8C.handler = 0;
     action_state->action_id = 0x17;
     (sprite->frameTable) = cyclone_frame_set_2;
     select_sprite_entry(sprite,
@@ -170,7 +170,7 @@ void update_action_state_direction_specific(ActorRecord *action_state, ObjectPos
         apply_camera_offset_and_select_target(actor_base, action_param, 8, 0x300);
         if ((try_claim_dungeon_action_slot(actor) << 0x10) == 0) {
             action_state->action_id = 0x17;
-            action_state->unk_8C.word = 0;
+            action_state->unk_8C.handler = 0;
             action_state->action_phase = 0;
             frame_table = &dungeon_resource_buffer[D_801764A0_OFF];
             sprite->frameTable = frame_table;

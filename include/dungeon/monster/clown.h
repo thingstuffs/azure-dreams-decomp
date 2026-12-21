@@ -52,6 +52,7 @@ struct ObjectPosition;
 
 /* Lifetime, angle, center and radius shared by the angled-source updater. */
 typedef struct AngledSourceEffectBody {
+    /* PAD: Bytes 0x03-0x19, 0x1C-0x1D, 0x22-0x3F keep the body layout. No use after node clearing in source or traces. */
     u8 base_red;
     u8 base_green;
     u8 base_blue;

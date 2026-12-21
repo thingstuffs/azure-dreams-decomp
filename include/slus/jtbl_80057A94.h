@@ -9,13 +9,6 @@
 
 
 typedef struct {
-    u8 pad00[0x4C];
-    u8 f4C;
-    u8 f4D;
-    u8 f4E;
-} S_80057A94;
-
-typedef struct {
     s32 type;
     s32 f4;
     s16 x;
@@ -24,10 +17,5 @@ typedef struct {
     s32 f10;
     s32 f14;
 } S_80057A94_msg;
-
-
-/* Apply a command value to a cell field or dispatch a control message. */
-
-void apply_tone_parameter_command(S_80057A94 *command);
 
 #endif

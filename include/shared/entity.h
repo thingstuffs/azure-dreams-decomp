@@ -3,6 +3,7 @@
 
 #include "game.h" /* ActorAbility */
 #include "shared/actor_status.h"
+#include "sdk/libgte_matrix.h"
 #include "shared/dungeon_item_entries.h" /* DungeonItemEntry (ActorRecord.carried_item) */
 
 struct DungeonItemEntry;
@@ -237,12 +238,8 @@ typedef struct ActorRecord {
     /* 0x088 */ short ground_height; /* terrain height sampled beneath the actor, in world units */
     /* 0x08A */ short unk_8A;                     /* mostly the path cursor into path_x/path_y; callback variants also keep five other values here (queued terrain height, throw travel steps, ...) */
     /* 0x08C */ union {
-        void *address; /* callback address; return contracts differ between actor handlers */
-        void (*run)(void *, void *, void *, void *); /* Kewne calls this view and discards any result */
-        ActorActionHandler handler; /* the current action handler */
-        int word; /* Step 0b width view: handlers clear the slot through an int store */
-        unsigned char *byte_ptr; /* Step 0b width view: a handler address stored through a byte-pointer view */
-        int *word_ptr; /* ghosh/clown install the address of an action entry word */
+        void *address; /* imported entry points and the player-specific input handler */
+        ActorActionHandler handler; /* called with body, position, sprite and the same body */
     } unk_8C;
     /* UNION: update_actor_gravity adds the fall speed to the whole 16.16 word of its actor (value) and, when
      * the actor meets the ground, stores the integer half alone (parts.high) on the same actor. A store into
@@ -260,10 +257,13 @@ typedef struct ActorRecord {
     /* 0x09D */ signed char fall_ticks; /* ticks spent airborne: the gravity update adds it times 0x14000 to the fall speed, increments it while airborne and clears it on contact */
     /* 0x09E */ short unk_9E;
     /* UNION: src/dungeon/monster/kewne/advance_kewne_ellipse_attack.c:65,67,69,80 (high half) and :111,142 (whole word) -
-     * the same ActorRecord body reads and writes the high half and updates the whole scratch word. */
+     * the same ActorRecord body reads and writes the high half and updates the whole scratch word.
+     * Other actions keep a child node here. Maximum and Naplass retain a SentinelSpriteNode,
+     * while Cyclone keeps the node returned by create_directional_render_object. */
     /* 0x0A0 */ union {
         int value;
         struct { short low; short high; } parts;
+        void *effect_node; /* borrowed until the action releases its child */
     } unk_A0; /* callback scratch word with signed halves */
     /* UNION: wait_death_status_and_animate reads the high half of its body (halves.high), reads the whole
      * word (value) and then clears the high half alone, all on the one body it is called with;
@@ -344,6 +344,9 @@ typedef struct ActorRecord {
                 /* 0x0AC */ short unk_AC;
             } snowman;
             struct {
+                /* 0x0A8 */ struct ObjectNodeHeader *effect; /* tint node retained across the replacement */
+            } arachne;
+            struct {
                 /* 0x0A8 */ int velocity_step_x;
                 /* 0x0AC */ int velocity_step_y;
                 /* 0x0B0 */ short saved_facing;
@@ -382,7 +385,7 @@ typedef struct ActorRecord {
                 /* 0x0BA */ unsigned short saved_tpage;
             } cyclone;
             struct {
-                unsigned char pad_A8[4];
+                /* 0x0A8 */ struct ActorRecord *partner; /* selected by the paired move */
                 /* 0x0AC */ ActorActionHandler saved_handler;
                 /* 0x0B0 */ short move_ticks;
                 /* 0x0B2 */ short bob_phase;
@@ -390,9 +393,7 @@ typedef struct ActorRecord {
             struct {
                 /* 0x0A8 */ short origin_x;
                 /* 0x0AA */ short origin_y;
-                /* 0x0AC */ short sum_x;
-                /* 0x0AE */ short sum_y;
-                /* 0x0B0 */ short sum_z;
+                /* 0x0AC */ SVECTOR sum; /* sprite attachment offset plus world position */
             } viper;
             struct {
                 /* 0x0A8 */ short ticks;
@@ -434,8 +435,11 @@ typedef struct ActorRecord {
             struct {
                 /* 0x0A8 */ short unk_A8;
                 /* 0x0AA */ signed char shake_step;
-                /* 0x0AB */ unsigned char unk_AB;
-                /* 0x0AC */ union ActorScratchAC action;
+                /* 0x0AB */ signed char script_index;
+                /* 0x0AC */ unsigned char pose;
+                /* 0x0AD */ unsigned char pending_actions; /* removed from the global count on transition */
+                /* 0x0AE */ unsigned char action_delay;
+                /* 0x0AF */ unsigned char script_active;
                 /* 0x0B0 */ unsigned char state;
                 /* 0x0B1 */ unsigned char step;
             } beldo_large;
@@ -478,8 +482,9 @@ typedef struct ActorRecord {
                 /* 0x0AC */ struct ObjectNodeHeader *parent;
             } ghosh_child;
             struct {
-                unsigned char pad_A8[18];
-                /* 0x0BA */ unsigned char unk_BA;
+                unsigned char pad_A8[16];
+                /* 0x0B8 */ short script_index; /* selects rise or descent in the motion callback */
+                /* 0x0BA */ unsigned char script_active;
                 /* 0x0BB */ unsigned char script_queued;
             } beldo;
             struct {

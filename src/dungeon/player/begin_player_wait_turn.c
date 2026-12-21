@@ -27,7 +27,7 @@ void begin_player_wait_turn(ActorRecord *state, ObjectPosition *mode, SpriteFram
     state->action_id = initial_state;
     flags = &g_game_work;
     state->action_phase = 0;
-    state->unk_8C.word = 0;
+    state->unk_8C.handler = 0;
     if ((GAME_STATE->log.head.flags & 2) || ((flags->buttons & 0x20) && check_action_available_without_nearby_actor() != 0)) {
         g_dungeon_status.flags = (u16)(g_dungeon_status.flags | 0x80);
     }

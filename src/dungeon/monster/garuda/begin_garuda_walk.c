@@ -28,7 +28,7 @@ void begin_garuda_walk(ActorRecord *owner, ObjectPosition *unused, SpriteFrameSt
         u8 *table = garuda_walk_direction_frames;
 
         owner->action_id = 0x17;
-        owner->unk_8C.word = 0;
+        owner->unk_8C.handler = 0;
         owner->action_phase = 0;
         (part->frameTable) = table;
         select_sprite_entry(
@@ -42,7 +42,7 @@ void begin_garuda_walk(ActorRecord *owner, ObjectPosition *unused, SpriteFrameSt
         current_value = adjusted_value;
         clear_byte_and_advance(expand_text_control_codes(
             garuda_walk_text,
-            append_entity_display_text(((GarudaPartnerLinkView *)owner)->partner,
+            append_entity_display_text(owner->tail.scratch.garuda.partner,
                 expand_text_control_codes(garuda_walk_infix_text, current_value))));
         display_text_with_fullwidth_adjustment(original_value);
     }

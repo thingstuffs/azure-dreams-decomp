@@ -9,7 +9,7 @@ void build_current_event_entry_list(void) {
     s32 **entries;
     s32 entry_count;
 
-    entries = D_800718B0;
+    entries = town_current_event_entry_list;
     entries[0] = town_map_primary_entry;
     entry_count = 1;
     if (town_map_event_kind != 0x17) {

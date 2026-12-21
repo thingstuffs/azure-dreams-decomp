@@ -20,8 +20,9 @@ void *format_gauge_text(void *output, void *object)
     u8 format_buf[64];
     s32 pair_count;
     s32 pair_index;
+    Text5 *prefix = output;
 
-    *(Text5 *)output = stat_gauge_text_prefix;
+    *prefix = stat_gauge_text_prefix;
     strcat(output, func_8004E634(1, format_buf));
     value = calc_gauge_fill(object);
     count = value;
@@ -63,10 +64,9 @@ void *format_compared_stat_pairs(void *text, ActorRecord *stats) {
     char format_buf[12];
     s32 first_indicator;
     s32 second_indicator;
-    Vec3s *prefix;
+    Vec3s *prefix = text;
 
-    prefix = &compared_stats_text_prefix;
-    *(Vec3s *)text = *prefix;
+    *prefix = compared_stats_text_prefix;
     first_indicator = compare_values_to_display_code(stats->base_attack, stats->current_attack);
     if (first_indicator != 0) {
         strcat(text, stat_text_format_separator);

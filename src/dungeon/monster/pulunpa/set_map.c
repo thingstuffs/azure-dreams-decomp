@@ -65,7 +65,7 @@ void update_pulunpa_behavior(ActorRecord *actor, ObjectPosition *context, Sprite
         if (sprite->frameTable == pulunpa_frame_set_3) {
             actor->action_id = 13;
             actor->action_phase = 1;
-            actor->unk_8C.word = 0;
+            actor->unk_8C.handler = 0;
             creature->flags1C &= 0xFFFBFFFF;
             return;
         }

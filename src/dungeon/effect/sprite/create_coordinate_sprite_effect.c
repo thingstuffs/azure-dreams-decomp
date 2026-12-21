@@ -87,7 +87,7 @@ void advance_counted_sprite_animation(CountedSpriteOwner **owner, ObjectPosition
 
 /* Creates an initially black, full-scale animated sprite at the supplied coordinates and links it to
    its context. */
-ObjectNodeHeader *create_black_animated_sprite(CountedSpriteOwner *context, Row_818A4A64_S_818A4A64_2 *initial_position) {
+ObjectNodeHeader *create_black_animated_sprite(CountedSpriteOwner *context, MovingPosition *initial_position) {
     SpriteFrameState *render_state;
     ObjectNodeHeader *object;
     CountedSpriteOwner **owner_slot;
@@ -108,9 +108,9 @@ ObjectNodeHeader *create_black_animated_sprite(CountedSpriteOwner *context, Row_
         render_state->flags |= 0xC;
         register_node(object, project_sprite_chain);
         position = object->position;
-        position->x.w.i = initial_position->unk_02;
-        position->y.w.i = initial_position->unk_06;
-        position->z.w.i = initial_position->unk_0A;
+        position->x.w.i = initial_position->x;
+        position->y.w.i = initial_position->y;
+        position->z.w.i = initial_position->z;
         return object;
     }
     return NULL;

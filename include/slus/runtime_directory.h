@@ -15,6 +15,7 @@ typedef struct {
 
 extern GpTablePrefix runtime_resource_directory;
 extern GpTablePrefix runtime_directory_defaults;
+/* The alias selects the mode byte of runtime_dispatch_state. */
 extern u8 runtime_dispatch_mode_alias[];
 extern u8 runtime_single_resource_data[];
 

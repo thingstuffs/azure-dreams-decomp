@@ -14,6 +14,7 @@ struct SpriteFrameState;
 #include "dungeon/actor/callback.h"
 
 typedef struct RisingLandingEffectBody {
+    /* PAD: Bytes 0x04-0x47, 0x4A-0x4B, 0x4E-0x4F keep the body layout. No use after node clearing in source or traces. */
     void *owner;
     u8 pad_04[0x44];
     u16 timer;

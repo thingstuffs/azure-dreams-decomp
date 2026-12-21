@@ -37,6 +37,7 @@ typedef struct ManoevaTerrainEffectBody {
 /* Actor-state dispatch; the final argument is reserved by the caller ABI. */
 s32 dispatch_actor_action_state(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, s32 unused_force_state);
 typedef struct ManoevaParticleBurstBody {
+    /* PAD: Bytes 0x00-0x1F keep the body layout. No use after node clearing in source or traces. */
     u8 pad_00[0x20];
     s16 lifetime;
 } ManoevaParticleBurstBody;

@@ -139,7 +139,7 @@ void create_town_hud(void) {
     rect.y = 0x1D0;
     rect.w = 0x20;
     rect.h = 1;
-    func_8006E8B8(&rect, D_805305B8);
+    func_8006E8B8(&rect, town_hud_two_phase_strip_backup);
     rect.x = 0xC0;
     rect.y = 0x1F8;
     rect.w = 0x30;

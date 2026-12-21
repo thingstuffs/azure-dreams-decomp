@@ -96,14 +96,14 @@ extern void set_continuation_value(void *);
 void file_load_com(void *);
 s32 load_dungeon_sprite_bundle(void);
 void *bzero(void *, s32);
-extern s32 D_80012D60;
+extern s32 deepest_floor_alias;
 extern s32 loaded_sprite_bundle_attributes;
-extern M2C_UNK D_80080AE0;
-extern M2C_UNK D_80080AE8;
-extern M2C_UNK D_80080E18;
-extern M2C_UNK D_80080E20;
-extern M2C_UNK D_80080E30;
-extern M2C_UNK D_80080EE8;
+extern M2C_UNK dungeon_setup_file_entry_0;
+extern M2C_UNK dungeon_setup_file_entry_1;
+extern M2C_UNK dungeon_setup_file_entry_2;
+extern M2C_UNK dungeon_setup_file_entry_3;
+extern M2C_UNK dungeon_setup_file_entry_5;
+extern M2C_UNK dungeon_setup_file_entry_4;
 extern s8 D_800DCF58;
 #include "dungeon/actor/effect/effect.h"
 #include "dungeon/data.h"
@@ -116,7 +116,7 @@ extern void request_scene_dispatch_state(s32);
 extern void pack_tagged_resource_descriptor(s32, void *, void *, s32);
 #include "modules/control_cd.h"
 extern void invalidate_four_sprite_resource_slots(void);
-extern s32 D_8001022C;
+extern s32 tower_entry_count_alias;
 #include "dungeon/player/button_latch_data.h"
 extern s32 D_800E3D1C;
 extern u8 familiar_record_storage[];

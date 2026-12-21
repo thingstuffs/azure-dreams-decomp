@@ -29,6 +29,7 @@ typedef struct ChasingStarEffectBody {
     SpritePartTexture part;
 } ChasingStarEffectBody;
 typedef struct GrowingTimedSpriteBody {
+    /* PAD: Bytes 0x00-0x01, 0x04-0x4B keep the body layout. No use after node clearing in source or traces. */
     u8 pad_00[2];
     u16 remaining;
     u8 pad_04[0x48];

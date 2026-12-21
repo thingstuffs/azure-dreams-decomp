@@ -16,7 +16,7 @@ void update_actor_action_state(TownPlayerRecord *state, ObjectPosition *motion, 
     resolve_collision_axis_order(motion);
     if (state->timer >= 15) {
         target_position = (s32)((u32)(state->move_target_z +
-                   D_800D0454[21 - state->timer]) << 16);
+                   timed_actor_action_z_offsets[21 - state->timer]) << 16);
     } else {
         target_position = (s32)((u32)state->move_target_z << 16);
     }

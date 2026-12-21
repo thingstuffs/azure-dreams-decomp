@@ -1252,7 +1252,7 @@ void *spawn_warp_trail_sprites(s16 x, s16 y, s16 z, s16 angle, s16 spawn_actor) 
             prim->tpage_abr = 32;
             prim->flags |= 0xC;
             trail_body = NODE_BODY(actor);
-            trail_body->unk_30 = 16;
+            trail_body->fade_parameter = 16;
         }
     } else {
         if (warp_trail_spawn_counter == 3) {

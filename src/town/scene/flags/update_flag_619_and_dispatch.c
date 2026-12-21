@@ -1,6 +1,6 @@
 #include "town/scene/entry_flag_queries.h"
 #include "script_symbols.h"
-#include "common.h"
+#include "town/scene/script_hooks.h"
 #include "shared/record_ptrs.h"
 #include "town/scene/flags.h"
 #include "shared/town_root.h"

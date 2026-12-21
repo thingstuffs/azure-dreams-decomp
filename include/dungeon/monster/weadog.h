@@ -58,7 +58,7 @@ typedef struct FlagBlock {
 
 extern SpritePartCommand weadog_projectile_sprite_source[];
 extern u8 weadog_object_callback[];
-extern u8 weadog_action_resume_address[];
+void weadog_action_resume_address(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void D_8015FCE8(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 extern u8 weadog_tile_move_idle_direction_frames[];
@@ -72,7 +72,5 @@ extern u8 weadog_slot_f_idle_direction_frames[];
 extern u8 weadog_slot_f_hop_direction_frames[];
 extern u8 weadog_slot_f_landing_direction_frames[];
 void D_801718E0(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
-extern u8 D_80174ED8[];
-extern u8 D_80174F18[];
 
 #endif

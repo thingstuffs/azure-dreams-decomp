@@ -29,6 +29,7 @@ typedef struct BouncingPickupAfterHitObject {
 
 /* Body of a timed-sound node, created by create_timed_sound behind the node header. */
 typedef struct TimedSoundObject {
+    /* PAD: Bytes 0x00-0x4F keep the body layout. No use after node clearing in source or traces. */
     /* 0x00 */ u8 pad_00[0x50];
     /* 0x50 */ s16 state;
     /* 0x52 */ u16 timer;
@@ -175,7 +176,6 @@ extern SpritePartTexture casino_banner_glyph_buffer[];
 extern u8 casino_main_model_bounds[];             /* betting model mode-three parameters */
 extern CollisionBounds casino_digit_bounds[];
 extern s32 casino_digit_source_ids[];            /* payout digit mesh ids */
-extern u32 D_800245C8[];            /* saved casino palette row */
 struct KeimaPathActor;
 
 struct KeimaPathActor;
@@ -207,7 +207,6 @@ s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_ar
 s32 initialize_gym_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3);
 
 extern u8 snowball_actor_jump_animation[];
-extern u8 D_800200FC[];
 /* Placed copies of fall_to_ground_height in the minigame images, installed by address. */
 void D_80022C2C(s32 unused, ObjectPosition *position);
 void gym_object_state_address(s32 unused, ObjectPosition *position);
@@ -224,7 +223,6 @@ typedef struct MoleColumnTexts {
 } MoleColumnTexts;
 
 extern MoleColumnTexts mogura_counter_label_texts;
-extern MoleColumnTexts D_800200A8;
 extern TownRewardValues bouncing_pickup_after_hit_reward_units;
 
 void D_8002017C(SceneTileObject *);
@@ -272,11 +270,11 @@ typedef struct HalfTable {
 
 struct KeimaFadeState;
 void D_80022514(struct KeimaFadeState *);
-extern u8 D_800F2A34[0x28];
-extern u8 D_800F2A5C[0x68];
-extern u8 D_800F2AC4[0x40];
-extern u8 D_800F2B04[0x28];
-extern u8 D_800F2B2C[0x28];
+extern u8 snowball_target_rebound_frames_a[0x28];
+extern u8 snowball_target_rebound_frames_b[0x68];
+extern u8 snowball_target_terminal_hit_frames[0x40];
+extern u8 snowball_target_finish_frames_a[0x28];
+extern u8 snowball_target_finish_frames_b[0x28];
 extern HalfTable mogura_hit_scale_x_table;
 extern HalfTable mogura_hit_scale_y_table;
 

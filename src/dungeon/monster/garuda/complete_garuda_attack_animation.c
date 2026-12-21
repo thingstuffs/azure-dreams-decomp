@@ -56,7 +56,7 @@ void complete_garuda_attack_animation(ActorRecord *body, ObjectPosition *motion,
         }
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, 0x100);
-        body->unk_8C.address = update_creature_animation_action;
+        body->unk_8C.handler = update_creature_animation_action;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
         if (actor->pending_turn_updates == 0) {

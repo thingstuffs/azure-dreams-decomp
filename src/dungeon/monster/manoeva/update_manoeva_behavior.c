@@ -59,7 +59,7 @@ void update_manoeva_behavior(ActorRecord *actor_state_in, ObjectPosition *update
         if (map_object->frameTable == manoeva_sleep_frames) {
             actor_state_in->action_id = 13;
             actor_state_in->action_phase = 1;
-            actor_state_in->unk_8C.word = 0;
+            actor_state_in->unk_8C.handler = 0;
             actor_data->flags1C &= ~0x40000;
             return;
         }

@@ -9,6 +9,7 @@ struct SpritePartCommand;
 
 /* Payload body shared by its allocator and positioned-effect updater. */
 typedef struct PayloadObjectBody {
+    /* PAD: Bytes 0x08-0x8B keep the body layout. No use after node clearing in source or traces. */
     struct ObjectNodeHeader *owner;
     struct SpritePartCommand *trail_source;
     u8 pad_08[0x84];

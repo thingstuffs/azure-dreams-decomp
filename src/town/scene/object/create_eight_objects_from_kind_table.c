@@ -34,7 +34,7 @@ void create_eight_objects_from_kind_table(TownCollectionSequence *owner)
             sprite->scale_y = 0x1000;
             sprite->scale_x = 0x1000;
             sprite->flags |= 0xC;
-            func_80034A1C(sprite, D_80288EE0, 0);
+            func_80034A1C(sprite, kind_table_target_initial_frames, 0);
         }
     }
 }

@@ -1,8 +1,8 @@
 #include "common.h"
 #include "town.h"
+#include "town/scene/entry_flag_queries.h"
 
-
-/* Calls town_pair_table_has_first with selector 0x10. */
-void has_fixed_town_pair_entry(void) {
-    town_pair_table_has_first(0x10);
+/* Test the requested building when the scene scans its choices. */
+s32 has_fixed_town_pair_entry(struct TownObjectSet *unused_0, s32 unused_1) {
+    return town_pair_table_has_first(0x10);
 }

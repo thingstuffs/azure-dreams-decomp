@@ -83,7 +83,7 @@ s32 try_hikewne_attack(ActorRecord *action, ObjectPosition *effect, SpriteFrameS
         s32 facing;
         u8 remaining_count;
 
-        action->unk_8C.run = 0;
+        action->unk_8C.handler = 0;
         action->action_id = 0x11;
         facing = active_actor->facing;
         active_actor->accuracy = 0x7C;

@@ -48,7 +48,7 @@ void update_person_view_and_record(TownObjectRecord *object, ObjectPosition *pos
     }
 
     index = quantize_heading_to_sector(object->heading, (s16)object->direction_count);
-    if ((*(s16 *)((u8 *)object + (0x74))) != index) {
+    if ((s16)object->direction_index.as_u16 != index) {
         clear_object_status_and_dispatch_target(object, record, object->direction_animations[index],
                       record->frame_index);
         object->direction_index.as_u16 = index;

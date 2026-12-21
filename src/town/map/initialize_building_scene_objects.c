@@ -35,34 +35,34 @@ void initialize_building_scene_objects(u16 *draw_param) {
             overlay_index = GAME_STATE->building_slots[31][0] - 6;
             switch (overlay_index) {
             case 0:
-                blit_tile_block_with_origin(0x2E, 0x24, D_8012669C, draw_param);
+                blit_tile_block_with_origin(0x2E, 0x24, map_entry_kind_38_slot_31_variant_0_tiles, draw_param);
                 break;
             case 2:
-                blit_tile_block_with_origin(0x2E, 0x24, D_80126884, draw_param);
+                blit_tile_block_with_origin(0x2E, 0x24, map_entry_kind_38_slot_31_variant_2_tiles, draw_param);
                 break;
             case 3:
-                blit_tile_block_with_origin(0x2E, 0x24, D_80126A6C, draw_param);
+                blit_tile_block_with_origin(0x2E, 0x24, map_entry_kind_38_slot_31_variant_3_tiles, draw_param);
                 break;
             case 5:
-                blit_tile_block_with_origin(0x2E, 0x24, D_80126C54, draw_param);
+                blit_tile_block_with_origin(0x2E, 0x24, map_entry_kind_38_slot_31_variant_5_tiles, draw_param);
                 break;
             case 6:
-                blit_tile_block_with_origin(0x2E, 0x24, D_80126E3C, draw_param);
+                blit_tile_block_with_origin(0x2E, 0x24, map_entry_kind_38_slot_31_variant_6_tiles, draw_param);
                 break;
             }
 
             if (7 == GAME_STATE->building_slots[18][0]) {
-                blit_tile_block_with_origin(0x40, 0xC, D_80127024, draw_param);
+                blit_tile_block_with_origin(0x40, 0xC, map_entry_kind_38_slot_18_overlay_tiles, draw_param);
             }
             if (GAME_STATE->building_slots[16][0] == 5) {
-                blit_tile_block_with_origin(0xE, 0xE, D_80126494, draw_param);
+                blit_tile_block_with_origin(0xE, 0xE, map_entry_kind_38_slot_16_overlay_tiles, draw_param);
             }
         } else if (draw_kind == 0x27) {
             s32 status_c4;
 
             status_c4 = GAME_STATE->building_slots[16][0];
             if (5 == status_c4) {
-                blit_tile_block_with_origin(0x38, 0xE, D_80127FA8, draw_param);
+                blit_tile_block_with_origin(0x38, 0xE, map_entry_kind_39_slot_16_overlay_tiles, draw_param);
             }
         }
         event_table = town_building_events_by_kind;

@@ -1,3 +1,4 @@
+#include "dungeon/effect/projected_quad_scratch.h"
 #include "dungeon/level/tile_flags.h"
 #include "shared/audio_commands.h"
 #include "dungeon/actor/spell_resource_ids_data.h"
@@ -312,7 +313,7 @@ s32 interpolate_shade_and_queue_line(LinkedPathEffectBody *line_data, SpriteFram
 {
     LinkedPathEffectBody *line;
     s32 line_red;
-    ShadedSpellLineScratch *scratch = (ShadedSpellLineScratch *)0x1F800000;
+    ProjectedQuadScratch *scratch = PROJECTED_QUAD_SCRATCH;
     LINE_G2 *packet;
     s32 *projection_work_a;
     s32 *projection_work_b;
@@ -354,12 +355,12 @@ s32 interpolate_shade_and_queue_line(LinkedPathEffectBody *line_data, SpriteFram
     setlen(packet, 4);
     packet->code = 0x50;
 
-    scratch->start_x = (u16)line->saved.x.w.i;
-    scratch->start_y = (u16)line->saved.y.w.i;
-    scratch->start_z = (u16)line->saved.z.w.i;
-    scratch->end_x = (u16)line->target[0].w.i;
-    scratch->end_y = (u16)line->target[1].w.i;
-    scratch->end_z = (u16)line->target[2].w.i;
+    scratch->vertices[0].vx = (u16)line->saved.x.w.i;
+    scratch->vertices[0].vy = (u16)line->saved.y.w.i;
+    scratch->vertices[0].vz = (u16)line->saved.z.w.i;
+    scratch->vertices[1].vx = (u16)line->target[0].w.i;
+    scratch->vertices[1].vy = (u16)line->target[1].w.i;
+    scratch->vertices[1].vz = (u16)line->target[2].w.i;
 
     index = line->timer - 1;
     switch (index) {
@@ -371,30 +372,30 @@ s32 interpolate_shade_and_queue_line(LinkedPathEffectBody *line_data, SpriteFram
     case 5:
     case 6:
 
-        coord_delta.v = first_delta_s32_s32(scratch->end_x,
-            (x0 = scratch->start_x)) << 16;
+        coord_delta.v = first_delta_s32_s32((u16)scratch->vertices[1].vx,
+            (x0 = (u16)scratch->vertices[0].vx)) << 16;
         coord_delta.v >>= 3;
         coord_delta.v *= line->timer + 1;
 
-        y0 = scratch->start_y;
+        y0 = (u16)scratch->vertices[0].vy;
         mask = 0xFFFF0000;
         step_x = (coord_delta.v & mask) >> 16;
-        coord_delta.w.i = scratch->end_y - y0;
+        coord_delta.w.i = (u16)scratch->vertices[1].vy - y0;
         coord_delta.v &= mask;
-        scratch->end_x = x0 + step_x;
+        scratch->vertices[1].vx = x0 + step_x;
         coord_delta.v >>= 3;
         coord_delta.v *= line->timer + 1;
 
-        end_z_3 = scratch->end_z;
-        z0 = scratch->start_z;
+        end_z_3 = (u16)scratch->vertices[1].vz;
+        z0 = (u16)scratch->vertices[0].vz;
         step_y = coord_delta.w.i;
         coord_delta.w.i = end_z_3 - z0;
         coord_delta.v &= mask;
-        scratch->end_y = y0 + step_y;
+        scratch->vertices[1].vy = y0 + step_y;
         coord_delta.v >>= 3;
         coord_delta.v *= line->timer + 1;
         z0 += coord_delta.w.i;
-        scratch->end_z = z0;
+        scratch->vertices[1].vz = z0;
 
         bit_mask = line->timer;
         multiplier = 15;
@@ -430,30 +431,30 @@ s32 interpolate_shade_and_queue_line(LinkedPathEffectBody *line_data, SpriteFram
     case 13:
     case 14:
 
-        coord_delta.v = first_delta_s32_s32(scratch->end_x,
-            (x0_2 = scratch->start_x)) << 16;
+        coord_delta.v = first_delta_s32_s32((u16)scratch->vertices[1].vx,
+            (x0_2 = (u16)scratch->vertices[0].vx)) << 16;
         coord_delta.v >>= 3;
         coord_delta.v *= line->timer - 7;
 
-        y0_2 = scratch->start_y;
+        y0_2 = (u16)scratch->vertices[0].vy;
         mask_2 = 0xFFFF0000;
         step_x_2 = (coord_delta.v & mask_2) >> 16;
-        coord_delta.w.i = scratch->end_y - y0_2;
+        coord_delta.w.i = (u16)scratch->vertices[1].vy - y0_2;
         coord_delta.v &= mask_2;
-        scratch->start_x = x0_2 + step_x_2;
+        scratch->vertices[0].vx = x0_2 + step_x_2;
         coord_delta.v >>= 3;
         coord_delta.v *= line->timer - 7;
 
-        end_z_2 = scratch->end_z;
-        z0_2 = scratch->start_z;
+        end_z_2 = (u16)scratch->vertices[1].vz;
+        z0_2 = (u16)scratch->vertices[0].vz;
         step_y_2 = coord_delta.w.i;
         coord_delta.w.i = end_z_2 - z0_2;
         coord_delta.v &= mask_2;
-        scratch->start_y = y0_2 + step_y_2;
+        scratch->vertices[0].vy = y0_2 + step_y_2;
         coord_delta.v >>= 3;
         coord_delta.v *= line->timer - 7;
         z0_2 += coord_delta.w.i;
-        scratch->start_z = z0_2;
+        scratch->vertices[0].vz = z0_2;
 
         coord_y = line->timer;
         k = 15;
@@ -477,22 +478,22 @@ s32 interpolate_shade_and_queue_line(LinkedPathEffectBody *line_data, SpriteFram
     projection_work_a = &scratch->depth_cue;
     projection_work_b = &scratch->gte_flag;
     /* The projector reads a short vector and writes the screen pair as one word. */
-    first_z = RotTransPers((SVECTOR *)&scratch->start_x,
-                            (s32 *)&scratch->start_screen_x, projection_work_a, projection_work_b);
+    first_z = RotTransPers(&scratch->vertices[0],
+                            &scratch->screen[0].word, projection_work_a, projection_work_b);
     scratch->start_depth = first_z;
-    second_z = RotTransPers((SVECTOR *)&scratch->end_x,
-                             (s32 *)&scratch->end_screen_x, projection_work_a, projection_work_b);
+    second_z = RotTransPers(&scratch->vertices[1],
+                             &scratch->screen[1].word, projection_work_a, projection_work_b);
     scratch->end_depth = second_z;
 
-    packet->x0 = scratch->start_screen_x;
-    packet->y0 = scratch->start_screen_y;
-    packet->x1 = scratch->end_screen_x;
-    packet->y1 = scratch->end_screen_y;
+    packet->x0 = scratch->screen[0].parts.x;
+    packet->y0 = scratch->screen[0].parts.y;
+    packet->x1 = scratch->screen[1].parts.x;
+    packet->y1 = scratch->screen[1].parts.y;
 
     depth_sum = scratch->start_depth;
     depth_sum += scratch->end_depth;
     depth = (s32)(depth_sum + ((u32)depth_sum >> 31)) >> 1;
-    scratch->depth_bucket = depth;
+    scratch->ot_index = depth;
     if ((u32)depth < 0x1E0U) {
         u32 *ot_base;
         s32 low_mask;
@@ -500,7 +501,7 @@ s32 interpolate_shade_and_queue_line(LinkedPathEffectBody *line_data, SpriteFram
         ot_base = scratch->ordering_table;
         setaddr(packet, ot_base[depth] & low_mask);
 
-        index = scratch->depth_bucket;
+        index = scratch->ot_index;
         ordering_table = scratch->ordering_table;
         ordering_table[index] =
             (ordering_table[index] & 0xFF000000) |

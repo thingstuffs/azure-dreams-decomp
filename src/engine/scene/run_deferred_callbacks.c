@@ -5,7 +5,7 @@
 
 /* Walks the callback list, clearing each next link and invoking each non-null callback. */
 void run_deferred_callbacks(MovieListNode *head) {
-    s32 (*callback)(s32, s32, s32, s32);
+    void (*callback)(s32, s32, s32, s32);
     MovieListNode *next_node;
     MovieListNode *node;
 

@@ -60,7 +60,7 @@ void update_caster_sprite_copy_spell(TintedSpriteCopySpell *action, ObjectPositi
             u16 coord_integer;
 
             offset_part = owner->sprite;
-            if (resolve_record_orientation_or_fallback((struct SpriteAttachmentEntry *)offset_part->source, offset_part, &offsets, 0) == 0) {
+            if (resolve_record_orientation_or_fallback(offset_part->source, offset_part, &offsets, 0) == 0) {
                 offsets.vz = 0;
                 offsets.vy = 0;
                 offsets.vx = 0;

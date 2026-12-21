@@ -1,6 +1,7 @@
 #include "common.h"
 #include "shared/game_state.h"
 #include "dungeon/monster/beldo.h"
+#include "dungeon/data.h"
 
 
 
@@ -16,6 +17,6 @@ void reset_beldo_effect_state(void) {
     *(s16 *)&page->log.head.repeat = 0;
     *(s16 *)&page->log.head.length = 0;
     page->log.head.flags = (flags | 9) & 0xFFEF;
-    value = D_80173F90;
+    value = beldo_reset_log_script_pointer;
     page->log.data = value;
 }

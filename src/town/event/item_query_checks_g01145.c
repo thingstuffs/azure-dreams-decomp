@@ -239,7 +239,7 @@ void *select_response_text(struct SceneCollider *source, TownObjectRecord *targe
               (person->slot != 0)))) {
             response_kind = person->slot;
             if (response_kind == 4) {
-                return D_8006C9E4;
+                return person_slot_4_response_script;
             }
             if (response_kind == 5) {
                 u8 *text5;
@@ -247,11 +247,11 @@ void *select_response_text(struct SceneCollider *source, TownObjectRecord *targe
                 if (*(u16 *)&target->item_subtype == 0xB05) {
                     /* BYTES: Copying the pointer to the named script changes the shared store (bytes-20261220-625-248, bytes-20261220-636-248). */
                     data_base = (void *)0x80100000;
-                    text5 = D_8006C8F7;
+                    text5 = person_slot_5_special_item_response_text;
                 } else {
                     /* BYTES: Copying the pointer to the named script changes the shared store (bytes-20261220-625-251, bytes-20261220-636-251). */
                     data_base = (void *)0x80100000;
-                    text5 = D_8006C982;
+                    text5 = person_slot_5_default_item_response_text;
                 }
                 *(void **)((u8 *)data_base + 0xE38) = text5;
             } else {

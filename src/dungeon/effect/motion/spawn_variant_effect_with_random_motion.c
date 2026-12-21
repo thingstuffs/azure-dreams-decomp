@@ -49,14 +49,14 @@ void spawn_variant_effect_with_random_motion(s32 pos_x, s32 pos_y, s32 pos_z, u3
         select_record_entry_and_value(sprite, &random_motion_sprite_data_c, 0);
         break;
     case 1:
-        sprite->source = D_8006E24C;
+        sprite->source = random_motion_variant_1_sprite_commands;
         motion->velocity_z.w.i = (s16) (-0x10 - (rand() & 0xF));
         motion->velocity_x.v = (rcos(game_state->camera_rotation.parts.viewAngle - 0x300) << 7);
         motion->velocity_y.v = (rsin(game_state->camera_rotation.parts.viewAngle - 0x300) << 7);
         effect_data->fade_color = 1;
         break;
     case 2:
-        sprite->source = D_8006E258;
+        sprite->source = random_motion_variant_2_sprite_commands;
         motion->velocity_z.w.i = (s16) (-8 - (rand() & 0xF));
         motion->velocity_x.v = (rcos(game_state->camera_rotation.parts.viewAngle + 0x500) << 7);
         motion->velocity_y.v = (rsin(game_state->camera_rotation.parts.viewAngle + 0x500) << 7);

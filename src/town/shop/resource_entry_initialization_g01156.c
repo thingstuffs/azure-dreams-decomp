@@ -112,13 +112,13 @@ void * open_twin_souko(s32 option) {
          allocate_item_pointer_list(state) != 0 &&
          (store_shop_display_preset(state, 0),
           resource_08 = create_storage_item_menu(task),
-          state->destination_menu = resource_08,
+          state->menus[ITEM_MOVE_MENU_DESTINATION] = resource_08,
           resource_08 != 0) &&
          (resource_00 = func_800B3924(task),
-          state->item_menu_object = resource_00,
+          state->menus[ITEM_MOVE_MENU_ITEMS] = resource_00 != 0 ? &resource_00->header : 0,
           resource_00 != 0) &&
          (resource_04 = create_storage_owner_menu(task),
-          state->source_menu = resource_04,
+          state->menus[ITEM_MOVE_MENU_SOURCE] = resource_04,
           resource_04 != 0))) {
         if (task != 0) {
             came_bright_set(5);
@@ -135,9 +135,9 @@ void * open_twin_souko(s32 option) {
 /* Apply three record values, set status flags, and process the record. */
 void close_item_move_menu(ItemMenuInputObject *record)
 {
-    func_800B3A80((s32)record->item_menu_object);
-    release_storage_owner_menu(record->source_menu);
-    release_storage_item_menu(record->destination_menu);
+    func_800B3A80((s32)record->menus[ITEM_MOVE_MENU_ITEMS]);
+    release_storage_owner_menu(record->menus[ITEM_MOVE_MENU_SOURCE]);
+    release_storage_item_menu(record->menus[ITEM_MOVE_MENU_DESTINATION]);
     NODE_HEADER(record)->flags |= NODE_REMOVE;
     object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     came_bright_set(3);

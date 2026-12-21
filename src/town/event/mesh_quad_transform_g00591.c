@@ -44,7 +44,7 @@ void transform_and_queue_mesh_quads(MeshQuadRecord *mesh, Fixed1616 origin[3])
     GpuContext *render_state;
     GameWork *render_state_ptr;
     MenuLineG4 *quad;
-    u32 *draw_mode;
+    DR_MODE *draw_mode;
     s32 random_factor;
     u32 address_mask;
     u32 length_mask;
@@ -68,7 +68,7 @@ void transform_and_queue_mesh_quads(MeshQuadRecord *mesh, Fixed1616 origin[3])
         do {
             render_state = render_state_ptr->draw_buffer;
             quad = render_state->packetCursor;
-            render_state->packetCursor = (u8 *)quad + 0x28;
+            render_state->packetCursor = quad + 1;
 
             random_factor = rand();
             quad->vertices[0].color.word = (random_factor * rand()) & color_masks[0];
@@ -121,12 +121,12 @@ void transform_and_queue_mesh_quads(MeshQuadRecord *mesh, Fixed1616 origin[3])
 
             render_state = render_state_ptr->draw_buffer;
             draw_mode = render_state->packetCursor;
-            render_state->packetCursor = (u8 *)draw_mode + 0xC;
+            render_state->packetCursor = draw_mode + 1;
             SetDrawMode(draw_mode, 1, 0,
                           (u16)GetTPage(0, 0, 0x140, 0), 0);
 
             length_mask = 0xFF000000;
-            draw_mode[0] = (draw_mode[0] & length_mask) |
+            draw_mode->tag = (draw_mode->tag & length_mask) |
                 (scratch->ordering_table[scratch->ordering_depth] & address_mask);
             scratch->ordering_table[scratch->ordering_depth] =
                 (scratch->ordering_table[scratch->ordering_depth] & length_mask) | ((u32)draw_mode & address_mask);
@@ -137,13 +137,13 @@ void transform_and_queue_mesh_quads(MeshQuadRecord *mesh, Fixed1616 origin[3])
 
             render_state = render_state_ptr->draw_buffer;
             draw_mode = render_state->packetCursor;
-            render_state->packetCursor = (u8 *)draw_mode + 0xC;
+            render_state->packetCursor = draw_mode + 1;
             SetDrawMode(draw_mode, 1, 0,
                           (u16)GetTPage(0, 1, 0x140, 0), 0);
 
             length_mask = 0xFF000000;
             quad_indices += 4;
-            draw_mode[0] = (draw_mode[0] & length_mask) |
+            draw_mode->tag = (draw_mode->tag & length_mask) |
                 (scratch->ordering_table[scratch->ordering_depth] & address_mask);
             scratch->ordering_table[scratch->ordering_depth] =
                 (scratch->ordering_table[scratch->ordering_depth] & length_mask) | ((u32)draw_mode & address_mask);

@@ -4,6 +4,7 @@
 
 #include "common.h"
 #include "town/scene/list_setup.h"
+#include "town/devkit/page_trace_methods_data.h"
 
 /* The devkit's service table. devkit_callback_owner (in the 0x80700000-linked image) and devkit_kind_callback_owner
  * (at devkit_overlay_page + 0xF58) each point at one: the same routines in the two devkit images
@@ -52,7 +53,43 @@ typedef struct DevkitPageState {
     u8 status;
 } DevkitPageState;
 
-extern u8 devkit_overlay_page[];
+/* The selection image copies thirteen words. Its first word points at
+ * the bitmap and status block, whereas the adjustment routines use
+ * an integer base in the first word of their own OvWork. */
+typedef struct DevkitSelectionWork {
+    void *state;
+    s32 unk_04;
+    s32 kind;
+    u8 pad_0C[0xC];
+    DevkitServiceTable *services;
+    u8 pad_1C[0x18];
+} DevkitSelectionWork;
+
+/* The uncached devkit images place their work copies at different
+ * offsets from this page. The stage image uses the earlier copy and
+ * the selection image uses the later one. The table spans stop at
+ * the next known field, regardless of how many entries are active. */
+typedef struct DevkitOverlayPage {
+    /* 0x000 */ u8 prefix[0x9D4];
+    /* 0x9D4 */ s32 setup_result;
+    /* 0x9D8 */ s32 setup_argument;
+    /* 0x9DC */ u16 flag_pairs[7][2]; /* pairs 1 through 6 are dispatched */
+    /* 0x9F8 */ u8 pad_9F8[0x10];
+    /* 0xA08 */ s32 table_words[0x4C]; /* the grid reads every other word */
+    /* 0xB38 */ u8 pad_B38[8];
+    /* 0xB40 */ s32 stage_kind;
+    /* 0xB44 */ u8 pad_B44[0xC];
+    /* 0xB50 */ DevkitPageTraceMethods *stage_trace;
+    /* 0xB54 */ u8 pad_B54[0x3C8];
+    /* 0xF1C */ u8 source_id_bytes[8];
+    /* 0xF24 */ u8 target_id_bytes[8];
+    /* 0xF2C */ s16 clearable_flag_bits[4];
+    /* 0xF34 */ s16 leading_flag_ids[4];
+    /* 0xF3C */ s32 saved_selection;
+    /* 0xF40 */ DevkitSelectionWork selection_work;
+} DevkitOverlayPage;
+
+extern DevkitOverlayPage devkit_overlay_page;
 struct CardDevSlotDetails;
 
 /* advance_devkit_entry_step_152.c */
@@ -131,7 +168,7 @@ void copy_and_trace_overlay_work_record(struct OvWork *p);
 void dev_copy_overlay_work_and_trace_47(OvWork *p);
 
 /* dev_copy_overlay_work_and_trace_48.c */
-void dev_copy_overlay_work_and_trace_48(OvWork *p);
+void dev_copy_overlay_work_and_trace_48(DevkitSelectionWork *p);
 
 /* dev_dispatch_flag_test_and_get_result_alt.c */
 s32 dev_dispatch_flag_test_and_get_result_alt(void);
@@ -350,7 +387,6 @@ extern u8 D_807009BA[];
 extern u8 *devkit_state_block_pointer;
 extern s32 D_8008DAB0[4];
 extern s32 D_807006F8[3];
-extern s32 D_80700A18[];
 extern s32 D_80701004;
 extern u8 devkit_block_assert_format[];
 extern u8 devkit_block_assert_filename[];

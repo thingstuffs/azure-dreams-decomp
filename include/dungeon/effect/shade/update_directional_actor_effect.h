@@ -1,5 +1,6 @@
 #ifndef DUNGEON_OVL_7E6B7800_H
 #define DUNGEON_OVL_7E6B7800_H
+#include "engine/scene.h"
 #include "sdk/libc.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/effect/screen/direction_angles.h"
@@ -98,7 +99,6 @@ typedef struct ThreeWayTargetSpellBody {
 
 /* Updates a three-way effect, selects its target, and animates the target color. */
 void register_node(void *, void *);
-s32 resolve_record_orientation_or_fallback(void *, void *, void *, s32);
 
 #include "slus.h"
 #include "dungeon/item/actor_target.h"

@@ -92,7 +92,7 @@ typedef struct AttachedRandomAngleEffectBody {
     s32 target_x;
     s32 target_y;
     s32 target_z;
-    u8 pad_2C[0xCA];
+    u8 pad_2C[0x9C];
 } AttachedRandomAngleEffectBody;
 
 /* Advance the seven-stage action and its attached movement/effects.

@@ -103,21 +103,7 @@ void update_barong_recoil(ActorRecord *action_arg, ObjectPosition *motion_arg, S
 void advance_barong_item_replacement(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite_in, ActorRecord *actor_in);
 
 void D_801536F4(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-extern u8 D_80157554[];
-extern u8 D_80157574[];
-extern u8 D_8015757C[];
 void D_801596F4(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-extern u8 D_8015D554[];
-extern u8 D_8015D574[];
-extern u8 D_8015D57C[];
-extern u8 D_8016F554[];
-extern u8 D_8016F574[];
-extern u8 D_8016F57C[];
-extern u8 D_8017556C[];
-extern u8 D_80175584[];
-extern u8 D_8017558C[];
-extern u8 D_801755B4[];
-extern ActorRecord D_80175660;
 
 void D_8016B6F4(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 /* Particle updater and its entry in the spawning image. */

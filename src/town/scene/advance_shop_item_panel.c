@@ -50,7 +50,7 @@ void advance_shop_item_panel(RisingScorePanel *object, ObjectPosition *position,
 
     if (object->flags & 4) {
         if (sprite->frame_entry == shop_panel_sprite_entries) {
-            func_80034A1C(sprite, D_8028E214, 0);
+            func_80034A1C(sprite, shop_panel_alternate_sprite_entries, 0);
         }
     }
 

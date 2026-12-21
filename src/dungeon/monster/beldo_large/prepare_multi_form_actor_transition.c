@@ -17,7 +17,6 @@ struct ObjectNodeHeader;
 void prepare_multi_form_actor_transition(s32 unused0, s32 unused1, s32 unused2, s32 unused3) {
     s32 i;
     ActorRecord *body;
-    BeldoScriptControl *control;
     ActorRecord *item;
             /* MATCH: keep the byte-store constant in v0, independent of outgoing a2. */
     s32 one;
@@ -26,14 +25,13 @@ void prepare_multi_form_actor_transition(s32 unused0, s32 unused1, s32 unused2, 
 
     i = 0;
     body = NODE_BODY(beldo_actor_nodes);
-    control = (BeldoScriptControl *)body;
     body->action_flags &= 0x7FFF;
     GAME_STATE->log.head.flags &= 0xFFF6;
     reset_timed_sequence_data();
-    control->script_active = 0;
-    control->transition_phase = 1;
+    body->tail.scratch.beldo_large.script_active = 0;
+    body->tail.scratch.beldo_large.state = 1;
     set_or_clear_actor_status_slot(body, STATUS_SPEED, 1);
-    control->action_delay = 2;
+    body->tail.scratch.beldo_large.action_delay = 2;
     do {
         item = dungeon_actor_ring_anchor->tail.player.familiars[i];
         if (item != 0) {

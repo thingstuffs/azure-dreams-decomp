@@ -16,6 +16,6 @@ void enter_idle_timeout_pose(ActorRecord *state, ObjectPosition *unused, SpriteF
         g_dungeon_status.flags |= 0x100;
         state->action_id = next_state;
         state->action_phase = 0;
-        state->unk_8C.word = 0;
+        state->unk_8C.handler = 0;
     }
 }

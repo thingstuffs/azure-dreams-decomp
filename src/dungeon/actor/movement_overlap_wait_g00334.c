@@ -47,7 +47,7 @@ s32 try_move_actor_to_valid_position(ActorRecord *actor, ObjectPosition *positio
 void begin_actor_overlap_wait(ActorRecord *entity, ObjectPosition *unused_1, SpriteFrameState *unused_2, ActorRecord *unused_3) {
     entity->action_id = 3;
     entity->action_phase = 0;
-    entity->unk_8C.word = 0;
+    entity->unk_8C.handler = 0;
     entity->action_timer = 4;
     g_dungeon_status.activity_counts.parts.pending_action_count += 1;
 }

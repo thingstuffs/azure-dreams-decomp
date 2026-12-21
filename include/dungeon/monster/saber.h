@@ -85,20 +85,10 @@ extern u8 saber_frame_set_1[];
 extern u8 saber_action_direction_frames[];
 
 void D_8014D728(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-extern u8 D_80150E0C[];
-extern u8 D_80150E14[];
 void D_80159728(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-extern u8 D_8015CE0C[];
-extern u8 D_8015CE14[];
 void D_80165728(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-extern u8 D_80168E0C[];
-extern u8 D_80168E14[];
 void D_8016B728(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-extern u8 D_8016EE0C[];
-extern u8 D_8016EE14[];
 void D_80171320(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
-extern u8 D_80174E0C[];
-extern u8 D_80174E14[];
 
 extern ActorActionHandler saber_callbacks[];
 

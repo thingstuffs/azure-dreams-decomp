@@ -13,7 +13,7 @@ void card_boot_begin_selected_slot_load(CardSlotMenuState *menu)
     ObjectNodeHeader *parent;
 
     parent = NODE_HEADER(menu);
-    if (card_save_slot_metadata[menu->selected_slot].words[0] != 0) {
+    if (card_save_slot_metadata[menu->selected_slot].marker != 0) {
         enabled = 1;
         menu->countdown = enabled;
         card_boot_show_loading_progress(parent, &menu->progress_dialog_active);

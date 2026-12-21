@@ -10,5 +10,5 @@ void set_object_data_tables_with_link(TownObjectRecord *object) {
     object->indexed_handlers = mia_script_action_handlers;
     object->animation_tables.as_pps32 = mia_animation_lists;
     object->descriptor = &mia_descriptor;
-    mia_descriptor.entries[1] = D_800D6220;
+    mia_descriptor.entries[1] = mia_linked_descriptor_entries;
 }

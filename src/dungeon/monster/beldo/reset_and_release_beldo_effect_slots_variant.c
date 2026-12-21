@@ -4,15 +4,6 @@
 #include "shared/game_state.h"
 #include "dungeon/data.h"
 
-typedef struct FlagsPage {
-    u8 pad_00[0x3714];
-    u16 system_update_flags;
-    s16 monster_special_entry_index;
-    s16 unk_3718;
-    s16 sequence_step;
-    s32 unk_371C;
-} FlagsPage;
-
 typedef struct ActiveState {
     u8 pad_00[0xB8];
     s16 script_index;
@@ -33,25 +24,25 @@ void reset_and_release_beldo_effect_slots_variant(void) {
     void *object_header;
     u8 *table_page;
     u32 high_bit;
-    FlagsPage *flags_base;
+    GameState *flags_base;
     u16 state_flags;
 
     slot_index = 0;
     table_page = (u8 *)0x800E0000;
     high_bit = 0x80000000;
-    /* BYTES: The game state block is reached through a local page base; naming its members through GAME_STATE changes the compiled unit. */
-    flags_base = (FlagsPage *)0x80010000;
+    flags_base = GAME_STATE;
     active_state = (ActiveState *)(beldo_active_entity_stale_bank + 0x20);
     active_state->script_active = 1;
-    state_flags = flags_base->system_update_flags;
+    state_flags = flags_base->log.head.flags;
     beldo_command_ticks_stale_bank = 0;
-    *(s16 *)((u8 *)flags_base + 0x371A) = 0;
-    *(s16 *)((u8 *)flags_base + 0x3718) = 0;
-    *(s16 *)((u8 *)flags_base + 0x3716) = 0;
+    /* BYTES: Signed halfword stores keep the script load after the three clears. */
+    *(s16 *)&flags_base->log.head.cursor = 0;
+    *(s16 *)&flags_base->log.head.repeat = 0;
+    *(s16 *)&flags_base->log.head.length = 0;
     state_flags = (state_flags | 9) & 0xFFEF;
-    flags_base->system_update_flags = state_flags;
+    flags_base->log.head.flags = state_flags;
     saved_state = beldo_reset_log_data_pointer;
-    GAME_STATE->log.data = saved_state;
+    flags_base->log.data = saved_state;
     saved_value = beldo_effect_scripts_stale_bank;
     active_state->script_index = 0;
     beldo_effect_stream_stale_bank = saved_value;

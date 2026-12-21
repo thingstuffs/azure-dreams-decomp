@@ -10,7 +10,6 @@
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
 
-extern s8 D_80018AF8[];
 extern u16 town_event_cycle_index;
 extern s8 *event_cycle_active_object_sets;
 extern void func_80018548(s32);

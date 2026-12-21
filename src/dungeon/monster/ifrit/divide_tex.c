@@ -8,6 +8,7 @@
 #include "sdk/libgte.h"
 #include "sdk/libgte_matrix.h"
 #include "sdk/libgpu_packets.h"
+#include "dungeon/data.h"
 
 /* Stack work for the quad transform, projection and strip heights. */
 typedef struct IfritStripWork {
@@ -111,7 +112,7 @@ s32 render_linked_textured_strips(IfritStripEffectBody *item_data)
     GameWork *render_state;
 
     render_state = &g_game_work;
-    __builtin_memcpy(&storage, D_8017087C, 8);
+    __builtin_memcpy(&storage, ifrit_strip_texture_rect_alias, 8);
     depth = 0;
     vertices = storage.vertices;
 

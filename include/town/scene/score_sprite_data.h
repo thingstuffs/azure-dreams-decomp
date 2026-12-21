@@ -92,7 +92,7 @@ extern u8 score_sprite_draw_callback_address[];
 extern u8 D_80095AAD;
 extern u8 D_80095AAE;
 extern u32 D_8012F140;
-extern u8 D_8028E214[];
+extern u8 shop_panel_alternate_sprite_entries[];
 extern s32 D_805305A0;
 extern s32 D_805305A4;
 extern s32 D_805305A8;

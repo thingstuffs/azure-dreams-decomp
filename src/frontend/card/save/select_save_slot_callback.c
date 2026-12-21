@@ -19,7 +19,7 @@ void select_save_slot_callback(CardSaveOperationBody *base)
 
     index = base->entry_index;
     node = NODE_HEADER(base);
-    if (card_slot_header_cache[index].fields.marker == 0) {
+    if (card_slot_header_cache[index].marker == 0) {
         result = get_table_entry_by_flag(node);
         node = 0;
         node = NODE_HEADER(base);

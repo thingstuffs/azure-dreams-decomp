@@ -13,7 +13,7 @@ struct ObjectNodeHeader;
 
 
 /* Leave the map screen and release the two attached objects. */
-void leave_map_screen_and_release_objects(void)
+void leave_map_screen_and_release_objects(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
 {
     s32 i;
     ActorRecord *object;

@@ -6,6 +6,6 @@
 void advance_actor_hop_and_dispatch(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *render, ActorRecord *context)
 {
     if (update_actor_hop_and_grow(actor, motion, render, context)) {
-        actor->unk_8C.address = dispatch_target_action;
+        actor->unk_8C.handler = dispatch_target_action;
     }
 }

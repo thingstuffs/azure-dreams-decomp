@@ -21,6 +21,7 @@ void destroy_selection_menu_and_release_owner(ObjectNodeHeader *object)
     state->owner->flags |= 0x8000;
     global_flags = object_flag_block.flags;
     object_flags = object->flags;
+    /* BYTES: Storing through object_flag_block.flags changes the size of the menu teardown code. */
     *(s32 *)0x800814A0 = global_flags | 0x8000;
     object->flags = object_flags | 0x8000;
 }

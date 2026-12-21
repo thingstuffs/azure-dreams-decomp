@@ -11,7 +11,7 @@ void animate_catalog_next_detail(CatalogDisplay *obj)
 {
     switch ((s16)(obj->transition_frame - 1)) {
     case 0:
-        obj->parts.nodes[28]->handler = 0;
+        obj->parts->entries[28]->handler = 0;
         reset_linked_value_records();
         refresh_catalog_secondary_detail(obj);
         store_cached_value_at_pointer();

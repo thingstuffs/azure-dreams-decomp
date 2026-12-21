@@ -1205,7 +1205,9 @@ s32 select_random_eligible_item_entry(ActorRecord *actor)
                     if (test_resident_bit(0x11F9) != 0) {
                         if (test_resident_bit(0x11FC) == 0) {
                             if ((s16)has_recorded_value_pair(0xD, 2) == 0) {
+                                /* BYTES: A scalar update changes the subtype store (P20-3b). */
                                 *(u8 *)&result = 2;
+                                /* BYTES: A scalar update changes the kind store (P20-4b). */
                                 *((u8 *)&result + 1) = 0xD;
                                 NODE_HEADER(actor)->sprite->clut = 0xC;
                             }

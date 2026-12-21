@@ -82,6 +82,7 @@ s32 draw_sprites_with_dimmed_copies(u8 *node_data, ObjectPosition *position, Spr
         scratch->position.vz = position->z.w.i;
         scratch->ordering_depth = RotTransPers(&scratch->position, (s32 *)&scratch->screen_origin, &scratch->depth_cue, &scratch->gte_flag);
         render_state->flags |= 0x8000;
+        /* sprite_scaled_depth_word aliases sprite_projection_matrix.t[2]. */
         sprite_scaled_depth_word[0] = (scaled_depth = scratch->ordering_depth << 2);
         copy_matrix_b->t[2] = scaled_depth;
         copy_matrix_a->t[2] = scaled_depth;
@@ -137,6 +138,7 @@ s32 draw_sprites_with_dimmed_copies(u8 *node_data, ObjectPosition *position, Spr
                 scratch->angles.vy = scale;
                 RotMatrix(&scratch->work_angles, fixed_matrix);
                 if (copy_index != 0) {
+                    /* The per-copy flags are part of the sprite transform table. */
                     if (sprite_transform_copy_flags[copy_index] != 0) {
                         CompMatrix(&sprite_fixed_transform_matrix, fixed_matrix, (MATRIX *)&scratch->matrix);
                     }

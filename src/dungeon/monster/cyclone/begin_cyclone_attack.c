@@ -24,7 +24,7 @@ void begin_cyclone_attack(ActorRecord *action_state, ObjectPosition *action_ctx,
         apply_camera_offset_and_select_target(NODE_HEADER(actor), action_ctx, 8, 0x300);
         if ((try_claim_dungeon_action_slot(actor) << 0x10) == 0) {
             action_state->action_id = 0x11;
-            action_state->unk_8C.word = 0;
+            action_state->unk_8C.handler = 0;
             action_state->action_phase = 0;
             (sprite->frameTable) = cyclone_attack_start_direction_frames;
             select_sprite_entry(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)

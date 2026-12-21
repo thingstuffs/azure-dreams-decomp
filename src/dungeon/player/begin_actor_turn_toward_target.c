@@ -19,7 +19,7 @@ void begin_actor_turn_toward_target(PlayerRecord *player, ObjectPosition *unused
     }
     player->actor.action_id = 0x2A;
     player->actor.action_phase = 0;
-    player->actor.unk_8C.word = 0;
+    player->actor.unk_8C.handler = 0;
     g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count + 1);
     player->actor.action_timer = 0x10;
     sprite->frameTable = actor_attack_frames;

@@ -11,11 +11,11 @@ s32 card_dev_write_save_via_temporary_path(s32 entry_id, struct CardDevSaveWork 
 
     configure_target_for_active_state_and_entry(entry_buffer, entry_id);
     configure_target_for_active_state_and_entry(work_buffer, 5);
-    if (card_slot_header_cache[entry_id].fields.marker != 0) {
+    if (card_slot_header_cache[entry_id].marker != 0) {
         rename_8007CAD8(entry_buffer, work_buffer);
     }
     compute_store(request_id);
-    result = write_byte(work_buffer, request_id, 0xC0, 0, card_slot_header_cache[entry_id].fields.marker);
+    result = write_byte(work_buffer, request_id, 0xC0, 0, card_slot_header_cache[entry_id].marker);
     if (result != 0) {
         card_dev_cache_save_header(entry_id, request_id);
     }

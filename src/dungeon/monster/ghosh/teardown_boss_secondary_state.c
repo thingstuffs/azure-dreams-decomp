@@ -12,7 +12,7 @@ struct ObjectNodeHeader;
 
 
 /* Dungeon teardown: clear the on-screen/status flag bits, run both shutdown hooks, and release the two objects held in the actor table. */
-void teardown_boss_secondary_state(void) {
+void teardown_boss_secondary_state(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
     s32 i;
     ActorRecord *object;
     ActorRecord *actor;

@@ -11,7 +11,7 @@
 void begin_player_jump(ActorRecord *state, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *actor) {
     state->action_id = 0x1A;
     state->action_phase = 0;
-    state->unk_8C.word = 0;
+    state->unk_8C.handler = 0;
     if (actor->flags1C & 0x100000) {
         sprite->flags |= 0x4000;
     } else {

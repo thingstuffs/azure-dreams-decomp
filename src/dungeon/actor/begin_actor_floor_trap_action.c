@@ -8,6 +8,6 @@
 void begin_actor_floor_trap_action(SpriteFrameState *unused, ActorRecord *object) {
     object->action_id = 0x15;
     object->action_phase = 0;
-    object->unk_8C.word = 0;
+    object->unk_8C.handler = 0;
     g_dungeon_status.trap_counts.pending_trap_count = (u16) g_dungeon_status.trap_counts.pending_trap_count + 1;
 }

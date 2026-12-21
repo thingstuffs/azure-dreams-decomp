@@ -98,7 +98,7 @@ s32 draw_dimmed_height_effect_points(PointRecord *first_point, ObjectPosition *f
                                        &scratch->xy, &scratch->depth);
 
         if (scratch->index < 0x1E0U) {
-            *(u32 *)&tile->r = point->color;
+            __builtin_memcpy(&tile->r, &point->color, sizeof(point->color));
 
             color_value = tile->r * point->brightness;
             if (color_value < 0) {

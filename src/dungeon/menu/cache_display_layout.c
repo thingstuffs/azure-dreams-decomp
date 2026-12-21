@@ -9,7 +9,7 @@ ItemMenuPart **layout_cached_display_pair(ActorRecord *actor, ItemMenuPart **ent
 {
     entries[0]->position->x = -0x38;
     entries[0]->position->y = 8;
-    entries[0]->handler = D_80077FBC;
+    entries[0]->handler = status_display_shared_sprite_commands;
     entries[1]->position->x = -0x38;
     entries[1]->position->y = 8;
     entries[1]->handler = content;
@@ -21,7 +21,7 @@ void layout_status_icons(ActorRecord *actor, ItemMenuPart **entries, SpritePartC
 {
     entries[0]->position->x = -0x38;
     entries[0]->position->y = 8;
-    entries[0]->handler = D_80077FBC;
+    entries[0]->handler = status_display_shared_sprite_commands;
     entries[1]->position->x = -0x38;
     entries[1]->position->y = 8;
     entries[1]->handler = content;

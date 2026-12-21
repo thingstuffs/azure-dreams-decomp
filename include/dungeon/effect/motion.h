@@ -36,6 +36,7 @@ typedef struct TrackedCameraWork {
 /* Body allocated by create_item_drop_effect and advanced until the item is
  * placed at its saved grid position. */
 typedef struct ItemDropEffectBody {
+    /* PAD: Bytes 0x00-0x97, 0x9C-0xA1, 0xA6-0xAF keep the body layout. No use after node clearing in source or traces. */
     u8 pad_00[0x98];
     DungeonItemEntry item; /* the dropped item; placed on the floor when the drop lands */
     u8 pad_9C[0x6];
@@ -64,6 +65,7 @@ typedef struct CylindricalEffectWork {
 
 /* Effect parameters and countdown used by update_spiral_spawner. */
 typedef struct SpiralingEffectObjectBody {
+    /* PAD: The 42 padding bytes preserve body offsets. Source and traces show no use after the node clear. */
     u8 pad_00[0xC];
     ActorRecord *target;
     u8 pad_10[0x16];
@@ -88,6 +90,7 @@ void update_spiral_spawner(SpiralingEffectObjectBody *effect_state);
 struct OrbitBurstSpell;
 
 typedef struct LinkedCounterSpriteBody {
+    /* PAD: Bytes 0x00-0x0B keep the body layout. No use after node clearing in source or traces. */
     u8 pad_00[0xC];
     struct OrbitBurstSpell *owner;
 } LinkedCounterSpriteBody;
@@ -113,6 +116,7 @@ void advance_orbit_and_position(IndexedColorSpriteBody *orbit, ObjectPosition *p
 
 /* Target ownership marker written when the homing effect completes. */
 typedef struct RadialOffsetSpriteEffectBody {
+    /* PAD: Bytes 0x00-0x07 keep the body layout. No use after node clearing in source or traces. */
     u8 pad_00[0x8];
     s16 angle;
 } RadialOffsetSpriteEffectBody;
@@ -163,6 +167,5 @@ extern u8 shuffled_clear_column_order[48];
 extern s32 shuffled_clear_pixel_block[4];
 extern u8 shuffled_clear_row_order[44];
 
-extern SpriteSourceEntry D_800DE8E8[];
 
 #endif

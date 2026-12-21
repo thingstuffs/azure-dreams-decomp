@@ -83,7 +83,7 @@ void advance_actor_timed_transition(ActorRecord *controller, ObjectPosition *mot
         if (g_dungeon_status.pending_display_owner == NODE_HEADER(entity_data)) {
             *(s32 *)&g_dungeon_status.pending_display_owner &= 0x7FFFFFFF;
         }
-        controller->unk_8C.address = weadog_action_resume_address;
+        controller->unk_8C.handler = weadog_action_resume_address;
 
         return;
     default:

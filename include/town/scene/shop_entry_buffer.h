@@ -1,8 +1,8 @@
 #ifndef TOWN_SCENE_SHOP_ENTRY_BUFFER_H
 #define TOWN_SCENE_SHOP_ENTRY_BUFFER_H
 
-#include "common.h"
+#include "shared/dungeon_item_entries.h"
 
-extern u8 scene_shop_item_entries[];
+extern DungeonItemEntry scene_shop_item_entries[];
 
 #endif

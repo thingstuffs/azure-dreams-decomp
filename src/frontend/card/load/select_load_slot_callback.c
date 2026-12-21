@@ -11,7 +11,7 @@ void select_load_slot_callback(CardDevLoadSlotScreen *screen) {
     s32 idx;
 
     idx = screen->selection;
-    if (card_slot_header_cache[idx].fields.marker != 0) {
+    if (card_slot_header_cache[idx].marker != 0) {
         NODE_HEADER(screen)->update_callback = card_dev_enter_load_overwrite_confirmation;
         return;
     }

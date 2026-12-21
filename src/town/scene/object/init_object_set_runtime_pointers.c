@@ -1,4 +1,4 @@
-#include "common.h"
+#include "town/scene/script_hooks.h"
 #include "shared/record_ptrs.h"
 #include "town/scene/flags.h"
 #include "town/scene/event.h"

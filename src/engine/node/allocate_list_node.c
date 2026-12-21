@@ -56,7 +56,8 @@ ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head)
         }
 
         if (flags & 0x157) {
-            payload_cursor = (u8 *)payload_cursor - 0x18;
+            u8 *position_end = payload_cursor;
+            payload_cursor = position_end - 0x18;
             node->position = payload_cursor;
         }
 

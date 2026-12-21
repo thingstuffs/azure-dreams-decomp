@@ -40,6 +40,7 @@ typedef struct KewneEllipseEffect {
 
 /* The ellipse spawns these sprites with a direction and a decaying speed. */
 typedef struct KewneMotionSprite {
+    /* PAD: Bytes 0x00-0x13, 0x16-0x31 keep the body layout. No use after node clearing in source or traces. */
     u8 pad_00[0x14];
     s16 direction;
     u8 pad_16[0x1C];
@@ -90,8 +91,6 @@ void update_effect_fade_and_history(SpriteTrailHistory *effect, ObjectPosition *
 void update_kewne_charge_counter(ActorRecord *actor_state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 extern u8 D_8015DEB0[];
-extern u8 D_80163EB0[];
-extern u8 D_8016FEB0[];
 
 extern u8 kewne_defeat_direction_frames[];
 extern u8 kewne_ellipse_attack_rise_direction_frames[8];
@@ -128,8 +127,6 @@ void update_creature_behavior_animation_and_facing(ActorRecord *actor, ObjectPos
 
 extern u8 kewne_effect_item_id;
 extern u8 D_80175B1C[12];
-extern u8 D_80175EB0[];
-extern u8 D_80175ED0[];
 extern u8 kewne_spell_duration_table[];
 void kewne_action_resume_address(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 void update_kewne_parent_motion(ActorRecord *actor, ObjectPosition *action, SpriteFrameState *entity, ActorRecord *map_object);

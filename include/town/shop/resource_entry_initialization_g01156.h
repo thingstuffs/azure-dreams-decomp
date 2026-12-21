@@ -15,10 +15,15 @@
 #include "town/shop/item_menu_actions.h"
 #include "town/shop/group_index.h"
 
+enum {
+    ITEM_MOVE_MENU_ITEMS,
+    ITEM_MOVE_MENU_SOURCE,
+    ITEM_MOVE_MENU_DESTINATION,
+    ITEM_MOVE_MENU_COUNT
+};
+
 typedef struct ItemMenuInputObject {
-    ItemMenuObjectNode *item_menu_object;
-    ObjectNodeHeader *source_menu;
-    ObjectNodeHeader *destination_menu;
+    ObjectNodeHeader *menus[ITEM_MOVE_MENU_COUNT]; /* preset selects one of the first two */
     s32 preset;
     s32 input_repeat_ticks;
     s32 source_index;

@@ -7,6 +7,7 @@
 #include "dungeon/actor.h"
 #include "dungeon/level.h"
 #include "dungeon/monster/barong.h"
+#include "dungeon/data.h"
 
 
 
@@ -21,7 +22,7 @@ void wait_for_barong_activity(ActorRecord *body, ObjectPosition *unused, SpriteF
     u8 *direction_table;
     s32 direction_index;
 
-    state_data = &D_80175660;
+    state_data = &barong_turn_probe_actor;
     *(u16 *)&state_data->turn_fraction = *(u16 *)&actor->turn_fraction;
     *(u16 *)&state_data->turn_speed = *(u16 *)&actor->turn_speed;
     apply_scaled_entity_velocity(state_data);
@@ -31,9 +32,9 @@ void wait_for_barong_activity(ActorRecord *body, ObjectPosition *unused, SpriteF
         actor->movement_queue_state &= 0x7F;
         action_data = &g_dungeon_status;
         if (!(action_data->flags & 0x2000)) {
-            direction_table = D_801755B4;
+            direction_table = barong_action_23_direction_frames;
             body->action_id = 0x17;
-            body->unk_8C.word = 0;
+            body->unk_8C.handler = 0;
             body->action_phase = 0;
             body->action_timer = 0;
 

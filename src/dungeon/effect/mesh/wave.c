@@ -884,9 +884,7 @@ void update_timed(ParticleState *state, ObjectPosition *position_out, SpriteFram
 #include "shared/dungeon_moving_views.h"
 
 typedef struct OutPair {
-    u16 x;
-    u16 y;
-    u16 z;
+    SVECTOR attachment;
     GpuRectBuffer pair;
 } OutPair;
 
@@ -961,7 +959,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
         s32 tile;
 
         step_result = get_sprite_attachment_vector(parent_base->sprite->source,
-            parent_base->sprite, &out_pair, 0);
+            parent_base->sprite, &out_pair.attachment, 0);
         if (step_result == 0 && !(parent_base->sprite->flags & 0x8000)) {
             return;
         }
@@ -970,9 +968,9 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
         origin_z = (u16)origin->z.w.i;
         position->z.w.i = origin_z;
         if (!(parent_base->sprite->flags & 0x8000)) {
-            position->x.w.i += out_pair.x;
-            position->y.w.i += out_pair.y;
-            position->z.w.i += out_pair.z;
+            position->x.w.i += out_pair.attachment.vx;
+            position->y.w.i += out_pair.attachment.vy;
+            position->z.w.i += out_pair.attachment.vz;
         } else {
             position->z.w.i = origin_z - 0x40;
         }

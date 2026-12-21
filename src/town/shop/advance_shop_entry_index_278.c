@@ -11,7 +11,7 @@
 
 /* Advance the shop entry at `index`: start its 0x278 step when eligible, otherwise just clear it. */
 s32 advance_shop_entry_index_278(s32 index) {
-    if (test_linked_flag_80000c6c(D_00000F12[0]) == 0 &&
+    if (test_linked_flag_80000c6c(shop_entry_278_guard_flag[0]) == 0 &&
         test_linked_flag_80000c6c(0x278) != 0) {
         if (is_next_entry_zero_after_skipping(index) != 0) {
             func_80000BC8(D_00000F28[index].first);

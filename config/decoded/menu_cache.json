@@ -249,7 +249,7 @@
         "runtime_dispatch_state": "0x80082e60",
         "display_resource_cache_keys": "0x80083d78",
         "status_name_line_prefix_text": "0x80016018",
-        "D_8008933C": "0x80016094",
+        "monster_status_name_separator_text": "0x80016094",
         "shop_mode_one_status_labels": "0x80024790",
         "DrawSync": "0x80067014",
         "LoadImage": "0x800672d8",
@@ -3118,7 +3118,7 @@
     "object_flag_block": "0x800814a0",
     "advance_timed_tagged_stream": "0x8004cb2c",
     "fade_color_to_gray": "0x800497f4",
-    "D_80077FBC": "0x80077fbc",
+    "status_display_shared_sprite_commands": "0x80077fbc",
     "cached_status_separator": "0x80016024",
     "get_shield_defense_bonus": "0x80098250",
     "func_8004E5A0": "0x8004e5a0",
@@ -3359,7 +3359,7 @@
     "text_placements": [
       {
         "placement": "stat_panel",
-        "symbol": "D_8008933C"
+        "symbol": "monster_status_name_separator_text"
       }
     ]
   },

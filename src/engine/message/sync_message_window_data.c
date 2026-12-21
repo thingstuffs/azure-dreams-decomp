@@ -13,9 +13,9 @@ void sync_message_window_data(MessageWindow *window)
     ScriptController *controller_2;
     u8 value_byte;
 
-    return_zero_variadic(D_800809C4);
+    return_zero_variadic(message_window_sync_trace_format);
     return_zero_variadic(message_window_audio_sync_data, read_sound_mode_blocking_status(4));
-    return_zero_variadic(D_800809C4);
+    return_zero_variadic(message_window_sync_trace_format);
 
     controller_2 = window->controller;
     value_byte = controller_2->text_speed;

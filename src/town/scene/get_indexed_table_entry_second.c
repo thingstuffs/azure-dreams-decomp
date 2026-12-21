@@ -1,5 +1,5 @@
 #include "script_symbols.h"
-#include "common.h"
+#include "town/scene/event.h"
 #include "town/scene.h"
 #include "town/player/state.h"
 #include "town.h"

@@ -9,5 +9,5 @@
 
 /* Return the base value plus the signed-index table adjustment. */
 s32 get_adjusted_base_value(void) {
-    return overlay_work_state.unk_00 + D_00004134[D_00004140[scene_captured_flags]];
+    return overlay_work_state.unk_00 + scene_signed_adjustment_values_c[scene_signed_adjustment_indices_c[scene_captured_flags]];
 }

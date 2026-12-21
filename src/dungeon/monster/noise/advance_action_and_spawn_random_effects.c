@@ -12,7 +12,7 @@
 /* Times Noise's attack, emits particle pairs on ticks 9-13, resolves damage at tick 11, and spends MP on
  * completion. */
 void advance_action_and_spawn_random_effects(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
-    u16 spawn_offset[3];
+    SVECTOR spawn_offset;
     u16 position[3];
     NoiseProjectionWork effect_work;
     s32 projection_aux;
@@ -119,13 +119,13 @@ void advance_action_and_spawn_random_effects(ActorRecord *action, ObjectPosition
                 effect_motion->y.w.i = (u16) motion->y.w.i;
                 effect_motion->z.w.i = (u16) motion->z.w.i;
                 owner_sprite = owner->sprite;
-                if (resolve_record_orientation_or_fallback(owner_sprite->source, owner_sprite, spawn_offset, 0) != 0) {
+                if (resolve_record_orientation_or_fallback(owner_sprite->source, owner_sprite, &spawn_offset, 0) != 0) {
                     effect_motion->x.w.i = (u16) (((u16)(effect_motion->x.w.i))
-                        + spawn_offset[0]);
+                        + spawn_offset.vx);
                     effect_motion->y.w.i = (u16) (((u16)(effect_motion->y.w.i))
-                        + spawn_offset[1]);
+                        + spawn_offset.vy);
                     effect_motion->z.w.i = (u16) (((u16)(effect_motion->z.w.i))
-                        + spawn_offset[2]);
+                        + spawn_offset.vz);
                 }
                 effect_motion->velocity_z.v = (((0xD - action->action_timer)
                     << 0x11) + 0xFFE80000);

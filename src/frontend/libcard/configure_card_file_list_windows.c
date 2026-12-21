@@ -19,15 +19,15 @@ void configure_card_file_list_windows(CardFileListPanel *window_state) {
     window = window_state->pointers[0];
     window->display.block->fields.x = 0x60;
     window->display.block->fields.y = 0x88;
-    window->display.payload.data = &D_80079054;
+    window->display.payload.data = &card_file_list_entry_0_display_payload;
 
     window = window_state->pointers[1];
     window->display.block->fields.x = 0xD0;
     window->display.block->fields.y = 0x88;
-    window->display.payload.data = &D_800790B4;
+    window->display.payload.data = &card_file_list_entry_1_display_payload;
 
     window = window_state->pointers[2];
     window->display.block->fields.x = 0x20;
     window->display.block->fields.y = 0x88;
-    window->display.payload.data = &D_80079114;
+    window->display.payload.data = &card_file_list_entry_2_display_payload;
 }

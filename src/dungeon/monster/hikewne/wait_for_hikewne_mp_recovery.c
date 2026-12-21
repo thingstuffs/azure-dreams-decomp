@@ -120,7 +120,7 @@ void wait_for_hikewne_mp_recovery(ActorRecord *actor, ObjectPosition *context, S
 
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             entity->flags1C &= ~ACTOR_MP_EMPTY;
-            actor->unk_8C.address = update_hikewne_actor_behavior;
+            actor->unk_8C.handler = update_hikewne_actor_behavior;
         }
 
         return;

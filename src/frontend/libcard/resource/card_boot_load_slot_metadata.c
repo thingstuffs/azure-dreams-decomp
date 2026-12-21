@@ -24,10 +24,10 @@ s32 card_boot_load_slot_metadata(s32 slot) {
     lookup_result = card_boot_has_directory_name_prefix(*source_id, record_data + 5);
     state_base = card_save_slot_metadata;
     slot_state = &state_base[slot];
-    slot_state->fields.marker = lookup_result;
+    slot_state->marker = lookup_result;
     if (lookup_result != 0) {
         result = card_boot_read_file_units_128(record_data, slot_state, 1, 4);
-        slot_state->fields.marker = 1;
+        slot_state->marker = 1;
     }
     return result;
 }

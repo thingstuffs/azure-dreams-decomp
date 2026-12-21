@@ -12,6 +12,7 @@ struct SpriteFrameState;
 
 /* Item-render node payload installed by the pickup, holding and item-use actions. */
 typedef struct HeldItemAttachment {
+    /* PAD: The 154 padding bytes preserve body offsets. Source and traces show no use after the node clear. */
     u8 pad_00[0x8C];
     ObjectPosition *target_position;
     struct SpriteFrameState *source_sprite;

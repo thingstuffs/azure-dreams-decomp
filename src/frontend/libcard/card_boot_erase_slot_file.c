@@ -21,7 +21,7 @@ s32 card_boot_erase_slot_file(s32 file_index) {
         }
     } while (erase_status == 0);
     if (file_index < 5) {
-        card_save_slot_metadata[file_index].words[0] = 0;
+        card_save_slot_metadata[file_index].marker = 0;
         card_boot_refresh_directory_summary();
     }
     return erase_status == 1;

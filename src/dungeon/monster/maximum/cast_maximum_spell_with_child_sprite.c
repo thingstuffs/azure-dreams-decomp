@@ -25,22 +25,6 @@
 #include "dungeon/item.h"
 #include "dungeon/actor.h"
 
-/* Sparse views for fields not covered by the existing record types. */
-
-typedef struct S_801728B4_0 {
-    u8 pad_00[0x8C];
-    s32 * unk_8C;
-    u8 pad_90[0x6];
-    u16 unk_96;
-    u16 unk_98;
-    u8 pad_9A[0x1];
-    u8 unk_9B;
-    u8 pad_9C[0x4];
-    SentinelSpriteNode *unk_A0;
-} S_801728B4_0;   /* arg0 in cast_maximum_spell_with_child_sprite */
-
-
-
 /* Updates an actor action, its visual effect, and completion cleanup. */
 /* Starts a targeted spell with a child sprite on frame 45, releases the child after animation, and
  * restores movement. */
@@ -134,7 +118,7 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *actor, ObjectPosition *mo
             play_sound_if_enabled(0x703);
             actor->action_phase = (u8) (actor->action_phase + 1);
             new_effect = (SentinelSpriteNode *)allocate_list_node(0x112, &scene_object_list_anchor.next);
-            ((S_801728B4_0 *)actor)->unk_A0 = new_effect;
+            actor->unk_A0.effect_node = new_effect;
             if (new_effect == NULL) {
                 return;
             }
@@ -166,7 +150,7 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *actor, ObjectPosition *mo
             primary_actor_record->unk_A4.halves.high--;
             advance_status_timers(action);
             action->pending_turn_updates = action->pending_turn_updates - 1;
-            actor->unk_8C.address = &dispatch_dragon_actions;
+            actor->unk_8C.handler = dispatch_dragon_actions;
             action->target_tile_y = 0;
             action->target_tile_x = 0;
             action->action_flags = (u16) (action->action_flags & ACTOR_ACTION_CLEAR_PENDING_MASK);
@@ -180,13 +164,13 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *actor, ObjectPosition *mo
         sprite->flags = (u16) (sprite->flags & 0xF7FF);
         actor->action_phase = (u8) (actor->action_phase + 1);
     case 2:
-        stored_effect = ((S_801728B4_0 *)actor)->unk_A0;
+        stored_effect = actor->unk_A0.effect_node;
         if (stored_effect != NULL) {
             new_effect = stored_effect;
             effect_sprite = new_effect->header.sprite;
             if (effect_sprite->flags & 0xE000) {
                 new_effect->body.removal_sentinel = 0xFF;
-                ((S_801728B4_0 *)actor)->unk_A0 = NULL;
+                actor->unk_A0.effect_node = NULL;
             }
         }
         if ((sprite->frame_index == 4 && (sprite->flags & 0x1000)) ||
@@ -217,7 +201,7 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *actor, ObjectPosition *mo
         }
         g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
         sprite->flags = (u16) (sprite->flags & 0xF7FF);
-        actor->unk_8C.address = &dispatch_dragon_actions;
+        actor->unk_8C.handler = dispatch_dragon_actions;
         advance_status_timers(action);
         if (action->pending_turn_updates > 0) {
             action->pending_turn_updates = action->pending_turn_updates - 1;

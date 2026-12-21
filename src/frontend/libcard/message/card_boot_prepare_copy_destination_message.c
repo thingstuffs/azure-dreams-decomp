@@ -21,7 +21,7 @@ void card_boot_prepare_copy_destination_message(CardSlotMenuState *context)
     table_index = record->selected_slot;
     header_context = NODE_HEADER(record);
 
-    if (card_save_slot_metadata[table_index].words[0] == 0) {
+    if (card_save_slot_metadata[table_index].marker == 0) {
         status = card_boot_get_remaining_block_summary();
         header_context = 0;
         header_context = NODE_HEADER(record);

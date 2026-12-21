@@ -20,7 +20,7 @@ void begin_saber_action_and_spend_turn(ActorRecord *action_state, ObjectPosition
         apply_camera_offset_and_select_target(NODE_HEADER(actor), effect_arg, 8, 0x300);
         if ((try_claim_dungeon_action_slot(actor) << 0x10) == 0) {
             action_state->action_id = 0x17;
-            action_state->unk_8C.word = 0;
+            action_state->unk_8C.handler = 0;
             action_state->action_phase = 0;
             (anim_state->frameTable) = saber_frame_set_1;
             select_sprite_entry(anim_state,

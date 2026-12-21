@@ -22,7 +22,7 @@ void begin_player_menu_action(ActorRecord *actor, ObjectPosition *unused_1, Spri
             play_sound_if_enabled(0x514);
             dungeon_menu_action_state[0] = action_value;
             actor->action_phase = 0;
-            actor->unk_8C.word = 0;
+            actor->unk_8C.handler = 0;
             selected_item_record_alias.request = 0;
             dungeon_floor_flags |= 0x2000;
         }

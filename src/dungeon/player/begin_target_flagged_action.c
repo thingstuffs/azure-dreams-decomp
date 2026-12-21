@@ -24,7 +24,7 @@ s32 begin_target_flagged_action(PlayerRecord *player, ObjectPosition *position, 
     player->unk_124 = 0;
     player->actor.action_id = 0x22;
     player->actor.action_phase = 0;
-    player->actor.unk_8C.word = 0;
+    player->actor.unk_8C.handler = 0;
     select_nearby_target_and_initialize_slot(NODE_HEADER(player), position, 8, 0x300);
     append_packed_action_record(target, 0x48, get_item_slot_number(player->held_item), 0);
     return 1;

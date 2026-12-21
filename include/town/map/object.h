@@ -70,9 +70,6 @@ void select_camera_target(struct TownCameraState *object);
 /* enable_camera_target_selection.c */
 void enable_camera_target_selection(struct TownCameraState *object);
 
-extern u8 D_80089634[];
-extern u8 D_800D0C58[];
-extern u8 D_800D20F4[];
 
 void D_800A549C(struct MapSecondaryCallbackState *);
 void D_800A54FC(struct MapSecondaryCallbackState *);

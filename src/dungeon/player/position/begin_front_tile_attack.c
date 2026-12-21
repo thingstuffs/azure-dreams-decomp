@@ -42,7 +42,7 @@ s32 begin_front_tile_attack(ActorRecord *body, ObjectPosition *unused, SpriteFra
     }
     body->action_id = 0x11;
     body->action_phase = 0;
-    body->unk_8C.word = 0;
+    body->unk_8C.handler = 0;
     g_dungeon_status.active_actor = actor;
     body->unk_A4.halves.high = 0;
     body->action_state_flags = (u16) ((body->action_state_flags | 0x2000) & 0xEFFF);

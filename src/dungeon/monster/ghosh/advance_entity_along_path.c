@@ -94,7 +94,7 @@ void advance_entity_along_path(ActorRecord *actor, ObjectPosition *position, Spr
         actor->action_id = move_state;
     }
 
-    actor->unk_8C.word = 0;
+    actor->unk_8C.handler = 0;
     path->flags1C |= 0x40000000;
     if (g_dungeon_status.flags & 0x80) {
         actor->action_timer = 0;

@@ -14,7 +14,7 @@ typedef struct ReverseDirectionParticleBody {
 /* The transition node waits for the action log before turning both markers. */
 typedef struct MarkerTransitionBody {
     u8 pad_00[4];
-    s16 unk_04;
+    s16 transition_parameter;
 } MarkerTransitionBody;
 
 /* Body allocated by create_slot_positioned_effect and advanced by its node callback. */

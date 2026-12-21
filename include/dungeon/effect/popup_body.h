@@ -1,5 +1,6 @@
 #ifndef DUNGEON_EFFECT_POPUP_BODY_H
 #define DUNGEON_EFFECT_POPUP_BODY_H
+#include "shared/sprite_part_command.h"
 
 #include "common.h"
 #include "slus/display_commands.h"
@@ -26,7 +27,7 @@ typedef struct ActorValuePopupBody {
 /* The popup keeps its glyph commands between the fade state and the allocated position. */
 typedef struct ActorValuePopup {
     ActorValuePopupBody fade;
-    TexturedCommand glyphs[14];
+    SpritePartTexture glyphs[14];
 } ActorValuePopup;
 
 #endif

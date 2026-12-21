@@ -12,9 +12,9 @@ s32 get_mode_one_adjusted_value(void) {
     s32 held;
 
     if (scene_captured_flags == 0) {
-        held = D_00003FBC[scene_captured_value * 8];
+        held = scene_mode_one_entry_offsets[scene_captured_value * 8];
     } else {
-        held = (s32)&D_00001598[0];
+        held = (s32)&scene_mode_one_fallback_target[0];
     }
     set_flag_entry_has_bit(scene_captured_value, 1);
     return held + overlay_work_state.unk_00;

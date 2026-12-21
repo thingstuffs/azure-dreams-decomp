@@ -15,7 +15,7 @@ typedef struct TownState {
     void (*request_exit)(s32);
 } TownState;
 
-extern TownState *D_00000E68[];
+extern TownState *fixed_record_list_assert_state_pointer[];
 extern TownState *D_00001040[];
 
 #endif

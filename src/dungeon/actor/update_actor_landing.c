@@ -98,7 +98,7 @@ void update_actor_landing(ActorRecord *motion_state, ObjectPosition *transform, 
                 }
             }
             if ((check_actor_floor_trap(map_entity, actor) << 0x10) > 0) {
-                motion_state->unk_8C.address = &update_actor_facing_animation;
+                motion_state->unk_8C.handler = update_actor_facing_animation;
                 on_actor_status_updated(actor);
             }
         }

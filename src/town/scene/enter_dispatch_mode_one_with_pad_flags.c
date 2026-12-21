@@ -1,5 +1,6 @@
 #include "script_symbols.h"
 #include "common.h"
+#include "town/scene/script_hooks.h"
 #include "town/scene/mode_data.h"
 #include "town/scene.h"
 #include "town/scene/entry_requests.h"

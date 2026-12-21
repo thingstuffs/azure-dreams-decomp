@@ -51,7 +51,7 @@ void fade_linked_display_sprite(FreeSlotDisplayEffectBody *effect, ObjectPositio
 #include "shared/record_ptrs.h"
 #include "shared/slus_callbacks.h"
 
-extern PackedVec3 free_slot_display_sprite_source;
+extern SpritePartTexture free_slot_display_sprite_source;
 
 /* Creates an object in the first free rectangle slot and decrements the owner timer. */
 void spawn_free_slot_display_effect(DisplaySpawnerEffectBody *owner) {
@@ -130,7 +130,7 @@ void spawn_free_slot_display_effect(DisplaySpawnerEffectBody *owner) {
             display->color.c.g = 0x80;
             display->color.c.r = 0x80;
 
-            *(PackedVec3 *)&child_work->part = free_slot_display_sprite_source;
+            child_work->part = free_slot_display_sprite_source;
             display->source = &child_work->part;
             child_work->part.u0 = (u8)rect->x - 0x40;
             child_work->part.v0 = (u8)rect->y;
@@ -177,7 +177,7 @@ void create_display_spawner_effect(SpellEffectHeader *parent, ObjectPosition *un
         part->color.c.b = 0;
         part->color.c.g = 0;
         part->color.c.r = 0;
-        *(PackedVec3 *)&state->part = free_slot_display_sprite_source;
+        state->part = free_slot_display_sprite_source;
         part->source = &state->part;
     }
 }

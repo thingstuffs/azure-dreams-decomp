@@ -22,6 +22,7 @@ s32 get_entity_class(ActorRecord *actor)
         class_bits = shared_flags & ACTOR_ELEMENT_MASK;
 
         if (class_bits != 0) {
+            /* The class lookup uses the eight bytes immediately before initialStatsTable. */
             u8 *class_table = entity_class_lookup;
             class_id = class_table[class_bits];
         } else if (flags & ACTOR_ELEMENT_FIRE) {

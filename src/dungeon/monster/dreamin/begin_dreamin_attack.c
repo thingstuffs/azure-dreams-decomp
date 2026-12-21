@@ -20,7 +20,7 @@ void begin_dreamin_attack(ActorRecord *action_state, ObjectPosition *update_arg,
         ((try_claim_dungeon_action_slot(actor) << 0x10) == 0) &&
         (apply_camera_offset_and_select_target(NODE_HEADER(actor), update_arg, 8, 0x300),
          ((try_claim_dungeon_action_slot(actor) << 0x10) == 0))) {
-        action_state->unk_8C.word = 0;
+        action_state->unk_8C.handler = 0;
         action_state->action_phase = 0;
 
         if (action_state->action_state_flags & 0x8000) {

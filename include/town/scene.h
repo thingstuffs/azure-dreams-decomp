@@ -242,7 +242,7 @@ void post_slot_ready_code(s32 group, s32 slot);
 TownSpawnEntry *prepare_stored_value_pair(void);
 TownSpawnEntry *prepare_stored_value_block(void);
 void print_scene_sequence_number_sno(s32 kind);
-void process_flagged_entries_after_header(u8 *entries);
+void process_flagged_entries_after_header(DungeonItemEntry *entries);
 void load_record_list_by_mode(s32 table_index, s32 mode);
 s32 has_entry_at_grid_position(s32 grid_y, s32 grid_x);
 
@@ -297,7 +297,7 @@ s32 find_eight_byte_entry_or_assert(struct ScenePositionEntry *entries, s32 entr
 struct DungeonItemEntry;
 struct DungeonItemEntry *init_sequential_command_records(struct DungeonItemEntry *records);
 
-s32 sum_flagged_terminated_entries(void *entry, s32 callback_mode);
+s32 sum_flagged_terminated_entries(DungeonItemEntry *entry, s32 callback_mode);
 void update_dependent_entry_ids(s16 checked_id, s16 first_id, s16 second_id);
 
 void initialize_circular_list_head(void);

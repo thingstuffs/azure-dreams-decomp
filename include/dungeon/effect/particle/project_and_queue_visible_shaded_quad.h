@@ -26,6 +26,7 @@ typedef struct FadingSpriteSequenceBody {
 
 /* Timer, origin, and local offset stored by follow_origin_and_fade_sprite. */
 typedef struct OriginFollowingFadeSpriteBody {
+    /* PAD: The 118 padding bytes preserve body offsets. Source and traces show no use after the node clear. */
     u8 pad_00[0x38];
     s16 ticks_remaining;
     s16 fade_divisor;
@@ -56,7 +57,9 @@ typedef struct FadingSequenceChildBody {
     u8 pad_2C[0x0C];
     s16 ticks_left;
     s16 duration;
-    u8 pad_3C[0x10];
+    u8 pad_3C[8];
+    u16 angle_step; /* added to the sprite Z angle while fading */
+    u8 pad_46[6];
     Vec3s vertices[4];
     u8 pad_64[0x1E];
     SpritePartTexture sprite_source;
@@ -67,6 +70,7 @@ void pulse_timed_visual_brightness(struct FadingSequenceChildBody *effect, Objec
 
 /* Countdown initialized by create_fading_jittered_sprite. */
 typedef struct QuarterColorFadeBody {
+    /* PAD: Bytes 0x00-0x37 keep the body layout. No use after node clearing in source or traces. */
     u8 pad[0x38];
     s16 timer;
     s16 divisor;

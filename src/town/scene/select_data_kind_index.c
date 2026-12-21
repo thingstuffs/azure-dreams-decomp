@@ -1,4 +1,4 @@
-#include "common.h"
+#include "town/scene/event.h"
 
 extern u8 D_800177AC[];
 extern void *D_80017860;

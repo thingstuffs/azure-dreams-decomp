@@ -23,7 +23,7 @@ s32 reset_actor_action_state(ActorRecord *actor, ObjectPosition *unused, SpriteF
 
     actor->action_id = 0xD;
     actor->action_phase = 0;
-    actor->unk_8C.word = 0;
+    actor->unk_8C.handler = 0;
     if (direction_frames != 0) {
         sprite->frameTable = direction_frames;
         select_sprite_entry(sprite,

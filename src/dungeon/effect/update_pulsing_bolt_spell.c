@@ -28,6 +28,7 @@ s32 try_apply_action_by_chance(void *actor, s32 chance, s32 action);
 
 /* Set by the spell and by its child callbacks while they run; the spell retires once it stays clear. */
 #include "dungeon/effect.h"
+#include "dungeon/data.h"
 
 void (*const dungeon_1912800_entry)(TravelingSpellBody *, ObjectPosition *, SpriteFrameState *) =
     update_pulsing_bolt_spell;
@@ -53,7 +54,7 @@ void update_pulsing_bolt_spell(TravelingSpellBody *spell, ObjectPosition *positi
     switch (spell->effect.phase) {
     case 0:
         sprite->color.word = 0x808080;
-        spell->part = D_800259A0;
+        spell->part = pulsing_bolt_spell_part_texture;
         sprite->source = &spell->part;
         spell->direction = ((u16)caster->facing >> 9) & 7;
         pulsing_bolt_ellipse_parameters.center_color.c.r = 0xE0;
@@ -193,7 +194,7 @@ void update_pulsing_bolt_spell(TravelingSpellBody *spell, ObjectPosition *positi
                     burst_sprite = node->sprite;
                     burst_sprite->color.c.r = burst_sprite->color.c.g = burst_sprite->color.c.b = 0x80;
                     burst_sprite->scale_x = burst_sprite->scale_y = 0;
-                    burst->part = D_80025970;
+                    burst->part = pulsing_bolt_burst_part_texture;
                     burst_sprite->source = &burst->part;
                 }
             } else {

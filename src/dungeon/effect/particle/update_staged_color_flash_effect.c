@@ -29,7 +29,7 @@ static __inline__ s16 delta_axis(s8 target, u16 start) {
 /* Updates a staged effect, moves it toward its target, and emits particles. */
 void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosition *motion, SpriteFrameState *source_render) {
     ActorRecord *owner;
-    Vec3 delta;
+    SVECTOR delta;
     s32 target_timer;
     ObjectNodeHeader *owner_start;
     SpriteFrameState *owner_sprite;
@@ -127,16 +127,16 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
         if (resolve_record_orientation_or_fallback(
             owner_start->sprite->source,
             owner_start->sprite, &delta, 0) == 0) {
-            delta.z = 0;
-            delta.y = 0;
-            delta.x = 0;
+            delta.vz = 0;
+            delta.vy = 0;
+            delta.vx = 0;
         }
         motion->x.w.i =
-            owner_start->position->x.w.i + delta.x;
+            owner_start->position->x.w.i + delta.vx;
         motion->y.w.i =
-            owner_start->position->y.w.i + delta.y;
+            owner_start->position->y.w.i + delta.vy;
         motion->z.w.i =
-            owner_start->position->z.w.i + delta.z;
+            owner_start->position->z.w.i + delta.vz;
         effect->wait_ticks = 8;
         target_x = owner->target_tile_x;
         motion->velocity_x.w.i =

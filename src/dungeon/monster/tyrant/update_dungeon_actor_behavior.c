@@ -65,7 +65,7 @@ void update_dungeon_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
         if (map_object_arg->frameTable == tyrant_sleep_direction_frames) {
             actor_arg->action_id = 0xD;
             actor_arg->action_phase = 1;
-            actor_arg->unk_8C.word = 0;
+            actor_arg->unk_8C.handler = 0;
             actor_state_arg->flags1C &= ~0x40000;
             return;
         }

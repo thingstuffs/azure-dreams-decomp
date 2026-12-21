@@ -100,7 +100,7 @@ void advance_cyclone_lunge_attack(ActorRecord *action, ObjectPosition *motion, S
             motion->velocity_x.v =
                 motion->velocity_y.v =
                     motion->velocity_z.v = 0;
-            action->unk_8C.address = dispatch_cyclone_actions;
+            action->unk_8C.handler = dispatch_cyclone_actions;
             g_dungeon_status.active_actor = 0;
             (actor->action_flags) &= 0x7FFF;
             advance_status_timers(actor);

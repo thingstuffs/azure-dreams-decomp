@@ -53,7 +53,6 @@ void reset_beldo_effect_state_for_entry(s32 entry_index);
 void reset_beldo_effect_state(void);
 void reset_and_release_beldo_effect_slots(void);
 extern u8 *beldo_entry_log_script_pointers[];
-extern u8 *D_80173F90;
 
 extern ActorActionHandler beldo_callbacks[];
 

@@ -1,4 +1,5 @@
 /* Moves the spell to its target, creates the replacement actor and retires its visual. */
+#include "shared/vector.h"
 #include "engine/graphics/sprite_animation.h"
 #include "dungeon/effect/transform.h"
 #include "shared/dungeon_height_query.h"
@@ -22,7 +23,7 @@ void *create_actor_graphics_at_tile(); /* Unprototyped: retail call extends the 
 void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, SpriteFrameState *sprite) {
     struct {
         ObjectPosition target;
-        TransformHalf distances[3];
+        GteOffset offset;
     } travel;
     ObjectPosition *target;
     u16 result_flags[2];
@@ -67,16 +68,16 @@ void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, 
     case 1:
         source_node = NODE_HEADER(source_actor);
         attachment_sprite = source_node->sprite;
-        if ((resolve_record_orientation_or_fallback(attachment_sprite->source, attachment_sprite, &travel.distances[0], 0) != 0) || (source_node->sprite->flags & 0x8000)) {
+        if ((resolve_record_orientation_or_fallback(attachment_sprite->source, attachment_sprite, &travel.offset.orientation, 0) != 0) || (source_node->sprite->flags & 0x8000)) {
             source_position = source_node->position;
             motion->x.w.i = source_position->x.w.i;
             motion->y.w.i = source_position->y.w.i;
             source_height = source_position->z.w.i;
             motion->z.w.i = source_height;
             if (!(source_node->sprite->flags & 0x8000)) {
-                motion->x.w.i = motion->x.w.i + (u16)travel.distances[0];
-                motion->y.w.i = motion->y.w.i + (u16)travel.distances[1];
-                motion->z.w.i = (u16)motion->z.w.i + (u16)travel.distances[2];
+                motion->x.w.i = motion->x.w.i + travel.offset.distance[0];
+                motion->y.w.i = motion->y.w.i + travel.offset.distance[1];
+                motion->z.w.i = (u16)motion->z.w.i + travel.offset.distance[2];
             } else {
                 motion->z.w.i = source_height - 0x40;
             }
@@ -129,17 +130,17 @@ void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, 
                 }
                 axis_count = 1;
                 x_distance = abs((s16)(u16)target->x.w.i - motion->x.w.i);
-                travel.distances[0] = x_distance;
+                travel.offset.distance[0] = x_distance;
                 y_distance = (s16)(u16)target->y.w.i - motion->y.w.i;
                 y_distance = abs(y_distance);
-                travel.distances[1] = y_distance;
+                travel.offset.distance[1] = y_distance;
                 z_distance = target->z.w.i - motion->z.w.i;
                 z_distance = abs(z_distance);
-                travel.distances[2] = z_distance;
+                travel.offset.distance[2] = z_distance;
                 spell->duration = x_distance;
                 do {
-                    if (travel.distances[axis_count] > spell->duration) {
-                        spell->duration = (u16)travel.distances[axis_count];
+                    if ((s16)travel.offset.distance[axis_count] > spell->duration) {
+                        spell->duration = travel.offset.distance[axis_count];
                     }
                     axis_count++;
                 } while (axis_count < 3);

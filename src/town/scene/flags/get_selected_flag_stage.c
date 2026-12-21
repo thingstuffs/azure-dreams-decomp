@@ -9,7 +9,7 @@ s32 get_selected_flag_stage(s32 unused_captured_value) {
     s32 result;
 
     result = 0;
-    if (test_indexed_flag_treating_indices(D_00003F5A[0]) != 0) {
+    if (test_indexed_flag_treating_indices(scene_entry_first_value_flag_alias[0]) != 0) {
         result = (test_indexed_flag_treating_indices(0x1F9U) == 0) * 2;
     }
     return result;

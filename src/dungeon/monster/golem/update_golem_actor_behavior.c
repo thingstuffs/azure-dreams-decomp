@@ -67,7 +67,7 @@ void update_golem_actor_behavior(ActorRecord *actor, ObjectPosition *context, Sp
         if (sprite->frameTable == golem_alt_direction_frames) {
             actor->action_id = 13;
             actor->action_phase = 1;
-            actor->unk_8C.word = 0;
+            actor->unk_8C.handler = 0;
             stats->flags1C &= ~0x40000;
             return;
         }

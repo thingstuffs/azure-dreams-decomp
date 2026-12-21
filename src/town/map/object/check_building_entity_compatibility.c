@@ -35,7 +35,7 @@ s32 check_building_entity_compatibility(s32 record_id, s32 entity_id)
     if (record->width != entity->slot_width || record->height != entity->slot_height) {
         return 0;
     }
-
+    /* BYTES: Using the named page for the second slot byte changes the compiled size. */
     record_link_page = (u8 *)0x80010000;
     if (record_link_page[((record_id & 0xFF) << 1) + 0x33A5] != 0) {
         return 0;
@@ -50,8 +50,8 @@ s32 check_building_entity_compatibility(s32 record_id, s32 entity_id)
         if ((entity->kind & 1) == 0) {
             return 0;
         }
-
         slot_index = 0;
+        /* BYTES: Using the named page for the pair scan changes the compiled size. */
         scan_link_page = (u8 *)0x80010000;
         match_index = entity_index;
         do {
@@ -71,9 +71,9 @@ s32 check_building_entity_compatibility(s32 record_id, s32 entity_id)
         TownBuildingRecord *other_entity_base;
         TownBuildingRecord *other_entity;
         u8 *other_link_page;
-
         no_match = 0;
         other_entity_base = town_building_records;
+        /* BYTES: Using the named page for the first slot byte changes the compiled size. */
         other_link_page = (u8 *)0x80010000;
         other_entity_index = other_link_page[((record_id & 0xFF) << 1) + 0x33A4];
         other_entity = &other_entity_base[other_entity_index];

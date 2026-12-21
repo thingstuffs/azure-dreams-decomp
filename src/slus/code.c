@@ -364,12 +364,12 @@ int load_alternate_town_sprite_bundle(void)
 /* Return the indexed global table value. */
 int read_display_spacing_word(int index)
 {
-    return D_80071250[index];
+    return display_spacing_word_table[index];
 }
 
 /* Read the indexed byte from the global table. */
 s32 read_display_spacing_byte(s32 index) {
-    return D_80071298[index];
+    return display_spacing_byte_table[index];
 }
 
 /* Count nonzero entries up to the supplied limit. */
@@ -484,7 +484,7 @@ int advance_index_with_single_wrap(int index, int delta, int limit) {
 /* Return the display template for a menu row count from the global table. */
 void *get_menu_count_template(int count)
 {
-    return D_800712B4[count];
+    return menu_count_template_table[count];
 }
 
 /* The coin category takes its price from the item supplied by the value dispatcher. */

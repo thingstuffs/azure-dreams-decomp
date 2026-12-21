@@ -14,7 +14,7 @@ void flag_object_and_release_inner(AnimatedMenuPanelNode *obj, s32 unused)
     if (obj != 0) {
         obj->header.flags |= 0x8000;
         inner = &obj->body;
-        D_800814A0_store = object_flag_block.flags | OBJECT_REMOVE_PENDING;
+        object_flag_block_store_alias = object_flag_block.flags | OBJECT_REMOVE_PENDING;
         mark_object_removal_for_inner_release(inner->template_buffer);
         mark_object_removal_for_inner_release(inner->label);
     }

@@ -60,7 +60,7 @@ void advance_directional_target_action(ActorRecord *action, ObjectPosition *posi
         }
         spend_actor_mp(actor, 0x400);
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
-        action->unk_8C.address = dispatch_cyclone_actions;
+        action->unk_8C.handler = dispatch_cyclone_actions;
         g_dungeon_status.active_actor = 0;
         actor->action_flags &= 0x7FFF;
         break;

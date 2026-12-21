@@ -1,8 +1,9 @@
 #ifndef DUNGEON_OVL_18B8824_H
 #define DUNGEON_OVL_18B8824_H
+#include "engine/scene.h"
 #include "shared/sprite_part_command.h"
 #include "dungeon/effect/spell_effect.h"
-#include "dungeon/effect/launched_effect_scratch.h"
+#include "shared/vector.h"
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
@@ -57,7 +58,6 @@ extern SpritePartCommand random_rotation_particle_source[];
 extern SpriteSourceEntry randomized_grayscale_effect_sprite_sources[];
 extern SpriteSourceEntry counted_sprite_effect_sprite_sources[];
 extern u8 sprite_effect_with_data_sprite_sources[];
-extern s32 resolve_record_orientation_or_fallback(void *, void *, void *, s32);
 extern s16 get_surface_height_at_record(void *);
 extern void *create_actor_sprite_at_tile(u8, s16, s16, s16); /* Unprototyped: this call retains its local argument widths */
 extern void func_80042640(void *, s32);

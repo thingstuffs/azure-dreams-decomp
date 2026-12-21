@@ -52,7 +52,7 @@ s32 project_sprite_chain(void *group_data, ObjectPosition *position, SpriteFrame
 typedef struct SpriteAttachmentPacket SpriteAttachmentPacket;
 
 struct SpriteAttachmentPacket {
-    u32 tag;
+    GpuLinkTag tag;
     u32 packet_word;
     u16 x0;
     u16 y0;
@@ -251,7 +251,7 @@ void project_sprite_commands(void *context, ObjectPosition *position, SpriteFram
                     u32 depth;
                     u32 depth_offset_2;
 
-                    *((u8 *)packet + 3) = 9;
+                    packet->tag.len = 9;
                     entry->flags &= 0x7FFF;
 
                     scratch->uv_u_extent += scratch->uv_u_start;

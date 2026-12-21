@@ -40,9 +40,9 @@ extern struct {
 } active_node_list_head;
 #include "town/map.h"
 extern u8 carried_object_response_script[];
-extern u8 D_8006C8F7[];
-extern u8 D_8006C982[];
-extern u8 D_8006C9E4[];
+extern u8 person_slot_5_special_item_response_text[];
+extern u8 person_slot_5_default_item_response_text[];
+extern u8 person_slot_4_response_script[];
 extern void *D_80100E38[];
 
 /* Functions defined in this translation unit. */

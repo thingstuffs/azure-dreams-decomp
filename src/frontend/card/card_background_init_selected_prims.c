@@ -1,6 +1,7 @@
 #include "common.h"
 #include "frontend/card.h"
 #include "slus/display_commands.h"
+#include "main/data.h"
 
 /* Build the shaded fan followed by its terminating draw mode. */
 void *card_background_init_selected_prims(EllipseFanCommand *fan) {
@@ -11,10 +12,10 @@ void *card_background_init_selected_prims(EllipseFanCommand *fan) {
     void *end;
 
     fan->opcode = 0xB0;
-    extent = D_80408CDC[0];
+    extent = card_background_fan_defaults[0];
     fan->extent = extent;
-    center_color = D_80408CDC[2];
-    edge_color = D_80408CDC[1];
+    center_color = card_background_fan_defaults[2];
+    edge_color = card_background_fan_defaults[1];
     fan->opcode |= 2;
     fan->flags |= 0x41;
     fan->center_color = center_color;

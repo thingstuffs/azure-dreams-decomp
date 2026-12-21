@@ -196,7 +196,7 @@ void update_flame_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, 
     s32 view_dir;
     u32 new_height;
 
-    part_base = (ObjectNodeHeader *)actor->unk_A4.address;
+    part_base = actor->unk_A4.address;
     global_flags = status->flags;
     model_state = NODE_BODY(part_base);
 
@@ -523,7 +523,7 @@ void dispatch_flame_actions(ActorRecord *actor, ObjectPosition *actor_context, S
         if (sprite->frameTable == flame_alt_direction_frames) {
             actor->action_id = 0xD;
             actor->action_phase = 1;
-            actor->unk_8C.word = 0;
+            actor->unk_8C.handler = 0;
             creature->flags1C &= ~0x40000;
             return;
         }
@@ -732,7 +732,7 @@ void advance_flame_path_step(ActorRecord *motion, ObjectPosition *unused, Sprite
         &motion->action_state_flags));
     path_state->flags1C |= 0x40000000;
     motion->action_id = 0xF;
-    motion->unk_8C.word = 0;
+    motion->unk_8C.handler = 0;
 
     if (g_dungeon_status.flags & 0x80) {
         motion->action_timer = 0;
@@ -1016,7 +1016,7 @@ void begin_flame_attack(ActorRecord *action_state, ObjectPosition *context, Spri
         apply_camera_offset_and_select_target(NODE_HEADER(actor), context, 8, 0x300);
         if ((try_claim_dungeon_action_slot(actor) << 0x10) == 0) {
             action_state->action_id = 0x11;
-            action_state->unk_8C.word = 0;
+            action_state->unk_8C.handler = 0;
             action_state->action_phase = 0;
             sprite->frameTable = flame_frame_set;
             select_sprite_entry(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)
@@ -2560,12 +2560,12 @@ void wait_for_flame_action_slot(ActorRecord *entity_data, ObjectPosition *unused
     s32 kind = 0x17;
 
     other->movement_queue_state &= 0x7F;
-    entity->unk_8C.address = wait_for_flame_action_slot;
+    entity->unk_8C.handler = wait_for_flame_action_slot;
     entity->action_id = kind;
     entity->action_phase = 0;
     other->pending_turn_updates = 0;
     if (!(g_dungeon_status.flags & 0x2000) && ((has_pending_dungeon_activity(other) << 16) == 0)) {
-        entity->unk_8C.address = 0;
+        entity->unk_8C.handler = 0;
         entity->action_id = kind;
         entity->action_phase = 0;
         actor_action_reset_value = 0;

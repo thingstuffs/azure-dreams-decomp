@@ -23,7 +23,7 @@ ObjectNodeHeader *create_animated_menu_ring(ObjectPosition *source)
     data->y.v = source->y.v;
     data->z.v = source->z.v;
     obj->update_callback = invoke_menu_motion_handler;
-    state = (MenuRingAnimationState *)NODE_BODY(obj);
+    state = NODE_BODY(obj);
     state->update = initialize_animated_menu_ring;
     return obj;
 }

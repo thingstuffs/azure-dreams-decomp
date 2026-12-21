@@ -14,6 +14,7 @@
 #include "dungeon/item.h"
 #include "sdk/libgte.h"
 #include "dungeon/monster/pulunpa.h"
+#include "dungeon/data.h"
 
 
 /* Updates the actor's movement animation and finishes the timed action. */
@@ -28,7 +29,7 @@ void hop_pulunpa_to_tile_and_finish_move(ActorRecord *body, ObjectPosition *moti
     switch (move_state) {
     case 0:
         if (sprite->flags & 0x6000) {
-            u8 *direction_table = D_80176338;
+            u8 *direction_table = pulunpa_alternate_hop_takeoff_frames;
 
             (sprite->frameTable) = direction_table;
             select_sprite_entry(sprite,
@@ -93,7 +94,7 @@ void hop_pulunpa_to_tile_and_finish_move(ActorRecord *body, ObjectPosition *moti
             motion_arg->velocity_x.v = 0;
             set_record_integer_tile_center(motion_arg,
                 sprite->tile_x, sprite->tile_y);
-            direction_table = D_80176340;
+            direction_table = pulunpa_alternate_hop_landing_frames;
             (sprite->frameTable) = direction_table;
             select_sprite_entry(sprite,
                 direction_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],

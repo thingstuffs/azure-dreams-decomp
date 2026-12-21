@@ -163,7 +163,7 @@ typedef struct BettingCoinSpawnData {
 
 void animate_bouncing_score_object(BouncingScoreBody *st, struct ObjectPosition *mot, struct SpriteFrameState *act);
 
-extern u16 D_80132AEA[];
+extern u16 town_motion_state_integer_position_alias[];
 extern char timed_round_finish_label[16];
 extern u8 falling_timed_object_hit_scale_x_table[];
 extern u8 falling_timed_object_hit_scale_y_table[];
@@ -177,23 +177,23 @@ extern u8 falling_timed_object_frames[];
 extern u8 falling_timed_object_horizontal_frames[];
 extern u8 falling_timed_object_vertical_frames[];
 extern u8 falling_timed_object_spawn_frames[16];
-extern u8 D_805305D8[];
-extern u8 D_80530638[];
-extern u8 D_8053067C[];
+extern u8 town_hud_two_phase_strip_backup_second_half_alias[];
+extern u8 town_hud_image_data_third_segment_alias[];
+extern u8 collection_center_image_cycle_tiles_alias[];
 extern char gym_survival_label[16];
 struct TownCollectionLine;
 void D_80528910(struct TownCollectionLine *line);
 extern u8 D_8052BC34[16];
 extern TownRewardValues bouncing_score_pickup_reward_units;
-extern u8 D_80288F60[];
-extern u8 D_80288F88[];
-extern u8 D_80288FF0[];
-extern u8 D_80289030[];
-extern u8 D_80289058[];
+extern u8 scene_snowball_target_rebound_frames_a[];
+extern u8 scene_snowball_target_rebound_frames_b[];
+extern u8 scene_snowball_target_terminal_hit_frames[];
+extern u8 scene_snowball_target_finish_frames_a[];
+extern u8 scene_snowball_target_finish_frames_b[];
 /* Three words a routine copies into its scratch as one block. */
 typedef struct SceneWordTriple {
     s32 word[3];
 } SceneWordTriple;
 
-extern SceneWordTriple D_80526430;
+extern SceneWordTriple scene_snowball_target_launch_animations;
 #endif

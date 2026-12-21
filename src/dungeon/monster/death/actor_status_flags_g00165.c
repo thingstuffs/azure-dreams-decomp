@@ -132,7 +132,7 @@ void wait_death_status_and_animate(ActorRecord *body, ObjectPosition *position, 
                 0);
             actor->flags1C |= 0x40000;
             if (sprite->flags & 0x8000) {
-                body->unk_8C.address = &death_action_resume_address;
+                body->unk_8C.handler = death_action_resume_address;
                 return;
             }
 
@@ -151,7 +151,7 @@ void wait_death_status_and_animate(ActorRecord *body, ObjectPosition *position, 
                 0);
             actor->flags1C |= 0x40000;
             if (sprite->flags & 0x8000) {
-                body->unk_8C.address = &death_action_resume_address;
+                body->unk_8C.handler = death_action_resume_address;
                 return;
             }
 
@@ -170,7 +170,7 @@ void wait_death_status_and_animate(ActorRecord *body, ObjectPosition *position, 
         } else {
             return;
         }
-        body->unk_8C.address = &death_action_resume_address;
+        body->unk_8C.handler = death_action_resume_address;
         return;
     }
 }
@@ -290,7 +290,7 @@ void wait_death_mp_and_animate(ActorRecord *actor, ObjectPosition *context, Spri
 
             dungeon_state = &g_dungeon_status;
             dungeon_state->activity_counts.parts.pending_action_count--;
-            actor->unk_8C.address = &death_action_resume_address;
+            actor->unk_8C.handler = death_action_resume_address;
         }
 
         return;

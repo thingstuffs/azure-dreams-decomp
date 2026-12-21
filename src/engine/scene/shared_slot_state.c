@@ -1,4 +1,5 @@
 /* CD-wait glyph animation, saved trail positions and video-field draw-buffer updates. */
+#include "shared/sprite_part_command.h"
 #include "engine/scene/gp_shared_slots.h"
 #include "engine/scene.h"
 #include "engine/text.h"
@@ -125,7 +126,7 @@ void draw_cd_wait_sprite_trail(s32 blend_step)
     if (scene_sprite_list_initialized == 0) {
         u8 *sprite_slot;
         s32 origin_offset;
-        TexturedCommand *glyph;
+        SpritePartTexture *glyph;
         u8 *sprite_ids;
         sprite_index = 0;
         sprite_ids = scene_sprite_glyph_ids;
@@ -136,9 +137,9 @@ void draw_cd_wait_sprite_trail(s32 blend_step)
         do {
             sprite_key[0] = *(u8 *)(sprite_index + (unsigned long)sprite_ids);
             glyph_address = (long)build_positioned_text_glyphs(sprite_slot, sprite_key, 0);
-            glyph = (TexturedCommand *)glyph_address;
-            glyph->y = origin_offset;
-            glyph->x = origin_offset;
+            glyph = (SpritePartTexture *)glyph_address;
+            glyph->offset_y = origin_offset;
+            glyph->offset_x = origin_offset;
             if (sprite_index == 0) {
                 scene_sprite_list_base = glyph;
             }
@@ -279,4 +280,4 @@ u16 scene_sprite_cached_mode = 0;
 u16 scene_sprite_fade_ticks = 0;
 u8 scene_sprite_last_field = 0;
 s16 scene_sprite_list_initialized = 0;
-struct TexturedCommand *scene_sprite_list_base = 0;
+SpritePartTexture *scene_sprite_list_base = 0;

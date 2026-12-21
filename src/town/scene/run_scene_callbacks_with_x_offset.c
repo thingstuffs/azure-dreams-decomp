@@ -1,14 +1,14 @@
 #include "common.h"
+#include "town/scene/script_hooks.h"
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
 #include "shared/town_pointees.h"
 #include "town/scene.h"
 
-typedef void (*TownCallback)(s32);
-
-
-/* Runs the town callbacks and offsets the position based on its x value. */
-void run_scene_callbacks_with_x_offset(void)
+/* Run both scene callbacks before reading the position.
+ * Increase y for script values zero and two. Otherwise decrease x.
+ */
+void run_scene_callbacks_with_x_offset(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
 {
     TownPositionState *position;
     s32 position_x;

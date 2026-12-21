@@ -1,4 +1,4 @@
-#include "common.h"
+#include "town/scene/event.h"
 #include "town/scene.h"
 #include "town/shop.h"
 #include "town/data.h"

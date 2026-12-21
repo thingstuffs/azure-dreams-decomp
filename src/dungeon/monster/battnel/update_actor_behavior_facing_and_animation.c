@@ -61,7 +61,7 @@ void update_battnel_turn_action(ActorRecord *actor, ObjectPosition *context, Spr
         if (sprite->frameTable == battnel_sleep_direction_frames) {
             actor->action_id = 0xD;
             actor->action_phase = 1;
-            actor->unk_8C.word = 0;
+            actor->unk_8C.handler = 0;
             status->flags1C &= ~0x40000;
             return;
         }

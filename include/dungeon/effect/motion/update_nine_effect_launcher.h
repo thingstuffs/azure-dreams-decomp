@@ -43,6 +43,7 @@ typedef struct EllipseEffectBody {
     s16 active;
 } EllipseEffectBody;
 typedef struct HomingEffectBody {
+    /* PAD: Bytes 0x00-0x2F, 0x32-0x35 keep the body layout. No use after node clearing in source or traces. */
     u8 pad_00[0x30];
     s16 remaining_ticks;
     u8 pad_32[0x4];
@@ -51,6 +52,7 @@ typedef struct HomingEffectBody {
 
 /* The trail creator writes 16 here. The fade itself tests the sprite color. */
 typedef struct TrailFadeBody {
+    /* PAD: Bytes 0x00-0x2F keep the body layout. No use after node clearing in source or traces. */
     u8 pad_00[0x30];
     s16 initial_value;
 } TrailFadeBody;

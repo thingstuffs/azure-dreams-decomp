@@ -150,7 +150,7 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
         (inner_active_actor->unk_A4.halves.high)--;
         advance_status_timers(actor);
         (actor->pending_turn_updates)--;
-        body->unk_8C.address = update_glacier_actor_behavior;
+        body->unk_8C.handler = update_glacier_actor_behavior;
         (actor->target_tile_y) = 0;
         (actor->target_tile_x) = 0;
         (actor->action_flags) &= 0x7FFF;
@@ -252,7 +252,7 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        body->unk_8C.address = update_glacier_actor_behavior;
+        body->unk_8C.handler = update_glacier_actor_behavior;
         advance_status_timers(actor);
         (actor->target_tile_y) = 0;
         (actor->target_tile_x) = 0;

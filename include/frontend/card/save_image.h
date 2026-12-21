@@ -18,6 +18,10 @@ typedef struct CardSaveImage {
     u8 icon_frames[3][0x80];
     u8 pad_200[4];
     s32 checksum;
+    /* UNION: card_boot_load_save_and_clear_marker saves and clears the leading halfword of its save image
+     * (fields.load_marker) and passes the same image to card_boot_store_save_xor_checksum, which XORs the
+     * 6014 data words (words) starting with the word that holds that halfword; the marker is put back after
+     * the write. A halfword store into the first checksum word has no plain spelling. */
     union {
         s32 words[6014];
         struct { s16 load_marker; u8 remaining[0x5DF6]; } fields;

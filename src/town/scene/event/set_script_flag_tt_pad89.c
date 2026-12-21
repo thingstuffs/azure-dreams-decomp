@@ -1,6 +1,7 @@
 #include "town/player.h"
 #include "script_symbols.h"
 #include "common.h"
+#include "town/scene/event.h"
 #include "town/player/script_flags.h"
 
 /* Calls set_script_flag_bit with the fixed argument 0xD8A. */

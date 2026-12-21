@@ -9,10 +9,10 @@
 s32 process_entry_and_clear_cell_code(TownObjectSet *context, s32 entry_index) {
     s32 handlerResult;
 
-    scene_cell_dispatch_code = ((TownEntryStatus *)town_scene_root->event_data)[town_scene_root->entry_index].state;
+    scene_cell_dispatch_code = town_scene_root->event_data[town_scene_root->entry_index].state;
     handlerResult = process_checked_entry(context, entry_index);
     if (handlerResult != 0) {
-        ((TownEntryStatus *)town_scene_root->event_data)[town_scene_root->entry_index].state = 0;
+        town_scene_root->event_data[town_scene_root->entry_index].state = 0;
     }
     return handlerResult;
 }

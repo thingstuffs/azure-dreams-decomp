@@ -614,11 +614,11 @@ char *select_status_text(ActorRecord *object) {
 
     if (object->species != 0) {
         if (object->mp == 0) {
-            selected_value = D_800DCF44;
+            selected_value = empty_mp_actor_status_label;
             return selected_value;
         }
         if (!(object->flags1C & ACTOR_PLAYER_AWARE)) {
-            selected_value = D_800DCF3C;
+            selected_value = unaware_actor_status_label;
             return selected_value;
         }
     }
@@ -628,16 +628,16 @@ char *select_status_text(ActorRecord *object) {
         state_result = (s16)get_entity_effect_value(object, (s8)state_index);
         if (state_result > 0) {
             if (state_index == special_index) {
-                selected_value = D_800DCF48;
+                selected_value = positive_status_7_label;
                 return selected_value;
             }
         }
         if (state_result != 0) {
-            selected_value = D_800DCF08[state_index];
+            selected_value = actor_status_label_table[state_index];
             return selected_value;
         }
     }
-    selected_value = D_800DCF08[0];
+    selected_value = actor_status_label_table[0];
 
     return selected_value;
 }
@@ -950,7 +950,7 @@ void *create_pulsing_effect_object(void) {
         sprite = render_state->glyphs;
         render_state->commands = render_state->command_list;
         render_state->colors = &render_state->glyph_color;
-        glyph_start = decode_fullwidth_text(sprite, D_80089074, 0);
+        glyph_start = decode_fullwidth_text(sprite, pulsing_effect_text, 0);
         /* BYTES: This store goes through the node base. A pointer to the body used here changes the generated code. */
         ((SinePulseBody *)NODE_BODY(object))->command_list[0] = (DisplayCommand *)((unsigned long)glyph_start & 0x7FFFFFFF);
         offset_record_coordinates((u8 *)sprite, 0xA8, (s16)((0 - sprite->y) + 8));

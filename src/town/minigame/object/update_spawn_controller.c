@@ -32,7 +32,7 @@ void update_spawn_controller(MoleGameController *controller)
     s32 state;
     s32 dialog_zero;
 
-    callback = D_800200B4;
+    callback = mole_game_finish_label;
     spawn_rate = controller->rate;
     spawn_interval = 42 - spawn_rate / 6;
     if (spawn_interval < 16) {

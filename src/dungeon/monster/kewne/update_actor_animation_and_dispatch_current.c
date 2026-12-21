@@ -24,6 +24,7 @@
 
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
+#include "dungeon/data.h"
 
 /* Update a dungeon actor's animation and dispatch its current behavior. */
 void update_actor_animation_and_dispatch_current(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity) {
@@ -44,7 +45,7 @@ void update_actor_animation_and_dispatch_current(ActorRecord *actor, ObjectPosit
         if (sprite->frameTable == kewne_slot_d_sleep_direction_frames) {
             return;
         }
-        anim_table = D_80163EB0;
+        anim_table = kewne_slot_d_reset_direction_frames;
         (sprite->frameTable) = anim_table;
         select_sprite_entry(sprite,
             anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
@@ -56,11 +57,11 @@ void update_actor_animation_and_dispatch_current(ActorRecord *actor, ObjectPosit
         if (sprite->frameTable == kewne_slot_d_sleep_direction_frames) {
             actor->action_id = 0xD;
             actor->action_phase = 1;
-            actor->unk_8C.word = 0;
+            actor->unk_8C.handler = 0;
             entity->flags1C &= ~0x40000;
             return;
         }
-        if (reset_actor_action_state(actor, context, sprite, D_80163EB0) != 0) {
+        if (reset_actor_action_state(actor, context, sprite, kewne_slot_d_reset_direction_frames) != 0) {
             return;
         }
     }

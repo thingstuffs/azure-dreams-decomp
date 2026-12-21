@@ -25,10 +25,10 @@ void set_scene_handler_value_d(s32 handler_value);
 void set_scene_handler_value_e(s32 handler_value);
 void set_scene_handler_value_f(s32 handler_value);
 
-extern s32 D_00001598[];
-extern s32 D_00003FBC[];
-extern s32 D_00003FC4[];
-extern s32 D_00003FCC[];
+extern s32 scene_mode_one_fallback_target[];
+extern s32 scene_mode_one_entry_offsets[];
+extern s32 scene_mode_two_entry_offsets[];
+extern s32 scene_mode_three_entry_offsets[];
 extern u8 D_80016524[];
 extern u8 D_80016578[];
 extern u8 D_800165CC[];

@@ -639,7 +639,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
                     if ((s16)get_tile_chebyshev_distance(target_pos, position) == 1) {
                         if (check_global_or_linked_flag_20000(scan_target) == 0) {
                             creature->action_flags = 0x8009;
-                            *(void **)((u8 *)creature + 0xA8) = scan_target;
+                            creature->tail.scratch.garuda.partner = scan_target;
                             (creature->facing) = get_rounded_facing_and_rounding_flag(
                                 position->tile_x, position->tile_y,
                                 target_pos->tile_x, target_pos->tile_y, &action_or_flags);

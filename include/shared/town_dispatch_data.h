@@ -6,8 +6,7 @@
 /* The shop initializes a four-byte header followed by a terminated list.
  * The alternate registration path clears the full buffer before filling it. */
 typedef struct TownFlaggedSceneEntryTable {
-    unsigned char header[4];
-    DungeonItemEntry entries[63];
+    DungeonItemEntry entries[64]; /* entry zero is the header */
 } TownFlaggedSceneEntryTable;
 
 extern TownFlaggedSceneEntryTable weapon_shop_registered_scene_entries;

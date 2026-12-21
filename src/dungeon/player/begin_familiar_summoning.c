@@ -29,7 +29,7 @@ s32 begin_familiar_summoning(ActorRecord *record, ObjectPosition *unused_positio
     child = ((PlayerRecord *)record)->unk_124;
     record->action_id = 0x31;
     record->action_phase = 0;
-    record->unk_8C.word = 0;
+    record->unk_8C.handler = 0;
     if (child != 0) {
         /* The carried kind byte is -1 on a dropped-item body: read it signed. */
         value = (s8)child->species;

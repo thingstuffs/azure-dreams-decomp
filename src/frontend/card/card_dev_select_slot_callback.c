@@ -11,7 +11,7 @@
 void card_dev_select_slot_callback(CardSaveOperationBody *task) {
     ObjectNodeHeader *owner = NODE_HEADER(task);
 
-    if (card_slot_header_cache[task->entry_index].fields.marker != 0) {
+    if (card_slot_header_cache[task->entry_index].marker != 0) {
         task->completion_callback = finish_save_slot_operation;
         card_dev_show_delete_confirmation(owner, &task->dialog_answer);
         owner->update_callback = func_80405A64;

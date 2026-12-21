@@ -143,7 +143,7 @@ void advance_nyuel_attack_lunge(ActorRecord *action, ObjectPosition *motion, Spr
         motion->velocity_x.v = 0;
         action->action_state_flags = (u16) (action->action_state_flags & 0xFFF7);
         spend_actor_mp(actor, 0x100);
-        action->unk_8C.address = &update_nyuel_behavior;
+        action->unk_8C.handler = update_nyuel_behavior;
         g_dungeon_status.active_actor = 0;
         actor->action_flags = (u16) ((actor->action_flags) & 0x7FFF);
         advance_status_timers(actor);

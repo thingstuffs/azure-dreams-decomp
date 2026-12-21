@@ -12,6 +12,17 @@ struct SpriteFrameState;
 void ghosh_action_resume_address(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 void ghosh_motion_resume_address(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 
+void no_op_ghosh_hook(struct ActorRecord *unused_0, struct ObjectPosition *unused_1,
+                      struct SpriteFrameState *unused_2, struct ActorRecord *unused_3);
+
+/* Script commands receive four words from the controller. */
+void create_black_sprite_at_view_reference(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
+void create_scripted_ghosh_actor(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
+void leave_map_screen_and_release_objects(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
+void reset_map_state_and_process_entries(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
+void store_resident_table_byte(s32 offset, s32 value, s32 unused_2, s32 unused_3);
+void teardown_boss_secondary_state(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
+
 /* Path advance and action installation. */
 void advance_actor_path(struct ActorRecord *motion, struct ObjectPosition *context,
                         struct SpriteFrameState *position, struct ActorRecord *actor);

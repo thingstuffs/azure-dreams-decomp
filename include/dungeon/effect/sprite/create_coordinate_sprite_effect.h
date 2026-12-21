@@ -4,6 +4,7 @@
 #include "dungeon/effect/sprite/fading_entries.h"
 struct ObjectPosition;
 #include "common.h"
+#include "shared/dungeon_moving_views.h"
 #include "dungeon/effect/sprite/ribbon_entries.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_node.h"
@@ -12,16 +13,6 @@ struct ObjectPosition;
 #include "sdk/libgte.h"
 #include "dungeon/effect.h"
 #include "dungeon/effect/orbit_ring_spell.h"
-
-
-typedef struct Row_818A4A64_S_818A4A64_2 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-} Row_818A4A64_S_818A4A64_2;
 
 /* The black sprite callback only reaches the update count of its context. */
 typedef struct CountedSpriteOwner {
@@ -62,7 +53,7 @@ void animate_randomly_rotated_sprite(struct OrbitRingSpell **source_ref, struct 
                    SpriteFrameState *target);
 ObjectNodeHeader *create_coordinate_sprite_effect(struct OrbitRingSpell *owner, ObjectPosition *source_coords);
 void advance_counted_sprite_animation(CountedSpriteOwner **owner, ObjectPosition *unused, SpriteFrameState *sprite);
-ObjectNodeHeader *create_black_animated_sprite(CountedSpriteOwner *context, Row_818A4A64_S_818A4A64_2 *initial_position);
+ObjectNodeHeader *create_black_animated_sprite(CountedSpriteOwner *context, MovingPosition *initial_position);
 void cycle_sprite_height_and_position(RadialRingSpriteBody *ring, ObjectPosition *position, SpriteFrameState *object);
 ObjectNodeHeader *create_random_radial_effect(struct OrbitRingSpell *owner, ObjectPosition *origin, s16 effect_param, s16 frame_index);
 ObjectNodeHeader *create_randomly_rotated_effect(struct OrbitRingSpell *owner, ObjectPosition *spawn_position);

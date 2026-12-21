@@ -1,3 +1,4 @@
+#include "engine/scene.h"
 #include "dungeon/effect/shaded_quad_scratch.h"
 #include "dungeon/effect/mesh.h"
 #include "shared/vec3s.h"
@@ -35,8 +36,6 @@ struct ObjectPosition;
 #include "dungeon/globals.h"
 #include "engine/node/registration.h"
 
-
-
 extern void SetDrawArea(void *, void *);
 extern void AddPrim(void *, void *, ...);
 typedef StripScreenPoint Position;
@@ -73,7 +72,7 @@ void draw_textured_ellipse(void *draw_value, GpuRect *rect, u16 fill_rect, u16 d
     if ((fill_rect & 0xFFFF) != 0) {
         active_state = g_game_work.draw_buffer;
         fill_packet = active_state->packetCursor;
-        active_state->packetCursor = (u8 *)fill_packet + 0x10;
+        active_state->packetCursor = fill_packet + 1;
         fill_packet->command = 0x60000000;
         fill_packet->type = 3;
         fill_packet->x = rect->x;
@@ -240,19 +239,12 @@ draw_ellipse_segment:
 #include "shared/object_flags.h"
 #include "shared/dungeon_moving_views.h"
 
-
 #include "dungeon/player/actor_sprite_sources.h"
-
-typedef Vec3s ShortVec;
-extern void *resolve_record_orientation_or_fallback(void *, void *, ShortVec *, s16);
-
-
-
 
 /* Follows the source position, then moves along an arc to the target and marks completion. */
 void update_arcing_effect(ArcingEffectBody *motion, ObjectPosition *coords, SpriteFrameState *render) {
     ObjectNodeHeader *owner_node;
-    ShortVec delta;
+    SVECTOR delta;
     s32 target_pos[3];
     FuncInput current_pos;
     s16 state;
@@ -289,9 +281,9 @@ void update_arcing_effect(ArcingEffectBody *motion, ObjectPosition *coords, Spri
             if (!(source->flags & 0x8000)) {
                 u16 offset_z;
 
-                coords->x.w.i += (u16)delta.x;
-                coords->y.w.i += (u16)delta.y;
-                offset_z = coords->z.w.i + (u16)delta.z;
+                coords->x.w.i += (u16)delta.vx;
+                coords->y.w.i += (u16)delta.vy;
+                offset_z = coords->z.w.i + (u16)delta.vz;
                 coords->z.w.i = offset_z;
             } else {
                 coords->z.w.i = source_z - 0x20;
@@ -326,9 +318,9 @@ void update_arcing_effect(ArcingEffectBody *motion, ObjectPosition *coords, Spri
         entry_addr += (unsigned long)actor_direction_sprites;
         entry = (void *)(unsigned long)(u32)*(s32 *)entry_addr;
         if (resolve_record_orientation_or_fallback(entry, motion->target_node->sprite, &delta, 0) != NULL) {
-            target_pos[0] += (s32)delta.x << 16;
-            target_pos[1] += (s32)delta.y << 16;
-            target_pos[2] += (s32)delta.z << 16;
+            target_pos[0] += (s32)delta.vx << 16;
+            target_pos[1] += (s32)delta.vy << 16;
+            target_pos[2] += (s32)delta.vz << 16;
         }
 
         coords->x.v += (target_pos[0] - coords->x.v) / motion->arc_steps;
@@ -372,7 +364,6 @@ void update_arcing_effect(ArcingEffectBody *motion, ObjectPosition *coords, Spri
     motion->unk_28++;
 }
 #include "shared/dungeon_status.h"
-
 
 /* Create an object with default child and tail data when none are supplied. */
 void create_timed_model_effect(ObjectNodeHeader *owner, u16 *context, SpritePartCommand *child_data, SpritePartCommand *tail_data)
@@ -530,6 +521,8 @@ void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void 
 {
     GpuContext **context_slot;
     Position draw_pos;
+    Position *origin = screen_pos;
+    GpuRect *bounds = clip_rect;
     GpuContext *context;
     void *draw_context;
     u32 *ordering_table;
@@ -548,8 +541,8 @@ void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void 
     SetDrawArea(area_packet, draw_context);
     AddPrim(ordering_table, area_packet);
 
-    draw_pos.x = ((Position *)screen_pos)->x;
-    y = ((Position *)screen_pos)->y;
+    draw_pos.x = origin->x;
+    y = origin->y;
 
     if (shift_y) {
         y -= 0xE0;
@@ -563,16 +556,16 @@ void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void 
 
         context = *context_slot;
         clear_packet = context->packetCursor;
-        context->packetCursor = (u8 *)clear_packet + 0x10;
+        context->packetCursor = clear_packet + 1;
         clear_packet->command = 0x60000000;
         clear_packet->type = 3;
-        clear_packet->x = ((Position *)clip_rect)->x;
-        y = ((Position *)clip_rect)->y;
+        clear_packet->x = bounds->x;
+        y = bounds->y;
         if (shift_y) {
             y -= 0xE0;
         }
         clear_packet->y = y;
-        clear_packet->wordC = *(u32 *)((u8 *)clip_rect + 4);
+        clear_packet->wordC = bounds->data.word4;
         AddPrim(ordering_table, clear_packet);
     }
 
@@ -1440,7 +1433,7 @@ void draw_projected_quad_with_depth_bias(PulsingTileSpriteBody *unused, ObjectPo
     scratch->matrix_D0.t[0] = position->x.w.i;
     scratch->matrix_D0.t[1] = position->y.w.i;
     scratch->matrix_D0.t[2] = position->z.w.i;
-    prim = (POLY_F4 *)state->packetCursor;
+    prim = state->packetCursor;
     state_slot = &g_game_work.draw_buffer;
 
     PushMatrix();
@@ -1581,7 +1574,6 @@ void *create_pulsing_tile_sprite(u16 tile_x, u16 tile_y, s16 coord_z, s32 user_d
 }
 #include "shared/def_table.h"
 #include "shared/dir_step.h"
-
 
 void flag_nodes_with_callback_for_removal(void *update_callback);
 
@@ -1890,7 +1882,6 @@ void create_actor_linked_effect(ActorRecord *source_data) {
 }
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
-
 
 /* Updates the object's countdown and triggers an effect when it expires. */
 void update_timed_tile_effect(TimedTileEffectBody *object, ObjectPosition *unused, SpriteFrameState *related_object) {

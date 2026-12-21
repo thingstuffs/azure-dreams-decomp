@@ -26,7 +26,7 @@ CardChooser *init_card_boot_request_object(ObjectNodeHeader *request, s32 mode) 
     CardChooserBody *node_data = &node->body;
 
     if (find_active_list_node(node) == 0) {
-        node = (CardChooser *)initialize_scene_object_in_buffer(0, node, 25);
+        node = initialize_scene_object_in_buffer(0, node, 25);
     } else {
         card_boot_destroy_card_chooser(&node->header);
         node->header.flags &= 0x7FFF;

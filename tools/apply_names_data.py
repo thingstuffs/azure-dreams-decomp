@@ -15,6 +15,15 @@ import atomic_io
 
 NONCODE = re.compile(r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'', re.S)
 INCLUDE = re.compile(r'(?m)^([ \t]*#[ \t]*include[ \t]*[<"])([^">\n]+)([>"])')
+DATA_SPELLING = re.compile(r'D_([0-9A-Fa-f]{8})(?:_[A-Za-z0-9]+)*')
+
+
+def data_address(symbol):
+    """A second C symbol may carry a suffix. Keep the whole symbol as the lowering key."""
+    match = DATA_SPELLING.fullmatch(symbol)
+    if not match:
+        raise ValueError('data address mismatch: ' + symbol)
+    return '0x' + match[1]
 
 def identifiers(text):
     return re.findall(r'\b[A-Za-z_]\w*\b', NONCODE.sub(' ', text))
@@ -112,7 +121,7 @@ def proposals(path):
     if 'symbol' in first and 'evidence' in first:
         for row in csv.DictReader(raw.splitlines(), delimiter='\t'):
             symbol = row['symbol']
-            yield ('0x' + symbol[2:], symbol, row.get('new_name') or row.get('new name'), row['evidence'])
+            yield (data_address(symbol), symbol, row.get('new_name') or row.get('new name'), row['evidence'])
     else:
         for line in raw.splitlines():
             cols = [c.strip() for c in line.split('#', 1)[0].rstrip().split('\t')]
@@ -272,7 +281,8 @@ def reader_uses_object(decl, body, symbol):
     return True
 
 
-def reader_proposals(path, root, texts, configured, sweep, scopes=None):
+def reader_proposals(path, root, texts, configured, sweep, scopes=None, *, image_header=False,
+                     checked_scopes=None):
     """Join reviewed names to live C bodies and derive the fifth column from their placements."""
     from headers import cscan
     from name_scope import format_scope, parse_scope
@@ -299,7 +309,7 @@ def reader_proposals(path, root, texts, configured, sweep, scopes=None):
                 raise ValueError('malformed reader row')
             old, new, evidence = row['symbol'], row['new_name'], row['evidence']
             source, function = row['source'], row['function']
-            if not re.fullmatch(r'D_[0-9A-Fa-f]{8}', old) or '#' in evidence or not evidence.strip():
+            if not DATA_SPELLING.fullmatch(old) or '#' in evidence or not evidence.strip():
                 raise ValueError('invalid reader symbol or evidence: ' + old)
             table = None
             if not any(item.kind == 'def' and item.decls[0].name == function for item in scan(source).items):
@@ -328,18 +338,34 @@ def reader_proposals(path, root, texts, configured, sweep, scopes=None):
             if not (table_uses_object(table, current) if table is not None else reader_uses_object(decl, body, current)):
                 raise ValueError('cited reader does not use ' + current + ': ' + function)
             evidence = f'{source}: {function} {evidence}'
-            addr = '0x' + old[2:]
+            addr = data_address(old)
             uses = {p.relative_to(root).as_posix() for p, text in texts.items()
                     if (old in text or new in text) and {old, new}.intersection(identifiers(text))}
             readers = {p for p in uses if p.endswith('.c')}
             # Derive independently even on replay. An existing alias cannot certify its own scope.
-            if row.get('region_scope'):
+            home_scope = row.get('home_scope')
+            if home_scope:
+                if (not image_header or checked_scopes is None or row.get('region_scope')
+                        or readers != {source} or paths != [source]):
+                    raise ValueError('home scope needs one reader and an image data header: ' + old)
+                home, expected = sweep.reader_home(source, int(addr, 16))
+                if format_scope({home}) != home_scope:
+                    raise ValueError('reader home changed: ' + old)
+                # Validate every relocation. Only the home is a lookup key for the literal
+                # address. In-image copies refer to other addresses via their link entries.
+                checked_scopes[new] = format_scope(expected)
+            elif row.get('region_scope'):
                 from layout_dependencies import consumer_paths, include_parents
-                if parents is None:
-                    parents = include_parents(root)
                 if readers != {source}:
                     raise ValueError('region needs a single reader file: ' + old)
-                consumers = consumer_paths(root, uses, parents=parents)
+                if image_header:
+                    # The old header loses its declaration and the new one gains only
+                    # an extern. Never narrow the check for a macro or an inline user.
+                    consumers = readers
+                else:
+                    if parents is None:
+                        parents = include_parents(root)
+                    consumers = consumer_paths(root, uses, parents=parents)
                 expected = sweep.reviewed_region(source, int(addr, 16), {p for p in consumers if p.endswith('.c')})
                 if format_scope(expected) != row['region_scope']:
                     raise ValueError('reviewed region changed: ' + old)
@@ -355,7 +381,14 @@ def reader_proposals(path, root, texts, configured, sweep, scopes=None):
                     actual = {loc for _, loc in sweep.targets(rel, int(addr, 16))}
                     if not actual or None in actual or not actual <= expected:
                         raise ValueError(f'unresolved or conflicting reader placement: {old} in {rel}')
-            scope = format_scope(expected)
+            if image_header and (home_scope or row.get('region_scope')):
+                for rel in uses - readers:
+                    text = texts[root / rel]
+                    for line in single_declarations(text, current):
+                        text = text.replace(line, '', 1)
+                    if current in identifiers(text):
+                        raise ValueError('header contains a use beyond the declaration: ' + rel)
+            scope = home_scope or format_scope(expected)
             if (old, new) in configured and configured[old, new] != scope:
                 raise ValueError('reader scope has changed: ' + new)
             if any(name == new and sym != old for sym, name in configured):
@@ -371,7 +404,7 @@ def reader_proposals(path, root, texts, configured, sweep, scopes=None):
 
 
 def decoded_binding_plan(root, texts, changed, per_path, mapping):
-    """Keep a placed source spelling and its evidence key together without changing emitted bindings."""
+    """Keep source spellings and evidence keys together without changing emitted bindings."""
     manifests = sorted((root / 'config/decoded').glob('*.json'))
     if not manifests:
         return {}
@@ -380,6 +413,11 @@ def decoded_binding_plan(root, texts, changed, per_path, mapping):
 
     before = table(root / 'config/names.tsv')
     after = {**before, **mapping}
+    # Audit the registry as it will stand after this batch, including on first apply.
+    homes = decoded.bindings.external_symbols(root)
+    for new, old in mapping.items():
+        address = int(data_address(old), 16)
+        homes.update(((old, address), (new, address)))
     metadata = {}
     for path in manifests:
         decoded.local(root, path.relative_to(root).as_posix(), 'config/decoded/')
@@ -387,22 +425,47 @@ def decoded_binding_plan(root, texts, changed, per_path, mapping):
         image = json.loads(raw)
         edits = {}
         replay = False
+        shared = image['symbols']
+        emitted_shared = decoded.bindings.emitted_keys(shared, before, decoded.number)
+        shared_edits = {}
         for unit in image['units']:
             local = per_path.get(root / unit['source'], {})
             bindings = unit.get('bindings', {})
             emitted = decoded.bindings.emitted_keys(bindings, before, decoded.number)
             for old, new in local.items():
                 if old in image['symbols']:
-                    raise ValueError('shared decoded binding needs a separate review: ' + old)
+                    if (new in shared or old in bindings or raw.count(json.dumps(old).encode()) != 1
+                            or shared_edits.setdefault(old, new) != new):
+                        raise ValueError('ambiguous shared decoded binding: ' + old)
+                    continue
+                replay |= new in shared
                 if old not in bindings:
                     replay |= new in bindings
                     continue
-                if new in bindings or old in edits or raw.count(json.dumps(old).encode()) != 1:
+                # An import can identify this exact binding by (placement, symbol).
+                # It must keep selecting the same unit and the same emitted target.
+                refs = [item for item in image.get('import_layout', {}).get('text_placements', [])
+                        if item['symbol'] == old]
+                if (new in bindings or old in edits or len(refs) > 1
+                        or raw.count(json.dumps(old).encode()) != 1 + len(refs)):
                     raise ValueError('ambiguous decoded binding: ' + old)
+                if refs:
+                    place = unit.get('placement')
+                    if (not place or refs[0]['placement'] != place
+                            or sum(u.get('placement') == place for u in image['units']) != 1
+                            or any(item['placement'] == place and item['symbol'] == new
+                                   for item in image['import_layout']['text_placements'])):
+                        raise ValueError('ambiguous decoded import placement: ' + old)
+                    refs[0]['symbol'] = new
                 target = bindings[new] = bindings.pop(old)
                 edits[old] = (new, decoded.number(target))
             if decoded.bindings.emitted_keys(bindings, after, decoded.number) != emitted:
                 raise ValueError('decoded binding target changed: ' + unit['source'])
+        for old, new in shared_edits.items():
+            target = shared[new] = shared.pop(old)
+            edits[old] = (new, decoded.number(target))
+        if decoded.bindings.emitted_keys(shared, after, decoded.number) != emitted_shared:
+            raise ValueError('shared decoded binding target changed: ' + image['image'])
         if not edits and not replay:
             continue
         evidence = decoded.local(root, image['binding_evidence'], 'config/decoded/evidence/')
@@ -412,12 +475,19 @@ def decoded_binding_plan(root, texts, changed, per_path, mapping):
         old_rows = new_rows = evidence.read_bytes()
         updated = raw
         for old, (new, address) in edits.items():
-            # Exactly one key per spelling in each file. Only the spelling is changed.
+            # Require exactly one evidence key for the original spelling and target.
             if ((old, address) not in rows or any(k == new for k, _ in rows)
                     or sum(k == old for k, _ in rows) != 1):
                 raise ValueError('missing or conflicting decoded binding evidence: ' + old)
-            rows[new, address] = rows.pop((old, address))
-            new_rows, count = re.subn(b'^' + re.escape(old.encode()) + b'(?=\\t)', new.encode(), new_rows, flags=re.M)
+            extent = rows.pop((old, address))
+            if extent == (0, '-') and (new, address) in homes:
+                # The new registered name proves this exact external target. A
+                # zero-size fallback would now be unused. Keep all real extents.
+                new_rows, count = re.subn(b'^' + re.escape(old.encode()) + b'\t[^\n]*(?:\n|$)',
+                                          b'', new_rows, flags=re.M)
+            else:
+                rows[new, address] = extent
+                new_rows, count = re.subn(b'^' + re.escape(old.encode()) + b'(?=\\t)', new.encode(), new_rows, flags=re.M)
             if count != 1:
                 raise ValueError('ambiguous decoded evidence row: ' + old)
             updated = updated.replace(json.dumps(old).encode(), json.dumps(new).encode())
@@ -425,7 +495,10 @@ def decoded_binding_plan(root, texts, changed, per_path, mapping):
             raise ValueError('unexpected decoded manifest change')
         sources = {u['source'] for u in image['units']}
         tokens = {s: decoded.bindings.source_identifiers(changed.get(root / s, texts[root / s])) for s in sources}
-        decoded.bindings.audit(image, decoded.bindings.external_symbols(root), rows,
+        for old in shared_edits:
+            if any(old in words for words in tokens.values()):
+                raise ValueError('partial shared decoded binding rewrite: ' + old)
+        decoded.bindings.audit(image, homes, rows,
                                number=decoded.number, aliases=after, source_tokens=tokens)
         if edits:
             metadata[path] = (raw, updated)
@@ -472,14 +545,20 @@ def declare_in_image_headers(root, texts, changed, per_path):
     the old declaration the reader sees (exactly one), and each rewritten source includes that header (a local
     declaration of the new name is removed).  Type visibility is left to the mandatory complete-TU proof."""
     headers = {}
+    inline = root / 'ledger/layout_inline.jsonl'
+    merged = set()
+    if inline.exists():
+        with inline.open() as records:
+            merged = {json.loads(line)['tu_new'] for line in records if line.strip()}
     for path in sorted(changed):
         parts = path.relative_to(root).parts
         if path.suffix != '.c' or parts[0] != 'src' or len(parts) < 3:
             raise ValueError('--image-data-header rewrites sources under src/<image>/ only, not '
                              + path.relative_to(root).as_posix())
-        header = root / 'include' / parts[1] / 'data.h'
+        image = 'main' if parts[1] == 'frontend' else parts[1]
+        header = root / 'include' / image / 'data.h'
         if header not in texts:
-            raise ValueError(f'no image data header include/{parts[1]}/data.h: follow the project convention before creating one')
+            raise ValueError(f'no image data header include/{image}/data.h: follow the project convention before creating one')
         text = changed[path]
         visible = include_closure(root, texts, path)
         for old, new in sorted(per_path.get(path, {}).items()):
@@ -494,12 +573,15 @@ def declare_in_image_headers(root, texts, changed, per_path):
                 raise ValueError(f'{new}: readers see different declarations')
             for line in single_declarations(text, new):
                 text = text.replace(line, '', 1)
-        include = f'#include "{parts[1]}/data.h"'
-        if f'{parts[1]}/data.h' not in INCLUDE_LINE.findall(text):
+        include = f'#include "{image}/data.h"'
+        if f'{image}/data.h' not in INCLUDE_LINE.findall(text):
             last = list(re.finditer(r'^[ \t]*#[ \t]*include[^\n]*\n', text, re.M))
             if not last:
                 raise ValueError(path.relative_to(root).as_posix() + ': no include to place the image data header after')
-            text = text[:last[-1].end()] + include + '\n' + text[last[-1].end():]
+            # In a merged TU the last include can belong to a recorded member.
+            # Keep the new include in the wrapper, outside all member extents.
+            at = 0 if path.relative_to(root).as_posix() in merged else last[-1].end()
+            text = text[:at] + include + '\n' + text[at:]
         changed[path] = text
     # An address declaration that no source uses any more leaves the headers with the last use.
     for old in sorted({old for local in per_path.values() for old in local}):
@@ -509,7 +591,8 @@ def declare_in_image_headers(root, texts, changed, per_path):
             for line in single_declarations(text, old):
                 text = text.replace(line, '', 1)
             return text
-        current = {p: changed.get(p, text) for p, text in texts.items() if word.search(changed.get(p, text))}
+        current = {p: changed.get(p, text) for p, text in texts.items()
+                   if old in changed.get(p, text) and word.search(changed.get(p, text))}
         if any(word.search(NONCODE.sub(' ', undeclared(text))) for text in current.values()):
             continue
         for p, text in current.items():
@@ -541,11 +624,13 @@ def main(a, N):
     scopes = json.loads(Path(scopes_path).read_text()) if scopes_path else {}
     if not isinstance(scopes, dict):
         raise ValueError('data scope map must be an object')
-    sweep, locations = None, {}
+    sweep, locations, checked_scopes = None, {}, {}
     if getattr(a, 'from_readers', False):
         from rename_precheck import CalleeSweep
         sweep = CalleeSweep(root)
-        proposed, locations = reader_proposals(a.tsv, root, texts, configured, sweep, scopes)
+        proposed, locations = reader_proposals(a.tsv, root, texts, configured, sweep, scopes,
+                                                image_header=getattr(a, 'image_data_header', False),
+                                                checked_scopes=checked_scopes)
     else:
         proposed = list(proposals(a.tsv))
     complete_proposals = proposed[:]
@@ -564,7 +649,7 @@ def main(a, N):
     mapping = {}  # new -> old is injective even when overlay addresses repeat
     additions = []
     for addr, old, new, evidence in proposed:
-        if not N.DATA_NAME.fullmatch(old) or addr.lower() != '0x' + old[2:].lower():
+        if addr.lower() != data_address(old).lower():
             raise ValueError('data address mismatch: ' + old)
         if not new or not re.fullmatch(r'[a-z][a-z0-9_]*', new) or not evidence or '\n' in evidence or '\t' in evidence:
             raise ValueError('invalid snake_case name/evidence: ' + old)
@@ -595,7 +680,7 @@ def main(a, N):
             raise ValueError('--image-data-header requires a scope map that names the reader sources')
         changed = declare_in_image_headers(root, texts, changed, per_path)
     from rename_precheck import validate_plan
-    checked = [(*row, locations[row[2]]) for row in proposed] if locations else proposed
+    checked = [(*row, checked_scopes.get(row[2], locations[row[2]])) for row in proposed] if locations else proposed
     validate_plan(root, checked, texts, changed, restored=getattr(a, 'restored_uses', None), sweep=sweep)
     if locations:
         plan_scopes = {new: locations[new] for new in selected}
@@ -607,11 +692,10 @@ def main(a, N):
                'after_sha256': hashlib.sha256(t.encode()).hexdigest()}
               for p, t in changed.items()]
     metadata, rebases = inline_plan(root, texts, changed, pattern, {}, path_mappings=per_path)
-    if locations:
-        decoded_files = decoded_binding_plan(root, texts, changed, per_path, mapping)
-        if decoded_files:
-            print(f'decoded binding metadata: {len(decoded_files)} files', flush=True)
-            metadata.update(decoded_files)
+    decoded_files = decoded_binding_plan(root, texts, changed, per_path, mapping)
+    if decoded_files:
+        print(f'decoded binding metadata: {len(decoded_files)} files', flush=True)
+        metadata.update(decoded_files)
     metadata_guards = [{'path': p.relative_to(root).as_posix(),
         'before_sha256': hashlib.sha256(pair[0]).hexdigest(),
         'after_sha256': hashlib.sha256(pair[1]).hexdigest()}

@@ -133,7 +133,7 @@ void update_directional_motion(ActorRecord *action, ObjectPosition *motion, Spri
         if (entity_ref == (s32)NODE_HEADER(entity)) {
             g_dungeon_status.pending_display_owner = entity_ref & 0x7FFFFFFF;
         }
-        action->unk_8C.byte_ptr = &griffon_slot_c_action_callback;
+        action->unk_8C.handler = griffon_slot_c_action_callback;
 
         return;
     default:

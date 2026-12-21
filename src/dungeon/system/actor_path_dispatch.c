@@ -81,7 +81,7 @@ static void advance_actor_along_path_points(ActorRecord *body_arg, s32 unused, S
                       sprite->tile_y, &body->action_state_flags);
     actor->flags1C |= 0x40000000;
     body->action_id = 0xF;
-    body->unk_8C.word = 0;
+    body->unk_8C.handler = 0;
 
     if (g_dungeon_status.flags & 0x80) {
         body->action_timer = 0;

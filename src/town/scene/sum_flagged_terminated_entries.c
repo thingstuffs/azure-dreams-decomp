@@ -7,13 +7,13 @@ typedef s32 (*Callback)(struct DungeonItemEntry *);
 
 
 /* Sum callback results for flagged entries in a terminated four-byte entry list. */
-s32 sum_flagged_terminated_entries(void *entry, s32 callback_mode) {
+s32 sum_flagged_terminated_entries(DungeonItemEntry *entry, s32 callback_mode) {
     s32 total;
     Callback callback;
 
     total = 0;
-    while (((u8 *)entry)[1] != 0) {
-        if (((u8 *)entry)[3] & 0x20) {
+    while (entry->kind != 0) {
+        if (entry->flags & 0x20) {
             if (callback_mode == 0) {
                 callback = town_scene_root->services->get_item_buy_money;
             } else {
@@ -21,7 +21,7 @@ s32 sum_flagged_terminated_entries(void *entry, s32 callback_mode) {
             }
             total += callback(entry);
         }
-        entry += 4;
+        entry++;
     }
     return total;
 }

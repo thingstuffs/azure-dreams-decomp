@@ -41,7 +41,7 @@ void (*const dungeon_19a8800_entry)(TimedTargetHitSpellBody *, ObjectPosition *)
 /* Advance a timed effect sequence, spawning objects and applying the effect to targets. */
 void update_fragment_grid_area_strike_spell(TimedTargetHitSpellBody *state_data, ObjectPosition *position_data)
 {
-    s16 offset[3];
+    SVECTOR offset;
     ObjectNodeHeader *object;
     DirectionalGridEffectBody *grid_or_sprite;
     ObjectNodeHeader *caster_node;
@@ -79,10 +79,10 @@ void update_fragment_grid_area_strike_spell(TimedTargetHitSpellBody *state_data,
             object = allocate_list_node(0x302, &scene_object_list_anchor.next);
             if (object != 0) {
                 if (resolve_record_orientation_or_fallback(caster_node->sprite->source,
-                                  caster_node->sprite, offset, 0) == 0) {
-                    offset[2] = 0;
-                    offset[1] = 0;
-                    offset[0] = 0;
+                                  caster_node->sprite, &offset, 0) == 0) {
+                    offset.vz = 0;
+                    offset.vy = 0;
+                    offset.vx = 0;
                 }
                 object->update_callback = update_effect_and_spawn_fragments;
                 register_node(object, draw_linked_sprite_effect_quads);
@@ -91,15 +91,15 @@ void update_fragment_grid_area_strike_spell(TimedTargetHitSpellBody *state_data,
 
                 position_data->x.v =
                     caster_node->position->x.v +
-                                      ((s32)offset[0] << 16);
+                                      ((s32)offset.vx << 16);
                 spawn_data->x.v = position_data->x.v;
                 position_data->y.v =
                     caster_node->position->y.v +
-                                      ((s32)offset[1] << 16);
+                                      ((s32)offset.vy << 16);
                 spawn_data->y.v = position_data->y.v;
                 position_data->z.v =
                     caster_node->position->z.v +
-                                      ((s32)offset[2] << 16);
+                                      ((s32)offset.vz << 16);
                 spawn_data->z.v = position_data->z.v;
             }
             state_data->spell.phase++;
@@ -134,7 +134,7 @@ void update_fragment_grid_area_strike_spell(TimedTargetHitSpellBody *state_data,
                 register_node(object, &D_80024D58);
                 actor_or_sprite = &reference_tile_object;
                 tile = actor_or_sprite;
-                offset[0] = (primary_actor_record->facing >> 9) & 7;
+                offset.vx = (primary_actor_record->facing >> 9) & 7;
                 grid_or_sprite = NODE_BODY(object);
                 grid_or_sprite->origin.vx = (tile->tile_x << 6) + 0x20;
                 grid_or_sprite->origin.vy = (tile->tile_y << 6) + 0x20;
@@ -309,7 +309,7 @@ s32 draw_linked_sprite_effect_quads(TargetFragmentEmitterBody *first_item) {
 /* Moves an animated effect toward the actor's sprite offset and emits randomized fragments until it ends. */
 void update_effect_and_spawn_fragments(TargetFragmentEmitterBody *obj)
 {
-    s16 hit[3];
+    SVECTOR hit;
     s32 state_count;
     s32 count;
     ObjectNodeHeader *effect;
@@ -336,10 +336,10 @@ void update_effect_and_spawn_fragments(TargetFragmentEmitterBody *obj)
         obj->phase++;
     case 1:
         state_count = 14;
-        if (resolve_record_orientation_or_fallback(reference_tile_object.source, &reference_tile_object, hit, 0)) {
-            obj->x.v += (hit[0] + view_reference_entity.x.w.i - obj->x.w.i) << 14;
-            obj->y.v += (hit[1] + view_reference_entity.y.w.i - obj->y.w.i) << 14;
-            obj->z.v += (hit[2] + view_reference_entity.z.w.i - obj->z.w.i) << 14;
+        if (resolve_record_orientation_or_fallback(reference_tile_object.source, &reference_tile_object, &hit, 0)) {
+            obj->x.v += (hit.vx + view_reference_entity.x.w.i - obj->x.w.i) << 14;
+            obj->y.v += (hit.vy + view_reference_entity.y.w.i - obj->y.w.i) << 14;
+            obj->z.v += (hit.vz + view_reference_entity.z.w.i - obj->z.w.i) << 14;
             obj->z.v -= rsin((obj->age << 11) / 10) << 9;
         }
         if (obj->age >= 10) {
@@ -353,10 +353,10 @@ void update_effect_and_spawn_fragments(TargetFragmentEmitterBody *obj)
             state_count = 4;
         }
         obj->angle += 2;
-        if (resolve_record_orientation_or_fallback(reference_tile_object.source, &reference_tile_object, hit, 0)) {
-            obj->x.v += (hit[0] + view_reference_entity.x.w.i - obj->x.w.i) << 15;
-            obj->y.v += (hit[1] + view_reference_entity.y.w.i - obj->y.w.i) << 15;
-            obj->z.v += (hit[2] + view_reference_entity.z.w.i - obj->z.w.i) << 15;
+        if (resolve_record_orientation_or_fallback(reference_tile_object.source, &reference_tile_object, &hit, 0)) {
+            obj->x.v += (hit.vx + view_reference_entity.x.w.i - obj->x.w.i) << 15;
+            obj->y.v += (hit.vy + view_reference_entity.y.w.i - obj->y.w.i) << 15;
+            obj->z.v += (hit.vz + view_reference_entity.z.w.i - obj->z.w.i) << 15;
         }
         if (obj->age >= 13) {
             obj->age = 8;

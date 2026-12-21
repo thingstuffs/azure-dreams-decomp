@@ -17,7 +17,7 @@ void select_slot_menu_callback(CardSaveOperationBody *object_state)
     s32 entry_active;
 
     entry_index = object_state->entry_index;
-    entry_active = card_slot_header_cache[entry_index].words[0];
+    entry_active = card_slot_header_cache[entry_index].marker;
     object_base = NODE_HEADER(object_state);
     if (entry_active != 0) {
         next_callback = card_dev_update_menu_input;

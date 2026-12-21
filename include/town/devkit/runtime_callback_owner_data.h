@@ -17,7 +17,6 @@ typedef struct {
 
 extern DevkitRuntimeCallbacks *devkit_runtime_callback_owner[3];
 
-extern s32 D_807003B0;
 extern TownSceneListRow devkit_scene_list_rows[];
 extern s32 devkit_entry_list_busy_flag[3];
 extern u8 devkit_redraw_assert_format[16];
@@ -36,9 +35,6 @@ typedef struct DevSlot {
 
 typedef TownLookupList WordBytes;
 
-extern DevEntry D_80700724[];
-extern DevSlot D_80700734[][2];
 extern TownLookupList devkit_callback_lookup_bytes;
-extern WordBytes D_80700C04;
 
 #endif

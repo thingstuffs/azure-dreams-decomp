@@ -10,7 +10,7 @@
 s32 is_next_entry_zero_after_skipping(s32 list_index) {
     s16 *entry;
 
-    entry = D_00000F20[D_00000F28[list_index].next];
+    entry = scene_flag_list_pointers[D_00000F28[list_index].next];
     while (test_linked_flag_80000c6c(*entry) != 0) {
         entry += 1;
     }

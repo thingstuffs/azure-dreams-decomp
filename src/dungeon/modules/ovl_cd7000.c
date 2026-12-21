@@ -493,7 +493,7 @@ void advance_block_path_slot_a(ActorRecord *motion, ObjectPosition *update_param
         }
     }
 
-    motion->unk_8C.word = 0;
+    motion->unk_8C.handler = 0;
     state->flags1C |= 0x40000000;
     if (g_dungeon_status.flags & 0x80) {
         motion->action_timer = 0;

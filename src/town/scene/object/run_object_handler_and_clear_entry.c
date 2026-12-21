@@ -16,14 +16,14 @@ s32 run_object_handler_and_clear_entry(TownObjectSet *object, s32 context) {
     result = 0;
     if (get_script_flag_mask(F_s34_sero_quickstart) != 0) {
         set_script_flag_bit(object->entry_flag);
-        ((TownEntryStatus *)town_scene_root->event_data)[town_scene_root->entry_index].state = 0;
+        town_scene_root->event_data[town_scene_root->entry_index].state = 0;
         return process_checked_entry(object, context);
     }
     if (get_script_flag_mask(F_s34_sero_start) != 0) {
         set_script_flag_bit(object->entry_flag);
         result = apply_selected_entry_values(object, context);
         if (result != 0) {
-            ((TownEntryStatus *)town_scene_root->event_data)[town_scene_root->entry_index].state = 0;
+            town_scene_root->event_data[town_scene_root->entry_index].state = 0;
         }
     }
     return result;

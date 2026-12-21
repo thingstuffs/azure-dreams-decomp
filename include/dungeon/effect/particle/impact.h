@@ -101,7 +101,7 @@ typedef struct ScalingImpactBody {
     ObjectNodeHeader *scale_target;
     u8 pad_24[4];
     s16 ticks_left;
-    s16 unk_2A;
+    s16 initial_ticks;
 } ScalingImpactBody;
 
 void scale_effect_by_phase(struct ScalingImpactBody *effect);

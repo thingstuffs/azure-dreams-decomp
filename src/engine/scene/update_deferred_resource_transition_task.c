@@ -44,7 +44,7 @@ void update_deferred_resource_transition_task(ScheduleDeferredResourceTransition
         node->flags &= 0xF3FF;
     }
     NODE_HEADER(controller)->flags |= 0x8000;
-    global_flags = D_800814A0_load[0];
+    global_flags = object_flag_block_load_alias[0];
     global_flags |= 0x8000;
 
     /* BYTES: The named flags word changes the store sequence (B20-305a). */

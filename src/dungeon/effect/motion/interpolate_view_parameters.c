@@ -686,7 +686,7 @@ void launch_effect_to_target_and_apply_damage(TargetedDamageSpell *action, Objec
     SpriteFrameState *actor_visual;
     SpriteFrameState *scan_visual;
     ObjectPosition destination;
-    s16 offset[3];
+    SVECTOR offset;
     s16 dest_tile_y;
     u16 tile_x, tile_y;
     s32 steps;
@@ -708,7 +708,7 @@ void launch_effect_to_target_and_apply_damage(TargetedDamageSpell *action, Objec
     case 1:
         node = NODE_HEADER(actor);
         actor_visual = node->sprite;
-        if (!resolve_record_orientation_or_fallback(actor_visual->source, actor_visual, offset, 0)) {
+        if (!resolve_record_orientation_or_fallback(actor_visual->source, actor_visual, &offset, 0)) {
             if (!( node->sprite->flags & 0x8000))
                 break;
         }
@@ -717,9 +717,9 @@ void launch_effect_to_target_and_apply_damage(TargetedDamageSpell *action, Objec
         motion->y.w.i = actor_motion->y.w.i;
         motion->z.w.i = actor_motion->z.w.i;
         if (!(node->sprite->flags & 0x8000)) {
-            motion->x.w.i += offset[0];
-            motion->y.w.i += offset[1];
-            motion->z.w.i += offset[2];
+            motion->x.w.i += offset.vx;
+            motion->y.w.i += offset.vy;
+            motion->z.w.i += offset.vz;
         } else {
             motion->z.w.i -= 0x40;
         }

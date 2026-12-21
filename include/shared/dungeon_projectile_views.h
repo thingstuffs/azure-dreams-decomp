@@ -49,6 +49,7 @@ typedef struct ProjectileObject {
 /* Particle work at node +0x20, initialized by func_80024020 after allocate_list_node.
  * update_timed_sprite_effect handles its registration delay, fade and final animation. */
 typedef struct ProjectileParticle {
+    /* PAD: Bytes 0x08-0x47, 0x4E-0x4F keep the body layout. No use after node clearing in source or traces. */
     struct TimedSpriteSpellBody *parent; /* parent projectile work; the child sets bit 0x8000 of its child flag word */
     s16 target_tile_x; /* target tile column; reaching both tile coordinates stops particle motion */
     s16 target_tile_y; /* target tile row; reaching both tile coordinates stops particle motion */

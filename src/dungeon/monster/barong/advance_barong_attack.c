@@ -12,6 +12,7 @@
 #include "dungeon/system.h"
 #include "dungeon/actor.h"
 #include "dungeon/effect/screen.h"
+#include "dungeon/data.h"
 
 
 
@@ -42,9 +43,9 @@ void advance_barong_attack(ActorRecord *action, ObjectPosition *motion, SpriteFr
     case 1:
         if (++action->action_timer == 4 ||
             (sprite->flags & 0x8000)) {
-            sprite->frameTable = D_80175584;
+            sprite->frameTable = barong_attack_frames;
             select_sprite_entry(sprite,
-                D_80175584[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                barong_attack_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                 0);
             sprite->flags |= 0x0800;
         }

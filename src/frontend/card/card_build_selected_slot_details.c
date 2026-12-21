@@ -43,7 +43,7 @@ void card_build_selected_slot_details(CardDevSlotDetails *panel) {
     widget = &panel->entries[4]->display;
     func_8003830C(panel->selected_slot + 1, text_buf);
     func_8007BF50(text_buf, card_slot_title_separator_text);
-    func_8007BF50(text_buf, card_slot_detail_records[panel->selected_slot].bytes);
+    func_8007BF50(text_buf, card_slot_detail_records[panel->selected_slot].title);
     slot_text = panel->text_buffers[0];
     func_80051B50(slot_text, text_buf, 1);
     widget->payload.data = slot_text;
@@ -55,10 +55,10 @@ void card_build_selected_slot_details(CardDevSlotDetails *panel) {
     widget->payload.data = panel->text_buffers[1];
     widget->block->fields.x = 0xBC;
     widget->block->fields.y = 0x110;
-    if (card_slot_header_cache[panel->selected_slot].fields.unk_08 != 0) {
+    if (card_slot_header_cache[panel->selected_slot].unk_08 != 0) {
         widget = &panel->entries[6]->display;
         func_8007BF80(text_buf, card_slot_extra_detail_prefix_strings[0]);
-        func_8003830C(card_slot_header_cache[panel->selected_slot].fields.unk_34, number_buf);
+        func_8003830C(card_slot_header_cache[panel->selected_slot].unk_34, number_buf);
         func_8007BF50(text_buf, number_buf);
         func_8007BF50(text_buf, card_slot_extra_detail_suffix_text);
         detail_text = panel->text_buffers[2];
@@ -68,7 +68,7 @@ void card_build_selected_slot_details(CardDevSlotDetails *panel) {
         widget->block->fields.y = 0x140;
     }
     widget = &panel->entries[7]->display;
-    func_80051804(card_slot_header_cache[panel->selected_slot].fields.unk_24, 0xA, text_buf);
+    func_80051804(card_slot_header_cache[panel->selected_slot].unk_24, 0xA, text_buf);
     remap_flagged_string_bytes_80051900(text_buf);
     value_text = panel->text_buffers[3];
     build_positioned_text_glyphs_80051520(value_text, text_buf, 1);
@@ -76,16 +76,16 @@ void card_build_selected_slot_details(CardDevSlotDetails *panel) {
     widget->block->fields.x = 0x140;
     widget->block->fields.y = 0x110;
     widget = &panel->entries[8]->display;
-    func_80051898(card_slot_header_cache[panel->selected_slot].fields.play_frames, text_buf);
-    hours = card_slot_header_cache[panel->selected_slot].fields.play_frames / 216000;
+    func_80051898(card_slot_header_cache[panel->selected_slot].play_frames, text_buf);
+    hours = card_slot_header_cache[panel->selected_slot].play_frames / 216000;
     func_80051804(hours, 3, text_buf);
     func_8007BF50(text_buf, card_dev_play_time_separator_text);
-    mins = card_slot_header_cache[panel->selected_slot].fields.play_frames / 3600;
+    mins = card_slot_header_cache[panel->selected_slot].play_frames / 3600;
     minute_quotient = mins / 3600;
     format_int_zero_padded_8005184C(mins - minute_quotient * 3600, 2, time_buf);
     func_8007BF50(text_buf, time_buf);
     func_8007BF50(text_buf, card_dev_play_time_separator_text);
-    secs = card_slot_header_cache[panel->selected_slot].fields.play_frames / 60;
+    secs = card_slot_header_cache[panel->selected_slot].play_frames / 60;
     second_quotient = secs / 60;
     format_int_zero_padded_8005184C(secs - second_quotient * 60, 2, time_buf);
     func_8007BF50(text_buf, time_buf);
@@ -96,7 +96,7 @@ void card_build_selected_slot_details(CardDevSlotDetails *panel) {
     widget->block->fields.x = 0x147;
     widget->block->fields.y = 0x120;
     widget = &panel->entries[9]->display;
-    func_80051804(card_slot_header_cache[panel->selected_slot].fields.unk_2C, 4, text_buf);
+    func_80051804(card_slot_header_cache[panel->selected_slot].unk_2C, 4, text_buf);
     remap_flagged_string_bytes_80051900(text_buf);
     count_text = panel->text_buffers[5];
     build_positioned_text_glyphs_80051520(count_text, text_buf, 1);
@@ -121,7 +121,7 @@ void card_build_selected_slot_details(CardDevSlotDetails *panel) {
     widget->block->fields.y = 0x130;
     do {
         widget = &panel->entries[11 + icon_index]->display;
-        if ((bit_one << icon_index) & card_slot_header_cache[panel->selected_slot].fields.icon_flags) {
+        if ((bit_one << icon_index) & card_slot_header_cache[panel->selected_slot].icon_flags) {
             icon_data = *icon_cursor;
         } else {
             icon_data = *inactive_icon;

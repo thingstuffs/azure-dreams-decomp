@@ -12,6 +12,6 @@ void try_move_carrying_player(ActorRecord *controller, ObjectPosition *motion, S
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 s32 resolve_player_input_facing(s16 direction_offset, s16 *flags, s16 *angle);
 
-extern s16 D_80083464[];
+extern s16 dungeon_status_movement_frames_alias[];
 extern u8 player_carry_move_frames[8];
 #endif

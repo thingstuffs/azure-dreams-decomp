@@ -13,11 +13,6 @@
 #include "dungeon/item.h"
 #include "dungeon/system.h"
 
-
-
-
-
-
 /* The module's entry pointer: the first word of its read-only data, at the row's own address
  * (retail 0x80024000, the row symbol add_flag_adjusted_target_value).  The state table of the switch below follows
  * it at 0x80024008 (gcc's .align 3 for jump tables), and the code starts after the table. */
@@ -37,7 +32,7 @@ void run_timed_sprite_projectile(TimedSpriteSpellBody *effect, ObjectPosition *m
     s32 tile_dx;
     s32 tile_dy;
     ProjectileTargetTransform target_pos;
-    s16 launch_offset[3];
+    SVECTOR launch_offset;
     ObjectNodeHeader *caster_obj;
     SpriteFrameState *caster_sprite;
     ActorRecord *target;
@@ -126,17 +121,17 @@ void run_timed_sprite_projectile(TimedSpriteSpellBody *effect, ObjectPosition *m
             return;
         }
         if (resolve_record_orientation_or_fallback(caster_obj->sprite->source,
-                          caster_obj->sprite, launch_offset, 0) == 0) {
-            launch_offset[1] = 0;
-            launch_offset[0] = 0;
-            launch_offset[2] = (caster_sprite->flags & 0x8000) ? -48 : 0;
+                          caster_obj->sprite, &launch_offset, 0) == 0) {
+            launch_offset.vy = 0;
+            launch_offset.vx = 0;
+            launch_offset.vz = (caster_sprite->flags & 0x8000) ? -48 : 0;
         }
         motion->x.v = caster_obj->position->x.v +
-                              ((s32)launch_offset[0] << 16);
+                              ((s32)launch_offset.vx << 16);
         motion->y.v = caster_obj->position->y.v +
-                              ((s32)launch_offset[1] << 16);
+                              ((s32)launch_offset.vy << 16);
         motion->z.v = caster_obj->position->z.v +
-                              ((s32)launch_offset[2] << 16);
+                              ((s32)launch_offset.vz << 16);
         register_node(NODE_HEADER(effect), draw_animated_projectile_quads);
         range = (s16)get_spell_range(7);
         offset_y = caster_sprite->tile_x;
@@ -287,8 +282,6 @@ void run_timed_sprite_projectile(TimedSpriteSpellBody *effect, ObjectPosition *m
 #include "shared/game_work.h"
 #include "sdk/libgte_matrix.h"
 
-
-
 /* Advance the animation and enqueue a textured quad at the projected position. */
 s32 draw_animated_projectile_quads(TimedSpriteSpellBody *render_record, ObjectPosition *position)
 {
@@ -373,8 +366,6 @@ next_record:
    `screen_base`, not through `screen` directly, or gcc materialises the array address again
    (`addiu $s0,$sp,0x18`) where retail copies the base register (`move $s0,$s7`). */
 #include "shared/slus_callbacks.h"
-
-
 
 /* Updates effect motion and advances its timed sprite animation. */
 void update_timed_sprite_effect(ProjectileParticle *effect, ObjectPosition *motion, SpriteFrameState *sprite) {

@@ -92,11 +92,7 @@ typedef struct WireframeSphereBody {
     s16 source_timer;
     u16 angular_progress;
 } WireframeSphereBody;
-typedef struct R12_80175470_S_80175470_0 {
-    u8 pad_00[0xA8];
-    void * unk_A8;
-    s16 unk_AC;
-} R12_80175470_S_80175470_0;
+
 s32 Control_CD();
 s32 generate_random_value(void);
 void initialize_actor_sprite_and_animation(struct ObjectNodeHeader *node, struct ObjectPosition *position, struct SpriteFrameState *sprite, s32 init_flags);
@@ -202,7 +198,5 @@ void *spawn_arachne(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
 void D_80164A44(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
 void D_80164E70(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-extern u8 D_80169A54[];
-extern u8 D_80169A9C[];
 
 #endif

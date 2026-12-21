@@ -14,7 +14,7 @@ void begin_wake_nearby_monsters(ActorRecord *state_ptr, ObjectPosition *unused_p
     flags = state_ptr->unk_A0.parts.high;
     state_ptr->action_id = 0x24;
     state_ptr->action_phase = 0;
-    state_ptr->unk_8C.address = NULL;
+    state_ptr->unk_8C.handler = NULL;
     state_ptr->unk_A0.parts.high = flags & 0xFEFF;
     clear_player_linked_action_flags();
 

@@ -6,7 +6,7 @@
 #include "frontend/card/server_aliases.h"
 
 /* Initialize the object from its table entry and select its callback. */
-void init_menu_object(CardDevDialogDisplay *object) {
+void init_menu_object(CardDevDialogDisplay *object, struct ObjectPosition *unused, MenuDisplayNode *unused_template) {
     void *callback;
     s32 table_offset;
 

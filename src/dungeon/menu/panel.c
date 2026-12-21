@@ -16,6 +16,7 @@
 #include "sdk/libc.h"
 #include "slus.h"
 #include "slus/display_commands.h"
+#include "shared/sprite_part_command.h"
 #include "engine/text.h"
 #include "engine/node/allocation.h"
 #include "shared/dungeon_moving_views.h"
@@ -272,26 +273,25 @@ void set_record_flags_and_negate_x(u8 *record, s32 flags) {
  */
 void set_record_list_value(void *list, s16 value) {
     for (;;) {
+        SpritePartTexture *command = list;
         s32 tag = *(s8 *)list;
-        *(s16 *)((u8 *)list + 6) = value;
+        command->clut = value;
         if (tag < 0) {
             return;
         }
-        list = (u8 *)list + 12;
+        list = command + 1;
     }
 }
 
 /* Applies a flag mask to each record through the terminal record. */
 void or_record_list_halfword_flags(void *record, s32 flag_mask) {
-    u16 *flags;
-
     for (;;) {
-        flags = (u16 *)((u8 *)record + 4);
-        *flags = (u16)(*flags | flag_mask);
+        SpritePartTexture *command = record;
+        command->tpage = (u16)(command->tpage | flag_mask);
         if (*(s8 *)record < 0) {
             return;
         }
-        record = (u8 *)record + 12;
+        record = command + 1;
     }
 }
 
@@ -308,20 +308,18 @@ void or_flags_into_record_list(u8 *record, s32 flags) {
 
 /* Copy records through the end marker and return the next destination slot. */
 void *copy_record_list(void *dest, void *src) {
-    void *src_tail = src + 8;
-    void *dest_tail = dest + 8;
+    s32 *output = dest;
 
     do {
-        *(s32 *)dest = *(s32 *)src;
-        *(s32 *)(dest + 4) = *(s32 *)(src + 4);
-        *(s32 *)(dest + 8) = *(s32 *)(src + 8);
-        dest += 0xC;
+        const s32 *input = src;
+        output[0] = input[0];
+        output[1] = input[1];
+        output[2] = input[2];
+        output += 3;
         if (*(s8 *)src < 0) {
-            return dest;
+            return output;
         }
-        dest_tail += 0xC;
-        src_tail += 0xC;
-        src += 0xC;
+        src += sizeof(DisplayCommand);
     } while (1);
 }
 

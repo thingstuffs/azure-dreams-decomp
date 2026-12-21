@@ -60,7 +60,7 @@ void advance_turn_animation_and_restore_heading(ActorRecord *actor, ObjectPositi
         if (animation->flags & 0xE000) {
             u8 *frame;
             u8 *animation_table;
-            animation_table = D_80175ED0;
+            animation_table = kewne_turn_hold_frames;
             animation->frameTable = animation_table;
             frame = ((unsigned long)(((s32) (g_game_work.view.camera_rotation.parts.viewAngle + transform->facing + 0x100) >> 9) & 7)) + animation_table;
             select_sprite_entry(animation, *frame, 0);

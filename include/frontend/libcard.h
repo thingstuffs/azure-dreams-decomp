@@ -449,7 +449,6 @@ void card_boot_set_copy_source_marker(ObjectNodeHeader *object_addr, s32 enable_
 extern char card_play_time_separator_text[0x100];
 extern s32 card_slot_detail_icon_words[0x40];
 extern CardSaveHeaderPrefix card_save_header_prefix;
-extern char D_800282E8[0x100];
 extern char card_slot_name_label_message[0x100];
 
 extern CardChooser card_boot_chooser_node;

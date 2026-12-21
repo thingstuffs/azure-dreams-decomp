@@ -7,6 +7,6 @@ void set_actor_action_state_eight(ActorRecord *body, void *unused_position, void
     body->action_id = 8;
     body->action_timer = 0x40;
     body->action_phase = 0;
-    body->unk_8C.word = 0;
+    body->unk_8C.handler = 0;
     body->flags1C = (body->flags1C | 0x04000000) & ~0x1638;
 }

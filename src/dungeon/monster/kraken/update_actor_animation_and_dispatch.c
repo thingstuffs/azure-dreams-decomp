@@ -66,7 +66,7 @@ void update_actor_animation_and_dispatch(ActorRecord *actor, ObjectPosition *con
             s32 flags;
             reset_actor->action_id = 0xDU;
             reset_actor->action_phase = 1;
-            reset_actor->unk_8C.word = 0;
+            reset_actor->unk_8C.handler = 0;
             flags = reset_status->flags1C;
             clear_mask |= 0xFFFF;
             flags &= clear_mask;

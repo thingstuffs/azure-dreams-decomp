@@ -109,11 +109,35 @@ class CalleeSweep:
             else:
                 yield name, None
 
+    def reader_home(self, source, address):
+        """One physical reader copied inside its own image. Only its literal home identifies
+        the data symbol. Rebindings are valid only within that same image and same family."""
+        entries = self.placements_by_file[source]
+        homes = {e['home'] for e in entries.values()}
+        views = {e['image'] for e in entries.values()}
+        if (len(homes) != 1 or len(views) != 1 or len(entries) < 2 or not homes <= entries.keys()
+                or any(row['id'] not in entries for row in self.rows_by_file[source])):
+            raise ValueError('need one fully registered reader family in one image: ' + source)
+        image = self.views[next(iter(views))]
+        def location(target):
+            if not image['vma'] <= target < image['vma'] + image['size']:
+                raise ValueError('reader target outside its image: ' + source)
+            loc = Location(image['container'], image['foff'] + target - image['vma'])
+            if self.geometry.in_placement(loc):
+                raise ValueError('reader target inside a code copy: ' + source)
+            return loc
+        home = location(address)
+        targets = {location(linklist._binding(self.links, e, address)) for e in entries.values()}
+        if home not in targets or len(targets) < 2:
+            raise ValueError('need a home reference and a rebound copy: ' + source)
+        return home, targets
+
     def reviewed_region(self, source, address, consumers):
         """A non-production view can identify data only within its own load region.
 
         Require a single physical reader, no placed copies and one raw location
-        in every region containing any row of that reader. Normalising a copy
+        in every enclosing image. A smaller link slice of a complete registered
+        image with the same load delta is the same placement. Normalising a copy
         would hide an alternative binding. Check the other header consumers
         against both the region ledger and the usual production views.
         """
@@ -127,8 +151,18 @@ class CalleeSweep:
             if not images or row.get('source_row') or not row.get('size') or base is None:
                 raise ValueError('missing or copied region reader: ' + source)
             for image in images:
-                if (image.delta != base - row['foff'] or not image.has_foff(row['foff'] + row['size'] - 1)
-                        or not image.has_vma(address) or self.geometry.in_placement(image.location(address))):
+                if image.delta != base - row['foff'] or not image.has_foff(row['foff'] + row['size'] - 1):
+                    raise ValueError('unresolved region for reader: ' + source)
+                if not image.has_vma(address):
+                    # Only a contained link slice may borrow the extent of a larger
+                    # registered view. Never extend a loader region or cross deltas.
+                    if image.source != 'link' or not any(
+                            full.delta == image.delta and full.has_foff(image.foff)
+                            and full.has_foff(image.foff + image.size - 1) and full.has_vma(address)
+                            for full in images):
+                        raise ValueError('unresolved region for reader: ' + source)
+                    continue
+                if self.geometry.in_placement(image.location(address)):
                     raise ValueError('unresolved region for reader: ' + source)
                 locations.add(image.location(address))
         if len(locations) != 1:
@@ -428,6 +462,12 @@ class DeclarationVisibility:
             row[1] for row in decl_agreement.declarations(text, {symbol}, {}, positions=True)}
         sites |= {m.start(2) for m in decl_agreement.DEFINITION_LINE.finditer(text)
                  if m[2] == symbol and m[1].split()[0] not in decl_agreement.KEYWORD_HEADS}
+        # An inline tag body contains semicolons. A simple asm label leaves an empty
+        # pair of parentheses after masking. Only credit the outer declarator.
+        special = (r'\bextern\s+(?:struct\s+\w+\s*\{[^{}]*\}\s*(' + re.escape(symbol) +
+                   r')|\w+\s+(' + re.escape(symbol) + r')\s+__asm__\s*\(\s*\))\s*;')
+        for match in re.finditer(special, text):
+            sites.add(match.start(match.lastindex))
         for match in decl_agreement.EXTERN_STATEMENT.finditer(text):
             if any(row[0] == symbol for row in decl_agreement.object_declarators(match[1], {})):
                 # Require one occurrence so an array extent cannot be credited as the declarator.

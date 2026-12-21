@@ -70,7 +70,7 @@ void update_actor_turn_and_action(ActorRecord *entity, ObjectPosition *context, 
         if (sprite->frameTable == uboat_action_frames) {
             entity->action_id = 0xD;
             entity->action_phase = 1;
-            entity->unk_8C.word = 0;
+            entity->unk_8C.handler = 0;
             actor->flags1C &= 0xFFFBFFFF;
             return;
         }

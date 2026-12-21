@@ -14,19 +14,19 @@ s32 process_current_town_cell(TownObjectSet *input_value, s32 input) {
     s32 result;
     u8 state;
 
-    state = ((TownEntryStatus *)town_scene_root->event_data)[town_scene_root->entry_index].state;
+    state = town_scene_root->event_data[town_scene_root->entry_index].state;
     scene_cell_dispatch_code = state;
     result = 0;
     if ((state != 2) && (get_script_flag_mask(F_sbs14_pad21) != 0)) {
         result = apply_selected_entry_values(input_value, input);
     }
     if (result != 0) {
-        ((TownEntryStatus *)town_scene_root->event_data)[town_scene_root->entry_index].state = 0;
+        town_scene_root->event_data[town_scene_root->entry_index].state = 0;
         scene_cell_dispatch_code = 0;
     } else {
         invoke_callback_event_11();
         if (scene_cell_dispatch_code == 1) {
-            ((TownEntryStatus *)town_scene_root->event_data)[town_scene_root->entry_index].state = 0;
+            town_scene_root->event_data[town_scene_root->entry_index].state = 0;
             scene_cell_dispatch_code = 0;
         }
     }

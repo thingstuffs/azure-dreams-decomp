@@ -60,7 +60,7 @@ void update_noise_behavior(ActorRecord *motion, ObjectPosition *render_ctx, Spri
         if (map_entity->frameTable == noise_frame_set) {
             motion->action_id = 0xD;
             motion->action_phase = 1;
-            motion->unk_8C.word = 0;
+            motion->unk_8C.handler = 0;
             actor->flags1C &= ~0x40000;
             return;
         }

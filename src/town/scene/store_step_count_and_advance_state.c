@@ -8,14 +8,14 @@
 /* Store the step count and advance the state counter by twice that count plus one. */
 void store_step_count_and_advance_state(s32 step_count) {
     Rec_D_80016000 *root;
-    TownProgressState *state;
+    TownProgressEntry *entries;
     s32 counter;
 
     root = town_scene_root;
-    state = root->event_data;
-    counter = state->running_total;
+    entries = root->event_data;
+    counter = entries[TOWN_PROGRESS_TOTAL_ENTRY].value;
     scene_progress_step = step_count;
     counter = counter + 1;
     counter = counter + (step_count * 2);
-    state->running_total = counter;
+    entries[TOWN_PROGRESS_TOTAL_ENTRY].value = counter;
 }

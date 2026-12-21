@@ -17,6 +17,8 @@ typedef struct CatalogCursorPosition {
 typedef struct CatalogCursorPart {
     void *handler;
     CatalogCursorPosition *position;
+    ItemMenuDisplayPosition *vector; /* the display vector every part carries */
+    struct ItemMenuPart *next;
 } CatalogCursorPart;
 
 /* Slots 0..96 are display parts; slot 97 carries the selection cursor. */

@@ -67,7 +67,7 @@ void dispatch_blume_actions(ActorRecord *actor_in, ObjectPosition *actor_data_in
         if (sprite_in->frameTable == blume_direction_frames_2) {
             actor_in->action_id = 13;
             actor_in->action_phase = 1;
-            actor_in->unk_8C.word = 0;
+            actor_in->unk_8C.handler = 0;
             status_in->flags1C &= ~0x40000;
             return;
         }

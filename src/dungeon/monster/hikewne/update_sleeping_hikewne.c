@@ -238,6 +238,6 @@ void update_sleeping_hikewne(ActorRecord *action, ObjectPosition *context, Sprit
         return;
     }
 
-    action->unk_8C.address = update_hikewne_actor_behavior;
+    action->unk_8C.handler = update_hikewne_actor_behavior;
     return;
 }

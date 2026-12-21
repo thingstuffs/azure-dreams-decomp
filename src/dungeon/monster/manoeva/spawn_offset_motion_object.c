@@ -1,3 +1,4 @@
+#include "engine/scene.h"
 #include "common.h"
 #include "engine/node/registration.h"
 #include "shared/entity.h"
@@ -12,17 +13,15 @@
 #include "engine/graphics.h"
 #include "engine/node/allocation.h"
 
-
    /* arg1 in spawn_offset_motion_object */
 
-extern s32 resolve_record_orientation_or_fallback();
 
 
 /* Creates an object at a source position offset and sets its orientation from the parent. */
 void spawn_offset_motion_object(ActorRecord *parent_data, ObjectPosition *origin, SpriteFrameState *source_data, s16 position_index) {
     void *allocation_head_address;
     ObjectNodeHeader **allocation_head;
-    u16 position_offset[3];
+    SVECTOR position_offset;
     u16 angle;
     s32 direction_offset;
     ObjectPosition *coords;
@@ -31,7 +30,7 @@ void spawn_offset_motion_object(ActorRecord *parent_data, ObjectPosition *origin
     OffsetMotionObjectBody *motion;
     void *body_storage;
 
-    if (resolve_record_orientation_or_fallback((s32)source_data->source, source_data, position_offset, position_index) != 0) {
+    if (resolve_record_orientation_or_fallback(source_data->source, source_data, &position_offset, position_index) != 0) {
         allocation_head_address = NODE_HEADER(parent_data);
         allocation_head = allocation_head_address;
         object = allocate_list_node(0x300,allocation_head);
@@ -45,9 +44,9 @@ void spawn_offset_motion_object(ActorRecord *parent_data, ObjectPosition *origin
               object_data->scale_x = 0x400,
               object_data->color.word = 0x808080,
               object_data->animation_resource = source_data->animation_resource,
-              coords->x.w.i = origin->x.w.i + position_offset[0],
-              coords->y.w.i = origin->y.w.i + position_offset[1],
-              coords->z.w.i = origin->z.w.i + position_offset[2],
+              coords->x.w.i = origin->x.w.i + position_offset.vx,
+              coords->y.w.i = origin->y.w.i + position_offset.vy,
+              coords->z.w.i = origin->z.w.i + position_offset.vz,
               direction_offset = (parent_data->facing >> 8) & 0xE,
               coords->velocity_x.w.i = dir_step_x[direction_offset >> 1],
               coords->velocity_y.w.i = dir_step_y[direction_offset >> 1],

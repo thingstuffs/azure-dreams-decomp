@@ -12,6 +12,7 @@
 
 /* Spawned by spawn_scattered_timed_objects and advanced by its node callback. */
 typedef struct ScatteredTimedEffectBody {
+    /* PAD: Bytes 0x00-0x0F, 0x12-0x47, 0x4A-0x4B keep the body layout. No use after node clearing in source or traces. */
     u8 pad_00[0x10];
     s16 landing_height;
     u8 pad_12[0x36];

@@ -56,6 +56,7 @@ typedef struct TargetTrackingBody {
 
 /* Lifetime and activity index for the vertical particle burst update. */
 typedef struct VerticalParticleBurstBody {
+    /* PAD: Bytes 0x00-0x0B, 0x0E-0x0F keep the body layout. No use after node clearing in source or traces. */
     u8 pad_00[0xC];
     s16 effect_index;
     u8 pad_0E[0x2];
@@ -64,6 +65,7 @@ typedef struct VerticalParticleBurstBody {
 
 /* The randomized burst creator installs damp_effect_motion_and_fade on each particle. */
 typedef struct DampedParticleBurstBody {
+    /* PAD: Bytes 0x00-0x0B, 0x0E-0x0F, 0x12-0x1B keep the body layout. No use after node clearing in source or traces. */
     u8 pad_00[0xC];
     s16 effect_index;
     u8 pad_0E[0x2];

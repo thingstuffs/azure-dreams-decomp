@@ -31,8 +31,8 @@ typedef struct {
     u8 bytes[32];
 } Copy32;
 
-extern const u16 strip_texture_rect[4];
-extern const u16 strip_small_texture_rect[4];
+extern const Box strip_texture_rect;
+extern const Box strip_small_texture_rect;
 extern const SignedPair16 strip_direction_steps[8];
 void *get_unused_text_buffer(void);
 #include "dungeon/item.h"

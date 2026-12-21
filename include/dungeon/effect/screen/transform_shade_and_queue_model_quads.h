@@ -72,7 +72,7 @@ typedef struct ShadedModelPacket {
 /* The first three words of a model source select its face, position and normal arrays. */
 typedef struct ShadedModel {
     ShadedModelQuad *quads;
-    struct SVECTOR *positions;
+    struct PackedQuadVertex *positions;
     struct SVECTOR *normals;
 } ShadedModel;
 

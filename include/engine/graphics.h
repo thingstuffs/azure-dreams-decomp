@@ -23,6 +23,9 @@ void apply_display_vector_defaults(struct ItemMenuPart **objects, s32 object_cou
 struct ObjectPosition;
 struct SpriteFrameState;
 struct WindowCursorBody;
+struct TextGlyphBody;
+s32 build_text_glyph_sprites(struct TextGlyphBody *first_text, struct ObjectPosition *unused_1,
+                             struct SpriteFrameState *unused_2);
 struct FrameState;
 struct SVECTOR;
 struct CardDisplayNode;
@@ -32,7 +35,6 @@ struct SpriteBundle;
 struct S_80047784;
 struct POLY_FT4;
 struct POLY_GT4;
-struct TexturedCommand;
 struct MenuSelectionBody;
 struct PrimitivePairEntry;
 struct CdCueSequenceFrame;
@@ -87,7 +89,7 @@ void *begin_sprite_resource_load(s32 packed_code, s32 *callback_state);
 
 /* build_gouraud_quad_packet.c */
 void *build_gouraud_quad_packet(SpriteColor *tint_a, SpriteColor *tint_b, struct POLY_GT4 *packet,
-                                void *record, struct TexturedCommand *command);
+                                void *record, SpritePartTexture *command);
 
 /* build_screen_outline.c */
 void build_screen_outline(struct GameView *view, SVECTOR *points, s32 depth);

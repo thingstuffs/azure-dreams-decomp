@@ -29,7 +29,7 @@ extern u8 shop_display_panel_resource[];
 extern u8 D_805301F0[];
 
 extern u8 offset_seed_effect_frames[];
-extern s32 D_802843EC[];
+extern s32 offset_seed_effect_frames_source_alias[];
 struct RisingScorePanel;
 void D_8052EA14(struct RisingScorePanel *, struct ObjectPosition *, struct SpriteFrameState *);
 struct TownScoreCounterView;

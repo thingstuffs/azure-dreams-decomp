@@ -13,6 +13,7 @@ struct ObjectNodeHeader;
 #include "sdk/libgte.h"
 #include "dungeon/effect/particle/display_copy_records.h"
 typedef struct RotatingCountdownSpriteBody {
+    /* PAD: Bytes 0x00-0x29, 0x2C-0x71 keep the body layout. No use after node clearing in source or traces. */
     u8 pad_00[0x2A];
     s16 ticks_remaining;
     u8 pad_2C[0x46];
@@ -23,13 +24,12 @@ typedef struct RotatingCountdownSpriteBody {
 typedef DisplaySpawnerEffectBody S_800243D8_0;
 
 typedef struct TintAnimationBody {
+    /* PAD: Bytes 0x00-0x29 keep the body layout. No use after node clearing in source or traces. */
     u8 pad_00[0x2A];
     s16 timer;
 } TintAnimationBody;
-typedef struct {
-    s32 words[3];
-} __attribute__((packed)) Packed12;
 typedef struct PackedSpriteEffectBody {
+    /* PAD: Bytes 0x00-0x29, 0x2C-0x71 keep the body layout. No use after node clearing in source or traces. */
     u8 pad_00[0x2A];
     s16 remaining;
     u8 pad_2C[0x46];
@@ -37,7 +37,7 @@ typedef struct PackedSpriteEffectBody {
 } PackedSpriteEffectBody;
 void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void *screen_pos, s32 clear_bg, s16 draw_flags);
 extern s16 tint_particle_effect_updated;
-extern PackedVec3 tint_particle_sprite_data;
+extern SpritePartTexture tint_particle_sprite_data;
 
 /* The tint spawner copies the texture command. The import also holds four bytes beyond it. */
 typedef struct TintParticleSpriteSource {

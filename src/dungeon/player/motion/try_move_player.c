@@ -57,7 +57,7 @@ void try_move_player(ActorRecord *move_state, ObjectPosition *motion, SpriteFram
         cycle_map_cell_flags(sprite->tile_x, sprite->tile_y, 0x300);
         flags = &g_dungeon_status;
         flags->flags |= 8;
-        move_state->unk_8C.word = 0;
+        move_state->unk_8C.handler = 0;
 
         if (move_result != 4) {
             if ((system_update_flags & 2) ||
@@ -94,7 +94,7 @@ void try_move_player(ActorRecord *move_state, ObjectPosition *motion, SpriteFram
                 }
             }
             move_state->action_id = 0xF;
-            D_80083464[0] = 8;
+            dungeon_status_movement_frames_alias[0] = 8;
         } else {
             register ActorRecord *flag_actor;
 
@@ -105,7 +105,7 @@ void try_move_player(ActorRecord *move_state, ObjectPosition *motion, SpriteFram
                 move_state->action_phase = 8;
             }
             check_tile_entry_at_adjusted_height(move_state, motion, sprite, actor);
-            D_80083464[0] = 8;
+            dungeon_status_movement_frames_alias[0] = 8;
             if (sprite->frameTable == player_push_start_frames) {
                 sprite->flags |= 0x6000;
                 update_player_height_step(move_state, motion, sprite, actor);

@@ -6,10 +6,10 @@
  * original -G8 build. Addresses are resolved by the linker from
  * config/generated/*.undefined_syms.txt. Names/types provisional. */
 
-extern unsigned char D_80071298[];
+extern unsigned char display_spacing_byte_table[];
 
-extern volatile int D_80071250[];
-extern void *D_800712B4[];
+extern volatile int display_spacing_word_table[];
+extern void *menu_count_template_table[];
 
 extern int card_server_initialized[3];
 

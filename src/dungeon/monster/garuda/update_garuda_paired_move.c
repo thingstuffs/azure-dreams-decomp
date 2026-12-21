@@ -19,6 +19,7 @@
 
 #include "dungeon/actor/spend_actor_mp_api.h"
 #include "dungeon/level/room_count_data.h"
+#include "dungeon/data.h"
 
 /* Updates paired actor movement, tile placement, animations, and restored flags. */
 /* Relocates Garuda and its partner to adjacent tiles of equal height, restores occupancy, and spends MP. */
@@ -95,7 +96,7 @@ void update_garuda_paired_move(ActorRecord *actor, ObjectPosition *motion, Sprit
     u32 restore_x_2;
     u32 restore_y_2;
 
-    partner = ((GarudaPartnerLinkView *)actor)->partner;
+    partner = actor->tail.scratch.garuda.partner;
     state = actor->action_phase;
     partner_actor = partner;
     partner_motion = NODE_HEADER(partner)->position;
@@ -115,12 +116,12 @@ void update_garuda_paired_move(ActorRecord *actor, ObjectPosition *motion, Sprit
         }
         if (partner_actor->action_state_flags & 4) {
             actor->action_state_flags = (u16) (actor->action_state_flags | 0x2000);
-            partner_actor->unk_8C.word = 0;
+            partner_actor->unk_8C.handler = 0;
             partner_flags = partner->flags1C;
             partner_sprite = NODE_HEADER(partner)->sprite;
         } else {
             actor->action_state_flags = (u16) (actor->action_state_flags & 0xDFFF);
-            partner_actor->unk_8C.word = 0;
+            partner_actor->unk_8C.handler = 0;
             partner_flags = partner->flags1C;
             partner_sprite = NODE_HEADER(partner)->sprite;
         }
@@ -180,7 +181,7 @@ void update_garuda_paired_move(ActorRecord *actor, ObjectPosition *motion, Sprit
         motion->velocity_y.v = y_velocity;
         partner->flags1C = (s32) (partner->flags1C & 0xFFFBFFFF);
         partner_actor->action_state_flags = (u16) (partner_actor->action_state_flags | 0xC);
-        anim_table0 = D_801748F0;
+        anim_table0 = garuda_paired_move_launch_frames;
         angle_or_count = &g_game_work.view.camera_rotation.parts.viewAngle;
         sprite->frameTable = anim_table0;
         launch_anim = ((s32) (*angle_or_count + entity->facing + 0x100) >> 9) & 7;
@@ -206,7 +207,7 @@ void update_garuda_paired_move(ActorRecord *actor, ObjectPosition *motion, Sprit
         motion->velocity_z.v = -0x40000;
         play_sound_if_enabled(0x802);
         fall_anim = 0x10;
-        anim_table1 = D_801748F8;
+        anim_table1 = garuda_paired_move_flight_frames;
         actor->action_timer = fall_anim;
         angle_or_count = &g_game_work.view.camera_rotation.parts.viewAngle;
         sprite->frameTable = anim_table1;
@@ -287,7 +288,7 @@ place_actors:
         actor->action_timer = 8;
         motion->velocity_z.v = (s32) ((s32) ((entity->ground_height << 0x10)
             - motion->z.v) / actor->action_timer);
-        anim_table2 = D_801748F8;
+        anim_table2 = garuda_paired_move_flight_frames;
         angle_or_count = &g_game_work.view.camera_rotation.parts.viewAngle;
         direction_slot = &sprite->frameTable;
         *direction_slot = anim_table2;

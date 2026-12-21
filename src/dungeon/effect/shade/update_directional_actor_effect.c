@@ -381,7 +381,7 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
     MATRIX transform;
     SVECTOR offset;
     ObjectPosition *target_pos;
-    SpriteFrameState *tile_or_y_steps;
+    SpriteFrameState *reference_sprite;
     DungeonGlobalStatus *effect_pool;
     u8 *effect_pool_page;
     ObjectPosition *origin;
@@ -408,7 +408,7 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
     s32 backtrack_dx;
     s32 backtrack_dy;
     u8 tile_y;
-    ActorRecord *actor_or_frame;
+    ActorRecord *actor;
     SpriteFrameState *effect_data;
     s32 offset_mode;
     ActorRecord *target;
@@ -458,7 +458,7 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
         phase = phase_random - ((rounded_phase >> 12) << 12);
         position->y.v = origin->y.v;
         actor_value = primary_actor_record;
-        tile_or_y_steps = &reference_tile_object;
+        reference_sprite = &reference_tile_object;
         shifted_height = ((actor_value->ground_height) - 0x50) << 0x10;
         position->z.v = shifted_height;
         view_heading = g_game_work.view.camera_rotation.parts.viewAngle;
@@ -468,31 +468,32 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
         view_heading += 0x100;
         view_heading >>= 7;
         view_heading &= 0x1C;
-        actor_or_frame = (void *)(s32)*(s32 *)(view_heading + (long)actor_direction_sprites);
-        if (resolve_record_orientation_or_fallback(actor_or_frame, tile_or_y_steps, &offset, offset_mode) != 0) {
+        if (resolve_record_orientation_or_fallback(
+                (void *)(s32)*(s32 *)(view_heading + (long)actor_direction_sprites),
+                reference_sprite, &offset, offset_mode) != 0) {
             position->x.v = (s32)(position->x.v + (offset.vx << 0x10));
             position->y.v = (s32)(position->y.v + (offset.vy << 0x10));
             position->z.v = (s32)(position->z.v + (offset.vz << 0x10));
         }
-        actor_or_frame = primary_actor_record;
-        target = scan_actor_along_heading(primary_actor_record, tile_or_y_steps->tile_x,
-            tile_or_y_steps->tile_y, (s16)actor_or_frame->facing, 8);
+        actor = primary_actor_record;
+        target = scan_actor_along_heading(primary_actor_record, reference_sprite->tile_x,
+            reference_sprite->tile_y, (s16)actor->facing, 8);
         effect_arg->target = target;
         if (target != NULL) {
             target_pos = NODE_HEADER(target)->position;
         } else {
             target_pos = &fallback_pos;
             step_count = 0;
-            target_pos->x.w.i = (tile_or_y_steps->tile_x << 6) + 0x20;
-            tile_y = tile_or_y_steps->tile_y;
+            target_pos->x.w.i = (reference_sprite->tile_x << 6) + 0x20;
+            tile_y = reference_sprite->tile_y;
             target_pos->y.w.i = (tile_y << 6) + 0x20;
             do {
-                actor_or_frame = primary_actor_record;
-                forward_dx = dir_step_x[(actor_or_frame->facing >> 9) & 7];
+                actor = primary_actor_record;
+                forward_dx = dir_step_x[(actor->facing >> 9) & 7];
                 target_pos->x.w.i = (u16)target_pos->x.w.i + (forward_dx << 6);
-                forward_dy = dir_step_y[(actor_or_frame->facing >> 9) & 7];
+                forward_dy = dir_step_y[(actor->facing >> 9) & 7];
                 target_pos->y.w.i = (u16)target_pos->y.w.i + (forward_dy << 6);
-                target_pos->z.w.i = (u16)actor_or_frame->ground_height;
+                target_pos->z.w.i = (u16)actor->ground_height;
                 ground_height = get_surface_height_at_record(target_pos);
                 target_pos->z.w.i = ground_height;
                 if ((s16)ground_height > 0x200) {
@@ -502,14 +503,14 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
                 position_valid = check_left_tile_and_center_height((u16)target_pos->x.w.i,
                     (u16)target_pos->y.w.i, (u16)target_pos->z.w.i);
                 if ((position_valid << 0x10) != 0) {
-                    actor_or_frame = primary_actor_record;
-                    backtrack_dx = dir_step_x[(actor_or_frame->facing >> 9) & 7];
+                    actor = primary_actor_record;
+                    backtrack_dx = dir_step_x[(actor->facing >> 9) & 7];
                     target_pos->x.w.i = ((u16)target_pos->x.w.i - (backtrack_dx
                         << 5));
-                    backtrack_dy = dir_step_y[(actor_or_frame->facing >> 9) & 7];
+                    backtrack_dy = dir_step_y[(actor->facing >> 9) & 7];
                     target_pos->y.w.i = ((u16)target_pos->y.w.i - (backtrack_dy
                         << 5));
-                    target_pos->z.w.i = (u16)actor_or_frame->ground_height;
+                    target_pos->z.w.i = (u16)actor->ground_height;
                     near_height = get_surface_height_at_record(target_pos);
                     target_pos->z.w.i = near_height;
                     if ((s16)near_height > 0x200) {
@@ -533,9 +534,9 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
         effect_arg->spell.phase = next_state_c2 + 1;
         break;
     case 3:
-        actor_or_frame = effect_arg->target;
-        if (actor_or_frame != NULL) {
-            actor_or_frame->flags1C = actor_or_frame->flags1C | 0x10000000;
+        actor = effect_arg->target;
+        if (actor != NULL) {
+            actor->flags1C = actor->flags1C | 0x10000000;
             effect_data = NODE_HEADER(effect_arg->target)->sprite;
             if ((s16)effect_arg->ticks_left >= 0xC) {
                 effect_data->color.c.r = (u8)(effect_data->color.c.r + 8);

@@ -14,13 +14,13 @@ s32 update_entry_state_and_clear(TownObjectSet *object, s32 entry_index)
     u8 entry_state;
 
     update_result = 0;
-    entry_state = ((TownEntryStatus *)town_scene_root->event_data)[town_scene_root->entry_index].state;
+    entry_state = town_scene_root->event_data[town_scene_root->entry_index].state;
     scene_cell_dispatch_code = entry_state;
     if (entry_state != 2) {
         update_result = apply_selected_entry_values(object, entry_index);
     }
     if ((update_result != 0) || (invoke_callback_event_11(), scene_cell_dispatch_code == 1)) {
-        ((TownEntryStatus *)town_scene_root->event_data)[town_scene_root->entry_index].state = 0;
+        town_scene_root->event_data[town_scene_root->entry_index].state = 0;
         scene_cell_dispatch_code = 0;
     }
     return update_result;

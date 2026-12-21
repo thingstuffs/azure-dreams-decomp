@@ -92,7 +92,7 @@ void update_directional_actor_effect(TimedSpellBody *effect_arg, ObjectPosition 
                 render_state->frame_index = 0;
                 render_state->frame_ticks = 0;
                 particle->parent = effect_arg;
-                particle->unk_4C = 0;
+                particle->initial_state = 0;
             }
             particles_left -= 1;
         } while (particles_left >= 0);

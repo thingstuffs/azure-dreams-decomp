@@ -1,3 +1,4 @@
+#include "shared/sprite_part_command.h"
 #include "dungeon/effect.h"
 #include "shared/audio_commands.h"
 /* Particle rendering, timed display slots, and an actor tint and particle sequence. */
@@ -129,7 +130,7 @@ void spawn_free_slot_display_effect(DisplaySpawnerEffectBody *owner) {
             display->color.c.g = 0x80;
             display->color.c.r = 0x80;
 
-            *(PackedVec3 *)&effect_work->part = tint_particle_sprite_data;
+            effect_work->part = tint_particle_sprite_data;
             display->source = &effect_work->part;
             effect_work->part.u0 = (u8)rect->x - 0x40;
             effect_work->part.v0 = (u8)rect->y;
@@ -176,7 +177,7 @@ void create_free_slot_display_spawner(SpellEffectHeader *source, ObjectPosition 
         part->color.c.b = 0;
         part->color.c.g = 0;
         part->color.c.r = 0;
-        *(PackedVec3 *)&state->part = tint_particle_sprite_data;
+        state->part = tint_particle_sprite_data;
         part->source = &state->part;
     }
 }
@@ -363,6 +364,7 @@ void *create_packed_sprite_effect(SpellEffectHeader *source, ObjectPosition *unu
     ObjectPosition *position;
     SpriteFrameState *render_state;
     PackedSpriteEffectBody *state;
+    const SpritePartTexture *part = packed_data;
     ObjectNodeHeader *object;
     ObjectPosition *source_position;
 
@@ -388,7 +390,7 @@ void *create_packed_sprite_effect(SpellEffectHeader *source, ObjectPosition *unu
         render_state->color.c.b = 0x80;
         render_state->color.c.g = 0x80;
         render_state->color.c.r = (s8) render_mode;
-        (*(Packed12 *)&state->part) = *(Packed12 *)packed_data;
+        state->part = *part;
         render_state->source = &state->part;
         return state;
     } else {

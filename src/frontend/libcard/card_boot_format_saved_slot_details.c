@@ -7,6 +7,7 @@
 #include "frontend/card.h"
 #include "sdk/libc.h"
 #include "engine/text.h"
+#include "main/data.h"
 
 
 
@@ -51,18 +52,18 @@ void card_boot_format_saved_slot_details(CardFileListPanel *record) {
     assetSlot->display.block->fields.x = 0xA8;
     assetSlot->display.block->fields.y = 0x110;
     assetSlot = record->pointers[5];
-    strcpy(textBuffer, D_800282E8);
+    strcpy(textBuffer, card_boot_saved_slot_detail_blank_text);
     asset1 = record->text_buffers[1];
     decode_fullwidth_text(asset1, (u8 *)textBuffer, 1);
     assetSlot->display.payload.data = asset1;
     assetSlot->display.block->fields.x = 0xA0;
     assetSlot->display.block->fields.y = 0x110;
     recordBase = (CardSaveSlot *)(slot_titles[0] - 0xC);
-    if (recordBase[record->selected_slot].halfwords[4] != 0) {
+    if (recordBase[record->selected_slot].load_marker != 0) {
         number_text = &card_slot_detail_number_affixes;
         assetSlot = record->pointers[6];
         strcpy(textBuffer, number_text->prefix);
-        format_fullwidth_decimal(recordBase[record->selected_slot].fields.unk_34, (u8 *)numberBuffer);
+        format_fullwidth_decimal(recordBase[record->selected_slot].unk_34, (u8 *)numberBuffer);
         strcat(textBuffer, numberBuffer);
         strcat(textBuffer, number_text->suffix);
         asset2 = record->text_buffers[2];
@@ -72,7 +73,7 @@ void card_boot_format_saved_slot_details(CardFileListPanel *record) {
         assetSlot->display.block->fields.y = 0x140;
     }
     assetSlot = record->pointers[7];
-    format_int_space_padded(recordBase[record->selected_slot].fields.unk_24, 0xA, textBuffer);
+    format_int_space_padded(recordBase[record->selected_slot].unk_24, 0xA, textBuffer);
     remap_flagged_string_bytes((u8 *)textBuffer);
     asset3 = record->text_buffers[3];
     build_positioned_text_glyphs(asset3, (u8 *)textBuffer, 1);
@@ -80,7 +81,7 @@ void card_boot_format_saved_slot_details(CardFileListPanel *record) {
     assetSlot->display.block->fields.x = 0x148;
     assetSlot->display.block->fields.y = 0x110;
     recordData = recordBase + record->selected_slot;
-    scaledTime = recordData->fields.play_frames / 60;
+    scaledTime = recordData->play_frames / 60;
     elapsedSeconds = scaledTime;
     assetSlot = record->pointers[8];
     hours = elapsedSeconds / 3600;
@@ -102,7 +103,7 @@ void card_boot_format_saved_slot_details(CardFileListPanel *record) {
     assetSlot->display.payload.data = asset4;
     assetSlot->display.block->fields.x = 0x150;
     assetSlot->display.block->fields.y = 0x120;
-    displayValue = (u32)recordBase[record->selected_slot].fields.unk_2C;
+    displayValue = (u32)recordBase[record->selected_slot].unk_2C;
     assetSlot = record->pointers[9];
     boundedValue = 0x3E7;
     if (displayValue < 0x3E8U) {
@@ -116,7 +117,7 @@ void card_boot_format_saved_slot_details(CardFileListPanel *record) {
     assetSlot->display.block->fields.x = 0x100;
     assetSlot->display.block->fields.y = 0x120;
     assetSlot = record->pointers[10];
-    format_int_space_padded(recordBase[record->selected_slot].words[10], 2, textBuffer);
+    format_int_space_padded(recordBase[record->selected_slot].unk_28, 2, textBuffer);
     remap_flagged_string_bytes((u8 *)textBuffer);
     asset6 = record->text_buffers[6];
     build_positioned_text_glyphs(asset6, (u8 *)textBuffer, 1);
@@ -132,7 +133,7 @@ void card_boot_format_saved_slot_details(CardFileListPanel *record) {
     assetSlot->display.block->fields.y = 0x130;
     do {
         assetSlot = record->pointers[11 + value];
-        if (loop_base[record->selected_slot].fields.icon_flags & (one << value)) {
+        if (loop_base[record->selected_slot].icon_flags & (one << value)) {
             displayValue = *tableCursor;
         } else {
             displayValue = global_table[8];

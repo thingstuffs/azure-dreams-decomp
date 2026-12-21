@@ -4,6 +4,6 @@
 #include "town/scene/service.h"
 
 /* Runs town service callback_2DC with zero. */
-void run_service_callback_zero(void) {
+void run_service_callback_zero(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
     town_scene_root->services->callback_2DC(0);
 }

@@ -59,7 +59,7 @@ void update_kid_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFram
         if (sprite_in->frameTable == kid_frame_set_4) {
             actor->action_id = 0xD;
             actor->action_phase = 1;
-            actor->unk_8C.word = 0;
+            actor->unk_8C.handler = 0;
             entity->flags1C &= ~0x40000;
             return;
         }

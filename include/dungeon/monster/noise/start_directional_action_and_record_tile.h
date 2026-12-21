@@ -23,6 +23,7 @@
 
 /* Lifetime, direction, and anchor fields for the timed Noise visual node. */
 typedef struct TimedActorVisualEffectBody {
+    /* PAD: The 160 padding bytes preserve body offsets. Source and traces show no use after the node clear. */
     u8 pad_00[0x94];
     s16 direction;
     s16 ticks_remaining;

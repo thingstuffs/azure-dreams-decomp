@@ -14,8 +14,8 @@ void load_fixed_record_list(s32 unused_list_length, s32 unused_record_value) {
     TownSceneListRow *data;
 
     if (fixed_record_list_load_guard != 0) {
-        D_00000E68[0]->report(fixed_record_list_assert_format, fixed_record_list_assert_filename, 0x4B);
-        D_00000E68[0]->request_exit(1);
+        fixed_record_list_assert_state_pointer[0]->report(fixed_record_list_assert_format, fixed_record_list_assert_filename, 0x4B);
+        fixed_record_list_assert_state_pointer[0]->request_exit(1);
     }
     fixed_record_list_load_guard = 1;
     func_80000C8C();

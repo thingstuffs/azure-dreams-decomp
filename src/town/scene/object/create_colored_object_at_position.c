@@ -25,7 +25,7 @@ void create_colored_object_at_position(s32 color, s32 x, s32 y, s32 z) {
         render_data->scale_y = 0x1000;
         render_data->scale_x = 0x1000;
         render_data->frame_entry = colored_object_sprite_frames;
-        resource_word = D_80284434[0];
+        resource_word = colored_object_sprite_frames_source_alias[0];
         render_data->frame_index = 0;
         render_data->frame_ticks = 0;
         render_data->color.word = color;

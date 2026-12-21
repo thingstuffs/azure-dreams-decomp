@@ -1,3 +1,4 @@
+#include "engine/scene.h"
 #include "modules/dungeon_ovl_1852800.h"
 #include "dungeon/effect/screen.h"
 #include "shared/audio_commands.h"
@@ -26,10 +27,7 @@
 #include "dungeon/effect/sprite/directional_entries.h"
 #include "dungeon/data.h"
 
-extern s32 resolve_record_orientation_or_fallback(void *, void *, void *, s32);
-
 void update_directional_actor_effect(GrowingTargetSpellBody *input, ObjectPosition *output);
-extern s32 resolve_record_orientation_or_fallback(void *entry, void *table, void *scratch, s32 a3);
 
 /* Converts the grid coordinate to units of 64 and adds random modulo 64. */
 static __inline__ s32 jitter_coordinate_64(s32 grid, s32 random)
@@ -57,7 +55,7 @@ void (*const dungeon_199c800_entry)(GrowingTargetSpellBody *, ObjectPosition *) 
 /* Updates a timed effect, spawns particles, and completes its owner's action. */
 void update_directional_actor_effect(GrowingTargetSpellBody *input, ObjectPosition *output)
 {
-    s16 offsets[3];
+    SVECTOR offsets;
     s32 state;
     ActorRecord *owner_data;
     ObjectNodeHeader *owner;
@@ -115,29 +113,29 @@ void update_directional_actor_effect(GrowingTargetSpellBody *input, ObjectPositi
     particle = allocate_list_node(0x312, &scene_object_list_anchor.next);
     if (particle != 0) {
         if (resolve_record_orientation_or_fallback(owner->sprite->source,
-                          owner->sprite, offsets, 0) == 0) {
-            offsets[2] = 0;
-            offsets[1] = 0;
-            offsets[0] = 0;
+                          owner->sprite, &offsets, 0) == 0) {
+            offsets.vz = 0;
+            offsets.vy = 0;
+            offsets.vx = 0;
         }
         particle_data = NODE_BODY(particle);
         particle->update_callback = (void *)update_homing_trail_particle;
         register_node(particle, project_sprite_chain);
         random_value = 0x00800000u;
         sprite = particle->sprite;
-        offset_index = offsets[0];
+        offset_index = offsets.vx;
         src_position = owner->position;
         dst_position_2 = particle->position;
         result = src_position->x.v + (offset_index << 16);
         output->x.v = result;
         dst_position_2->x.v = result;
-        offset_index = offsets[1];
+        offset_index = offsets.vy;
         src_position = owner->position;
         dst_position = particle->position;
         result = src_position->y.v + (offset_index << 16);
         output->y.v = result;
         dst_position->y.v = result;
-        offset_index = offsets[2];
+        offset_index = offsets.vz;
         src_position = owner->position;
         dst_position_3 = particle->position;
         result = src_position->z.v + (offset_index << 16);
@@ -370,7 +368,7 @@ void update_homing_trail_particle(Actor *actor, ObjectPosition *target, SpriteFr
     s32 remaining;
     s32 early_frames;
     u16 frame;
-    u16 entry_pos[3];
+    SVECTOR entry_pos;
     u16 start_pos[3];
 
     actor->counter = actor->counter + 1;
@@ -388,10 +386,10 @@ void update_homing_trail_particle(Actor *actor, ObjectPosition *target, SpriteFr
             sprite->scale_y = sprite->scale_y + 0x78;
             sprite->scale_x = sprite->scale_y;
         }
-        if (resolve_record_orientation_or_fallback(reference_tile_object.source, (&reference_tile_object), entry_pos, 0) != 0) {
-            target->x.v += ((((s16)entry_pos[0] + view_reference_entity.x.w.i) - (s16)target->x.w.i) << 14);
-            target->y.v += ((((s16)entry_pos[1] + view_reference_entity.y.w.i) - (s16)target->y.w.i) << 14);
-            target->z.v += ((((s16)entry_pos[2] + view_reference_entity.z.w.i) - (s16)target->z.w.i) << 14);
+        if (resolve_record_orientation_or_fallback(reference_tile_object.source, (&reference_tile_object), &entry_pos, 0) != 0) {
+            target->x.v += (((entry_pos.vx + view_reference_entity.x.w.i) - (s16)target->x.w.i) << 14);
+            target->y.v += (((entry_pos.vy + view_reference_entity.y.w.i) - (s16)target->y.w.i) << 14);
+            target->z.v += (((entry_pos.vz + view_reference_entity.z.w.i) - (s16)target->z.w.i) << 14);
             target->z.v -= (rsin(((s16)actor->counter << 11) / 10) << 9);
         }
         if ((s16)actor->counter >= 10) {
@@ -400,10 +398,10 @@ void update_homing_trail_particle(Actor *actor, ObjectPosition *target, SpriteFr
         }
         break;
     case 1:
-        if (resolve_record_orientation_or_fallback(reference_tile_object.source, (&reference_tile_object), entry_pos, 0) != 0) {
-            target->x.v += ((((s16)entry_pos[0] + view_reference_entity.x.w.i) - (s16)target->x.w.i) << 15);
-            target->y.v += ((((s16)entry_pos[1] + view_reference_entity.y.w.i) - (s16)target->y.w.i) << 15);
-            target->z.v += ((((s16)entry_pos[2] + view_reference_entity.z.w.i) - (s16)target->z.w.i) << 15);
+        if (resolve_record_orientation_or_fallback(reference_tile_object.source, (&reference_tile_object), &entry_pos, 0) != 0) {
+            target->x.v += (((entry_pos.vx + view_reference_entity.x.w.i) - (s16)target->x.w.i) << 15);
+            target->y.v += (((entry_pos.vy + view_reference_entity.y.w.i) - (s16)target->y.w.i) << 15);
+            target->z.v += (((entry_pos.vz + view_reference_entity.z.w.i) - (s16)target->z.w.i) << 15);
         }
         if ((s16)actor->counter >= 0x12) {
             sprite->flags = sprite->flags & 0xF7FF;

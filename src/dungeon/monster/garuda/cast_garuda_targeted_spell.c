@@ -133,7 +133,7 @@ void cast_garuda_targeted_spell(ActorRecord *action_state, ObjectPosition *motio
         primary_actor_record->unk_A4.halves.high--;
         advance_status_timers(actor);
         actor->pending_turn_updates--;
-        action_state->unk_8C.address = update_creature_animation_action;
+        action_state->unk_8C.handler = update_creature_animation_action;
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
@@ -174,7 +174,7 @@ void cast_garuda_targeted_spell(ActorRecord *action_state, ObjectPosition *motio
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         sprite->flags &= 0xF7FF;
-        action_state->unk_8C.address = update_creature_animation_action;
+        action_state->unk_8C.handler = update_creature_animation_action;
         advance_status_timers(actor);
         if (actor->pending_turn_updates > 0) {
             actor->pending_turn_updates--;

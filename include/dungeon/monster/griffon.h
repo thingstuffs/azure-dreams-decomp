@@ -46,6 +46,7 @@ struct ObjectPosition;
 
 /* Lifetime stored in the body of the positioned black sprite effect. */
 typedef struct PositionedSpriteEffectBody {
+    /* PAD: Bytes 0x00-0x19 keep the body layout. No use after node clearing in source or traces. */
     u8 pad_00[0x1A];
     s16 ticks_remaining;
 } PositionedSpriteEffectBody;

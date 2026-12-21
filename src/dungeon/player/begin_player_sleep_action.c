@@ -14,7 +14,7 @@ void begin_player_sleep_action(void *record_arg, ObjectPosition *unused, SpriteF
 
     record->action_id = 0xD;
     record->action_phase = 0;
-    record->unk_8C.word = 0;
+    record->unk_8C.handler = 0;
     record->action_timer = 0;
     clear_player_linked_action_flags();
     mask = ~0x20;

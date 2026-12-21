@@ -73,7 +73,7 @@ s32 try_kewne_attack(ActorRecord *action_state, ObjectPosition *action_param, Sp
     selected_mode = action_mode;
     action_state->action_phase = 0;
     if (selected_mode == 1) {
-        action_state->unk_8C.run = 0;
+        action_state->unk_8C.handler = 0;
         visual_data->frameTable = kewne_trail_attack_start_direction_frames;
         new_action = 0x11;
         action_state->action_state_flags |= 8;
@@ -81,7 +81,7 @@ s32 try_kewne_attack(ActorRecord *action_state, ObjectPosition *action_param, Sp
         actor->accuracy = 0x7C;
         actor->attack_bonus = 0;
     } else if (selected_mode == 2) {
-        action_state->unk_8C.run = 0;
+        action_state->unk_8C.handler = 0;
         visual_data->frameTable = kewne_frame_set_3;
         new_action = 0x17;
         action_state->action_state_flags |= 8;
@@ -89,7 +89,7 @@ s32 try_kewne_attack(ActorRecord *action_state, ObjectPosition *action_param, Sp
         actor->accuracy = 0x7C;
         actor->attack_bonus = 0;
     } else {
-        action_state->unk_8C.run = 0;
+        action_state->unk_8C.handler = 0;
         visual_data->frameTable = kewne_frame_set;
         action_state->action_id = 0x18;
         actor->accuracy = 0x7C;

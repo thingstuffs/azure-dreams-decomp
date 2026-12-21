@@ -9,70 +9,7 @@
 #include "slus/utility_hooks.h"
 #include "slus/audio_master_level.h"
 #include "slus/audio_voice_data.h"
-typedef struct S_80084960
-{
-    s32 f00;
-    s32 f04;
-    s32 f08;
-    s32 f0c;
-    s32 f10;
-    s32 f14;
-    s32 f18;
-    s32 f1c;
-    s32 f20;
-    s32 f24;
-    s32 f28;
-    s32 f2c;
-    s8 f30;
-    u8 pad31[7];
-    s16 f38;
-    s16 f3a;
-    u8 pad3c[4];
-    s16 f40;
-    u8 pad42[2];
-    s32 f44;
-    s32 f48;
-    s8 f4c;
-    u8 f4d;
-    s8 f4e;
-    u8 pad4f[1];
-    s16 f50;
-    u8 pad52[11];
-    s8 f5d;
-    u8 pad5e[1];
-    s8 f5f;
-    s8 f60;
-    s8 f61;
-    u8 pad62[2];
-    s32 f64;
-    s32 f68;
-    s8 f6c;
-    s8 f6d;
-    s8 f6e;
-    u8 pad6f[1];
-    s32 f70;
-    u8 pad74[4];
-    s8 f78;
-    u8 pad79[1];
-    s8 f7a;
-    s8 f7b;
-    s8 f7c;
-    u8 pad7d[3];
-    s32 f80;
-    s32 f84;
-    s8 f88;
-    s8 f89;
-    s8 f8a;
-    u8 pad8b[1];
-    s32 f8c;
-    u8 pad90[4];
-    s32 f94;
-    s8 f98;
-    u8 pad99[3];
-}
-S_80084960;
-extern S_80084960 audio_channel_controls[16];
-extern void apply_tone_parameter_command(S_80084960 *e);
-/* Applies a channel control change and updates affected voices. */
+
+extern AudioChannelControl audio_channel_controls[16];
 
 #endif

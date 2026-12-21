@@ -10,9 +10,8 @@ s32 count_occupied_entity_slots(void *entity);
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 struct ActorRecord;
 s32 has_anchor_linked_object_flag(struct ActorRecord *object);
-struct Func8180F0F4_Obj;
 s32 find_actor_ring_slot_by_value(struct ActorRecord *target_actor);
-void *select_object_by_flags_and_keys(struct Func8180F0F4_Obj *first, struct Func8180F0F4_Obj *second, s16 *out_mask);
+void *select_object_by_flags_and_keys(struct ActorRecord *first, struct ActorRecord *second, s16 *out_mask);
 
 #include "shared/entity.h"
 #include "dungeon/actor/lifecycle.h"

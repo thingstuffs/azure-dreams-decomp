@@ -6,13 +6,6 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
-/* The paired move stores its selected actor across the two scratch
- * halfwords at +0xA8 and +0xAA. */
-typedef struct GarudaPartnerLinkView {
-    u8 pad_00[0xA8];
-    ActorRecord *partner;
-} GarudaPartnerLinkView;
-
 void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite);
 
 
@@ -30,8 +23,6 @@ void complete_timed_tile_movement(ActorRecord *action, ObjectPosition *motion, S
 
 extern u8 garuda_frame_set[];
 
-extern u8 D_801748F0[];
-extern u8 D_801748F8[];
 
 extern ActorActionHandler garuda_callbacks[];
 

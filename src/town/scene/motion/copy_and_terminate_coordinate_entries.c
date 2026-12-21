@@ -6,9 +6,8 @@
 
 
 /* Copy the header and active items, flag zero secondary values and terminate the list. */
-u8 *copy_and_terminate_coordinate_entries(u8 *buffer)
+DungeonItemEntry *copy_and_terminate_coordinate_entries(DungeonItemEntry *buffer)
 {
-    DungeonItemEntry *result;
     ItemCategory *categories;
     void **entry_ptr;
     DungeonItemEntry *write_ptr;
@@ -17,15 +16,14 @@ u8 *copy_and_terminate_coordinate_entries(u8 *buffer)
     u8 kind;
     u8 subtype;
 
-    result = (DungeonItemEntry *)buffer;
     state = town_scene_root;
     categories = state->unk_24->item_categories;
-    *result = coordinate_entry_list_header;
+    *buffer = coordinate_entry_list_header;
 
     state = town_scene_root;
     entry_list = state->town_state;
     entry_ptr = entry_list->entries;
-    write_ptr = result + 1;
+    write_ptr = buffer + 1;
     if (*entry_ptr != 0) {
         do {
             DungeonItemEntry *item = *entry_ptr;

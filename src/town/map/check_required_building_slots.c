@@ -6,12 +6,13 @@
 
 
 #include "shared/object_node.h"
+#include "town/data.h"
 
 /* Checks fixed value pairs and requires all four table values among five indexed pairs. */
 s32 check_required_building_slots(void)
 {
     TownFiveWords pair_indices = building_pair_indices;
-    TownFourWords required_values = D_800895F0;
+    TownFourWords required_values = required_building_slot_values;
     u8 *pair_base;
     s32 required_value;
     s32 required_num;

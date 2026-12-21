@@ -58,7 +58,7 @@ void update_saber_behavior(ActorRecord *actor_in, ObjectPosition *context_in, Sp
         if (sprite->frameTable == saber_direction_frames_2) {
             actor_in->action_id = 0xD;
             actor_in->action_phase = 1;
-            actor_in->unk_8C.word = 0;
+            actor_in->unk_8C.handler = 0;
             creature_in->flags1C &= 0xFFFBFFFF;
             return;
         }

@@ -41,6 +41,6 @@ void move_actor_to_destination_tile(PlayerRecord *player, ObjectPosition *motion
             begin_player_trap_trigger(player, motion, destination, saved_context);
             return;
         }
-        player->actor.unk_8C.address = destination_motion_resume_address;
+        player->actor.unk_8C.handler = destination_motion_resume_address;
     }
 }

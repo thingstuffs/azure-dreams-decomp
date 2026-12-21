@@ -6,11 +6,12 @@
 #include "town/person/object/initialize_object_entries_api.h"
 #include "town/person/action_heading_tables.h"
 #include "town/person/object.h"
+#include "town/data.h"
 
 
 /* Initialize the actor, clear its table flag, and install its handler. */
 void initialize_actor_clear_table_flag(TownObjectRecord *actor, ObjectPosition *unused_position, SpriteFrameState *sprite) {
-    initialize_object_entries(actor, sprite, D_800D54BC);
+    initialize_object_entries(actor, sprite, person_clear_table_flag_entries);
     object_index_slots[actor->slot].motion_id = 0;
     actor->handler = &reset_object_entries_on_flag_bits;
 }

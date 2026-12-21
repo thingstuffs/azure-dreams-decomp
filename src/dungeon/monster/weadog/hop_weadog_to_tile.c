@@ -90,10 +90,10 @@ void advance_weadog_hop(ActorRecord *action, ObjectPosition *motion, SpriteFrame
             motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
-            sprite->frameTable = D_80174ED8;
+            sprite->frameTable = weadog_landing_direction_frames;
             select_sprite_entry(
                 sprite,
-                D_80174ED8[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                weadog_landing_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                 0);
             action->action_phase++;
         }
@@ -144,7 +144,7 @@ void advance_weadog_hop(ActorRecord *action, ObjectPosition *motion, SpriteFrame
     }
 
     if ((check_actor_floor_trap(sprite, actor) << 16) > 0) {
-        action->unk_8C.address = weadog_action_resume_address;
+        action->unk_8C.handler = weadog_action_resume_address;
         on_actor_status_updated(actor);
     }
 }

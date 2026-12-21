@@ -14,25 +14,25 @@ void delete_all_town_items(void);
 void init_town_paired_state(void);
 
 /* init_town_runtime.c */
-void init_town_runtime(void);
+void init_town_runtime(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
 
 /* init_town_runtime_objects.c */
 void init_town_runtime_objects(void);
 
 /* init_town_runtime_sleep.c */
-void init_town_runtime_sleep(void);
+void init_town_runtime_sleep(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
 
 /* init_town_runtime_with_sequence.c */
-void init_town_runtime_with_sequence(void);
+void init_town_runtime_with_sequence(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
 
 /* init_town_runtime_with_sound_effect.c */
-void init_town_runtime_with_sound_effect(void);
+void init_town_runtime_with_sound_effect(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
 
 /* move_town_vram_strip.c */
-void move_town_vram_strip(void);
+void move_town_vram_strip(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
 
 /* queue_town_movie_and_load_resources.c */
-void queue_town_movie_and_load_resources(void);
+void queue_town_movie_and_load_resources(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
 
 /* queue_town_movie_fifth.c */
 void queue_town_movie_fifth(void);
@@ -59,7 +59,7 @@ void reset_town_items(void);
 u8 *format_fullwidth_decimal(u32 value, u8 *out);
 
 /* setup_town_scene.c */
-void setup_town_scene(void);
+void setup_town_scene(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
 
 extern u32 D_800D1E7C[2];
 

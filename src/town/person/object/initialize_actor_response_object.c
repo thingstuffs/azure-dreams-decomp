@@ -4,11 +4,12 @@
 #include "town/person/object/initialize_object_entries_api.h"
 #include "town/person/object.h"
 #include "town/person.h"
+#include "town/data.h"
 
 
 // Sets up an object, clears its indexed flag, assigns its state pointer, and runs the follow-up update.
 void initialize_actor_response_object(TownObjectRecord *object, ObjectPosition *followupValue, SpriteFrameState *sprite) {
-    initialize_object_entries(object, sprite, D_800D5598);
+    initialize_object_entries(object, sprite, person_response_init_entries);
     object_index_slots[object->slot].motion_id = 0;
     object->handler = install_actor_response_tables;
     create_object_given_position_preset(followupValue);

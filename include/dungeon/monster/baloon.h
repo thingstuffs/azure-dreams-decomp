@@ -88,7 +88,6 @@ extern u8 dungeon_baloon_ascent_top_floor_message[];
 extern u8 dungeon_baloon_ascent_with_infix_message[];
 struct AnchoredDirectionalObjectBody;
 void D_800D6FEC(struct AnchoredDirectionalObjectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
-extern u8 D_80170940[];
 void advance_damped_fading_effect(DirectionalRandomVelocityEffectBody *, ObjectPosition *, SpriteFrameState *);
 void update_baloon_motion_and_facing(ActorRecord *, ObjectPosition *, SpriteFrameState *);
 

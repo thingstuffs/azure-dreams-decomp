@@ -115,7 +115,7 @@ void update_hikewne_recoil(ActorRecord *motion_state, ObjectPosition *motion, Sp
         if (x_speed_or_entity == (s32)NODE_HEADER(entity)) {
             g_dungeon_status.pending_display_owner = x_speed_or_entity & 0x7FFFFFFF;
         }
-        motion_state->unk_8C.address = update_hikewne_actor_behavior;
+        motion_state->unk_8C.handler = update_hikewne_actor_behavior;
         return;
 
     default:

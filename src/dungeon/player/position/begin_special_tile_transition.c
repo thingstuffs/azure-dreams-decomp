@@ -23,7 +23,7 @@ void begin_special_tile_transition(ActorRecord *state, ObjectPosition *unused_po
 
     state->action_id = 0x25;
     state->action_phase = 0;
-    state->unk_8C.word = 0;
+    state->unk_8C.handler = 0;
     clear_player_linked_action_flags();
     if ((s16)get_entity_effect_value(actor, STATUS_FROG) == 0) {
         entity->frameTable = player_wait_frames;

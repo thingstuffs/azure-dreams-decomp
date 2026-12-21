@@ -1,5 +1,5 @@
 #include "slus/map_state.h"
-#include "common.h"
+#include "town/scene/map_display_data.h"
 #include "slus/town_map_selection_data.h"
 #include "shared/game_work.h"
 #include "town/scene/resource.h"

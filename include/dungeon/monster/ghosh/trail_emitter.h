@@ -1,5 +1,6 @@
 #ifndef DUNGEON_MONSTER_GHOSH_TRAIL_EMITTER_H
 #define DUNGEON_MONSTER_GHOSH_TRAIL_EMITTER_H
+#include "shared/sprite_part_command.h"
 
 #include "common.h"
 #include "dungeon/monster/ghosh.h"
@@ -17,9 +18,9 @@ typedef struct GhoshTrailEmitterBody {
 typedef struct GhoshOverheadBurstBody {
     GhoshTrailEmitterBody countdown;
     u8 pad_1A[0xE];
-    GhoshSpriteTemplate sprite_source;
+    SpritePartTexture sprite_source;
 } GhoshOverheadBurstBody;
 
-extern GhoshSpriteTemplate ghosh_boss_overhead_sprite_source_template;
+extern SpritePartTexture ghosh_boss_overhead_sprite_source_template;
 
 #endif

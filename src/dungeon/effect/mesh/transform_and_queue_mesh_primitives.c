@@ -192,8 +192,8 @@ void transform_and_queue_mesh_primitives(StarEdgeEffectBody *mesh, ObjectPositio
                 /* BYTES: write each texture coordinate pair as a halfword. */
                 *(u16 *)&packet->u0 = scratch->uv_v_start +
                                            scratch->uv_u_start;
-                *(u16 *)&packet->u1 = scratch->uv_v_start +
-                                           scratch->uv_u_extent;
+                /* BYTES: Separate U and V stores change the mesh setup (P20-25b). */
+                *(u16 *)&packet->u1 = scratch->uv_v_start + scratch->uv_u_extent;
 
                 texture_adjust = object->tpage_abr;
                 if (texture_adjust != 0) {
@@ -202,10 +202,10 @@ void transform_and_queue_mesh_primitives(StarEdgeEffectBody *mesh, ObjectPositio
                     packet->tpage = texture->tpage;
                 }
 
-                *(u16 *)&packet->u2 = scratch->uv_v_extent +
-                                           scratch->uv_u_start;
-                *(u16 *)&packet->u3 = scratch->uv_v_extent +
-                                           scratch->uv_u_extent;
+                /* BYTES: Separate U and V stores change the mesh setup (P20-26b). */
+                *(u16 *)&packet->u2 = scratch->uv_v_extent + scratch->uv_u_start;
+                /* BYTES: Separate U and V stores change the mesh setup (P20-27b). */
+                *(u16 *)&packet->u3 = scratch->uv_v_extent + scratch->uv_u_extent;
 
                 if (packet->x0 > packet->x3) {
                     packet->u1--;

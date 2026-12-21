@@ -17,7 +17,7 @@ void select_player_motion_animation(void *entity_data, ObjectPosition *unused, S
 
         entity->action_id = 0x16;
         entity->action_phase = 0;
-        entity->unk_8C.word = 0;
+        entity->unk_8C.handler = 0;
         entity->unk_A0.parts.high &= 0xFFFE;
         if (state->flags1C & ACTOR_CARRYING) {
             u8 *alternate_page = player_alternate_motion_frames;

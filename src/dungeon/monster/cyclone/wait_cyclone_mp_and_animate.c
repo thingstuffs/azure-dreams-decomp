@@ -127,7 +127,7 @@ void wait_cyclone_mp_and_animate(ActorRecord *actor, ObjectPosition *action_ctx,
 
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             entity->flags1C &= ~ACTOR_MP_EMPTY;
-            actor->unk_8C.address = dispatch_cyclone_actions;
+            actor->unk_8C.handler = dispatch_cyclone_actions;
         }
 
         return;

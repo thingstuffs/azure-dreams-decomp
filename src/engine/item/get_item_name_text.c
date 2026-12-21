@@ -40,6 +40,7 @@ void get_item_name_text(DungeonItemEntry *item, char *const *fallbacks) {
         record_words = item->kind;
         if ((record_words == ITEM_KIND_FAMILIAR) && (record_has_type_twenty(item) != 0)) {
             strcpy(item_name_suffix_buffer, item_text);
+            /* The three adjacent pointers start here. The last two form item_name_text_table. */
             strcpy(rindex(item_name_suffix_buffer, 0) - 0x12, item_name_suffix_texts[0]);
             item_text = item_name_suffix_buffer;
         }

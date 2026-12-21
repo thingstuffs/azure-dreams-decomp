@@ -7,14 +7,14 @@
 
 
 /* Alternate the effect shade, decay its intensity, and flag expiration. */
-void alternate_effect_shade_and_decay(AlternatingShadeBody *effect_arg, s32 ticks_left, SpriteFrameState *color)
+void alternate_effect_shade_and_decay(AlternatingShadeBody *effect_arg, struct ObjectPosition *unused, struct SpriteFrameState *color)
 {
     AlternatingShadeBody *effect = effect_arg;
     u16 frame;
     u16 intensity;
     u32 shade;
     s32 decay;
-
+    s32 ticks_left;
     frame = effect->frame + 1;
     effect->frame = frame;
     if (frame & 1) {

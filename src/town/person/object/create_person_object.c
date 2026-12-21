@@ -12,6 +12,7 @@
 #include "engine/node.h"
 #include "town/person/object.h"
 #include "town/person/state_updates.h"
+#include "town/data.h"
 
 
 /* Creates an object and initializes its state, rendering data, and position. */
@@ -28,7 +29,7 @@ void create_person_object(void) {
         render_data = object->sprite;
         state->shared_animation = 1;
         render_data->animation_resource = loaded_town_resource_attributes[0];
-        initialize_object_entries(state, render_data, D_800D1200);
+        initialize_object_entries(state, render_data, person_object_spawn_entries);
         register_node_if_unregistered(state, project_sprite_chain);
         fill_position_history();
         state->unk_90 = 0;

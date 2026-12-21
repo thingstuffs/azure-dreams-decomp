@@ -8,7 +8,7 @@ void begin_player_trap_trigger(PlayerRecord *player, void *unused_1, SpriteFrame
 
     actor->action_id = 0x15;
     actor->action_phase = 0;
-    actor->unk_8C.word = 0;
+    actor->unk_8C.handler = 0;
     g_dungeon_status.active_actor = shared_value;
     g_dungeon_status.trap_counts.pending_trap_count++;
 }

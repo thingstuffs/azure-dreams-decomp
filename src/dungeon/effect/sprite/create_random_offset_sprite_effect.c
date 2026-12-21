@@ -23,12 +23,14 @@ void create_random_offset_sprite_effect(SpiralEffectController *owner, ObjectPos
     int color;
     ObjectPosition *effect_pos;
     ObjectNodeHeader *effect;
+    GrowingSparkBody *spark;
 
     effect = allocate_flagged_object_node(0x212);
     if (effect != 0) {
         effect->update_callback = &func_8002418C;
         sprite = effect->sprite;
-        ((GrowingSparkBody *)NODE_BODY(effect))->owner = owner;
+        spark = NODE_BODY(effect);
+        spark->owner = owner;
         color = 0x80;
         sprite->color.c.b = color;
         sprite->color.c.g = color;

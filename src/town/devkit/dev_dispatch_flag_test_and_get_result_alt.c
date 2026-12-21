@@ -8,16 +8,16 @@
 
 /* Initializes flag-test state, emits a source mark, and returns the setup result. */
 s32 dev_dispatch_flag_test_and_get_result_alt(void) {
-    s32 *setup_context = (s32 *)(devkit_overlay_page + 0xB40);
+    s32 *setup_context = &devkit_overlay_page.stage_kind;
 
     func_807001B4(*setup_context);
     dispatch_entry_flags_a0700244(0);
     func_80700488();
-    *(s32 *)(devkit_overlay_page + 0x9D4) = func_8070042C();
-    (*(DevkitPageTraceMethods **)(devkit_overlay_page + 0xB50))->print(
+    devkit_overlay_page.setup_result = func_8070042C();
+    devkit_overlay_page.stage_trace->print(
         devkit_flag_test_trace_location_format, devkit_flag_test_trace_source_filename, 0xC9);
-    (*(DevkitPageTraceMethods **)(devkit_overlay_page + 0xB50))->flush(0);
+    devkit_overlay_page.stage_trace->flush(0);
     func_807001B4(*setup_context);
-    func_807008D0(*(s32 *)(devkit_overlay_page + 0x9D4), *(s32 *)(devkit_overlay_page + 0x9D8));
-    return *(s32 *)(devkit_overlay_page + 0x9D4);
+    func_807008D0(devkit_overlay_page.setup_result, devkit_overlay_page.setup_argument);
+    return devkit_overlay_page.setup_result;
 }

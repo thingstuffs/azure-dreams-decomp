@@ -1,3 +1,4 @@
+#include "shared/vector.h"
 #include "dungeon/level/tile_flags.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
@@ -17,7 +18,7 @@
 
 typedef struct MotionWork {
     ObjectPosition destination;
-    s16 probe_delta[3];
+    GteOffset offset;
 } MotionWork;
 
 extern s32 create_random_spin_effect(FacingTravelSpell *, ObjectPosition *);
@@ -70,7 +71,7 @@ void update_facing_travel_effect(FacingTravelSpell *state, ObjectPosition *motio
     case 1:
     owner_meta = NODE_HEADER(owner);
     owner_node = owner_meta->sprite;
-    if (!resolve_record_orientation_or_fallback(owner_node->source, owner_node, work.probe_delta, 0)) {
+    if (!resolve_record_orientation_or_fallback(owner_node->source, owner_node, &work.offset.orientation, 0)) {
         if (!(owner_meta->sprite->flags & 0x8000)) {
             break;
         }
@@ -84,9 +85,9 @@ void update_facing_travel_effect(FacingTravelSpell *state, ObjectPosition *motio
     motion->z.w.i = source_z;
 
     if (!(owner_meta->sprite->flags & 0x8000)) {
-        motion->x.w.i += work.probe_delta[0];
-        motion->y.w.i += work.probe_delta[1];
-        motion->z.w.i = motion->z.w.i + work.probe_delta[2];
+        motion->x.w.i += work.offset.orientation.vx;
+        motion->y.w.i += work.offset.orientation.vy;
+        motion->z.w.i = motion->z.w.i + work.offset.orientation.vz;
     } else {
         motion->z.w.i = source_z - 0x40;
     }
@@ -104,22 +105,22 @@ void update_facing_travel_effect(FacingTravelSpell *state, ObjectPosition *motio
         motion_x = motion->x.w.i;
         x_distance = target_pos->x.w.i - motion_x;
         x_distance = abs(x_distance);
-        work.probe_delta[0] = x_distance;
+        work.offset.orientation.vx = x_distance;
 
         y_delta = target_pos->y.w.i;
         y_delta -= motion->y.w.i;
         y_delta = abs(y_delta);
-        work.probe_delta[1] = y_delta;
+        work.offset.orientation.vy = y_delta;
 
         z_distance = target_pos->z.w.i -
                 entity_height_offsets[state->target->species] - motion->z.w.i;
         z_distance = abs(z_distance);
-        work.probe_delta[2] = z_distance;
+        work.offset.orientation.vz = z_distance;
 
         state->duration = x_distance;
         for (; index < 3; index++) {
-            if (work.probe_delta[index] > state->duration) {
-                state->duration = work.probe_delta[index];
+            if ((s16)work.offset.distance[index] > state->duration) {
+                state->duration = (s16)work.offset.distance[index];
             }
         }
         state->duration = state->duration >> 4;
@@ -181,14 +182,14 @@ void update_facing_travel_effect(FacingTravelSpell *state, ObjectPosition *motio
         dest_y = ((end_tile_y << 16) >> 10) + ((dir_step_y[state->direction] + 1) << 5);
         target_pos->y.w.i = dest_y;
         target_pos->z.w.i = motion->z.w.i + 0x20;
-        work.probe_delta[0] = abs(target_pos->x.w.i - motion->x.w.i);
-        work.probe_delta[1] = abs(target_pos->y.w.i - motion->y.w.i);
-        work.probe_delta[2] = abs(target_pos->z.w.i - motion->z.w.i);
+        work.offset.orientation.vx = abs(target_pos->x.w.i - motion->x.w.i);
+        work.offset.orientation.vy = abs(target_pos->y.w.i - motion->y.w.i);
+        work.offset.orientation.vz = abs(target_pos->z.w.i - motion->z.w.i);
 
-        state->duration = work.probe_delta[0];
+        state->duration = work.offset.orientation.vx;
         for (; index < 3; index++) {
-            if (work.probe_delta[index] > state->duration) {
-                state->duration = work.probe_delta[index];
+            if ((s16)work.offset.distance[index] > state->duration) {
+                state->duration = (s16)work.offset.distance[index];
             }
         }
         state->duration = state->duration >> 4;

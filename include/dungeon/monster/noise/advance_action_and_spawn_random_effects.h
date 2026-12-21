@@ -1,5 +1,6 @@
 #ifndef DUNGEON_OVL_7F43F800_P06_H
 #define DUNGEON_OVL_7F43F800_P06_H
+#include "engine/scene.h"
 #include "common.h"
 #include "dungeon/monster/noise/behavior.h"
 #include "dungeon/monster/direction_offset.h"
@@ -27,7 +28,6 @@ typedef struct NoiseProjectionWork {
     PackedDirectionOffsets steps;
 } NoiseProjectionWork;
 
-extern s32 resolve_record_orientation_or_fallback();
 extern void select_sprite_entry(void *object, s16 table_index, s16 entry_index);
 
 #include "modules/dungeon_ovl_7f43f800_p01.h"

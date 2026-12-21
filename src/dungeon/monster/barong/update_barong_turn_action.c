@@ -60,7 +60,7 @@ void update_barong_turn_action(ActorRecord *body, ObjectPosition *position, Spri
         if (sprite->frameTable == barong_frame_set_2) {
             body->action_id = 0xD;
             body->action_phase = 1;
-            body->unk_8C.word = 0;
+            body->unk_8C.handler = 0;
             actor->flags1C &= ~0x40000;
             return;
         }

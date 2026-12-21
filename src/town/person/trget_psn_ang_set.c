@@ -24,7 +24,7 @@ typedef struct S_800C4D80_2 {
 
 
 /* trget_psn_ang_set: set the matching person's angle from the table and refresh its child state. */
-void trget_psn_ang_set(s8 object_slot, s8 angle_index)
+void trget_psn_ang_set(s32 object_slot, s32 angle_index)
 {
     ObjectIndexSlot *table;
     s32 object_index;
@@ -36,10 +36,10 @@ void trget_psn_ang_set(s8 object_slot, s8 angle_index)
     TownObjectRecord *object_data;
 
     table = object_index_slots;
-    object_index = object_slot;
+    object_index = (s8)object_slot;
     object = table[object_index].object;
     if (object != 0) {
-        angle = town_facing_angles[angle_index];
+        angle = town_facing_angles[(s8)angle_index];
         entry = object;
         object_data = NODE_BODY(object);
         if (object_index == object_data->slot) {

@@ -4,10 +4,6 @@
 #include "shared/object_node.h"
 #include "engine/graphics.h"
 #include "shared/entity.h"
-#define ARG0_TYPE s16
-#define ARG1_TYPE s16
-#define ARG2_TYPE s16
-#define ARG3_TYPE s16
 #include "common.h"
 #include "shared/position_views.h"
 #include "town/person/position.h"
@@ -18,8 +14,12 @@
 #include "town/person.h"
 #include "town/person/action_heading_tables.h"
 /* mia_storker_set: Creates a node and initializes its header and work data. */
-void mia_storker_set(ARG0_TYPE work_value, ARG1_TYPE work_byte, ARG2_TYPE header_value_02, ARG3_TYPE header_value_06)
+void mia_storker_set(s32 timer, s32 variant, s32 x, s32 y)
 {
+    s16 work_value = timer;
+    s16 work_byte = variant;
+    s16 header_value_02 = x;
+    s16 header_value_06 = y;
     ObjectNodeHeader *node;
     ObjectPosition *header;
     TownObjectRecord *work;

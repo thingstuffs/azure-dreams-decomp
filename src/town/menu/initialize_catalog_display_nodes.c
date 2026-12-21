@@ -41,7 +41,7 @@ s32 initialize_catalog_display_nodes(CatalogDisplay *context) {
     } while (node_count < 0x62);
     apply_display_block_defaults(catalog_display_node_slots, 0x62);
     apply_display_vector_defaults(catalog_display_node_slots, 0x62);
-    context->parts.nodes = catalog_display_node_slots;
+    context->parts = (CatalogNodeSlots *)catalog_display_node_slots;
     context->last_node = catalog_display_node_slots[97];
     result = 1;
     return result;

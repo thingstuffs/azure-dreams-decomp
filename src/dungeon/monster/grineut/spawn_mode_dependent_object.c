@@ -280,7 +280,7 @@ void dispatch_grineut_actions(ActorRecord *record, ObjectPosition *entity, Sprit
         if (object->frameTable == grineut_alt_direction_frames) {
             record->action_id = 0xD;
             record->action_phase = 1;
-            record->unk_8C.word = 0;
+            record->unk_8C.handler = 0;
             other_entity->flags1C &= 0xFFFBFFFF;
             return;
         }
@@ -461,7 +461,7 @@ void dispatch_grineut_actions(ActorRecord *record, ObjectPosition *entity, Sprit
 
     created = allocate_list_node(0x112, &scene_object_list_anchor.next);
     /* The null check reuses the sprite register. */
-    object = ((Rec_func_800A9E70_arg0 *)record)->unk_A0 = created;
+    object = record->unk_A0.effect_node = created;
     effect_node = created;
     if (object == 0) {
         return;
@@ -547,10 +547,10 @@ void advance_grineut_stored_path(ActorRecord *action, ObjectPosition *action_id,
     if (move_result == 3 && !(g_dungeon_status.flags & 0x80)
         && !(entity->flags & 0x8000)) {
         begin_grineut_backstep(action, action_id, entity, state);
-        action->unk_8C.word = 0;
+        action->unk_8C.handler = 0;
     } else {
         action->action_id = 0x0F;
-        action->unk_8C.word = 0;
+        action->unk_8C.handler = 0;
     }
     state->flags1C |= 0x40000000;
     if (g_dungeon_status.flags & 0x80) {
@@ -851,7 +851,7 @@ void begin_grineut_attack(ActorRecord *action_state, ObjectPosition *action_cont
         apply_camera_offset_and_select_target(NODE_HEADER(actor), action_context, 8, 0x300);
         if ((try_claim_dungeon_action_slot(actor) << 0x10) == 0) {
             action_state->action_id = 0x11;
-            action_state->unk_8C.word = 0;
+            action_state->unk_8C.handler = 0;
             action_state->action_phase = 0;
             sprite->frameTable = grineut_frame_set_1;
             select_sprite_entry(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)

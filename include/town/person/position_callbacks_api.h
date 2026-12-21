@@ -11,6 +11,7 @@ struct ObjectNodeHeader;
  * stores the owner node and installs place_at_owner_sprite_offset, which places it at the owner's
  * position and sprite offset. */
 typedef struct GraySpriteUserBody {
+    /* PAD: Bytes 0x00-0x9B keep the body layout. No use after node clearing in source or traces. */
     /* 0x00 */ u8 pad_00[0x9C];
     /* 0x9C */ struct ObjectNodeHeader *owner;
 } GraySpriteUserBody;

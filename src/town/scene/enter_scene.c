@@ -1,6 +1,6 @@
 #include "script_symbols.h"
 #include "shared/town_root.h"
-#include "common.h"
+#include "town/scene/script_hooks.h"
 #include "town/player/script_flags.h"
 #include "town/scene.h"
 #include "town/scene/flags.h"

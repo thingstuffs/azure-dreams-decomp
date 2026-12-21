@@ -9,6 +9,7 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 void begin_throw_carried_object(ActorRecord *object, ObjectPosition *unused_context, SpriteFrameState *unused_sprite, ActorRecord *actor);
+void clear_counted_action(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
 s32 find_free_familiar_record_slot(void);
 void *register_item_object_in_free_slot(void *target, void *ptr1, void *ptr2, s16 flag);
 void try_begin_put_down_carried_object(ActorRecord *state, ObjectPosition *target, SpriteFrameState *sprite, ActorRecord *actor);

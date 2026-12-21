@@ -82,7 +82,7 @@ void advance_kewne_leap_attack(ActorRecord *action, ObjectPosition *motion, Spri
             return;
         }
         spend_actor_mp(actor, 0x100);
-        action->unk_8C.address = update_actor_animation_and_behavior;
+        action->unk_8C.handler = update_actor_animation_and_behavior;
         g_dungeon_status.active_actor = 0;
         actor->action_flags &= 0x7FFF;
         advance_status_timers(actor);

@@ -3,6 +3,7 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/game_work.h"
 #include "dungeon/monster/glacier.h"
+#include "dungeon/data.h"
 
 
 /* Initializes display state and selects a sprite frame from the combined facing angles. */
@@ -11,9 +12,9 @@ void set_action_sprite_frame(ActorRecord *body, ObjectPosition *position, Sprite
     body->action_phase = 0;
     sprite->scale_x = 0x1400;
     sprite->scale_y = 0xC00;
-    sprite->frameTable = D_801760B4;
+    sprite->frameTable = glacier_hop_start_frames;
     select_sprite_entry(
         sprite,
-        D_801760B4[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+        glacier_hop_start_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
         0);
 }

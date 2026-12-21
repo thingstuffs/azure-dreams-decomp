@@ -443,7 +443,7 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
     velocity_table = textured_particle_direction_offsets;
     node_or_sprite = NODE_HEADER(source);
     node_position = node_or_sprite->position;
-    effect->unk_82++;
+    effect->phase_ticks++;
     state = effect->spell.phase;
 
     switch (state) {
@@ -453,11 +453,11 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
         sprite->scale_x = 0x400;
         sprite->clut = 0x7DCF;
         sprite->flags |= 0x100;
-        effect->unk_84 = 0;
+        effect->animation_tick = 0;
         select_record_entry_and_value(sprite, effect_sprite_sources, 2);
         source_flags = source->facing;
         textured_effect_update_flag = 1;
-        effect->unk_7E = (source_flags >> 9) & 7;
+        effect->direction_index = (source_flags >> 9) & 7;
         effect->spell.phase++;
 
     case 1:
@@ -478,21 +478,21 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
             }
 
             if (*effect->spell.context & 0x80) {
-                if (!(effect->unk_7A & 4)) {
+                if (!(effect->render_flags & 4)) {
                     register_node(NODE_HEADER(effect), project_sprite_chain);
                     sprite->tpage_abr = 0x60;
                     sprite->flags |= 0xC;
-                    effect->unk_7A |= 4;
+                    effect->render_flags |= 4;
                 }
 
                 default_steps = 8;
                 target = source->target;
                 if (target != 0) {
                     target_height = target->ground_height;
-                    effect->unk_78 = target_height;
+                    effect->target_height = target_height;
                     target_graphics = NODE_HEADER(source)->sprite;
-                    effect->unk_A2 = target_graphics->tile_x + (u8)dir_step_x[effect->unk_7E];
-                    effect->unk_A3 = target_graphics->tile_y + (u8)dir_step_y[effect->unk_7E];
+                    effect->next_tile_x = target_graphics->tile_x + (u8)dir_step_x[effect->direction_index];
+                    effect->next_tile_y = target_graphics->tile_y + (u8)dir_step_y[effect->direction_index];
                     tile_distance = source->target_tile_x;
                     source_coord = target_graphics->tile_x;
                     if (tile_distance == source_coord) {
@@ -505,23 +505,23 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
                     }
                     tile_distance *= 2;
                     tile_distance -= 1;
-                    effect->unk_7B = tile_distance;
+                    effect->steps_left = tile_distance;
                 } else {
                     u16 target_z;
                     target_z = source->ground_height;
-                    effect->unk_7B = default_steps;
-                    effect->unk_78 = target_z - 0x50;
+                    effect->steps_left = default_steps;
+                    effect->target_height = target_z - 0x50;
                 }
 
-                motion->velocity_x.v = velocity_table.entries[effect->unk_7E].x
+                motion->velocity_x.v = velocity_table.entries[effect->direction_index].x
                 << 16;
-                motion->velocity_y.v = velocity_table.entries[effect->unk_7E].y
+                motion->velocity_y.v = velocity_table.entries[effect->direction_index].y
                 << 16;
                 motion->velocity_z.v =
-                    (((s16)effect->unk_78 << 16) - motion->z.v) /
-                    effect->unk_7B;
+                    (((s16)effect->target_height << 16) - motion->z.v) /
+                    effect->steps_left;
                 prev_state = effect->spell.phase;
-                effect->unk_82 = 0;
+                effect->phase_ticks = 0;
                 effect->spell.phase = prev_state + 1;
                 break;
             }
@@ -540,7 +540,7 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
         if ((check_adjacent_tile_height_clearance(((u16) motion->x.w.i), ((u16) motion->y.w.i),
             motion->z.w.i, source->target) << 16) != 0) {
             effect->spell.phase = 8;
-            effect->unk_82 = 0;
+            effect->phase_ticks = 0;
             sprite->flags |= 0x80;
             break;
         }
@@ -553,22 +553,22 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
             random_intensity = rand();
             particle_color = 0xF04040;
             intensity = (random_intensity & 0xFF) | 0x80;
-            heading = effect->unk_7E;
+            heading = effect->direction_index;
             spawn_scattered_point_particle(NODE_HEADER(effect), heading, particle_color, intensity, 0, 0, 0);
             particle_index++;
         } while (particle_index < 4);
 
-        effect->unk_7B--;
-        if (effect->unk_7B <= 0) {
+        effect->steps_left--;
+        if (effect->steps_left <= 0) {
             unlink_node(NODE_HEADER(effect));
             color_mode = 4;
             if (source->target != 0) {
-                effect->unk_86 = 0;
+                effect->impact_step = 0;
                 effect->spell.phase++;
                 target_position = NODE_HEADER(source->target)->position;
                 motion->x.w.i = target_position->x.w.i;
                 motion->y.w.i = target_position->y.w.i;
-                motion->z.w.i = effect->unk_78;
+                motion->z.w.i = effect->target_height;
                 impact_target = source->target;
                 impact_target->flags1C |= 0x10000000;
                 target_graphics = NODE_HEADER(source->target)->sprite;
@@ -611,7 +611,7 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
                 motion->z.w.i = height_target->ground_height;
             } else {
                 effect->spell.phase = 8;
-                effect->unk_82 = 0;
+                effect->phase_ticks = 0;
                 sprite->color.c.b = 0;
                 sprite->color.c.g = 0;
                 sprite->color.c.r = 0;
@@ -690,17 +690,17 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
         s32 color_step;
         u16 previous_phase;
 
-        color_step = (u16)effect->unk_86;
+        color_step = (u16)effect->impact_step;
         color_step += 2;
-        effect->unk_86 = color_step;
+        effect->impact_step = color_step;
         target_graphics = NODE_HEADER(source->target)->sprite;
         target_graphics->color.c.b = (s16)color_step * 3 - 0x70;
-        target_graphics->color.c.g = 0x70 - effect->unk_86 * 3;
-        target_graphics->color.c.r = 0x70 - effect->unk_86 * 3;
-        if (effect->unk_86 >= 0x24) {
+        target_graphics->color.c.g = 0x70 - effect->impact_step * 3;
+        target_graphics->color.c.r = 0x70 - effect->impact_step * 3;
+        if (effect->impact_step >= 0x24) {
             previous_phase = effect->spell.phase;
-            effect->unk_86 = 0;
-            effect->unk_82 = 0;
+            effect->impact_step = 0;
+            effect->phase_ticks = 0;
             effect->spell.phase = previous_phase + 1;
             break;
         }
@@ -729,11 +729,11 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
             offset_y >>= 16;
             create_cycling_offset_particle(NODE_HEADER(effect), offset_y,
                 (s16)((rand() & 0x3F) - 0x20),
-                (s16)(-(effect->unk_86 * 2) + 0x10), 0x1E);
+                (s16)(-(effect->impact_step * 2) + 0x10), 0x1E);
         } while (particle_index < 2);
 
         particle_kind = 0x212;
-        particle_index = effect->unk_86 & 3;
+        particle_index = effect->impact_step & 3;
         impact = allocate_flagged_object_node(particle_kind);
         if (impact != 0) {
             SpriteFrameState *scaled_sprite;
@@ -786,10 +786,10 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
             node_position->z.v = height;
 
             particle_sprite = impact->sprite;
-            scale = effect->unk_86;
+            scale = effect->impact_step;
             scaled_sprite = particle_sprite;
             scaled_sprite->scale_x = scale * 0xAA;
-            scale = effect->unk_86;
+            scale = effect->impact_step;
             scaled_sprite->color.c.b = 0x80;
             scaled_sprite->color.c.g = 0x80;
             scaled_sprite->color.c.r = 0x80;
@@ -797,12 +797,12 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
             select_record_entry_and_value(scaled_sprite, animation, animation_mode);
         }
 
-        scale_step = effect->unk_86 + 2;
-        effect->unk_86 = scale_step;
+        scale_step = effect->impact_step + 2;
+        effect->impact_step = scale_step;
         if ((s16)scale_step >= 0x3D) {
             scale_step = 0x28;
             previous_phase = effect->spell.phase;
-            effect->unk_86 = scale_step;
+            effect->impact_step = scale_step;
             effect->spell.phase = previous_phase + 1;
             break;
         }
@@ -830,12 +830,12 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
                 (s16)(-0x20 - (rand() & 0x3F)), 0x1E);
         } while (particle_index < 2);
 
-        scale_step = effect->unk_86 - 2;
-        effect->unk_86 = scale_step;
+        scale_step = effect->impact_step - 2;
+        effect->impact_step = scale_step;
         target_flag = 0x10000000;
         if ((s16)scale_step <= 0) {
-            effect->unk_86 = 0;
-            effect->unk_82 = 0;
+            effect->impact_step = 0;
+            effect->phase_ticks = 0;
             effect->spell.phase++;
             target_actor = source->target;
             target_actor->flags1C ^= target_flag;
@@ -844,7 +844,7 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
             target_graphics->color.c.g = 0x80;
             target_graphics->color.c.b = 0x80;
             apply_attack_power_and_element_effects(source->target, 0x10, effect->spell.variant, 2,
-                (s16)(effect->unk_7E << 9), source, 2);
+                (s16)(effect->direction_index << 9), source, 2);
         }
         break;
     }
@@ -853,11 +853,11 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
     {
         u16 elapsed;
 
-        elapsed = effect->unk_82 + 1;
-        effect->unk_82 = elapsed;
+        elapsed = effect->phase_ticks + 1;
+        effect->phase_ticks = elapsed;
         if ((s16)elapsed >= 0x3D) {
             effect->spell.phase = 8;
-            effect->unk_82 = 0x1E;
+            effect->phase_ticks = 0x1E;
         }
         break;
     }
@@ -867,11 +867,11 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
         u16 elapsed;
         s32 active;
 
-        elapsed = effect->unk_82;
-        effect->unk_82 = elapsed + 1;
+        elapsed = effect->phase_ticks;
+        effect->phase_ticks = elapsed + 1;
         if ((s16)(elapsed + 1) >= 0x1F) {
             active = textured_effect_update_flag;
-            effect->unk_82 = elapsed;
+            effect->phase_ticks = elapsed;
             if (active == 0) {
                 g_dungeon_status.active_actor = 0;
                 NODE_HEADER(effect)->flags |= NODE_REMOVE;
@@ -885,10 +885,10 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
     }
 
     advance_sprite_animation_and_textures(sprite);
-    animation_tick = effect->unk_84;
-    effect->unk_84 = animation_tick + 1;
+    animation_tick = effect->animation_tick;
+    effect->animation_tick = animation_tick + 1;
     if ((s16)animation_tick >= 5) {
         select_record_entry_and_value(sprite, effect_sprite_sources, 2);
-        effect->unk_84 = 0;
+        effect->animation_tick = 0;
     }
 }

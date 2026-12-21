@@ -271,7 +271,7 @@ void initialize_item_window_layout(ItemWindowBody *source, struct ItemMenuPart *
 {
     s32 owner_idx;
 
-    owners[0]->handler = D_80078C10;
+    owners[0]->handler = item_window_part_0_widget_resource;
     owners[0]->position->y = 0;
 
     owners[1]->handler = D_800789B8;

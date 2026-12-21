@@ -45,7 +45,7 @@ void update_actor_movement_and_map_flags(ActorRecord *obj, ObjectPosition *move_
 
         move_state = &g_dungeon_status;
         move_state->flags |= 8;
-        obj->unk_8C.word = 0;
+        obj->unk_8C.handler = 0;
 
         if (movement_kind != 4) {
             if (GAME_STATE->log.head.flags & 2) {
@@ -113,7 +113,7 @@ void update_actor_movement_and_map_flags(ActorRecord *obj, ObjectPosition *move_
         actor->frameTable = idle_anim;
         direction = (globals->view.camera_rotation.parts.viewAngle + map->facing + 0x100) >> 9;
         select_record_entry_and_value(actor, idle_anim[direction & 7], 0);
-        obj->unk_8C.word = (s32)destination_motion_resume_address;
+        obj->unk_8C.handler = destination_motion_resume_address;
         return;
     }
 

@@ -617,16 +617,14 @@ void card_boot_close_events(void);
 struct SettingsSyncObjectBody;
 void sync_settings_object_with_child(struct SettingsSyncObjectBody *object);
 
-extern s32 D_8008DAB4_2[];
-extern s32 D_80083834[];
-extern s32 D_80408CDC[3];
+extern s32 card_ui_dirty_flags_store_alias[];
+extern s32 card_dev_saved_slot_marker_commands[];
 
 void card_dev_initialize_option_panel(CardBackgroundBody *record, ObjectNodeHeader *owner);
 
-extern s32 D_80408CDC[3];
 
-extern s32 D_80083834[];
-extern s32 D_8008DAB4_2[];
+extern s32 card_dev_saved_slot_marker_commands[];
+extern s32 card_ui_dirty_flags_store_alias[];
 
 extern u8 card_save_screen_initial_data[0x1C];
 

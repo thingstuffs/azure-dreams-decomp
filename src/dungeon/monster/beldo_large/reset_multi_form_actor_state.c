@@ -17,15 +17,13 @@ void reset_multi_form_actor_state(s32 reset_arg_a, s32 reset_arg_b, s32 reset_ar
     s32 object_index;
     ActorRecord *object;
     ActorRecord *body;
-    BeldoScriptControl *control;
 
     object_index = 0;
     body = NODE_BODY(beldo_actor_nodes);
-    control = (BeldoScriptControl *)body;
     body->action_flags &= 0x7FFF;
     GAME_STATE->log.head.flags &= 0xFFF6;
     reset_timed_sequence_data();
-    control->script_active = 0;
+    body->tail.scratch.beldo_large.script_active = 0;
     do {
         object = dungeon_actor_ring_anchor->tail.player.familiars[object_index];
         if (object != 0) {

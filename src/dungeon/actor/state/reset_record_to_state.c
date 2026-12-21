@@ -9,6 +9,6 @@ void reset_record_to_state_34(ActorRecord *state, ObjectPosition *unused_context
     record = state;
     record->action_id = 0x34;
     record->action_phase = 0;
-    record->unk_8C.word = 0;
+    record->unk_8C.handler = 0;
     record->unk_A0.parts.high = record->unk_A0.parts.high & 0xFFFE;
 }

@@ -18,8 +18,8 @@ typedef struct LingeringBallisticSpriteBody {
     s32 velocity_x;
     s32 velocity_y;
     s32 velocity_z;
-    s32 unk_98;
-    s32 unk_9C;
+    s32 accel_x;
+    s32 accel_y;
     s32 accel_z;
 } LingeringBallisticSpriteBody;
 
@@ -63,6 +63,7 @@ typedef struct StagedParticleEffectBody {
 #include "sdk/rand.h"
 #include "dungeon/effect/particle/display_copy_records.h"
 typedef struct TimedRectangleChildBody {
+    /* PAD: The 106 padding bytes preserve body offsets. Source and traces show no use after the node clear. */
     u8 pad_00[0x2C];
     s16 ticks_left;
     s16 total_ticks;
@@ -117,6 +118,7 @@ void create_randomized_paletted_sprite(void *unused_0, void *unused_1, void *unu
 
 /* Collision state, countdown, and motion for a randomized paletted sprite. */
 typedef struct RandomizedPalettedSpriteBody {
+    /* PAD: Bytes 0x00-0x29, 0x30-0x33, 0x36-0x8B keep the body layout. No use after node clearing in source or traces. */
     u8 pad_00[0x2A];
     s16 bounced;
     s16 remaining_ticks;

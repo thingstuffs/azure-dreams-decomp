@@ -61,9 +61,9 @@ void update_snowball_target(SnowballTargetBody *state, ObjectPosition *motion, S
             break;
         }
         if (rand() & 1) {
-            next_sprite = D_800F2B04;
+            next_sprite = snowball_target_finish_frames_a;
         } else {
-            next_sprite = D_800F2B2C;
+            next_sprite = snowball_target_finish_frames_b;
         }
         state->mode = 0x100;
         break;
@@ -80,16 +80,16 @@ void update_snowball_target(SnowballTargetBody *state, ObjectPosition *motion, S
         }
         if (sprite->flags & 0x6000) {
             state->timer = 10;
-            if (sprite->frame_entry == D_800F2AC4) {
+            if (sprite->frame_entry == snowball_target_terminal_hit_frames) {
                 sprite->color.word = 0xa0a0a0;
                 sprite->flags |= 0xc;
                 state->mode = 0x22;
                 break;
             }
             if (rand() & 1) {
-                next_sprite = D_800F2A34;
+                next_sprite = snowball_target_rebound_frames_a;
             } else {
-                next_sprite = D_800F2A5C;
+                next_sprite = snowball_target_rebound_frames_b;
             }
             state->mode++;
         }

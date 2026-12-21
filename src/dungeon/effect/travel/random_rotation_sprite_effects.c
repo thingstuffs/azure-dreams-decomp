@@ -256,7 +256,10 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
     SpriteFrameState *owner_sprite;
     ObjectPosition *source_pos;
     SpriteFrameState *origin;
-    LaunchedEffectScratch scratch;
+    ObjectPosition destination;
+    GteOffset attachment;
+    s16 cell_result;
+    u16 map_flags;
     s32 state_id;
     u16 source_z;
     s32 axis;
@@ -287,7 +290,7 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
         node = NODE_HEADER(owner)->sprite;
         dir = (primary_actor_record->facing >> 9) & 7;
         owner->facing = get_rounded_facing_and_rounding_flag(node->tile_x, node->tile_y,
-            origin->tile_x + dir_step_x[dir], origin->tile_y + dir_step_y[dir], &scratch.result);
+            origin->tile_x + dir_step_x[dir], origin->tile_y + dir_step_y[dir], &cell_result);
         state->timer = 0;
         state->spell.phase++;
         state->direction = ((u16)owner->facing >> 9) & 7;
@@ -297,7 +300,7 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
     case 1:
         owner_header = NODE_HEADER(owner);
         owner_sprite = owner_header->sprite;
-        if (resolve_record_orientation_or_fallback(owner_sprite->source, owner_sprite, scratch.probe, 0) == 0) {
+        if (resolve_record_orientation_or_fallback(owner_sprite->source, owner_sprite, &attachment.orientation, 0) == 0) {
             if (!(owner_header->sprite->flags & 0x8000)) {
                 break;
             }
@@ -309,9 +312,9 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
         source_z = source_pos->z.w.i;
         motion->z.w.i = source_z;
         if (!(owner_header->sprite->flags & 0x8000)) {
-            motion->x.w.i += scratch.probe[0];
-            motion->y.w.i += scratch.probe[1];
-            motion->z.w.i += scratch.probe[2];
+            motion->x.w.i += attachment.orientation.vx;
+            motion->y.w.i += attachment.orientation.vy;
+            motion->z.w.i += attachment.orientation.vz;
         } else {
             motion->z.w.i = source_z - 0x40;
         }
@@ -319,7 +322,7 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
             break;
         }
 
-        target_pos = &scratch.target;
+        target_pos = &destination;
         /* BUG: `|` where `&` was meant, so the test is always true and the flag is never
          * consulted. Retail compiles it as written. */
         if ((owner_header->flags | 0x2000) != 0) {
@@ -340,8 +343,8 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
         target_pos->z.w.i = height_node->ground_height - 0x20;
         target_pos->z.w.i = get_surface_height_at_record(target_pos);
         state->z = target_pos->z.w.i;
-        get_offset_map_cell_value_and_flags(state->x - 1, state->y, 0, &scratch.map_flags);
-        if (scratch.map_flags & 0x3300) {
+        get_offset_map_cell_value_and_flags(state->x - 1, state->y, 0, &map_flags);
+        if (map_flags & 0x3300) {
             s32 fallback_value;
 
             fallback_value =
@@ -387,21 +390,21 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
         axis = 1;
         delta_x = target_pos->x.w.i - motion->x.w.i;
         delta_x = abs(delta_x);
-        scratch.probe[0] = delta_x;
+        attachment.distance[0] = delta_x;
         delta_y = target_pos->y.w.i - motion->y.w.i;
         delta_y = abs(delta_y);
-        scratch.probe[1] = delta_y;
+        attachment.distance[1] = delta_y;
         raised_z = motion->z.w.i + 160;
         delta_z = target_pos->z.w.i - raised_z;
         delta_z = abs(delta_z);
-        scratch.probe[2] = delta_z;
+        attachment.distance[2] = delta_z;
         state->duration = delta_x;
         do {
             s32 axis_delta;
 
-            axis_delta = scratch.probe[axis];
+            axis_delta = (s16)attachment.distance[axis];
             if (state->duration < axis_delta) {
-                state->duration = scratch.probe[axis];
+                state->duration = (s16)attachment.distance[axis];
             }
             axis++;
         } while (axis < 3);

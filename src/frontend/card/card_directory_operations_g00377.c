@@ -2,6 +2,7 @@
 /* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:main/func_8000EA04, PD:main/image_25c800:80027F18, PD:main/image_25c800:80028570. */
 #include "frontend/card/card_directory_operations_g00377.h"
 #include "frontend/card.h"
+#include "main/data.h"
 
 /* Collect directory entries matching the selected search path and return their count. */
 s32 count_entries_matching_search_path(void)
@@ -19,7 +20,7 @@ s32 count_entries_matching_search_path(void)
     }
 
     strcpy(search_path, *path_ptr);
-    strcat(search_path, D_80020084);
+    strcat(search_path, card_directory_search_wildcard);
 
     if (firstfile2(search_path, boot_card_directory) != 0) {
         do {
@@ -140,6 +141,6 @@ void card_boot_build_slot_path(char *dest, s32 suffix_index) {
         prefix_ptr++;
     }
     strcpy(dest, *prefix_ptr);
-    strcat(dest, D_80027F20);
+    strcat(dest, card_slot_file_name_prefix);
     strcat(dest, boot_card_slot_names[suffix_index]);
 }

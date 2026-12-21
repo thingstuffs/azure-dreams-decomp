@@ -7,6 +7,7 @@
 
 #include "town/person/object/initialize_object_entries_api.h"
 #include "town/person/object.h"
+#include "town/data.h"
 
 /* Advances a jump through ascent and descent, clamping the landing height. */
 void update_jump_motion(TownObjectRecord *actor, ObjectPosition *motion, struct SpriteFrameState *sprite, s16 jump_velocity)
@@ -16,7 +17,7 @@ void update_jump_motion(TownObjectRecord *actor, ObjectPosition *motion, struct 
     state = ((s16)actor->sequence_step);
     switch (state) {
     case 0:
-        initialize_object_entries(actor, sprite, &D_800D6ABC);
+        initialize_object_entries(actor, sprite, &person_jump_ascent_entries);
         motion->velocity_z.w.i = jump_velocity;
         actor->sequence_step++;
         break;
@@ -25,7 +26,7 @@ void update_jump_motion(TownObjectRecord *actor, ObjectPosition *motion, struct 
         motion->z.v += motion->velocity_z.v;
         add_vertical_gravity(motion);
         if (motion->velocity_z.v >= 0) {
-            initialize_object_entries(actor, sprite, &D_800D6AD0);
+            initialize_object_entries(actor, sprite, &person_jump_descent_entries);
             actor->sequence_step++;
         }
         break;

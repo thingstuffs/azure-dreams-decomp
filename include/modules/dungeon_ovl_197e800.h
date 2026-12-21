@@ -1,5 +1,7 @@
 #ifndef DUNGEON_OVL_197E800_H
 #define DUNGEON_OVL_197E800_H
+#include "engine/scene.h"
+#include "shared/sprite_part_command.h"
 #include "slus/display_commands.h"
 #include "dungeon/effect/particle/terrain_tile_quad.h"
 struct SpriteFrameState;
@@ -20,6 +22,8 @@ struct SpriteFrameState;
 #include "shared/dir_step.h"
 #include "shared/slus_callbacks.h"
 #include "sdk/libgpu_packets.h"
+#include "sdk/libgpu_types.h"
+#include "dungeon/effect/projected_quad_scratch.h"
 #include "shared/sprite_frame_state.h"
 typedef struct S_81961A04_3 {
     u8 pad_00[0x38];
@@ -31,11 +35,6 @@ typedef struct S_81961A04_3 {
     u8 pad_4E[0x6];
     s16 unk_54;
 } S_81961A04_3;
-typedef struct {
-    u16 x;
-    u16 y;
-    u16 z;
-} Vec3s;
 typedef struct {
     u8 pad0[0x30];
     s16 x;
@@ -84,32 +83,30 @@ typedef struct Quad {
     u8 pad_00[0x10];
     QuadVertex v[4];
 } Quad;
-/* ABI view of the sprite source fields read by the semitransparent quad callback. */
-typedef struct Texture {
-    u8 pad_00[0x4];
-    u16 tpage;
-    u8 pad_06[0x2];
-    u8 u, v, w, h;
-} Texture;
 /* UNION: build_shaded_textured_quad stores a packet word whole and then rewrites its halfword and bytes in
- * place in the same packet. */
+ * place in the same packet. project_height_grid_object_quad sets the
+ * tag length before preserving it in the full ordering-table link. */
 typedef union {
     s32 w;
-    u16 h[2];
-    u8 b[4];
+    struct { u16 uv; u16 attr; } h;
+    struct { u8 texel_u; u8 texel_v; } b;
+    GpuLinkTag link;
 } Word;
-typedef struct {
-    Word f0;
-    Word f4;
-    Word f8;
-    Word fC;
-    Word f10;
-    Word f14;
-    Word f18;
-    Word f1C;
-    Word f20;
-    Word f24;
-} Record;
+
+/* Four textured corners alternate packed XY and UV words. The upper
+ * halves of the first two UV words carry the palette and texture page. */
+typedef struct TerrainQuadPacket {
+    Word tag;
+    SpriteColor color;
+    ScratchPair xy0;
+    Word uv0;
+    ScratchPair xy1;
+    Word uv1;
+    ScratchPair xy2;
+    Word uv2;
+    ScratchPair xy3;
+    Word uv3;
+} TerrainQuadPacket;
 /* ABI view of the origin and indexed quad inputs for shaded quad construction. */
 typedef struct {
     u16 index0;
@@ -177,30 +174,6 @@ typedef struct S_81960530_0 {
         struct { u8 pad[0x2]; u16 v; } at02u;
     } unk_160;   /* overlapping accesses */
 } S_81960530_0;
-typedef struct S_81960530_4 {
-    u16 unk_00;
-    u16 unk_02;
-    u16 unk_04;
-    u16 unk_06;
-    u8 pad_08[0x8];
-    u16 unk_10;
-    u8 pad_12[0x4];
-    u8 unk_16;
-    s8 unk_17;
-} S_81960530_4;
-typedef struct S_81960530_5 {
-    u32 unk_00;
-} S_81960530_5;
-typedef struct S_81960530_6 {
-    s16 unk_00;
-    s16 unk_02;
-    s16 unk_04;
-} S_81960530_6;
-typedef struct S_81960530_7 {
-    s16 unk_00;
-    s16 unk_02;
-    s16 unk_04;
-} S_81960530_7;
 typedef struct S_8195FD40_0 {
     u8 pad_00[0x20];
     u32 *ordering_table;
@@ -312,9 +285,8 @@ void *create_brightening_fading_effect(ObjectPosition *source, ActorRecord *sour
 void update_shaking_tile_mesh(SettlingTileMeshBody *state, ObjectPosition *motion);
 void *create_settling_tile_object(s16 world_x, s16 world_y, s16 world_z, s16 coord_60);
 void animate_tile_heights_and_transition(DungeonState *state, ObjectPosition *origin);
-void project_height_grid_object_quad(TexturedCommand *tile_command, ObjectPosition *origin, struct SpriteFrameState *object, s16 tile_x, s16 tile_y);
-struct TexturedCommand;
-s32 draw_seven_by_seven_tile_grid(struct TexturedCommand *tile_data, ObjectPosition *draw_arg_1, struct SpriteFrameState *draw_arg_2);
+void project_height_grid_object_quad(SpritePartTexture *tile_command, ObjectPosition *origin, struct SpriteFrameState *object, s16 tile_x, s16 tile_y);
+s32 draw_seven_by_seven_tile_grid(SpritePartTexture *tile_data, ObjectPosition *draw_arg_1, struct SpriteFrameState *draw_arg_2);
 void create_animated_tile_grid(s16 x, s16 y, s16 z);
 struct BallisticTileFragmentBody;
 void advance_ballistic_fading_effect(struct BallisticTileFragmentBody *state, ObjectPosition *motion, SpriteFrameState *effect);
@@ -345,7 +317,6 @@ extern u8 bright_effect_center_column[9];
 extern u8 bright_effect_center_row[9];
 struct ObjectPosition;
 s32 draw_linked_lit_meshes(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-s32 resolve_record_orientation_or_fallback(void *, void *, void *, s32);
 struct MATRIX *CompMatrix(void *, void *, void *);
 void PushMatrix();
 #include "sdk/libgte_matrix.h"

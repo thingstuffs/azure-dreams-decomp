@@ -33,7 +33,7 @@ void begin_player_push(ActorRecord *action, ObjectPosition *context, SpriteFrame
     state = move_state;
     action->action_id = 0x18;
     action->action_phase = 0;
-    action->unk_8C.word = 0;
+    action->unk_8C.handler = 0;
 
     if ((s16)state != -2) {
         direction_offset = ((actor->facing >> 8) & 0xE);

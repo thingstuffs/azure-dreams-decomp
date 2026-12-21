@@ -184,7 +184,7 @@ void cast_mandara_spin_spell(ActorRecord *effect, ObjectPosition *motion, Sprite
         actor->target_tile_x = 0;
         spend_actor_mp(actor, 0x800);
         actor_to_reset = actor;
-        effect->unk_8C.address = update_mandara_behavior;
+        effect->unk_8C.handler = update_mandara_behavior;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor_to_reset);
         if (actor->pending_turn_updates == 0) {

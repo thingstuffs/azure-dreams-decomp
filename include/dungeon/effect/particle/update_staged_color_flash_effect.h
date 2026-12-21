@@ -1,5 +1,6 @@
 #ifndef DUNGEON_OVL_1864800_H
 #define DUNGEON_OVL_1864800_H
+#include "engine/scene.h"
 #include "dungeon/effect/sprite/fading_entries.h"
 #include "shared/vector.h"
 #include "shared/vec3s.h"
@@ -21,6 +22,7 @@
 
 /* Owner and staged fade counters for particles spawned by a fading projectile. */
 typedef struct FadingProjectileEffectBody {
+    /* PAD: Bytes 0x04-0x47, 0x4E-0x4F keep the body layout. No use after node clearing in source or traces. */
     FadingProjectileSpellBody *owner;
     u8 pad_04[0x44];
     u16 timer;
@@ -56,8 +58,6 @@ typedef struct VerticalSpriteProjection {
 } VerticalSpriteProjection;
 
 extern s32 get_spell_range(s16 entry_index);
-typedef Vec3s Vec3;
-extern void *resolve_record_orientation_or_fallback(void *, void *, Vec3 *, s32);
 void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosition *motion, SpriteFrameState *source_render);
 void update_staged_color_flash_effect(s32 effect_or_count);
 s32 draw_layered_vertical_sprite_chain(StagedColorFlashBody *first_node);

@@ -269,7 +269,7 @@ void dispatch_dragon_actions(ActorRecord *controller, ObjectPosition *context, S
         if (entity->frameTable == dragon_alt_direction_frames) {
             controller->action_id = 0xD;
             controller->action_phase = 1;
-            controller->unk_8C.word = 0;
+            controller->unk_8C.handler = 0;
             actor_state->flags1C &= ~0x40000;
             return;
         }
@@ -494,7 +494,7 @@ void advance_stored_entity_path(ActorRecord *body, ObjectPosition *position, Spr
         control_flags &= ~8;
         body->action_state_flags = control_flags;
     }
-    body->unk_8C.word = 0;
+    body->unk_8C.handler = 0;
     state->flags1C |= 0x40000000;
     if (g_dungeon_status.flags & 0x80) {
         body->action_timer = 0;
@@ -774,7 +774,7 @@ s32 try_dragon_attack(ActorRecord *action_state, ObjectPosition *motion_param, S
     if ((try_claim_dungeon_action_slot(actor) << 16) == 0) {
         action_state->action_id = 0x11;
         action_state->action_phase = 0;
-        action_state->unk_8C.run = 0;
+        action_state->unk_8C.handler = 0;
         actor->accuracy = 0x7C;
         actor->attack_bonus = 0;
         sprite_arg->frameTable = dragon_direction_frames;
@@ -794,7 +794,7 @@ void begin_dragon_attack(ActorRecord *action_state, ObjectPosition *action_conte
         apply_camera_offset_and_select_target(NODE_HEADER(actor), action_context, 8, 0x300);
         if ((try_claim_dungeon_action_slot(actor) << 0x10) == 0) {
             action_state->action_id = 0x11;
-            action_state->unk_8C.run = 0;
+            action_state->unk_8C.handler = 0;
             action_state->action_phase = 0;
             sprite->frameTable = dragon_direction_frames;
             select_sprite_entry(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)

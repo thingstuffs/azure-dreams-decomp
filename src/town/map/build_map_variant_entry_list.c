@@ -58,7 +58,7 @@ void build_map_variant_entry_list(void) {
         do {
             TownMapVariantRecord *record = (TownMapVariantRecord *)(state[6] * sizeof(*record) + records);
 
-            town_map_entry_list[count++] = D_800D1A0C[record->entry_kind][i];
+            town_map_entry_list[count++] = town_map_entry_pairs_by_kind[record->entry_kind][i];
             i++;
         } while (i < 2);
         break;

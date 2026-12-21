@@ -97,7 +97,7 @@ void move_toward_view_reference(struct TownObjectRecord *actor, void *context, s
 void update_entity_until_countdown_ends(struct TownObjectRecord *state, struct MovingCollider *update_ctx, struct ObjectPosition *position, s32 finish_ctx);
 
 void advance_item_menu_object_animation(struct ItemMenuTransition *object);
-u8 *clear_bytes(u8 *buffer, s32 length);
+u8 *clear_bytes(void *data, s32 length);
 void install_slot_record_with_extra_data(s32 entry_index, void *source);
 void format_and_display_entity_stats(struct ActorRecord *stats, ItemMenuPart **panels);
 void initialize_storage_cursor(struct StorageOwner *object);
@@ -129,17 +129,17 @@ void update_active_entry_and_notify_handlers(struct ItemMenuInputObject *state, 
 
 void *format_compared_stat_pairs(void *text, ActorRecord *stats);
 
-u8 *build_shop_goods_entries(u8 *entries);
+DungeonItemEntry *build_shop_goods_entries(DungeonItemEntry *entries);
 
 struct TownShopHandle;
 extern struct TownShopHandle *shop_scene_registration_handle;
 
-extern u8 shop_scene_entry_bytes[];
+extern DungeonItemEntry shop_scene_entry_bytes[];
 
 struct TownShopHandle *open_shop_with_goods_entries(void);
 
-extern u16 D_00000DA6[];
-extern u16 D_00000F12[];
+extern u16 shop_entry_107_guard_flag[];
+extern u16 shop_entry_278_guard_flag[];
 extern s32 D_80018810;
 extern u8 town_monster_capacity_building_ids[];
 extern s8 home_rank_storage_capacities[];

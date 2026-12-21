@@ -53,7 +53,7 @@ void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *con
             flag_mask_hi = (s32)0xFFFB0000;
             actor->action_id = 0xDU;
             actor->action_phase = 1;
-            actor->unk_8C.word = 0;
+            actor->unk_8C.handler = 0;
             entity->flags1C &= flag_mask_hi | 0xFFFF;
             return;
         }

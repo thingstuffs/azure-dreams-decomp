@@ -13,7 +13,7 @@ typedef struct card_dev_event_table {
 } card_dev_event_table;
 
 extern card_dev_event_table card_devkit_software_event_callbacks;
-extern card_dev_event_table D_80400068;
+extern card_dev_event_table card_devkit_hardware_event_callbacks;
 #include "frontend/card/service.h"
 #include "frontend/card.h"
 

@@ -22,8 +22,8 @@ void update_actor_motion_and_brightness(ActorRecord *body, ObjectPosition *motio
         entity_ref->movement_queue_state = entity_ref->movement_queue_state & 0x7f;
         return;
     }
-    if (entity_ref->unk_8C.run != NULL) {
-        entity_ref->unk_8C.run(entity_ref, motion, sprite, entity_ref);
+    if (entity_ref->unk_8C.handler != NULL) {
+        entity_ref->unk_8C.handler(entity_ref, motion, sprite, entity_ref);
     }
     actor_brightness_callbacks[entity_ref->action_id](entity_ref, motion, sprite, entity_ref);
     if (!(sprite->flags & 0x8000)) {

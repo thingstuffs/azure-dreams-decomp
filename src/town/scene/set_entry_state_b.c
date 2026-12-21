@@ -4,5 +4,5 @@
 #include "town/scene.h"
 
 void set_selected_entry_state_2(void) {
-    ((TownEntryStatus *)town_scene_root->event_data)[town_scene_root->entry_index].state = 2;
+    town_scene_root->event_data[town_scene_root->entry_index].state = 2;
 }

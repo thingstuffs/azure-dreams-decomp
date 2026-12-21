@@ -39,8 +39,6 @@ extern u8 D_801762C8[];
 extern s8 dungeon_pulunpa_collar_jack_attack_message[9];
 extern u8 dungeon_pulunpa_collar_took_over_tail_message[9];
 void D_80170AE0(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
-extern u8 D_80176338[];
-extern u8 D_80176340[];
 void pulunpa_action_resume_address(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 void pulunpa_variant_action_address(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 

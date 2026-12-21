@@ -493,7 +493,7 @@ void advance_block_path_slot_f(ActorRecord *motion, ObjectPosition *update_param
         }
     }
 
-    motion->unk_8C.word = 0;
+    motion->unk_8C.handler = 0;
     state->flags1C |= 0x40000000;
     if (g_dungeon_status.flags & 0x80) {
         motion->action_timer = 0;
@@ -1475,7 +1475,7 @@ void update_block_status_animation_slot_f(ActorRecord *action, ObjectPosition *c
                 cb9000_status_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor_in->facing + 0x100) >> 9) & 7],
                 0);
             if (sprite_in->flags & 0x8000) {
-                action->unk_8C.address = &dispatch_block_turn_actions_slot_f;
+                action->unk_8C.handler = dispatch_block_turn_actions_slot_f;
                 return;
             }
             g_dungeon_status.activity_counts.parts.pending_action_count++;
@@ -1488,7 +1488,7 @@ void update_block_status_animation_slot_f(ActorRecord *action, ObjectPosition *c
             cb9000_status_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor_in->facing + 0x100) >> 9) & 7],
             0);
         if (sprite_in->flags & 0x8000) {
-            action->unk_8C.address = &dispatch_block_turn_actions_slot_f;
+            action->unk_8C.handler = dispatch_block_turn_actions_slot_f;
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count++;
@@ -1502,7 +1502,7 @@ void update_block_status_animation_slot_f(ActorRecord *action, ObjectPosition *c
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
 
-        action->unk_8C.address = &dispatch_block_turn_actions_slot_f;
+        action->unk_8C.handler = dispatch_block_turn_actions_slot_f;
 
         return;
     }
@@ -1599,7 +1599,7 @@ void wait_block_mp_recovery_slot_f(ActorRecord *actor_in, ObjectPosition *positi
     }
 
     g_dungeon_status.activity_counts.parts.pending_action_count--;
-    actor_in->unk_8C.address = &dispatch_block_turn_actions_slot_f;
+    actor_in->unk_8C.handler = dispatch_block_turn_actions_slot_f;
 
     return;
     default:

@@ -3,7 +3,7 @@
 
 #include "shared/sprite_part_command.h"
 
-extern SpritePartCommand D_8006E24C[];
-extern SpritePartCommand D_8006E258[];
+extern SpritePartCommand random_motion_variant_1_sprite_commands[];
+extern SpritePartCommand random_motion_variant_2_sprite_commands[];
 
 #endif

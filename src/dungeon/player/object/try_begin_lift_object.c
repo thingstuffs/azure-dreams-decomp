@@ -71,7 +71,7 @@ s32 try_begin_lift_object(PlayerRecord *action, ObjectPosition *unused, SpriteFr
             }
             action->actor.action_id = 0x1B;
             action->actor.action_phase = 0;
-            action->actor.unk_8C.address = 0;
+            action->actor.unk_8C.handler = 0;
             position->frameTable = player_lift_frames;
             set_sprite_animation_frame(
                 position,

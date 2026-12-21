@@ -305,12 +305,15 @@ void render_shaded_map_tiles(void) {
                         polygon = map_data->cell_faces[tile_index];
                         for (;;) {
                             if (polygon->uv1_tpage != 0) {
+                                /* BYTES: Combining the plane and UV halves changes the load (P20-199a, P20-199b). */
                                 work_value = *(s32 *)&polygon->plane;
                                 packed_xy = (u16) scratch.ptr->min_x;
                                 /* BYTES: Copy the packed face words before their UV and flag fields are read. */
                                 *(s32 *)&scratch.ptr->face_normal = work_value;
                                 work_value = polygon->v0;
+                                /* BYTES: Combining the UV and flag halves changes the load (P20-200a, P20-200b). */
                                 work_bits = *(s32 *)&polygon->uv3;
+                                /* BYTES: Splitting the UV and traversal fields changes the store (P20-201a, P20-201b). */
                                 *(s32 *)&scratch.ptr->face_uv3 = work_bits;
                                 work_value = vertices[work_value].xy;
                                 work_bits = (u16)scratch.ptr->face_height;
@@ -337,6 +340,7 @@ void render_shaded_map_tiles(void) {
                                 packed_xy = (u16) scratch.ptr->min_x;
                                 work_bits = (u16)scratch.ptr->face_height;
                                 work_value = vertices[work_value].xy;
+                                /* BYTES: Separate X and Y stores change the vertex transfer (P20-202a, P20-202b). */
                                 *(s32 *)&scratch.ptr->face_vertex_x = work_value;
                                 work_value = polygon->v2;
                                 coord_offset = scratch.ptr->face_vertex_x;
@@ -358,6 +362,7 @@ void render_shaded_map_tiles(void) {
                                 scratch.ptr->v[1].xy = packed_xy;
                                 packed_xy = (u16) scratch.ptr->min_x;
                                 work_value = vertices[work_value].xy;
+                                /* BYTES: Separate X and Y stores change the vertex transfer (P20-203a, P20-203b). */
                                 *(s32 *)&scratch.ptr->face_vertex_x = work_value;
                                 work_value = scratch.ptr->face_vertex_x;
                                 half_y = ((volatile S_func_800AED64_4 *)(scratch.ptr))->face_vertex_y;
@@ -400,6 +405,7 @@ void render_shaded_map_tiles(void) {
                                     work_value = polygon->v6;
                                     packed_xy = (u16) scratch.ptr->min_x;
                                     work_value = vertices[work_value].xy;
+                                    /* BYTES: Separate X and Y stores change the vertex transfer (P20-204a, P20-204b). */
                                     *(s32 *)&scratch.ptr->face_vertex_x = work_value;
                                     work_value = scratch.ptr->face_vertex_x;
                                     half_y = ((volatile S_func_800AED64_4 *)(scratch.ptr))->face_vertex_y;
@@ -543,7 +549,8 @@ void render_shaded_map_tiles(void) {
                                 }
                                 break;
                             }
-                            if (((u8 *)&polygon->flags)[0] != one || ((s8 *)&polygon->flags)[1] >= 0) {
+                            /* BYTES: A halfword test changes the signed flag check (P20-206a, P20-206b). */
+                            if ((u8)polygon->flags != one || ((s8 *)&polygon->flags)[1] >= 0) {
                                 polygon++;
                                 continue;
                             }

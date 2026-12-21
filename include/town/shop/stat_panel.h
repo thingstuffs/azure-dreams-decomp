@@ -20,7 +20,6 @@ void LoadImage(void *, s32);
 /* D_800D1790: declared >8B so a plain value load also uses %hi/%lo. */
 extern char *shop_mode_one_status_labels[2];
 extern s32 status_name_line_prefix_text[3];
-extern u8 D_8008933C[];
 extern char *func_8004E5A0(s32 value, u16 width, char *dst);
 #include "town/data.h"
 extern u8 hp_mp_stat_line_separator[8];

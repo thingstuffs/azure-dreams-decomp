@@ -107,7 +107,6 @@ void run_action_with_flag_fallback(struct TownPlayerRecord *value, ObjectPositio
 
 extern u8 *D_800D00F0[2];
 extern u8 *D_800D00F8[2];
-extern s16 D_800D0454[];
 
 extern s32 town_item_menu_bag_full_message;
 

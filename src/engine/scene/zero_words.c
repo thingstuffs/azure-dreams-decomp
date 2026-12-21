@@ -64,7 +64,8 @@ ObjectNodeHeader *allocate_flagged_object_node(s32 flags)
         }
 
         if (flags & 0x157) {
-            buffer = (u8 *)buffer - 0x18;
+            u8 *position_end = buffer;
+            buffer = position_end - 0x18;
             node->position = buffer;
         }
 

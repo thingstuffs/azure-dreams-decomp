@@ -8,6 +8,7 @@
 
 #include "shared/sprite_source.h"
 #include "engine/node/registration.h"
+#include "dungeon/data.h"
 
 /* Create the positioned sprite that advances the controller's counter. */
 ObjectNodeHeader *allocate_effect_at_coordinates(struct OrbitBurstSpell *owner, ObjectPosition *source_coords) {
@@ -25,7 +26,7 @@ ObjectNodeHeader *allocate_effect_at_coordinates(struct OrbitBurstSpell *owner, 
         sprite->color.c.b = 0x80;
         sprite->color.c.g = 0x80;
         sprite->color.c.r = 0x80;
-        select_record_entry_and_value(sprite, &D_800DE8E8, 0);
+        select_record_entry_and_value(sprite, &orbit_burst_effect_sprite_entries, 0);
         sprite->scale_y = 0x1000;
         sprite->scale_x = 0x1000;
         register_node(object, project_sprite_chain);

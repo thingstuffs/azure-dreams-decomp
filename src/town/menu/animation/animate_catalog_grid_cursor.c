@@ -25,28 +25,28 @@ void animate_catalog_grid_cursor(CatalogDisplay *object)
         slot_index = slot_base + 33;
         entry_id = (object->page_index << 4) + row_offset + column;
         if (is_catalog_entry_available((u8)entry_id) != 0) {
-            object->parts.table->entries[slot_index]->handler = catalog_number_marker;
+            object->parts->entries[slot_index]->handler = catalog_number_marker;
             slot_index = slot_base + 34;
-            object->parts.table->entries[slot_index]->handler = catalog_normal_digits[(entry_id + 1) / 10];
+            object->parts->entries[slot_index]->handler = catalog_normal_digits[(entry_id + 1) / 10];
             slot_index = slot_base + 35;
-            object->parts.table->entries[slot_index]->handler = catalog_normal_digits[(entry_id + 1) % 10];
+            object->parts->entries[slot_index]->handler = catalog_normal_digits[(entry_id + 1) % 10];
         }
         break;
     case CATALOG_CURSOR_HIDE:
-        hidden_sprite = object->parts.table->cursor->position;
+        hidden_sprite = object->parts->cursor->position;
         hidden_sprite->scale_y = 0;
         hidden_sprite->scale_x = 0;
         return;
     case CATALOG_CURSOR_POSITION:
-        object->parts.table->cursor->position->x = catalog_cursor_rows[object->column_index];
-        object->parts.table->cursor->position->y = catalog_cursor_columns[object->row_index];
+        object->parts->cursor->position->x = catalog_cursor_rows[object->column_index];
+        object->parts->cursor->position->y = catalog_cursor_columns[object->row_index];
         break;
     default:
         return;
     }
-    object->parts.nodes[97]->vector->position.offset_x = object->parts.table->cursor->position->x;
-    object->parts.nodes[97]->vector->position.offset_y = object->parts.table->cursor->position->y;
-    source_sprite = object->parts.table->cursor->position;
+    object->parts->cursor->vector->position.offset_x = object->parts->cursor->position->x;
+    object->parts->cursor->vector->position.offset_y = object->parts->cursor->position->y;
+    source_sprite = object->parts->cursor->position;
     source_sprite->scale_y = 0x800;
     source_sprite->scale_x = 0x800;
 

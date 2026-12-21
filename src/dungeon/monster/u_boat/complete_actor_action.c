@@ -18,7 +18,7 @@ void complete_actor_action(ActorRecord *actor, ObjectPosition *unused_1, SpriteF
     if (!(g_dungeon_status.flags & 0x2000) &&
         (try_claim_dungeon_action_slot(entity) << 16) == 0 &&
         (try_claim_dungeon_action_slot(entity) << 16) == 0) {
-        actor->unk_8C.run = 0;
+        actor->unk_8C.handler = 0;
         actor->action_id = 0x17;
         actor->action_phase = 0;
         actor->action_timer = 0;

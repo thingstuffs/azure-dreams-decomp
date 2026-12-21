@@ -1,7 +1,9 @@
+#include "shared/sprite_part_command.h"
 #include "modules/dungeon_ovl_197e800.h"
 #include "dungeon/effect/shaded_quad_scratch.h"
 #include "dungeon/level.h"
 #include "dungeon/level/generation_cell.h"
+#include "engine/graphics/lit_mesh.h"
 #include "dungeon/effect/screen/menu.h"
 #include "shared/scratchpad.h"
 #include "engine/graphics/sprite_scratch.h"
@@ -179,7 +181,7 @@ void update_brightening_fading_effect(BrighteningFadeBody *effect, ObjectPositio
     ObjectPosition *base_position;
     SpriteFrameState *source_state;
 
-    terrain_effect_update_count = (*(u16 *)&terrain_effect_update_count) + 1;
+    terrain_effect_update_count = terrain_effect_update_count + 1;
     phase = effect->phase;
     phase_value = (u16)effect->phase;
 
@@ -187,11 +189,11 @@ void update_brightening_fading_effect(BrighteningFadeBody *effect, ObjectPositio
         source_state = effect->source_node->sprite;
         if (effect->initialized == 0) {
             if (resolve_record_orientation_or_fallback(source_state->source, source_state,
-                              &effect->offset_x, 0) != 0) {
+                              &effect->attachment, 0) != 0) {
                 effect->initialized = 1;
             } else if (source_state->flags & 0x8000) {
                 effect->initialized = 1;
-                effect->offset_z = -0x40;
+                effect->attachment.vz = -0x40;
             }
             if (effect->initialized == 0) {
                 return;
@@ -200,11 +202,11 @@ void update_brightening_fading_effect(BrighteningFadeBody *effect, ObjectPositio
 
         base_position = effect->source_node->position;
         position->x.w.i =
-            base_position->x.w.i + effect->offset_x;
+            base_position->x.w.i + effect->attachment.vx;
         position->y.w.i =
-            base_position->y.w.i + effect->offset_y;
+            base_position->y.w.i + effect->attachment.vy;
         position->z.w.i =
-            base_position->z.w.i + (u16)effect->offset_z;
+            base_position->z.w.i + (u16)effect->attachment.vz;
         if (allocate_nine_position_objects(position) != 0) {
             register_node(NODE_HEADER(effect), project_sprite_chain);
             effect->phase = (u16)((u16)effect->phase + 1);
@@ -281,7 +283,7 @@ void update_shaking_tile_mesh(SettlingTileMeshBody *state, ObjectPosition *motio
     s16 next_ticks;
     u16 counter;
 
-    counter = (*(u16 *)&terrain_effect_update_count);
+    counter = terrain_effect_update_count;
     phase_or_height = state->phase;
     terrain_effect_update_count = counter + 1;
     if (phase_or_height == 0) {
@@ -484,14 +486,14 @@ static __inline__ void set_v_width(HeightGridQuadScratch *scratch, s32 v, s32 wi
 }
 
 /* Project a textured object quad onto the height grid and add it to the ordering table. */
-void project_height_grid_object_quad(TexturedCommand *tile_command, ObjectPosition *origin, SpriteFrameState *object, s16 tile_x, s16 tile_y)
+void project_height_grid_object_quad(SpritePartTexture *tile_command, ObjectPosition *origin, SpriteFrameState *object, s16 tile_x, s16 tile_y)
 {
     GpuContext **render_state = &g_game_work.draw_buffer;
     HeightGridQuadScratch *scratch = (HeightGridQuadScratch *)0x1F800000;
     u8 *height_grid = ((u8 *)terrain_effect_height_grid);
     GpuContext *render_ctx;
-    POLY_FT4 *packet;
-    TexturedCommand *texture;
+    TerrainQuadPacket *packet;
+    SpritePartTexture *texture;
     S_8195F43C_2 *height_row;
     S_8195F43C_3 *next_height_row;
     u32 depth;
@@ -551,13 +553,13 @@ void project_height_grid_object_quad(TexturedCommand *tile_command, ObjectPositi
     SetRotMatrix(&scratch->composed_matrix);
 
     texture = object->source;
-    left = texture->x;
+    left = texture->offset_x;
     scratch->vertices[2].vx = left;
     scratch->vertices[0].vx = left;
     right = left + texture->width;
     scratch->vertices[3].vx = right;
     scratch->vertices[1].vx = right;
-    top = texture->y;
+    top = texture->offset_y;
     scratch->vertices[1].vy = top;
     scratch->vertices[0].vy = top;
     bottom = top + texture->height;
@@ -566,29 +568,29 @@ void project_height_grid_object_quad(TexturedCommand *tile_command, ObjectPositi
 
     depth = RotAverage4(&scratch->vertices[0], &scratch->vertices[1],
                           &scratch->vertices[2], &scratch->vertices[3],
-                          (s32 *)&packet->x0, (s32 *)&packet->x1,
-                          (s32 *)&packet->x2, (s32 *)&packet->x3,
+                          &packet->xy0.word, &packet->xy1.word,
+                          &packet->xy2.word, &packet->xy3.word,
                           &scratch->depth_cue, &scratch->gte_flag);
     scratch->sort_depth = depth;
 
     if (depth < 0x1E0U) {
         visible_0 = 0;
-        if ((u16)(packet->x0 + 0x20) < 0x181U) {
-            visible_0 = (u16)(packet->y0 + 0x20) < 0x121U;
+        if ((u16)(packet->xy0.parts.x + 0x20) < 0x181U) {
+            visible_0 = (u16)(packet->xy0.parts.y + 0x20) < 0x121U;
         }
         visible_1 = 0;
-        if ((u16)(packet->x1 + 0x20) < 0x181U) {
-            visible_1 = (u16)(packet->y1 + 0x20) < 0x121U;
+        if ((u16)(packet->xy1.parts.x + 0x20) < 0x181U) {
+            visible_1 = (u16)(packet->xy1.parts.y + 0x20) < 0x121U;
         }
         visible_01 = visible_0 | visible_1;
         visible_2 = 0;
-        if ((u16)(packet->x2 + 0x20) < 0x181U) {
-            visible_2 = (u16)(packet->y2 + 0x20) < 0x121U;
+        if ((u16)(packet->xy2.parts.x + 0x20) < 0x181U) {
+            visible_2 = (u16)(packet->xy2.parts.y + 0x20) < 0x121U;
         }
         visible_012 = visible_01 | visible_2;
         visible_3 = 0;
-        if ((u16)(packet->x3 + 0x20) < 0x181U) {
-            visible_3 = (u16)(packet->y3 + 0x20) < 0x121U;
+        if ((u16)(packet->xy3.parts.x + 0x20) < 0x181U) {
+            visible_3 = (u16)(packet->xy3.parts.y + 0x20) < 0x121U;
         }
 
         if ((visible_012 | visible_3) != 0) {
@@ -597,12 +599,12 @@ void project_height_grid_object_quad(TexturedCommand *tile_command, ObjectPositi
             scratch->texture_v = texture->v0;
             scratch->texture_height = texture->height;
 
-            packet->clut = object->clut + texture->clut;
+            packet->uv0.h.attr = object->clut + texture->clut;
             page_offset = object->tpage_abr;
             if (page_offset != 0) {
-                packet->tpage = page_offset + (texture->tpage & 0xFF9F);
+                packet->uv1.h.attr = page_offset + (texture->tpage & 0xFF9F);
             } else {
-                packet->tpage = texture->tpage;
+                packet->uv1.h.attr = texture->tpage;
             }
 
             {
@@ -656,52 +658,51 @@ void project_height_grid_object_quad(TexturedCommand *tile_command, ObjectPositi
                 VFIELD(scratch, s32, 0x14) = v_end;
                 packed_u = (u16)scratch->texture_u;
                 scratch->texture_height = v_end << 8;
-                (*(u16 *)&packet->u0) = uv_row + packed_u;
+                packet->uv0.h.uv = uv_row + packed_u;
             }
-            (*(u16 *)&packet->u1) = (u16)scratch->texture_v + (u16)scratch->texture_width;
-            (*(u16 *)&packet->u2) = (u16)scratch->texture_height + (u16)scratch->texture_u;
-            (*(u16 *)&packet->u3) = (u16)scratch->texture_height + (u16)scratch->texture_width;
+            packet->uv1.h.uv = (u16)scratch->texture_v + (u16)scratch->texture_width;
+            packet->uv2.h.uv = (u16)scratch->texture_height + (u16)scratch->texture_u;
+            packet->uv3.h.uv = (u16)scratch->texture_height + (u16)scratch->texture_width;
 
             if (scratch->composed_matrix.m[0][0] >= 0x1800) {
-                edge_uv = packet->u3;
+                edge_uv = packet->uv3.b.texel_u;
                 {
                     s32 edge_uv_prev;
 
                     edge_uv_prev = edge_uv + 0xFF;
-                    packet->u3 = edge_uv_prev;
+                    packet->uv3.b.texel_u = edge_uv_prev;
                 }
-                packet->u1 = edge_uv;
+                packet->uv1.b.texel_u = edge_uv;
             }
             if (scratch->composed_matrix.m[1][1] >= 0x1800) {
-                edge_uv = packet->v3;
+                edge_uv = packet->uv3.b.texel_v;
                 {
                     s32 edge_uv_prev;
 
                     edge_uv_prev = edge_uv + 0xFF;
-                    packet->v3 = edge_uv_prev;
+                    packet->uv3.b.texel_v = edge_uv_prev;
                 }
-                packet->v2 = edge_uv;
+                packet->uv2.b.texel_v = edge_uv;
             }
-            if (packet->x0 > packet->x3) {
-                packet->u1--;
-                packet->u3--;
+            if ((s16)packet->xy0.parts.x > (s16)packet->xy3.parts.x) {
+                packet->uv1.b.texel_u--;
+                packet->uv3.b.texel_u--;
             }
-            if (packet->y0 > packet->y3) {
-                packet->v2--;
-                packet->v3--;
+            if ((s16)packet->xy0.parts.y > (s16)packet->xy3.parts.y) {
+                packet->uv2.b.texel_v--;
+                packet->uv3.b.texel_v--;
             }
 
-            /* BYTES: Copy the complete color word before setting the primitive command. */
-            *(u32 *)&packet->r0 = object->color.word;
-            ((GpuLinkTag *)&packet->tag)->len = 9;
-            packet->code = 0x2C;
+            packet->color.word = object->color.word;
+            packet->tag.link.len = 9;
+            packet->color.c.code = 0x2C;
             if (object->flags & 4) {
-                packet->code = 0x2E;
+                packet->color.c.code = 0x2E;
             }
 
             address_mask = 0x00FFFFFF;
             tag_mask = 0xFF000000;
-            packet->tag = (packet->tag & tag_mask) |
+            packet->tag.w = (packet->tag.w & tag_mask) |
                 (scratch->ordering_table[scratch->sort_depth] & address_mask);
             scratch->ordering_table[scratch->sort_depth] =
                 (scratch->ordering_table[scratch->sort_depth] & tag_mask) |
@@ -715,7 +716,7 @@ void project_height_grid_object_quad(TexturedCommand *tile_command, ObjectPositi
 }
 
 /* Sets tile bounds and dispatches tiles for a seven-by-seven grid. */
-s32 draw_seven_by_seven_tile_grid(TexturedCommand *tile_data, ObjectPosition *draw_arg_1, SpriteFrameState *draw_arg_2) {
+s32 draw_seven_by_seven_tile_grid(SpritePartTexture *tile_data, ObjectPosition *draw_arg_1, SpriteFrameState *draw_arg_2) {
     s32 column;
     s32 row;
     s32 tile_y;
@@ -760,9 +761,7 @@ void create_animated_tile_grid(s16 x, s16 y, s16 z) {
     s16 column_index;
     s16 next_row;
     s16 next_column;
-    s32 column_shifted;
-    s8 *grid;
-    s8 *row;
+    u16 *row;
     void *init_object;
     void *callback;
     SpriteFrameState *render_state;
@@ -771,13 +770,11 @@ void create_animated_tile_grid(s16 x, s16 y, s16 z) {
     S_8195FB34_3 *object_data;
 
     row_index = 0;
-    grid = ((s8 *)terrain_effect_height_grid);
     do {
         column_index = 0;
-        row = (s8 *)(((s32) (row_index << 0x10) >> 0xC) + (unsigned long)grid);
+        row = terrain_effect_height_grid[row_index];
         do {
-            column_shifted = column_index << 0x10;
-            *(s16 *)((column_shifted >> 0xF) + (unsigned long)row) = 0;
+            row[column_index] = 0;
             next_column = column_index + 1;
             column_index = next_column;
         } while (next_column < 8);
@@ -856,7 +853,7 @@ void draw_depth_biased_textured_quad(s32 unused, ObjectPosition *position, Sprit
     u32 depth;
     u8 u_left;
     u8 v_top;
-    POLY_FT4 *packet;
+    TerrainQuadPacket *packet;
     SpritePartTexture *texture;
 
     (void)unused;
@@ -891,54 +888,54 @@ void draw_depth_biased_textured_quad(s32 unused, ObjectPosition *position, Sprit
     scratch->vertices[0].z = 0;
     depth = RotAverage4(&scratch->vertices[0].xy, &scratch->vertices[1].xy,
                           &scratch->vertices[2].xy, &scratch->vertices[3].xy,
-                          (s32 *)&packet->x0, (s32 *)&packet->x1,
-                          (s32 *)&packet->x2, (s32 *)&packet->x3,
+                          &packet->xy0.word, &packet->xy1.word,
+                          &packet->xy2.word, &packet->xy3.word,
                           &scratch->depth_cue, &scratch->gte_flag) - depth_bias;
     scratch->unk_C0 = depth;
 
     if (depth < 0x1E0U) {
         corner0_visible = 0;
-        if ((u16)(packet->x0 + 0x20) < 0x181U) {
-            corner0_visible = (u16)(packet->y0 + 0x20) < 0x121U;
+        if ((u16)(packet->xy0.parts.x + 0x20) < 0x181U) {
+            corner0_visible = (u16)(packet->xy0.parts.y + 0x20) < 0x121U;
         }
         corner1_visible = 0;
-        if ((u16)(packet->x1 + 0x20) < 0x181U) {
-            corner1_visible = (u16)(packet->y1 + 0x20) < 0x121U;
+        if ((u16)(packet->xy1.parts.x + 0x20) < 0x181U) {
+            corner1_visible = (u16)(packet->xy1.parts.y + 0x20) < 0x121U;
         }
         corner2_visible = 0;
         first_two_visible = corner0_visible | corner1_visible;
-        if ((u16)(packet->x2 + 0x20) < 0x181U) {
-            corner2_visible = (u16)(packet->y2 + 0x20) < 0x121U;
+        if ((u16)(packet->xy2.parts.x + 0x20) < 0x181U) {
+            corner2_visible = (u16)(packet->xy2.parts.y + 0x20) < 0x121U;
         }
         corner3_visible = 0;
         first_three_visible = first_two_visible | corner2_visible;
-        if ((u16)(packet->x3 + 0x20) < 0x181U) {
-            corner3_visible = (u16)(packet->y3 + 0x20) < 0x121U;
+        if ((u16)(packet->xy3.parts.x + 0x20) < 0x181U) {
+            corner3_visible = (u16)(packet->xy3.parts.y + 0x20) < 0x121U;
         }
 
         if ((first_three_visible | corner3_visible) != 0) {
             u_left = texture->u0;
-            packet->u2 = u_left;
-            packet->u0 = u_left;
+            packet->uv2.b.texel_u = u_left;
+            packet->uv0.b.texel_u = u_left;
             u_right = texture->u0 + texture->width;
-            packet->u3 = u_right;
-            packet->u1 = u_right;
+            packet->uv3.b.texel_u = u_right;
+            packet->uv1.b.texel_u = u_right;
             v_top = texture->v0;
-            packet->v1 = v_top;
-            packet->v0 = v_top;
+            packet->uv1.b.texel_v = v_top;
+            packet->uv0.b.texel_v = v_top;
             v_bottom = texture->v0 + texture->height;
-            packet->v3 = v_bottom;
-            packet->v2 = v_bottom;
-            packet->tpage = texture->tpage;
+            packet->uv3.b.texel_v = v_bottom;
+            packet->uv2.b.texel_v = v_bottom;
+            packet->uv1.h.attr = texture->tpage;
             /* The color and command are written together before setting the packet type. */
-            *(s32 *)&packet->r0 = sprite->color.word;
-            ((GpuLinkTag *)&packet->tag)->len = 9;
-            packet->code = 0x2C;
+            packet->color.word = sprite->color.word;
+            packet->tag.link.len = 9;
+            packet->color.c.code = 0x2C;
             if (sprite->flags & 4) {
-                packet->code = 0x2E;
+                packet->color.c.code = 0x2E;
             }
             packet_addr = (unsigned long)packet & 0xFFFFFF;
-            packet->tag = (packet->tag & 0xFF000000) |
+            packet->tag.w = (packet->tag.w & 0xFF000000) |
                 (scratch->ordering_table[scratch->unk_C0] & 0xFFFFFF);
             /* BYTES: Direct table indexing changes the draw routine. Keep the byte displacement. */
             ot_entry = (u32 *)((scratch->unk_C0 * 4) +
@@ -1144,15 +1141,15 @@ void restore_saved_map_tile_region(void)
    /* Select a cell surface at the given position using plane height and containment tests. */
 void *select_containing_cell_surface(s32 world_x, s32 world_y, s16 min_height) {
     S_81960530_0 *scratch;
-    S_81960530_4 *polygon;
+    LitMeshFace *polygon;
     u8 *vertices;
-    u8 *planes;
-    S_81960530_4 *best_polygon;
+    SVECTOR *planes;
+    LitMeshFace *best_polygon;
     DungeonGenerationCell *map_entry;
-    S_81960530_5 *vertex;
-    S_81960530_7 *plane_vertex;
+    PackedQuadVertex *vertex;
+    SVECTOR *plane_vertex;
     MapGrid *map_data;
-    S_81960530_6 *plane;
+    SVECTOR *plane;
     s16 cell_index;
     s32 height;
     u16 cell_x;
@@ -1175,44 +1172,44 @@ void *select_containing_cell_surface(s32 world_x, s32 world_y, s16 min_height) {
     best_polygon = 0;
     if (map_entry->kind != 0) {
         scratch->query.face_offset = -(u16)map_entry->value;
-        best_polygon = (S_81960530_4 *)map_data->cell_faces[map_entry->kind];
+        best_polygon = map_data->cell_faces[map_entry->kind];
         polygon = best_polygon;
-        if (((S_81960530_6 *)(planes + best_polygon->unk_10 * 8))->unk_04 < -0x7FF) {
+        if (planes[best_polygon->normal_index].vz < -0x7FF) {
             do {
-                if ((polygon->unk_17 & 1) == 0) {
+                if ((polygon->flags & 1) == 0) {
                     cell_x = scratch->query.query_x;
                     cell_y = scratch->query.query_y;
 
-                    vertex = (S_81960530_5 *)((unsigned long)polygon->unk_00 * 8 + (unsigned long)vertices);
-                    scratch->unk_154.at00.v = vertex->unk_00;
+                    vertex = (PackedQuadVertex *)((unsigned long)polygon->vertex_indices[0] * sizeof(*vertex) + (unsigned long)vertices);
+                    scratch->unk_154.at00.v = vertex->xy;
                     scratch->unk_154.at00u.v = scratch->unk_154.at00p.v - cell_x;
                     scratch->unk_154.at02.v = scratch->unk_154.at02u.v - cell_y;
 
-                    vertex = (S_81960530_5 *)((unsigned long)polygon->unk_02 * 8 + (unsigned long)vertices);
-                    scratch->unk_158.at00.v = vertex->unk_00;
+                    vertex = (PackedQuadVertex *)((unsigned long)polygon->vertex_indices[1] * sizeof(*vertex) + (unsigned long)vertices);
+                    scratch->unk_158.at00.v = vertex->xy;
                     scratch->unk_158.at00u.v = scratch->unk_158.at00p.v - cell_x;
                     scratch->unk_158.at02.v = scratch->unk_158.at02u.v - cell_y;
 
-                    vertex = (S_81960530_5 *)((unsigned long)polygon->unk_06 * 8 + (unsigned long)vertices);
-                    scratch->unk_15C.at00.v = vertex->unk_00;
+                    vertex = (PackedQuadVertex *)((unsigned long)polygon->vertex_indices[3] * sizeof(*vertex) + (unsigned long)vertices);
+                    scratch->unk_15C.at00.v = vertex->xy;
                     scratch->unk_15C.at00u.v = scratch->unk_15C.at00p.v - cell_x;
                     scratch->unk_15C.at02.v = scratch->unk_15C.at02u.v - cell_y;
 
-                    vertex = (S_81960530_5 *)((unsigned long)polygon->unk_04 * 8 + (unsigned long)vertices);
-                    scratch->unk_160.at00.v = vertex->unk_00;
+                    vertex = (PackedQuadVertex *)((unsigned long)polygon->vertex_indices[2] * sizeof(*vertex) + (unsigned long)vertices);
+                    scratch->unk_160.at00.v = vertex->xy;
                     scratch->unk_160.at00u.v = scratch->unk_160.at00p.v - cell_x;
                     scratch->unk_160.at02.v = scratch->unk_160.at02u.v - cell_y;
 
                     if (is_point_in_quad(scratch) != 0) {
-                        plane = (S_81960530_6 *)((unsigned long)polygon->unk_10 * 8 + (unsigned long)planes);
-                        plane_vertex = (S_81960530_7 *)((unsigned long)polygon->unk_00 * 8
+                        plane = (SVECTOR *)((unsigned long)polygon->normal_index * sizeof(*plane) + (unsigned long)planes);
+                        plane_vertex = (SVECTOR *)((unsigned long)polygon->vertex_indices[0] * sizeof(*plane_vertex)
                             + (unsigned long)vertices);
-                        height = (plane->unk_00 * (plane_vertex->unk_00
+                        height = (plane->vx * (plane_vertex->vx
                             - (s16)scratch->query.query_x) +
-                                  plane->unk_02 * (plane_vertex->unk_02
+                                  plane->vy * (plane_vertex->vy
                                       - (s16)scratch->query.query_y) +
-                                  plane->unk_04 * plane_vertex->unk_04) /
-                                plane->unk_04;
+                                  plane->vz * plane_vertex->vz) /
+                                plane->vz;
                         scratch->query.candidate_height = height;
                         height += scratch->query.face_offset;
                         scratch->query.candidate_height = height;
@@ -1224,17 +1221,17 @@ void *select_containing_cell_surface(s32 world_x, s32 world_y, s16 min_height) {
                     }
                 }
 
-                if ((polygon->unk_16 & 0xF) == 1) {
-                    if (polygon->unk_17 < 0) {
+                if ((polygon->kind & 0xF) == 1) {
+                    if (polygon->flags < 0) {
                         break;
                     }
-                    if ((polygon->unk_16 & 0xF0) != 0) {
-                        polygon = (S_81960530_4 *)((u8 *)polygon + (((polygon->unk_16 >> 4) * 3) * 8 + 0x18));
+                    if ((polygon->kind & 0xF0) != 0) {
+                        polygon += (polygon->kind >> 4) + 1;
                         continue;
                     }
                 }
                 polygon++;
-            } while (((S_81960530_6 *)(planes + polygon->unk_10 * 8))->unk_04 < -0x7FF);
+            } while (planes[polygon->normal_index].vz < -0x7FF);
         }
     }
 
@@ -1320,8 +1317,7 @@ static __inline__ u16 translate_x(s32 x, u16 offset) { x -= 0xA0; return offset 
 /* Builds and submits a shaded textured quad at the requested screen position. */
 void build_shaded_textured_quad(s32 y_offset, Input *origin, Input *quad_data, s32 draw_depth) {
     GpuContext *root = g_game_work.draw_buffer;
-    Record *record;
-    Record *quad_packet;
+    TerrainQuadPacket *record;
     Input *quad_input = quad_data;
     GameWork *globals;
     TableEntry *vertex_table;
@@ -1357,14 +1353,13 @@ void build_shaded_textured_quad(s32 y_offset, Input *origin, Input *quad_data, s
         scratch->vertices[1].xy = vertex_table[quad_input->index1].value;
         scratch->vertices[2].xy = vertex_table[quad_input->index2].value;
         scratch->vertices[3].xy = vertex_table[quad_input->index3].value;
-        record->fC.w = quad_input->value8;
-        record->f14.w = quad_input->valueC;
-        record->f1C.h[0] = quad_input->value12;
+        record->uv0.w = quad_input->value8;
+        record->uv1.w = quad_input->valueC;
+        record->uv2.h.uv = quad_input->value12;
         neutral_color = 0x808080;
         corner_uv = quad_input->value14;
-        quad_packet = record;
-        record->f4.w = neutral_color;
-        record->f24.h[0] = corner_uv;
+        record->color.word = neutral_color;
+        record->uv3.h.uv = corner_uv;
         SetPolyFT4(record);
     } else {
         scratch->vertices[1].xy = 0x40;
@@ -1373,56 +1368,56 @@ void build_shaded_textured_quad(s32 y_offset, Input *origin, Input *quad_data, s
         scratch->vertices[3].xy = 0x400040;
         texture_config = (TextureConfig *)bright_effect_palette_work;
         texture_word = texture_config->word4;
-        record->f14.h[1] = texture_word;
+        record->uv1.h.attr = texture_word;
         texture_word = texture_config->word6;
-        record->fC.h[1] = texture_word;
-        record->f1C.b[0] = texture_config->byte8;
-        record->fC.b[0] = record->f1C.b[0];
-        record->f24.b[0] = texture_config->byte8 + texture_config->byteA;
-        record->f14.b[0] = record->f24.b[0];
-        record->f14.b[1] = texture_config->byte9;
-        record->fC.b[1] = record->f14.b[1];
-        record->f24.b[1] = texture_config->byte9 + texture_config->byteB;
-        record->f1C.b[1] = record->f24.b[1];
+        record->uv0.h.attr = texture_word;
+        record->uv2.b.texel_u = texture_config->byte8;
+        record->uv0.b.texel_u = record->uv2.b.texel_u;
+        record->uv3.b.texel_u = texture_config->byte8 + texture_config->byteA;
+        record->uv1.b.texel_u = record->uv3.b.texel_u;
+        record->uv1.b.texel_v = texture_config->byte9;
+        record->uv0.b.texel_v = record->uv1.b.texel_v;
+        record->uv3.b.texel_v = texture_config->byte9 + texture_config->byteB;
+        record->uv2.b.texel_v = record->uv3.b.texel_v;
         shade = ((u8)brightening_effect_fade_tick << 7) / 240;
-        *&record->f4.b[0] = shade;
-        *&record->f4.b[2] = shade;
-        *&record->f4.b[1] = shade;
+        record->color.c.r = shade;
+        record->color.c.b = shade;
+        record->color.c.g = shade;
         SetPolyFT4(record);
     }
     RotTransPers4(&scratch->vertices[0],
                   &scratch->vertices[1],
                   &scratch->vertices[2],
                   &scratch->vertices[3],
-                  &record->f8.h[0], &record->f10.h[0],
-                  &record->f18.h[0], &record->f20.h[0],
+                  &record->xy0.parts.x, &record->xy1.parts.x,
+                  &record->xy2.parts.x, &record->xy3.parts.x,
                   &scratch->depth_cue, &scratch->gte_flag);
 
-    record->f8.h[0] = translate_x(record->f8.h[0], origin->index0);
-    record->f18.h[0] = translate_x(record->f18.h[0], origin->index0);
-    record->f10.h[0] = translate_x(record->f10.h[0], origin->index0);
-    record->f20.h[0] = translate_x(record->f20.h[0], origin->index0);
+    record->xy0.parts.x = translate_x(record->xy0.parts.x, origin->index0);
+    record->xy2.parts.x = translate_x(record->xy2.parts.x, origin->index0);
+    record->xy1.parts.x = translate_x(record->xy1.parts.x, origin->index0);
+    record->xy3.parts.x = translate_x(record->xy3.parts.x, origin->index0);
     {
         s32 coord_y;
-        coord_y = record->f8.h[1] - 0x78;
+        coord_y = record->xy0.parts.y - 0x78;
         coord_y += origin->index1 + saved_y_offset;
-        record->f8.h[1] = coord_y;
-        coord_y = record->f10.h[1];
+        record->xy0.parts.y = coord_y;
+        coord_y = record->xy1.parts.y;
         coord_y -= 0x78;
         coord_y += origin->index1 + saved_y_offset;
-        record->f10.h[1] = coord_y;
-        coord_y = record->f18.h[1];
+        record->xy1.parts.y = coord_y;
+        coord_y = record->xy2.parts.y;
         coord_y -= 0x78;
         coord_y += origin->index1 + saved_y_offset;
-        record->f18.h[1] = coord_y;
-        coord_y = record->f20.h[1];
+        record->xy2.parts.y = coord_y;
+        coord_y = record->xy3.parts.y;
         coord_y -= 0x78;
         coord_y += origin->index1 + saved_y_offset;
-        record->f20.h[1] = coord_y;
+        record->xy3.parts.y = coord_y;
     }
     AddPrim(scratch->value, record);
     PopMatrix();
-    record = (Record *)((u8 *)record + 0x28);
+    record++;
     globals->draw_buffer->packetCursor = record;
 }
 
@@ -1559,9 +1554,9 @@ void update_rotating_fading_tile_quad(TerrainTileQuadBody *quad, ObjectPosition 
 s32 project_and_queue_semitransparent_quad(Quad *quad, ObjectPosition *unused, SpriteFrameState *sprite)
 {
     PackedShadedQuadScratch *scratch;
-    POLY_FT4 *packet;
-    Texture *texture;
-    POLY_FT4 *draw_packet;
+    TerrainQuadPacket *packet;
+    SpritePartTexture *texture;
+    TerrainQuadPacket *draw_packet;
     ObjectNodeHeader *link;
     u32 depth;
     GpuContext **slot;
@@ -1590,19 +1585,19 @@ s32 project_and_queue_semitransparent_quad(Quad *quad, ObjectPosition *unused, S
         z3 = quad->v[3].z;
         scratch->vertices[3].z = z3;
         depth = RotTransPers4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3],
-                              &packet->x0, &packet->x1, &packet->x2, &packet->x3,
+                              &packet->xy0.word, &packet->xy1.word, &packet->xy2.word, &packet->xy3.word,
                               &scratch->depth_cue, &scratch->gte_flag) - 8;
         scratch->ot_index = depth;
         if (depth < 480) {
-            packet->u0 = packet->u2 = texture->u;
-            packet->u1 = packet->u3 = texture->u + texture->w;
-            packet->v0 = packet->v1 = texture->v;
-            packet->v2 = packet->v3 = texture->v + texture->h;
-            packet->tpage = texture->tpage;
-            *(u32 *)&packet->r0 = sprite->color.word;
+            packet->uv0.b.texel_u = packet->uv2.b.texel_u = texture->u0;
+            packet->uv1.b.texel_u = packet->uv3.b.texel_u = texture->u0 + texture->width;
+            packet->uv0.b.texel_v = packet->uv1.b.texel_v = texture->v0;
+            packet->uv2.b.texel_v = packet->uv3.b.texel_v = texture->v0 + texture->height;
+            packet->uv1.h.attr = texture->tpage;
+            packet->color.word = sprite->color.word;
             SetPolyFT4(packet);
             draw_packet = packet;
-            packet->code |= 2;
+            packet->color.c.code |= 2;
             packet++;
             AddPrim(scratch->ordering_table + scratch->ot_index, draw_packet);
         }
@@ -1781,8 +1776,8 @@ void create_terrain_tile_quad(s16 tile_x, s32 tile_y, ObjectPosition *origin) {
  * the state update. */
 void interpolate_target_and_finish_transition(State *state, Target *target, SpriteFrameState *color)
 {
-    Vec3s position_offset;
-    Vec3s position;
+    SVECTOR position_offset;
+    SVECTOR position;
     s32 distance;
     s32 current_coord;
     s16 smoothed_coord;
@@ -1796,18 +1791,18 @@ void interpolate_target_and_finish_transition(State *state, Target *target, Spri
     {
         s32 transform_offset;
 
-        position.x = ((u16)view_reference_entity.x.w.i);
-        position.y = ((u16)view_reference_entity.y.w.i);
-        position.z = dungeon_actor_ring_anchor->ground_height - 0x50;
+        position.vx = ((u16)view_reference_entity.x.w.i);
+        position.vy = ((u16)view_reference_entity.y.w.i);
+        position.vz = dungeon_actor_ring_anchor->ground_height - 0x50;
         transform_offset = ((g_game_work.view.camera_rotation.parts.viewAngle + dungeon_actor_ring_anchor->facing + 0x100) >> 7) & 0x1C;
         resolve_record_orientation_or_fallback(((S_func_819615E4_3 *)((s32)transform_offset + (unsigned long)actor_direction_sprites))->unk_00, ((&reference_tile_object)),
                       &position_offset, 0);
-        position.x += position_offset.x;
-        state->x = position.x;
-        position.y += position_offset.y;
-        state->y = position.y;
-        position.z += position_offset.z;
-        state->z = position.z;
+        position.vx += position_offset.vx;
+        state->x = position.vx;
+        position.vy += position_offset.vy;
+        state->y = position.vy;
+        position.vz += position_offset.vz;
+        state->z = position.vz;
         state->state++;
     }
     case 1:

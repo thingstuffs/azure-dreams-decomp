@@ -35,7 +35,7 @@ void update_minigame_image_animation(MinigameImageAnimationObject *anim)
 
     rect.y = 0x1D0;
     if ((anim->timer >> 1) & 1) {
-        u32 *image = D_80024660;
+        u32 *image = minigame_palette_backup_second_half_alias;
 
         rect.x = 0x40;
         LoadImage(&rect, image);

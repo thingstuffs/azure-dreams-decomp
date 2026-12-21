@@ -55,7 +55,7 @@ s32 try_dreamin_attack(ActorRecord *state, ObjectPosition *action_id, SpriteFram
     }
 
     state->action_phase = 0;
-    state->unk_8C.word = 0;
+    state->unk_8C.handler = 0;
     if (state->action_state_flags & 0x8000) {
         state->action_id = 0x17;
         actor->accuracy = 0x10;

@@ -14,6 +14,7 @@ typedef struct DirectionalTargetSpell {
 
 /* Allocated by the directional effect and used by its grid draw and age callbacks. */
 typedef struct RadialGridEffectBody {
+    /* PAD: The 62 padding bytes preserve body offsets. Source and traces show no use after the node clear. */
     DirectionalTargetSpell *owner;
     s16 center_x;
     s16 center_y;
@@ -57,7 +58,7 @@ s32 draw_linked_sprite_effect_quads(SpriteEffect *);
 typedef struct AnimatedTargetParticle {
     DirectionalTargetSpell *owner;
     u8 pad_04[0x48];
-    s16 unk_4C;
+    s16 initial_state;
 } AnimatedTargetParticle;
 
 void mark_owner_while_sprite_animates(AnimatedTargetParticle *effect, ObjectPosition *unused, SpriteFrameState *sprite);

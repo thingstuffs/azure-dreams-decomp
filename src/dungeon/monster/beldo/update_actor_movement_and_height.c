@@ -135,7 +135,7 @@ void update_actor_movement_and_height(ActorRecord *body, ObjectPosition *positio
         actor->flags1C &= 0xFFFBFFFF;
     }
 
-    if ((*(s16 *)((u8 *)body + (0xB8))) == 1) {
+    if (body->tail.scratch.beldo.script_index == 1) {
         target_height = position->velocity_z.w.i;
         height = position->z.w.i;
         height_fixed = (u16)position->z.w.i;
@@ -160,7 +160,7 @@ void update_actor_movement_and_height(ActorRecord *body, ObjectPosition *positio
         }
     }
 
-    if ((*(s16 *)((u8 *)body + (0xB8))) == 2 && position->z.w.i >= -0x3EF) {
+    if (body->tail.scratch.beldo.script_index == 2 && position->z.w.i >= -0x3EF) {
         position->z.w.i = position->z.w.i - 4;
     }
 

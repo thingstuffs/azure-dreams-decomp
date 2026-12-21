@@ -25,6 +25,7 @@
  * callback. The constructor stores the linked actor at +4 and seeds a
  * four-tick brightening phase; the callback then fades over sixteen ticks. */
 typedef struct PulsingEffectWork {
+    /* PAD: Bytes 0x00-0x03, 0x08-0x63 keep the body layout. No use after node clearing in source or traces. */
     u8 pad_00[4];
     void *target;
     u8 pad_08[0x5C];

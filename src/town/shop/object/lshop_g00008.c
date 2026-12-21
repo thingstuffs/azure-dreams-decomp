@@ -54,6 +54,7 @@ void clear_shop_object_and_link(DungeonItemEntry *object_ref)
 void release_lshop_entry(s32 slotIndex) {
     TownStateRecord *objectTableBase;
     void **objectSlot;
+    s32 *item_word;
     DungeonItemEntry *object;
 
     objectTableBase = town_scene_root->town_state;
@@ -63,7 +64,8 @@ void release_lshop_entry(s32 slotIndex) {
     if (object->kind == 0x13) {
         clear_shop_object_and_link(object);
     }
-    *(s32 *)*objectSlot = 0;
+    item_word = *objectSlot;
+    *item_word = 0;
     *objectSlot = SHOP_ITEM_SLOT_EMPTY;
 }
 

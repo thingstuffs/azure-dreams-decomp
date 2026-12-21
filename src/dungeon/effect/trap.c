@@ -1955,7 +1955,7 @@ void advance_monster_den_sequence(ClampEntryAndCreateEffectNodeBody *den_event) 
                                     }
                                 }
                                 monster->action_id = 0x16;
-                                monster->unk_8C.word = 0;
+                                monster->unk_8C.handler = 0;
                                 monster->flags1C &= 0xF7FBFFFF;
                                 monster->height_offset.parts.high -= 0x200;
                             }

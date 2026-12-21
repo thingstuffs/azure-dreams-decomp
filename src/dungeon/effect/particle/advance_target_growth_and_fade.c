@@ -271,7 +271,7 @@ void advance_target_growth_and_fade(GrowingTargetBurstBody *owner, ObjectPositio
         if (next_scale >= 0x1C00) {
             target->scale_x = 0xC00;
             target->scale_y = 0x1800;
-            owner->unk4A = 0;
+            owner->scale_reset_state = 0;
             target->color.word = 0x808080;
         }
         if ((s16)owner->timer <= 0) {

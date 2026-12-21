@@ -11,6 +11,9 @@ typedef struct AlternatingShadeBody {
     u16 intensity;
 } AlternatingShadeBody;
 
+struct ObjectPosition;
+struct SpriteFrameState;
+void alternate_effect_shade_and_decay(AlternatingShadeBody *effect_arg, struct ObjectPosition *unused, struct SpriteFrameState *color);
 void *create_alternating_shade_sprite(s16 x, s16 y, s16 z, s32 size);
 
 #endif

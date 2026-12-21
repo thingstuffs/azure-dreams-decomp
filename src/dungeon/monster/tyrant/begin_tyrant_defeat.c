@@ -27,7 +27,7 @@ void begin_tyrant_defeat(ActorRecord *work_in, ObjectPosition *part_a, SpriteFra
     actor->movement_queue_state = flags71 & 0x7F;
     part_b = part_b_in;
     if (!(g_dungeon_status.flags & 0x2000) && ((has_pending_dungeon_activity(actor) << 0x10) == 0)) {
-        work->unk_8C.word = 0;
+        work->unk_8C.handler = 0;
         work->action_id = 0x17;
         work->action_phase = 0;
         work->action_timer = 0;

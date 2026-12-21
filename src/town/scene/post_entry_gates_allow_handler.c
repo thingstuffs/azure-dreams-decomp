@@ -3,6 +3,7 @@
 #include "town/shop/state.h"
 #include "town/scene.h"
 #include "town/devkit/flag_test_imports.h"
+#include "town/data.h"
 
 
 extern u16 D_80700716;
@@ -10,7 +11,7 @@ extern u16 D_80700716;
 /* Post the entry's code when the gates allow it and return the handler's result; otherwise check slot 0 and return the id. */
 s32 post_entry_gates_allow_handler(s32 id) {
     if (test_linked_flag_80700c7c(D_80700716) == 0 && test_linked_flag_80700c7c(0x107) != 0 && func_80700928(id) != 0) {
-        func_80700BD8(D_80700724[id].code);
+        func_80700BD8(devkit_gated_entry_codes[id].code);
         func_80700C28(0x107);
         return func_80700A78();
     }

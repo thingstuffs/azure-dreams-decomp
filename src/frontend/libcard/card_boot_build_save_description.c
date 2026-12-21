@@ -37,7 +37,7 @@ void card_boot_build_save_description(CardSaveImage *save, s32 index) {
     strcat(append_target, selected_text);
 
     suffix_text_target = save->title_and_reserved;
-    strcat(suffix_text_target, D_800282A0);
+    strcat(suffix_text_target, card_save_description_fragment_3_alias);
     trailing_value = GAME_STATE->tower_entry_count;
     format_fullwidth_decimal(trailing_value, number_buffer);
     strcat(suffix_text_target, number_buffer);

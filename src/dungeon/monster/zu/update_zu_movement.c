@@ -392,7 +392,7 @@ void update_zu_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFrame
         if (sprite->frameTable == zu_frame_set_1) {
             actor->action_id = 0xD;
             actor->action_phase = 1;
-            actor->unk_8C.word = 0;
+            actor->unk_8C.handler = 0;
             stats->flags1C &= ~0x40000;
             return;
         }
@@ -606,7 +606,7 @@ void advance_zu_path(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         &body->action_state_flags);
     actor->flags1C |= 0x40000000;
     body->action_id = 0xF;
-    body->unk_8C.word = 0;
+    body->unk_8C.handler = 0;
 
     if (g_dungeon_status.flags & 0x80) {
         body->action_timer = 0;
@@ -1245,7 +1245,7 @@ void update_zu_windup_strike(ActorRecord *body, ObjectPosition *motion, SpriteFr
         set_record_integer_tile_center(motion, sprite->tile_x,
                       sprite->tile_y);
         spend_actor_mp(actor, 0x100);
-        body->unk_8C.address = update_zu_behavior;
+        body->unk_8C.handler = update_zu_behavior;
         g_dungeon_status.active_actor = 0;
         sprite->frameTable = zu_default_frames;
         direction_index_2 = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
@@ -1399,7 +1399,7 @@ void update_zu_spell_action(ActorRecord *owner_input, ObjectPosition *motion_inp
         primary_actor_record->unk_A4.halves.high--;
         advance_status_timers(object);
         object->pending_turn_updates--;
-        owner_input->unk_8C.address = update_zu_behavior;
+        owner_input->unk_8C.handler = update_zu_behavior;
         object->target_tile_y = 0;
         object->target_tile_x = 0;
         object->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
@@ -1449,7 +1449,7 @@ void update_zu_spell_action(ActorRecord *owner_input, ObjectPosition *motion_inp
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         actor_input->flags &= 0xF7FF;
-        owner_input->unk_8C.address = update_zu_behavior;
+        owner_input->unk_8C.handler = update_zu_behavior;
         advance_status_timers(object);
         if (object->pending_turn_updates > 0) {
             object->pending_turn_updates--;
@@ -1809,7 +1809,7 @@ void update_sleeping_zu(ActorRecord *controller, ObjectPosition *motion, SpriteF
             actor->flags1C = actor_flags;
             if (sprite->flags & 0x8000) {
                 actor->flags1C = actor_flags & ~0x200;
-                controller->unk_8C.address = update_zu_behavior;
+                controller->unk_8C.handler = update_zu_behavior;
             } else {
                 controller->action_timer = 3;
 
@@ -1882,7 +1882,7 @@ void update_sleeping_zu(ActorRecord *controller, ObjectPosition *motion, SpriteF
         actor->flags1C = actor_flags;
         if (sprite->flags & 0x8000) {
             actor->flags1C = actor_flags & ~0x200;
-            controller->unk_8C.address = update_zu_behavior;
+            controller->unk_8C.handler = update_zu_behavior;
         } else {
             controller->action_timer = 3;
 
@@ -1907,7 +1907,7 @@ void update_sleeping_zu(ActorRecord *controller, ObjectPosition *motion, SpriteF
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         actor->flags1C &= ~ACTOR_ASLEEP;
-        controller->unk_8C.address = update_zu_behavior;
+        controller->unk_8C.handler = update_zu_behavior;
     }
 }
 
@@ -2037,7 +2037,7 @@ void advance_zu_animation(ActorRecord *controller, ObjectPosition *context, Spri
         activity_counts = &g_dungeon_status;
         activity_counts->activity_counts.parts.pending_action_count--;
         entity->flags1C &= ~(ACTOR_MP_EMPTY | ACTOR_ASLEEP);
-        controller->unk_8C.address = update_zu_behavior;
+        controller->unk_8C.handler = update_zu_behavior;
         return;
     }
 
@@ -2215,7 +2215,7 @@ void begin_zu_action_with_message(ActorRecord *work, ObjectPosition *part_a, Spr
 
     actor->movement_queue_state = actor->movement_queue_state & 0x7F;
     if (!(g_dungeon_status.flags & 0x2000) && ((has_pending_dungeon_activity(actor) << 0x10) == 0)) {
-        work->unk_8C.word = 0;
+        work->unk_8C.handler = 0;
         work->action_id = 0x17;
         work->action_phase = 0;
         if (actor->flags1C & ACTOR_CONFUSED) {
@@ -2367,7 +2367,7 @@ void update_zu_timed_effect(ActorRecord *state_input, ObjectPosition *motion_inp
             advance_status_timers(actor_input);
             actor_input->pending_turn_updates = 0;
             actor_input->action_flags &= 0x7FFF;
-            state_input->unk_8C.address = update_zu_behavior;
+            state_input->unk_8C.handler = update_zu_behavior;
         }
         break;
     }

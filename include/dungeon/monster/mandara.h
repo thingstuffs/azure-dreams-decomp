@@ -48,6 +48,7 @@ void fade_out_timed_effect(MandaraWavyStripBody *effect, ObjectPosition *unused,
 
 /* Animation counters and the image buffer consumed by StoreImage. */
 typedef struct MandaraEntryEffectBody {
+    /* PAD: Bytes 0x00-0x95, 0x98-0x9D keep the body layout. No use after node clearing in source or traces. */
     u8 pad_00[0x96];
     u16 frame;
     u8 pad_98[0x6];

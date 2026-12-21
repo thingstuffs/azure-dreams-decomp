@@ -158,7 +158,7 @@ typedef struct S_8199AAD4_5 {
 /* Updates source-relative position, delays movement, and advances an arc toward the target. */
 void update_delayed_arc_effect(LinkedEffectControllerBody *self, ObjectPosition *coords)
 {
-    u16 delta[3];
+    SVECTOR delta;
     s32 target[3];
     s32 start_x;
     s32 start_y;
@@ -181,7 +181,7 @@ void update_delayed_arc_effect(LinkedEffectControllerBody *self, ObjectPosition 
     u32 position_z;
     u16 tail_z;
     u16 tail_z_2;
-    void *delta_out;
+    SVECTOR *delta_out;
     child_effects_alive_count[0]++;
 
     state = self->state.s;
@@ -189,7 +189,7 @@ void update_delayed_arc_effect(LinkedEffectControllerBody *self, ObjectPosition 
     case 0:
         sprite = self->owner_node->sprite;
         if ((sprite->flags & 0x8000) ||
-            resolve_record_orientation_or_fallback(sprite->source, sprite, delta, 0)) {
+            resolve_record_orientation_or_fallback(sprite->source, sprite, &delta, 0)) {
             position = self->owner_node->position;
             coords->x.w.i = position->x.w.i;
             coords->y.w.i = position->y.w.i;
@@ -197,10 +197,10 @@ void update_delayed_arc_effect(LinkedEffectControllerBody *self, ObjectPosition 
             coords->z.w.i = position_z;
 
             if (!(sprite->flags & 0x8000)) {
-                coords->x.w.i += delta[0];
-                coords->y.w.i += delta[1];
+                coords->x.w.i += delta.vx;
+                coords->y.w.i += delta.vy;
                 tail_z_2 = coords->z.w.i;
-                tail_z_2 += delta[2];
+                tail_z_2 += delta.vz;
                 coords->z.w.i = tail_z_2;
             } else {
                 tail_z = position_z - 0x20;
@@ -257,15 +257,15 @@ loop_top:
         target[2] = (self->ground_height - 0x50) << 16;
 
         entry_offset = (g_game_work.view.camera_rotation.parts.viewAngle + primary_actor_record->facing + 0x100) >> 7;
-        delta_out = delta;
+        delta_out = &delta;
         entry_base = actor_direction_sprites;
         entry_offset &= 0x1C;
         call_node = self->anchor;
         if (resolve_record_orientation_or_fallback(((S_8199AAD4_5 *)(entry_offset + (unsigned long)entry_base))->unk_00, call_node->sprite, delta_out,
             0)) {
-            target[0] += (s32)(s16)delta[0] << 16;
-            target[1] += (s32)(s16)delta[1] << 16;
-            target[2] += (s32)(s16)delta[2] << 16;
+            target[0] += (s32)delta.vx << 16;
+            target[1] += (s32)delta.vy << 16;
+            target[2] += (s32)delta.vz << 16;
         }
 
         coords->x.v +=

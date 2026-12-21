@@ -30,6 +30,7 @@ typedef struct DirectionalProjectileBody {
 
 /* Owner link, countdown, and fade phase shared by the trail and impact particles. */
 typedef struct SpriteFadeCountdownBody {
+    /* PAD: Bytes 0x04-0x47, 0x4A-0x4B, 0x4E-0x4F keep the body layout. No use after node clearing in source or traces. */
     DirectionalProjectileBody *owner;
     u8 pad_04[0x44];
     u16 delay_ticks;

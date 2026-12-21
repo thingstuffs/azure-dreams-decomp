@@ -128,7 +128,7 @@ void begin_manoeva_action_23(ActorRecord *action, ObjectPosition *unused, Sprite
 
         action->action_id = 0x17;
         action->action_phase = 0;
-        action->unk_8C.word = 0;
+        action->unk_8C.handler = 0;
         animation->frameTable = manoeva_action_23_direction_frames;
 
         direction = ((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7;

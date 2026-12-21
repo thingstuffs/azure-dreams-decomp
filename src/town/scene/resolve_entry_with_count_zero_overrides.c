@@ -4,10 +4,11 @@
 #include "modules/town_ovl_5ff1d0.h"
 #include "town/player.h"
 #include "town/scene.h"
+#include "town/data.h"
 
 
 void *resolve_entry_with_count_zero_overrides(TownObjectSet *context, s32 unused, s32 selection) {
-    void *result = apply_entry_position(monster_shop_count_zero_response_entries, &D_800188BC, context, selection);
+    void *result = apply_entry_position(monster_shop_count_zero_response_entries, &monster_shop_required_entry_flags, context, selection);
 
     if (resolve_entry_flag(monster_shop_count_zero_response_entries, context, selection) && selection == 0x26) {
         result = D_8001A41C;

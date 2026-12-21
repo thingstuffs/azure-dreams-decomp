@@ -4,11 +4,13 @@ struct SpriteFrameState;
 
 /* Function contracts owned by src/dungeon/effect/screen/ (decision 74; maintained by tools/headers). */
 #include "common.h"
+#include "sdk/libgte_matrix.h"
 #include "shared/gpu_packets.h"
 #include "shared/entity.h"
 
 /* State shared by the staged effect creator and fade callback. */
 typedef struct EffectObjectGroupsBody {
+    /* PAD: The 80 padding bytes preserve body offsets. Source and traces show no use after the node clear. */
     u8 pad_00[0xA];
     s16 stage;
     u8 pad_0C[0xC];
@@ -32,10 +34,7 @@ typedef struct ScreenTransitionEffectBody {
     u8 pad_00[0x8];
     struct ObjectNodeHeader *owner; /* the caster's node; the flash follows its sprite and position */
     u8 pad_0C[0x18];
-    u16 unk_24;
-    u16 unk_26;
-    s16 unk_28;
-    u8 pad_2A[0x2];
+    SVECTOR attachment_offset;
     s16 phase;
     s16 offset_ready;
     u8 pad_30[0x98];

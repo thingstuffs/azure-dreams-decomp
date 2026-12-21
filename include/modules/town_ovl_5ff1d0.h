@@ -7,8 +7,6 @@ s32 func_80017978(s32 value, s32 data);
 s32 func_80018604(void);
 s32 func_80017A54(s32 *table, s32 key, s32 index);
 s32 *func_80017B0C(s32 *table, s32 *state, s32 key, s32 index);
-extern s32 D_80018770;
-extern s32 D_800188BC;
 extern s32 D_8001A714;
 s32 test_and_set_mama_ret_first(void);
 void set_shared_buffer_pointer(void);

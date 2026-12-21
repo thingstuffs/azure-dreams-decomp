@@ -65,8 +65,8 @@ void play_timed_animation_sequence(CdCueSequenceBody *sequence)
             sequence->owner->finished = sequence->owner->finished + 1;
             for (entity_index = 0; entity_index < 0x10; entity_index++) {
                 entity = sequence->children[entity_index];
-                cleanup_flags = D_800814A0_loop | 0x8000;
-                D_800814A0_loop = cleanup_flags;
+                cleanup_flags = object_flag_block_loop_alias | 0x8000;
+                object_flag_block_loop_alias = cleanup_flags;
                 entity->flags |= 0x8000;
             }
 
@@ -74,7 +74,7 @@ void play_timed_animation_sequence(CdCueSequenceBody *sequence)
                 u16 *flags = &NODE_HEADER(sequence)->flags;
                 *flags |= NODE_REMOVE;
             }
-            D_800814A0_tail = cleanup_flags;
+            object_flag_block_tail_alias = cleanup_flags;
         }
         break;
     }

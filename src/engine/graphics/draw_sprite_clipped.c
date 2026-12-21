@@ -181,19 +181,25 @@ void draw_sprite_clipped(void *context, ObjectPosition *position, SpriteFrameSta
                     packet->clut = sprite->clut + entry->clut;
                 }
 
+                /* BYTES: Separate U and V stores change the clipped quad (P20-183b). */
                 *(u16 *)&packet->u0 = (u16)scratchpad->uv_v_start + (u16)scratchpad->uv_u_start;
+                /* BYTES: Separate U and V stores change the clipped quad (P20-184b). */
                 *(u16 *)&packet->u1 = (u16)scratchpad->uv_v_start + (u16)scratchpad->uv_u_extent;
                 visible_3 = sprite->tpage_abr;
                 if (visible_3 != 0) {
                     tpage = visible_3 + (entry->tpage & 0xFF9F);
                     packet->tpage = tpage;
+                    /* BYTES: Separate U and V stores change the clipped quad (P20-185b). */
                     *(u16 *)&packet->u2 = (u16)scratchpad->uv_v_extent + (u16)scratchpad->uv_u_start;
+                    /* BYTES: Separate U and V stores change the clipped quad (P20-186b). */
                     *(u16 *)&packet->u3 = (u16)scratchpad->uv_v_extent + (u16)scratchpad->uv_u_extent;
                     matrix_xx = (u16)scratchpad->matrix_50.m[0][0];
                 } else {
                     tpage = entry->tpage;
                     packet->tpage = tpage;
+                    /* BYTES: Separate U and V stores change the clipped quad (P20-187b). */
                     *(u16 *)&packet->u2 = (u16)scratchpad->uv_v_extent + (u16)scratchpad->uv_u_start;
+                    /* BYTES: Separate U and V stores change the clipped quad (P20-188b). */
                     *(u16 *)&packet->u3 = (u16)scratchpad->uv_v_extent + (u16)scratchpad->uv_u_extent;
                     matrix_xx = (u16)scratchpad->matrix_50.m[0][0];
                 }
@@ -232,6 +238,7 @@ void draw_sprite_clipped(void *context, ObjectPosition *position, SpriteFrameSta
                     }
                 }
                 visible_0 = 0xFF000000;
+                /* BYTES: Separate channel stores change the final color transfer (P20-189b). */
                 *(u32 *)&packet->r0 = sprite->color.word;
                 packet_addr = (u32)packet & addr_mask;
 

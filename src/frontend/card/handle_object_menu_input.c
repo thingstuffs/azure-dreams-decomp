@@ -17,7 +17,7 @@ void select_card_slot_message(CardSaveOperationBody *task)
 
     owner = NODE_HEADER(task);
     index = task->entry_index;
-    if (card_slot_header_cache[index].fields.marker != 0) {
+    if (card_slot_header_cache[index].marker != 0) {
         one = 1;
         task->countdown = one;
         dispatch_operation_mode_context(owner, &task->state);

@@ -112,7 +112,7 @@ void update_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, S
                 heading_raw = ((u16)actor->facing);
                 color = 0x00C00000;
                 particle_motion->phase = 0;
-                particle_motion->unk_48 = 0;
+                particle_motion->trail_parameter = 0;
                 particle_motion->rotation.vz = heading_raw;
                 sprite->scale_y = 0x1000;
                 sprite->scale_x = 0x1000;

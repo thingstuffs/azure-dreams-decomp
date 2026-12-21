@@ -57,7 +57,7 @@ void update_actor_animation_and_dungeon_behavior(ActorRecord *actor, ObjectPosit
         if (sprite->frameTable == kewne_uncached_slot_c_sleep_direction_frames) {
             actor->action_id = 0xD;
             actor->action_phase = 1;
-            actor->unk_8C.word = 0;
+            actor->unk_8C.handler = 0;
             entity->flags1C &= 0xFFFBFFFF;
             return;
         }

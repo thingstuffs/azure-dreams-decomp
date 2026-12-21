@@ -16,10 +16,10 @@ void refresh_catalog_secondary_detail(CatalogDisplay *town_obj)
     D_80126A0D[0] = catalog_scroll_offset;
 
     if (town_obj->previous_entry == 0x31) {
-        town_obj->parts.nodes[21]->handler = catalog_detail_fallback;
+        town_obj->parts->entries[21]->handler = catalog_detail_fallback;
     } else {
         u32 t = town_obj->previous_entry;
-        town_obj->parts.nodes[21]->handler = catalog_detail_pages[t >> 4];
+        town_obj->parts->entries[21]->handler = catalog_detail_pages[t >> 4];
     }
 
     D_80129780[0]->position->x =

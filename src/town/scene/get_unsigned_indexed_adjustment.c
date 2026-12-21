@@ -8,5 +8,5 @@
 
 /* Return the base value plus the unsigned-index table adjustment. */
 s32 get_unsigned_indexed_adjustment(void) {
-    return overlay_work_state.unk_00 + D_0000414C[D_00004154[scene_captured_flags]];
+    return overlay_work_state.unk_00 + scene_unsigned_adjustment_values[scene_unsigned_adjustment_indices[scene_captured_flags]];
 }

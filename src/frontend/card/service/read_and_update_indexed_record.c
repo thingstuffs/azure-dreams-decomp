@@ -17,7 +17,7 @@ s32 read_and_update_indexed_record(s32 index, CardDevSaveWork *save) {
         result = card_dev_verify_save_xor_checksum(save);
         if (result != 0) {
             result = write_byte(buffer, &card_slot_header_cache[index], 1, 4,
-                                   card_slot_header_cache[index].fields.marker);
+                                   card_slot_header_cache[index].marker);
         } else {
             puts_8007BF18(dev_card_invalid_data_message);
         }

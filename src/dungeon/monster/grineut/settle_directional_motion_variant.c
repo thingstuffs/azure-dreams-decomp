@@ -131,7 +131,7 @@ void settle_directional_motion_variant(ActorRecord *action, ObjectPosition *moti
         if (tracked_actor == (s32)NODE_HEADER(actor)) {
             g_dungeon_status.pending_display_owner = tracked_actor & 0x7FFFFFFF;
         }
-        action->unk_8C.address = &grineut_slot_f_action_callback;
+        action->unk_8C.handler = grineut_slot_f_action_callback;
 
         return;
     default:

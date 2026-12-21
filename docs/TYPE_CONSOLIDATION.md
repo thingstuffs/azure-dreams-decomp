@@ -106,6 +106,20 @@ system instead:
    a type, so the kind supplies it; a direct caller must already pass a compatible value.  Prove with
    `affected.py prove` and a full build as for any family.
 
+## Unused padding
+
+A pooled node has a fixed body area before its position and sprite records. A callback may use only a few
+fields in that area. Keep the gaps as padding when the object has its own kind and neither source nor
+recorded accesses show a reader or writer there. The allocator clears the whole node, so its clear alone
+does not establish a field. Check that the same observations include accesses to named fields. For a
+static object, check accesses to the object itself.
+
+Mark the definition with a `PAD:` comment and record the inclusive byte offsets and evidence in
+`ledger/pad_records.tsv`, keyed by record and defining file. Check casts, aliases and copies that might
+extend past a named member. A byte view, an accessed placeholder or a record that overlaps the node's
+position or sprite needs further work. Recheck the entry if a new access appears. The evidence establishes
+the layout but cannot recover the original declaration.
+
 ## Historical experiments
 
 The [pilot design](evidence/type_consolidation_pilot_design.md) and

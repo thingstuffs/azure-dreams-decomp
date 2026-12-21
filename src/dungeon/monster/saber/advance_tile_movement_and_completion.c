@@ -16,6 +16,7 @@
 #include "sdk/libgte.h"
 
 #include "dungeon/monster/saber.h"
+#include "dungeon/data.h"
 
 
 /* Advance movement toward a tile, update animation, and resolve completion. */
@@ -39,10 +40,10 @@ void advance_tile_movement_and_completion(ActorRecord *action, ObjectPosition *m
         if (!(map_entity->flags & 0x6000)) {
             break;
         }
-        map_entity->frameTable = D_80174E0C;
+        map_entity->frameTable = saber_hop_launch_frames;
         select_sprite_entry(
             map_entity,
-            D_80174E0C[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            saber_hop_launch_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
         action->action_state_flags |= 8;
         actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
@@ -92,10 +93,10 @@ void advance_tile_movement_and_completion(ActorRecord *action, ObjectPosition *m
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, map_entity->tile_x, map_entity->tile_y);
-            map_entity->frameTable = D_80174E14;
+            map_entity->frameTable = saber_hop_landing_frames;
             select_sprite_entry(
                 map_entity,
-                D_80174E14[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                saber_hop_landing_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                 0);
             action->action_phase++;
         }

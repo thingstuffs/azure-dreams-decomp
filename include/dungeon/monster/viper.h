@@ -10,11 +10,7 @@ struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 void D_8015EA68(struct ActorRecord *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-extern u8 D_80162A7C[];
 void D_80170A68(struct ActorRecord *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-extern u8 D_80174A74[];
-extern u8 D_80174A8C[8];
-extern u8 D_80174A94[8];
 
 void *spawn_viper_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 part_value);
 #endif

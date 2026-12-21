@@ -1,5 +1,6 @@
 #ifndef DUNGEON_OVL_18D0850_H
 #define DUNGEON_OVL_18D0850_H
+#include "engine/scene.h"
 #include "dungeon/level/tile_flags.h"
 #include "common.h"
 #include "shared/sprite_frame_state.h"
@@ -38,7 +39,7 @@ struct S_818B1484_1;
 struct S_818B1484_3;
 typedef struct ovl_18d0850_818B1664_WorkFrame {
     ObjectPosition target;
-    s16 distance[3];
+    SVECTOR distance;
 } ovl_18d0850_818B1664_WorkFrame;
 /* Body of the spell update_radial_effect_toward_target runs (the module entry): the spell effect header, then the
  * routine's own state. dispatch_effect_state_handler, installed on the same node, and the three ring drawers it calls
@@ -67,7 +68,6 @@ extern unsigned char resident_globals_page[];
 #include "sdk/libgte.h"
 #include "shared/scratchpad.h"
 extern u8 shaded_line_color_scale_table[];
-extern s32 resolve_record_orientation_or_fallback(void *, void *, s16 *, s32);
 void apply_random_actor_value_gain(ActorRecord *entity, s32 value_id, ActorRecord *record);
 void write_fixed_palette_pixels(s16 *unused0, s16 *unused1, SpriteFrameState *unused2);
 void advance_owner_effect_counter(OwnerCounterSpriteBody *effect, ObjectPosition *unused, SpriteFrameState *state);

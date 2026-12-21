@@ -100,7 +100,7 @@ void begin_actor_spell_action(ActorRecord *actor, ObjectPosition *position, Spri
 
         actor->action_id = 0x12;
         actor->action_phase = 0;
-        actor->unk_8C.address = 0;
+        actor->unk_8C.handler = 0;
         if (direction_table != 0) {
             (target->frameTable) = direction_table;
             select_sprite_entry(

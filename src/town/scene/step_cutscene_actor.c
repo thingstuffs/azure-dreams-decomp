@@ -30,7 +30,7 @@ void step_cutscene_actor(SnowballTargetBody *obj, ObjectPosition *motion, Sprite
     scratch_words = scratch.word;
     flag = 0;
     target = sequence->owner->position;
-    scratch = D_80526430;
+    scratch = scene_snowball_target_launch_animations;
     func_8003EA54(part);
     func_80245C10(motion);
     state = obj->mode;
@@ -60,9 +60,9 @@ void step_cutscene_actor(SnowballTargetBody *obj, ObjectPosition *motion, Sprite
             s32 next_state;
 
             if (func_80071494() & 1) {
-                flag = (s32)D_80289030;
+                flag = (s32)scene_snowball_target_finish_frames_a;
             } else {
-                flag = (s32)D_80289058;
+                flag = (s32)scene_snowball_target_finish_frames_b;
             }
             next_state = 0x100;
             obj->mode = (s16)next_state;
@@ -80,16 +80,16 @@ void step_cutscene_actor(SnowballTargetBody *obj, ObjectPosition *motion, Sprite
         }
         if (part->flags & 0x6000) {
             obj->timer = 0xA;
-            if (part->frame_entry == D_80288FF0) {
+            if (part->frame_entry == scene_snowball_target_terminal_hit_frames) {
                 part->color.word = 0xA0A0A0;
                 part->flags = (u16)(part->flags | 0xC);
                 obj->mode = 0x22;
                 break;
             }
             if (func_80071494() & 1) {
-                flag = (s32)D_80288F60;
+                flag = (s32)scene_snowball_target_rebound_frames_a;
             } else {
-                flag = (s32)D_80288F88;
+                flag = (s32)scene_snowball_target_rebound_frames_b;
             }
             obj->mode = (s16)((u16)obj->mode + 1);
         }

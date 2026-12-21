@@ -27,6 +27,7 @@ struct SpriteFrameState;
 /* Each of the two child nodes stores the origin's integer coordinates and
  * advances its animation on the eighth tick. */
 typedef struct EventToriChildBody {
+    /* PAD: Bytes 0x00-0x0B, 0x12-0x47 keep the body layout. No use after node clearing in source or traces. */
     u8 pad_00[0x0C];
     u16 origin_x, origin_y, origin_z;
     u8 pad_12[0x36];

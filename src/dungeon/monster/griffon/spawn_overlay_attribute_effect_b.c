@@ -15,11 +15,7 @@
 #include "engine/node/allocation.h"
 #include "dungeon/actor/status.h"
 #include "engine/node.h"
-
-
-
-
-extern u8 griffon_slot_c_action_callback;
+#include "dungeon/data.h"
 
 /*
  * Spawns a Griffon actor on its 0x112 node: sets its default frames, applies the side flags the
@@ -86,7 +82,7 @@ void *spawn_griffon_slot_c(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
         initialize_actor_sprite_and_animation(obj, part_a, part_b, spawn_flags);
         actor->action_id = 0xFF;
         actor->route_room = -1;
-        actor->unk_8C.address = &griffon_slot_c_action_callback;
+        actor->unk_8C.handler = griffon_slot_c_action_callback;
         try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }
     return work;

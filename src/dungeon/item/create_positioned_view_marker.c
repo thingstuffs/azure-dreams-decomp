@@ -329,7 +329,7 @@ void start_view_marker_transition(void) {
         MarkerTransitionBody *transition = NODE_BODY(effect);
 
         effect->update_callback = trigger_view_marker_rotation;
-        transition->unk_04 = 0x38;
+        transition->transition_parameter = 0x38;
         status = GAME_STATE;
         if (!(status->log.head.flags & 1)) {
             __builtin_memcpy(status->log_data, view_marker_transition_log_script, 10);

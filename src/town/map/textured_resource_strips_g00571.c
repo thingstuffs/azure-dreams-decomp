@@ -384,7 +384,7 @@ void *project_visible_textured_strips(MenuAnimationPhaseObject *origin, SpriteFr
                 S_800A41D8_2 *shade_view;
 
                 right_quad = prim_buffer + 0x28;
-                left_view = (S_800A41D8_2 *)prim_buffer;
+                left_view = prim_buffer;
                 left_view->unk_08 = draw_state->unk_F0.at00u.v;
                 left_view->unk_18 = draw_state->unk_F8.at00u.v;
                 left_view->unk_38 = draw_state->unk_F4.at00u.v;
@@ -419,7 +419,7 @@ void *project_visible_textured_strips(MenuAnimationPhaseObject *origin, SpriteFr
                 }
                 half_index = 0;
                 right_colors = prim_buffer + 0x28;
-                shade_view = (S_800A41D8_2 *)prim_buffer;
+                shade_view = prim_buffer;
                 shade_view->unk_06 = (s8) shade;
                 right_colors->b0 = (s8) shade;
                 shade_view->unk_05 = (s8) shade;
@@ -429,8 +429,8 @@ void *project_visible_textured_strips(MenuAnimationPhaseObject *origin, SpriteFr
                 texture_entry = draw_state->texture_table + ((((strip_index & 1) * 2) + ((s32) (texture_id
                     << 0x10) >> 0xE)) * 0xC);
                 do {
-                    POLY_FT4 *quad_view = (POLY_FT4 *)prim_buffer;
-                    S_800A41D8_2 *uv_view = (S_800A41D8_2 *)prim_buffer;
+                    POLY_FT4 *quad_view = prim_buffer;
+                    S_800A41D8_2 *uv_view = prim_buffer;
                     SetPolyFT4(prim_buffer);
                     quad_view->code =
                         (u8) (quad_view->code

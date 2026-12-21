@@ -170,12 +170,12 @@ void update_betting_game(BettingGame *game) {
         }
         if (((input->pressed_buttons & 0x1000) || ((input->buttons & 0x1000) && ((s16) game->timer <= 0)))
             && (game->bet <= 0x1869F) && ((u32) scene_value_total >= 0x3E8U)) {
-            D_80012BC8[1] = scene_value_total - 0x3E8;
+            scene_value_total_base_alias[1] = scene_value_total - 0x3E8;
             new_bet = game->bet + 0x3E8;
             game->bet = new_bet;
         } else if (((input->pressed_buttons & 0x4000) || ((input->buttons & 0x4000) && ((s16) game->timer <= 0)))
             && (game->bet >= 0x3E8)) {
-            D_80012BC8[1] = scene_value_total + 0x3E8;
+            scene_value_total_base_alias[1] = scene_value_total + 0x3E8;
             new_bet = game->bet - 0x3E8;
             game->bet = new_bet;
         }
@@ -237,7 +237,7 @@ void update_betting_game(BettingGame *game) {
     }
     case 4:
         if ((input->pressed_buttons & 0x20) && (game_data->phase == 2)) {
-            func_802445FC((s32)D_80290290);
+            func_802445FC((s32)betting_launch_sprite_animation);
             town_motion_state.velocity_y.v = 0x48000;
             town_motion_state.velocity_z.v = -0xC0000;
             game->frame = 0U;
@@ -254,11 +254,11 @@ void update_betting_game(BettingGame *game) {
         game->frame = (u16) (bounce_frame + 1);
         switch ((s16) bounce_frame) {
         case 0x0:
-            bounce_anim = (s32)D_80290298;
+            bounce_anim = (s32)betting_bounce_sprite_animation_a;
             func_802445FC(bounce_anim);
             break;
         case 0x5:
-            bounce_anim = (s32)D_802902A8;
+            bounce_anim = (s32)betting_bounce_sprite_animation_b;
             func_802445FC(bounce_anim);
             break;
         case 0x14:
@@ -271,14 +271,14 @@ void update_betting_game(BettingGame *game) {
         case 0x19:
         case 0x29:
         case 0x35:
-            bounce_anim = (s32)&D_80290298[0x10];
+            bounce_anim = (s32)&betting_bounce_sprite_animation_a[0x10];
             func_802445FC(bounce_anim);
             break;
         case 0x15:
         case 0x25:
         case 0x31:
         case 0x3E:
-            bounce_anim = (s32)&D_80290290[8];
+            bounce_anim = (s32)&betting_launch_sprite_animation[8];
             func_802445FC(bounce_anim);
             break;
         case 0x24:
@@ -319,11 +319,11 @@ bounce_done:
         case 0:
         case 11:
         case 19:
-            settle_anim = (s32)D_80290298;
+            settle_anim = (s32)betting_bounce_sprite_animation_a;
             func_802445FC(settle_anim);
             break;
         case 5:
-            settle_anim = (s32)D_802902A8;
+            settle_anim = (s32)betting_bounce_sprite_animation_b;
             func_802445FC(settle_anim);
             break;
         case 10:
@@ -455,7 +455,7 @@ settle_done:
             u32 *score = &scene_value_total;
             refund_units = (s16) game->bet_units;
             refunded_gold = *score + ((refund_units >= 2) ? 0x7D0 : 0x3E8);
-            D_80012BC8[1] = refunded_gold;
+            scene_value_total_base_alias[1] = refunded_gold;
         }
         refund_steps = game->bet_units - 2;
         game->bet_units = refund_steps;

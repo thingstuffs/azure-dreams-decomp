@@ -20,7 +20,7 @@ void run_saved_actor_action(ActorRecord *object_arg, ObjectPosition *unused, Spr
     ActorRecord *saved = actor;
     object->action_id = 0x39;
     object->action_phase = 0;
-    object->unk_8C.word = 0;
+    object->unk_8C.handler = 0;
     if (!(generate_random_value() & 3)) {
         saved->flags1C = (saved->flags1C & ~0x620);
     }

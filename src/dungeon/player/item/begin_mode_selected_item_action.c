@@ -7,7 +7,7 @@
 void begin_mode_selected_item_action(ActorRecord *actor, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite, ActorRecord *mode) {
     actor->action_id = 0x2C;
     actor->action_phase = 0;
-    actor->unk_8C.word = 0;
+    actor->unk_8C.handler = 0;
     if (mode == 0) {
         actor->action_id++;
     }

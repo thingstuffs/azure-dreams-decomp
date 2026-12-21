@@ -15,7 +15,7 @@ void begin_action_33_and_dispatch(ActorRecord *object_arg, ObjectPosition *unuse
 
     object->action_id = action;
     object->action_phase = 0;
-    object->unk_8C.word = 0;
+    object->unk_8C.handler = 0;
     saved_target = target;
 
     if ((GAME_STATE->log.head.flags & 2) || ((g_game_work.buttons & 0x20) && check_action_available_without_nearby_actor())) {

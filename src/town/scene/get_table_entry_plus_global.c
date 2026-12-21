@@ -11,9 +11,9 @@ s32 get_table_entry_plus_global(void) {
     s32 entryValue;
 
     func_80000754(1);
-    selectedIndex = D_00000F08;
-    entryValue = D_00000F4C[selectedIndex * 4];
+    selectedIndex = scene_table_query_selected_index;
+    entryValue = scene_table_query_entry_offsets[selectedIndex * 4];
     func_80000858(selectedIndex, 1);
     func_800006C4(1);
-    return entryValue + D_00001028[0];
+    return entryValue + scene_table_query_entry_base[0];
 }

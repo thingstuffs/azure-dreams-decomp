@@ -15,6 +15,7 @@
 #include "engine/graphics.h"
 #include "dungeon/item.h"
 #include "sdk/libgte.h"
+#include "dungeon/data.h"
 
 
 /* Updates hop movement and animation, then finalizes the action when its timer expires. */
@@ -42,7 +43,7 @@ void hop_actor_and_restore_scale(ActorRecord *action, ObjectPosition *motion, Sp
         if (!(sprite->flags & 0x6000)) {
             break;
         }
-        phase_anims = D_8015D574;
+        phase_anims = barong_slot_c_jump_takeoff_frames;
         sprite->frameTable = phase_anims;
         select_sprite_entry(sprite,
             phase_anims[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
@@ -97,7 +98,7 @@ void hop_actor_and_restore_scale(ActorRecord *action, ObjectPosition *motion, Sp
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-            phase_anims = D_8015D57C;
+            phase_anims = barong_slot_c_jump_landing_frames;
             sprite->frameTable = phase_anims;
             select_sprite_entry(sprite,
                 phase_anims[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
@@ -108,7 +109,7 @@ void hop_actor_and_restore_scale(ActorRecord *action, ObjectPosition *motion, Sp
         break;
     }
     case 3:
-        idle_anims = D_8015D554;
+        idle_anims = barong_slot_c_direction_frames;
         if (sprite->frameTable != idle_anims) {
             sprite->frameTable = idle_anims;
             select_sprite_entry(sprite,

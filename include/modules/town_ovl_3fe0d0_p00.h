@@ -13,27 +13,22 @@ typedef struct {
     SceneCallType2 callback;
     s32 unused;
 } CallbackEntry;
-/* ABI view of the record arm of the scene context pointer slot. */
+/* The scene context pointer slot: each step of the scene start chain stores the address of its data in the
+ * first word. */
 typedef struct {
     void *_0;
     s32 _4;
     s32 _8;
 } PointerRecord;
 typedef void (*TownCall)(s32, s32);
-typedef union { PointerRecord record; s32 *pointers[3]; s32 *pointer; } ScenePointerStorage;
-extern s32 D_80017720[3];
-extern ScenePointerStorage birth_step_data_slot;
+extern PointerRecord birth_step_data_slot;
 
 #include "town/data.h"
-extern s32 D_80017E66[3];
 
-extern s32 D_800177C8;
 extern s32 birth_rain_step_default_script;
 extern u8 D_80010000[];
-extern s32 D_8001781C;
 extern s32 birth_active_position_default_script;
 extern u8 scene_event_data[];
-extern s32 D_80017870;
 /* Placed copy of clear_script_flag_bit. */
 void func_800175E0(s32 bit_index);
 s32 dispatch_town_callback_or_fallback(void);

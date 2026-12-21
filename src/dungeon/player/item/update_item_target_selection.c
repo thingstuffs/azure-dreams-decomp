@@ -18,7 +18,7 @@ enum ItemTargetPhase {
 /* Starts an operation, waits for completion, then selects the next action from context flags. */
 void update_item_target_selection(PlayerRecord *state, ObjectPosition *unused_1, SpriteFrameState *unused_2, ActorRecord *context)
 {
-    void *operation;
+    ObjectNodeHeader *operation;
 
     switch (state->actor.action_phase) {
     case ITEM_TARGET_OPEN:
@@ -29,7 +29,8 @@ void update_item_target_selection(PlayerRecord *state, ObjectPosition *unused_1,
         }
         state->actor.action_phase++;
     case ITEM_TARGET_WAIT:
-        if (((ObjectNodeHeader *)state->wait_object)->flags & 0x8000) {
+        operation = state->wait_object;
+        if (operation->flags & 0x8000) {
             state->wait_object = 0;
             state->actor.action_phase++;
         }

@@ -14,12 +14,12 @@ void wait_for_kid_action_slot(ActorRecord *entity_data, ObjectPosition *unused_p
     s32 kind = 0x17;
 
     other->movement_queue_state &= 0x7F;
-    entity->unk_8C.address = wait_for_kid_action_slot;
+    entity->unk_8C.handler = wait_for_kid_action_slot;
     entity->action_id = kind;
     entity->action_phase = 0;
     other->pending_turn_updates = 0;
     if (!(g_dungeon_status.flags & 0x2000) && ((has_pending_dungeon_activity(other) << 16) == 0)) {
-        entity->unk_8C.address = 0;
+        entity->unk_8C.handler = 0;
         entity->action_id = kind;
         entity->action_phase = 0;
         actor_action_reset_value = 0;

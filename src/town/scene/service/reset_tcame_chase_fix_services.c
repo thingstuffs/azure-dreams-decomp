@@ -3,7 +3,7 @@
 #include "town/scene/service.h"
 #include "shared/town_root.h"
 /* Call the scene object's 0x20C and 0x228 methods with 0. */
-void reset_tcame_chase_fix_services(void)
+void reset_tcame_chase_fix_services(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
 {
     town_scene_root->services->callback_20C(0);
     town_scene_root->services->tcame_chase_fix_reset(0);

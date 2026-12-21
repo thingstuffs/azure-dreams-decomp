@@ -35,11 +35,11 @@ void advance_linked_segment_flash(ScreenTransitionEffectBody *effect, ObjectPosi
         source = effect->owner->sprite;
         if (effect->offset_ready == 0) {
             if (resolve_record_orientation_or_fallback(source->source, source,
-                              (u8 *)effect + 0x24, 0) != 0) {
+                              &effect->attachment_offset, 0) != 0) {
                 effect->offset_ready = 1;
             } else if (source->flags & 0x8000) {
                 effect->offset_ready = 1;
-                effect->unk_28 = -0x40;
+                effect->attachment_offset.vz = -0x40;
             }
             if (effect->offset_ready == 0) {
                 return;
@@ -48,11 +48,11 @@ void advance_linked_segment_flash(ScreenTransitionEffectBody *effect, ObjectPosi
 
         base_position = effect->owner->position;
         position->x.w.i =
-            base_position->x.w.i + effect->unk_24;
+            base_position->x.w.i + effect->attachment_offset.vx;
         position->y.w.i =
-            base_position->y.w.i + effect->unk_26;
+            base_position->y.w.i + effect->attachment_offset.vy;
         position->z.w.i =
-            base_position->z.w.i + effect->unk_28;
+            base_position->z.w.i + effect->attachment_offset.vz;
         if (create_linked_effect_segments(position) != 0) {
             register_node(NODE_HEADER(effect), project_sprite_chain);
             effect->phase = effect->phase + 1;

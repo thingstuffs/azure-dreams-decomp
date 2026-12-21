@@ -20,7 +20,7 @@ void reset_action_and_select_facing_animation(ActorRecord *action_state, ObjectP
         ((try_claim_dungeon_action_slot(actor) << 16) == 0) &&
         (apply_camera_offset_and_select_target(NODE_HEADER(actor), action_context, 8, 0x300),
          ((try_claim_dungeon_action_slot(actor) << 16) == 0))) {
-        action_state->unk_8C.word = 0;
+        action_state->unk_8C.handler = 0;
         action_state->action_phase = 0;
 
         if (action_state->action_state_flags & 0x8000) {

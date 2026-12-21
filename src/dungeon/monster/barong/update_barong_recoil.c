@@ -41,7 +41,7 @@ void update_barong_recoil(ActorRecord *action_arg, ObjectPosition *motion_arg, S
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
-            begin_actor_display_action(action, motion, sprite, D_8017558C);
+            begin_actor_display_action(action, motion, sprite, barong_defeat_direction_frames);
             return;
         }
         if (!(sprite->flags & 0x8000)) {
@@ -77,7 +77,7 @@ void update_barong_recoil(ActorRecord *action_arg, ObjectPosition *motion_arg, S
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
-            begin_actor_display_action(action, motion, sprite, D_8017558C);
+            begin_actor_display_action(action, motion, sprite, barong_defeat_direction_frames);
             return;
         }
 

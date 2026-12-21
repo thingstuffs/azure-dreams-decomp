@@ -141,18 +141,18 @@ void reset_dungeon_runtime_state(void) {
         if (progress_stats->floor_number >= 0x64) {
             progress_stats->floor_number = 0x63;
         }
-        if ((u32) D_80012D60 < (u32) progress_stats->floor_number) {
-            D_80012D60 = (s32) progress_stats->floor_number;
+        if ((u32) deepest_floor_alias < (u32) progress_stats->floor_number) {
+            deepest_floor_alias = (s32) progress_stats->floor_number;
         }
     }
     /* The signed latch is sprite_bundle_loaded. Its direct symbol changes the page load. */
     if (sprite_bundle_loaded == 0) {
-        file_load_com(&D_80080AE0);
-        file_load_com(&D_80080AE8);
-        file_load_com(&D_80080E18);
-        file_load_com(&D_80080E20);
-        file_load_com(&D_80080EE8);
-        file_load_com(&D_80080E30);
+        file_load_com(&dungeon_setup_file_entry_0);
+        file_load_com(&dungeon_setup_file_entry_1);
+        file_load_com(&dungeon_setup_file_entry_2);
+        file_load_com(&dungeon_setup_file_entry_3);
+        file_load_com(&dungeon_setup_file_entry_4);
+        file_load_com(&dungeon_setup_file_entry_5);
         loaded_sprite_bundle_attributes = load_dungeon_sprite_bundle();
         sprite_bundle_loaded = 1;
     }
@@ -183,7 +183,7 @@ void initialize_dungeon_floor_state(void) {
     scene_music_hold = 0;
     if ((system_update_flags & 3) == 0) {
         current_dungeon_floor = 1;
-        D_8001022C++;
+        tower_entry_count_alias++;
         init_koh_properties_and_entry_tables();
         clear_floor_resource_state_table();
     } else {

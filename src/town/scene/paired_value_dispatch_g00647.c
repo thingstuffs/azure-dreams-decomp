@@ -24,8 +24,8 @@ void dispatch_paired_table_values(void)
     s32 i = 0;
     u8 *table_base;
     u8 entry_kind;
-
     if (paired_scene_flag_ids[0] != 0) {
+        /* BYTES: Reading both arrays through GameState changes register allocation in the flag loop. */
         table_base = (u8 *)0x80010000U;
         do {
             entry_kind = table_base[i * 4 + 0x981];

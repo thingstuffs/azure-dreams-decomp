@@ -5,16 +5,16 @@
 #include "town/shop/item_menu_scene_state_data.h"
 
 /* Copy the header, initialize 32 entries with conditional flags, append a terminator, and return the original buffer. */
-u8 *build_shop_goods_entries(u8 *entries) {
+DungeonItemEntry *build_shop_goods_entries(DungeonItemEntry *entries) {
     s32 index;
     s32 marker;
     s32 tail_offset;
     DungeonItemEntry *items;
     DungeonItemEntry *entry;
-    u8 *tail_base;
+    DungeonItemEntry *tail_base;
     DungeonItemEntry *tail;
 
-    items = (DungeonItemEntry *)entries;
+    items = entries;
     *items = monster_shop_goods_list_header;
     index = 1;
     marker = 0x18;

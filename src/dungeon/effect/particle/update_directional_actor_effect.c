@@ -19,16 +19,12 @@
 #include "dungeon/item.h"
 #include "dungeon/system.h"
 
-/* Two child callbacks share the parent word and phase offset. The moving
- * child reuses its callback's existing target/velocity record. */
-typedef union DirectionalChildWork {
-    DirectionalEffectWork *owner;
-    struct {
-        Rec_func_800249DC_arg0 motion;
-        s16 state;
-    } trail;
-    DirectionalActorEffectBody impact;
-} DirectionalChildWork;
+/* Body of the moving trail child: its callback's target/velocity record, whose first word is the parent
+ * effect, and the phase after it (the impact child keeps its phase at the same offset). */
+typedef struct DirectionalTrailBody {
+    Rec_func_800249DC_arg0 motion;
+    s16 state;
+} DirectionalTrailBody;
 
 /* Moves a particle effect to a directional target, animates its impact, and attempts the target status
    effect. */
@@ -39,7 +35,7 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
     ObjectNodeHeader *actor_header;
     ObjectNodeHeader *particle;
     SpriteFrameState *render_data;
-    DirectionalChildWork *particle_data;
+    DirectionalTrailBody *particle_data;
     s32 count;
     s32 state;
     s32 tile_x;
@@ -97,13 +93,13 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
                 particle_data = NODE_BODY(particle);
                 particle->position->z.w.i = (u16)((u16)motion->z.w.i +
                                                   (rand() & 0xf) - 8);
-                particle_data->trail.motion.unk_1C = motion->x.v;
-                particle_data->trail.motion.unk_20 = motion->y.v;
-                particle_data->trail.motion.unk_24 = motion->z.v;
-                particle_data->trail.motion.unk_34 = motion->velocity_x.v;
-                particle_data->trail.motion.unk_38 = motion->velocity_y.v;
-                particle_data->trail.motion.unk_3C = motion->velocity_z.v;
-                particle_data->trail.motion.unk_48 = effect->ticks_left;
+                particle_data->motion.unk_1C = motion->x.v;
+                particle_data->motion.unk_20 = motion->y.v;
+                particle_data->motion.unk_24 = motion->z.v;
+                particle_data->motion.unk_34 = motion->velocity_x.v;
+                particle_data->motion.unk_38 = motion->velocity_y.v;
+                particle_data->motion.unk_3C = motion->velocity_z.v;
+                particle_data->motion.unk_48 = effect->ticks_left;
 
                 render_data->scale_y = 4096;
                 render_data->scale_x = 4096;
@@ -116,8 +112,8 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
                 render_data->source = tpl->source;
                 render_data->frame_index = 0;
                 render_data->frame_ticks = 0;
-                particle_data->owner = effect;
-                particle_data->trail.state = 0;
+                particle_data->motion.unk_00 = effect;
+                particle_data->state = 0;
             }
             distance--;
         }
@@ -241,12 +237,12 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
                     particle->update_callback = directional_particle_callback;
                     coordinate = actor->target_tile_x;
                     particle_data = NODE_BODY(particle);
-                    particle_data->impact.x = coordinate << 6;
+                    ((DirectionalActorEffectBody *)particle_data)->x = coordinate << 6;
                     coordinate = actor->target_tile_y;
-                    particle_data->impact.y = coordinate << 6;
-                    particle_data->impact.z = motion->z.w.i;
-                    particle_data->owner = effect;
-                    particle_data->impact.state = 0;
+                    ((DirectionalActorEffectBody *)particle_data)->y = coordinate << 6;
+                    ((DirectionalActorEffectBody *)particle_data)->z = motion->z.w.i;
+                    ((DirectionalActorEffectBody *)particle_data)->owner = effect;
+                    ((DirectionalActorEffectBody *)particle_data)->state = 0;
                 }
             }
         }

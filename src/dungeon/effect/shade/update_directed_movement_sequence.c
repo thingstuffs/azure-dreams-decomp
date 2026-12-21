@@ -1,3 +1,4 @@
+#include "shared/vector.h"
 #include "dungeon/level/tile_flags.h"
 #include "shared/audio_commands.h"
 #include "common.h"
@@ -21,7 +22,8 @@ void update_directed_movement_sequence(DirectedMovementSpell *action, ObjectPosi
     s32 dispatch_state;
     s32 index;
     s32 next_state;
-    DirectedMovementWork stack;
+    ObjectPosition destination;
+    GteOffset offset;
     /* Position and direction entries occupy this register at different times. */
     void *binding;
     ObjectPosition *position;
@@ -39,7 +41,7 @@ void update_directed_movement_sequence(DirectedMovementSpell *action, ObjectPosi
 
     case 1:
         owner_node = NODE_HEADER(owner);
-        if (resolve_record_orientation_or_fallback(owner_node->sprite->source, owner_node->sprite, stack.diffs, 0) == 0 &&
+        if (resolve_record_orientation_or_fallback(owner_node->sprite->source, owner_node->sprite, &offset.orientation, 0) == 0 &&
             !(owner_node->sprite->flags & 0x8000)) {
             break;
         }
@@ -53,10 +55,10 @@ void update_directed_movement_sequence(DirectedMovementSpell *action, ObjectPosi
 
         if (!(owner_node->sprite->flags & 0x8000)) {
             s16 adjusted_z;
-            motion->x.w.i += stack.diffs[0];
-            motion->y.w.i += stack.diffs[1];
+            motion->x.w.i += offset.orientation.vx;
+            motion->y.w.i += offset.orientation.vy;
             adjusted_z = (u16)motion->z.w.i;
-            adjusted_z += (u16)stack.diffs[2];
+            adjusted_z += (u16)offset.orientation.vz;
             motion->z.w.i = adjusted_z;
         } else {
             motion->z.w.i = position_z - 64;
@@ -70,17 +72,17 @@ void update_directed_movement_sequence(DirectedMovementSpell *action, ObjectPosi
                 index = 1;
 
                 target = NODE_HEADER(owner->target)->position;
-                stack.diffs[0] = x_delta = abs(target->x.w.i - motion->x.w.i);
-                stack.diffs[1] = abs(target->y.w.i - motion->y.w.i);
-                stack.diffs[2] = abs(owner->target->ground_height - motion->z.w.i);
+                offset.orientation.vx = x_delta = abs(target->x.w.i - motion->x.w.i);
+                offset.orientation.vy = abs(target->y.w.i - motion->y.w.i);
+                offset.orientation.vz = abs(owner->target->ground_height - motion->z.w.i);
 
                 action->duration = x_delta;
                 do {
                     s32 signed_delta;
                     u32 delta_bits;
 
-                    signed_delta = stack.diffs[index];
-                    delta_bits = (u16)stack.diffs[index];
+                    signed_delta = (s16)offset.distance[index];
+                    delta_bits = offset.distance[index];
                     if (signed_delta > action->duration) {
                         action->duration = delta_bits;
                     }
@@ -142,24 +144,24 @@ void update_directed_movement_sequence(DirectedMovementSpell *action, ObjectPosi
                     last_x = path_x;
                 }
 
-                target = &stack.local;
+                target = &destination;
                 index = 1;
                 dest_x = ((last_x << 16) >> 10) + ((dir_step_x[action->direction] + 1) << 5);
                 target->x.w.i = dest_x;
                 dest_y = ((saved_y << 16) >> 10) + ((dir_step_y[action->direction] + 1) << 5);
                 target->y.w.i = dest_y;
                 target->z.w.i = motion->z.w.i + 32;
-                stack.diffs[0] = abs(target->x.w.i - motion->x.w.i);
-                stack.diffs[1] = abs(target->y.w.i - motion->y.w.i);
-                stack.diffs[2] = abs(target->z.w.i - motion->z.w.i);
+                offset.orientation.vx = abs(target->x.w.i - motion->x.w.i);
+                offset.orientation.vy = abs(target->y.w.i - motion->y.w.i);
+                offset.orientation.vz = abs(target->z.w.i - motion->z.w.i);
 
-                action->duration = stack.diffs[0];
+                action->duration = offset.orientation.vx;
                 do {
                     s32 signed_delta;
                     u32 delta_bits;
 
-                    signed_delta = stack.diffs[index];
-                    delta_bits = (u16)stack.diffs[index];
+                    signed_delta = (s16)offset.distance[index];
+                    delta_bits = offset.distance[index];
                     if (signed_delta > action->duration) {
                         action->duration = delta_bits;
                     }

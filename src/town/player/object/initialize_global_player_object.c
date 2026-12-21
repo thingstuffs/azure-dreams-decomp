@@ -21,7 +21,7 @@ void initialize_global_player_object(void)
     object = &scene_object_payload_alias;
     object_header = NODE_HEADER(object);
     sprite = object_header->sprite;
-    clear_object_velocity(*(s32 *)&object_header->position);
+    clear_object_velocity(object_header->position);
     dispatch_selected_entry_if_nonzero(town_scene_record_handlers, object, sprite);
     town_player_target_adjustment = 0;
     scene_object_payload_alias.action_callback = invoke_object_state_callback;

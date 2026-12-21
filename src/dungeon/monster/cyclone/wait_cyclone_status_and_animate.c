@@ -59,7 +59,7 @@ void wait_cyclone_status_and_animate(ActorRecord *body, ObjectPosition *position
             0);
         actor->flags1C = ((actor->flags1C) | (0x40000));
         if (sprite->flags & 0x8000) {
-            body->unk_8C.address = dispatch_cyclone_actions;
+            body->unk_8C.handler = dispatch_cyclone_actions;
             break;
         }
         body->action_phase++;
@@ -138,7 +138,7 @@ void wait_cyclone_status_and_animate(ActorRecord *body, ObjectPosition *position
             0);
         actor->flags1C = ((actor->flags1C) | (0x40000));
         if (sprite->flags & 0x8000) {
-            body->unk_8C.address = dispatch_cyclone_actions;
+            body->unk_8C.handler = dispatch_cyclone_actions;
             break;
         }
         body->action_phase++;
@@ -150,7 +150,7 @@ void wait_cyclone_status_and_animate(ActorRecord *body, ObjectPosition *position
 
             counter_base = &g_dungeon_status;
             counter_base->activity_counts.parts.pending_action_count--;
-            body->unk_8C.address = dispatch_cyclone_actions;
+            body->unk_8C.handler = dispatch_cyclone_actions;
         } else {
             create_randomized_motion_object(body, position);
             create_randomized_motion_object(body, position);

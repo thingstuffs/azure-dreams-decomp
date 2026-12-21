@@ -38,6 +38,7 @@ typedef struct SpriteDecayState {
 
 /* Owner and saved angle for the sprite that follows its source node. */
 typedef struct OwnerPositionedSpriteBody {
+    /* PAD: Bytes 0x00-0x07, 0x0C-0x35 keep the body layout. No use after node clearing in source or traces. */
     u8 pad_00[0x8];
     ObjectNodeHeader *owner;
     u8 pad_0C[0x2A];
@@ -53,6 +54,7 @@ typedef struct FixedTileEffectIfAvailableBody {
 
 /* Timer, duration, and anchor used by the Baloon directional template callbacks. */
 typedef struct AnchoredDirectionalObjectBody {
+    /* PAD: Bytes 0x00-0x95, 0x98-0xA9, 0xAC-0xAF keep the body layout. No use after node clearing in source or traces. */
     u8 pad_00[0x96];
     u16 remaining;
     u8 pad_98[0x12];
@@ -89,6 +91,7 @@ typedef struct SpriteTrailBody {
 
 /* Orbit and anchor fields shared by the jittered point sequence callbacks. */
 typedef struct JitteredPointSequenceBody {
+    /* PAD: The 64 padding bytes preserve body offsets. Source and traces show no use after the node clear. */
     struct AttackSequenceController *owner;
     u8 pad_04[0x8];
     SVECTOR origin;
@@ -174,6 +177,7 @@ s32 create_channel_tinted_effect(ColorCyclingShrinkEffect *source, ObjectPositio
 
 /* Owner, phase counters, and lifetime for the tinted sprite updater. */
 typedef struct OwnerTintedEffectBody {
+    /* PAD: Bytes 0x04-0x0F, 0x12-0x13, 0x16-0xC7 keep the body layout. No use after node clearing in source or traces. */
     FacingTravelSpell *owner;
     u8 pad_04[0xC];
     s16 elapsed_ticks;
@@ -268,6 +272,7 @@ typedef struct RadialEffectBody {
 
 /* Rotating sprite state initialized by create_scaled_rotation_effect. */
 typedef struct ScaledRotationEffectBody {
+    /* PAD: Bytes 0x04-0x0F, 0x12-0x13, 0x16-0xC7 keep the body layout. No use after node clearing in source or traces. */
     struct DirectedMovementSpell *owner;
     u8 pad_04[0xC];
     u16 elapsed_ticks;
@@ -298,6 +303,7 @@ typedef struct FollowingColorEffect {
 /* Body used by the ring-effect update callback. Runtime observations place
  * this object through +0x102; the callback's named fields occupy its prefix. */
 typedef struct FollowingColorBlendEffectBody {
+    /* PAD: The 180 padding bytes preserve body offsets. Source and traces show no use after the node clear. */
     u8 pad_00[0x14];
     s16 target_x;
     s16 target_y;
@@ -385,6 +391,7 @@ void create_falling_fading_sprite(s16 x, s16 y, s16 z);
 
 /* Body of the falling, fading sprite: its update counts the lifetime down and retires the node at zero. */
 typedef struct FallingFadingSpriteBody {
+    /* PAD: Bytes 0x00-0x19 keep the body layout. No use after node clearing in source or traces. */
     u8 pad_00[0x1A];
     u16 ticks_left;
 } FallingFadingSpriteBody;
@@ -497,6 +504,7 @@ typedef struct TargetFragmentEmitterBody {
 
 /* Animated child emitted by the target visual. */
 typedef struct FragmentSpawningEffectBody {
+    /* PAD: Bytes 0x04-0x4B, 0x4E-0x4F keep the body layout. No use after node clearing in source or traces. */
     TimedTargetHitSpellBody *spell;
     u8 pad_04[0x48];
     s16 state;
@@ -535,6 +543,8 @@ extern SpriteSourceEntry D_800263F8[];
 extern LinkedSpriteSource linked_object_chain_sprite_sources[];
 
 void create_damped_directional_projectile(ObjectPosition *position, s16 x_offset, s16 y_offset, s16 z_offset);
+
+void play_transition_sound_and_reset_status(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
 
 s32 clear_center_tile_flags_when_enabled(void);
 s32 func_8002589C(ObjectNodeHeader *, s32, s32);

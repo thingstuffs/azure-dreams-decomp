@@ -37,18 +37,18 @@ typedef struct MotionState {
 typedef struct ProjectileBurstImpactBody {
     SpellEffectHeader spell;
     u8 pad_0C[0x6C];
-    u16 unk_78;
-    u8 unk_7A;
-    s8 unk_7B;
+    u16 target_height;
+    u8 render_flags;
+    s8 steps_left;
     u8 pad_7C[0x2];
-    s16 unk_7E;
+    s16 direction_index;
     u8 pad_80[0x2];
-    u16 unk_82;
-    u16 unk_84;
-    s16 unk_86;
+    u16 phase_ticks;
+    u16 animation_tick;
+    s16 impact_step;
     u8 pad_88[0x1A];
-    s8 unk_A2;
-    s8 unk_A3;
+    s8 next_tile_x;
+    s8 next_tile_y;
 } ProjectileBurstImpactBody;
 
 void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void *screen_pos, s32 clear_bg, s16 draw_flags);
@@ -70,6 +70,7 @@ void grow_timed_sprite_effect(TimedSpriteImpactBody *state, ObjectPosition *unus
 
 /* State, animation phase, and lifetime for the counter-driven moving effect. */
 typedef struct CyclingOffsetParticleBody {
+    /* PAD: Bytes 0x00-0x01, 0x04-0x1B, 0x2C-0x5F keep the body layout. No use after node clearing in source or traces. */
     u8 pad_00[0x2];
     u16 frames_left;
     u8 pad_04[0x18];

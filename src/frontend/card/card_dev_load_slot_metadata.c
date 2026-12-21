@@ -19,10 +19,10 @@ s32 card_dev_load_slot_metadata(s32 slot_index) {
         lookup_key = dev_card_directory_counts;
     }
     lookup_result = card_devkit_has_directory_name_prefix(*lookup_key, &slot_data[5]);
-    card_slot_header_cache[slot_index].fields.marker = lookup_result;
+    card_slot_header_cache[slot_index].marker = lookup_result;
     if (lookup_result != 0) {
         result = read_file(slot_data, &card_slot_header_cache[slot_index], 1, 4);
-        card_slot_header_cache[slot_index].fields.marker = 1;
+        card_slot_header_cache[slot_index].marker = 1;
     }
     return result;
 }

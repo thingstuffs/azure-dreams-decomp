@@ -107,7 +107,7 @@ void *spawn_univern_actor(s32 kind, s32 tile_x, s32 tile_y, s32 copy_value)
         outer_index = 0;
         stable_object->action_id = 0xFF;
         stable_object->route_room = -1;
-        stable_object->unk_8C.address = dispatch_univern_actions;
+        stable_object->unk_8C.handler = dispatch_univern_actions;
         object->flags1C |= 0x40000;
         stable_object->height_offset.parts.high = -48;
         stable_object->tail.scratch.univern.bob_frame = 0;
@@ -445,7 +445,7 @@ void dispatch_univern_actions(ActorRecord *actor, ObjectPosition *context, Sprit
         if (sprite->frameTable == univern_alt_spawn_direction_frames) {
             actor->action_id = 13;
             actor->action_phase = 2;
-            actor->unk_8C.word = 0;
+            actor->unk_8C.handler = 0;
             status->flags1C &= ~0x40000;
             return;
         }
@@ -646,7 +646,7 @@ void advance_univern_stored_path(ActorRecord *motion, ObjectPosition *unused, Sp
         &motion->action_state_flags));
     path_state->flags1C = (path_state->flags1C | (0x40000000));
     motion->action_id = 0xF;
-    motion->unk_8C.word = 0;
+    motion->unk_8C.handler = 0;
 
     if (g_dungeon_status.flags & 0x80) {
         motion->action_timer = 0;

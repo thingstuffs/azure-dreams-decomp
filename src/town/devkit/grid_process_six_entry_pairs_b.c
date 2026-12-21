@@ -4,10 +4,10 @@
 
 /* Pass six consecutive pairs of 16-bit table values to func_807006FC. */
 void grid_process_six_entry_pairs_b(void) {
-    s32 pair_offset;
+    s32 pair;
 
-    for (pair_offset = 4; pair_offset < 0x1C; pair_offset += 4) {
-        func_807006FC(*(u16 *)(devkit_overlay_page + pair_offset + 0x9DC));
-        func_807006FC(*(u16 *)(devkit_overlay_page + pair_offset + 0x9DE));
+    for (pair = 1; pair < 7; pair++) {
+        func_807006FC(devkit_overlay_page.flag_pairs[pair][0]);
+        func_807006FC(devkit_overlay_page.flag_pairs[pair][1]);
     }
 }

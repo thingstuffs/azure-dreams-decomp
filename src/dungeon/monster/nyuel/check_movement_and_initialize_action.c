@@ -56,7 +56,7 @@ s32 check_movement_and_initialize_action(ActorRecord *action_state, ObjectPositi
     if ((try_claim_dungeon_action_slot(actor) << 0x10) == 0) {
         action_state->action_id = 0x11;
         action_state->action_phase = 0;
-        action_state->unk_8C.word = 0;
+        action_state->unk_8C.handler = 0;
         actor->accuracy = 0x7C;
         actor->attack_bonus = 0;
         direction_table = nyuel_frame_set_8;

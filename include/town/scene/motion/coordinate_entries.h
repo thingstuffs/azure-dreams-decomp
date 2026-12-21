@@ -4,7 +4,7 @@
 #include "common.h"
 #include "shared/dungeon_item_entries.h"
 
-u8 *copy_and_terminate_coordinate_entries(u8 *buffer);
+DungeonItemEntry *copy_and_terminate_coordinate_entries(DungeonItemEntry *buffer);
 
 extern DungeonItemEntry coordinate_entry_list_header;
 

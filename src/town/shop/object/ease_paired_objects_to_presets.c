@@ -30,7 +30,7 @@ void ease_paired_objects_to_presets(ItemMenuInputObject *pair_state)
     preset_table = shop_display_presets;
     shade_table = shop_display_shade_presets;
     coord_offset = item_index;
-    item_entry = (ObjectNodeHeader **)pair_state;
+    item_entry = pair_state->menus;
     do {
         s32 loaded_coord;
 
@@ -67,8 +67,8 @@ void ease_paired_objects_to_presets(ItemMenuInputObject *pair_state)
         item_index++;
     } while (item_index < 2);
     if (coords[0] > coords[second_index]) {
-        link_typed_list_node(pair_state->source_menu, &pair_state->item_menu_object->header);
+        link_typed_list_node(pair_state->menus[ITEM_MOVE_MENU_SOURCE], pair_state->menus[ITEM_MOVE_MENU_ITEMS]);
     } else {
-        link_typed_list_node(&pair_state->item_menu_object->header, pair_state->source_menu);
+        link_typed_list_node(pair_state->menus[ITEM_MOVE_MENU_ITEMS], pair_state->menus[ITEM_MOVE_MENU_SOURCE]);
     }
 }

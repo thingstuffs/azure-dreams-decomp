@@ -2,6 +2,7 @@
 #include "town/menu/motion.h"
 #include "shared/entity.h"
 #include "shared/town_object.h"
+#include "shared/object_node.h"
 #include "town/menu/animation.h"
 #include "town/map/display_offset_data.h"
 
@@ -13,6 +14,7 @@ void advance_animation_phase_and_frame(MenuAnimationPhaseObject *anim, ObjectPos
     s32 phase;
     s16 offset;
     u16 offset_bits;
+    TownObjectRecord *watched;
 
     offset = anim->transition;
     switch (offset) {
@@ -29,7 +31,8 @@ void advance_animation_phase_and_frame(MenuAnimationPhaseObject *anim, ObjectPos
             anim->offset = phase;
         }
         anim->frame++;
-        if (D_8008274C->direction_index.as_pv == &D_800C5100) {
+        watched = NODE_BODY(town_menu_watched_actor);
+        if (watched->handler == &D_800C5100) {
             anim->transition = 1;
         }
         break;

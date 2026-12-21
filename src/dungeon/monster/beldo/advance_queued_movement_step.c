@@ -65,7 +65,7 @@ void advance_queued_movement_step(ActorRecord *motion, ObjectPosition *unused, S
                           sprite->tile_y, &motion->action_state_flags);
     }
     motion->action_id = 0xF;
-    motion->unk_8C.word = 0;
+    motion->unk_8C.handler = 0;
     path->flags1C |= 0x40000000;
 
     if (g_dungeon_status.flags & 0x80) {

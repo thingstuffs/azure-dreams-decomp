@@ -57,7 +57,7 @@ s32 validate_direction_and_initialize_action(ActorRecord *action_state, ObjectPo
     }
 
     action_state->action_phase = 0;
-    action_state->unk_8C.run = 0;
+    action_state->unk_8C.handler = 0;
     if (action_state->action_state_flags & 0x8000) {
         action_state->action_id = 0x17;
         if (actor->flags1C & 0x1000) {

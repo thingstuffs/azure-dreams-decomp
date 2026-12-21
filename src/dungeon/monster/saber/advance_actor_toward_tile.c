@@ -15,6 +15,7 @@
 #include "engine/graphics.h"
 #include "dungeon/item.h"
 #include "sdk/libgte.h"
+#include "dungeon/data.h"
 
 
 /* Updates movement toward a tile, its animation phases, and action completion. */
@@ -37,10 +38,10 @@ void finish_saber_tile_hop(ActorRecord *action, ObjectPosition *motion, SpriteFr
         if (!(sprite->flags & 0x6000)) {
             break;
         }
-        sprite->frameTable = D_8015CE0C;
+        sprite->frameTable = saber_slot_c_hop_launch_frames;
         select_sprite_entry(
             sprite,
-            D_8015CE0C[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+            saber_slot_c_hop_launch_frames[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
             0);
         action->action_state_flags |= 8;
         entity->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
@@ -84,10 +85,10 @@ void finish_saber_tile_hop(ActorRecord *action, ObjectPosition *motion, SpriteFr
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-            sprite->frameTable = D_8015CE14;
+            sprite->frameTable = saber_slot_c_hop_landing_frames;
             select_sprite_entry(
                 sprite,
-                D_8015CE14[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+                saber_slot_c_hop_landing_frames[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
                 0);
             action->action_phase++;
         }

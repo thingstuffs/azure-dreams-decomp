@@ -290,8 +290,10 @@ void render_actor_sprite_parts(void *unused, MovingPosition *position, SpriteFra
                         packet->clut =
                             (s16) (sprite->clut + part->clut);
                     }
+                    /* BYTES: A temporary changes the UV store (P20-5b). */
                     *(u16 *)&packet->u0 =
                         (s16) ((u16) scratch->unk_0C + (u16) scratch->unk_08);
+                    /* BYTES: A temporary changes the UV store (P20-6b). */
                     *(u16 *)&packet->u1 =
                         (s16) ((u16) scratch->unk_0C + (u16) scratch->unk_10);
                     if (sprite->tpage_abr != 0) {
@@ -301,8 +303,10 @@ void render_actor_sprite_parts(void *unused, MovingPosition *position, SpriteFra
                         packet->tpage =
                             (u16) part->tpage;
                     }
+                    /* BYTES: A temporary changes the UV store (P20-7b). */
                     *(u16 *)&packet->u2 =
                         (s16) ((u16) scratch->texture_height | (u16) scratch->unk_08);
+                    /* BYTES: A temporary changes the UV store (P20-8b). */
                     *(u16 *)&packet->u3 =
                         (s16) ((u16) scratch->texture_height | (u16) scratch->unk_10);
                     matrix_xx = scratch->composed_matrix.m[0][0];
@@ -331,13 +335,17 @@ void render_actor_sprite_parts(void *unused, MovingPosition *position, SpriteFra
                             (u8) (flipped_bottom_v + 0xFF);
                         packet->v2 = flipped_bottom_v;
                     }
+                    /* BYTES: Copying zero changes the color clear (P20-9b). */
                     *(u32 *)&packet->r0 = 0;
+                    /* BYTES: Copying zero changes the color clear (P20-10b). */
                     *(u32 *)&packet->r1 = 0;
                     color2 = sprite->color.word;
+                    /* BYTES: A word copy changes the color store (P20-11b). */
                     *(u32 *)&packet->r2 = color2;
                     color3 = sprite->color.word;
                     ((GpuLinkTag *)&packet->tag)->len = 0xC;
                     packet->code = 0x3C;
+                    /* BYTES: A word copy changes the color store (P20-12b). */
                     *(u32 *)&packet->r3 = color3;
                     if ((scratch->unk_24.unk_24_u32 & 0xC) == 0xC) {
                         packet->code = 0x3E;

@@ -17,13 +17,13 @@ void interpolate_catalog_grid_cursor(CatalogDisplay *obj) {
     if (is_catalog_entry_available((u8)entry_id) != 0) {
         s32 entry_number = entry_id + 1;
 
-        obj->parts.table->entries[sprite_slot]->handler = catalog_number_marker;
+        obj->parts->entries[sprite_slot]->handler = catalog_number_marker;
         sprite_slot = slot_offset + 34;
-        obj->parts.table->entries[sprite_slot]->handler = catalog_normal_digits[entry_number / 10];
+        obj->parts->entries[sprite_slot]->handler = catalog_normal_digits[entry_number / 10];
         sprite_slot = slot_offset + 35;
-        obj->parts.table->entries[sprite_slot]->handler = catalog_normal_digits[entry_number % 10];
+        obj->parts->entries[sprite_slot]->handler = catalog_normal_digits[entry_number % 10];
     }
-    obj->parts.table->cursor->position->y =
+    obj->parts->cursor->position->y =
         (s16) (catalog_cursor_columns[obj->previous_row_index & 7]
         + (((s32) (catalog_cursor_columns[obj->row_index & 7]
         - catalog_cursor_columns[obj->previous_row_index & 7]) / (s16) obj->transition_duration) * (s16)obj->transition_frame));

@@ -19,6 +19,7 @@ void load_building_slot_states(void)
     }
 
     entry_index = 0;
+    /* BYTES: Loading the named page changes the size of the palette clear loop. */
     page = (u8 *)0x80010000;
     do {
         u8 *flag_slot = (u8 *)((uptr)entry_index + (uptr)page);

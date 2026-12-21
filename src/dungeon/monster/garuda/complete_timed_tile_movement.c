@@ -156,6 +156,6 @@ void complete_timed_tile_movement(ActorRecord *action, ObjectPosition *motion, S
                 reference_tile_object.tile_x, reference_tile_object.tile_y, direction_work);
         }
     }
-    action->unk_8C.address = update_creature_animation_action;
+    action->unk_8C.handler = update_creature_animation_action;
     on_actor_status_updated(entity);
 }

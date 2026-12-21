@@ -183,7 +183,7 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
         actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
     }
 
-    motion->z.w.i = (*(s8 *)((u8 *)body + (0xAA))) +
+    motion->z.w.i = body->tail.scratch.beldo_large.shake_step +
                               (actor->ground_height +
                                body->height_offset.parts.high);
     sprite->flags |= 0x40;

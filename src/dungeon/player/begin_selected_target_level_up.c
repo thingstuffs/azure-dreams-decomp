@@ -24,7 +24,7 @@ s32 begin_selected_target_level_up(ActorRecord *actor_state, ObjectPosition *act
     if (g_dungeon_status.active_actor == target && (s16)g_dungeon_status.activity_counts.parts.pending_action_count == 0 && !(g_dungeon_status.flags & 8)) {
         actor_state->action_id = 9;
         actor_state->action_phase = 0;
-        actor_state->unk_8C.word = 0;
+        actor_state->unk_8C.handler = 0;
         select_nearby_target_and_initialize_slot(NODE_HEADER(actor_state), action_arg, 8, 0x300);
         if (!(target->flags1C & 0x100000)) {
             sprite->frameTable = return_magic_frames;

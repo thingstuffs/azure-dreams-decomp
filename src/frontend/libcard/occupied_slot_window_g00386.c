@@ -6,6 +6,7 @@
 #include "engine/audio/sequence.h"
 #include "engine/text.h"
 #include "engine/util.h"
+#include "main/data.h"
 
 /* Initialize four message slots with their data and command parameters. */
 void card_boot_format_occupied_slot_window(CardSlotWindow *slot_owner) {
@@ -15,7 +16,7 @@ void card_boot_format_occupied_slot_window(CardSlotWindow *slot_owner) {
     slot = slot_owner->pointers[5];
     slot->block->fields.x = 0x70;
     slot->block->fields.y = 0x10;
-    slot->payload.data = &D_80078FD0;
+    slot->payload.data = &card_boot_occupied_slot_display_payload;
 
     slot = slot_owner->pointers[1];
     slot->payload.data = decode_fullwidth_text(slot_owner->title_glyphs, card_slot_payload[slot_owner->slot_index], 1);
@@ -42,7 +43,7 @@ void card_boot_layout_alternate_slot_window(CardSlotWindow *context) {
     target = context->pointers[6];
     target->block->fields.x = 0xFA;
     target->block->fields.y = 0x10;
-    target->payload.data = &D_80027F7C;
+    target->payload.data = &card_boot_alternate_slot_display_payload;
 
     target = context->pointers[3];
     target->payload.data = decode_fullwidth_text(context->alternate_glyphs, card_alternate_slot_label_message, 1);
@@ -59,9 +60,9 @@ void card_boot_layout_alternate_slot_window(CardSlotWindow *context) {
 void card_boot_populate_slot_window_display(CardSlotWindow *window) {
     func_80023BE4(window->wide_panel, 0x80, 0x18);
     func_80023BE4(window->small_panel, 0x2A, 0x14);
-    if (card_save_slot_metadata[window->slot_index].words[0] != 0) {
+    if (card_save_slot_metadata[window->slot_index].marker != 0) {
         card_boot_format_occupied_slot_window(window);
-        if (card_save_slot_metadata[window->slot_index].halfwords[4] != 0) {
+        if (card_save_slot_metadata[window->slot_index].load_marker != 0) {
             card_boot_layout_alternate_slot_window(window);
             return;
         }

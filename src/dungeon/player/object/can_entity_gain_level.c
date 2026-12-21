@@ -702,7 +702,7 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
 }
 
 /* Clears dungeon_event_pending_flag and decrements the pending action count. */
-void clear_counted_action(void) {
+void clear_counted_action(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
 
     dungeon_event_pending_flag = 0;
     g_dungeon_status.activity_counts.parts.pending_action_count--;

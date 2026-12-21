@@ -7,7 +7,7 @@ void begin_parameterized_actor_action(void *object_data, ObjectPosition *unused_
 
     player->actor.action_id = 0x2E;
     player->actor.action_phase = 0;
-    player->actor.unk_8C.word = 0;
+    player->actor.unk_8C.handler = 0;
     player->action_frames = word_value;
     player->action_frame_index = halfword_value;
 }

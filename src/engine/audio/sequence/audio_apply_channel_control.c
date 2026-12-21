@@ -15,7 +15,7 @@ void audio_apply_channel_control(u8 channel, u8 control, u32 value)
 {
     s32 stop_mask;
     s32 needs_refresh;
-    S_80084960 *settings = &audio_channel_controls[channel];
+    AudioChannelControl *settings = &audio_channel_controls[channel];
     s32 refresh_notes = 0;
     s32 stopped_voices = 0;
     s32 voice_idx;
@@ -26,22 +26,22 @@ void audio_apply_channel_control(u8 channel, u8 control, u32 value)
     control_value = value;
     switch (control) {
     case 1:
-        if (((u32) settings->f48) < 0x40) {
-            settings->f08 = control_value & 0xFF;
-            settings->f40 = ((u8) control_value) << 1;
-            if ((settings->f44 != 0) && (settings->f40 != 0)) {
-                settings->f38 = ((u32) settings->f40 << 2) / settings->f44;
+        if (((u32) settings->vibrato_mode) < 0x40) {
+            settings->vibrato_rate = control_value & 0xFF;
+            settings->vibrato_limit = ((u8) control_value) << 1;
+            if ((settings->vibrato_divisor != 0) && (settings->vibrato_limit != 0)) {
+                settings->vibrato_step = ((u32) settings->vibrato_limit << 2) / settings->vibrato_divisor;
             }
             else {
-                settings->f3a = 0;
+                settings->vibrato_offset = 0;
                 for (voice_idx = 0; voice_idx < audio_voice_count; voice_idx++) {
                     if (audio_voice_records[voice_idx].channel == channel) {
                         audio_update_voice_pitch(&audio_voice_records[voice_idx], 1);
                     }
                 }
             }
-            if (((control_value & 0xFF) == 0) || (settings->f38 == 0)) {
-                settings->f3a = 0;
+            if (((control_value & 0xFF) == 0) || (settings->vibrato_step == 0)) {
+                settings->vibrato_offset = 0;
                 for (voice_idx = 0; voice_idx < audio_voice_count; voice_idx++) {
                     if (audio_voice_records[voice_idx].channel == channel) {
                         audio_update_voice_pitch(&audio_voice_records[voice_idx], 1);
@@ -50,21 +50,21 @@ void audio_apply_channel_control(u8 channel, u8 control, u32 value)
             }
         }
         else {
-            settings->f08 = control_value & 0xFF;
-            settings->f44 = control_value & 0xFF;
-            if (((control_value & 0xFF) != 0) && (settings->f40 != 0)) {
-                settings->f38 = (settings->f40 / (control_value & 0xFF)) << 1;
+            settings->vibrato_rate = control_value & 0xFF;
+            settings->vibrato_divisor = control_value & 0xFF;
+            if (((control_value & 0xFF) != 0) && (settings->vibrato_limit != 0)) {
+                settings->vibrato_step = (settings->vibrato_limit / (control_value & 0xFF)) << 1;
             }
             else {
-                settings->f3a = 0;
+                settings->vibrato_offset = 0;
                 for (voice_idx = 0; voice_idx < audio_voice_count; voice_idx++) {
                     if (audio_voice_records[voice_idx].channel == channel) {
                         audio_update_voice_pitch(&audio_voice_records[voice_idx], 1);
                     }
                 }
             }
-            if (((control_value & 0xFF) == 0) || (settings->f38 == 0)) {
-                settings->f3a = 0;
+            if (((control_value & 0xFF) == 0) || (settings->vibrato_step == 0)) {
+                settings->vibrato_offset = 0;
                 for (voice_idx = 0; voice_idx < audio_voice_count; voice_idx++) {
                     if (audio_voice_records[voice_idx].channel == channel) {
                         audio_update_voice_pitch(&audio_voice_records[voice_idx], 1);
@@ -72,20 +72,20 @@ void audio_apply_channel_control(u8 channel, u8 control, u32 value)
                 }
             }
         }
-        noop_channel_control_notification(4, channel, settings->f08);
+        noop_channel_control_notification(4, channel, settings->vibrato_rate);
         break;
 
     case 2:
-        if (((u32) settings->f48) < 0x40) {
-            settings->f44 = (u8) control_value;
+        if (((u32) settings->vibrato_mode) < 0x40) {
+            settings->vibrato_divisor = (u8) control_value;
         }
         else {
-            settings->f40 = (control_value & 0xFF) << 1;
+            settings->vibrato_limit = (control_value & 0xFF) << 1;
         }
         break;
 
     case 3:
-        settings->f48 = control_value & 0xFF;
+        settings->vibrato_mode = control_value & 0xFF;
         break;
 
     case 4:
@@ -93,12 +93,12 @@ void audio_apply_channel_control(u8 channel, u8 control, u32 value)
         break;
 
     case 5:
-        settings->f50 = control_value & 0xFF;
+        settings->portamento_time = control_value & 0xFF;
         break;
 
     case 7:
         {
-            settings->f0c = control_value & 0xFF;
+            settings->unk_0C = control_value & 0xFF;
             pending_voices = 1;
             refresh_notes = pending_voices;
             noop_channel_control_notification(3, channel, control_value & 0xFF);
@@ -107,16 +107,16 @@ void audio_apply_channel_control(u8 channel, u8 control, u32 value)
 
     case 10:
         {
-            settings->f04 = ((control_value & 0xFF) == 0) ? (1) : (control_value & 0xFF);
+            settings->unk_04 = ((control_value & 0xFF) == 0) ? (1) : (control_value & 0xFF);
             pending_voices = 1;
             refresh_notes = pending_voices;
-            noop_channel_control_notification(2, channel, settings->f04);
+            noop_channel_control_notification(2, channel, settings->unk_04);
             break;
         }
 
     case 11:
         {
-            settings->f14 = control_value & 0xFF;
+            settings->unk_14 = control_value & 0xFF;
             pending_voices = 1;
             refresh_notes = pending_voices;
             noop_channel_control_notification(5, channel, control_value & 0xFF);
@@ -125,29 +125,29 @@ void audio_apply_channel_control(u8 channel, u8 control, u32 value)
 
     case 12:
         {
-            settings->f2c = control_value & 0xFF;
+            settings->unk_2C = control_value & 0xFF;
             pending_voices = 1;
             refresh_notes = pending_voices;
             break;
         }
 
     case 20:
-        settings->f6c = control_value << 1;
+        settings->f6C = control_value << 1;
         break;
 
     case 21:
-        settings->f6e = control_value;
+        settings->f6E = control_value;
         break;
 
     case 22:
         settings->f68 = (control_value & 0xFF) << 4;
         settings->f64 = (control_value & 0xFF) << 4;
-        settings->f6d = 0;
-        settings->f5d = 1;
+        settings->f6D = 0;
+        settings->f5D = 1;
         break;
 
     case 23:
-        settings->f6d = control_value;
+        settings->f6D = control_value;
         if (((control_value & 0xFF) != 0) && (settings->f68 != 0)) {
             settings->f70 = settings->f68 / (control_value & 0xFF);
             if (settings->f70 == 0) {
@@ -161,7 +161,7 @@ void audio_apply_channel_control(u8 channel, u8 control, u32 value)
         break;
 
     case 26:
-        settings->f8a = control_value;
+        settings->f8A = control_value;
         break;
 
     case 27:
@@ -174,9 +174,9 @@ void audio_apply_channel_control(u8 channel, u8 control, u32 value)
     case 28:
         settings->f89 = control_value;
         if (((control_value & 0xFF) != 0) && (settings->f84 != 0)) {
-            settings->f8c = settings->f84 / (control_value & 0xFF);
-            if (settings->f8c == 0) {
-                settings->f8c = 1;
+            settings->f8C = settings->f84 / (control_value & 0xFF);
+            if (settings->f8C == 0) {
+                settings->f8C = 1;
             }
         }
         break;
@@ -228,18 +228,18 @@ void audio_apply_channel_control(u8 channel, u8 control, u32 value)
         break;
 
     case 6:
-        settings->f4e = control_value;
-        if ((settings->f4d != 0x14) && (settings->f4d != 0x1E)) {
+        settings->tone_value = control_value;
+        if ((settings->tone_parameter != 0x14) && (settings->tone_parameter != 0x1E)) {
             apply_tone_parameter_command(settings);
         }
         break;
 
     case 98:
-        settings->f4c = control_value;
+        settings->tone_operation = control_value;
         break;
 
     case 99:
-        settings->f4d = control_value;
+        settings->tone_parameter = control_value;
         break;
 
     case 120:
@@ -267,7 +267,7 @@ void audio_apply_channel_control(u8 channel, u8 control, u32 value)
         for (entry_idx = 0; entry_idx < audio_voice_count; entry_idx++) {
             if ((channel == audio_voice_records[entry_idx].channel) && (audio_voice_records[entry_idx].active != 0)) {
                 /* The channel table is still declared through its older view here (include/slus/jtbl_80057D20.h). */
-                audio_compute_voice_stereo_volumes(&audio_voice_records[entry_idx], (AudioChannelControl *)&audio_channel_controls[channel]);
+                audio_compute_voice_stereo_volumes(&audio_voice_records[entry_idx], &audio_channel_controls[channel]);
                 sound_set_indexed_voice_volumes(entry_idx, audio_voice_records[entry_idx].left_volume, audio_voice_records[entry_idx].right_volume);
             }
         }

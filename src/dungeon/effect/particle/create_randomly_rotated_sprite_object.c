@@ -61,7 +61,7 @@ void *create_randomly_rotated_sprite_object(LaunchedProjectileSpellBody *context
         sprite->color.c.b = 0x80;
         sprite->color.c.g = 0x80;
         sprite->color.c.r = 0x80;
-        sprite->source = D_80025308;
+        sprite->source = accelerating_spin_sprite_source;
         random_rotation = rand();
         sprite->angle_z = random_rotation % 0x1000;
         sprite->scale_y = 0x800;

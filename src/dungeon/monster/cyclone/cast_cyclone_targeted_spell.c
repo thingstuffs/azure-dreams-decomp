@@ -25,27 +25,6 @@
 #include "dungeon/actor.h"
 #include "dungeon/globals.h"
 
-typedef struct S_80172FC0_0 {
-    u8 pad_00[0x8C];
-    void * unk_8C;
-    u32 pad_90;
-    u8 pad_94[0x4];
-    u16 unk_98;
-    u8 pad_9A[0x1];
-    u8 unk_9B;
-    u8 pad_9C[0x4];
-    void * unk_A0;
-    s32 unk_A4;
-    u8 pad_A8[0x4];
-    s16 unk_AC;
-    u16 pad_AE;
-    u8 pad_B0[0x2];
-    u16 unk_B2;
-    s32 unk_B4;
-    u16 unk_B8;
-    u16 unk_BA;
-} S_80172FC0_0;   /* arg0 in cast_cyclone_targeted_spell */
-
 extern s32 D_800814A0;
 
 
@@ -166,7 +145,7 @@ void cast_cyclone_targeted_spell(ActorRecord *anim, ObjectPosition *transform_ar
         main_actor->unk_A4.halves.high--;
         advance_status_timers(actor);
         actor->pending_turn_updates--;
-        anim->unk_8C.address = dispatch_cyclone_actions;
+        anim->unk_8C.handler = dispatch_cyclone_actions;
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
@@ -193,7 +172,7 @@ void cast_cyclone_targeted_spell(ActorRecord *anim, ObjectPosition *transform_ar
             return;
         }
 
-        ((S_80172FC0_0 *)anim)->unk_A0 = create_directional_render_object(anim, transform_arg, sprite);
+        anim->unk_A0.effect_node = create_directional_render_object(anim, transform_arg, sprite);
 
         frame_groups = *(void **)&sprite->animation_resource;
         frame_table = **frame_groups;
@@ -297,7 +276,7 @@ void cast_cyclone_targeted_spell(ActorRecord *anim, ObjectPosition *transform_ar
         if ((s16)timer > 0 && !(sprite->flags & 0x8000)) {
             return;
         }
-        child = ((S_80172FC0_0 *)anim)->unk_A0;
+        child = anim->unk_A0.effect_node;
         if (child != 0) {
             ObjectNodeHeader *active_child;
             s32 pool_flags;
@@ -308,14 +287,14 @@ void cast_cyclone_targeted_spell(ActorRecord *anim, ObjectPosition *transform_ar
             anim->tail.scratch.cyclone.correction_count = 0;
             anim->unk_A4.value = 0;
             anim->height_offset.value = 0;
-            active_child = ((S_80172FC0_0 *)anim)->unk_A0;
+            active_child = anim->unk_A0.effect_node;
             child_flags = ~active_child->flags;
             child_flags &= 0x7FFF;
             child_flags = ~child_flags;
             new_pool_flags = pool_flags | 0x8000;
             D_800814A0 = new_pool_flags;
             active_child->flags = child_flags;
-            ((S_80172FC0_0 *)anim)->unk_A0 = 0;
+            anim->unk_A0.effect_node = 0;
         }
         actor->flags1C &= 0xEFFFFFFF;
         sprite->clut = anim->tail.scratch.cyclone.saved_clut;
@@ -339,7 +318,7 @@ void cast_cyclone_targeted_spell(ActorRecord *anim, ObjectPosition *transform_ar
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        anim->unk_8C.address = dispatch_cyclone_actions;
+        anim->unk_8C.handler = dispatch_cyclone_actions;
         sprite->scale_y = 0x1000;
         sprite->scale_x = 0x1000;
         advance_status_timers(actor);

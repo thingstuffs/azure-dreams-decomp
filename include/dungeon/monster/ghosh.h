@@ -1,5 +1,6 @@
 #ifndef DUNGEON_MONSTER_GHOSH_H
 #define DUNGEON_MONSTER_GHOSH_H
+#include "shared/sprite_part_command.h"
 struct ActorRecord;
 
 #include "common.h"
@@ -11,12 +12,8 @@ struct ActorRecord;
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor/callback.h"
 
-/* Twelve copied sprite-source bytes; aggregate alignment remains one byte. */
-typedef struct GhoshSpriteTemplate {
-    u8 bytes[12];
-} GhoshSpriteTemplate;
 
-extern GhoshSpriteTemplate ghosh_sprite_payload_template;
+extern SpritePartTexture ghosh_sprite_payload_template;
 
 /* Byte-command streams and their halfword repeat counters. */
 extern u8 *ghosh_script_cursor;
@@ -99,7 +96,7 @@ void advance_ghosh_trail_fade(GhoshTrailFade *fade, ObjectPosition *position);
 /* Callback entry points. */
 typedef struct GhoshBrightenBody {
     u8 pad_00[0x2C];
-    GhoshSpriteTemplate sprite_source;
+    SpritePartTexture sprite_source;
 } GhoshBrightenBody;
 
 void brighten_scene_tint(GhoshBrightenBody *effect);
@@ -177,12 +174,12 @@ extern u8 *ghosh_encounter_action_scripts[];
 extern u8 *ghosh_direction_action_scripts[];
 extern u8 ghosh_boss_hurt_direction_frames[];
 extern u8 D_80174A9C[];
-extern u8 ghosh_tracked_fade_sprite_source[];
+extern SpritePartCommand ghosh_tracked_fade_sprite_source[];
 extern u8 ghosh_retreat_fade_direction_frames[9];
 extern u8 ghosh_boss_default_command_stream[];
 extern u8 *ghosh_boss_command_scripts[];
 
-extern u8 ghosh_dropped_item_sprite_source;
+extern SpritePartCommand ghosh_dropped_item_sprite_source;
 extern u8 dungeon_ghosh_fight_banner_message[];
 extern ActorActionHandler ghosh_callbacks[256];
 

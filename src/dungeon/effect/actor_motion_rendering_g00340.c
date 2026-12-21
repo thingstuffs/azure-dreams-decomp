@@ -34,7 +34,7 @@ void update_pending_entity_action(ActorRecord *actor, ObjectPosition *update_arg
                     }
                 }
                 if (entity->flags1C & 0x400000) {
-                    actor->unk_8C.address = 0;
+                    actor->unk_8C.handler = 0;
                     entity_flags = entity->flags14;
                     entity->flags1C &= 0xFFBFFFFF;
                     if (entity_flags & 0x20000000) {
@@ -53,7 +53,7 @@ void update_pending_entity_action(ActorRecord *actor, ObjectPosition *update_arg
                     actor->action_id = next_state;
                     actor->action_phase = 0;
                 } else if (entity->flags1C & 0x02000000) {
-                    actor->unk_8C.address = 0;
+                    actor->unk_8C.handler = 0;
                     entity->movement_queue_state = 0;
                     entity->flags1C &= 0xFDFFFFFF;
                     if (entity->flags14 & 0x20000000) {

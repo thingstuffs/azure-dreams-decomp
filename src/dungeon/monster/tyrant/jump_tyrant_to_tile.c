@@ -20,6 +20,7 @@
 
 #include "dungeon/data.h"
 #include "dungeon/monster/tyrant_frames.h"
+#include "dungeon/monster/tyrant/spawn.h"
 
 /* Updates a jump toward the destination tile and completes movement when its timer expires. */
 void jump_tyrant_to_tile(ActorRecord *jump, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -123,7 +124,7 @@ void jump_tyrant_to_tile(ActorRecord *jump, ObjectPosition *motion, SpriteFrameS
 
 finish:
         if ((check_actor_floor_trap(sprite, actor) << 16) > 0) {
-            jump->unk_8C.byte_ptr = &tyrant_slot_f_action_callback;
+            jump->unk_8C.handler = tyrant_slot_f_action_callback;
             on_actor_status_updated(actor);
         }
     }

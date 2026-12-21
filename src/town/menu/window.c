@@ -721,7 +721,7 @@ void dispatch_object_or_switch_alternate_state(TownObjectRecord *object, ObjectP
         saved_state = object->scene_active;
         object->scene_active = 0;
         NODE_HEADER(object)->update_callback = install_state_dispatch_callback;
-        /* The alternate state saves one byte in the shared work word. */
+        /* BYTES: A word update changes the saved state store (P20-208a, P20-208b). */
         *(u8 *)&object->unk_AC = saved_state;
         return;
     }

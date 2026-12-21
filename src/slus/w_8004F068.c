@@ -11,6 +11,7 @@ void *build_menu_backdrop_corner_glow_mirrored(void *cursor)
     DrawModeCommand *draw_mode;
     s32 center_color, extent, edge_color;
 
+    /* The mirrored corner preset stores centre colour, extent and edge colour in three adjacent words. */
     glow->fan.opcode = 0xB0;
     extent = object_header_c_default_word_08.value;
     glow->fan.extent = extent;

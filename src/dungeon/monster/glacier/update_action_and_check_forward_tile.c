@@ -308,7 +308,7 @@ void update_action_and_check_forward_tile(ActorRecord *actor, ObjectPosition *mo
 
     case 9:
         spend_actor_mp(entity, 0x800);
-        actor->unk_8C.address = update_glacier_actor_behavior;
+        actor->unk_8C.handler = update_glacier_actor_behavior;
         g_dungeon_status.active_actor = 0;
         (entity->action_flags) &= 0x7FFF;
 

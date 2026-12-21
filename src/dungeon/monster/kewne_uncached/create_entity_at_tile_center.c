@@ -213,7 +213,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                 event_x_1 = event_1->tile_x;
                                 if (((event_x_1 <<= 6) + 0x20) == view_reference_entity.x.w.i) {
                                     if (((event_1->tile_y << 6) + 0x20) == view_reference_entity.y.w.i) {
-                                        queue_pool_service_script(&D_8006F9D0);
+                                        queue_pool_service_script(&kewne_script_flag_bit_5_pool_script);
                                         entity->pending_turn_updates = 0U;
                                         actor_in->action_phase = 0;
                                         actor_in->tail.scratch.kewne_uncached.event_state = 1U;
@@ -230,7 +230,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                     || (script_motion_phase == 0x1B)
                                     || (script_motion_phase == 0x1F)
                                     || (script_motion_phase == 0x20))) {
-                                queue_pool_service_script(&D_8006F9D0);
+                                queue_pool_service_script(&kewne_script_flag_bit_5_pool_script);
                                 entity->pending_turn_updates = 0U;
                                 actor_in->action_phase = 0;
                                 actor_in->tail.scratch.kewne_uncached.event_state = 1U;
@@ -273,7 +273,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                         (((event_x_3 <<= 6) + 0x20) == position_3->x.w.i))
                                     && (((event_3->tile_y << 6) + 0x20)
                                         == position_3->y.w.i)) {
-                                    queue_pool_service_script(&D_80070684);
+                                    queue_pool_service_script(&kewne_script_flag_bit_9_pool_script);
                                     entity->pending_turn_updates = 0U;
                                     actor_in->action_phase = 0;
                                     actor_in->tail.scratch.kewne_uncached.event_state = 1U;
@@ -331,7 +331,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                                     if (((event_x_6 <<= 6) + 0x20) == view_reference_entity.x.w.i) {
                                                         if (((event_6->tile_y << 6) + 0x20)
                                                             == view_reference_entity.y.w.i) {
-                                                            queue_pool_service_script(&D_8006F50D);
+                                                            queue_pool_service_script(&kewne_script_flag_bit_2_pool_script);
                                                             entity->pending_turn_updates = 0U;
                                                             actor_in->action_phase = 0;
                                                             actor_in->tail.scratch.kewne_uncached.event_state = 1U;
@@ -342,7 +342,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                                 }
                                                 if ((dungeon_actor_ring_anchor->action_id
                                                      != 0x19) && (flag_base->buttons & 0x10)) {
-                                                    queue_pool_service_script(&D_8006F50D);
+                                                    queue_pool_service_script(&kewne_script_flag_bit_2_pool_script);
                                                     entity->pending_turn_updates = 0U;
                                                     actor_in->action_phase = 0;
                                                     actor_in->tail.scratch.kewne_uncached.event_state = 1U;
@@ -360,7 +360,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                                     scan_10 = GAME_STATE;
                                                     do {
                                                         if ((scan_10->items[scan_index_10].kind == scan_kind) && (scan_10->items[scan_index_10].subtype == scan_group)) {
-                                                            queue_pool_service_script(&D_8006F6B9);
+                                                            queue_pool_service_script(&kewne_script_flag_bit_4_pool_script);
                                                             entity->pending_turn_updates = 0U;
                                                             actor_in->action_phase = 0;
                                                             actor_in->tail.scratch.kewne_uncached.event_state = 1U;
@@ -380,7 +380,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                                         scan_80 = GAME_STATE;
                                                         do {
                                                             if ((scan_80->items[scan_index_80].kind == scan_kind) && (scan_80->items[scan_index_80].subtype == scan_group)) {
-                                                                queue_pool_service_script(&D_8006FFB7);
+                                                                queue_pool_service_script(&kewne_script_flag_bit_7_pool_script);
                                                                 entity->pending_turn_updates = 0U;
                                                                 actor_in->action_phase = 0;
                                                                 actor_in->tail.scratch.kewne_uncached.event_state = 1U;
@@ -400,7 +400,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                                             scan_100 = GAME_STATE;
                                                             do {
                                                                 if ((scan_100->items[scan_index_100].kind == scan_kind) && ((scan_type = scan_100->items[scan_index_100].subtype) == scan_group)) {
-                                                                    queue_pool_service_script(&D_800703D9);
+                                                                    queue_pool_service_script(&kewne_script_flag_bit_8_pool_script);
                                                                     entity->pending_turn_updates = 0U;
                                                                     actor_in->action_phase = 0;
                                                                     actor_in->tail.scratch.kewne_uncached.event_state = scan_type;
@@ -422,7 +422,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                                                 == position_7->x.w.i))
                                                                 && (((event_7->tile_y << 6)
                                                                 + 0x20) == position_7->y.w.i)) {
-                                                                queue_pool_service_script(&D_8006FD01);
+                                                                queue_pool_service_script(&kewne_script_flag_bit_6_pool_script);
                                                                 entity->pending_turn_updates = 0U;
                                                                 actor_in->action_phase = 0;
                                                                 actor_in->tail.scratch.kewne_uncached.event_state = 1U;
@@ -442,7 +442,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                                                     && (((event_8->tile_y
                                                                     << 6) + 0x20)
                                                                         == position_8->y.w.i)) {
-                                                                    queue_pool_service_script(&D_80070AF8);
+                                                                    queue_pool_service_script(&kewne_script_flag_bit_10_pool_script);
                                                                     entity->pending_turn_updates = 0U;
                                                                     actor_in->action_phase = 0;
                                                                     actor_in->tail.scratch.kewne_uncached.event_state = 1U;
@@ -464,7 +464,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                                                         + 0x20) == position_9->x.w.i))
                                                                         && (((event_9->tile_y << 6)
                                                                         + 0x20) == position_9->y.w.i)) {
-                                                                        queue_pool_service_script(&D_80070C11);
+                                                                        queue_pool_service_script(&kewne_script_flag_bit_11_pool_script);
                                                                         entity->pending_turn_updates = 0U;
                                                                         actor_in->action_phase = 0;
                                                                         actor_in->tail.scratch.kewne_uncached.event_state = 1U;
@@ -489,7 +489,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                                                                     && (((event_10->tile_y
                                                                                     << 6) + 0x20)
                                                                                         == view_reference_entity.y.w.i)) {
-                                                                                    queue_pool_service_script(&D_80070E63);
+                                                                                    queue_pool_service_script(&kewne_script_flag_bit_12_pool_script);
                                                                                     entity->pending_turn_updates =
                                                                                         0U;
                                                                                     actor_in->action_phase =

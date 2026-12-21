@@ -1,5 +1,6 @@
 #include "town/shop/object/lshop_g00008.h"
 #include "common.h"
+#include "town/scene/script_hooks.h"
 #include "town/scene.h"
 #include "town/shop/object.h"
 

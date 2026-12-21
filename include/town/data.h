@@ -5,6 +5,7 @@
 
 #include "common.h"
 #include "town/scene/collision.h"
+#include "town/devkit/runtime_callback_owner_data.h"
 #include "shared/gpu_packets.h"
 #include "shared/item_menu.h"
 #include "shared/movie_list.h"
@@ -262,7 +263,7 @@ struct TownObjectSet;
 extern struct TownObjectSet *installed_object_sets;
 extern s16 repeat_entry_flag_id;
 extern s16 theater_action_flag_id[5];
-extern u8 D_805305B8[];
+extern u8 town_hud_two_phase_strip_backup[];
 extern s16 collection_round_item_counts[];
 extern u8 bar_okami_give_cape_event[];
 extern u8 betting_ticket_text[];
@@ -280,8 +281,8 @@ extern u8 script_camera_target_slot;
 extern s16 snowball_round_score_text[];
 extern s32 timed_reaction_entries[];
 extern u8 town_map_square_flag_override_response;
-extern u16 D_8040C5DE_LOAD[5];
-extern u16 D_8040C5DE_STORE[5];
+extern u16 card_slot_screen_effect_flags_load_alias[5];
+extern u16 card_slot_screen_effect_flags_store_alias[5];
 extern u8 D_FFFFFE94[];
 extern s32 casino_slot_scene_record;
 extern u8 collection_cutscene_angle_format[];
@@ -344,5 +345,76 @@ extern s32 shop_slot_fallback_spawn_entries;
 extern s8 history_trace_format[];
 extern s32 history_vertex_index_label[];
 extern s8 history_vertex_y_label[];
+extern WordBytes devkit_callback_lookup_key;
+extern s32 devkit_callback_lookup_result;
+extern s32 devkit_entry_dispatch_values[];
+extern DevEntry devkit_gated_entry_codes[];
+extern s32 devkit_grid_cell_flags[];
+extern DevSlot devkit_group_slot_ready_table[][2];
+extern s16 devkit_page_source_flags[];
+extern s32 devkit_selected_shop_row_alias_0[];
+extern s32 devkit_selected_shop_row_alias_1[];
+extern s32 devkit_selected_shop_row_alias_2[];
+extern s32 devkit_selected_shop_row_alias_3[];
+extern s32 devkit_shop_row_fallback_data[];
+extern s32 devkit_shop_selection_alias_0[];
+extern s32 devkit_shop_selection_alias_1[];
+extern u16 devkit_stage_clear_flag_0[5];
+extern u16 devkit_stage_clear_flag_1[5];
+extern u16 devkit_stage_clear_flag_2[5];
+extern u16 devkit_stage_ready_flags[];
+extern s32 birth_active_position_step_data;
+extern s32 birth_floor_event_default_script[3];
+extern s32 birth_initial_step_data[3];
+extern s32 birth_rain_step_data;
+extern s32 birth_service_224_argument;
+extern void *camera_preset_active_object_sets[];
+extern s8 event_cycle_initial_object_sets[];
+extern char *keima2_active_object_sets;
+extern char keima2_initial_object_sets[];
+extern s32 monster_shop_required_entry_flags;
+extern s32 monster_shop_special_override_response_entries;
+extern u8 selected_scene_entry_flag_table[];
+extern u8 selected_scene_entry_position_table[];
+extern u8 default_prop_interaction_script[];
+extern u8 default_prop_scene_bounds[];
+extern s32 mia_linked_descriptor_entries[];
+extern u8 minigame_player_direction_frames[];
+extern u8 monster_status_name_separator_text[];
+extern s32 person_object_spawn_entries[];
+extern s32 person_random_wait_entries[];
+extern s32 person_response_init_entries[];
+extern u8 player_overlay_sprite_frame_state[];
+extern s8 player_slope_z_sync_flag;
+extern s8 player_x_sync_flag;
+extern s8 player_y_sync_flag;
+extern struct TownFourWords required_building_slot_values;
+extern s16 timed_actor_action_z_offsets[];
+extern u8 *town_follow_up_action_direction_frames[];
+extern void *town_map_entry_pairs_by_kind[][2];
+extern s32 transform_object_state_callbacks[];
+extern s32 mia_initial_descriptor_entries[];
+extern s32 person_advance_state_entries[];
+extern s32 person_apex_transition_entries[];
+extern s32 person_clear_shared_flag_entries[];
+extern s32 person_clear_table_flag_entries[];
+extern s32 person_indexed_callback_entries[];
+extern s32 person_jump_ascent_entries;
+extern s32 person_jump_descent_entries;
+extern s32 person_jump_start_entries[];
+extern s32 person_replaced_setup_descriptor_entries[];
+extern s32 person_state_table_init_entries[];
+extern u8 person_table_init_animation_tables[];
+extern PersonDescriptor person_table_init_descriptor;
+extern s32 person_table_init_entries[];
+extern TownIndexedHandler person_table_init_indexed_handlers[];
+extern u8 person_table_init_state_handlers[];
+extern s32 person_two_value_adjust_entries[];
+extern u32 casino_palette_row_backup[]; /* saved casino palette row */
+extern s32 collection_score_label_pointer;
+extern u32 minigame_palette_backup_second_half_alias[];
+extern struct MoleColumnTexts mogura_counter_value_texts;
+extern u8 mogura_surfaced_collision_data[];
+extern u8 mole_game_finish_label[];
 
 #endif

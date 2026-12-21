@@ -259,7 +259,7 @@ void update_actor_approach_descent_return(ActorRecord *action, ObjectPosition *m
 
         if ((dungeon_mode_state != 0) || (current_dungeon_floor != 0x28)) {
             text_start = get_unused_text_buffer();
-            text_end = expand_text_control_codes(D_80170940, text_start);
+            text_end = expand_text_control_codes(dungeon_baloon_ascent_lead_message, text_start);
             text_end = write_text_byte_and_advance(0xA, text_end);
             text_end = expand_text_control_codes(dungeon_baloon_ascent_impossible_message, text_end);
             text_end = write_text_byte_and_advance(0xA, text_end);

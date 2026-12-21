@@ -418,7 +418,7 @@ void update_animated_target_effect(SpriteEffect *effect)
                 sprite->color.word = 0x808080;
                 sprite->source = display_link;
                 particle_state->owner = effect->owner;
-                particle_state->unk_4C = 0;
+                particle_state->initial_state = 0;
             }
             particle_index -= 1;
         } while (particle_index >= 0);

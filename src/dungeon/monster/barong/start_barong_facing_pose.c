@@ -4,6 +4,7 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/game_work.h"
 #include "dungeon/monster/barong.h"
+#include "dungeon/data.h"
 
 struct SpriteFrameState;
 
@@ -12,9 +13,9 @@ void start_barong_facing_pose(ActorRecord *state, ObjectPosition *unused, Sprite
     state->action_id = 0x10;
     state->action_phase = 0;
     state->unk_9E = 2;
-    object->frameTable = D_8017556C;
+    object->frameTable = barong_jump_start_frames;
     select_sprite_entry(object,
-                  D_8017556C[((g_game_work.view.camera_rotation.parts.viewAngle + angle_source->facing + 0x100) >> 9) & 7],
+                  barong_jump_start_frames[((g_game_work.view.camera_rotation.parts.viewAngle + angle_source->facing + 0x100) >> 9) & 7],
                   0);
     object->scale_y = 0xC00;
 }

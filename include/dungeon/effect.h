@@ -164,10 +164,6 @@ extern u8 egg_bomb_spawn_suffix_text[12];
 extern u8 *value_popup_label_texts[];
 extern SpriteFrameState D_80082E80;
 
-extern SpritePartTexture D_80025970;
-extern SpritePartTexture D_800259A0;
-extern SpritePartTexture D_800263E0;
-extern SpritePartTexture D_800263EC[];
 extern SpritePartTexture pulsing_orb_sprite_part;
 
 struct EggBombBody;

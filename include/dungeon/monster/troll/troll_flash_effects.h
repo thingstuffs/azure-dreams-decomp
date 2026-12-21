@@ -18,6 +18,7 @@ struct SpriteFrameState;
 #include "shared/object_flags.h"
 
 typedef struct ActorActionEffectBody {
+    /* PAD: Bytes 0x00-0x93, 0x98-0x9D keep the body layout. No use after node clearing in source or traces. */
     u8 pad_00[0x94];
     s16 facing;
     s16 remaining_count;

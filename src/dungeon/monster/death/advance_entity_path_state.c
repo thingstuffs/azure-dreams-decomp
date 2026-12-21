@@ -67,7 +67,7 @@ void advance_entity_path_state(ActorRecord *motion_state, ObjectPosition *unused
     }
 
     motion_state->action_id = 0xF;
-    motion_state->unk_8C.word = 0;
+    motion_state->unk_8C.handler = 0;
     path_state->flags1C |= 0x40000000;
 
     if (g_dungeon_status.flags & 0x80) {

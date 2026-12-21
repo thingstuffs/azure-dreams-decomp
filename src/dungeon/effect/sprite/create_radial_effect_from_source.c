@@ -69,7 +69,7 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
     ActorRecord *target_actor;
     s32 state;
     u16 owner_flags;
-    s16 surface_pos[3];
+    SVECTOR surface_pos;
     GpuRectBuffer texture_rect;
     u16 *effect_flags;
     s16 y_direction;
@@ -110,7 +110,7 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
     case 1:
     if (get_sprite_attachment_vector(
             owner_base->sprite->source,
-            owner_base->sprite, surface_pos, 0) == 0) {
+            owner_base->sprite, &surface_pos, 0) == 0) {
         if ((owner_base->sprite->flags & 0x8000) == 0) {
             break;
         }
@@ -122,7 +122,7 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
         motion->z.w.i = owner_motion->z.w.i - 64;
         effect->height.w.i = motion->z.w.i;
     } else {
-        motion->z.w.i = owner_motion->z.w.i + surface_pos[2];
+        motion->z.w.i = owner_motion->z.w.i + surface_pos.vz;
         effect->height.w.i = motion->z.w.i;
     }
 

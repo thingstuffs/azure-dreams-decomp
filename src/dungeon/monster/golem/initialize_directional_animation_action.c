@@ -10,6 +10,7 @@
 #include "dungeon/effect.h"
 #include "dungeon/player/object.h"
 #include "shared/object_node.h"
+#include "dungeon/data.h"
 
 
 
@@ -27,9 +28,9 @@ s32 initialize_directional_animation_action(ActorRecord *state_ptr, ObjectPositi
                 if ((try_claim_dungeon_action_slot(entity) << 16) == 0) {
                     state->action_id = 0x18;
                     state->action_phase = 0;
-                    state->unk_8C.word = 0;
-                    sprite->frameTable = D_80175F30;
-                    select_sprite_entry(sprite, D_80175F30[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100)
+                    state->unk_8C.handler = 0;
+                    sprite->frameTable = golem_action_24_direction_frames;
+                    select_sprite_entry(sprite, golem_action_24_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100)
                         >> 9) & 7], 0);
                     advance_status_timers(entity);
                     entity->pending_turn_updates--;

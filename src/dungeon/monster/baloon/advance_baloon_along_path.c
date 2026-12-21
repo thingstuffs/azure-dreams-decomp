@@ -53,7 +53,7 @@ void advance_baloon_along_path(ActorRecord *body, ObjectPosition *position, Spri
         tile_mask = 0x3000;
         sprite->tile_y =
             actor->path_y[actor->unk_8A];
-        (*(u16 *)&actor->unk_8A)++;
+        actor->unk_8A++;
 
         next_x = sprite->tile_x;
         next_y = sprite->tile_y;
@@ -66,10 +66,10 @@ void advance_baloon_along_path(ActorRecord *body, ObjectPosition *position, Spri
         actor->facing = heading;
         if (x == 3 && !(g_dungeon_status.flags & 0x80) && !(sprite->flags & 0x8000)) {
             start_baloon_facing_pose(body, position, sprite, actor);
-            body->unk_8C.word = 0;
+            body->unk_8C.handler = 0;
         } else {
             body->action_id = 0xF;
-            body->unk_8C.word = 0;
+            body->unk_8C.handler = 0;
         }
 
         (actor->flags1C) |= ACTOR_REFRESH_GROUND;

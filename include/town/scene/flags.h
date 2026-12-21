@@ -24,6 +24,12 @@ void copy_flag_state_to_target(s16 sourceId, s16 targetId);
 /* set_indexed_flag_bit.c */
 void set_indexed_flag_bit(s32 flag_id);
 
+/* The deferred list passes the four words stored with each callback. */
+void play_movie_and_reload_town_files(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
+
+/* Script event that records the flag before ending the message. */
+void set_script_flag_tt_pad82(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
+
 /* Callback entry points. */
 void reset_catalog_lookup_count(void);
 struct SceneTileObject;
@@ -94,7 +100,7 @@ typedef struct FlagPair {
     u16 value;
 } FlagPair;
 
-extern FlagPair D_00003F58[];
+extern FlagPair scene_entry_test_value_flag_pairs[];
 
 extern s16 record_flag_global_guard_flag_id;
 extern s32 *devkit_flag_bitset_pointer[];

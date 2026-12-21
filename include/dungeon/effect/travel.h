@@ -69,6 +69,7 @@ typedef struct BrighteningFollowerEffectBody {
 
 /* The spark burst advances its sprite on every other update. */
 typedef struct SparkBurstEffectBody {
+    /* PAD: Bytes 0x00-0x1B keep the body layout. No use after node clearing in source or traces. */
     u8 pad_00[0x1C];
     u16 animation_ticks;
 } SparkBurstEffectBody;
@@ -133,7 +134,7 @@ typedef struct WarpTrailMotion {
 /* Body of the trail sprite node created by spawn_warp_trail_sprites. */
 typedef struct WarpTrailSpriteBody {
     u8 pad_00[0x30];
-    s16 unk_30;
+    s16 fade_parameter;
 } WarpTrailSpriteBody;
 
 void fade_warp_color_by_quarter(WarpTrailSpriteBody *record, ObjectPosition *unused, SpriteFrameState *color);
@@ -143,11 +144,11 @@ typedef struct TravelSpriteEffectBody {
     u8 pad_00[0x14];
     s16 height_limit;
     u8 pad_16[0x8];
-    s16 unk_1E;
+    s16 double_direction_index;
     u8 pad_20[0x4];
     s16 direction_index;
 } TravelSpriteEffectBody;
 
-void apply_random_hp_gain(ActorRecord *target, s32 gain_param, void *record);
+void apply_random_hp_gain(ActorRecord *target, s32 gain_param, ActorRecord *owner);
 
 #endif

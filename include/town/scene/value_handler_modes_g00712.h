@@ -4,9 +4,10 @@
 /* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_8032EA2C. */
 
 #include "common.h"
+#include "shared/dungeon_item_entries.h"
 
 /* Functions defined in this translation unit. */
-void process_lshop_entries_default(void *entries);
-void process_lshop_entries_after_header(u8 *entries);
+void process_lshop_entries_default(DungeonItemEntry *entries);
+void process_lshop_entries_after_header(DungeonItemEntry *entries);
 
 #endif

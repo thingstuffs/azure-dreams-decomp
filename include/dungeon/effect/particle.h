@@ -143,6 +143,7 @@ typedef struct DirectionalActorEffectBody {
 
 /* Countdown, owning slot, and source record for a linked display sprite. */
 typedef struct FreeSlotDisplayEffectBody {
+    /* PAD: The 106 padding bytes preserve body offsets. Source and traces show no use after the node clear. */
     u8 pad_00[0x2A];
     u16 remaining;
     s16 fade_step;
@@ -295,6 +296,7 @@ typedef struct ShortLivedRedSparkBody {
 
 /* The two countdown values used by the layered sprite pulse callback. */
 typedef struct LayeredSpritePulseBody {
+    /* PAD: Bytes 0x00-0x17 keep the body layout. No use after node clearing in source or traces. */
     u8 pad_00[0x18];
     s16 ticks_remaining;
     s16 total_ticks;
@@ -418,7 +420,6 @@ void D_80167C74(TargetedRibbonBody *, ObjectPosition *, SpriteFrameState *);
 struct FadeEffect;
 void D_80164DA4(struct FadeEffect *, ObjectPosition *);
 extern u8 D_80166914[];
-extern u8 D_80025308[];
 void D_80165580(void *, ObjectPosition *, SpriteFrameState *);
 void D_800245EC(ParticleCleanupEffectBody *, ObjectPosition *, SpriteFrameState *);
 void D_80167A2C(void *, ObjectPosition *, SpriteFrameState *);

@@ -30,7 +30,7 @@ void update_kewne_charge_counter(ActorRecord *actor_state, ObjectPosition *posit
             g_dungeon_status.activity_counts.parts.pending_action_count =
                 (u16)(g_dungeon_status.activity_counts.parts.pending_action_count + 1);
             actor_state->action_id = 0x19;
-            actor_state->unk_8C.word = 0;
+            actor_state->unk_8C.handler = 0;
             actor_state->action_phase = 0;
             direction_frames = kewne_frame_set;
             sprite->frameTable = direction_frames;

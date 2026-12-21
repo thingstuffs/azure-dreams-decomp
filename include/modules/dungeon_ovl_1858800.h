@@ -1,5 +1,6 @@
 #ifndef DUNGEON_OVL_1858800_H
 #define DUNGEON_OVL_1858800_H
+#include "engine/scene.h"
 #include "dungeon/level.h"
 #include "dungeon/effect/screen.h"
 #include "shared/dungeon_height_query.h"
@@ -11,7 +12,6 @@
 #include "sdk/libgte.h"
 #include "sdk/rand.h"
 extern struct ObjectNodeHeader *allocate_list_node(s32, void *);
-extern s32 resolve_record_orientation_or_fallback(void *, void *, s16 *, s32);
 extern void register_node(void *, void *);
 extern s32 get_spell_range(s16 entry_index);
 extern void unlink_node(void *);

@@ -8,26 +8,8 @@
 #include "sdk/libgte.h"
 #undef RotMatrix
 #include "shared/game_work.h"
+#include "shared/sprite_part_command.h"
 
-
-typedef struct T_80170874_S_80DB9000_7 {
-    u8 unk_00;
-    u8 unk_01;
-    u8 pad_02[0x2];
-    u16 unk_04;
-    u16 unk_06;
-    union {
-        struct {
-            u8 unk_00;
-            u8 unk_01;
-            u8 unk_02;
-            u8 unk_03;
-        } u8;
-        void * void_ptr;
-    } unk_08;
-    u8 pad_0C[0x10];
-    s32 unk_1C;
-} T_80170874_S_80DB9000_7;
 
 typedef struct T_80170874_S_80DB9000_9 {
     u8 pad_00[0x3]; s8 unk_03;

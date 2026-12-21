@@ -18,8 +18,8 @@
 #include "dungeon/item.h"
 #include "sdk/memory.h"
 void (*const dungeon_1924800_entry)(TravelingSpellBody *, ObjectPosition *, SpriteFrameState *) = update_traveling_strip_effect;
-const u16 strip_texture_rect[4] = {832,256,96,84};
-const u16 strip_small_texture_rect[4] = {832,340,4,4};
+const Box strip_texture_rect = {832,256,96,84};
+const Box strip_small_texture_rect = {832,340,4,4};
 const SignedPair16 strip_direction_steps[8] = {{32,0},{32,32},{0,32},{-32,32},{-32,0},{-32,-32},{0,-32},{32,-32}};
 
 
@@ -823,11 +823,11 @@ void update_inverted_mask_strip_effect(TravelingSpriteEffectBody *context, Objec
     s32 image_width;
     u16 *pixel;
     u8 *pixel_page;
-    Box *rect_template;
+    const Box *rect_template;
 
-    rect_template = (void *)&strip_texture_rect;
+    rect_template = &strip_texture_rect;
     image_rect = *rect_template;
-    rect_template = (Box *)((u8 *)&strip_small_texture_rect);
+    rect_template = &strip_small_texture_rect;
     mask_rect = *rect_template;
     state = context->state;
     traveling_strip_effect_updated[0] = 1;
@@ -920,6 +920,8 @@ void update_inverted_mask_strip_effect(TravelingSpriteEffectBody *context, Objec
 /* Updates a traveling effect, its target animation, and its cleanup state. */
 void update_traveling_strip_effect(TravelingSpellBody *effect, ObjectPosition *motion, SpriteFrameState *render)
 {
+    SpritePartTexture *source_part;
+    s32 part_tpage;
     SpriteFrameState *target_render;
     TravelingStripWorkspace work;
     s32 index;
@@ -928,7 +930,7 @@ void update_traveling_strip_effect(TravelingSpellBody *effect, ObjectPosition *m
     s32 state;
     u8 kind_or_shade;
     RECT *tex_rect;
-    u8 *rect_template = strip_texture_rect;
+    const Box *rect_template = &strip_texture_rect;
 
     ActorRecord *owner;
     ObjectNodeHeader *owner_object;
@@ -1247,8 +1249,9 @@ update_coords:
             child_render->offset_y = (-target_height) / 2;
             child_data->parts[0] = traveling_strip_mask_command;
             child_render->source = child_data->parts;
-            ((SpritePartTexture *)child_render->source)->tpage =
-                GetTPage(2, 1, 832, 340);
+            part_tpage = GetTPage(2, 1, 832, 340);
+            source_part = child_render->source;
+            source_part->tpage = part_tpage;
         }
         lower_effect = allocate_flagged_object_node(0x212);
         if (lower_effect != 0) {
@@ -1280,8 +1283,9 @@ update_coords:
             child_render->color.c.r = 128;
             child_data->parts[0] = traveling_strip_pulse_command;
             child_render->source = child_data->parts;
-            ((SpritePartTexture *)child_render->source)->tpage =
-                GetTPage(2, 1, 832, 424);
+            part_tpage = GetTPage(2, 1, 832, 424);
+            source_part = child_render->source;
+            source_part->tpage = part_tpage;
         }
         ring_effect = allocate_flagged_object_node(0x212);
         if (ring_effect != 0) {

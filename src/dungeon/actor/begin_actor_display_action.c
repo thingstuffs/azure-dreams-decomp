@@ -11,7 +11,7 @@
 void begin_actor_display_action(ActorRecord *actor, ObjectPosition *unused, SpriteFrameState *display, u8 *facing_variants) {
     actor->action_id = 8;
     actor->action_phase = 0;
-    actor->unk_8C.word = 0;
+    actor->unk_8C.handler = 0;
     display->frameTable = facing_variants;
     if (facing_variants != 0) {
         select_sprite_entry(display, facing_variants[(s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)

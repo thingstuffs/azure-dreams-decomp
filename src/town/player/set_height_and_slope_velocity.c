@@ -3,6 +3,7 @@
 #include "town/player.h"
 
 #include "town/map/surface_queries.h"
+#include "town/data.h"
 
 /* Computes and clamps a vector-based adjustment, then updates the town object. */
 void set_height_and_slope_velocity(ObjectPosition *obj, s32 base_value, TownMapVector **vec_ptr)
@@ -16,7 +17,7 @@ void set_height_and_slope_velocity(ObjectPosition *obj, s32 base_value, TownMapV
     s32 adjustment;
     s32 clamp_value;
 
-    D_800CFCE9 = 1;
+    player_slope_z_sync_flag = 1;
     initial_base_value = base_value << 16;
     obj->z.v = initial_base_value;
     vec = *vec_ptr;

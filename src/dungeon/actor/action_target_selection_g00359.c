@@ -185,7 +185,7 @@ check_flag_8:
     }
 
     object->action_phase = 0;
-    object->unk_8C.word = 0;
+    object->unk_8C.handler = 0;
     object->action_id = 0x11;
     actor->accuracy = 0x80;
     action_mode = 0;

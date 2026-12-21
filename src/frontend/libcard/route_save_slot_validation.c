@@ -12,7 +12,7 @@
 /* Selects a state table or handler based on the context and current status. */
 void route_save_slot_validation(CardSaveMenuBody *context) {
     CardSaveMenuBody *state = context;
-    if (card_save_slot_metadata[state->selection].words[0] != 0) {
+    if (card_save_slot_metadata[state->selection].marker != 0) {
         (NODE_HEADER(context))->update_callback = D_8002644C;
         return;
     }

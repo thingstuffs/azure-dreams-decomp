@@ -28,9 +28,14 @@ symbol, source, function, new_name, evidence and optionally slot_stem.
 The cited function must use the object. A slot_stem instead of a new_name
 derives the table role from the registration argument and its destination.
 The batch records the reader's image scope and retains all placement checks.
+Data batches also accept D_<addr>_<suffix> for a distinct C alias. Its full
+spelling is preserved as the original symbol, including the suffix.
 For a reader outside the production link views, region_scope may supply a
 separately verified location. This requires a single reading file, complete
 coverage by agreeing load regions and no conflicting header consumers.
+With --image-data-header, a header containing only the extern is not a reader.
+For a reader copied within one image, home_scope can pin the literal home
+while each rebound address is checked against the same image and link family.
 For deferred batches, --staging-journal may keep staged-unverified events
 with the comparison receipts. This does not redirect verified outcomes.
 

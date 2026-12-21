@@ -56,7 +56,7 @@ void choose_kewne_uncached_action(ActorRecord *actor, ObjectPosition *context, S
         if (sprite->frameTable == kewne_uncached_slot_f_sleep_direction_frames) {
             actor->action_id = 0xD;
             actor->action_phase = 1;
-            actor->unk_8C.word = 0;
+            actor->unk_8C.handler = 0;
             entity->flags1C &= 0xFFFBFFFF;
             return;
         }

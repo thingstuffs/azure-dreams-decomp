@@ -133,7 +133,7 @@ void update_actor_target_effect_action(ActorRecord *body, ObjectPosition *contex
         if (actor->target == 0) {
 
             update_actor_status_and_mp(actor);
-            body->unk_8C.address = &update_manoeva_behavior;
+            body->unk_8C.handler = update_manoeva_behavior;
             g_dungeon_status.activity_counts.parts.pending_action_count =
                 g_dungeon_status.activity_counts.parts.pending_action_count - 1;
             actor->flags1C &= 0xEFFFFFFF;

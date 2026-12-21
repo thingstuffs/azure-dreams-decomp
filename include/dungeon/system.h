@@ -99,10 +99,8 @@ extern u8 dungeon_item_hits_infix_message[];
 extern u8 dungeon_trap_did_not_work_message[];
 void clear_fixed_item_mark_flag(void);
 
-extern u8 D_80089074[];
 struct TimedStatusObjectBody;
 void D_800A5D5C(struct TimedStatusObjectBody *);
-extern char *D_800DCF08[];
 /* Named element imports share the table above. Their own relocations keep the
  * bindings used by the individual status handlers. */
 extern char *sleep_status_label;
@@ -111,9 +109,6 @@ extern char *blind_status_label;
 extern char *paralysis_status_label;
 extern char *poison_status_label[];
 extern char *magic_bind_status_label;
-extern char *D_800DCF3C;
-extern char *D_800DCF44;
-extern char *D_800DCF48;
 struct SinePulseBody;
 void D_800A6B70(struct SinePulseBody *, s32, struct SpriteFrameState *);
 

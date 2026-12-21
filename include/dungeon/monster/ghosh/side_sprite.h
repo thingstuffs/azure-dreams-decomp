@@ -1,5 +1,6 @@
 #ifndef DUNGEON_MONSTER_GHOSH_SIDE_SPRITE_H
 #define DUNGEON_MONSTER_GHOSH_SIDE_SPRITE_H
+#include "shared/sprite_part_command.h"
 
 #include "common.h"
 #include "dungeon/monster/ghosh.h"
@@ -13,7 +14,7 @@ typedef struct GhoshSideSpriteBody {
     u8 pad_14[6];
     u16 timer;
     u8 pad_1C[0x10];
-    GhoshSpriteTemplate sprite_data;
+    SpritePartTexture sprite_data;
 } GhoshSideSpriteBody;
 
 void lower_entity_in_timed_stages(GhoshSideSpriteBody *entity, ObjectPosition *position);

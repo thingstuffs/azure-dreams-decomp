@@ -17,7 +17,7 @@ void update_multi_form_actor_movement(ActorRecord *object, ObjectPosition *updat
     u8 *mode_table;
     u8 *current_table;
 
-    mode = object->tail.scratch.beldo_large.action.parts.mode;
+    mode = object->tail.scratch.beldo_large.pose;
     switch (mode) {
     case 0:
         current_table = state->frameTable;
@@ -38,7 +38,7 @@ void update_multi_form_actor_movement(ActorRecord *object, ObjectPosition *updat
     default:
         if (update_actor_transform_from_parent(object, update_param, state, input) != 0) {
             if ((check_actor_floor_trap(state, input) << 0x10) > 0) {
-                object->unk_8C.address = beldo_large_action_resume_address;
+                object->unk_8C.handler = beldo_large_action_resume_address;
             }
         }
         return;
@@ -52,7 +52,7 @@ void update_multi_form_actor_movement(ActorRecord *object, ObjectPosition *updat
 
     if (update_actor_transform_from_parent(object, update_param, state, input) != 0) {
         if ((check_actor_floor_trap(state, input) << 0x10) > 0) {
-            object->unk_8C.address = beldo_large_action_resume_address;
+            object->unk_8C.handler = beldo_large_action_resume_address;
         }
     }
     return;

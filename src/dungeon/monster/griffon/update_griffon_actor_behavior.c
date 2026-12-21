@@ -278,7 +278,7 @@ void update_griffon_actor_behavior(ActorRecord *actor, ObjectPosition *position,
         if (object->frameTable == griffon_frame_set_3) {
             actor->action_id = 0xD;
             actor->action_phase = 1;
-            actor->unk_8C.word = 0;
+            actor->unk_8C.handler = 0;
             actor_data->flags1C &= 0xFFFBFFFF;
             return;
         }
@@ -471,7 +471,7 @@ void update_griffon_actor_behavior(ActorRecord *actor, ObjectPosition *position,
     }
 
     effect = allocate_list_node(0x112, &scene_object_list_anchor.next);
-    ((Rec_func_800A9E70_arg0 *)actor)->unk_A0 = effect;
+    actor->unk_A0.effect_node = effect;
     /* The null check reuses the sprite register. */
     object = effect;
     effect_node = effect;
@@ -566,10 +566,10 @@ void advance_griffon_stored_path(ActorRecord *action, ObjectPosition *action_id,
     if (move_result == 3 && !(g_dungeon_status.flags & 0x80)
         && !(entity->flags & 0x8000)) {
         begin_griffon_step_animation(action, action_id, entity, state);
-        action->unk_8C.word = 0;
+        action->unk_8C.handler = 0;
     } else {
         action->action_id = 0x0F;
-        action->unk_8C.word = 0;
+        action->unk_8C.handler = 0;
     }
     state->flags1C |= 0x40000000;
     if (g_dungeon_status.flags & 0x80) {
@@ -869,7 +869,7 @@ void begin_griffon_attack(ActorRecord *action_state, ObjectPosition *action_cont
         apply_camera_offset_and_select_target(NODE_HEADER(actor), action_context, 8, 0x300);
         if ((try_claim_dungeon_action_slot(actor) << 0x10) == 0) {
             action_state->action_id = 0x11;
-            action_state->unk_8C.word = 0;
+            action_state->unk_8C.handler = 0;
             action_state->action_phase = 0;
             sprite->frameTable = griffon_direction_frames;
             select_sprite_entry(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)
@@ -2007,12 +2007,12 @@ void wait_for_griffon_action_slot(ActorRecord *entity_data, ObjectPosition *unus
     s32 kind = 0x17;
 
     other->movement_queue_state &= 0x7F;
-    entity->unk_8C.address = wait_for_griffon_action_slot;
+    entity->unk_8C.handler = wait_for_griffon_action_slot;
     entity->action_id = kind;
     entity->action_phase = 0;
     other->pending_turn_updates = 0;
     if (!(g_dungeon_status.flags & 0x2000) && ((has_pending_dungeon_activity(other) << 16) == 0)) {
-        entity->unk_8C.address = 0;
+        entity->unk_8C.handler = 0;
         entity->action_id = kind;
         entity->action_phase = 0;
         actor_action_reset_value = 0;

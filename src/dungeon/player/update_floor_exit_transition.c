@@ -141,7 +141,8 @@ void update_floor_exit_transition(PlayerRecord *state, ObjectPosition *unused,
         }
         state->actor.action_phase = (u8) (state->actor.action_phase + 1);
     case 4:
-        if (!(((ObjectNodeHeader *)(state->wait_object))->flags & 0x8000)) {
+        created_object = state->wait_object;
+        if (!(created_object->flags & 0x8000)) {
             break;
         }
         request_scene_dispatch_state(scene_mode_code);

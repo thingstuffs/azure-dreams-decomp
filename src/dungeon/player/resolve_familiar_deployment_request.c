@@ -89,6 +89,6 @@ void resolve_familiar_deployment_request(void *player_data, ObjectPosition *unus
         st->action_id = 2;
     }
     st->action_phase = 0;
-    st->unk_8C.word = 0;
+    st->unk_8C.handler = 0;
     player->pending_item_action = selection;
 }

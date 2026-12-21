@@ -19,7 +19,7 @@ void transform_shade_and_queue_model_quads(void *parent_matrix, ObjectPosition *
     SpriteQuadScratch *scratch;
     ShadedModelQuad *face;
     u16 *indices;
-    SVECTOR *positions;
+    PackedQuadVertex *positions;
     SVECTOR *normals;
     ShadedModelPacket *packet;
     CVECTOR *base_color;
@@ -38,8 +38,8 @@ void transform_shade_and_queue_model_quads(void *parent_matrix, ObjectPosition *
     u32 z_index;
     u16 vertex_z;
     u16 vertex3_z;
-    SVECTOR *vertex2_pos;
-    SVECTOR *vertex3_pos;
+    PackedQuadVertex *vertex2_pos;
+    PackedQuadVertex *vertex3_pos;
     s32 depth;
     s32 winding;
     volatile s32 *winding_slot;
@@ -102,42 +102,39 @@ void transform_shade_and_queue_model_quads(void *parent_matrix, ObjectPosition *
     normals = descriptor->normals;
 
     for (;;) {
-    /* BYTES: Each packed vertex XY is loaded and stored as one word. */
     indices = face->vertices;
-    vertex_xy = *(s32 *)&positions[indices[0]];
+    vertex_xy = positions[indices[0]].xy;
     vertex_index = indices[1];
     *(s32 *)&scratch->vertices[0] = vertex_xy;
-    /* BYTES: Each packed vertex XY is loaded and stored as one word. */
-    vertex_xy = *(s32 *)&positions[vertex_index];
-    vertex2_pos = (SVECTOR *)(indices[2] * 8 + (unsigned long)positions);
+    vertex_xy = positions[vertex_index].xy;
+    /* Preserve the scaled offsets for the final two positions to keep the vertex load order. */
+    vertex2_pos = (PackedQuadVertex *)(indices[2] * 8 + (unsigned long)positions);
     *(s32 *)&scratch->vertices[1] = vertex_xy;
     /* Reading indices[3] here changes the order of the vertex loads. */
     last_index = *(u16 *)((u8 *)indices + 6);
-    /* BYTES: Each packed vertex XY is loaded and stored as one word. */
-    vertex2_xy = *(s32 *)vertex2_pos;
-    vertex3_pos = (SVECTOR *)(last_index * 8 + (unsigned long)positions);
+    vertex2_xy = vertex2_pos->xy;
+    vertex3_pos = (PackedQuadVertex *)(last_index * 8 + (unsigned long)positions);
     *(s32 *)&scratch->vertices[2] = vertex2_xy;
     z_index = indices[0];
-    /* BYTES: Each packed vertex XY is loaded and stored as one word. */
-    vertex3_xy = *(s32 *)vertex3_pos;
+    vertex3_xy = vertex3_pos->xy;
 
-    vertex_z = positions[z_index].vz;
+    vertex_z = positions[z_index].z;
     scratch->vertices[0].vz = vertex_z;
 
-    vertex_z = positions[indices[1]].vz;
+    vertex_z = positions[indices[1]].z;
     vertex0 = &scratch->vertices[0];
     scratch->vertices[1].vz = vertex_z;
 
     z_index = indices[2];
     vertex1 = &scratch->vertices[1];
-    vertex_z = positions[z_index].vz;
+    vertex_z = positions[z_index].z;
     vertex2 = &scratch->vertices[2];
     scratch->vertices[2].vz = vertex_z;
 
     z_index = indices[3];
     vertex3 = &scratch->vertices[3];
     *(s32 *)&scratch->vertices[3] = vertex3_xy;
-    vertex3_z = positions[z_index].vz;
+    vertex3_z = positions[z_index].z;
 
     scratch->vertices[3].vz = vertex3_z;
     depth = RotAverage4(vertex0, vertex1,

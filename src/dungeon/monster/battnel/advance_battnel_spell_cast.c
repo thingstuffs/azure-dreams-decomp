@@ -129,7 +129,7 @@ void advance_battnel_spell_cast(ActorRecord *state, ObjectPosition *position, Sp
         primary_actor_record->unk_A4.halves.high = primary_actor_record->unk_A4.halves.high - 1;
         advance_status_timers(actor);
         actor->pending_turn_updates = actor->pending_turn_updates - 1;
-        state->unk_8C.address = battnel_action_resume_address;
+        state->unk_8C.handler = battnel_action_resume_address;
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
@@ -177,7 +177,7 @@ void advance_battnel_spell_cast(ActorRecord *state, ObjectPosition *position, Sp
         }
         action_state->activity_counts.parts.pending_action_count--;
         sprite->flags &= 0xF7FF;
-        state->unk_8C.address = battnel_action_resume_address;
+        state->unk_8C.handler = battnel_action_resume_address;
         advance_status_timers(actor);
         if (actor->pending_turn_updates > 0) {
             actor->pending_turn_updates = actor->pending_turn_updates - 1;

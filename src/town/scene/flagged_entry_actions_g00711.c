@@ -17,20 +17,18 @@ void clear_state_history_and_head_indices(void) {
 
 /* Process flagged type 0x18 entries, displaying messages and invoking their handlers. */
 void process_flagged_goods_entries(void) {
-    u8 *entry;
-    u8 *type_ptr;
+    DungeonItemEntry *entry;
     u8 entry_code;
 
     entry = town_event_records;
-    entry_code = entry[1];
-    type_ptr = entry + 1;
+    entry_code = entry->kind;
     if (entry_code == 0) {
         return;
     }
 
     do {
-        if ((entry_code == 0x18) && (type_ptr[2] & 0x20)) {
-            entry_code = entry[0];
+        if ((entry_code == 0x18) && (entry->flags & 0x20)) {
+            entry_code = entry->subtype;
             if (entry_code == 0x20) {
                 clear_state_history_and_head_indices();
             } else {
@@ -39,13 +37,12 @@ void process_flagged_goods_entries(void) {
                 } else if (entry_code == 0x1D) {
                     set_script_flag_bit(F_get_bike_b);
                 }
-                set_script_flag_bit(entry[0] + GOODS_SAVE_FLG_00);
+                set_script_flag_bit(entry->subtype + GOODS_SAVE_FLG_00);
                 set_script_flag_bit(F_sb22_goods_first);
-                func_8001844C(entry[0]);
+                func_8001844C(entry->subtype);
             }
         }
-        type_ptr += 4;
-        entry_code = type_ptr[0];
-        entry += 4;
+        entry++;
+        entry_code = entry->kind;
     } while (entry_code != 0);
 }

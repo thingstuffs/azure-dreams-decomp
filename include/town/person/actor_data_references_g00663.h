@@ -12,8 +12,6 @@ extern s32 person_replacement_animation_entries[];
 extern s32 person_replacement_descriptor_entries[];
 extern s32 person_linked_variant_animation_entries[];
 extern s32 person_linked_field_descriptor_entries[];
-extern s32 D_800D6244[];
-extern s32 D_800D62C4[];
 extern s32 person_initial_animation_entries[];
 extern s32 person_initial_descriptor_entries[];
 extern s32 person_default_animation_entries[];

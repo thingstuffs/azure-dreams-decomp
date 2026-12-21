@@ -14,7 +14,7 @@ s32 get_mode_two_adjusted_value(void) {
     s32 entry_value;
 
     entry_index = scene_captured_value;
-    entry_value = D_00003FC4[entry_index * 8];
+    entry_value = scene_mode_two_entry_offsets[entry_index * 8];
     set_flag_entry_has_bit(entry_index, 2);
     print_scene_sequence_number_sno(2);
     return entry_value + overlay_work_state.unk_00;

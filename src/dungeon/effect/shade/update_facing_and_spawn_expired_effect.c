@@ -20,17 +20,9 @@
 
    /* arg1 in update_facing_and_spawn_expired_effect */
 
-typedef struct {
-    u16 x;
-    u16 y;
-    u16 z;
-} Vec3u16;
-
-
-
 /* Update sprite facing and animation, then spawn an effect when the countdown expires. */
 void update_facing_and_spawn_expired_effect(ActorItemActionEffectBody *state, ObjectPosition *position, SpriteFrameState *sprite) {
-    Vec3u16 delta;
+    SVECTOR delta;
     s16 facing;
     u8 *direction_frames;
     u16 ticks_left;
@@ -71,9 +63,9 @@ void update_facing_and_spawn_expired_effect(ActorItemActionEffectBody *state, Ob
             effect->update_callback = update_effect_until_animation_ends;
             owner = NODE_HEADER(state)->sprite;
             if (resolve_record_orientation_or_fallback(owner->source, owner, &delta, 0) != 0) {
-                effect_pos->x.w.i = (u16) ((u16)effect_pos->x.w.i + delta.x);
-                effect_pos->y.w.i = (u16) ((u16)effect_pos->y.w.i + delta.y);
-                effect_pos->z.w.i = (u16) ((u16)effect_pos->z.w.i + delta.z);
+                effect_pos->x.w.i = (u16) ((u16)effect_pos->x.w.i + delta.vx);
+                effect_pos->y.w.i = (u16) ((u16)effect_pos->y.w.i + delta.vy);
+                effect_pos->z.w.i = (u16) ((u16)effect_pos->z.w.i + delta.vz);
             }
             select_record_entry_and_value(effect->sprite, effect_sprite_sources, 0);
         }

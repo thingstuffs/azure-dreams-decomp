@@ -111,7 +111,7 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
     EffectRecord *particle_data;
     SpriteFrameState *model;
     S_func_81856800_11 *src_point;
-    s16 coord_offset[3];
+    SVECTOR coord_offset;
     s32 state;
     s32 index;
     s32 target_height;
@@ -224,17 +224,17 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
             object->target_tile_y = ((SpriteFrameState *)part)->tile_y;
         }
         model = object_base->sprite;
-        if (resolve_record_orientation_or_fallback(model->source, model, coord_offset, 0) == 0) {
-            coord_offset[2] = 0;
-            coord_offset[1] = 0;
-            coord_offset[0] = 0;
+        if (resolve_record_orientation_or_fallback(model->source, model, &coord_offset, 0) == 0) {
+            coord_offset.vz = 0;
+            coord_offset.vy = 0;
+            coord_offset.vx = 0;
         }
         motion_arg->x.w.i = object_base->position->x.w.i
-            + coord_offset[0];
+            + coord_offset.vx;
         motion_arg->y.w.i = object_base->position->y.w.i
-            + coord_offset[1];
+            + coord_offset.vy;
         motion_arg->z.w.i = object_base->position->z.w.i
-            + coord_offset[2];
+            + coord_offset.vz;
         action->wait_ticks = 8;
 
         velocity = object->target_tile_x;

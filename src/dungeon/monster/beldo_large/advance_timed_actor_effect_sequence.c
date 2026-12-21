@@ -80,7 +80,7 @@ void advance_timed_actor_effect_sequence(ActorRecord *sequence, ObjectPosition *
         transform->velocity_y.v = 0;
         transform->velocity_x.v = 0;
         set_record_integer_tile_center(transform, sprite->tile_x, sprite->tile_y);
-        anim_mode = sequence->tail.scratch.beldo_large.action.parts.mode;
+        anim_mode = sequence->tail.scratch.beldo_large.pose;
         switch (anim_mode) {
         case 0:
             current_anim_table = sprite->frameTable;
@@ -127,7 +127,7 @@ advance:
     case 5:
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;
-        sequence->unk_8C.address = beldo_large_action_resume_address;
+        sequence->unk_8C.handler = beldo_large_action_resume_address;
         g_dungeon_status.active_actor = 0;
         actor->action_flags &= 0x7FFF;
 

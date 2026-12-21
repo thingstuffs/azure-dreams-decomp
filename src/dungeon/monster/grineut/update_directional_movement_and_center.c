@@ -130,7 +130,7 @@ void update_directional_movement_and_center(ActorRecord *action, ObjectPosition 
         if (tracked_entity == (s32)NODE_HEADER(entity)) {
             g_dungeon_status.pending_display_owner = tracked_entity & 0x7FFFFFFF;
         }
-        action->unk_8C.address = &grineut_slot_d_action_callback;
+        action->unk_8C.handler = grineut_slot_d_action_callback;
         break;
     }
 }

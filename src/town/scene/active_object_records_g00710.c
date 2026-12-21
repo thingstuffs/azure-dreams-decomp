@@ -26,7 +26,7 @@ s32 check_selected_entry_8(DungeonItemEntry *item) {
 }
 
 /* Builds a terminated record list with an optional entry and flags checked records. */
-u8 *build_town_event_records(u8 *unused)
+DungeonItemEntry *build_town_event_records(DungeonItemEntry *unused)
 {
     s32 record_count;
     s32 record_id;
@@ -39,12 +39,12 @@ u8 *build_town_event_records(u8 *unused)
     DungeonItemEntry *optional_record;
     DungeonItemEntry *checked_base;
     DungeonItemEntry *checked_record;
-    u8 *plain_base;
+    DungeonItemEntry *plain_base;
     DungeonItemEntry *plain_record;
-    u8 *tail_base;
+    DungeonItemEntry *tail_base;
     DungeonItemEntry *end_record;
 
-    records = (DungeonItemEntry *)town_event_records;
+    records = town_event_records;
     *records = fur_shop_event_list_seed_record;
     record_count = 1;
     if (get_script_flag_mask(F_sbs22_pad36) != 0) {
@@ -83,13 +83,13 @@ u8 *build_town_event_records(u8 *unused)
     } while (record_id < 6);
 
     record_count = plain_count;
-    last_record = plain_count + (DungeonItemEntry *)town_event_records;
+    last_record = plain_count + town_event_records;
     record_count++;
     tail_base = town_event_records;
     end_record = last_record;
     end_record->kind = 0x18;
     end_record->subtype = 0x20;
-    end_record = record_count + (DungeonItemEntry *)tail_base;
+    end_record = record_count + tail_base;
     end_record->kind = 0;
     end_record->subtype = 0;
     return tail_base;

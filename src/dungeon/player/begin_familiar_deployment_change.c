@@ -20,7 +20,7 @@ void begin_familiar_deployment_change(ActorRecord *obj, ObjectPosition *unused_p
 
     obj->action_id = 0x26;
     obj->action_phase = 0;
-    obj->unk_8C.word = 0;
+    obj->unk_8C.handler = 0;
     sprite->frameTable = direction_table;
     saved_mode = mode;
     set_sprite_animation_frame(

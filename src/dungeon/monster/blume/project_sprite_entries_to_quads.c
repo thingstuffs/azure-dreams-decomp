@@ -49,8 +49,8 @@ void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPositi
     u8 right_u;
     u8 bottom_v;
     s32 blend_code;
-    void *(*draw_callback)(void *, void *, void *, void *, void *);
-    T_80170874_S_80DB9000_7 *render_data;
+    SpritePartCallback draw_callback;
+    SpritePartCommand *render_data;
     GameWork *render_state;
     T_80170874_S_80DB9000_9 *packet;
     register ShadedQuadScratch *scratch_page;
@@ -74,8 +74,10 @@ void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPositi
     depth_scaled = depth * 4;
     depth -= 0xA;
     ot_index = depth - depth_bias;
-    render_data = (T_80170874_S_80DB9000_7 *)&sprite_projection_matrix;
-    render_data->unk_1C = (s32)depth_scaled;
+    /* The projection matrix address is held in the part cursor until the part list starts: a local of its own
+     * for the matrix changes the compiled unit. */
+    render_data = (SpritePartCommand *)&sprite_projection_matrix;
+    ((MATRIX *)render_data)->t[2] = (s32)depth_scaled;
     scratch_page->ot_index = ot_index;
     if (ot_index < 0x1D6U) {
         PushMatrix();
@@ -117,18 +119,18 @@ void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPositi
         scratch_page->scale.vz = 0x1000;
         scratch_page->scale.vy = scale_y;
         ScaleMatrix(&scratch_page->local_matrix, &scratch_page->scale);
-        CompMatrix(render_data, &scratch_page->local_matrix, &scratch_page->composed_matrix);
+        CompMatrix((MATRIX *)render_data, &scratch_page->local_matrix, &scratch_page->composed_matrix);
         SetTransMatrix(&scratch_page->composed_matrix);
         SetRotMatrix(&scratch_page->composed_matrix);
         render_data = sprite->source;
         scratch_page->render_flags = sprite->flags;
         for (;;) {
-        if (!(render_data->unk_00 & 0x20)) {
-            scratch_page->uv_u_start = render_data->unk_08.u8.unk_00;
-            scratch_page->uv_v_start = render_data->unk_08.u8.unk_01;
-            scratch_page->uv_u_extent = render_data->unk_08.u8.unk_02;
-            scratch_page->uv_v_extent = render_data->unk_08.u8.unk_03;
-            if ((render_data->unk_00 ^ scratch_page->render_flags) & 1) {
+        if (!(render_data->flags & 0x20)) {
+            scratch_page->uv_u_start = render_data->data.texture.u0;
+            scratch_page->uv_v_start = render_data->data.texture.v0;
+            scratch_page->uv_u_extent = render_data->data.texture.width;
+            scratch_page->uv_v_extent = render_data->data.texture.height;
+            if ((render_data->flags ^ scratch_page->render_flags) & 1) {
                 flipped_left_x = (0 - ((s32)(0 - effect->width) / 2)) - scratch_page->sprite_offset_x;
                 scratch_page->vertices[2].vx = flipped_left_x;
                 scratch_page->vertices[0].vx = flipped_left_x;
@@ -143,7 +145,7 @@ void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPositi
             }
             scratch_page->vertices[3].vx = right_x;
             scratch_page->vertices[1].vx = right_x;
-            if ((render_data->unk_00 ^ scratch_page->render_flags) & 2) {
+            if ((render_data->flags ^ scratch_page->render_flags) & 2) {
                 flipped_top_y = effect->height - scratch_page->sprite_offset_y;
                 scratch_page->vertices[1].vy = flipped_top_y;
                 scratch_page->vertices[0].vy = flipped_top_y;
@@ -225,14 +227,14 @@ void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPositi
                 if (scratch_page->render_flags & 0x100) {
                     packet->unk_0E = sprite->clut;
                 } else {
-                    packet->unk_0E = (s16)(sprite->clut + render_data->unk_06);
+                    packet->unk_0E = (s16)(sprite->clut + render_data->clut);
                 }
                 packet->unk_0C = (s16)((u16)scratch_page->uv_v_start + (u16)scratch_page->uv_u_start);
                 packet->unk_14.s16 = (s16)((u16)scratch_page->uv_v_start + (u16)scratch_page->uv_u_extent);
                 if (sprite->tpage_abr != 0) {
-                    field_value = (render_data->unk_04 & 0xFF9F) + sprite->tpage_abr;
+                    field_value = (render_data->tpage & 0xFF9F) + sprite->tpage_abr;
                 } else {
-                    field_value = render_data->unk_04;
+                    field_value = render_data->tpage;
                 }
                 packet->unk_16 = field_value;
                 packet->unk_1C.s16 = (s16)((u16)scratch_page->uv_v_extent | (u16)scratch_page->uv_u_start);
@@ -247,7 +249,7 @@ void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPositi
                     packet->unk_24.u8.unk_25 = (u8)(bottom_v + 0xFF);
                     packet->unk_1C.u8.unk_1D = bottom_v;
                 }
-                packet_code = render_data->unk_01;
+                packet_code = render_data->code;
                 sprite->color.c.code = packet_code;
                 uv_right = scratch_page->render_flags;
                 if (uv_right & 8) {
@@ -273,15 +275,15 @@ void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPositi
                 *ot_entry = (*ot_entry & 0xFF000000) | packet_addr;
             }
         } else {
-            draw_callback = (void *(*)(void *, void *, void *, void *, void *))render_data->unk_08.void_ptr;
+            draw_callback = render_data->data.callback;
             if (draw_callback != NULL) {
                 packet = draw_callback(effect, position, sprite, render_data, packet);
             }
         }
-        if ((s8)render_data->unk_00 < 0) {
+        if ((s8)render_data->flags < 0) {
             break;
         }
-        render_data = (T_80170874_S_80DB9000_7 *)((u8 *)render_data + 0xC);
+        render_data++;
         }
         PopMatrix();
     }

@@ -10,6 +10,7 @@
 #include "town/map.h"
 #include "town/minigame.h"
 #include "main/data.h"
+#include "town/data.h"
 
 
 
@@ -33,7 +34,7 @@ s32 initialize_mole_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
 
     parent_state = NULL;
     primary_values = mogura_counter_label_texts;
-    secondary_values = D_800200A8;
+    secondary_values = mogura_counter_value_texts;
 
     tw_sd_sq_ld_call(0x24, 0x200);
     set_resident_bit(0x552);

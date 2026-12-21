@@ -1,4 +1,5 @@
 #include "common.h"
+#include "town/scene/service.h"
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
 

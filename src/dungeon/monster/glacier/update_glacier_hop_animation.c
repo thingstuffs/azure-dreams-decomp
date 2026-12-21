@@ -142,7 +142,7 @@ void update_glacier_hop_animation(ActorRecord *action, ObjectPosition *motion, S
     }
 
     if ((check_actor_floor_trap(sprite, actor) << 16) > 0) {
-        action->unk_8C.address = update_glacier_actor_behavior;
+        action->unk_8C.handler = update_glacier_actor_behavior;
         on_actor_status_updated(actor);
     }
 }

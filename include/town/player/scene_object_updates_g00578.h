@@ -40,7 +40,7 @@ extern s8 bicycle_slow_start_entries[];
 extern s8 bicycle_fast_update_entries[];
 extern s8 bicycle_fast_start_entries[];
 #include "town/data.h"
-extern s32 *D_80100E24_R;
+extern s32 *bicycle_update_entries_read_alias;
 #include "town/player/state.h"
 extern void create_shrinking_white_fade_effect(struct IntVector3 *position);
 #include "town/player/effect_handlers_g00576.h"

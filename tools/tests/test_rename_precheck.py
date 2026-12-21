@@ -56,6 +56,24 @@ class ImageTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'outside production views'):
             sweep.reviewed_region(other, address, {other})
 
+    def test_nested_link_slice_requires_full_coverage_and_the_same_delta(self):
+        from name_scope import Image
+        source = 'src/town/a.c'
+        row = dict(id='town/a', container='town', foff=0x110, size=16)
+        sweep = object.__new__(P.CalleeSweep)
+        sweep.rows_by_file = {source: [row]}
+        sweep.targets = Mock(return_value=[])
+        full = Image('full', 'town', 0x100, 0x80, 0x80016000, 'region')
+        part = Image('part', 'town', 0x110, 0x20, 0x80016010, 'link')
+        def check(slice_view):
+            sweep.geometry = Geometry(Path('sample'), rows=[row], images=Images([full, slice_view]))
+            return sweep.reviewed_region(source, 0x80016048, {source})
+        self.assertEqual(check(part), {Location('town', 0x148)})
+        for other in (part._replace(vma=0x80016020), part._replace(source='region'),
+                      part._replace(foff=0xf0, vma=0x80015ff0, size=0x40)):
+            with self.assertRaises(ValueError):
+                check(other)
+
     def test_one_virtual_address_resolves_by_placement(self):
         target = 0x800a2000
         sweep = object.__new__(P.CalleeSweep)
@@ -150,6 +168,24 @@ class ImageTests(unittest.TestCase):
         sweep.placements_by_file = defaultdict(dict, {'src/town/scene/a.c': dict(entries)})
         sweep.rows_by_file = defaultdict(list)
         return sweep, target
+
+    def test_copy_within_one_image_requires_one_home_and_all_targets_in_bounds(self):
+        sweep, target = self.scene_copies_sweep()
+        source = 'src/town/scene/a.c'
+        with self.assertRaisesRegex(ValueError, 'one image'):
+            sweep.reader_home(source, target)
+        copy = sweep.links[2]['town/f2']
+        copy['image'] = 'town/scene_a'
+        home, targets = sweep.reader_home(source, target)
+        self.assertEqual(home, Location('town', 0x1080))
+        self.assertEqual(targets, {home, Location('town', 0x1070)})
+        sweep.rows_by_file[source].append({'id': 'other'})
+        with self.assertRaisesRegex(ValueError, 'fully registered'):
+            sweep.reader_home(source, target)
+        sweep.rows_by_file[source].clear()
+        copy['bindings'][target] = target + 0x100
+        with self.assertRaisesRegex(ValueError, 'outside its image'):
+            sweep.reader_home(source, target)
 
     def test_evidence_file_copies_in_several_scene_images_are_each_copy(self):
         sweep, target = self.scene_copies_sweep()

@@ -1,6 +1,7 @@
 #include "town/devkit/runtime_callback_owner_data.h"
 #include "common.h"
 #include "town/devkit.h"
+#include "town/data.h"
 
 
 
@@ -8,6 +9,6 @@
 void store_callback_result_for_key(void) {
     WordBytes key;
 
-    key = D_80700C04;
-    D_807003B0 = devkit_callback_owner[0]->lookup(&key);
+    key = devkit_callback_lookup_key;
+    devkit_callback_lookup_result = devkit_callback_owner[0]->lookup(&key);
 }

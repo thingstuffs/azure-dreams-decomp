@@ -10,7 +10,7 @@ s32 card_dev_count_cached_slots(void) {
     count = 0;
     index = 0;
     do {
-        slot_head = card_slot_header_cache[index].fields.marker;
+        slot_head = card_slot_header_cache[index].marker;
         index++;
         if (slot_head != 0) {
             count++;

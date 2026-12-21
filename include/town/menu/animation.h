@@ -17,6 +17,8 @@ s32 animate_spinning_shrinking_object(struct DoorTransitionEffect *object, const
 void layout_catalog_frame(void);
 
 extern s32 D_800C5100;
-extern TownObjectRecord *D_8008274C;
+/* An object node (the pooled node of a town object, header first): the recorded runs load a node pointer from
+ * it, and advance_animation_phase_and_frame reads the handler of that node's body. */
+extern struct ObjectNodeHeader *town_menu_watched_actor;
 
 #endif

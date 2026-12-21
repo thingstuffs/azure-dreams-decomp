@@ -18,7 +18,7 @@ void finish_actor_effect_action(ActorRecord *action_state, ObjectPosition *unuse
             actor->action_flags &= 0x7FFF;
             return;
         }
-        action_state->unk_8C.word = 0;
+        action_state->unk_8C.handler = 0;
         action_state->action_id = 0x18;
         action_state->action_phase = 0;
         action_state->action_timer = 0;

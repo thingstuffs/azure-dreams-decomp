@@ -90,7 +90,7 @@ void *spawn_clown_actor(s16 spawn_flags, s32 attr_a, s32 attr_b, s32 attr_c)
         initialize_actor_sprite_and_animation(created, position, part_b, (s16)flags_copy);
         actor->action_id = 0xFF;
         actor->route_room = -1;
-        actor->unk_8C.address = dispatch_clown_actions;
+        actor->unk_8C.handler = dispatch_clown_actions;
         result->flags1C |= 0x40000;
         actor->height_offset.parts.high = -0x20;
         try_move_actor_to_valid_position(actor, position, part_b, result);
@@ -308,7 +308,7 @@ void dispatch_clown_actions(ActorRecord *actor, ObjectPosition *actor_context, S
         if (map_object->frameTable == clown_alt_direction_frames) {
             actor->action_id = 0xD;
             actor->action_phase = 1;
-            actor->unk_8C.word = 0;
+            actor->unk_8C.handler = 0;
             creature->flags1C &= 0xFFFBFFFF;
             return;
         }
@@ -525,7 +525,7 @@ void advance_clown_path_step(ActorRecord *motion_state, ObjectPosition *unused, 
     }
 
     motion_state->action_id = 0xF;
-    motion_state->unk_8C.word = 0;
+    motion_state->unk_8C.handler = 0;
     path_state->flags1C |= 0x40000000;
 
     if (g_dungeon_status.flags & 0x80) {
@@ -783,7 +783,7 @@ s32 try_clown_attack(ActorRecord *action_state, ObjectPosition *action_id, Sprit
     if ((try_claim_dungeon_action_slot(actor) << 16) == 0) {
         action_state->action_id = 0x11;
         action_state->action_phase = 0;
-        action_state->unk_8C.word = 0;
+        action_state->unk_8C.handler = 0;
         actor->accuracy = 0x7C;
         actor->attack_bonus = 0;
         source_obj->frameTable = clown_attack_direction_frames;
@@ -1473,7 +1473,7 @@ void advance_clown_mp_action(ActorRecord *actor, ObjectPosition *context, Sprite
 
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             entity->flags1C &= ~ACTOR_MP_EMPTY;
-            actor->unk_8C.address = dispatch_clown_actions;
+            actor->unk_8C.handler = dispatch_clown_actions;
         }
 
         return;
@@ -1683,12 +1683,12 @@ void wait_for_clown_action_slot(ActorRecord *entity_data, ObjectPosition *unused
     s32 kind = 0x17;
 
     other->movement_queue_state &= 0x7F;
-    entity->unk_8C.address = wait_for_clown_action_slot;
+    entity->unk_8C.handler = wait_for_clown_action_slot;
     entity->action_id = kind;
     entity->action_phase = 0;
     other->pending_turn_updates = 0;
     if (!(g_dungeon_status.flags & 0x2000) && ((has_pending_dungeon_activity(other) << 16) == 0)) {
-        entity->unk_8C.address = 0;
+        entity->unk_8C.handler = 0;
         entity->action_id = kind;
         entity->action_phase = 0;
         actor_action_reset_value = 0;

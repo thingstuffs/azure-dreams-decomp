@@ -31,7 +31,7 @@ void begin_player_damage_reaction(void *action, ObjectPosition *unused, SpriteFr
     record = action;
     record->action_id = 7;
     record->action_phase = 0;
-    record->unk_8C.word = 0;
+    record->unk_8C.handler = 0;
     clear_player_linked_action_flags();
     if (!(generate_random_value() & 1)) {
         clear_slots_of_type(actor, STATUS_SLEEP);
