@@ -57,7 +57,6 @@ extern s32 camera_turn_lock[];
 extern s32 camera_height_mode[];
 
 #include "town/data.h"
-extern u8 window_node_list_storage[];
 
 
 

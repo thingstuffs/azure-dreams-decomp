@@ -45,7 +45,7 @@ void snapshot_inventory_and_familiars(void *input_state) {
                 record_index = entry_flags & 0x1F;
                 src_cursor = (ActorRecord *)record_table[record_index];
                 if ((get_entity_effect_value(src_cursor, STATUS_FROG) << 0x10) != 0) {
-                    src_cursor->species = src_cursor->unk_A8;
+                    src_cursor->species = src_cursor->tail.scratch.common.unk_A8;
                 }
                 record_offset = record_index * 0x8C;
                 copy_dst = (D_800E3E48_Entry *)(record_offset + (unsigned long)record_buffer);

@@ -56,7 +56,7 @@ void update_dungeon_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
                     >> 9) & 7],
                 0);
         }
-        actor_arg->unk_AC.halves.high = 0;
+        actor_arg->tail.scratch.tyrant.duration = 0;
         clear_slots_of_type(actor_state_arg, 0x1A);
         return;
     }

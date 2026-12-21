@@ -96,7 +96,7 @@ void *spawn_kid(s32 kind, s32 part_byte_24, s32 part_byte_25, s32 copy_value)
         stable_object->unk_8C.handler = D_8015F400;
         object->flags1C |= 0x40000;
         stable_object->height_offset.parts.high = -0x20;
-        stable_object->unk_A8 = 0;
+        stable_object->tail.scratch.kid.bob_frame = 0;
         stable_object->unk_9E = 1;
         stable_object->action_state_flags |= 0x4000;
 

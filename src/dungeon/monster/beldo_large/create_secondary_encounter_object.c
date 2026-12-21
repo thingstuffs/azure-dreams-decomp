@@ -12,7 +12,7 @@
 
 
 /* Creates an object from the current object's data and initializes its position and appearance. */
-void create_secondary_encounter_object(void) {
+void create_secondary_encounter_object(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
     s32 data_index;
     ObjectPosition *position;
     SpriteFrameState *source_data;

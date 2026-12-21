@@ -53,7 +53,7 @@ void spawn_ghosh_item(void)
         render_part->scale_x = 0x1000;
         direction_entry = &direction_table[(owner_state->facing >> 9) & 7];
         render_part->depth_bias = direction_entry->y * 6;
-        owner_state->unk_AA = 0x4D;
+        owner_state->tail.scratch.ghosh.unk_AA = 0x4D;
 
         x = source_pos->x.w.i;
         object_state->tile_x = x / 64;

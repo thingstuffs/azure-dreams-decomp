@@ -21,7 +21,7 @@ void transform_shade_and_queue_model_quads(void *parent_matrix, ObjectPosition *
     u16 *indices;
     SVECTOR *positions;
     SVECTOR *normals;
-    POLY_GT4 *packet;
+    ShadedModelPacket *packet;
     CVECTOR *base_color;
     GpuContext *state;
     GameWork *work = &g_game_work;
@@ -142,44 +142,32 @@ void transform_shade_and_queue_model_quads(void *parent_matrix, ObjectPosition *
     scratch->vertices[3].vz = vertex3_z;
     depth = RotAverage4(vertex0, vertex1,
                           vertex2, vertex3,
-                          (s32 *)&packet->x0, (s32 *)&packet->x1,
-                          (s32 *)&packet->x2, (s32 *)&packet->x3,
+                          &packet->xy0, &packet->xy1,
+                          &packet->xy2, &packet->xy3,
                           &scratch->depth_cue, &scratch->gte_flag);
     scratch->sort_depth = depth;
 
     flags = sprite->flags & 3;
     switch (flags) {
     case 0:
-        /* BYTES: Each projected screen XY is loaded and stored as one word. */
-        screen_xy0 = *(s32 *)&packet->x0;
-        /* BYTES: Each projected screen XY is loaded and stored as one word. */
-        screen_xy1 = *(s32 *)&packet->x1;
-        /* BYTES: Each projected screen XY is loaded and stored as one word. */
-        screen_xy2 = *(s32 *)&packet->x2;
+        screen_xy0 = packet->xy0;
+        screen_xy1 = packet->xy1;
+        screen_xy2 = packet->xy2;
         break;
     case 1:
-        /* BYTES: Each projected screen XY is loaded and stored as one word. */
-        screen_xy0 = *(s32 *)&packet->x1;
-        /* BYTES: Each projected screen XY is loaded and stored as one word. */
-        screen_xy1 = *(s32 *)&packet->x0;
-        /* BYTES: Each projected screen XY is loaded and stored as one word. */
-        screen_xy2 = *(s32 *)&packet->x2;
+        screen_xy0 = packet->xy1;
+        screen_xy1 = packet->xy0;
+        screen_xy2 = packet->xy2;
         break;
     case 2:
-        /* BYTES: Each projected screen XY is loaded and stored as one word. */
-        screen_xy0 = *(s32 *)&packet->x2;
-        /* BYTES: Each projected screen XY is loaded and stored as one word. */
-        screen_xy1 = *(s32 *)&packet->x1;
-        /* BYTES: Each projected screen XY is loaded and stored as one word. */
-        screen_xy2 = *(s32 *)&packet->x0;
+        screen_xy0 = packet->xy2;
+        screen_xy1 = packet->xy1;
+        screen_xy2 = packet->xy0;
         break;
     default:
-        /* BYTES: Each projected screen XY is loaded and stored as one word. */
-        screen_xy0 = *(s32 *)&packet->x2;
-        /* BYTES: Each projected screen XY is loaded and stored as one word. */
-        screen_xy1 = *(s32 *)&packet->x0;
-        /* BYTES: Each projected screen XY is loaded and stored as one word. */
-        screen_xy2 = *(s32 *)&packet->x1;
+        screen_xy0 = packet->xy2;
+        screen_xy1 = packet->xy0;
+        screen_xy2 = packet->xy1;
         break;
     }
     winding = NormalClip(screen_xy0, screen_xy1, screen_xy2);
@@ -190,13 +178,13 @@ void transform_shade_and_queue_model_quads(void *parent_matrix, ObjectPosition *
         scratch->sort_depth -= depth_bias;
         if (scratch->sort_depth < 0x1E0) {
             NormalColorCol(&normals[face->normals[0]],
-                          base_color, (CVECTOR *)&packet->r0);
+                          base_color, &packet->color0);
             NormalColorCol(&normals[face->normals[1]],
-                          base_color, (CVECTOR *)&packet->r1);
+                          base_color, &packet->color1);
             NormalColorCol(&normals[face->normals[2]],
-                          base_color, (CVECTOR *)&packet->r2);
+                          base_color, &packet->color2);
             NormalColorCol(&normals[face->normals[3]],
-                          base_color, (CVECTOR *)&packet->r3);
+                          base_color, &packet->color3);
 
             /* BYTES: The UV pair and palette or texture-page selector are stored together. Separate members split the word store into byte and halfword stores. */
             *(s32 *)&packet->u0 = face->uv0_clut;
@@ -206,16 +194,14 @@ void transform_shade_and_queue_model_quads(void *parent_matrix, ObjectPosition *
             if (sprite->tpage_abr != 0) {
                 packet->tpage = (packet->tpage & 0xFF9F) + sprite->tpage_abr;
             }
-            /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
-            *(u16 *)&packet->u2 = face->uv2;
-            /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
-            *(u16 *)&packet->u3 = face->uv3;
+            packet->uv2 = face->uv2;
+            packet->uv3 = face->uv3;
 
             SetPolyGT4(packet);
             flags = sprite->flags;
             if (flags & 8) {
                 if (flags & 4) {
-                    packet->code |= 2;
+                    packet->color0.cd |= 2;
                 }
             }
             AddPrim(scratch->ordering_table + scratch->sort_depth,

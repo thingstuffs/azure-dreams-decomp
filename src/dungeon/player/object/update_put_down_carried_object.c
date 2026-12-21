@@ -27,7 +27,7 @@ void update_put_down_carried_object(PlayerRecord *action, ObjectPosition *unused
             return;
         }
         if (state == 0) {
-            if (find_flagged_record_by_id((SpriteAttachmentEntry *)action_data->source, 0) == 0) {
+            if (find_flagged_record_by_id(action_data->source, 0) == 0) {
                 target = action->unk_124;
                 player_put_down_target = target;
                 /* The carried kind byte is -1 on a dropped-item body: read it signed. */

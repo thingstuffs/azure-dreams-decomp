@@ -45,13 +45,13 @@ void handle_animated_selection_menu_input(AnimatedSelectionMenuBody *menu) {
         }
         if (index_delta == 0) {
             if ((input->pressed_buttons) & 1) {
-                if (primary_actor_record->unk_B0.address != 0) {
+                if (primary_actor_record->tail.player.familiars[1] != 0) {
                     next_index = find_resolved_selection_menu_index(menu, 1);
                     menu->transition_frames = 4;
                     index_delta = next_index - menu->selected_index;
                 }
             } else if ((input->pressed_buttons) & 2) {
-                if (primary_actor_record->unk_AC.address != 0) {
+                if (primary_actor_record->tail.player.familiars[0] != 0) {
                     next_index = find_resolved_selection_menu_index(menu, 0);
                     menu->transition_frames = 4;
                     index_delta = next_index - menu->selected_index;

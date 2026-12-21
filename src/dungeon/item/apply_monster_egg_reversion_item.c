@@ -52,7 +52,6 @@ s32 apply_monster_egg_reversion_item(ActorRecord *entity, DungeonItemEntry *sour
     SpriteFrameState *map_position;
     s32 *entity_table;
     s32 cleared_selection;
-    u8 *entity_base;
 
     if (entity == dungeon_actor_ring_anchor) {
         ((PlayerRecord *)entity)->pending_item_action = source;
@@ -111,8 +110,7 @@ s32 apply_monster_egg_reversion_item(ActorRecord *entity, DungeonItemEntry *sour
             entity_index = release_entity_slot_and_update_flags(linked_entity, 0);
             if (entity_index < 0x40) {
                 entity_table = (s32 *)GAME_STATE->town_monster_entries;
-                entity_base = (u8 *)0x80010000;
-                entity_base[entity_index * 0x54 + 0xA93] = 0;
+                GAME_STATE->town_monsters[entity_index].species = 0;
                 entity_table[entity_index] = 0;
             }
         }

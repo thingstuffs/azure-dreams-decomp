@@ -8,6 +8,8 @@
 struct ObjectNodeHeader;
 typedef void (*DispatchFunc)(struct ObjectNodeHeader *node);
 
+/* The page change dispatcher passes the node itself to the selected entry. */
+void update_and_finalize_record_node(struct ObjectNodeHeader *node);
 extern DispatchFunc item_menu_page_change_handlers[];
 extern DispatchFunc item_menu_entry_change_handlers[];
 #include "engine/menu.h"

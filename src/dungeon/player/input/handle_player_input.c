@@ -56,7 +56,6 @@ void handle_player_input(ActorRecord *actor, ObjectPosition *motion, register Sp
     u16 turn_flags;
     s32 next_angle;
     s32 input_flags;
-    s32 slot_addr;
     DungeonItemEntry *selected_target;
     u8 mode_cmd;
     u8 spell_cmd;
@@ -239,7 +238,7 @@ void handle_player_input(ActorRecord *actor, ObjectPosition *motion, register Sp
 
                         action_kind = 0x15;
 
-                        if (dispatch_dungeon_category_action(((FamiliarItemSlotView *)(((s32)command << 2) + (long)actor))->familiar,
+                        if (dispatch_dungeon_category_action(actor->tail.player.familiars[(s32)command],
                             select_item_record_pointer(target_cmd & 0x1F), action_kind, 0) >= 0) {
                             return;
                         }
@@ -265,9 +264,7 @@ void handle_player_input(ActorRecord *actor, ObjectPosition *motion, register Sp
                         angle_bits &= 0x60;
                         angle_bits = (u32)angle_bits >> 5;
                         call_motion = motion;
-                        slot_addr = (u32)angle_bits << 2;
-                        slot_addr = slot_addr + (s32) call_actor;
-                        target = ((FamiliarItemSlotView *)((void *) slot_addr))->item;
+                        target = ((PlayerRecord *)call_actor)->familiar_items[angle_bits];
                         call_sprite = sprite;
                         request_familiar_deployment_change(call_actor, call_motion, call_sprite, target, (u32)angle_bits);
                         return;

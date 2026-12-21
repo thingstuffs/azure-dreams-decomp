@@ -1,5 +1,6 @@
 #ifndef DUNGEON_ITEM_CONVERGING_COLOR_PARTICLE_H
 #define DUNGEON_ITEM_CONVERGING_COLOR_PARTICLE_H
+#include "shared/sprite_part_command.h"
 
 #include "common.h"
 #include "shared/entity.h"
@@ -22,6 +23,6 @@ typedef struct ConvergingColorParticleBody {
 } ConvergingColorParticleBody;
 
 /* Sprite source of the converging and reverse-direction particles (stored in SpriteFrameState.source). */
-extern u8 view_marker_sprite_data[];
+extern SpritePartCommand view_marker_sprite_data[];
 
 #endif

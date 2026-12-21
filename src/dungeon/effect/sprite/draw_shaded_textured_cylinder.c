@@ -107,17 +107,17 @@ s32 draw_shaded_textured_cylinder(OrbitBurstSpell *spell, MovingPosition *center
 
         scratch->ot_index = RotAverage4(
             &scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3],
-            (s32 *)&scratch->screen[0], (s32 *)&scratch->screen[1], (s32 *)&scratch->screen[2], (s32 *)&scratch->screen[3],
+            &scratch->screen[0].word, &scratch->screen[1].word, &scratch->screen[2].word, &scratch->screen[3].word,
             &scratch->depth_cue, &scratch->gte_flag);
 
-        prim->x0 = scratch->screen[0].x;
-        prim->y0 = scratch->screen[0].y;
-        prim->x1 = scratch->screen[1].x;
-        prim->y1 = scratch->screen[1].y;
-        prim->x2 = scratch->screen[2].x;
-        prim->y2 = scratch->screen[2].y;
-        prim->x3 = scratch->screen[3].x;
-        prim->y3 = scratch->screen[3].y;
+        prim->x0 = scratch->screen[0].parts.x;
+        prim->y0 = scratch->screen[0].parts.y;
+        prim->x1 = scratch->screen[1].parts.x;
+        prim->y1 = scratch->screen[1].parts.y;
+        prim->x2 = scratch->screen[2].parts.x;
+        prim->y2 = scratch->screen[2].parts.y;
+        prim->x3 = scratch->screen[3].parts.x;
+        prim->y3 = scratch->screen[3].parts.y;
 
         depth = scratch->ot_index;
 

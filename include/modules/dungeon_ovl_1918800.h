@@ -1,5 +1,6 @@
 #ifndef DUNGEON_OVL_1918800_H
 #define DUNGEON_OVL_1918800_H
+#include "shared/sprite_part_command.h"
 #include "modules/dungeon_native_abi.h"
 #include "shared/entity.h"
 #include "shared/gpu_packets.h"
@@ -15,9 +16,6 @@ typedef struct {
 typedef struct {
     Copy4 entries[8];
 } __attribute__((packed)) Copy24;
-typedef struct {
-    u8 bytes[12];
-} __attribute__((packed)) Copy12;
 
 /* Wave body built by the projectile impact (allocate_flagged_object_node(0x212)): its 0x60 levels are the per-row
  * displacement amplitudes, rotation_angle the starting sine phase and phase_step the phase step per strip; the node
@@ -30,7 +28,7 @@ typedef struct ParticleState {
     u8 pad_06[0x4];
     s16 peak_frame;
     u8 pad_0C[0xE];
-    Copy12 anim;
+    SpritePartTexture anim;
     u8 pad_26[0x2];
     void *parent;
     void *target;

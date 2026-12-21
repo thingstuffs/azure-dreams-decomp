@@ -30,6 +30,13 @@ typedef struct SlotViewMarkerBody {
     s16 slot;
 } SlotViewMarkerBody;
 
+/* The boundary script is copied to the action log in a single eight-byte transfer. */
+typedef struct {
+    u8 bytes[8];
+} __attribute__((packed)) Packed8;
+
+extern Packed8 map_boundary_lift_timed_sequence;
+
 struct LinkedParticleEffectBody;
 void advance_linked_particle_effect_state(struct LinkedParticleEffectBody *data);
 

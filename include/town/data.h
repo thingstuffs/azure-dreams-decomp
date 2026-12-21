@@ -1,5 +1,6 @@
 #ifndef TOWN_DATA_H
 #define TOWN_DATA_H
+#include "shared/sprite_part_command.h"
 /* Imported data declarations for this image; maintained by tools/headers. */
 
 #include "common.h"
@@ -69,14 +70,14 @@ extern s32 devkit_cursor_state;
 extern s16 devkit_flag_ids[];
 extern s32 devkit_flag_test_result;
 extern SpriteSourceEntry emote_sprite_entries[ ];
-extern s32 gym_sprite_source;
+extern SpritePartCommand gym_sprite_source;
 extern u8 item_display_chain_indices[ ];
 extern u8 item_menu_slot_handler_address[ ];
 extern ObjectNodeHeader *keima_panel_object;
 extern s16 keima_payout_factors[ ];
-extern u8 map_particle_first_sprite_entries[ ];
+extern SpritePartCommand map_particle_first_sprite_entries[];
 extern void *map_particle_part_parameters[ ];
-extern u8 map_particle_second_sprite_entries[ ];
+extern SpritePartCommand map_particle_second_sprite_entries[];
 extern CollisionBounds minigame_actor_bounds[];
 extern u8 minigame_display_callback_b[ ];
 extern u32 minigame_image_backup[ ];
@@ -108,7 +109,7 @@ extern s16 shop_resident_flag_ids[ ];
 extern ObjectNodeHeader *slot_bet_display_object;
 extern s16 slot_payout_digits[ 8 ];
 extern u8 snowball_actor_sprites[ ];
-extern u8 tako_particle_sprite_data[ ];
+extern SpritePartCommand tako_particle_sprite_data[];
 extern u8 *timed_scene_handler_entries[];
 extern struct ActorRecord town_actor_scratch;
 extern u16 town_facing_angles[ ];
@@ -296,7 +297,7 @@ extern s16 scene_indexed_position_triples[];
 
 extern u8 scene_mode_event_data[];
 extern s32 pulsing_item_sync_timer_flag[];
-extern u8 dimmed_sprite_source[];
+extern SpritePartCommand dimmed_sprite_source[];
 extern s32 town_movement_speed;
 extern s16 town_scene_effect_flips[];
 extern u8 attack_defense_labels[8];

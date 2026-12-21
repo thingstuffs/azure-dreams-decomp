@@ -45,7 +45,7 @@ void update_golem_actor_behavior(ActorRecord *actor, ObjectPosition *context, Sp
     u8 *anim_entry;
     register void *anim_sprite;
 
-    if ((actor->unk_AC.parts.effect_state == 0) && (g_dungeon_status.flags & 0x1000)) {
+    if ((actor->tail.scratch.golem.action.parts.effect_state == 0) && (g_dungeon_status.flags & 0x1000)) {
         actor->action_id = 14;
         advance_grineut_stored_path(actor, context, sprite, stats);
         return;
@@ -86,7 +86,7 @@ void update_golem_actor_behavior(ActorRecord *actor, ObjectPosition *context, Sp
         state = actor->action_id;
         active_state = 25;
         idle_state = 14;
-        if (state != active_state && actor->unk_AC.parts.effect_state != 0) {
+        if (state != active_state && actor->tail.scratch.golem.action.parts.effect_state != 0) {
             u8 *active_table = golem_frame_set_3;
             if (sprite->frameTable != active_table) {
                 create_copied_render_object(actor, context, sprite);
@@ -100,7 +100,7 @@ void update_golem_actor_behavior(ActorRecord *actor, ObjectPosition *context, Sp
             state = actor->action_id;
             idle_state = 14;
             if (state != idle_state) {
-                if (actor->unk_AC.parts.effect_state == 0) {
+                if (actor->tail.scratch.golem.action.parts.effect_state == 0) {
                     u8 *idle_table = golem_direction_frames;
                     if (sprite->frameTable != idle_table) {
                         sprite->frameTable = idle_table;
@@ -141,7 +141,7 @@ void update_golem_actor_behavior(ActorRecord *actor, ObjectPosition *context, Sp
         }
         if (((sprite->tile_x == reference_tile_object.tile_x &&
             sprite->tile_y == reference_tile_object.tile_y)) &&
-            (actor->unk_AC.parts.effect_state == 0)) {
+            (actor->tail.scratch.golem.action.parts.effect_state == 0)) {
             consume_pending_flag(actor, stats);
             update_actor_movement_and_tile_position(actor, context, sprite, stats);
             return;
@@ -154,7 +154,7 @@ void update_golem_actor_behavior(ActorRecord *actor, ObjectPosition *context, Sp
                     return;
                 }
             }
-            if (actor->unk_AC.parts.effect_state == 0) {
+            if (actor->tail.scratch.golem.action.parts.effect_state == 0) {
                 if ((s16)func_801727D8(actor, context, sprite, 0) == 0) {
                     return;
                 }
@@ -162,7 +162,7 @@ void update_golem_actor_behavior(ActorRecord *actor, ObjectPosition *context, Sp
             stats->action_flags |= 0x4000;
             if (!(stats->action_flags & 0x8000)) {
                 update_actor_movement_and_tile_position(actor, context, sprite, stats);
-                if (actor->unk_AC.parts.effect_state != 0) {
+                if (actor->tail.scratch.golem.action.parts.effect_state != 0) {
                     consume_pending_flag(actor, stats);
                 }
                 return;
@@ -196,7 +196,7 @@ void update_golem_actor_behavior(ActorRecord *actor, ObjectPosition *context, Sp
             return;
 
         case 8:
-            if (actor->unk_AC.parts.effect_state != 0) {
+            if (actor->tail.scratch.golem.action.parts.effect_state != 0) {
                 if (stats->flags1C & ACTOR_CONFUSED) {
                     s32 turn_flags = stats->flags14;
                     if ((turn_flags & 0x80000000) == 0) {
@@ -238,13 +238,13 @@ void update_golem_actor_behavior(ActorRecord *actor, ObjectPosition *context, Sp
 
         default:
             update_actor_movement_and_tile_position(actor, context, sprite, stats);
-            if (actor->unk_AC.parts.effect_state != 0) {
+            if (actor->tail.scratch.golem.action.parts.effect_state != 0) {
                 consume_pending_flag(actor, stats);
             }
             return;
         }
     } else {
-        if (actor->unk_AC.parts.effect_state == 0) {
+        if (actor->tail.scratch.golem.action.parts.effect_state == 0) {
             u32 flags = stats->flags1C;
             if (!(flags & 0x2000)) {
                 if (!((s8)tile_index >= 0 && (dungeon_rooms[(s8)tile_index].flags & 2)) && !(flags & 0x430)) {
@@ -269,7 +269,7 @@ void update_golem_actor_behavior(ActorRecord *actor, ObjectPosition *context, Sp
     if (sprite->flags & 0x40) {
         return;
     }
-    if (actor->unk_AC.parts.effect_state != 0) {
+    if (actor->tail.scratch.golem.action.parts.effect_state != 0) {
         active_anims = golem_frame_set_3;
         if (sprite->frameTable == active_anims) {
             return;

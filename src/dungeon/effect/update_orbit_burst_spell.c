@@ -14,7 +14,7 @@
 #include "shared/object_flags.h"
 #include "shared/sprite_frame_state.h"
 
-/* BYTES: The scalar keeps the completion-word LUI before the store marking the core for removal. */
+/* BYTES: Using the flag block changes the order of the removal updates (B20-291a). */
 extern s32 D_800814A0;
 
 void update_orbit_burst_spell(OrbitBurstSpell *spell, ObjectPosition *motion, SpriteFrameState *sprite) {

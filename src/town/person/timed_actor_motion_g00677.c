@@ -18,9 +18,9 @@ void turn_object_after_timeout(TownObjectRecord *object, s32 unused, SpriteFrame
 }
 
 /* Decrement the entity's timer, updating motion until the next state begins. */
-void decrement_entity_timer_updating_motion(TownObjectRecord *entity, ObjectPosition *motion, void *context) {
+void decrement_entity_timer_updating_motion(TownObjectRecord *entity, ObjectPosition *motion, SpriteFrameState *context) {
     u16 ticks_left;
-    void *transition_context;
+    SpriteFrameState *transition_context;
 
     ticks_left = entity->timer - 1;
     entity->timer = ticks_left;

@@ -109,17 +109,17 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
                 if (!(sprite_arg->flags & 0x40)) {
                     animation_table = sprite_arg->frameTable;
                     if (animation_table == kraken_frame_set_1) {
-                        body->unk_AC.value = 0;
+                        body->tail.scratch.kraken.height_offset.value = 0;
                     } else if (animation_table == kraken_hop_direction_frames) {
                         body->unk_A0.parts.low++;
                         if (SPRITE_FRAME_PAIR(sprite_arg) == 0x100) {
                             body->unk_A0.parts.low = 0;
-                            body->unk_AC.value = 0;
+                            body->tail.scratch.kraken.height_offset.value = 0;
                         }
                         if ((body->unk_A0.parts.low) < 5) {
-                            body->unk_AC.value += -0x33333;
+                            body->tail.scratch.kraken.height_offset.value += -0x33333;
                         } else {
-                            body->unk_AC.value += 0x12492;
+                            body->tail.scratch.kraken.height_offset.value += 0x12492;
                         }
                     }
                 }
@@ -138,9 +138,9 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
                     }
                 }
             } else {
-                s32 height_adjustment = body->unk_AC.value;
-                body->unk_A8 = 0;
-                body->unk_AC.value = 0;
+                s32 height_adjustment = body->tail.scratch.kraken.height_offset.value;
+                body->tail.scratch.kraken.unk_A8 = 0;
+                body->tail.scratch.kraken.height_offset.value = 0;
                 body->height_offset.value -= height_adjustment;
                 if (!(body->action_state_flags & 8)) {
                     floor_offset = sample_terrain_surface_height((u16)motion->x.w.i,
@@ -165,9 +165,9 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
             actor_base->flags1C = static_flags;
             if (!(static_flags & 0x40000)) {
 
-                s32 height_adjustment = body->unk_AC.value;
-                body->unk_A8 = 0;
-                body->unk_AC.value = 0;
+                s32 height_adjustment = body->tail.scratch.kraken.height_offset.value;
+                body->tail.scratch.kraken.unk_A8 = 0;
+                body->tail.scratch.kraken.height_offset.value = 0;
                 body->height_offset.value -= height_adjustment;
                 if (!(body->action_state_flags & 8)) {
                     floor_offset = sample_terrain_surface_height((u16)motion->x.w.i,
@@ -185,17 +185,17 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
                 if (!(sprite_arg->flags & 0x40)) {
                     static_animation_table = sprite_arg->frameTable;
                     if (static_animation_table == kraken_frame_set_1) {
-                        body->unk_AC.value = 0;
+                        body->tail.scratch.kraken.height_offset.value = 0;
                     } else if (static_animation_table == kraken_hop_direction_frames) {
                         body->unk_A0.parts.low++;
                         if (SPRITE_FRAME_PAIR(sprite_arg) == 0x100) {
                             body->unk_A0.parts.low = 0;
-                            body->unk_AC.value = 0;
+                            body->tail.scratch.kraken.height_offset.value = 0;
                         }
                         if ((body->unk_A0.parts.low) < 5) {
-                            body->unk_AC.value += -0x33333;
+                            body->tail.scratch.kraken.height_offset.value += -0x33333;
                         } else {
-                            body->unk_AC.value += 0x12492;
+                            body->tail.scratch.kraken.height_offset.value += 0x12492;
                         }
                     }
                 }
@@ -227,7 +227,7 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
                 actor_base->ground_height = tile_height;
             }
         }
-        motion->z.w.i = body->unk_AC.halves.high +
+        motion->z.w.i = body->tail.scratch.kraken.height_offset.halves.high +
             (actor_base->ground_height + body->height_offset.parts.high);
         sprite_arg->flags |= 0x40;
     }

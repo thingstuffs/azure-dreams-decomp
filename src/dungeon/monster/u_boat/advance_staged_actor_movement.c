@@ -43,7 +43,7 @@ void advance_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, 
             select_sprite_entry(record,
                 animation_ids[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                 0);
-            if (action->unk_B0.parts.state != 0) {
+            if (action->tail.scratch.u_boat.state != 0) {
                 return;
             }
             create_owner_linked_directional_object(action, motion, record);
@@ -163,7 +163,7 @@ void advance_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, 
                 animation_ids[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                 0);
             action->height_offset.parts.high = -0x20;
-            if (action->unk_B0.parts.state == 0) {
+            if (action->tail.scratch.u_boat.state == 0) {
                 create_owner_linked_directional_object(action, motion, record);
             }
         }

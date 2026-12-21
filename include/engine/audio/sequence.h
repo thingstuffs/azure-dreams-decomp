@@ -208,7 +208,7 @@ typedef struct SoundSequenceSlot {
 extern SoundSequenceSlot audio_sequence_slots[16];
 
 /* Working sequence bytes; element zero holds the currently selected header. */
-extern u8 *audio_sequence_data_base[4];
+extern u8 *audio_sequence_data_base;
 
 
 /* activate_sequence_slot.c */

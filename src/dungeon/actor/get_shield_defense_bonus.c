@@ -7,8 +7,8 @@ s16 get_shield_defense_bonus(ActorRecord *entity) {
     s16 adjusted_value;
 
     adjusted_value = entity->defense_bonus;
-    if (entity->shield.address != 0) {
-        adjusted_value += *(s8 *)((u8 *)entity->shield.address + 2);
+    if (entity->shield != 0) {
+        adjusted_value += entity->shield->amount;
     }
     if (adjusted_value < 0) {
         adjusted_value = 0;

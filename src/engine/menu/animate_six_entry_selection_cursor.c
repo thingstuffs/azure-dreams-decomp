@@ -24,11 +24,11 @@ void animate_six_entry_selection_cursor(MenuSelectionWidgets *widgets, MenuSelec
     widgets->rows[SELECTION_SECONDARY_CURSOR]->block->unsigned_position.y =
         (u16) widgets->rows[SELECTION_CURSOR]->block->unsigned_position.y;
     cursor_widget = widgets->rows[SELECTION_CURSOR];
-    ((s16 *)cursor_widget->vector)[4] = (s16) ((cursor_widget->block)->unsigned_position.y - 2);
+    cursor_widget->vector->position.offset_y = (s16) ((cursor_widget->block)->unsigned_position.y - 2);
     target_index = anim->selected_entry;
     /* Keep the body base here. Addressing highlight directly changes the loop registers. */
     highlight_base = (u8 *)anim;
-    ((s16 *)widgets->rows[SELECTION_CURSOR]->vector)[2] =
+    widgets->rows[SELECTION_CURSOR]->vector->position.rotation_z =
         (s16) (-(target_index << 9) - ((s32) ((target_index - anim->previous_selection) * -(anim->animation_tick
         << 9)) / anim->animation_frames));
     for (entry_index = 0; entry_index < 6; entry_index++) {

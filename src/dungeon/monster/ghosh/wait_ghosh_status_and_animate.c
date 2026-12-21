@@ -65,7 +65,7 @@ void wait_ghosh_status_and_animate(ActorRecord *actor, ObjectPosition *actor_id,
             if (((DungeonGlobalStatus *)(resident_globals_page + 0x3460))->flags & 0x1000) {
                 return;
             }
-            if ((u8)actor->unk_B4.value == 0 && !(GAME_STATE->log.head.flags & 8)) {
+            if ((u8)actor->tail.scratch.ghosh.progress.value == 0 && !(GAME_STATE->log.head.flags & 8)) {
                 if (entity->hp_delta != 0) {
                     if (begin_ready_actor_directional_action(actor, actor_id, sprite, ghosh_ready_action_frames) != 0) {
                         return;

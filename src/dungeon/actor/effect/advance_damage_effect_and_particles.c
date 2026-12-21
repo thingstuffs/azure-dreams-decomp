@@ -13,7 +13,6 @@
 #include "shared/object_node.h"
 #include "dungeon/effect/screen.h"
 
-extern u8 actor_motion_resume_address;
 
 /* Advances the actor rotation and color effect through fading and cleanup. */
 void advance_damage_effect_and_particles(ActorRecord *effect, ObjectPosition *context, SpriteFrameState *record, ActorRecord *actor) {
@@ -45,14 +44,13 @@ void advance_damage_effect_and_particles(ActorRecord *effect, ObjectPosition *co
     phase = effect->action_phase;
     switch (phase) {
     case 0:
-        /* BYTES: Set the two adjacent action scratch bytes together. */
-        *(s16 *)&effect->unk_B8 = 1;
+        effect->tail.scratch.damage.fade_complete = 1;
         if (record->flags & 0x8000) {
             resolve_attack_damage_and_effects(actor, record, actor->facing, 0);
             effect->action_phase = 4U;
             return;
         }
-        effect->unk_B0.halves.low = actor->facing;
+        effect->tail.scratch.damage.saved_facing = actor->facing;
         effect->action_phase = (u8) (effect->action_phase + 1);
     case 1:
         effect->action_state_flags |= 8;
@@ -72,23 +70,23 @@ void advance_damage_effect_and_particles(ActorRecord *effect, ObjectPosition *co
         effect_base = NODE_HEADER(effect);
         effect->unk_A0.value = (s32) (effect->unk_A0.value
             - (effect->unk_A0.value / effect->action_timer));
-        spawn_salam_particles(effect_base, actor->facing, effect->unk_AC.value);
+        spawn_salam_particles(effect_base, actor->facing, effect->tail.scratch.damage.color.value);
         create_source_linked_fading_effect(effect_base, 1);
-        red_2 = effect->unk_AC.parts.mode;
+        red_2 = effect->tail.scratch.damage.color.parts.mode;
         red_step = (s32) (0xE0 - red_2) / effect->action_timer;
-        fade_green = (u8)effect->unk_AC.parts.action_marker;
+        fade_green = (u8)effect->tail.scratch.damage.color.parts.action_marker;
         /* BYTES: Keep the packed timer word read for the green fade division. */
         fade_ticks = *(s32 *)&effect->sprite_direction >> 16;
         green_step = (s32) (8 - fade_green) / fade_ticks;
         green_result = fade_green + green_step;
         red_result = red_2 + red_step;
-        effect->unk_AC.parts.mode = (u8)red_result;
-        fade_blue = effect->unk_AC.parts.effect_state;
+        effect->tail.scratch.damage.color.parts.mode = (u8)red_result;
+        fade_blue = effect->tail.scratch.damage.color.parts.effect_state;
         blue_step = (s32) (8 - fade_blue) / effect->action_timer;
-        effect->unk_AC.parts.action_marker = (u8)green_result;
+        effect->tail.scratch.damage.color.parts.action_marker = (u8)green_result;
         fade_ticks_left = (u16) effect->action_timer - 1;
         effect->action_timer = fade_ticks_left;
-        effect->unk_AC.parts.effect_state = (u8) (fade_blue + blue_step);
+        effect->tail.scratch.damage.color.parts.effect_state = (u8) (fade_blue + blue_step);
         if ((fade_ticks_left << 0x10) > 0) {
             return;
         }
@@ -100,7 +98,7 @@ void advance_damage_effect_and_particles(ActorRecord *effect, ObjectPosition *co
         effect->action_phase = (u8) (phase_or_ticks + 1);
         return;
     case 3:
-        if (effect->unk_B0.halves.low !=  actor->facing) {
+        if (effect->tail.scratch.damage.saved_facing !=  actor->facing) {
             actor->facing = (s16) ((u16) actor->facing + 0x200);
             rotation_done = 0;
         } else {
@@ -108,14 +106,14 @@ void advance_damage_effect_and_particles(ActorRecord *effect, ObjectPosition *co
         }
         restore_ticks = effect->action_timer;
         if (restore_ticks > 0) {
-            red = effect->unk_AC.parts.mode;
-            restore_green = (u8)effect->unk_AC.parts.action_marker;
-            restore_blue = effect->unk_AC.parts.effect_state;
-            effect->unk_AC.parts.mode = (u8) (red + ((s32) (0x40 - red) / restore_ticks));
+            red = effect->tail.scratch.damage.color.parts.mode;
+            restore_green = (u8)effect->tail.scratch.damage.color.parts.action_marker;
+            restore_blue = effect->tail.scratch.damage.color.parts.effect_state;
+            effect->tail.scratch.damage.color.parts.mode = (u8) (red + ((s32) (0x40 - red) / restore_ticks));
             green = restore_green + ((s32) (0x40
                 - restore_green) / effect->action_timer);
-            effect->unk_AC.parts.action_marker = (u8) green;
-            effect->unk_AC.parts.effect_state = (u8) (restore_blue + ((s32) (0x40
+            effect->tail.scratch.damage.color.parts.action_marker = (u8) green;
+            effect->tail.scratch.damage.color.parts.effect_state = (u8) (restore_blue + ((s32) (0x40
                 - restore_blue) / effect->action_timer));
         } else {
             effect->action_timer = 0;
@@ -139,12 +137,12 @@ void advance_damage_effect_and_particles(ActorRecord *effect, ObjectPosition *co
         g_dungeon_status.active_actor = 0;
         actor->action_flags = (u16) ((actor->action_flags) & 0x7FFF);
         advance_status_timers(actor);
-        cycles_left = effect->unk_B4.halves.high - 1;
-        effect->unk_B4.halves.high = cycles_left;
+        cycles_left = effect->tail.scratch.damage.cycles_left - 1;
+        effect->tail.scratch.damage.cycles_left = cycles_left;
         if ((cycles_left << 0x10) <= 0 || ((GAME_STATE->log.head.flags) & 8)) {
             set_actor_action_state_eight(effect, context, record);
         } else {
-            effect->unk_8C.address = &actor_motion_resume_address;
+            effect->unk_8C.handler = actor_motion_resume_address;
         }
         return;
     default:

@@ -116,8 +116,8 @@ void update_cyclone_actor(ActorRecord *input_actor, ObjectPosition *input_motion
         actor_flags &= 0x00040000;
         if (actor_flags) {
             if (!(input_entity->flags & 0x40) && input_entity->frameTable == cyclone_move_direction_frames) {
-                u16 correction_count = input_actor->unk_AC.halves.low;
-                input_actor->unk_AC.halves.low = correction_count + 1;
+                u16 correction_count = input_actor->tail.scratch.cyclone.correction_count;
+                input_actor->tail.scratch.cyclone.correction_count = correction_count + 1;
                 input_actor->unk_A4.value += rsin((s16)correction_count * 0xAA) << 5;
             }
             if (!(input_actor->action_state_flags & 8)) {
@@ -139,7 +139,7 @@ void update_cyclone_actor(ActorRecord *input_actor, ObjectPosition *input_motion
             s32 reset_correction;
 
             reset_correction = input_actor->unk_A4.value;
-            input_actor->unk_AC.halves.low = 0;
+            input_actor->tail.scratch.cyclone.correction_count = 0;
             input_actor->unk_A4.value = 0;
             input_actor->height_offset.value -= reset_correction;
             if (!(input_actor->action_state_flags & 8)) {
@@ -162,7 +162,7 @@ void update_cyclone_actor(ActorRecord *input_actor, ObjectPosition *input_motion
         actor_flags &= 0x00040000;
         if (!actor_flags) {
             correction = input_actor->unk_A4.value;
-            input_actor->unk_AC.halves.low = 0;
+            input_actor->tail.scratch.cyclone.correction_count = 0;
             input_actor->unk_A4.value = 0;
             input_actor->height_offset.value -= correction;
             if (!(input_actor->action_state_flags & 8)) {
@@ -179,8 +179,8 @@ void update_cyclone_actor(ActorRecord *input_actor, ObjectPosition *input_motion
             }
         } else {
             if (!(input_entity->flags & 0x40) && input_entity->frameTable == cyclone_move_direction_frames) {
-                u16 correction_count = input_actor->unk_AC.halves.low;
-                input_actor->unk_AC.halves.low = correction_count + 1;
+                u16 correction_count = input_actor->tail.scratch.cyclone.correction_count;
+                input_actor->tail.scratch.cyclone.correction_count = correction_count + 1;
                 input_actor->unk_A4.value += rsin((s16)correction_count * 0xAA) << 5;
             }
             if (!(input_actor->action_state_flags & 8)) {

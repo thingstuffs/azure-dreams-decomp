@@ -5,13 +5,7 @@
 
 #include "shared/vector.h"
 
-/* Each offset table is walked at a 16-byte stride. */
-typedef struct TownProbeSample {
-    s32 x;
-    s32 y;
-    s32 z;
-    s32 pad;
-} TownProbeSample;
+#include "town/scene/corrected_probe_samples_data.h"
 
 extern TownProbeSample *town_primary_probe_samples;
 extern TownProbeSample *town_secondary_probe_samples;

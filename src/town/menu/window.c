@@ -13,6 +13,7 @@
 #include "town/person/object_setup.h"
 #include "shared/object_node.h"
 #include "town/menu/window.h"
+#include "slus/window_node_list_data.h"
 #include "town/scene/collision.h"
 #include "town/player/state_fields.h"
 #include "town/scene/object_slots.h"
@@ -439,7 +440,7 @@ void initialize_town_resource_context(TownRectangle **entries) {
         TOWN_SYSTEM_SCRATCH->state = state;
         set_script_text_pointer(controller, TOWN_SYSTEM_SCRATCH->payload);
         controller->variables[15] = 0;
-        init_object = (ObjectNodeHeader *)window_node_list_storage;
+        init_object = &window_node_list_storage.task.header;
         init_callback = (func_8009FE60_InitCallback)init_object->update_callback;
         init_callback(NODE_BODY(init_object), 0, 0);
         reset_resource_entry(0);

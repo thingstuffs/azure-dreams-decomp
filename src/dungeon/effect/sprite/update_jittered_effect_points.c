@@ -106,7 +106,7 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, void *out_p
         counter_object = primary_actor_record;
         sequence->phase_timer = 10;
         counter_object->unk_A4.halves.high--;
-        *(u8 *)&counter_object->unk_A8 = sequence->spell.spell_id;
+        counter_object->tail.player.attack_spell_id = sequence->spell.spell_id;
         new_object = allocate_list_node(0x312, &scene_object_list_anchor.next);
         record = new_object;
         if (record != 0) {

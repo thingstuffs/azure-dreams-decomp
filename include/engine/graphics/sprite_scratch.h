@@ -2,6 +2,7 @@
 #define ENGINE_GRAPHICS_SPRITE_SCRATCH_H
 
 #include "common.h"
+#include "shared/vector.h"
 #include "sdk/libgte_matrix.h"
 
 /* The projection inputs receive XY as one word and Z as a short. */
@@ -11,10 +12,7 @@ typedef struct PackedQuadVertex {
     u8 pad_06[2];
 } PackedQuadVertex;
 
-typedef struct SpriteScratchScreenPoint {
-    u16 x;
-    u16 y;
-} SpriteScratchScreenPoint;
+typedef UnsignedPair16 SpriteScratchScreenPoint;
 
 /* Quad renderers share these UV, matrix, vertex, depth and GTE output slots.
  * The three input words at +0x30 hold camera angles before they are reused

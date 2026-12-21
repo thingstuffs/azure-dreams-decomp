@@ -46,7 +46,7 @@ extern u8 hikewne_sleep_transition_direction_frames[];
 extern ActorActionHandler hikewne_behavior_handlers[];
 extern ActorActionHandler hikewne_slot_f_behavior_handlers[];
 
-void create_tracking_fade_sprite(ActorRecord *unused, ObjectPosition *source_pos, void *sprite_template, ActorRecord *facing_source);
+void create_tracking_fade_sprite(ActorRecord *unused, ObjectPosition *source_pos, SpriteFrameState *sprite_template, ActorRecord *facing_source);
 void update_directional_sprite_state_and_signals(ActorRecord *controller, ObjectPosition *update_arg, SpriteFrameState *sprite, ActorRecord *actor);
 
 struct ActorRecord;

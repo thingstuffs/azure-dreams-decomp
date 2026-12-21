@@ -145,15 +145,15 @@ void update_jump_movement_and_landing(ActorRecord *jump, ObjectPosition *motion,
         velocity_y_2 = -y_table_2[(actor->facing >> 9) & 7] << 18;
         velocity_y_2 += velocity_y_2 >> 2;
         motion->velocity_y.v = velocity_y_2;
-        (*(s32 *)&jump->unk_A8) = motion->velocity_x.v / 24;
-        jump->unk_AC.value = motion->velocity_y.v / 24;
+        jump->tail.scratch.kewne_uncached.velocity_step_x = motion->velocity_x.v / 24;
+        jump->tail.scratch.kewne_uncached.velocity_step_y = motion->velocity_y.v / 24;
         jump->action_timer = 12;
         jump->action_phase++;
         return;
 
     case 3:
-        motion->velocity_x.v -= (*(s32 *)&jump->unk_A8);
-        motion->velocity_y.v -= jump->unk_AC.value;
+        motion->velocity_x.v -= jump->tail.scratch.kewne_uncached.velocity_step_x;
+        motion->velocity_y.v -= jump->tail.scratch.kewne_uncached.velocity_step_y;
         if (jump->unk_A0.parts.high > 0) {
             jump->unk_A0.parts.high -= 0x10;
         } else {

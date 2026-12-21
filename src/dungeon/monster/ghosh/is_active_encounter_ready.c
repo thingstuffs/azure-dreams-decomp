@@ -9,5 +9,5 @@ s32 is_active_encounter_ready(void) {
     void *body = ghosh_actor_node + 1;
     ActorRecord *actor = body;
 
-    return actor->unk_B0.parts.substep == 0;
+    return actor->tail.scratch.ghosh.script_active == 0;
 }

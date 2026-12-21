@@ -123,7 +123,7 @@ void process_dungeon_menu_selection(PlayerRecord *state, ObjectPosition *positio
         break;
     case 2:
         if (selected_item_record_alias.item->kind == ITEM_KIND_SHIELD) {
-            append_packed_action_record(actor, 0x48, get_item_slot_number(actor->shield.item), 0);
+            append_packed_action_record(actor, 0x48, get_item_slot_number(actor->shield), 0);
             change_equipped_item_and_notify(actor, NULL);
             selected_item_action_alias = 0;
             break;
@@ -140,8 +140,8 @@ void process_dungeon_menu_selection(PlayerRecord *state, ObjectPosition *positio
             selected_item_action_alias = 0;
             break;
         }
-        if (is_selectable_menu_target(action_owner->unk_AC.address) != 0 ||
-            is_selectable_menu_target(action_owner->unk_B0.address) != 0) {
+        if (is_selectable_menu_target(action_owner->tail.player.familiars[0]) != 0 ||
+            is_selectable_menu_target(action_owner->tail.player.familiars[1]) != 0) {
             initialize_action_state_29(&state->actor, position, sprite, actor);
             return;
         }
@@ -210,8 +210,7 @@ void process_dungeon_menu_selection(PlayerRecord *state, ObjectPosition *positio
         state->wait_object = NULL;
         goto block_64;
     case 12:
-        selected_companion = ((ActorRecord *)((((s32) selected_item_record_alias.item * 4)
-            + (unsigned long)state)))->unk_AC.address;
+        selected_companion = state->actor.tail.player.familiars[(s32) selected_item_record_alias.item];
         if (!(selected_companion->flags1C & ACTOR_LIFTED)) {
             selected_companion->target = NULL;
         }
@@ -220,7 +219,7 @@ void process_dungeon_menu_selection(PlayerRecord *state, ObjectPosition *positio
             selected_item_action_alias = 0;
             break;
         }
-        companion = ((ActorRecord *)((((s32) selected_item_record_alias.item * 4) + (unsigned long)state)))->unk_AC.address;
+        companion = state->actor.tail.player.familiars[(s32) selected_item_record_alias.item];
         companion_value = companion->action_flags & 0x3FFF;
         if ((u32) (companion_value - 5) < 3U) {
             selected_item_action_alias = 0;

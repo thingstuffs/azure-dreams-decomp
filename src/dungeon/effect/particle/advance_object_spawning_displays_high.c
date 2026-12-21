@@ -466,7 +466,7 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
         actor = primary_actor_record;
         effect->timer = (u32)(0x14);
         actor->unk_A4.halves.high = actor->unk_A4.halves.high - 1;
-        (*(u8 *)&actor->unk_A8) = effect->spell.spell_id;
+        actor->tail.player.attack_spell_id = effect->spell.spell_id;
         component = (u16)primary_actor_record->facing;
         effect->spell.phase++;
         effect->facing = component;

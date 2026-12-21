@@ -11,7 +11,7 @@
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 /* Reposition the current entity relative to the origin using the selected offset. */
-void relocate_multi_form_actor(s32 offset_index)
+void relocate_multi_form_actor(s32 offset_index, s32 unused_1, s32 unused_2, s32 unused_3)
 {
     s16 delta[2] = { 0, -12 };
     ObjectNodeHeader *object;

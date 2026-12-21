@@ -7,8 +7,6 @@
 #include "shared/town_root.h"
 #include "town/player/state.h"
 
-typedef void (*UseFunc)(s16, s8);
-
 /* Applies selected values to entries whose condition checks match their flags. */
 void apply_selected_values_for_matching_flags(void) {
     s8 *selected_values;
@@ -24,7 +22,7 @@ void apply_selected_values_for_matching_flags(void) {
     s32 condition_result;
     Rec_D_80016000 *context;
     TownServiceTable *callbacks;
-    UseFunc apply_value;
+    void (*apply_value)(int, int);
 
     context = town_scene_root;
     table = scene_flag_matched_value_tables;
@@ -55,7 +53,7 @@ void apply_selected_values_for_matching_flags(void) {
                 }
                 context = root_page->scene_root;
                 callbacks = context->services;
-                apply_value = *(UseFunc *)((s8 *)callbacks + 0x304);
+                apply_value = callbacks->callback_304;
                 apply_value(*value_id, *selected);
 
             } while (0);

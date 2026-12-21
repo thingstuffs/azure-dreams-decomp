@@ -7,6 +7,7 @@
 #include "shared/item_menu.h"
 #include "shared/timed_stream.h"
 #include "shared/sprite_part_command.h"
+#include "shared/sprite_frame_state.h"
 
 /* Storage menu display parts; offsets follow complete recovered callbacks. */
 typedef struct StorageEntryPosition {
@@ -44,6 +45,7 @@ typedef struct StorageOwner {
 typedef union StorageDisplayBlock {
     s32 words[4];
     ItemMenuDisplayBlock display;
+    SpriteColor color; /* The fade steps update the first display word by channel. */
 } StorageDisplayBlock;
 struct ItemMenuInputObject;
 

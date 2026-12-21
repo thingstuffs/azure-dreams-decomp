@@ -137,7 +137,7 @@ void collect_selected_record_values(DungeonItemEntry **output, ActorRecord *reco
         write_ptr[0] = first_value;
         write_ptr += 1;
     }
-    second_value = record->shield.item;
+    second_value = record->shield;
     if (second_value != 0) {
         write_ptr[0] = second_value;
         write_ptr += 1;

@@ -66,7 +66,8 @@ extern s32 register_node(struct ObjectNodeHeader *entry, void *registration_id);
 
 
 /* Update the effect's transform, color, and depth, and flag it when its lifetime expires. */
-s32 build_projected_tile_packets(u8 *,u16 *);
+struct PointRecord;
+s32 build_projected_tile_packets(struct PointRecord *item_data, struct ObjectPosition *coords);
 
 void advance_damped_motion_and_fade_effect(FadeEffect *,ObjectPosition *);
 /* Compatibility for registered relink copies pending LL4 removal. */

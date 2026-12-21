@@ -1,5 +1,6 @@
 #ifndef DUNGEON_MONSTER_DEATH_H
 #define DUNGEON_MONSTER_DEATH_H
+#include "shared/sprite_part_command.h"
 
 /* Function contracts owned by src/dungeon/monster/death/ (decision 74; maintained by tools/headers). */
 #include "common.h"
@@ -33,11 +34,8 @@ typedef struct ParentReturnEffectBody {
     s32 acceleration_z;
 } ParentReturnEffectBody;
 
-typedef struct DeathSpellSpriteSource {
-    u32 words[3];
-} __attribute__((packed)) DeathSpellSpriteSource;
 
-extern DeathSpellSpriteSource death_spell_effect_sprite_source;
+extern SpritePartTexture death_spell_effect_sprite_source;
 
 /* Body of the 0x212 node cast_death_targeted_spell creates; update_shrinking_fading_death_effect
  * scales its base colour by the ticks left over the duration while the sprite shrinks. */
@@ -50,7 +48,7 @@ typedef struct DeathShrinkFadeBody {
     s16 ticks_left;
     s16 duration;
     u8 pad_1E[0xA];
-    DeathSpellSpriteSource sprite_source;
+    SpritePartTexture sprite_source;
 } DeathShrinkFadeBody;
 
 void update_entity_motion_facing_and_ground(ActorRecord *entity, ObjectPosition *motion,

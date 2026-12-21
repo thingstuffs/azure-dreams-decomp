@@ -10,8 +10,7 @@ void initialize_object_and_clear_state(ActorRecord *object, ObjectPosition *posi
     update_actor_hop_and_shrink(object, position, init_context, actor);
     saved_a4 = object->unk_A4.value;
     object->unk_A4.halves.high = 0;
-    object->unk_AC.value = 0;
-    object->unk_B0.value = 0;
-    /* BYTES: Splitting the saved scratch word changes the store. */
-    *(s32 *)&object->unk_A8 = saved_a4;
+    object->tail.scratch.death.velocity = 0;
+    object->tail.scratch.death.acceleration = 0;
+    object->tail.scratch.death.saved_motion = saved_a4;
 }

@@ -2,7 +2,7 @@
 #include "town/player.h"
 #include "town/scene.h"
 
-/* Read the current state value and discard the result. */
-void read_current_state_value(void) {
-    get_town_state_count();
+/* Use the current state count as the choice predicate. */
+s32 read_current_state_value(struct TownObjectSet *unused_0, s32 unused_1) {
+    return get_town_state_count();
 }

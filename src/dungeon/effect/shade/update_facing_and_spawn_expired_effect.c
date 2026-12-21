@@ -70,7 +70,7 @@ void update_facing_and_spawn_expired_effect(ActorItemActionEffectBody *state, Ob
             effect_render->depth_bias = (u16) ((u16)(sprite->depth_bias));
             effect->update_callback = update_effect_until_animation_ends;
             owner = NODE_HEADER(state)->sprite;
-            if (resolve_record_orientation_or_fallback((struct SpriteAttachmentEntry *)owner->source, owner, &delta, 0) != 0) {
+            if (resolve_record_orientation_or_fallback(owner->source, owner, &delta, 0) != 0) {
                 effect_pos->x.w.i = (u16) ((u16)effect_pos->x.w.i + delta.x);
                 effect_pos->y.w.i = (u16) ((u16)effect_pos->y.w.i + delta.y);
                 effect_pos->z.w.i = (u16) ((u16)effect_pos->z.w.i + delta.z);

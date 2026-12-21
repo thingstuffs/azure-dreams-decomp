@@ -47,8 +47,8 @@ typedef struct SevenEntryMenuBackdropBody {
     /* 0x170 */ Prim12 tile_page_commands[4];
     /* 0x1A0 */ u8 pad_1A0[0x48];
     /* 0x1E8 */ MenuDisplayBlock template_block;
-    /* 0x1F8 */ DisplayPositionWords template_vector;
-    /* 0x204 */ DisplayPositionWords display_position;
+    /* 0x1F8 */ StorageVector template_vector;
+    /* 0x204 */ StorageVector display_position;
     /* 0x210 */ u8 template_anchor[0x0C];
     /* 0x21C */ void *display_node_chain;
     /* 0x220 */ AnimatedPanelLink *node_pointers[7];
@@ -122,7 +122,7 @@ void initialize_menu_backdrop_layout(SevenEntryMenuBackdropBody *object, struct 
 void layout_menu_backdrop_display_entries(SevenEntryMenuBackdropBody *body);
 
 /* allocate_selection_menu_entry_buffers.c */
-void assign_menu_object_data_pointers(MenuSelectionWidgets *widgets, DisplayPositionWords **group_bases);
+void assign_menu_object_data_pointers(MenuSelectionWidgets *widgets, StorageVector **group_bases);
 
 /* interpolate_selection_menu_entry_coordinates.c */
 void interpolate_selection_menu_entry_coordinates(AnimatedSelectionMenuBody *state);

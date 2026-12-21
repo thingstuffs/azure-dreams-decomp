@@ -715,7 +715,7 @@ void save_cached_linked_actor_action_flags(CachedLinkedActorPanel *panel)
             panel->saved_action_flags[slot] = actor->action_flags;
         }
         slot++;
-        base += sizeof(player->unk_AC.address);
+        base += sizeof(player->tail.player.familiars[0]);
     } while (slot < 2);
 }
 
@@ -732,7 +732,7 @@ void restore_cached_linked_actor_action_flags(CachedLinkedActorPanel *panel)
             actor->action_flags = panel->saved_action_flags[slot];
         }
         slot++;
-        base += sizeof(player->unk_AC.address);
+        base += sizeof(player->tail.player.familiars[0]);
     } while (slot < 2);
 }
 

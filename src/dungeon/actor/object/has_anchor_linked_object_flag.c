@@ -9,18 +9,15 @@
 s32 has_anchor_linked_object_flag(ActorRecord *object) {
     s32 slot_index;
     ActorRecord *linked_object;
-    void *slot_base;
 
     if (object->flags14 & 0x4000) {
         slot_index = 1;
-        slot_base = (u8 *)dungeon_actor_ring_anchor + 4;
         do {
-            linked_object = ((FamiliarItemSlotView *)slot_base)->familiar;
+            linked_object = dungeon_actor_ring_anchor->tail.player.familiars[slot_index];
             if ((linked_object != NULL) && (linked_object->status_flags & 0x10000)) {
                 return 1;
             }
             slot_index -= 1;
-            slot_base -= 4;
         } while (slot_index >= 0);
     }
     return 0;

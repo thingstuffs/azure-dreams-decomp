@@ -3,16 +3,17 @@
 /* Monster koyaw shared declarations. */
 
 #include "common.h"
+#include "sdk/libgte_matrix.h"
 #include "shared/game_work.h"
 
-extern u8 neutral_status_tint_color[];
-extern u8 confused_status_tint_color[];
-extern u8 mp_empty_status_tint_color[];
-extern u8 poisoned_status_tint_color[];
-extern u8 blind_status_tint_color[];
-extern u8 paralyzed_status_tint_color[];
+extern CVECTOR neutral_status_tint_color;
+extern CVECTOR confused_status_tint_color;
+extern CVECTOR mp_empty_status_tint_color;
+extern CVECTOR poisoned_status_tint_color;
+extern CVECTOR blind_status_tint_color;
+extern CVECTOR paralyzed_status_tint_color;
 
 /* Functions defined in this translation unit. */
-void compute_pulsing_tint_offsets(u8 *src, s8 *dst);
+void compute_pulsing_tint_offsets(const CVECTOR *src, s8 *dst);
 
 #endif

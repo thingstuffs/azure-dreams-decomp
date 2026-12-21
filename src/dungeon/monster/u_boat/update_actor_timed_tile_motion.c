@@ -41,7 +41,7 @@ void update_actor_timed_tile_motion(ActorRecord *action, ObjectPosition *motion,
             1);
         action->action_state_flags |= 8;
         actor->flags1C &= 0xF7FFFFFF;
-        action->unk_A8 = 5;
+        action->tail.scratch.u_boat.ticks = 5;
         action->unk_A4.value = 0;
         action->action_phase++;
                         /* fallthrough */
@@ -50,7 +50,7 @@ void update_actor_timed_tile_motion(ActorRecord *action, ObjectPosition *motion,
         s32 move_ticks;
         s16 next_move_ticks;
 
-        move_ticks = action->unk_A8;
+        move_ticks = action->tail.scratch.u_boat.ticks;
         action->height_offset.value -= action->unk_A4.value;
         if (move_ticks != 0) {
             s32 tile_delta;
@@ -67,14 +67,14 @@ void update_actor_timed_tile_motion(ActorRecord *action, ObjectPosition *motion,
             axis_pos -= 0x20;
             tile_delta -= axis_pos;
             motion->velocity_y.v =
-                (tile_delta << 16) / action->unk_A8;
+                (tile_delta << 16) / action->tail.scratch.u_boat.ticks;
             action->unk_A4.value =
-                -rsin(action->unk_A8 * 0x199) << 9;
+                -rsin(action->tail.scratch.u_boat.ticks * 0x199) << 9;
         }
 
         action->height_offset.value += action->unk_A4.value;
-        next_move_ticks = action->unk_A8 - 1;
-        action->unk_A8 = next_move_ticks;
+        next_move_ticks = action->tail.scratch.u_boat.ticks - 1;
+        action->tail.scratch.u_boat.ticks = next_move_ticks;
         if (next_move_ticks < 0) {
             action->height_offset.parts.high = -0x10;
             action->action_state_flags &= 0xFFF7;
@@ -110,7 +110,7 @@ void update_actor_timed_tile_motion(ActorRecord *action, ObjectPosition *motion,
             select_sprite_entry(sprite,
                 anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                 0);
-            if (action->unk_B0.parts.state == 0) {
+            if (action->tail.scratch.u_boat.state == 0) {
                 create_owner_linked_directional_object(action, motion, sprite);
             }
         }

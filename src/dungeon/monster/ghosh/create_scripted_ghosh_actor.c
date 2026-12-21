@@ -44,7 +44,7 @@ void create_scripted_ghosh_actor(void) {
         sprite->tile_y = (u8) (reference_tile_object.tile_y - 9);
         sprite->frameTable = ghosh_frame_set_1;
         initialize_actor_sprite_and_animation(object, model, sprite, 0);
-        object_state->unk_B4.parts.unk_B6 = 1;
+        object_state->tail.scratch.ghosh.progress.parts.unk_B6 = 1;
         object_state->facing = 0x800;
         facing_frames = sprite->frameTable;
         select_sprite_entry(sprite, facing_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + 0x900) >> 9) & 7], 0);

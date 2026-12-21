@@ -1,9 +1,11 @@
+#include "shared/object_node.h"
 #include "common.h"
 #include "shared/object_flags.h"
 #include "dungeon/monster/ghosh.h"
 
 /* Move the fade effect backward by two units while updating its scaled colors. */
-void update_receding_scaled_rgb_fade(GhoshTrailFade *fade, struct ObjectPosition *progress) {
+void update_receding_scaled_rgb_fade(GhoshTrailFade *fade, struct ObjectPosition *progress,
+                                     struct SpriteFrameState *unused_2) {
     ObjectPosition *position = progress;
     s16 steps_left;
 

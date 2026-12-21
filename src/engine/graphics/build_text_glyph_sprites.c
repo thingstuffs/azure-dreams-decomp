@@ -9,7 +9,8 @@
 #include "engine/graphics.h"
 
 /* Builds character sprites and draw modes for a linked list of text records. */
-s32 build_text_glyph_sprites(TextGlyphBody *first_text)
+s32 build_text_glyph_sprites(TextGlyphBody *first_text, struct ObjectPosition *unused_1,
+                             struct SpriteFrameState *unused_2)
 {
     TextGlyphBody *text_record = first_text;
     GameWork *draw_work = &g_game_work;

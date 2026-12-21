@@ -143,7 +143,8 @@ extern u32 snowman_image_commands[];
 extern s32 snowman_cd_effect_resource_offsets[];
 extern u8 snowman_image_load_done[];
 extern u8 snowman_effect_load_done[];
-s32 draw_snowman_point_chain(u8 *node_data, u16 *position);
+struct PointRecord;
+s32 draw_snowman_point_chain(struct PointRecord *item_data, struct ObjectPosition *coords);
 void move_and_shrink_fading_effect(SnowmanConvergingSpriteBody *effect, ObjectPosition *vec, struct SpriteFrameState *sprite);
 void create_converging_fading_sprite(
     ObjectNodeHeader *origin, s16 effect_id, s32 effect_value, s16 duration,

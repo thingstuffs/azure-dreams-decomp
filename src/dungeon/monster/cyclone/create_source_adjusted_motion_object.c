@@ -30,12 +30,12 @@ ObjectNodeHeader *create_source_adjusted_motion_object(ActorRecord *actor, Objec
 
     axis_step = dir_step_x[direction_offset >> 1];
     target_pos.x.w.i +=
-        (axis_step * actor->unk_B0.halves.high * 0x40) +
+        (axis_step * actor->tail.scratch.cyclone.offset * 0x40) +
         (axis_step * 0x20);
 
     axis_step = dir_step_y[direction_offset >> 1];
     target_pos.y.w.i +=
-        (axis_step * actor->unk_B0.halves.high * 0x40) +
+        (axis_step * actor->tail.scratch.cyclone.offset * 0x40) +
         (axis_step * 0x20);
 
     object = allocate_flagged_object_node(0x312);

@@ -30,11 +30,10 @@ s32 build_sorted_effect_quads(RotatingFadeQuadBody *quad_entry) {
     do {
         packet = scratch->packet_cursor;
         scratch->packet_cursor = packet + 1;
-        /* BYTES: Packing separate X and Y reads changes the projection setup. */
-        scratch->vertices[0].xy = *(s32 *)&quad_entry->vertices[0];
-        scratch->vertices[1].xy = *(s32 *)&quad_entry->vertices[1];
-        scratch->vertices[2].xy = *(s32 *)&quad_entry->vertices[2];
-        corner3_xy = *(s32 *)&quad_entry->vertices[3];
+        scratch->vertices[0].xy = quad_entry->vertices[0].xy.word;
+        scratch->vertices[1].xy = quad_entry->vertices[1].xy.word;
+        scratch->vertices[2].xy = quad_entry->vertices[2].xy.word;
+        corner3_xy = quad_entry->vertices[3].xy.word;
         scratch->vertices[0].z = quad_entry->vertices[0].z;
         scratch->vertices[1].z = quad_entry->vertices[1].z;
         scratch->vertices[2].z = quad_entry->vertices[2].z;

@@ -76,10 +76,10 @@ void *initialize_actor_and_companion(s16 mode_flags, s32 config_24, s32 config_2
         work_copy->action_id = 0xFF;
         work_copy->route_room = -1;
         work_copy->unk_8C.handler = ghosh_action_resume_address;
-        work_copy->unk_AC.halves.high = 0;
+        work_copy->tail.scratch.ghosh.relink_enabled = 0;
         /* Reset the low bytes of the callback scratch words. */
-        work_copy->unk_B4.parts.mode = 0;
-        work_copy->unk_B0.parts.state = 0;
+        work_copy->tail.scratch.ghosh.progress.parts.mode = 0;
+        work_copy->tail.scratch.ghosh.state = 0;
         part_b->flags |= 0x80;
         try_move_actor_to_valid_position(work_copy, part_a, part_b, work);
         work->carried_item.kind = 0xE;

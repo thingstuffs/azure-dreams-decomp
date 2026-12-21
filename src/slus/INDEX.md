@@ -720,142 +720,142 @@ Files named `w_<address>.c` hold one executable row each whose code has no featu
 | ../engine/graphics/build_text_glyph_sprites.c | w_80053858 | 632 | 2.7.2-cdk | 3 | text_encoding.c | 0 |
 | ../engine/menu/build_menu_line_tile_packets.c | w_80053A88 | 436 | 2.7.2-cdk | 3 | menu_lines.c | 0 |
 | ../engine/cd/start_cd_read.c | w_80053CFC | 704 | 2.7.2-cdk | 5 | scene_runtime.c | 0 |
-| ../engine/audio/sound_get_cd_sector_position.c | w_80053D64 | 68 | 2.7.2-cdk | 3 | audio_playback.c | 0 |
-| ../engine/audio/sound_set_sequence_volume_scale.c | w_80053DF0 | 216 | 2.7.2-cdk | 3 | audio_playback.c | 0 |
-| ../engine/audio/set_volume_scale_by_selector.c | w_80053E20 | 448 | 2.7.2-cdk | 3 | audio_playback.c | 0 |
-| ../engine/audio/get_volume_scale_by_selector.c | w_80053E90 | 96 | 2.7.2-cdk | 3 | audio_playback.c | 0 |
-| w_80053EF0.c | w_80053EF0 | 168 | 2.7.2-cdk | 3 | audio_playback.c | 0 |
-| ../engine/audio/init_audio_subsystem.c | w_80053F98 | 1880 | 2.7.2-cdk | 3 | audio_playback.c | 0 |
-| ../engine/audio/test_sound_channel_availability.c | w_8005405C | 76 | 2.7.2-cdk | 3 | audio_playback.c | 0 |
-| ../engine/audio/reset_audio_command_state.c | w_800540A8 | 260 | 2.7.2-cdk | 3 | audio_playback.c | 0 |
-| ../engine/audio/entry_test_sound_channel_availability.c | w_80054104 | 336 | 2.7.2-cdk | 3 | audio_playback.c | 0 |
-| ../engine/audio/sequence/reinit_audio_voices.c | w_800541E8 | 684 | 2.7.2-cdk | 3 | audio_playback.c | 0 |
-| ../engine/audio/stop_audio_playback.c | w_80054228 | 904 | 2.7.2-cdk | 3 | audio_playback.c | 0 |
-| ../engine/audio/audio_dispatch_stream_request_second.c | w_800542BC | 1768 | 2.7.2-cdk | 3 | audio_playback.c | 0 |
-| ../engine/audio/service_audio_channels.c | w_800543C8 | 512 | 2.7.2-cdk | 3 | audio_playback.c | 0 |
-| ../engine/audio/service_audio_events.c | w_8005440C | 1428 | 2.7.2-cdk | 3 | audio_playback.c | 0 |
-| ../engine/audio/audio_handle_stream_control_event_second.c | w_800544A4 | 964 | 2.7.2-cdk | 3 | audio_playback.c | 0 |
-| ../engine/audio/update_audio_ramp.c | w_80054538 | 188 | 2.7.2-cdk | 3 | audio_playback.c | 0 |
-| ../engine/audio/update_audio_fade.c | w_800545F4 | 188 | 2.7.2-cdk | 3 | audio_playback.c | 0 |
-| ../engine/audio/check_cd_stream_end.c | w_800546B0 | 752 | 2.7.2-cdk | 3 | audio_playback.c | 0 |
-| ../engine/audio/update_cd_stream_flags.c | w_80054704 | 872 | 2.7.2-cdk | 3 | scene_runtime.c | 0 |
-| ../engine/audio/dispatch_audio_event.c | w_80054788 | 1968 | 2.7.2-cdk | 3 | audio_playback.c | 0 |
-| ../engine/audio/sequence/sound_assign_sequence_payload_slot.c | w_8005497C | 396 | 2.7.2-cdk | 3 | audio_playback.c | 0 |
-| ../engine/audio/select_marker_table.c | w_800549FC | 576 | 2.7.2-cdk | 3 | audio_playback.c | 0 |
-| ../engine/audio/entry_set_cd_audio_mix_mode.c | w_80054A7C | 420 | 2.7.2-cdk | 3 | audio_playback.c | 0 |
-| ../engine/audio/audio_dispatch_stream_request.c | w_80054B08 | 1052 | 2.7.2-cdk | 3 | scene_runtime.c | 0 |
-| ../engine/audio/activate_pending_playback.c | w_80054C58 | 124 | 2.7.2-cdk | 3 | audio_playback.c | 0 |
-| ../engine/audio/sound_begin_cd_playback_setup.c | w_80054CD4 | 896 | 2.7.2-cdk | 3 | scene_runtime.c | 0 |
-| ../engine/audio/submit_scaled_driver_halfword_pair_second.c | w_80054D64 | 248 | 2.7.2-cdk | 3 | audio_playback.c | 0 |
-| ../engine/audio/audio_handle_stream_control_event.c | w_80054E00 | 1432 | 2.7.2-cdk | 3 | scene_runtime.c | 0 |
-| ../engine/audio/set_sound_task_priority.c | w_80054F9C | 112 | 2.7.2-cdk | 5 | audio_playback.c | 0 |
-| ../engine/audio/dispatch_audio_command.c | w_8005500C | 1156 | 2.7.2-cdk | 3 | audio_playback.c | 0 |
-| ../engine/audio/start_pending_selection.c | w_800550E8 | 1692 | 2.7.2-cdk | 3 | audio_playback.c | 0 |
-| ../engine/audio/slots/apply_scaled_sound_slot_volume.c | w_800552C8 | 296 | 2.7.2-cdk | 3 | audio_playback.c | 0 |
-| ../engine/audio/sequence/set_playback_note.c | w_8005537C | 128 | 2.7.2-cdk | 3 | audio_playback.c | 0 |
-| ../engine/audio/handle_sequence_control_code.c | w_800553D4 | 1780 | 2.7.2-cdk | 3 | audio_playback.c | 0 |
-| ../engine/audio/decode_audio_selector.c | w_8005552C | 608 | 2.7.2-cdk | 3 | audio_playback.c | 0 |
-| ../engine/audio/start_scaled_effect_voices.c | w_8005560C | 2228 | 2.7.2-cdk | 3 | scene_runtime.c | 0 |
-| ../engine/audio/pop_audio_queue.c | w_800557C8 | 156 | 2.7.2-cdk | 3 | audio_playback.c | 0 |
-| ../engine/audio/init_audio_staging_buffers.c | w_80055864 | 152 | 2.7.2-cdk | 3 | audio_playback.c | 0 |
-| ../engine/audio/sound_assign_sequence_payload_slot.c | w_800558FC | 160 | 2.7.2-cdk | 3 | scene_runtime.c | 0 |
-| ../engine/audio/reset_audio_status.c | w_800559B4 | 668 | 2.7.2-cdk | 3 | audio_playback.c | 0 |
-| ../engine/audio/build_record_pointer_table.c | w_80055ADC | 104 | 2.7.2-cdk | 3 | audio_playback.c | 0 |
-| ../engine/audio/set_cd_audio_mix_mode.c | w_80055B44 | 176 | 2.7.2-cdk | 3 | audio_playback.c | 0 |
-| ../engine/audio/entry_release_enabled_sound_channel.c | w_80055BD8 | 620 | 2.7.2-cdk | 3 | audio_playback.c | 0 |
-| ../engine/audio/release_enabled_sound_channel.c | w_80055C50 | 604 | 2.7.2-cdk | 3 | audio_playback.c | 0 |
-| ../engine/audio/process_first_pending_sound_channel.c | w_80055CF4 | 376 | 2.7.2-cdk | 3 | audio_playback.c | 0 |
-| ../engine/audio/sound_load_pending_bank_slot.c | w_80055D84 | 1024 | 2.7.2-cdk | 3 | scene_runtime.c | 0 |
-| ../engine/audio/sequence/audio_update_voice_tremolo.c | w_80055E84 | 2080 | 2.7.2-cdk | 3 | sound_sequence.c | 0 |
-| ../engine/audio/sequence/audio_update_voice_vibrato.c | w_80056098 | 320 | 2.7.2-cdk | 3 | sound_sequence.c | 0 |
-| ../engine/audio/sequence/audio_compute_voice_stereo_volumes.c | w_800561D8 | 472 | 2.7.2-cdk | 3 | sound_sequence.c | 0 |
-| ../engine/audio/sequence/sound_set_indexed_voice_volumes.c | w_800563B0 | 1636 | 2.7.2-cdk | 3 | sound_sequence.c | 0 |
-| ../engine/audio/sequence/audio_refresh_all_voice_volumes.c | w_80056408 | 720 | 2.7.2-cdk | 3 | sound_sequence.c | 0 |
-| ../engine/audio/sequence/audio_refresh_sequence_voice_volumes.c | w_800564A8 | 736 | 2.7.2-cdk | 3 | sound_sequence.c | 0 |
-| ../engine/audio/sequence/sound_apply_changed_voice_volume_offsets.c | w_80056558 | 216 | 2.7.2-cdk | 3 | sound_sequence.c | 0 |
-| ../engine/audio/sequence/audio_compute_pitch_bend_offset.c | w_800565D8 | 124 | 2.7.2-cdk | 3 | sound_sequence.c | 0 |
-| ../engine/audio/sequence/audio_update_voice_pitch.c | w_80056654 | 2248 | 2.7.2-cdk | 3 | sound_sequence.c | 0 |
-| ../engine/audio/sequence/sound_step_bipolar_oscillation.c | w_80056800 | 180 | 2.7.2-cdk | 3 | sound_sequence.c | 0 |
-| ../engine/audio/sequence/sound_step_clamped_signed_ramp.c | w_800568B4 | 148 | 2.7.2-cdk | 3 | sound_sequence.c | 0 |
-| ../engine/audio/sequence/sound_update_voice_modulation_slots.c | w_80056948 | 1800 | 2.7.2-cdk | 3 | sound_sequence.c | 0 |
-| ../engine/audio/sequence/audio_reset_sequence_tracks_and_channels.c | w_80056A08 | 1152 | 2.7.2-cdk | 3 | sound_sequence.c | 0 |
-| ../engine/audio/sequence/audio_reset_all_voices.c | w_80056C30 | 1420 | 2.7.2-cdk | 3 | sound_sequence.c | 0 |
-| ../engine/audio/sequence/sound_apply_indexed_voice_envelope.c | w_80056D44 | 1660 | 2.7.2-cdk | 3 | sound_sequence.c | 0 |
-| ../engine/audio/sequence/sound_reset_indexed_voice_envelope.c | w_80056DB4 | 1640 | 2.7.2-cdk | 3 | sound_sequence.c | 0 |
-| ../engine/audio/sequence/start_channel_note.c | w_80056E10 | 4348 | 2.7.2-cdk | 3 | sound_sequence.c | 0 |
-| ../engine/audio/sequence/audio_sequence_note_off.c | w_80057948 | 876 | 2.7.2-cdk | 3 | sound_sequence.c | 0 |
-| ../engine/audio/sequence/audio_get_current_bank_tone_record.c | w_80057A50 | 68 | 2.7.2-cdk | 3 | sound_sequence.c | 0 |
-| ../engine/audio/sequence/apply_tone_parameter_command.c | w_80057A94 | 2232 | 2.7.2-cdk | 5 | sound_sequence.c | 0 |
-| ../engine/audio/sequence/audio_apply_channel_control.c | w_80057D20 | 4884 | 2.7.2-cdk | 5 | sound_sequence.c | 0 |
-| ../engine/audio/sequence/set_channel_control_and_notify.c | w_80058494 | 88 | 2.7.2-cdk | 3 | sound_sequence.c | 0 |
-| ../engine/audio/sequence/sound_tick_guarded_periodic_update.c | w_80058510 | 680 | 2.7.2-cdk | 3 | sound_sequence.c | 0 |
-| ../engine/audio/sequence/open_timer_update_event.c | w_800585A0 | 300 | 2.7.2-cdk | 3 | sound_sequence.c | 0 |
-| ../engine/audio/sequence/close_timer_update_event.c | w_8005863C | 116 | 2.7.2-cdk | 3 | sound_sequence.c | 0 |
-| ../engine/audio/sequence/stop_timer_updates.c | w_800586B0 | 80 | 2.7.2-cdk | 3 | sound_reader.c | 0 |
-| ../engine/audio/sequence/sound_run_guarded_sequence_update.c | w_80058700 | 716 | 2.7.2-cdk | 3 | sound_sequence.c | 0 |
-| ../engine/audio/sequence/audio_initialize_resident_sequence.c | w_800587B4 | 868 | 2.7.2-cdk | 3 | sound_sequence.c | 0 |
-| ../engine/audio/sequence/compare_byte_span.c | w_80058800 | 80 | 2.7.2-cdk | 3 | sound_reader.c | 0 |
-| ../engine/audio/sequence/entry_compare_byte_span.c | w_80058850 | 200 | 2.7.2-cdk | 3 | sound_reader.c | 0 |
-| ../engine/audio/sequence/find_sequence_tag.c | w_800588C8 | 200 | 2.7.2-cdk | 3 | sound_reader.c | 0 |
-| ../engine/audio/sequence/find_sequence_entry_marker.c | w_80058940 | 200 | 2.7.2-cdk | 3 | sound_reader.c | 0 |
-| ../engine/audio/sequence/read_sequence_byte.c | w_800589B8 | 76 | 2.7.2-cdk | 3 | sound_reader.c | 0 |
-| ../engine/audio/sequence/read_base_vlq.c | w_80058A04 | 196 | 2.7.2-cdk | 3 | sound_reader.c | 0 |
-| ../engine/audio/sequence/read_big_endian_word.c | w_80058ABC | 232 | 2.7.2-cdk | 3 | sound_reader.c | 0 |
-| ../engine/audio/sequence/read_sequence_halfword.c | w_80058B2C | 164 | 2.7.2-cdk | 3 | sound_reader.c | 0 |
-| ../engine/audio/sequence/init_sequence_playback.c | w_80058B70 | 1232 | 2.7.2-cdk | 3 | sound_reader.c | 0 |
-| ../engine/audio/sequence/handle_sequence_meta_event.c | w_80058E6C | 956 | 2.7.2-cdk | 3 | sound_reader.c | 0 |
-| ../engine/audio/sequence/skip_vlq_payload_until_f.c | w_800590E0 | 304 | 2.7.2-cdk | 3 | sound_reader.c | 0 |
-| ../engine/audio/sequence/audio_dispatch_midi_event.c | w_8005914C | 5940 | 2.7.2-cdk | 3 | sound_sequence.c | 0 |
-| ../engine/audio/sequence/dispatch_sequence_event.c | w_8005947C | 1960 | 2.7.2-cdk | 3 | sound_reader.c | 0 |
-| ../engine/audio/sequence/audio_read_compact_sequence_event.c | w_800595C0 | 4636 | 2.7.2-cdk | 3 | sound_sequence.c | 0 |
-| ../engine/audio/sequence/playback_set_next.c | w_800597A8 | 340 | 2.7.2-cdk | 3 | sound_reader.c | 0 |
-| ../engine/audio/sequence/scale_value_with_remainder.c | w_80059814 | 412 | 2.7.2-cdk | 3 | sound_reader.c | 0 |
-| ../engine/audio/sequence/scale_value_with_remainder_second.c | w_800599B0 | 1908 | 2.7.2-cdk | 3 | sound_reader.c | 0 |
-| ../engine/audio/sequence/audio_tick_sequence_tracks.c | w_80059BC4 | 1688 | 2.7.2-cdk | 3 | sound_reader.c | 0 |
-| ../engine/util/reset_sequence_track_state.c | w_80059D1C | 68 | 2.7.2-cdk | 3 | sound_memory.c | 0 |
-| ../engine/audio/sequence/get_sequence_play_state.c | w_80059D60 | 76 | 2.7.2-cdk | 3 | sound_memory.c | 0 |
-| ../engine/util/sort_sound_ram_blocks.c | w_80059DAC | 232 | 2.7.2-cdk | 3 | sound_memory.c | 0 |
-| ../engine/util/entry_sort_entries_by_key.c | w_80059E94 | 480 | 2.7.2-cdk | 3 | sound_memory.c | 0 |
-| ../engine/audio/slots/reserve_sound_ram_block.c | w_80059F8C | 812 | 2.7.2-cdk | 3 | sound_memory.c | 0 |
-| ../engine/audio/slots/release_sound_ram_block.c | w_8005A1D0 | 232 | 2.7.2-cdk | 3 | sound_memory.c | 0 |
-| ../engine/audio/slots/reset_sound_slots.c | w_8005A26C | 144 | 2.7.2-cdk | 3 | sound_memory.c | 0 |
-| ../engine/audio/sequence/audio_reset_sequence_subsystem.c | w_8005A2FC | 592 | 2.7.2-cdk | 3 | sound_sequence.c | 0 |
-| ../engine/audio/service_audio_timer.c | w_8005A33C | 220 | 2.7.2-cdk | 3 | sound_sequence.c | 0 |
-| ../engine/audio/slots/set_audio_entry_count.c | w_8005A3F0 | 48 | 2.7.2-cdk | 3 | sound_memory.c | 0 |
-| ../engine/audio/sequence/audio_reset_and_release_sequence_banks.c | w_8005A428 | 828 | 2.7.2-cdk | 3 | sound_sequence.c | 0 |
-| ../engine/audio/set_cd_ext_reverb_or_mix.c | w_8005A4E8 | 1048 | 2.7.2-cdk | 3 | sound_memory.c | 0 |
-| ../engine/audio/set_spu_cd_or_ext_volume.c | w_8005A56C | 1008 | 2.7.2-cdk | 3 | sound_memory.c | 0 |
-| ../engine/audio/sound_set_spu_master_volume.c | w_8005A5C8 | 980 | 2.7.2-cdk | 3 | sound_memory.c | 0 |
-| ../engine/audio/slots/init_sound_slot.c | w_8005A608 | 772 | 2.7.2-cdk | 3 | sound_memory.c | 0 |
-| ../engine/audio/slots/init_sound_slot_from_header.c | w_8005A778 | 1140 | 2.7.2-cdk | 3 | sound_memory.c | 0 |
-| ../engine/audio/slots/upload_sample_to_sound_slot.c | w_8005A90C | 1332 | 2.7.2-cdk | 3 | sound_memory.c | 0 |
-| ../engine/audio/slots/transfer_sound_slot_body_to_spu.c | w_8005AAA8 | 352 | 2.7.2-cdk | 3 | sound_memory.c | 0 |
-| ../engine/audio/slots/read_sound_slot_chunk.c | w_8005AB50 | 408 | 2.7.2-cdk | 3 | sound_memory.c | 0 |
-| ../engine/audio/sound_check_or_wait_for_spu_transfer.c | w_8005AC30 | 224 | 2.7.2-cdk | 3 | sound_memory.c | 0 |
-| ../engine/audio/slots/free_sound_slot.c | w_8005AC68 | 260 | 2.7.2-cdk | 3 | sound_memory.c | 0 |
-| w_8005ACDC.c | w_8005ACDC | 956 | 2.7.2-cdk | 3 | sound_memory.c | 0 |
-| w_8005AE08.c | w_8005AE08 | 136 | 2.7.2-cdk | 3 | sound_memory.c | 0 |
-| ../engine/audio/sequence/sound_activate_loaded_sequence_slot.c | w_8005AE90 | 1312 | 2.7.2-cdk | 3 | sound_sequence.c | 0 |
-| ../engine/audio/sequence/sound_reset_sequence_slot_to_idle.c | w_8005AF74 | 748 | 2.7.2-cdk | 3 | sound_sequence.c | 0 |
-| ../engine/audio/sequence/sound_free_sequence_slot.c | w_8005AFF4 | 744 | 2.7.2-cdk | 3 | sound_sequence.c | 0 |
-| ../engine/audio/sequence/suspend_sequence_slot.c | w_8005B070 | 1800 | 2.7.2-cdk | 3 | sound_memory.c | 0 |
-| ../engine/audio/sequence/activate_sequence_slot.c | w_8005B16C | 1820 | 2.7.2-cdk | 3 | sound_memory.c | 0 |
-| ../engine/audio/sequence/set_sequence_slot_gains.c | w_8005B27C | 252 | 2.7.2-cdk | 3 | sound_sequence.c | 0 |
-| ../engine/util/get_sequence_slot_gains.c | w_8005B2C8 | 56 | 2.7.2-cdk | 3 | sound_memory.c | 0 |
-| ../engine/audio/slots/set_audio_bank.c | w_8005B378 | 1368 | 2.7.2-cdk | 3 | sound_memory.c | 0 |
-| ../engine/audio/key_off_active_voices.c | w_8005B418 | 596 | 2.7.2-cdk | 3 | sound_memory.c | 0 |
-| ../engine/audio/slots/copy_sound_slot_info.c | w_8005B470 | 96 | 2.7.2-cdk | 3 | sound_memory.c | 0 |
-| ../engine/audio/sequence/sound_reset_indexed_voice_envelope_second.c | w_8005B4D0 | 2340 | 2.7.2-cdk | 3 | sound_sequence.c | 0 |
-| ../engine/audio/sequence/audio_stop_matching_effect_voices.c | w_8005BAB0 | 952 | 2.7.2-cdk | 3 | sound_sequence.c | 0 |
-| ../engine/audio/sequence/start_channel_voice.c | w_8005BBFC | 2168 | 2.7.2-cdk | 3 | sound_sequence.c | 0 |
-| ../engine/audio/sequence/start_sequence_in_free_slot.c | w_8005C130 | 1880 | 2.7.2-cdk | 3 | sound_memory.c | 0 |
-| ../engine/audio/sequence/audio_configure_explicit_voice.c | w_8005C2C0 | 1328 | 2.7.2-cdk | 3 | sound_sequence.c | 0 |
-| ../engine/audio/sequence/audio_stop_effect_voice.c | w_8005C4D0 | 1116 | 2.7.2-cdk | 3 | sound_sequence.c | 0 |
-| ../engine/audio/sequence/update_sequence_slot_state.c | w_8005C5D0 | 228 | 2.7.2-cdk | 3 | sound_memory.c | 0 |
-| ../engine/audio/spu/set_spu_voice_volume_raw.c | w_8005C668 | 1624 | 2.7.2-cdk | 3 | spu_playback.c | 0 |
-| ../engine/audio/spu/set_spu_voice_volume.c | w_8005C6B4 | 1640 | 2.7.2-cdk | 3 | spu_playback.c | 0 |
-| ../engine/audio/spu/get_spu_voice_volume.c | w_8005C710 | 1112 | 2.7.2-cdk | 3 | spu_playback.c | 0 |
-| ../engine/audio/spu/get_spu_voice_volume_7bit.c | w_8005C784 | 1128 | 2.7.2-cdk | 3 | spu_playback.c | 0 |
+| ../engine/audio/sound_get_cd_sector_position.c | w_80053D64 | 68 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
+| ../engine/audio/sound_set_sequence_volume_scale.c | w_80053DF0 | 216 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
+| ../engine/audio/set_volume_scale_by_selector.c | w_80053E20 | 448 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
+| ../engine/audio/get_volume_scale_by_selector.c | w_80053E90 | 96 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
+| w_80053EF0.c | w_80053EF0 | 168 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
+| ../engine/audio/init_audio_subsystem.c | w_80053F98 | 1880 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
+| ../engine/audio/test_sound_channel_availability.c | w_8005405C | 76 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
+| ../engine/audio/reset_audio_command_state.c | w_800540A8 | 260 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
+| ../engine/audio/entry_test_sound_channel_availability.c | w_80054104 | 336 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
+| ../engine/audio/sequence/reinit_audio_voices.c | w_800541E8 | 684 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
+| ../engine/audio/stop_audio_playback.c | w_80054228 | 904 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
+| ../engine/audio/audio_dispatch_stream_request_second.c | w_800542BC | 1768 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
+| ../engine/audio/service_audio_channels.c | w_800543C8 | 512 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
+| ../engine/audio/service_audio_events.c | w_8005440C | 1428 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
+| ../engine/audio/audio_handle_stream_control_event_second.c | w_800544A4 | 964 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
+| ../engine/audio/update_audio_ramp.c | w_80054538 | 188 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
+| ../engine/audio/update_audio_fade.c | w_800545F4 | 188 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
+| ../engine/audio/check_cd_stream_end.c | w_800546B0 | 752 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
+| ../engine/audio/update_cd_stream_flags.c | w_80054704 | 872 | 2.7.2-cdk -G0 | 3 | scene_runtime.c | 0 |
+| ../engine/audio/dispatch_audio_event.c | w_80054788 | 1968 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
+| ../engine/audio/sequence/sound_assign_sequence_payload_slot.c | w_8005497C | 396 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
+| ../engine/audio/select_marker_table.c | w_800549FC | 576 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
+| ../engine/audio/entry_set_cd_audio_mix_mode.c | w_80054A7C | 420 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
+| ../engine/audio/audio_dispatch_stream_request.c | w_80054B08 | 1052 | 2.7.2-cdk -G0 | 3 | scene_runtime.c | 0 |
+| ../engine/audio/activate_pending_playback.c | w_80054C58 | 124 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
+| ../engine/audio/sound_begin_cd_playback_setup.c | w_80054CD4 | 896 | 2.7.2-cdk -G0 | 3 | scene_runtime.c | 0 |
+| ../engine/audio/submit_scaled_driver_halfword_pair_second.c | w_80054D64 | 248 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
+| ../engine/audio/audio_handle_stream_control_event.c | w_80054E00 | 1432 | 2.7.2-cdk -G0 | 3 | scene_runtime.c | 0 |
+| ../engine/audio/set_sound_task_priority.c | w_80054F9C | 112 | 2.7.2-cdk -G0 | 5 | audio_playback.c | 0 |
+| ../engine/audio/dispatch_audio_command.c | w_8005500C | 1156 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
+| ../engine/audio/start_pending_selection.c | w_800550E8 | 1692 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
+| ../engine/audio/slots/apply_scaled_sound_slot_volume.c | w_800552C8 | 296 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
+| ../engine/audio/sequence/set_playback_note.c | w_8005537C | 128 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
+| ../engine/audio/handle_sequence_control_code.c | w_800553D4 | 1780 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
+| ../engine/audio/decode_audio_selector.c | w_8005552C | 608 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
+| ../engine/audio/start_scaled_effect_voices.c | w_8005560C | 2228 | 2.7.2-cdk -G0 | 3 | scene_runtime.c | 0 |
+| ../engine/audio/pop_audio_queue.c | w_800557C8 | 156 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
+| ../engine/audio/init_audio_staging_buffers.c | w_80055864 | 152 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
+| ../engine/audio/sound_assign_sequence_payload_slot.c | w_800558FC | 160 | 2.7.2-cdk -G0 | 3 | scene_runtime.c | 0 |
+| ../engine/audio/reset_audio_status.c | w_800559B4 | 668 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
+| ../engine/audio/build_record_pointer_table.c | w_80055ADC | 104 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
+| ../engine/audio/set_cd_audio_mix_mode.c | w_80055B44 | 176 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
+| ../engine/audio/entry_release_enabled_sound_channel.c | w_80055BD8 | 620 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
+| ../engine/audio/release_enabled_sound_channel.c | w_80055C50 | 604 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
+| ../engine/audio/process_first_pending_sound_channel.c | w_80055CF4 | 376 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
+| ../engine/audio/sound_load_pending_bank_slot.c | w_80055D84 | 1024 | 2.7.2-cdk -G0 | 3 | scene_runtime.c | 0 |
+| ../engine/audio/sequence/audio_update_voice_tremolo.c | w_80055E84 | 2080 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
+| ../engine/audio/sequence/audio_update_voice_vibrato.c | w_80056098 | 320 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
+| ../engine/audio/sequence/audio_compute_voice_stereo_volumes.c | w_800561D8 | 472 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
+| ../engine/audio/sequence/sound_set_indexed_voice_volumes.c | w_800563B0 | 1636 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
+| ../engine/audio/sequence/audio_refresh_all_voice_volumes.c | w_80056408 | 720 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
+| ../engine/audio/sequence/audio_refresh_sequence_voice_volumes.c | w_800564A8 | 736 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
+| ../engine/audio/sequence/sound_apply_changed_voice_volume_offsets.c | w_80056558 | 216 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
+| ../engine/audio/sequence/audio_compute_pitch_bend_offset.c | w_800565D8 | 124 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
+| ../engine/audio/sequence/audio_update_voice_pitch.c | w_80056654 | 2248 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
+| ../engine/audio/sequence/sound_step_bipolar_oscillation.c | w_80056800 | 180 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
+| ../engine/audio/sequence/sound_step_clamped_signed_ramp.c | w_800568B4 | 148 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
+| ../engine/audio/sequence/sound_update_voice_modulation_slots.c | w_80056948 | 1800 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
+| ../engine/audio/sequence/audio_reset_sequence_tracks_and_channels.c | w_80056A08 | 1152 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
+| ../engine/audio/sequence/audio_reset_all_voices.c | w_80056C30 | 1420 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
+| ../engine/audio/sequence/sound_apply_indexed_voice_envelope.c | w_80056D44 | 1660 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
+| ../engine/audio/sequence/sound_reset_indexed_voice_envelope.c | w_80056DB4 | 1640 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
+| ../engine/audio/sequence/start_channel_note.c | w_80056E10 | 4348 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
+| ../engine/audio/sequence/audio_sequence_note_off.c | w_80057948 | 876 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
+| ../engine/audio/sequence/audio_get_current_bank_tone_record.c | w_80057A50 | 68 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
+| ../engine/audio/sequence/apply_tone_parameter_command.c | w_80057A94 | 2232 | 2.7.2-cdk -G0 | 5 | sound_sequence.c | 0 |
+| ../engine/audio/sequence/audio_apply_channel_control.c | w_80057D20 | 4884 | 2.7.2-cdk -G0 | 5 | sound_sequence.c | 0 |
+| ../engine/audio/sequence/set_channel_control_and_notify.c | w_80058494 | 88 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
+| ../engine/audio/sequence/sound_tick_guarded_periodic_update.c | w_80058510 | 680 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
+| ../engine/audio/sequence/open_timer_update_event.c | w_800585A0 | 300 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
+| ../engine/audio/sequence/close_timer_update_event.c | w_8005863C | 116 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
+| ../engine/audio/sequence/stop_timer_updates.c | w_800586B0 | 80 | 2.7.2-cdk -G0 | 3 | sound_reader.c | 0 |
+| ../engine/audio/sequence/sound_run_guarded_sequence_update.c | w_80058700 | 716 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
+| ../engine/audio/sequence/audio_initialize_resident_sequence.c | w_800587B4 | 868 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
+| ../engine/audio/sequence/compare_byte_span.c | w_80058800 | 80 | 2.7.2-cdk -G0 | 3 | sound_reader.c | 0 |
+| ../engine/audio/sequence/entry_compare_byte_span.c | w_80058850 | 200 | 2.7.2-cdk -G0 | 3 | sound_reader.c | 0 |
+| ../engine/audio/sequence/find_sequence_tag.c | w_800588C8 | 200 | 2.7.2-cdk -G0 | 3 | sound_reader.c | 0 |
+| ../engine/audio/sequence/find_sequence_entry_marker.c | w_80058940 | 200 | 2.7.2-cdk -G0 | 3 | sound_reader.c | 0 |
+| ../engine/audio/sequence/read_sequence_byte.c | w_800589B8 | 76 | 2.7.2-cdk -G0 | 3 | sound_reader.c | 0 |
+| ../engine/audio/sequence/read_base_vlq.c | w_80058A04 | 196 | 2.7.2-cdk -G0 | 3 | sound_reader.c | 0 |
+| ../engine/audio/sequence/read_big_endian_word.c | w_80058ABC | 232 | 2.7.2-cdk -G0 | 3 | sound_reader.c | 0 |
+| ../engine/audio/sequence/read_sequence_halfword.c | w_80058B2C | 164 | 2.7.2-cdk -G0 | 3 | sound_reader.c | 0 |
+| ../engine/audio/sequence/init_sequence_playback.c | w_80058B70 | 1232 | 2.7.2-cdk -G0 | 3 | sound_reader.c | 0 |
+| ../engine/audio/sequence/handle_sequence_meta_event.c | w_80058E6C | 956 | 2.7.2-cdk -G0 | 3 | sound_reader.c | 0 |
+| ../engine/audio/sequence/skip_vlq_payload_until_f.c | w_800590E0 | 304 | 2.7.2-cdk -G0 | 3 | sound_reader.c | 0 |
+| ../engine/audio/sequence/audio_dispatch_midi_event.c | w_8005914C | 5940 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
+| ../engine/audio/sequence/dispatch_sequence_event.c | w_8005947C | 1960 | 2.7.2-cdk -G0 | 3 | sound_reader.c | 0 |
+| ../engine/audio/sequence/audio_read_compact_sequence_event.c | w_800595C0 | 4636 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
+| ../engine/audio/sequence/playback_set_next.c | w_800597A8 | 340 | 2.7.2-cdk -G0 | 3 | sound_reader.c | 0 |
+| ../engine/audio/sequence/scale_value_with_remainder.c | w_80059814 | 412 | 2.7.2-cdk -G0 | 3 | sound_reader.c | 0 |
+| ../engine/audio/sequence/scale_value_with_remainder_second.c | w_800599B0 | 1908 | 2.7.2-cdk -G0 | 3 | sound_reader.c | 0 |
+| ../engine/audio/sequence/audio_tick_sequence_tracks.c | w_80059BC4 | 1688 | 2.7.2-cdk -G0 | 3 | sound_reader.c | 0 |
+| ../engine/util/reset_sequence_track_state.c | w_80059D1C | 68 | 2.7.2-cdk -G0 | 3 | sound_memory.c | 0 |
+| ../engine/audio/sequence/get_sequence_play_state.c | w_80059D60 | 76 | 2.7.2-cdk -G0 | 3 | sound_memory.c | 0 |
+| ../engine/util/sort_sound_ram_blocks.c | w_80059DAC | 232 | 2.7.2-cdk -G0 | 3 | sound_memory.c | 0 |
+| ../engine/util/entry_sort_entries_by_key.c | w_80059E94 | 480 | 2.7.2-cdk -G0 | 3 | sound_memory.c | 0 |
+| ../engine/audio/slots/reserve_sound_ram_block.c | w_80059F8C | 812 | 2.7.2-cdk -G0 | 3 | sound_memory.c | 0 |
+| ../engine/audio/slots/release_sound_ram_block.c | w_8005A1D0 | 232 | 2.7.2-cdk -G0 | 3 | sound_memory.c | 0 |
+| ../engine/audio/slots/reset_sound_slots.c | w_8005A26C | 144 | 2.7.2-cdk -G0 | 3 | sound_memory.c | 0 |
+| ../engine/audio/sequence/audio_reset_sequence_subsystem.c | w_8005A2FC | 592 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
+| ../engine/audio/service_audio_timer.c | w_8005A33C | 220 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
+| ../engine/audio/slots/set_audio_entry_count.c | w_8005A3F0 | 48 | 2.7.2-cdk -G0 | 3 | sound_memory.c | 0 |
+| ../engine/audio/sequence/audio_reset_and_release_sequence_banks.c | w_8005A428 | 828 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
+| ../engine/audio/set_cd_ext_reverb_or_mix.c | w_8005A4E8 | 1048 | 2.7.2-cdk -G0 | 3 | sound_memory.c | 0 |
+| ../engine/audio/set_spu_cd_or_ext_volume.c | w_8005A56C | 1008 | 2.7.2-cdk -G0 | 3 | sound_memory.c | 0 |
+| ../engine/audio/sound_set_spu_master_volume.c | w_8005A5C8 | 980 | 2.7.2-cdk -G0 | 3 | sound_memory.c | 0 |
+| ../engine/audio/slots/init_sound_slot.c | w_8005A608 | 772 | 2.7.2-cdk -G0 | 3 | sound_memory.c | 0 |
+| ../engine/audio/slots/init_sound_slot_from_header.c | w_8005A778 | 1140 | 2.7.2-cdk -G0 | 3 | sound_memory.c | 0 |
+| ../engine/audio/slots/upload_sample_to_sound_slot.c | w_8005A90C | 1332 | 2.7.2-cdk -G0 | 3 | sound_memory.c | 0 |
+| ../engine/audio/slots/transfer_sound_slot_body_to_spu.c | w_8005AAA8 | 352 | 2.7.2-cdk -G0 | 3 | sound_memory.c | 0 |
+| ../engine/audio/slots/read_sound_slot_chunk.c | w_8005AB50 | 408 | 2.7.2-cdk -G0 | 3 | sound_memory.c | 0 |
+| ../engine/audio/sound_check_or_wait_for_spu_transfer.c | w_8005AC30 | 224 | 2.7.2-cdk -G0 | 3 | sound_memory.c | 0 |
+| ../engine/audio/slots/free_sound_slot.c | w_8005AC68 | 260 | 2.7.2-cdk -G0 | 3 | sound_memory.c | 0 |
+| w_8005ACDC.c | w_8005ACDC | 956 | 2.7.2-cdk -G0 | 3 | sound_memory.c | 0 |
+| w_8005AE08.c | w_8005AE08 | 136 | 2.7.2-cdk -G0 | 3 | sound_memory.c | 0 |
+| ../engine/audio/sequence/sound_activate_loaded_sequence_slot.c | w_8005AE90 | 1312 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
+| ../engine/audio/sequence/sound_reset_sequence_slot_to_idle.c | w_8005AF74 | 748 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
+| ../engine/audio/sequence/sound_free_sequence_slot.c | w_8005AFF4 | 744 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
+| ../engine/audio/sequence/suspend_sequence_slot.c | w_8005B070 | 1800 | 2.7.2-cdk -G0 | 3 | sound_memory.c | 0 |
+| ../engine/audio/sequence/activate_sequence_slot.c | w_8005B16C | 1820 | 2.7.2-cdk -G0 | 3 | sound_memory.c | 0 |
+| ../engine/audio/sequence/set_sequence_slot_gains.c | w_8005B27C | 252 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
+| ../engine/util/get_sequence_slot_gains.c | w_8005B2C8 | 56 | 2.7.2-cdk -G0 | 3 | sound_memory.c | 0 |
+| ../engine/audio/slots/set_audio_bank.c | w_8005B378 | 1368 | 2.7.2-cdk -G0 | 3 | sound_memory.c | 0 |
+| ../engine/audio/key_off_active_voices.c | w_8005B418 | 596 | 2.7.2-cdk -G0 | 3 | sound_memory.c | 0 |
+| ../engine/audio/slots/copy_sound_slot_info.c | w_8005B470 | 96 | 2.7.2-cdk -G0 | 3 | sound_memory.c | 0 |
+| ../engine/audio/sequence/sound_reset_indexed_voice_envelope_second.c | w_8005B4D0 | 2340 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
+| ../engine/audio/sequence/audio_stop_matching_effect_voices.c | w_8005BAB0 | 952 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
+| ../engine/audio/sequence/start_channel_voice.c | w_8005BBFC | 2168 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
+| ../engine/audio/sequence/start_sequence_in_free_slot.c | w_8005C130 | 1880 | 2.7.2-cdk -G0 | 3 | sound_memory.c | 0 |
+| ../engine/audio/sequence/audio_configure_explicit_voice.c | w_8005C2C0 | 1328 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
+| ../engine/audio/sequence/audio_stop_effect_voice.c | w_8005C4D0 | 1116 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
+| ../engine/audio/sequence/update_sequence_slot_state.c | w_8005C5D0 | 228 | 2.7.2-cdk -G0 | 3 | sound_memory.c | 0 |
+| ../engine/audio/spu/set_spu_voice_volume_raw.c | w_8005C668 | 1624 | 2.7.2-cdk -G0 | 3 | spu_playback.c | 0 |
+| ../engine/audio/spu/set_spu_voice_volume.c | w_8005C6B4 | 1640 | 2.7.2-cdk -G0 | 3 | spu_playback.c | 0 |
+| ../engine/audio/spu/get_spu_voice_volume.c | w_8005C710 | 1112 | 2.7.2-cdk -G0 | 3 | spu_playback.c | 0 |
+| ../engine/audio/spu/get_spu_voice_volume_7bit.c | w_8005C784 | 1128 | 2.7.2-cdk -G0 | 3 | spu_playback.c | 0 |
 | ../engine/audio/spu/sound_reset_state.c | w_8005CA90 | 1104 | 2.7.2 | 5 | spu_playback.c | 0 |
 | ../engine/audio/spu/sound_event_start.c | w_8005CB88 | 352 | 2.7.2 | 5 | spu_playback.c | 0 |
 | sound_dma_lifecycle.c | w_8005CC04 | 1224 | 2.7.2 | 5 | spu_playback.c | 0 |

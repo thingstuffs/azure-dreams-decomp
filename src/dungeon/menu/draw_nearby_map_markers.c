@@ -102,7 +102,7 @@ void draw_nearby_map_markers(void *ordering_table, InactiveTypeTwelveObjectBody 
 
                 kind.value = 0;
                 if ((entryType.value = entry->species) == MONSTER_MANOEVA) {
-                    if ((entryFlag.value = (u8)entry->unk_AC.parts.action_marker) != 0) {
+                    if ((entryFlag.value = (u8)entry->tail.scratch.common.unk_AC.parts.action_marker) != 0) {
                         kind.value = 2;
                     } else {
                         kind.value = 1;

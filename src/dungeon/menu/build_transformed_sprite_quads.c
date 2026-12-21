@@ -116,10 +116,13 @@ s32 build_transformed_sprite_quads(InactiveTypeTwelveObjectBody *draw_area, Obje
         + frame->clut;
     /* BYTES: Write the prepared UV pairs as packed values. */
     (*(u16 *)&packet_view->u0) = scratch->tex_v + scratch->tex_u;
+    /* BYTES: Writing the texture page separately changes the UV transfer (B20-128a, B20-128b). */
     (*(s32 *)&packet_view->u1) = scratch->tex_v +
         scratch->tex_width +
         ((sprite->tpage_abr | (s16)frame->tpage) << 16);
+    /* BYTES: Separate U and V stores change the texture setup (B20-129a). */
     (*(u16 *)&packet_view->u2) = scratch->tex_height + scratch->tex_u;
+    /* BYTES: Separate U and V stores change the texture setup (B20-130a). */
     (*(u16 *)&packet_view->u3) = scratch->tex_height + scratch->tex_width;
     /* BYTES: Copy the color word before SetPolyFT4 sets the command. */
     (*(s32 *)&packet_view->r0) = sprite->color.word;
@@ -144,9 +147,13 @@ s32 build_transformed_sprite_quads(InactiveTypeTwelveObjectBody *draw_area, Obje
     quad_source = copied_quad + 1;
     /* BYTES: Keep the fill and the four packed corner copies in their original order. */
     *(u32 *)&quad->red = 0x00606060;
+    /* BYTES: Separate X and Y copies change the corner transfer (B20-131a, B20-131b). */
     *(u32 *)&quad->x0 = *(u32 *)&quad_source[-1].x0;
+    /* BYTES: Separate X and Y copies change the corner transfer (B20-133a, B20-133b). */
     *(u32 *)&quad->x1 = *(u32 *)&quad_source[-1].x1;
+    /* BYTES: Separate X and Y copies change the corner transfer (B20-135a, B20-135b). */
     *(u32 *)&quad->x2 = *(u32 *)&quad_source[-1].x2;
+    /* BYTES: Separate X and Y copies change the corner transfer (B20-137a, B20-137b). */
     *(u32 *)&quad->x3 = *(u32 *)&quad_source[-1].x3;
     quad->red >>= 1;
     quad->green >>= 1;

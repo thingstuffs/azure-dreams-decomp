@@ -21,9 +21,9 @@ s32 read_sound_slot_chunk(s32 dest, u32 read_size, s16 entry_id)
         return -1;
     }
 
-    SpuSetTransferStartAddr(entry->transfer.spu_address + sound_slot_transfer_cursor.value);
+    SpuSetTransferStartAddr(entry->transfer.spu_address + sound_slot_transfer_cursor);
 
-    remaining = entry->transfer.body_size - sound_slot_transfer_cursor.value;
+    remaining = entry->transfer.body_size - sound_slot_transfer_cursor;
     if (remaining < read_size) {
         read_size = remaining;
     }
@@ -32,9 +32,9 @@ s32 read_sound_slot_chunk(s32 dest, u32 read_size, s16 entry_id)
         return -1;
     }
 
-    new_cursor = sound_slot_transfer_cursor.value + read_size;
+    new_cursor = sound_slot_transfer_cursor + read_size;
     end = entry->transfer.body_size;
-    sound_slot_transfer_cursor.value = new_cursor;
+    sound_slot_transfer_cursor = new_cursor;
     if (new_cursor >= end) {
         return entry_id;
     }

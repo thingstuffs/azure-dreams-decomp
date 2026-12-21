@@ -15,8 +15,8 @@ void suspend_sequence_slot(s16 slot_index)
     SoundSequenceSlot *slots;
 
     entry_index = 0;
-    audio_update_guard.value = 1;
-    if (audio_voice_count[0] > 0) {
+    audio_update_guard = 1;
+    if (audio_voice_count > 0) {
         s32 entry_count;
 
         entry_id = audio_voice_masks;
@@ -35,7 +35,7 @@ loop:
         }
         entry_id++;
         entry++;
-        entry_count = audio_voice_count[0];
+        entry_count = audio_voice_count;
         /* BYTES: local/global alloc priority: the loop note adds loop-weighted refs (REG_N_REFS) to a value; unwrap swaps callee-saved registers. */
         do {
             entry_index++;
@@ -45,6 +45,6 @@ loop:
     }
     slots = audio_sequence_slots;
     slots[slot_index].state = 4;
-    audio_update_guard.value = 0;
+    audio_update_guard = 0;
     audio_sequence_active[0] = 0;
 }

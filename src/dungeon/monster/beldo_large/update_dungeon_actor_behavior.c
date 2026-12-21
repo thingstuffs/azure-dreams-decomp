@@ -64,7 +64,7 @@ void update_beldo_particle_burst(EncounterBurstBody *effect) {
         actor->action_timer += 0x3C;
         effect->ticks = 0;
         effect->phase++;
-        (*(u8 *)&actor->unk_A8) = enabled;
+        actor->tail.player.attack_spell_id = enabled;
         beldo = NODE_BODY(beldo_actor_nodes);
         beldo->current_defense = 0;
         return;

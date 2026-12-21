@@ -132,7 +132,7 @@ void advance_actor_path(ActorRecord *motion, ObjectPosition *context, SpriteFram
                     return;
                 }
             }
-        } else if (motion->unk_B0.parts.substep != 0) {
+        } else if (motion->tail.scratch.ghosh.script_active != 0) {
             if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
                 if (actor_flags & 0x20000) {
                     direction_offset = ((actor->approach_direction + (primary_actor_record->facing >> 9)) & 7) * 2;

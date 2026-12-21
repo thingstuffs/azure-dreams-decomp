@@ -50,17 +50,19 @@ void ease_paired_objects_to_presets(ItemMenuInputObject *pair_state)
         *((s32 *) (((u8 *) coords) + coord_offset)) = visual_holder->display->depth;
         visual_data = visual_holder->display;
         preset_index = (preset_table + (pair_state->preset * 2))[item_index];
-        old_shade = ((u8 *)&visual_data->packed_color)[0];
+        old_shade = (u8)visual_data->packed_color;
         delta = shade_table[preset_index * 4] - old_shade;
         if (preset_index == 0) {
             delta++;
         }
+        /* BYTES: Updating the color with a word mask changes the shade store (B20-204a). */
         ((u8 *)&visual_data->packed_color)[0] = old_shade + (delta >> 1);
         coord_offset += 4;
         ((u8 *)&visual_holder->display->packed_color)[second_index] =
-            ((u8 *)&visual_holder->display->packed_color)[0];
+            (u8)visual_holder->display->packed_color;
         shade_data = visual_holder->display;
-        ((u8 *)&shade_data->packed_color)[2] = ((u8 *)&shade_data->packed_color)[0];
+        /* BYTES: Updating the color with a word mask changes the shade store (B20-206a). */
+        ((u8 *)&shade_data->packed_color)[2] = (u8)shade_data->packed_color;
         item_entry++;
         item_index++;
     } while (item_index < 2);

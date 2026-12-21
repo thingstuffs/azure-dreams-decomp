@@ -17,7 +17,7 @@ void move_value_toward_target(DungeonMenuSetupBody *menu, s32 unused_coord, s32 
 
     state = &menu->tables;
     flags = menu->unk_50;
-    current = *(s16 *)((u8 *)state->vectors + 0xE);
+    current = state->vectors[1].position.rotation_y;
     target = *(s16 *)((u8 *)dungeon_menu_slot_callbacks + (flags & 2));
     delta = target - current;
 

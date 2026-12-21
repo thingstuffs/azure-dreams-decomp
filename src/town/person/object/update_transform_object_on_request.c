@@ -10,7 +10,7 @@
 
 
 /* Update the current object and set its and the global flags when the request succeeds. */
-void update_transform_object_on_request(void *object, s32 request_data, s32 request_param, s32 check_param) {
+void update_transform_object_on_request(TownObjectRecord *object, s32 request_data, s32 request_param, s32 check_param) {
     TownObjectRecord *current_object;
 
     if (service_script_controller() != 0) {

@@ -24,6 +24,6 @@ void build_entity_slot_snapshot(TownSlotSnapshot *snapshot, ActorRecord *source)
 
     /* The equipped weapon and shield pointers are serialized as indices into the 20-entry item table. */
     snapshot->f4C = (u8)get_bounded_stride_index((unsigned long)source->weapon, (unsigned long)GAME_STATE->items, 4, 0x14);
-    snapshot->f4D = (u8)get_bounded_stride_index((unsigned long)source->shield.address, (unsigned long)GAME_STATE->items, 4, 0x14);
+    snapshot->f4D = (u8)get_bounded_stride_index((unsigned long)source->shield, (unsigned long)GAME_STATE->items, 4, 0x14);
     snapshot->f50 = source->status_flags;
 }

@@ -11,7 +11,7 @@ s32 has_blindness_protection(ActorRecord *entity)
     if (entity->flags14 & ACTOR_PARTY_MEMBER) {
         s32 index;
         for (index = 1; index >= 0; index--) {
-            ActorRecord *linked = ((ActorRecord **)&dungeon_actor_ring_anchor->unk_AC.address)[index];
+            ActorRecord *linked = dungeon_actor_ring_anchor->tail.player.familiars[index];
             if (linked != 0 && (linked->status_flags & 0x8000000)) {
                 return 1;
             }

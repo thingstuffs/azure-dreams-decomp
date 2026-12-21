@@ -1,5 +1,6 @@
 #ifndef DUNGEON_MONSTER_WEADOG_H
 #define DUNGEON_MONSTER_WEADOG_H
+#include "shared/sprite_part_command.h"
 
 #include "common.h"
 #include "shared/entity.h"
@@ -55,7 +56,7 @@ typedef struct FlagBlock {
     s32 pad[2];
 } FlagBlock;
 
-extern u8 weadog_projectile_sprite_source[];
+extern SpritePartCommand weadog_projectile_sprite_source[];
 extern u8 weadog_object_callback[];
 extern u8 weadog_action_resume_address[];
 

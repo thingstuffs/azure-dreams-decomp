@@ -25,7 +25,8 @@ struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 void D_8016AA28(struct ActorRecord *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-extern u8 dragon_slot_f_action_callback;
+void dragon_slot_f_action_callback(ActorRecord *body, ObjectPosition *position,
+                                   struct SpriteFrameState *sprite, ActorRecord *actor);
 extern u8 dragon_slot_f_direction_frames[];
 extern u8 dragon_slot_f_sleep_direction_frames[];
 

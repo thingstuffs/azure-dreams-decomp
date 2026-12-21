@@ -7,14 +7,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_item_entries.h"
 #include "records/Rec_func_8008ACDC_arg0.h"
-/* Add four bytes per slot to the player base before applying this view.
- * Deployment stores the active actor and its inventory entry together. */
-typedef struct FamiliarItemSlotView {
-    u8 pad_00[0xAC];
-    ActorRecord *familiar;
-    u8 pad_B0[0x20];
-    DungeonItemEntry *item;
-} FamiliarItemSlotView;
 
 
 s32 request_familiar_deployment_change(void *actor_arg, ObjectPosition *position, SpriteFrameState *display, DungeonItemEntry *item, s32 slot);

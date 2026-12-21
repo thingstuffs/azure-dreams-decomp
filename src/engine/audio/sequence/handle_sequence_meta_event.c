@@ -29,7 +29,7 @@ void handle_sequence_meta_event(SequenceTrack *track, s32 event_type)
         read_sequence_byte(track);
         return;
     case 0x51:
-        if (audio_sequence_format[0] == 1) {
+        if (audio_sequence_format == 1) {
             track->tempo = read_big_endian_word(track) & 0xFFFFFF;
         } else {
             track->tempo = read_sequence_byte(track) << 0x10;
@@ -46,7 +46,7 @@ void handle_sequence_meta_event(SequenceTrack *track, s32 event_type)
         if (timing_value == 0) {
             track->tick_step = 0xFF;
         }
-        timing_value = audio_sequence_timing_division[0];
+        timing_value = audio_sequence_timing_division;
         if (timing_value != 0x1E) {
             if (timing_value < 0x1FU ? timing_value == 0x18 : timing_value == 0x3C) {
                 scaled_tempo = (u32) track->tick_step >> 1;

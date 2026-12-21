@@ -82,11 +82,11 @@ void update_kid_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFram
             (sprite_in->frameTable != kid_alt_direction_frames)) {
             u8 *anim_table = kid_direction_frames;
 
-            actor->unk_A8 = 0;
+            actor->tail.scratch.kid.bob_frame = 0;
             (sprite_in->frameTable) = anim_table;
             select_sprite_entry(sprite_in,
                 anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
-                actor->unk_A8);
+                actor->tail.scratch.kid.bob_frame);
         }
 
         entity->flags1C |= 0x40000;
@@ -100,7 +100,7 @@ void update_kid_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFram
 
         if ((entity->flags1C) & 0x80000) {
             begin_actor_move_to_target_facing(actor, context, sprite_in, entity);
-            actor->unk_A8 = 0;
+            actor->tail.scratch.kid.bob_frame = 0;
             func_80174218(actor, context, sprite_in, entity);
             return;
         }

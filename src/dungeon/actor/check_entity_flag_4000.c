@@ -11,18 +11,15 @@
 s32 check_entity_flag_4000(ActorRecord *entity) {
     s32 slot_index;
     ActorRecord *linked_entity;
-    void *slot_cursor;
 
     if (entity->flags14 & 0x4000) {
         slot_index = 1;
-        slot_cursor = (((u8 *)dungeon_actor_ring_anchor) + 4);
         do {
-            linked_entity = ((FamiliarItemSlotView *)slot_cursor)->familiar;
+            linked_entity = dungeon_actor_ring_anchor->tail.player.familiars[slot_index];
             if ((linked_entity != 0) && ((linked_entity->status_flags & 0x4000) != 0)) {
                 return 1;
             }
             slot_index -= 1;
-            slot_cursor -= 4;
         } while (slot_index >= 0);
     } else {
         if ((entity->status_flags & 0x4000) != 0) {

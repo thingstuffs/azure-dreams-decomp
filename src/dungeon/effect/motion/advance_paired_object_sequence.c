@@ -52,7 +52,6 @@ void advance_paired_object_sequence(ActorRecord *sequence, ObjectPosition *posit
     s16 *row_x;
     u16 value;
 
-    /* The two consecutive familiar addresses are unk_AC.address and unk_B0.address. */
     state = sequence->action_phase;
     switch (state) {
         s32 coord_delta;
@@ -66,7 +65,7 @@ void advance_paired_object_sequence(ActorRecord *sequence, ObjectPosition *posit
         ObjectPosition *child_position;
         s32 table_index_m;
     case 0:
-        if (sequence->unk_AC.address == 0 || sequence->unk_B0.address == 0) {
+        if (sequence->tail.player.familiars[0] == 0 || sequence->tail.player.familiars[1] == 0) {
             sequence->action_phase = 13;
             return;
         }
@@ -106,7 +105,7 @@ void advance_paired_object_sequence(ActorRecord *sequence, ObjectPosition *posit
         message_text = sequence;
 
         do {
-            familiar = (ActorRecord *)((ActorRecord *)message_text)->unk_AC.address;
+            familiar = (ActorRecord *)((ActorRecord *)message_text)->tail.scratch.common.unk_AC.address;
             if ((familiar->flags14 & slot_value) != 0) {
                 begin_actor_flagged_action(familiar, NODE_HEADER(familiar)->position,
                     NODE_HEADER(familiar)->sprite, familiar);
@@ -127,7 +126,7 @@ void advance_paired_object_sequence(ActorRecord *sequence, ObjectPosition *posit
         mask = 0x100000;
         do {
             u16 angle;
-            familiar = (&sequence->unk_AC.address)[object_index_m];
+            familiar = (&sequence->tail.player.familiars[0])[object_index_m];
             object_index_m++;
             familiar->flags14 |= mask;
             angle = familiar->facing;
@@ -162,7 +161,7 @@ case 4:
             s32 old_y;
 
             table_index_m = (object_index_m << 11) - move_scene->view.camera_rotation.parts.viewAngle;
-            familiar = (&sequence->unk_AC.address)[object_index_m];
+            familiar = (&sequence->tail.player.familiars[0])[object_index_m];
             table_index_m += 0x100;
             table_index_m >>= 8;
             table_index_m &= 0xE;
@@ -209,7 +208,7 @@ case 4:
             s32 y;
             table_index += 0x100;
             table_index >>= 8;
-            familiar = (&sequence->unk_AC.address)[object_index_m];
+            familiar = (&sequence->tail.player.familiars[0])[object_index_m];
             table_index &= 0xE;
             x = (s32)sprite->tile_x + snap_x[table_index >> 1];
             child_position = NODE_HEADER(familiar)->position;
@@ -253,7 +252,7 @@ case 4:
         object_index_m = 0;
         page_cursor = (u8 *)sequence;
         do {
-            familiar = (ActorRecord *)((ActorRecord *)(void *)page_cursor)->unk_AC.address;
+            familiar = (ActorRecord *)((ActorRecord *)(void *)page_cursor)->tail.scratch.common.unk_AC.address;
             create_six_trailing_effects_for_target(position, NODE_HEADER(familiar)->position, familiar, sprite);
             page_cursor += 4;
             object_index_m++;
@@ -269,7 +268,7 @@ case 4:
     }
 
     case 7:
-        draw_paired_clipped_sprites(sequence->unk_AC.address, sequence->unk_B0.address);
+        draw_paired_clipped_sprites(sequence->tail.player.familiars[0], sequence->tail.player.familiars[1]);
         ticks_4 = sequence->action_timer - 1;
         sequence->action_timer = ticks_4;
         if (ticks_4 > 0) {
@@ -282,7 +281,7 @@ case 4:
         return;
 
     case 8:
-        draw_paired_clipped_sprites(sequence->unk_AC.address, sequence->unk_B0.address);
+        draw_paired_clipped_sprites(sequence->tail.player.familiars[0], sequence->tail.player.familiars[1]);
         ticks_3 = sequence->action_timer - 1;
         sequence->action_timer = ticks_3;
         if (ticks_3 > 0) {
@@ -296,13 +295,13 @@ case 4:
         step_y = (long)dir_step_y;
         message_id = get_unused_text_buffer();
         message_text = write_text_byte_and_advance(8, message_id);
-        message_text = append_entity_display_text(sequence->unk_AC.address, message_text);
+        message_text = append_entity_display_text(sequence->tail.player.familiars[0], message_text);
         message_text = expand_text_control_codes(paired_sequence_link_text, message_text);
-        message_text = append_entity_display_text(sequence->unk_B0.address, message_text);
+        message_text = append_entity_display_text(sequence->tail.player.familiars[1], message_text);
         message_text = expand_text_control_codes(fusion_period, message_text);
         familiar =
-            select_object_by_flags_and_keys(sequence->unk_AC.address,
-            sequence->unk_B0.address,
+            select_object_by_flags_and_keys(sequence->tail.scratch.common.unk_AC.address,
+            sequence->tail.scratch.common.unk_B0,
             &result_flags);
         owner->target = familiar;
         if (familiar != 0) {
@@ -310,10 +309,10 @@ case 4:
             object_index_m = 0;
             do {
                 slot_value = (s16)object_index_m;
-                other = (&sequence->unk_AC.address)[object_index_m];
+                other = (&sequence->tail.player.familiars[0])[object_index_m];
                 create_linked_graphic_chain(NODE_HEADER(other)->position, other,
                     slot_value, familiar == other);
-                if (familiar == (&sequence->unk_AC.address)[object_index_m]) {
+                if (familiar == (&sequence->tail.player.familiars[0])[object_index_m]) {
                     s32 angle;
                     s32 index;
                     s32 x;
@@ -339,7 +338,7 @@ case 4:
                 do {
 
                     u16 child_y;
-                    familiar = (&sequence->unk_AC.address)[object_index_m];
+                    familiar = (&sequence->tail.player.familiars[0])[object_index_m];
                     child_sprite = NODE_HEADER(familiar)->sprite;
                     child_y = child_sprite->clut;
                     child_sprite->tpage_abr = sprite_x;
@@ -361,14 +360,14 @@ case 4:
         return;
 
     case 9:
-        draw_paired_clipped_sprites(sequence->unk_AC.address, sequence->unk_B0.address);
+        draw_paired_clipped_sprites(sequence->tail.player.familiars[0], sequence->tail.player.familiars[1]);
         object_index_m = 0;
         do {
 
             u32 red;
             u32 green;
             u32 blue;
-            familiar = (&sequence->unk_AC.address)[object_index_m];
+            familiar = (&sequence->tail.player.familiars[0])[object_index_m];
             child_sprite = NODE_HEADER(familiar)->sprite;
             red = child_sprite->color.c.r;
             green = child_sprite->color.c.g;
@@ -390,22 +389,22 @@ case 4:
         }
         familiar = owner->target;
         if (familiar != 0) {
-            void **first_slot;
-            void **text_slot;
-            void **removed_slot;
+            ActorRecord **first_slot;
+            ActorRecord **text_slot;
+            ActorRecord **removed_slot;
 
             message_id = get_unused_text_buffer();
-            first_slot = &sequence->unk_AC.address;
+            first_slot = &sequence->tail.player.familiars[0];
             text_slot = first_slot;
             if (*first_slot != familiar) {
-                text_slot = &sequence->unk_B0.address;
+                text_slot = &sequence->tail.player.familiars[1];
             }
             message_text = message_id;
             message_text = append_entity_display_text(*text_slot, message_text);
             message_text = expand_text_control_codes(paired_sequence_target_suffix_text, message_text);
             text_slot = first_slot;
             if (*first_slot == familiar) {
-                text_slot = &sequence->unk_B0.address;
+                text_slot = &sequence->tail.player.familiars[1];
             }
             message_text = append_entity_display_text(*text_slot, message_text);
             message_text = expand_text_control_codes(fusion_period, message_text);
@@ -413,11 +412,11 @@ case 4:
             message_text = clear_byte_and_advance(message_text);
             message_text = write_text_byte_and_advance(17, message_text);
             display_text_with_fullwidth_adjustment(message_id);
-            familiar = (ActorRecord *)merge_creature_abilities_and_state(sequence->unk_AC.address,
-                sequence->unk_B0.address, 0);
+            familiar = merge_creature_abilities_and_state(sequence->tail.player.familiars[0],
+                sequence->tail.player.familiars[1], 0);
             removed_slot = first_slot;
             if (*first_slot == familiar) {
-                removed_slot = &sequence->unk_B0.address;
+                removed_slot = &sequence->tail.player.familiars[1];
             }
             *removed_slot = 0;
             message_id = get_unused_text_buffer();
@@ -429,7 +428,7 @@ case 4:
         restore_scene = &g_game_work;
         row_x = dir_step_x;
 update_familiar_slot:
-        familiar = (&sequence->unk_AC.address)[object_index_m];
+        familiar = (&sequence->tail.player.familiars[0])[object_index_m];
         if (familiar != 0) {
             s32 index;
             s32 effect_size;
@@ -498,7 +497,7 @@ update_familiar_slot:
         (page_cursor)[2] = shade;
         (page_cursor)[1] = shade;
         do {
-            familiar = (&sequence->unk_AC.address)[object_index_m];
+            familiar = (&sequence->tail.player.familiars[0])[object_index_m];
             if (familiar != 0) {
                 s32 coord;
                 s32 y;
@@ -546,7 +545,7 @@ update_familiar_slot:
         object_index_m = 0;
         clear_flags = 0xFFEFFFFF;
         do {
-            familiar = (&sequence->unk_AC.address)[object_index_m];
+            familiar = (&sequence->tail.player.familiars[0])[object_index_m];
             if (familiar != 0) {
                 child_sprite = NODE_HEADER(familiar)->sprite;
                 x = child_sprite->tile_x;

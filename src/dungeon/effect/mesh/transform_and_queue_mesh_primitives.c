@@ -361,7 +361,7 @@ s32 project_shaded_points_to_ordering_table(RandomRadialVectorEffectBody *points
     GpuContext *cur_state;
     u8 *tag;
     GpuContext *frame;
-    TILE_1 *point_packet;
+    ProjectedPointPacket *point_packet;
     DR_MODE *draw_mode_packet;
     u8 *unused_ptr;
     s32 point_index;
@@ -415,23 +415,23 @@ s32 project_shaded_points_to_ordering_table(RandomRadialVectorEffectBody *points
                 point_packet = cur_state->packetCursor;
                 projection_flags = &scratch->gte_flag;
                 cur_state->packetCursor = point_packet + 1;
-                depth = RotTransPers(vertex, &point_packet->x0,
+                depth = RotTransPers(vertex, &point_packet->xy,
                                       depth_cue, projection_flags);
                 scratch->ot_index = depth;
                 if (depth < 0x1E0U) {
                     /* The packed color word is stored before channel scaling. */
-                    *(s32 *)&point_packet->r0 = points->color;
-                    point_packet->r0 =
-                        (s8)((point_packet->r0 *
+                    point_packet->color.word = points->color;
+                    point_packet->color.c.r =
+                        (s8)((point_packet->color.c.r *
                         points->intensity) / points->divisor);
-                    point_packet->g0 =
-                        (u8)((point_packet->g0 *
+                    point_packet->color.c.g =
+                        (u8)((point_packet->color.c.g *
                         points->intensity) / points->divisor);
-                    point_packet->b0 =
-                        (u8)((point_packet->b0 *
+                    point_packet->color.c.b =
+                        (u8)((point_packet->color.c.b *
                         points->intensity) / points->divisor);
                     setlen(point_packet, 2);
-                    point_packet->code = 0x6A;
+                    point_packet->color.c.code = 0x6A;
                     setaddr(point_packet, getaddr(&scratch->ordering_table[scratch->ot_index]));
                     tail = (u8 *)((u32)scratch->ot_index * 4);
                     tail += (u32)scratch->ordering_table;
@@ -492,7 +492,7 @@ s32 project_colored_point_to_ordering_table(TerrainSeekingColoredPointBody *rend
     GpuContext **context_slot;
     SpriteQuadScratch *scratch;
     GpuContext *context;
-    TILE_1 *point_packet;
+    ProjectedPointPacket *point_packet;
     DR_MODE *mode_packet;
     ObjectNodeHeader *next_node;
     u8 blue;
@@ -515,24 +515,23 @@ s32 project_colored_point_to_ordering_table(TerrainSeekingColoredPointBody *rend
         scratch->position.vz = position->z.w.i;
         scratch->packet_cursor = point_packet + 1;
 
-        depth_index = RotTransPers(&scratch->position, &point_packet->x0, &scratch->depth_cue,
+        depth_index = RotTransPers(&scratch->position, &point_packet->xy, &scratch->depth_cue,
                                    &scratch->gte_flag);
         scratch->sort_depth = depth_index;
         if (depth_index < 0x1E0U) {
             u32 *ot_entry;
             u32 ot_tag;
 
-            /* BYTES: The tile color and command are written together. Separate members generate four byte stores. */
-            *(u32 *)&point_packet->r0 = render_data->color;
-            point_packet->r0 = (u8)((point_packet->r0 * render_data->intensity) /
+            point_packet->color.word = render_data->color;
+            point_packet->color.c.r = (u8)((point_packet->color.c.r * render_data->intensity) /
                                       render_data->divisor);
-            point_packet->g0 = (u8)((point_packet->g0 * render_data->intensity) /
+            point_packet->color.c.g = (u8)((point_packet->color.c.g * render_data->intensity) /
                                       render_data->divisor);
-            blue = (u8)((point_packet->b0 * render_data->intensity) /
+            blue = (u8)((point_packet->color.c.b * render_data->intensity) /
                         render_data->divisor);
             setlen(point_packet, 2);
-            point_packet->code = 0x6A;
-            point_packet->b0 = blue;
+            point_packet->color.c.code = 0x6A;
+            point_packet->color.c.b = blue;
 
             point_packet->tag = (point_packet->tag & length_mask) |
                 (scratch->ordering_table[scratch->sort_depth] & address_mask);
@@ -902,7 +901,7 @@ void initialize_star_effect_sequence(StarSequenceBody *state_data, ObjectPositio
     u16 next_coord_2;
 
     mode = state_data->mode;
-    *(s16 *)((u8 *)&point_cloud_update_flag) = 1;
+    point_cloud_update_flag[0] = 1;
 
     switch (mode) {
     default:

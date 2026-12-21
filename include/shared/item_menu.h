@@ -12,11 +12,11 @@ struct DungeonItemEntry;
 
 /* Three-word item-menu scene state rooted at D_80110EB8. */
 /* Town item-menu scene request words rooted at item_menu_scene_state.
- * The state-selection wrappers store the request value and select phases 3, 5 or 7. */
+ * The selected callback saves the item for the selection object and chooses phase 3, 5 or 7. */
 typedef struct ItemMenuSceneState {
-    int unk0;
+    struct DungeonItemEntry *item;
     int unk4;
-    int unk8; /* menu scene phase; the request wrappers set 3, 5 or 7 */
+    int phase;
 } ItemMenuSceneState;
 
 /* The delay callback and the cursor transition use the same display payload.

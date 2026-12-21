@@ -80,7 +80,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
     SpriteFrameState *event_10;
     SpriteFrameState *event_11;
     ObjectPosition *position_11;
-    void (*update_actor)(void *, void *, void *, void *);
+    ActorActionHandler update_actor;
     ActorActionHandler update_special;
     SpriteFrameState *nearby_event;
     GameState *scan_10;
@@ -149,30 +149,30 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
     if (script_motion_phase != dungeon_actor_ring_anchor->action_id) {
         script_motion_phase = dungeon_actor_ring_anchor->action_id;
     }
-    action_state = actor_in->unk_B8;
+    action_state = actor_in->tail.scratch.kewne_uncached.event_state;
     if (action_state == 2) {
         direction = get_direction_toward_target_position(motion_in);
         actor_in->facing = (direction << 9);
-        if ((actor_in->unk_B8 == action_state)
+        if ((actor_in->tail.scratch.kewne_uncached.event_state == action_state)
             && (dungeon_actor_ring_anchor->action_id == 0xE)) {
             dungeon_actor_ring_anchor->facing =
                 (facing_lookup[direction & 7] << 9);
         }
     }
-    if (actor_in->unk_B8 == 3) {
-        actor_in->unk_B8 = 0U;
+    if (actor_in->tail.scratch.kewne_uncached.event_state == 3) {
+        actor_in->tail.scratch.kewne_uncached.event_state = 0U;
         try_move_actor_to_valid_position(actor_in, motion_in, sprite, entity);
     }
-    if (actor_in->unk_B8 != 0) {
+    if (actor_in->tail.scratch.kewne_uncached.event_state != 0) {
         update_actor_status_and_mp(entity);
         if (g_dungeon_status.flags & 0x2000) {
             entity->movement_queue_state = entity->movement_queue_state & 0x7F;
         }
     }
     if ((u32) (reference_tile_position_alias - 0x2536) < 2U) {
-        actor_in->unk_B0.value = (s32) (actor_in->unk_B0.value | 0x20000);
+        actor_in->tail.scratch.kewne_uncached.event_flags = (actor_in->tail.scratch.kewne_uncached.event_flags | 0x20000);
     }
-    if (!(actor_in->unk_B0.value & 0x20000)) {
+    if (!(actor_in->tail.scratch.kewne_uncached.event_flags & 0x20000)) {
         if (scripted_status_target != NULL) {
             set_or_clear_actor_status_slot(NODE_BODY(scripted_status_target), STATUS_SLEEP, 0xA);
         }
@@ -184,19 +184,19 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
         }
     }
     if (!(system_update_flags & 1)) {
-        if (actor_in->unk_B8 == 0) {
+        if (actor_in->tail.scratch.kewne_uncached.event_state == 0) {
             if (!(g_dungeon_status.flags & 0x2000) && ((has_pending_actor_or_turn_action(entity) << 0x10) == 0)
                 && (event_0 = &reference_tile_object, position_0 = &view_reference_entity,
                     (((event_0->tile_x << 6) + 0x20) == position_0->x.w.i))
                 && (((event_0->tile_y << 6) + 0x20) == position_0->y.w.i)) {
                 actor_kind = dungeon_actor_ring_anchor->action_id;
                 if ((actor_kind != 0x19) && (actor_kind != 0x1B) && !(entity->flags1C & 0x80000)) {
-                    if ((actor_in->unk_B9 == 0) && !(system_update_flags & 1)) {
-                        actor_in->unk_B9 = 1U;
+                    if ((actor_in->tail.scratch.kewne_uncached.event_started == 0) && !(system_update_flags & 1)) {
+                        actor_in->tail.scratch.kewne_uncached.event_started = 1U;
                         queue_pool_service_script(&kewne_uncached_one_shot_script);
                         entity->pending_turn_updates = 0U;
                         actor_in->action_phase = 0;
-                        actor_in->unk_B8 = 2U;
+                        actor_in->tail.scratch.kewne_uncached.event_state = 2U;
                         start_direction = get_direction_toward_target_position(motion_in);
                         facing_actor = dungeon_actor_ring_anchor;
                         entity->facing = (start_direction << 9);
@@ -205,8 +205,8 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                         }
                         scripted_status_target = find_pulunpa_in_ring(entity);
                     }
-                    if (actor_in->unk_B8 == 0) {
-                        if (!(actor_in->unk_B0.value & 0x20)) {
+                    if (actor_in->tail.scratch.kewne_uncached.event_state == 0) {
+                        if (!(actor_in->tail.scratch.kewne_uncached.event_flags & 0x20)) {
                             event_1 = &reference_tile_object;
                             if ((SPRITE_TILE_PAIR(event_1) == 0x519)
                                 || (SPRITE_TILE_PAIR(event_1) == 0x619)) {
@@ -216,9 +216,9 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                         queue_pool_service_script(&D_8006F9D0);
                                         entity->pending_turn_updates = 0U;
                                         actor_in->action_phase = 0;
-                                        actor_in->unk_B8 = 1U;
-                                        actor_in->unk_B0.value =
-                                            (s32) (actor_in->unk_B0.value | 0x20);
+                                        actor_in->tail.scratch.kewne_uncached.event_state = 1U;
+                                        actor_in->tail.scratch.kewne_uncached.event_flags =
+                                            (actor_in->tail.scratch.kewne_uncached.event_flags | 0x20);
                                     }
                                 }
                             }
@@ -233,12 +233,12 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                 queue_pool_service_script(&D_8006F9D0);
                                 entity->pending_turn_updates = 0U;
                                 actor_in->action_phase = 0;
-                                actor_in->unk_B8 = 1U;
-                                actor_in->unk_B0.value = (s32) (actor_in->unk_B0.value | 0x20);
+                                actor_in->tail.scratch.kewne_uncached.event_state = 1U;
+                                actor_in->tail.scratch.kewne_uncached.event_flags = (actor_in->tail.scratch.kewne_uncached.event_flags | 0x20);
                             }
                         }
-                        if (actor_in->unk_B8 == 0) {
-                            if (!(actor_in->unk_B0.value & 0x4000)) {
+                        if (actor_in->tail.scratch.kewne_uncached.event_state == 0) {
+                            if (!(actor_in->tail.scratch.kewne_uncached.event_flags & 0x4000)) {
                                 event_2 = &reference_tile_object;
                                 if ((SPRITE_TILE_PAIR(event_2) == 0x2B2D)
                                     || (SPRITE_TILE_PAIR(event_2) == 0x2C2D)) {
@@ -249,9 +249,9 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                             queue_pool_service_script(&D_800FB8DF);
                                             entity->pending_turn_updates = 0U;
                                             actor_in->action_phase = 0;
-                                            actor_in->unk_B8 = 1U;
-                                            actor_in->unk_B0.value =
-                                                (s32) (actor_in->unk_B0.value | 0x4000);
+                                            actor_in->tail.scratch.kewne_uncached.event_state = 1U;
+                                            actor_in->tail.scratch.kewne_uncached.event_flags =
+                                                (actor_in->tail.scratch.kewne_uncached.event_flags | 0x4000);
                                         }
                                     }
                                 }
@@ -259,13 +259,13 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                     queue_pool_service_script(&D_800FB8DF);
                                     entity->pending_turn_updates = 0U;
                                     actor_in->action_phase = 0;
-                                    actor_in->unk_B8 = 1U;
-                                    actor_in->unk_B0.value =
-                                        (s32) (actor_in->unk_B0.value | 0x4000);
+                                    actor_in->tail.scratch.kewne_uncached.event_state = 1U;
+                                    actor_in->tail.scratch.kewne_uncached.event_flags =
+                                        (actor_in->tail.scratch.kewne_uncached.event_flags | 0x4000);
                                 }
                             }
-                            if (actor_in->unk_B8 == 0) {
-                                if (!(actor_in->unk_B0.value & 0x200)
+                            if (actor_in->tail.scratch.kewne_uncached.event_state == 0) {
+                                if (!(actor_in->tail.scratch.kewne_uncached.event_flags & 0x200)
                                     && (event_3 = &reference_tile_object,
                                         ((u32) (SPRITE_TILE_PAIR(event_3) - 0xB36) < 2U))
                                     && (position_3 = &view_reference_entity,
@@ -276,12 +276,12 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                     queue_pool_service_script(&D_80070684);
                                     entity->pending_turn_updates = 0U;
                                     actor_in->action_phase = 0;
-                                    actor_in->unk_B8 = 1U;
-                                    actor_in->unk_B0.value =
-                                        (s32) (actor_in->unk_B0.value | 0x200);
+                                    actor_in->tail.scratch.kewne_uncached.event_state = 1U;
+                                    actor_in->tail.scratch.kewne_uncached.event_flags =
+                                        (actor_in->tail.scratch.kewne_uncached.event_flags | 0x200);
                                 }
-                                if (actor_in->unk_B8 == 0) {
-                                    if (!(actor_in->unk_B0.value & 0x8000)
+                                if (actor_in->tail.scratch.kewne_uncached.event_state == 0) {
+                                    if (!(actor_in->tail.scratch.kewne_uncached.event_flags & 0x8000)
                                         && (event_4 = &reference_tile_object,
                                             ((u32) (SPRITE_TILE_PAIR(event_4) - 0x1236) < 2U))
                                         && (position_4 = &view_reference_entity,
@@ -292,12 +292,12 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                         queue_pool_service_script(&D_800FBAD7);
                                         entity->pending_turn_updates = 0U;
                                         actor_in->action_phase = 0;
-                                        actor_in->unk_B8 = 1U;
-                                        actor_in->unk_B0.value =
-                                            (s32) (actor_in->unk_B0.value | 0x8000);
+                                        actor_in->tail.scratch.kewne_uncached.event_state = 1U;
+                                        actor_in->tail.scratch.kewne_uncached.event_flags =
+                                            (actor_in->tail.scratch.kewne_uncached.event_flags | 0x8000);
                                     }
-                                    if (actor_in->unk_B8 == 0) {
-                                        if (!(actor_in->unk_B0.value & 2)) {
+                                    if (actor_in->tail.scratch.kewne_uncached.event_state == 0) {
+                                        if (!(actor_in->tail.scratch.kewne_uncached.event_flags & 2)) {
                                             event_5 = &reference_tile_object;
                                             if ((u32) (SPRITE_TILE_PAIR(event_5) - 0x1D07) < 2U) {
                                                 event_x_5 = event_5->tile_x;
@@ -307,9 +307,9 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                                         queue_pool_service_script(&kewne_spawn_pool_script);
                                                         entity->pending_turn_updates = 0U;
                                                         actor_in->action_phase = 0;
-                                                        actor_in->unk_B8 = 1U;
-                                                        actor_in->unk_B0.value =
-                                                            (s32) (actor_in->unk_B0.value | 2);
+                                                        actor_in->tail.scratch.kewne_uncached.event_state = 1U;
+                                                        actor_in->tail.scratch.kewne_uncached.event_flags =
+                                                            (actor_in->tail.scratch.kewne_uncached.event_flags | 2);
                                                     }
                                                 }
                                             }
@@ -318,13 +318,13 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                                 queue_pool_service_script(&kewne_spawn_pool_script);
                                                 entity->pending_turn_updates = 0U;
                                                 actor_in->action_phase = 0;
-                                                actor_in->unk_B8 = 1U;
-                                                actor_in->unk_B0.value =
-                                                    (s32) (actor_in->unk_B0.value | 2);
+                                                actor_in->tail.scratch.kewne_uncached.event_state = 1U;
+                                                actor_in->tail.scratch.kewne_uncached.event_flags =
+                                                    (actor_in->tail.scratch.kewne_uncached.event_flags | 2);
                                             }
                                         }
-                                        if (actor_in->unk_B8 == 0) {
-                                            if (!(actor_in->unk_B0.value & 4)) {
+                                        if (actor_in->tail.scratch.kewne_uncached.event_state == 0) {
+                                            if (!(actor_in->tail.scratch.kewne_uncached.event_flags & 4)) {
                                                 event_6 = &reference_tile_object;
                                                 if ((u32) (SPRITE_TILE_PAIR(event_6) - 0x291E) < 3U) {
                                                     event_x_6 = event_6->tile_x;
@@ -334,9 +334,9 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                                             queue_pool_service_script(&D_8006F50D);
                                                             entity->pending_turn_updates = 0U;
                                                             actor_in->action_phase = 0;
-                                                            actor_in->unk_B8 = 1U;
-                                                            actor_in->unk_B0.value =
-                                                                (s32) (actor_in->unk_B0.value | 4);
+                                                            actor_in->tail.scratch.kewne_uncached.event_state = 1U;
+                                                            actor_in->tail.scratch.kewne_uncached.event_flags =
+                                                                (actor_in->tail.scratch.kewne_uncached.event_flags | 4);
                                                         }
                                                     }
                                                 }
@@ -345,13 +345,13 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                                     queue_pool_service_script(&D_8006F50D);
                                                     entity->pending_turn_updates = 0U;
                                                     actor_in->action_phase = 0;
-                                                    actor_in->unk_B8 = 1U;
-                                                    actor_in->unk_B0.value =
-                                                        (s32) (actor_in->unk_B0.value | 4);
+                                                    actor_in->tail.scratch.kewne_uncached.event_state = 1U;
+                                                    actor_in->tail.scratch.kewne_uncached.event_flags =
+                                                        (actor_in->tail.scratch.kewne_uncached.event_flags | 4);
                                                 }
                                             }
-                                            if (actor_in->unk_B8 == 0) {
-                                                if (!(actor_in->unk_B0.value & 0x10)
+                                            if (actor_in->tail.scratch.kewne_uncached.event_state == 0) {
+                                                if (!(actor_in->tail.scratch.kewne_uncached.event_flags & 0x10)
                                                     && (dungeon_actor_ring_anchor->action_id
                                                         != 0x23)) {
                                                     scan_index_10 = 0;
@@ -363,15 +363,15 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                                             queue_pool_service_script(&D_8006F6B9);
                                                             entity->pending_turn_updates = 0U;
                                                             actor_in->action_phase = 0;
-                                                            actor_in->unk_B8 = 1U;
-                                                            actor_in->unk_B0.value |= 0x10;
+                                                            actor_in->tail.scratch.kewne_uncached.event_state = 1U;
+                                                            actor_in->tail.scratch.kewne_uncached.event_flags |= 0x10;
                                                             break;
                                                         }
                                                         scan_index_10 += 1;
                                                     } while (scan_index_10 < 0x14);
                                                 }
-                                                if (actor_in->unk_B8 == 0) {
-                                                    if (!(actor_in->unk_B0.value & 0x80)
+                                                if (actor_in->tail.scratch.kewne_uncached.event_state == 0) {
+                                                    if (!(actor_in->tail.scratch.kewne_uncached.event_flags & 0x80)
                                                         && (dungeon_actor_ring_anchor->action_id
                                                             != 0x23)) {
                                                         scan_index_80 = 0;
@@ -383,15 +383,15 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                                                 queue_pool_service_script(&D_8006FFB7);
                                                                 entity->pending_turn_updates = 0U;
                                                                 actor_in->action_phase = 0;
-                                                                actor_in->unk_B8 = 1U;
-                                                                actor_in->unk_B0.value |= 0x80;
+                                                                actor_in->tail.scratch.kewne_uncached.event_state = 1U;
+                                                                actor_in->tail.scratch.kewne_uncached.event_flags |= 0x80;
                                                                 break;
                                                             }
                                                             scan_index_80 += 1;
                                                         } while (scan_index_80 < 0x14);
                                                     }
-                                                    if (actor_in->unk_B8 == 0) {
-                                                        if (!(actor_in->unk_B0.value & 0x100)
+                                                    if (actor_in->tail.scratch.kewne_uncached.event_state == 0) {
+                                                        if (!(actor_in->tail.scratch.kewne_uncached.event_flags & 0x100)
                                                             && (dungeon_actor_ring_anchor->action_id
                                                                 != 0x23)) {
                                                             scan_index_100 = 0;
@@ -403,15 +403,15 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                                                     queue_pool_service_script(&D_800703D9);
                                                                     entity->pending_turn_updates = 0U;
                                                                     actor_in->action_phase = 0;
-                                                                    actor_in->unk_B8 = scan_type;
-                                                                    actor_in->unk_B0.value |= 0x100;
+                                                                    actor_in->tail.scratch.kewne_uncached.event_state = scan_type;
+                                                                    actor_in->tail.scratch.kewne_uncached.event_flags |= 0x100;
                                                                     break;
                                                                 }
                                                                 scan_index_100 += 1;
                                                             } while (scan_index_100 < 0x14);
                                                         }
-                                                        if (actor_in->unk_B8 == 0) {
-                                                            if (!(actor_in->unk_B0.value & 0x40)
+                                                        if (actor_in->tail.scratch.kewne_uncached.event_state == 0) {
+                                                            if (!(actor_in->tail.scratch.kewne_uncached.event_flags & 0x40)
                                                                 && (event_7 = &reference_tile_object,
                                                                     ((u32) (SPRITE_TILE_PAIR(event_7)
                                                                 - 0x161C) < 7U))
@@ -425,12 +425,12 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                                                 queue_pool_service_script(&D_8006FD01);
                                                                 entity->pending_turn_updates = 0U;
                                                                 actor_in->action_phase = 0;
-                                                                actor_in->unk_B8 = 1U;
-                                                                actor_in->unk_B0.value =
-                                                                    (s32) (actor_in->unk_B0.value | 0x40);
+                                                                actor_in->tail.scratch.kewne_uncached.event_state = 1U;
+                                                                actor_in->tail.scratch.kewne_uncached.event_flags =
+                                                                    (actor_in->tail.scratch.kewne_uncached.event_flags | 0x40);
                                                             }
-                                                            if (actor_in->unk_B8 == 0) {
-                                                                if (!(actor_in->unk_B0.value & 0x400)
+                                                            if (actor_in->tail.scratch.kewne_uncached.event_state == 0) {
+                                                                if (!(actor_in->tail.scratch.kewne_uncached.event_flags & 0x400)
                                                                     && (event_8 = &reference_tile_object,
                                                                         ((u32) (SPRITE_TILE_PAIR(event_8)
                                                                     - 0x2036) < 2U))
@@ -445,13 +445,13 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                                                     queue_pool_service_script(&D_80070AF8);
                                                                     entity->pending_turn_updates = 0U;
                                                                     actor_in->action_phase = 0;
-                                                                    actor_in->unk_B8 = 1U;
-                                                                    actor_in->unk_B0.value =
-                                                                        (s32) (actor_in->unk_B0.value
+                                                                    actor_in->tail.scratch.kewne_uncached.event_state = 1U;
+                                                                    actor_in->tail.scratch.kewne_uncached.event_flags =
+                                                                        (actor_in->tail.scratch.kewne_uncached.event_flags
                                                                         | 0x400);
                                                                 }
-                                                                if (actor_in->unk_B8 == 0) {
-                                                                    if (!(actor_in->unk_B0.value & 0x800)
+                                                                if (actor_in->tail.scratch.kewne_uncached.event_state == 0) {
+                                                                    if (!(actor_in->tail.scratch.kewne_uncached.event_flags & 0x800)
                                                                         && ((reference_tile_position_alias == 0x31E)
                                                                             || (reference_tile_position_alias == 0x41E)
                                                                             || (reference_tile_position_alias == 0x51E)
@@ -467,13 +467,13 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                                                         queue_pool_service_script(&D_80070C11);
                                                                         entity->pending_turn_updates = 0U;
                                                                         actor_in->action_phase = 0;
-                                                                        actor_in->unk_B8 = 1U;
-                                                                        actor_in->unk_B0.value =
-                                                                            (s32) (actor_in->unk_B0.value
+                                                                        actor_in->tail.scratch.kewne_uncached.event_state = 1U;
+                                                                        actor_in->tail.scratch.kewne_uncached.event_flags =
+                                                                            (actor_in->tail.scratch.kewne_uncached.event_flags
                                                                             | 0x800);
                                                                     }
-                                                                    if (actor_in->unk_B8 == 0) {
-                                                                        if (!(actor_in->unk_B0.value & 0x1000)) {
+                                                                    if (actor_in->tail.scratch.kewne_uncached.event_state == 0) {
+                                                                        if (!(actor_in->tail.scratch.kewne_uncached.event_flags & 0x1000)) {
                                                                             if (((u32) (reference_tile_position_alias
                                                                                 - 0x2C1E) < 3U)
                                                                                 || (reference_tile_position_alias
@@ -494,16 +494,16 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                                                                         0U;
                                                                                     actor_in->action_phase =
                                                                                         0;
-                                                                                    actor_in->unk_B8 =
+                                                                                    actor_in->tail.scratch.kewne_uncached.event_state =
                                                                                         1U;
-                                                                                    actor_in->unk_B0.value =
-                                                                                        (s32) (actor_in->unk_B0.value
+                                                                                    actor_in->tail.scratch.kewne_uncached.event_flags =
+                                                                                        (actor_in->tail.scratch.kewne_uncached.event_flags
                                                                                         | 0x1000);
                                                                                 }
                                                                             }
                                                                         }
-                                                                        if (actor_in->unk_B8 == 0) {
-                                                                            if (!(actor_in->unk_B0.value & 0x2000)
+                                                                        if (actor_in->tail.scratch.kewne_uncached.event_state == 0) {
+                                                                            if (!(actor_in->tail.scratch.kewne_uncached.event_flags & 0x2000)
                                                                                 && (event_11 = &reference_tile_object,
                                                                                     ((u32) (SPRITE_TILE_PAIR(event_11)
                                                                                 - 0x121C) < 7U))
@@ -518,14 +518,14 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                                                                 queue_pool_service_script(&D_800FB3C8);
                                                                                 entity->pending_turn_updates = 0U;
                                                                                 actor_in->action_phase = 0;
-                                                                                actor_in->unk_B8 = 1U;
-                                                                                actor_in->unk_B0.value =
-                                                                                    (s32) (actor_in->unk_B0.value
+                                                                                actor_in->tail.scratch.kewne_uncached.event_state = 1U;
+                                                                                actor_in->tail.scratch.kewne_uncached.event_flags =
+                                                                                    (actor_in->tail.scratch.kewne_uncached.event_flags
                                                                                     | 0x2000);
                                                                             }
-                                                                            if (actor_in->unk_B8
+                                                                            if (actor_in->tail.scratch.kewne_uncached.event_state
                                                                                 == 0) {
-                                                                                if (!(actor_in->unk_B0.value & 0x10000)) {
+                                                                                if (!(actor_in->tail.scratch.kewne_uncached.event_flags & 0x10000)) {
                                                                                     if (scripted_status_target == NULL) {
                                                                                         scripted_status_target = find_pulunpa_in_ring(entity);
                                                                                     }
@@ -554,9 +554,9 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                                                                                         0U;
                                                                                                     actor_in->action_phase =
                                                                                                         0;
-                                                                                                    actor_in->unk_B8 =
+                                                                                                    actor_in->tail.scratch.kewne_uncached.event_state =
                                                                                                         1U;
-                                                                                                    actor_in->unk_B0.value |= 0x10000;
+                                                                                                    actor_in->tail.scratch.kewne_uncached.event_flags |= 0x10000;
                                                                                                 }
                                                                                             }
                                                                                         }
@@ -581,7 +581,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
             }
         }
     }
-    if (actor_in->unk_B8 != 0) {
+    if (actor_in->tail.scratch.kewne_uncached.event_state != 0) {
         dungeon_floor_flags |= 0x200000;
     } else {
         clear_flags = dungeon_floor_flags;
@@ -599,7 +599,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
     }
     previous_state = entity->pending_turn_updates;
     if (refresh_actor_facing_and_lifecycle(actor_in, motion_in, sprite, entity) == 0) {
-        update_actor = actor_in->unk_8C.run;
+        update_actor = actor_in->unk_8C.handler;
         if (update_actor != NULL) {
             update_actor(actor_in, motion_in, sprite, entity);
         }

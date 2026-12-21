@@ -4,6 +4,7 @@
 /* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800B0888, CL:town/func_800B0994, CL:town/func_800B09E8, CL:town/func_800B0B44. */
 
 #include "common.h"
+#include "engine/message/controller.h"
 #include "town/shop/display_objects.h"
 #include "shared/object_flags.h"
 #include "town/shop.h"
@@ -13,6 +14,12 @@
 
 
 void advance_dispatch_when_countdown_expires(GridMenuObject *state_data);
+
+typedef struct ShopMenu {
+    GridMenuObject grid;
+    u8 *resume_script;
+    ScriptReturnStack returns;
+} ShopMenu;
 
 /* Functions defined in this translation unit. */
 void save_shop_script_state(struct ShopMenu *shop);

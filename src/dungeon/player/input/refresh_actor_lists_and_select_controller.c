@@ -4,10 +4,10 @@
 #include "shared/dungeon_status.h"
 #include "dungeon/level.h"
 
-/* Updates global flags and stores the pointer selected by the source flags. */
-void *refresh_actor_lists_and_select_controller(ActorRecord *body, ObjectPosition *unused_1, SpriteFrameState *unused_2, ActorRecord *actor) {
-    void *next_ptr;
-
+/* Install the player controller selected by the carrying flag and return it to the caller. */
+ActorActionHandler refresh_actor_lists_and_select_controller(
+    ActorRecord *body, ObjectPosition *unused_1, SpriteFrameState *unused_2, ActorRecord *actor) {
+    ActorActionHandler next_ptr;
     process_unflagged_linked_entries_alt(actor->next_actor_header);
     process_unflagged_linked_entries(actor->next_actor_header);
     g_dungeon_status.flags |= 0x812;

@@ -53,6 +53,7 @@ void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, 
     u16 entity_flags;
     s16 selected_slot;
     s32 object_slot;
+    ActorRecord **familiar_slot;
     u8 state;
     u8 next_state;
     ActorRecord *new_object;
@@ -80,7 +81,7 @@ void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, 
         entity->flags = (u16) (entity_flags | 0x200);
         actor->action_timer = 0x10U;
         selected_slot = context->unk_8A;
-        selected_object = ((FamiliarItemSlotView *)((selected_slot * 4) + (u8 *)actor))->familiar;
+        selected_object = actor->tail.player.familiars[selected_slot];
         familiar_deployment_slots = selected_slot;
         context->target = selected_object;
         actor->action_phase++;
@@ -115,7 +116,7 @@ void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, 
         old_object = context->target;
         familiar_removed_during_change = 1;
         mark_owned_linked_actor_actions(old_object);
-        ((FamiliarItemSlotView *)((familiar_deployment_slots * 4) + (u8 *)actor))->familiar = 0;
+        actor->tail.player.familiars[familiar_deployment_slots] = 0;
         decrement_monster_entry_count(context->target->species, 3);
         unlink_entity_node(context->target);
         removed_object = context->target;
@@ -161,7 +162,8 @@ void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, 
                 context->target_tile_x, context->target_tile_y,
                 (s16) (context->ground_height - 0x20));
             if (new_object != NULL) {
-                *(ActorRecord **)((familiar_deployment_slots * 4) + (u8 *)actor + 0xAC) = new_object;
+                familiar_slot = &actor->tail.player.familiars[familiar_deployment_slots];
+                *familiar_slot = new_object;
                 familiar_record_slots[(*selected_item)->flags & 0x1F] = new_object;
                 object_scale = NODE_HEADER(new_object)->sprite;
                 object_scale->scale_y = 0x800;
@@ -175,7 +177,7 @@ void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, 
                 object_flags = new_object->flags1C;
                 object_slot = familiar_deployment_slots;
                 new_object->flags1C = object_flags | 0x02000000;
-                ((FamiliarItemSlotView *)(((object_slot * 4) + (u8 *)actor)))->item = selected_item_record_alias.item;
+                ((PlayerRecord *)actor)->familiar_items[object_slot] = selected_item_record_alias.item;
                 selected_item_record_alias.item->flags = (u8) (selected_item_record_alias.item->flags | 0x20);
                 message_text = get_unused_text_buffer();
                 create_message = message_text;

@@ -35,11 +35,11 @@ void advance_pulunpa_hit_recoil(ActorRecord *body, ObjectPosition *motion, Sprit
             motion->velocity_x.v = 0;
             if (body->unk_A4.bytes[3] != 0) {
                 begin_actor_display_action(body, motion, sprite, pulunpa_alternate_recoil_frames);
-                if ((u8)(body->unk_A8) != 0) {
+                if (body->tail.scratch.pulunpa.recalled_slot_plus_one != 0) {
                     u8 *mark_base;
 
                     mark_base = ((u8 *)dungeon_actor_ring_anchor);
-                    mark_base += (u8)(body->unk_A8);
+                    mark_base += body->tail.scratch.pulunpa.recalled_slot_plus_one;
                     mark_base[0xF9] = mark_value;
                 }
                 return;
@@ -77,11 +77,11 @@ void advance_pulunpa_hit_recoil(ActorRecord *body, ObjectPosition *motion, Sprit
             motion->velocity_x.v = 0;
             if (body->unk_A4.bytes[3] != 0) {
                 begin_actor_display_action(body, motion, sprite, pulunpa_alternate_recoil_frames);
-                if ((u8)(body->unk_A8) != 0) {
+                if (body->tail.scratch.pulunpa.recalled_slot_plus_one != 0) {
                     u8 *mark_base;
 
                     mark_base = ((u8 *)dungeon_actor_ring_anchor);
-                    mark_base += (u8)(body->unk_A8);
+                    mark_base += body->tail.scratch.pulunpa.recalled_slot_plus_one;
                     mark_base[0xF9] = 1;
                 }
                 return;

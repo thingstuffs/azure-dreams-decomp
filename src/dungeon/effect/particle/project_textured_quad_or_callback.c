@@ -511,7 +511,7 @@ s32 project_colored_point(TerrainSeekingPointBody *render_data, ObjectPosition *
     GpuContext **context_slot;
     SpriteQuadScratch *scratch;
     GpuContext *context;
-    TILE_1 *point_packet;
+    ProjectedPointPacket *point_packet;
     DR_MODE *mode_packet;
     ObjectNodeHeader *next_node;
     u8 blue;
@@ -534,24 +534,23 @@ s32 project_colored_point(TerrainSeekingPointBody *render_data, ObjectPosition *
         scratch->position.vz = position->z.w.i;
         scratch->packet_cursor = point_packet + 1;
 
-        depth_index = RotTransPers(&scratch->position, (s32 *)&point_packet->x0, &scratch->depth_cue,
+        depth_index = RotTransPers(&scratch->position, &point_packet->xy, &scratch->depth_cue,
                                    &scratch->gte_flag);
         scratch->sort_depth = depth_index;
         if (depth_index < 0x1E0U) {
             u32 *ot_entry;
             u32 ot_tag;
 
-            /* BYTES: The tile color and command are written together. Separate members generate four byte stores. */
-            *(u32 *)&point_packet->r0 = render_data->color;
-            point_packet->r0 = (u8)((point_packet->r0 * render_data->intensity) /
+            point_packet->color.word = render_data->color;
+            point_packet->color.c.r = (u8)((point_packet->color.c.r * render_data->intensity) /
                                       render_data->divisor);
-            point_packet->g0 = (u8)((point_packet->g0 * render_data->intensity) /
+            point_packet->color.c.g = (u8)((point_packet->color.c.g * render_data->intensity) /
                                       render_data->divisor);
-            blue = (u8)((point_packet->b0 * render_data->intensity) /
+            blue = (u8)((point_packet->color.c.b * render_data->intensity) /
                         render_data->divisor);
             setlen(point_packet, 2);
-            point_packet->code = 0x6A;
-            point_packet->b0 = blue;
+            point_packet->color.c.code = 0x6A;
+            point_packet->color.c.b = blue;
 
             point_packet->tag = (point_packet->tag & length_mask) |
                 (scratch->ordering_table[scratch->sort_depth] & address_mask);
@@ -675,12 +674,12 @@ void spawn_randomized_spark_burst(TexturedSparkSphereBody *p, ObjectPosition *un
     switch (state) {
     case 0:
         h0 = p->current_radius;
-        old = p->sprite_source.command.data.texture.u0;
+        old = p->sprite_source.u0;
         p->radius.w.frac = 0;
         p->radius.w.i = h0;
-        p->sprite_source.command.data.texture.u0 = old + 2;
+        p->sprite_source.u0 = old + 2;
         if ((u8)(old + 2) >= 0xE0) {
-            p->sprite_source.command.data.texture.u0 = old - 0x1E;
+            p->sprite_source.u0 = old - 0x1E;
         }
         timer0 = p->latitude_span + 0x28;
         p->latitude_span = timer0;
@@ -694,10 +693,10 @@ void spawn_randomized_spark_burst(TexturedSparkSphereBody *p, ObjectPosition *un
         return;
 
     case 1:
-        old = p->sprite_source.command.data.texture.u0;
-        p->sprite_source.command.data.texture.u0 = old + 2;
+        old = p->sprite_source.u0;
+        p->sprite_source.u0 = old + 2;
         if ((u8)(old + 2) >= 0xE0) {
-            p->sprite_source.command.data.texture.u0 = old - 0x1E;
+            p->sprite_source.u0 = old - 0x1E;
         }
         timer1 = p->timer + 1;
         p->timer = timer1;
@@ -714,10 +713,10 @@ void spawn_randomized_spark_burst(TexturedSparkSphereBody *p, ObjectPosition *un
         return;
 
     case 2:
-        old = p->sprite_source.command.data.texture.u0;
-        p->sprite_source.command.data.texture.u0 = old + 2;
+        old = p->sprite_source.u0;
+        p->sprite_source.u0 = old + 2;
         if ((u8)(old + 2) >= 0xE0) {
-            p->sprite_source.command.data.texture.u0 = old - 0x1E;
+            p->sprite_source.u0 = old - 0x1E;
         }
         if (p->radius.w.i < 31) {
             adv = p->mode;
@@ -732,10 +731,10 @@ void spawn_randomized_spark_burst(TexturedSparkSphereBody *p, ObjectPosition *un
         return;
 
     case 3:
-        old = p->sprite_source.command.data.texture.u0;
-        p->sprite_source.command.data.texture.u0 = old + 2;
+        old = p->sprite_source.u0;
+        p->sprite_source.u0 = old + 2;
         if ((u8)(old + 2) >= 0xE0) {
-            p->sprite_source.command.data.texture.u0 = old - 0x1E;
+            p->sprite_source.u0 = old - 0x1E;
         }
         temp = p->timer + 1;
         p->timer = temp;

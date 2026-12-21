@@ -1186,7 +1186,7 @@ struct Node;
 #include "dungeon/system/random.h"
 
 /* Dungeon item pickup: run the one-off 0x11F9 event, then occasionally take one entry from the floor's item table. */
-s32 select_random_eligible_item_entry(void *actor)
+s32 select_random_eligible_item_entry(ActorRecord *actor)
 {
     s32 result;
     s32 state;
@@ -1196,7 +1196,7 @@ s32 select_random_eligible_item_entry(void *actor)
     u8 kind;
 
     result = 0;
-    if (*((u8 *)actor + 0x13) == 0x20) {
+    if (actor->species == 0x20) {
         if (pickup_event_latch == 0) {
             pickup_event_latch = 1;
             state = GAME_STATE->dungeon_mode_state;
@@ -1219,7 +1219,7 @@ s32 select_random_eligible_item_entry(void *actor)
     if (random_pickup_enabled == 0) {
         return result;
     }
-    if (*((u8 *)actor + 0x49) != 0) {
+    if (actor->carried_item.kind != 0) {
         return result;
     }
     if ((generate_random_value() & 3) != 0) {

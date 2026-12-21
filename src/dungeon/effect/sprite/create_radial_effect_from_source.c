@@ -1067,14 +1067,14 @@ void update_rotating_quad_effect(RadialQuadBody *effect, ObjectPosition *motion_
     s16 ticks_left;
     s32 ticks_test;
 
-    scratch->vertices[0].vx = effect->vertices[0].x - (u16)motion->x.w.i;
-    scratch->vertices[1].vx = effect->vertices[1].x - (u16)motion->x.w.i;
-    scratch->vertices[2].vx = effect->vertices[2].x - (u16)motion->x.w.i;
-    scratch->vertices[3].vx = effect->vertices[3].x - (u16)motion->x.w.i;
-    scratch->vertices[0].vy = effect->vertices[0].y - (u16)motion->y.w.i;
-    scratch->vertices[1].vy = effect->vertices[1].y - (u16)motion->y.w.i;
-    scratch->vertices[2].vy = effect->vertices[2].y - (u16)motion->y.w.i;
-    scratch->vertices[3].vy = effect->vertices[3].y - (u16)motion->y.w.i;
+    scratch->vertices[0].vx = effect->vertices[0].xy.parts.x - (u16)motion->x.w.i;
+    scratch->vertices[1].vx = effect->vertices[1].xy.parts.x - (u16)motion->x.w.i;
+    scratch->vertices[2].vx = effect->vertices[2].xy.parts.x - (u16)motion->x.w.i;
+    scratch->vertices[3].vx = effect->vertices[3].xy.parts.x - (u16)motion->x.w.i;
+    scratch->vertices[0].vy = effect->vertices[0].xy.parts.y - (u16)motion->y.w.i;
+    scratch->vertices[1].vy = effect->vertices[1].xy.parts.y - (u16)motion->y.w.i;
+    scratch->vertices[2].vy = effect->vertices[2].xy.parts.y - (u16)motion->y.w.i;
+    scratch->vertices[3].vy = effect->vertices[3].xy.parts.y - (u16)motion->y.w.i;
     scratch->vertices[0].vz = effect->vertices[0].z - (u16)motion->z.w.i;
     scratch->vertices[1].vz = effect->vertices[1].z - (u16)motion->z.w.i;
 
@@ -1112,14 +1112,14 @@ void update_rotating_quad_effect(RadialQuadBody *effect, ObjectPosition *motion_
     motion->y.v = motion->y.v + motion->velocity_y.v;
     motion->z.v = motion->z.v + motion->velocity_z.v;
 
-    effect->vertices[0].x = scratch->rotated[0].vx + (u16)motion->x.w.i;
-    effect->vertices[1].x = scratch->rotated[1].vx + (u16)motion->x.w.i;
-    effect->vertices[2].x = scratch->rotated[2].vx + (u16)motion->x.w.i;
-    effect->vertices[3].x = scratch->rotated[3].vx + (u16)motion->x.w.i;
-    effect->vertices[0].y = scratch->rotated[0].vy + (u16)motion->y.w.i;
-    effect->vertices[1].y = scratch->rotated[1].vy + (u16)motion->y.w.i;
-    effect->vertices[2].y = scratch->rotated[2].vy + (u16)motion->y.w.i;
-    effect->vertices[3].y = scratch->rotated[3].vy + (u16)motion->y.w.i;
+    effect->vertices[0].xy.parts.x = scratch->rotated[0].vx + (u16)motion->x.w.i;
+    effect->vertices[1].xy.parts.x = scratch->rotated[1].vx + (u16)motion->x.w.i;
+    effect->vertices[2].xy.parts.x = scratch->rotated[2].vx + (u16)motion->x.w.i;
+    effect->vertices[3].xy.parts.x = scratch->rotated[3].vx + (u16)motion->x.w.i;
+    effect->vertices[0].xy.parts.y = scratch->rotated[0].vy + (u16)motion->y.w.i;
+    effect->vertices[1].xy.parts.y = scratch->rotated[1].vy + (u16)motion->y.w.i;
+    effect->vertices[2].xy.parts.y = scratch->rotated[2].vy + (u16)motion->y.w.i;
+    effect->vertices[3].xy.parts.y = scratch->rotated[3].vy + (u16)motion->y.w.i;
     effect->vertices[0].z = scratch->rotated[0].vz + (u16)motion->z.w.i;
 
     effect->vertices[1].z = scratch->rotated[1].vz + (u16)motion->z.w.i;
@@ -1166,10 +1166,10 @@ s32 queue_linked_shaded_quads(RadialQuadBody *quad) {
         packet = scratch->packet_cursor;
         scratch->packet_cursor = packet + 1;
         /* Copy each XY pair as a word and Z as a halfword. */
-        scratch->vertices[0].xy = *(u32 *)&quad->vertices[0];
-        scratch->vertices[1].xy = *(u32 *)&quad->vertices[1];
-        scratch->vertices[2].xy = *(u32 *)&quad->vertices[2];
-        vertex3_xy = *(u32 *)&quad->vertices[3];
+        scratch->vertices[0].xy = quad->vertices[0].xy.word;
+        scratch->vertices[1].xy = quad->vertices[1].xy.word;
+        scratch->vertices[2].xy = quad->vertices[2].xy.word;
+        vertex3_xy = quad->vertices[3].xy.word;
         scratch->vertices[0].z = quad->vertices[0].z;
         scratch->vertices[1].z = quad->vertices[1].z;
         scratch->vertices[2].z = quad->vertices[2].z;
@@ -1263,13 +1263,13 @@ void create_quad_fragment_effects(void) {
 
             quad = NODE_BODY(fragment);
             quad->frames_left = 0x20;
-            *(u32 *)&quad->vertices[0] = *(s32 *)&vertices[quad_index];
+            quad->vertices[0].xy.word = *(s32 *)&vertices[quad_index];
             quad->vertices[0].z = vertices[quad_index].z;
-            *(u32 *)&quad->vertices[1] = *(s32 *)upper_right;
+            quad->vertices[1].xy.word = *(s32 *)upper_right;
             quad->vertices[1].z = upper_right->z;
-            *(u32 *)&quad->vertices[2] = staged_glow_lower_row_vertices[quad_index].xy;
+            quad->vertices[2].xy.word = staged_glow_lower_row_vertices[quad_index].xy;
             quad->vertices[2].z = lower_left->z;
-            *(u32 *)&quad->vertices[3] = staged_glow_lower_row_vertices[row_start + next_column].xy;
+            quad->vertices[3].xy.word = staged_glow_lower_row_vertices[row_start + next_column].xy;
             quad->vertices[3].z = lower_right->z;
 
             /* BYTES: Direct member assignment changes the alternating packed color stores. */

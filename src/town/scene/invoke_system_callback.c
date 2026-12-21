@@ -6,6 +6,6 @@
 
 
 /* Invoke the system object callback with 0x25 and 0x200. */
-void invoke_system_callback_25(void) {
-    town_scene_root->services->callback_238(0x25, 0x200);
+s32 invoke_system_callback_25(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
+    return town_scene_root->services->callback_238(0x25, 0x200);
 }

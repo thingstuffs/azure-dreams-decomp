@@ -28,6 +28,8 @@ void *create_actor_at_tile(s16 spawn_kind, u16 tile_x, u16 tile_y, s16 height);
 void *create_actor_graphics_at_tile(s16 object_kind, u16 tile_x, u16 tile_y, s16 height);
 
 /* create_actor_sprite_at_tile.c */
+struct SpritePartCommand;
+extern struct SpritePartCommand actor_tile_sprite_source;
 void *create_actor_sprite_at_tile(s16 object_kind, u16 tile_x, u16 tile_y, s16 height);
 
 /* create_actor_with_tile_flags.c */

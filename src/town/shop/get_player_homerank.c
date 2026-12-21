@@ -7,15 +7,15 @@
 
 /* get_player_homerank: Return the index of the player home value or the first zero in the four-byte table. */
 s32 get_player_homerank(void) {
-    FourBytes home_values;
+    TownLookupList home_values;
     s32 home_rank;
     s32 home_value;
 
     home_values = player_home_rank_building_ids;
     home_value = GAME_STATE->building_slots[11][0];
     home_rank = 0;
-    while (home_values.bytes[home_rank] != 0) {
-        if (home_values.bytes[home_rank] == home_value) {
+    while (home_values.ids[home_rank] != 0) {
+        if (home_values.ids[home_rank] == home_value) {
             break;
         }
         home_rank++;

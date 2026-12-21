@@ -171,7 +171,7 @@ extern u8 golem_frame_set_4[ 8 ];
 #include "dungeon/monster/troll_frames.h"
 
 
-extern u8 uboat_aura_sprite_data[ ];
+extern SpritePartCommand uboat_aura_sprite_data[];
 
 extern u8 griffon_frame_set_9[ ];
 extern u8 griffon_slot_c_action_callback;
@@ -205,7 +205,7 @@ extern u8 player_move_frames[ ];
 extern SpriteSourceEntry random_variant_sprite_entries[];
 /* Sprite source address in the effect bank's data at 0x80025DF8; element layout
  * and allocation extent are unknown. */
-extern u8 tinted_sprite_entries[];
+extern SpritePartCommand tinted_sprite_entries[];
 
 /* Dungeon data with no C definition (decision 74), formerly one-symbol headers. */
 /* Direction-indexed signed x/y steps at 0x800E2468. */
@@ -366,7 +366,7 @@ extern u8 paired_move_fall_rise_direction_frames[];
 extern u8 paired_move_idle_direction_frames[];
 extern u8 paired_move_start_direction_frames[];
 extern u8 tyrant_slot_f_action_callback;
-extern u8 viewport_transition_sprite_source[];
+extern SpritePartCommand viewport_transition_sprite_source[];
 extern u8 zu_object_callback[];
 extern u8 zu_roar_direction_frames[];
 extern u8 zu_timed_effect_return_direction_frames[];

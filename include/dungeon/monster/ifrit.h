@@ -49,7 +49,8 @@ extern u8 ifrit_defeat_direction_frames[];
 extern u8 ifrit_item_use_direction_frames[];
 void D_80170A58(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
 extern u8 D_801741A4[];
-extern u8 ifrit_action_resume_address[];
+void ifrit_action_resume_address(ActorRecord *body, ObjectPosition *position,
+                                 SpriteFrameState *sprite, ActorRecord *actor);
 extern u8 ifrit_object_callback[];
 extern u8 ifrit_object_callback_3[];
 extern u8 ifrit_object_callback_4[];

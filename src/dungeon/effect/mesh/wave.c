@@ -486,7 +486,7 @@ s32 draw_linked_brightness_points(PointRecord *start_node, ObjectPosition *start
             s32 color_or_tpage;
             PointPacket *mode_packet;
 
-            *(u32 *)&packet->r = node->color;
+            *(u32 *)&packet->r = node->color; /* BYTES: Channel stores change brightness scaling (B20-30a). */
             color_or_tpage = packet->r * node->brightness;
             if (color_or_tpage < 0) {
                 color_or_tpage += 0xFF;

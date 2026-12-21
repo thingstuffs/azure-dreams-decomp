@@ -975,7 +975,7 @@ void update_staged_particle_effect(StagedParticleSpell *work, s32 position_arg, 
         dungeon_count--;
         *pending_effect_count = dungeon_count;
         object_kind = work->spell.spell_id;
-        *(u8 *)&effect_actor->unk_A8 = object_kind;
+        effect_actor->tail.player.attack_spell_id = object_kind;
         actor = *(ActorRecord **)(active_page + 0x14A8);
         direction_index = (actor->facing >> 9) & 7;
         work->spell.phase++;

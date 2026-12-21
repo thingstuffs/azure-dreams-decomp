@@ -72,7 +72,7 @@ void update_movement_and_directional_animation(ActorRecord *state, ObjectPositio
         }
         break;
     case 3:
-        if (state->unk_B0.parts.phase == 0) {
+        if (state->tail.scratch.ghosh.phase == 0) {
             current_anims = actor->frameTable;
             anims = ghosh_frame_set_3;
             if (current_anims != anims) {

@@ -205,9 +205,9 @@ fall:
                     motion->acceleration_y = 0;
                 } else {
                     motion->spawner_tile_x +=
-                        *(u8 *)&((SignedPair16 *)((u8 *)step_table + (motion->direction << 2)))->x;
+                        (u8)((SignedPair16 *)((u8 *)step_table + (motion->direction << 2)))->x;
                     motion->spawner_tile_y +=
-                        *(u8 *)&((SignedPair16 *)((u8 *)step_table + (motion->direction << 2)))->y;
+                        (u8)((SignedPair16 *)((u8 *)step_table + (motion->direction << 2)))->y;
                 }
                 sprite->depth_bias = 0;
             }

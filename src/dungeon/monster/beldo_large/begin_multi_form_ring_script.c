@@ -43,10 +43,10 @@ void begin_multi_form_ring_script(void) {
     encounter_script_cursor = multi_form_action_scripts[0];
     active_data->script_index = 0;
     do {
-        familiar = (&dungeon_actor_ring_anchor->unk_AC.address)[slot_index];
+        familiar = dungeon_actor_ring_anchor->tail.player.familiars[slot_index];
         if (familiar != 0) {
             unlink_entity_node(familiar);
-            object_header = NODE_HEADER((&dungeon_actor_ring_anchor->unk_AC.address)[slot_index]);
+            object_header = NODE_HEADER(dungeon_actor_ring_anchor->tail.player.familiars[slot_index]);
             *(u32 *)&object_header->update_callback |= 0x80000000;
         }
         slot_index += 1;

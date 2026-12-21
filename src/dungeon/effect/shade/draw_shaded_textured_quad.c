@@ -68,18 +68,18 @@ s32 draw_shaded_textured_quad(MotionCopyQuadBody *sprite, ObjectPosition *positi
     poly->u3 = 0; poly->v3 = texture_v + 0x3F;
     ot_index = RotAverage4(
         &scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3],
-        (s32 *)&scratch->screen[0], (s32 *)&scratch->screen[1],
-        (s32 *)&scratch->screen[2], (s32 *)&scratch->screen[3],
+        &scratch->screen[0].word, &scratch->screen[1].word,
+        &scratch->screen[2].word, &scratch->screen[3].word,
         &scratch->depth_cue, &scratch->gte_flag);
     scratch->ot_index = ot_index;
-    poly->x0 = scratch->screen[0].x;
-    poly->y0 = scratch->screen[0].y;
-    poly->x1 = scratch->screen[1].x;
-    poly->y1 = scratch->screen[1].y;
-    poly->x2 = scratch->screen[2].x;
-    poly->y2 = scratch->screen[2].y;
-    poly->x3 = scratch->screen[3].x;
-    poly->y3 = scratch->screen[3].y;
+    poly->x0 = scratch->screen[0].parts.x;
+    poly->y0 = scratch->screen[0].parts.y;
+    poly->x1 = scratch->screen[1].parts.x;
+    poly->y1 = scratch->screen[1].parts.y;
+    poly->x2 = scratch->screen[2].parts.x;
+    poly->y2 = scratch->screen[2].parts.y;
+    poly->x3 = scratch->screen[3].parts.x;
+    poly->y3 = scratch->screen[3].parts.y;
     if (scratch->ot_index < 0x1E0U) {
         DR_MODE *draw_mode;
         DR_MODE *draw_mode_2;

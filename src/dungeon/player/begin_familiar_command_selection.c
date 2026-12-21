@@ -23,7 +23,7 @@ s32 begin_familiar_command_selection(PlayerRecord *player, ObjectPosition *conte
 
     slot_offset = (s32)(target_index << 0x10) >> 0xE;
     /* BYTES: Keep the indexed byte step from the first familiar slot. */
-    slot = (void **)((u8 *)&player->actor.unk_AC.address + slot_offset);
+    slot = (void **)((u8 *)&player->actor.tail.player.familiars[0] + slot_offset);
     actor_heading = &player->actor;
     target = *slot;
     saved_mode = action_mode;

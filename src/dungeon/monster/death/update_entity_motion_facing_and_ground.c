@@ -122,11 +122,11 @@ void update_entity_motion_facing_and_ground(ActorRecord *entity, ObjectPosition 
 
                 if (direction_frames == death_slot_d_direction_frames) {
                     if (sprite->frame_index == 3 && (sprite_flags & 0x1000)) {
-                        entity->unk_AC.value = 0x60000;
-                        entity->unk_B0.value = (s32)0xFFFF3000;
+                        entity->tail.scratch.death.velocity = 0x60000;
+                        entity->tail.scratch.death.acceleration = -0xD000;
                     }
-                    entity->unk_A4.value += entity->unk_AC.value;
-                    entity->unk_AC.value += entity->unk_B0.value;
+                    entity->unk_A4.value += entity->tail.scratch.death.velocity;
+                    entity->tail.scratch.death.velocity += entity->tail.scratch.death.acceleration;
                     if (entity->unk_A4.value <= 0) {
                         entity->unk_A4.value = 0;
                     }
@@ -158,7 +158,7 @@ void update_entity_motion_facing_and_ground(ActorRecord *entity, ObjectPosition 
             }
         } else {
             state_check_2 = entity->unk_A4.value;
-            *(s16 *)&entity->unk_B8 = 0;
+            entity->tail.scratch.death.unk_B8 = 0;
             entity->unk_A4.value = 0;
             entity->height_offset.value += state_check_2;
             if (!(entity->action_state_flags & 8)) {
@@ -187,7 +187,7 @@ void update_entity_motion_facing_and_ground(ActorRecord *entity, ObjectPosition 
             s32 landing_step;
 
             landing_step = entity->unk_A4.value;
-            *(s16 *)&entity->unk_B8 = 0;
+            entity->tail.scratch.death.unk_B8 = 0;
             entity->unk_A4.value = 0;
             entity->height_offset.value -= landing_step;
             if (!(entity->action_state_flags & 8)) {
@@ -207,7 +207,7 @@ void update_entity_motion_facing_and_ground(ActorRecord *entity, ObjectPosition 
                 u8 *direction_frames = sprite->frameTable;
 
                 if (direction_frames == death_slot_d_direction_frames) {
-                    entity->unk_AC.value = 0;
+                    entity->tail.scratch.death.velocity = 0;
                     entity->unk_A4.value = 0;
                 } else if (direction_frames == death_slot_d_hurt_direction_frames || direction_frames == death_slot_d_defeat_direction_frames) {
                     entity->unk_A4.value -= 0x40000;

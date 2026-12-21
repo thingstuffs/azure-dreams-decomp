@@ -53,7 +53,7 @@ s32 check_familiar_deployment_placement(void *actor_arg, void *unused, struct Sp
             return 1;
         }
     }
-    selected_slot = ((ActorRecord *)(((actor_base->unk_8A * 4) + actor_arg)))->unk_AC.address;
+    selected_slot = ((ActorRecord *)(((actor_base->unk_8A * 4) + actor_arg)))->tail.scratch.common.unk_AC.address;
     if ((selected_slot != NULL) && !(selected_slot->flags1C & 0x20000)) {
         return 2;
     }

@@ -69,8 +69,8 @@ void update_action_and_check_forward_tile(ActorRecord *actor, ObjectPosition *mo
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
         actor->action_timer = 0xE;
-        actor->unk_AC.parts.mode = 0;
-        actor->unk_AC.parts.action_marker = 0;
+        actor->tail.scratch.glacier.mode = 0;
+        actor->tail.scratch.glacier.action_marker = 0;
         actor->action_phase++;
         play_sound_if_enabled(0x80A);
         return;
@@ -150,7 +150,7 @@ void update_action_and_check_forward_tile(ActorRecord *actor, ObjectPosition *mo
 
         if (!(actor->action_timer != 0x0A && !(animation->flags & 0x8000))) {
             directions = glacier_direction_offsets;
-            actor->unk_AC.parts.action_marker = 0;
+            actor->tail.scratch.glacier.action_marker = 0;
             x = motion->x.w.i +
                 (directions[(((u16)entity->facing) >> 9) & 7].x << 6);
             y = motion->y.w.i +
@@ -160,37 +160,37 @@ void update_action_and_check_forward_tile(ActorRecord *actor, ObjectPosition *mo
 
             if ((s16)check_left_tile_and_center_height(target_x, target_y,
                                    motion->z.w.i) != 0) {
-                actor->unk_AC.parts.action_marker = 1;
+                actor->tail.scratch.glacier.action_marker = 1;
             }
-            if (actor->unk_AC.parts.action_marker == 0) {
+            if (actor->tail.scratch.glacier.action_marker == 0) {
                 get_offset_map_cell_value_and_flags(animation->tile_x,
                               animation->tile_y,
                               (entity->facing >> 9) & 7,
                               &collision_flags);
                 if (collision_flags & 0x8400) {
-                    actor->unk_AC.parts.action_marker = 1;
+                    actor->tail.scratch.glacier.action_marker = 1;
                 }
             }
-            if (actor->unk_AC.parts.action_marker == 0) {
+            if (actor->tail.scratch.glacier.action_marker == 0) {
                 if (find_species_actor_on_tile(entity,
                         animation->tile_x +
                             directions[(((u16)entity->facing) >> 9) & 7].x,
                         animation->tile_y +
                             directions[(((u16)entity->facing) >> 9) & 7].y,
                         motion->z.w.i) != 0) {
-                    actor->unk_AC.parts.action_marker = 1;
+                    actor->tail.scratch.glacier.action_marker = 1;
                 }
             }
-            if (actor->unk_AC.parts.action_marker == 0) {
+            if (actor->tail.scratch.glacier.action_marker == 0) {
                 floor_height = sample_terrain_surface_height(target_x, target_y,
                                      motion->z.w.i - 0x20);
                 if (floor_height >= 0x200 ||
                     floor_height > motion->z.w.i + 0x20 ||
                     floor_height < motion->z.w.i - 0x20) {
-                    actor->unk_AC.parts.action_marker = 1;
+                    actor->tail.scratch.glacier.action_marker = 1;
                 }
             }
-            if (actor->unk_AC.parts.action_marker == 0) {
+            if (actor->tail.scratch.glacier.action_marker == 0) {
                 create_facing_offset_object(actor, motion, animation);
             }
         }
@@ -214,7 +214,7 @@ void update_action_and_check_forward_tile(ActorRecord *actor, ObjectPosition *mo
                 0);
         }
         actor->action_timer = 0;
-        if (actor->unk_AC.parts.action_marker == 0) {
+        if (actor->tail.scratch.glacier.action_marker == 0) {
             actor->action_phase++;
             return;
         }
@@ -299,7 +299,7 @@ void update_action_and_check_forward_tile(ActorRecord *actor, ObjectPosition *mo
         return;
 
     case 8:
-        if ((s8)actor->unk_AC.parts.mode != 0x4D) {
+        if ((s8)actor->tail.scratch.glacier.mode != 0x4D) {
             return;
         }
         actor->action_timer = 0;

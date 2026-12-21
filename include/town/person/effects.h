@@ -3,9 +3,9 @@
 
 #include "common.h"
 
-void spawn_person_radial_effects(void *source);
-
 struct ObjectPosition;
+void spawn_person_radial_effects(struct ObjectPosition *origin);
+
 struct SpriteFrameState;
 struct TownObjectRecord;
 void D_800CC524(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);

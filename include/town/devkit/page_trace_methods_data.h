@@ -2,6 +2,7 @@
 #define TOWN_DEVKIT_PAGE_TRACE_METHODS_DATA_H
 
 #include "common.h"
+#include "shared/town_lookup_data.h"
 
 /* Callback table in the KSEG1-linked town devkit image. */
 typedef struct {
@@ -28,11 +29,7 @@ typedef struct {
     u8 pad04[8];
 } IntGlobal;
 
-typedef struct {
-    u8 v[4];
-} ValueList;
-
 extern IntGlobal devkit_copied_overlay_work_kind;
-extern ValueList devkit_kseg1_callback_lookup_bytes[4];
+extern TownLookupList devkit_kseg1_callback_lookup_bytes[4];
 
 #endif

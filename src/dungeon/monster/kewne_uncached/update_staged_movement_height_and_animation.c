@@ -118,16 +118,16 @@ void update_staged_movement_height_and_animation(ActorRecord *motion, ObjectPosi
 
         velocity->velocity_y.v =
             -direction_y[(actor->facing >> 9) & 7] << 20;
-        (*(s32 *)&motion->unk_A8) = velocity->velocity_x.v / 6;
-        motion->unk_AC.value = velocity->velocity_y.v / 6;
+        motion->tail.scratch.kewne_uncached.velocity_step_x = velocity->velocity_x.v / 6;
+        motion->tail.scratch.kewne_uncached.velocity_step_y = velocity->velocity_y.v / 6;
         motion->action_timer = 0;
         motion->action_phase++;
         return;
     }
 
     case 4:
-        velocity->velocity_x.v -= (*(s32 *)&motion->unk_A8);
-        velocity->velocity_y.v -= motion->unk_AC.value;
+        velocity->velocity_x.v -= motion->tail.scratch.kewne_uncached.velocity_step_x;
+        velocity->velocity_y.v -= motion->tail.scratch.kewne_uncached.velocity_step_y;
         motion->unk_A0.value =
             rsin((motion->action_timer) * 146) * 160 + 0x100000;
 

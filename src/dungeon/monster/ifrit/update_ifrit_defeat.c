@@ -56,7 +56,7 @@ void update_ifrit_defeat(ActorRecord *body, ObjectPosition *position, SpriteFram
         body->action_phase == 1) {
         particles_left = 3;
         particle_callback = tick_object_motion_and_expire;
-        body->unk_A8 += 0x12;
+        body->tail.scratch.ifrit.scatter_radius += 0x12;
         do {
             spawned_object = allocate_list_node(0x112, &scene_object_list_anchor.next);
             if (spawned_object != 0) {
@@ -80,7 +80,7 @@ void update_ifrit_defeat(ActorRecord *body, ObjectPosition *position, SpriteFram
 
                 random_offset = rand();
 
-                random_offset %= body->unk_A8 + 0x60;
+                random_offset %= body->tail.scratch.ifrit.scatter_radius + 0x60;
                 particle_render = 0x00040404;
                 particle_color = 0x00500000;
                 source_z = position->z.w.i;
@@ -127,7 +127,7 @@ void update_ifrit_defeat(ActorRecord *body, ObjectPosition *position, SpriteFram
         if (!(sprite->flags & 0xE000)) {
             break;
         }
-        body->unk_A8 = 0;
+        body->tail.scratch.ifrit.scatter_radius = 0;
 
         center_object = body;
         rect_ptr = &rect;

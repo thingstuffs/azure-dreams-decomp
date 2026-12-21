@@ -2,6 +2,7 @@
 #ifndef DUNGEON_ENGINE_SCREEN_EFFECTS_H
 #define DUNGEON_ENGINE_SCREEN_EFFECTS_H
 #include "common.h"
+#include "sdk/libgte_matrix.h"
 #include "shared/game_work.h"
 #include "shared/gpu_packets.h"
 #include "shared/animation_views.h"
@@ -45,7 +46,29 @@ typedef struct ShadedModelQuad {
     s8 end;
 } ShadedModelQuad;
 
-struct SVECTOR;
+/* SetPolyGT4 and the packet cursor use 52 bytes per projected face.
+ * NormalColorCol writes one color at each corner and RotAverage4 writes
+ * the packed XY words also consumed by the winding test. */
+typedef struct ShadedModelPacket {
+    u32 tag;
+    CVECTOR color0;
+    s32 xy0;
+    u8 u0, v0;
+    u16 clut;
+    CVECTOR color1;
+    s32 xy1;
+    u8 u1, v1;
+    u16 tpage;
+    CVECTOR color2;
+    s32 xy2;
+    u16 uv2;
+    u8 pad_26[2];
+    CVECTOR color3;
+    s32 xy3;
+    u16 uv3;
+    u8 pad_32[2];
+} ShadedModelPacket;
+
 /* The first three words of a model source select its face, position and normal arrays. */
 typedef struct ShadedModel {
     ShadedModelQuad *quads;

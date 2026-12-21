@@ -1,9 +1,7 @@
 #include "common.h"
 #include "dungeon/actor.h"
+#include "dungeon/actor/callback.h"
 #include "dungeon/actor/motion.h"
-
-
-extern u8 actor_default_action_address;
 
 /* Select actor_default_action_address after the countdown completes and the actor check succeeds. */
 void install_actor_action_handler(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {

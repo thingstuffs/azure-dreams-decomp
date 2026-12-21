@@ -60,7 +60,7 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         body->unk_A0.value = 0;
         body->height_offset.parts.high -= 8;
         body->action_phase++;
-        body->unk_B4.halves.high =
+        body->tail.scratch.baloon.height =
             position->z.w.i + body->height_offset.parts.high;
         return;
 
@@ -101,7 +101,7 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         body->action_timer = 0;
         body->action_phase++;
         position->velocity_z.v = 0;
-        body->unk_AC.value = 0;
+        body->tail.scratch.baloon.motion.value = 0;
         do {
             burst_x = (s16)(random_below_limit(0x2C) - 0x16);
             random_y = random_below_limit(0x2C) - 0x16;
@@ -115,17 +115,17 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         switch (body->action_timer) {
         case 0:
             position->velocity_z.v = -0x140000;
-            body->unk_AC.value = 0x30000;
+            body->tail.scratch.baloon.motion.value = 0x30000;
             break;
         case 6:
             position->velocity_z.v = -0x180000;
-            body->unk_AC.value = -0x10000;
+            body->tail.scratch.baloon.motion.value = -0x10000;
             break;
         case 12:
-            body->unk_AC.value = -0x20000;
+            body->tail.scratch.baloon.motion.value = -0x20000;
             break;
         }
-        position->velocity_z.v += body->unk_AC.value;
+        position->velocity_z.v += body->tail.scratch.baloon.motion.value;
 
         if (body->action_timer < 2) {
             particle_index = 0;
@@ -155,7 +155,7 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         return;
 
     case 6:
-        position->z.w.i = body->unk_B4.halves.high;
+        position->z.w.i = body->tail.scratch.baloon.height;
 
         body->action_timer = 0;
         body->action_phase++;

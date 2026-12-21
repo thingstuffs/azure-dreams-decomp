@@ -553,9 +553,9 @@ void generate_random_dungeon_item_drops(void)
     } else {
         budget -= (u16)random_dungeon_range_16(0, (budget / 2) & 0xFFFF);
     }
-
     if (budget >= 0) {
         entry_base = dungeon_ground_items;
+        /* BYTES: Using the position array changes drop placement (B20-228a). */
         cell_page = (DungeonActorPage *)0x800E0000;
         do {
         cell_index = (s16)find_first_empty_floor_item_slot();

@@ -11,7 +11,8 @@
 #include "dungeon/actor/status.h"
 #include "engine/node/registration.h"
 
-extern u8 nyuel_slot_a_action_callback[];
+void nyuel_slot_a_action_callback(ActorRecord *body, ObjectPosition *position,
+                                  SpriteFrameState *sprite, ActorRecord *actor);
 extern u8 nyuel_frame_set_5[];
 extern u8 nyuel_slot_a_sleep_direction_frames[];
 void D_8014CA98(ActorRecord *, ObjectPosition *, SpriteFrameState *);

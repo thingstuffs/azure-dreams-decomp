@@ -158,7 +158,7 @@ typedef struct EntityRec {
  * +0x00..+0x14 are the level stats, the three ability slots and the template flag word that init_monster_from_stats
  * seeds from the species' MonsterInitialStats (same layout to +0x13), NOT world coordinates (those live in the
  * separate ObjectPosition); +0x24/+0x25 are MP (decision 73), NOT tile coordinates (those are the sprite's).
- * Members without behaviour evidence stay unk_.  Callback variants at +0x8A/+0xA4/+0xA8/+0xAC stay unk_ (O08). */
+ * Members without behaviour evidence stay unk_.  The last five words depend on the actor and action. */
 struct ActorRecord;
 struct SpriteFrameState;
 
@@ -210,14 +210,7 @@ typedef struct ActorRecord {
     /* 0x046 */ unsigned short action_flags; /* action selection flags; bit 0x8000 is cleared after pending actor updates */
     /* 0x048 */ DungeonItemEntry carried_item; /* the item this actor carries and drops: defeat passes the whole entry to item spawning, the town shop row and the fusion copy use the same four bytes; kind zero means no item, and bit 0x20 of the last byte prevents the defeat drop (fusion preserves entries carrying it); whole-entry copies stay word views */
     /* 0x04C */ DungeonItemEntry *weapon; /* player: equipped sword/wand record pointer; actor snapshots serialize it as an index in the 20-slot item table */
-    /* 0x050 */ union {
-        struct {
-            unsigned short low; /* actor snapshots serialize it as one item-table index */
-            unsigned short high; /* high half of the equipment pointer in item/snapshot users */
-        } halves;
-        void *address; /* player: shield record address spanning +0x50..+0x53 */
-        struct DungeonItemEntry *item; /* the same record, typed */
-    } shield; /* the equipped shield: one word, read as two halfwords or as the player's shield record pointer */
+    /* 0x050 */ struct DungeonItemEntry *shield; /* player: the equipped shield record, or null; actor snapshots serialize it as an index in the 20-slot item table */
     /* 0x054 */ int status_flags; /* derived-effect mask; bits 1..4 double HP/MP/attack/defense baselines, capped at 255 by apply_entity_effects */
     /* 0x058 */ struct ObjectNodeHeader *previous_actor_header; /* previous live actor list entry: its ObjectNodeHeader (check_entity_relation and insert_node_before_primary_actor store node headers; readers take NODE_BODY) */
     /* 0x05C */ struct ObjectNodeHeader *next_actor_header; /* next live actor list entry: its ObjectNodeHeader (check_entity_relation and insert_node_before_primary_actor store node headers; readers take NODE_BODY) */
@@ -284,59 +277,280 @@ typedef struct ActorRecord {
         void *address; /* kraken links its child ObjectNodeHeader through this scratch slot */
         struct ObjectNodeHeader *child_nodes[1]; /* the child node a spawner allocates and keeps here, indexed by its loop below unk_9E, which kid, univern and kraken set to 1. Flame keeps three from this word on, over unk_A8 and unk_AC; those are not read through this member */
     } unk_A4; /* callback scratch with word/halfword/byte views */
-    /* 0x0A8 */ short unk_A8; /* action scratch: a halfword (saved species, tile coordinate, move or fade ticks) in the 65 units
-                               * that use it, kept short by opposite-sign compile trial; some action handlers use +0xA8..+0xAB as
-                               * one word instead (ashra's jump keeps a vertical accumulator there, the snowman transition its
-                               * tint-restore effect node, death's handlers a saved +0xA4 scratch word) through a word view */
-    /* 0x0AA */ short unk_AA;
-    /* UNION: advance_damage_effect_and_particles passes the whole word of its effect actor (value) to the
-     * particle spawner and then steps three colour bytes of the same word one by one (parts.mode,
-     * parts.action_marker, parts.effect_state); update_actor_callbacks_movement_and_terrain accumulates into
-     * the whole word of its body and reads the high half (halves.high). The address member is the whole word
-     * as a pointer (the first familiar slot of the player); no overlapping use of it on one body is cited. */
-    /* 0x0AC */ union {
-        void *address;
-        int value;
-        ActorScratchHalves halves;
+    /* UNION: initialize_dungeon_actor sets both player anchors to the embedded actor.
+     * Of 182 reviewed spell and familiar accesses, 103 have trace rows, all on the player
+     * body. The other 79 follow player pointers in source. Pooled actors use these
+     * five words as action scratch. */
+    /* 0x0A8 */ union {
         struct {
-            unsigned char mode; /* Handler scratch: damage fade red or killer action luck. */
-            signed char action_marker; /* Handler scratch: action marker or damage fade green. */
-            unsigned char effect_state; /* Handler scratch: creature effect state or damage fade blue. */
-            unsigned char motion_flag; /* Handler scratch: Beldo movement flag; the Golem height arc keeps its own flag here. */
-        } parts;
-    } unk_AC; /* familiar slot 0 or callback scratch */
-    /* UNION: update_actor_movement_history writes the movement step and phase on its ActorRecord.
-     * The installed U-Boat aura reads those same owner bytes. Familiar selection uses the whole slot. */
-    /* 0x0B0 */ union {
-        void *address;
-        int value;
-        ActorScratchHalves halves; /* plain signed halves: two reads of the low half are unsigned and carry a cast */
-        struct {
-            unsigned char state; /* Handler scratch: U-Boat movement state or Ghosh child-effect progress; the large Beldo control and recovery handlers and the Shade facing update also use it. */
-            unsigned char step; /* Handler scratch: U-Boat movement step or Beldo callback progress; Ghosh and Shade handlers also use it. */
-            unsigned char substep; /* Handler scratch: U-Boat movement substep; Ghosh and Shade handlers also use it. */
-            unsigned char phase; /* Handler scratch: U-Boat movement phase; Ghosh and Shade handlers also use it. */
-        } parts;
-    } unk_B0; /* familiar slot 1 or callback scratch */
-    /* UNION: update_flame_motion_and_facing accumulates the bob offset in the whole word of its actor
-     * (value) and subtracts the integer half of the same word (halves.high) from the drawn height; reading
-     * that half as a shift of the word changes the compiled unit. The parts bytes are views other handlers
-     * keep in the same word (a mode byte and an aura flag in the U-Boat handlers, a counter byte in the
-     * Ghosh handlers); no overlapping use of parts with value or halves on one body is cited. */
-    /* 0x0B4 */ union {
-        int value;
-        ActorScratchHalves halves; /* plain signed halves: a choice, no use found that tells the sign */
-        struct {
-            unsigned char mode; /* Handler scratch: U-Boat exclusive-action mode or Ghosh action counter. */
-            unsigned char aura_active; /* Handler scratch: U-Boat aura flag. */
-            signed char unk_B6; /* Handler scratch: the scripted Ghosh creator sets it and descent clears it. */
-            unsigned char pad_B7; /* Handler scratch: the last byte of the shared word. */
-        } parts;
-    } unk_B4; /* callback scratch */
-    /* 0x0B8 */ unsigned char unk_B8; /* action scratch: kewne's update keeps a 0..3 state byte here (lbu/sb) and a flag byte at +0xB9; the flame, death and u_boat action handlers use +0xB8 (u_boat also +0xBA) as one halfword through a recorded width view */
-    /* 0x0B9 */ unsigned char unk_B9;
-    /* 0x0BA */ unsigned char unk_BA;
-    /* 0x0BB */ unsigned char unk_BB;
+            /* 0x0A8 */ unsigned char attack_spell_id; /* Set by spell effects and cleared after the attack. */
+            /* 0x0A9 */ unsigned char attack_spell_variant; /* Scales the chance of blindness. */
+            /* 0x0AA */ unsigned char pad_AA[2];
+            /* Deployment fills slots 0 and 1. The detach scan checks all four slots,
+             * and handle_player_input selects a slot with a two-bit index. */
+            /* 0x0AC */ struct ActorRecord *familiars[4];
+        } player;
+        /* UNION: The action handler selects the scratch layout. The movement and attack
+         * handlers of a given monster share its body. For example, enter_actor_aura_mode
+         * stores the effect node and clears the steps that update_actor_movement_history
+         * reads. Its effect also follows the owner back to those same steps. */
+        union {
+            struct {
+                /* 0x0A8 */ short unk_A8;
+                /* 0x0AA */ short unk_AA;
+                /* UNION: advance_damage_effect_and_particles sends the color word to the spawner
+                 * and updates its three components on the same actor. The movement handler
+                 * update_actor_callbacks_movement_and_terrain adds to the word and reads its
+                 * high half. Other handlers use this slot for a borrowed pointer. */
+                /* 0x0AC */ union ActorScratchAC {
+                    void *address;
+                    int value;
+                    ActorScratchHalves halves;
+                    struct {
+                        unsigned char mode; /* Red in the damage fade. */
+                        signed char action_marker; /* Handler scratch: action marker or damage fade green. */
+                        unsigned char effect_state; /* Handler scratch: creature effect state or damage fade blue. */
+                        unsigned char motion_flag; /* Handler scratch: Beldo movement flag; the Golem height arc keeps its own flag here. */
+                    } parts;
+                } unk_AC; /* callback scratch */
+                /* 0x0B0 */ void *unk_B0;
+                /* UNION: update_flame_motion_and_facing adds to the whole bob offset and
+                 * subtracts its signed integer half from the drawn height on the same actor.
+                 * Ghosh uses the bytes for script progress. */
+                /* 0x0B4 */ union ActorScratchB4 {
+                    int value;
+                    ActorScratchHalves halves; /* plain signed halves: a choice, no use found that tells the sign */
+                    struct {
+                        unsigned char mode; /* Ghosh action counter. */
+                        unsigned char aura_active; /* Aura flag in shared action checks. */
+                        signed char unk_B6; /* Handler scratch: the scripted Ghosh creator sets it and descent clears it. */
+                        unsigned char pad_B7; /* Handler scratch: the last byte of the shared word. */
+                    } parts;
+                } unk_B4; /* callback scratch */
+                /* 0x0B8 */ unsigned char unk_B8;
+                /* 0x0B9 */ unsigned char unk_B9;
+                /* 0x0BA */ unsigned char unk_BA;
+                /* 0x0BB */ unsigned char unk_BB;
+            } common;
+            struct {
+                /* 0x0A8 */ int jump_height; /* accumulated vertical motion, 16.16 */
+            } ashra;
+            struct {
+                /* 0x0A8 */ unsigned char recalled_slot_plus_one; /* zero until recall */
+                /* 0x0A9 */ unsigned char slot;
+            } pulunpa;
+            struct {
+                /* 0x0A8 */ struct ObjectNodeHeader *tint_effect;
+                /* 0x0AC */ short unk_AC;
+            } snowman;
+            struct {
+                /* 0x0A8 */ int velocity_step_x;
+                /* 0x0AC */ int velocity_step_y;
+                /* 0x0B0 */ short saved_facing;
+                /* 0x0B2 */ short charge_ticks;
+            } kewne;
+            struct {
+                /* 0x0A8 */ int velocity_step_x;
+                /* 0x0AC */ int velocity_step_y;
+                /* 0x0B0 */ int event_flags;
+                /* 0x0B4 */ short unk_B4;
+                /* 0x0B6 */ short unk_B6;
+                /* 0x0B8 */ unsigned char event_state;
+                /* 0x0B9 */ unsigned char event_started;
+            } kewne_uncached;
+            struct {
+                /* 0x0A8 */ int saved_motion;
+                /* 0x0AC */ int velocity;
+                /* 0x0B0 */ int acceleration;
+                /* 0x0B4 */ int unk_B4;
+                /* 0x0B8 */ short unk_B8;
+            } death;
+            struct {
+                unsigned char pad_A8[12];
+                /* 0x0B4 */ union ActorScratchB4 bob_offset;
+                /* 0x0B8 */ unsigned short bob_frame;
+                /* 0x0BA */ short unk_BA;
+            } flame;
+            struct {
+                unsigned char pad_A8[4];
+                /* 0x0AC */ short correction_count;
+                /* 0x0AE */ short timer;
+                /* 0x0B0 */ short base_clut;
+                /* 0x0B2 */ short offset; /* spell height or target distance in tiles */
+                /* 0x0B4 */ int saved_color;
+                /* 0x0B8 */ unsigned short saved_clut;
+                /* 0x0BA */ unsigned short saved_tpage;
+            } cyclone;
+            struct {
+                unsigned char pad_A8[4];
+                /* 0x0AC */ ActorActionHandler saved_handler;
+                /* 0x0B0 */ short move_ticks;
+                /* 0x0B2 */ short bob_phase;
+            } garuda;
+            struct {
+                /* 0x0A8 */ short origin_x;
+                /* 0x0AA */ short origin_y;
+                /* 0x0AC */ short sum_x;
+                /* 0x0AE */ short sum_y;
+                /* 0x0B0 */ short sum_z;
+            } viper;
+            struct {
+                /* 0x0A8 */ short ticks;
+                /* 0x0AA */ short unk_AA;
+                /* 0x0AC */ struct ObjectNodeHeader *effect;
+                /* 0x0B0 */ unsigned char state;
+                /* 0x0B1 */ unsigned char step;
+                /* 0x0B2 */ unsigned char substep;
+                /* 0x0B3 */ unsigned char phase;
+                /* 0x0B4 */ unsigned char mode;
+                /* 0x0B5 */ unsigned char aura_active;
+                /* 0x0B6 */ short saved_x;
+                /* 0x0B8 */ unsigned short saved_y;
+                /* 0x0BA */ unsigned short saved_ground_height;
+            } u_boat;
+            struct {
+                unsigned char pad_A8[4];
+                /* 0x0AC */ struct ObjectNodeHeader *effect;
+                /* 0x0B0 */ short angle_step;
+            } unicorn;
+            struct {
+                /* 0x0A8 */ short bob_frame;
+                /* 0x0AA */ short unk_AA;
+                /* 0x0AC */ struct ObjectNodeHeader *effect;
+                /* 0x0B0 */ short unk_B0;
+            } kid;
+            struct {
+                /* 0x0A8 */ short move_ticks;
+                /* 0x0AA */ short animation_timer;
+                /* 0x0AC */ struct ObjectNodeHeader *effect;
+                /* 0x0B0 */ short unk_B0;
+            } griffon;
+            struct {
+                /* 0x0A8 */ short tile_x;
+                /* 0x0AA */ short tile_y;
+                /* 0x0AC */ union ActorScratchAC action;
+                /* 0x0B0 */ struct ObjectNodeHeader *child;
+            } golem;
+            struct {
+                /* 0x0A8 */ short unk_A8;
+                /* 0x0AA */ signed char shake_step;
+                /* 0x0AB */ unsigned char unk_AB;
+                /* 0x0AC */ union ActorScratchAC action;
+                /* 0x0B0 */ unsigned char state;
+                /* 0x0B1 */ unsigned char step;
+            } beldo_large;
+            struct {
+                unsigned char pad_A8[8];
+                /* 0x0B0 */ unsigned short boss_active;
+                /* 0x0B2 */ short script_active;
+            } ghosh_boss;
+            struct {
+                /* 0x0A8 */ short unk_A8;
+                /* 0x0AA */ short unk_AA;
+                /* 0x0AC */ short script_index;
+                /* 0x0AE */ unsigned short relink_enabled;
+                /* 0x0B0 */ unsigned char state;
+                /* 0x0B1 */ unsigned char countdown;
+                /* 0x0B2 */ unsigned char script_active;
+                /* 0x0B3 */ unsigned char phase;
+                /* 0x0B4 */ union ActorScratchB4 progress;
+            } ghosh;
+            struct {
+                unsigned char pad_A8[4];
+                /* 0x0AC */ union ActorScratchAC color;
+                /* 0x0B0 */ short saved_facing;
+                /* 0x0B2 */ short unk_B2;
+                /* 0x0B4 */ short unk_B4;
+                /* 0x0B6 */ short cycles_left;
+                /* 0x0B8 */ short fade_complete;
+            } damage;
+            struct {
+                /* 0x0A8 */ short saved_height;
+                /* 0x0AA */ short unk_AA;
+                /* 0x0AC */ struct ObjectNodeHeader *effect;
+            } block;
+            struct {
+                unsigned char pad_A8[4];
+                /* 0x0AC */ struct ObjectNodeHeader *effect;
+            } clown;
+            struct {
+                unsigned char pad_A8[4];
+                /* 0x0AC */ struct ObjectNodeHeader *parent;
+            } ghosh_child;
+            struct {
+                unsigned char pad_A8[18];
+                /* 0x0BA */ unsigned char unk_BA;
+                /* 0x0BB */ unsigned char script_queued;
+            } beldo;
+            struct {
+                unsigned char pad_A8[4];
+                /* 0x0AC */ unsigned char saved_luck;
+            } killer;
+            struct {
+                unsigned char pad_A8[4];
+                /* 0x0AC */ unsigned char mode;
+                /* 0x0AD */ signed char action_marker;
+            } glacier;
+            struct {
+                unsigned char pad_A8[4];
+                /* 0x0AC */ short launch_height;
+            } picket;
+            struct {
+                unsigned char pad_A8[4];
+                /* 0x0AC */ unsigned short saved_clut;
+            } saber;
+            struct {
+                /* 0x0A8 */ short timer;
+                /* 0x0AA */ short animation_timer;
+            } grineut;
+            struct {
+                /* 0x0A8 */ short particle_ticks;
+                /* 0x0AA */ short saved_facing;
+            } naplass;
+            struct {
+                /* 0x0A8 */ short scatter_radius;
+            } ifrit;
+            struct {
+                /* 0x0A8 */ short phase;
+                /* 0x0AA */ short saved_facing;
+                /* 0x0AC */ short angle;
+                /* 0x0AE */ short palette;
+            } mandara;
+            struct {
+                /* 0x0A8 */ short timer;
+                /* 0x0AA */ short unk_AA;
+                /* 0x0AC */ union ActorScratchAC action;
+            } manoeva;
+            struct {
+                /* 0x0A8 */ short unk_A8;
+                /* 0x0AA */ short travel_steps;
+                /* 0x0AC */ short unk_AC;
+                /* 0x0AE */ short flash_radius;
+            } troll;
+            struct {
+                /* 0x0A8 */ short unk_A8;
+                /* 0x0AA */ short element;
+                /* 0x0AC */ short wobble;
+                /* 0x0AE */ short duration;
+            } tyrant;
+            struct {
+                /* 0x0A8 */ short bob_frame;
+            } univern;
+            struct {
+                /* 0x0A8 */ short unk_A8;
+                /* 0x0AA */ short unk_AA;
+                /* 0x0AC */ union ActorScratchAC height_offset;
+            } kraken;
+            struct {
+                /* 0x0A8 */ short unk_A8;
+                /* 0x0AA */ short timer;
+                /* 0x0AC */ union ActorScratchAC motion;
+                /* 0x0B0 */ int unk_B0;
+                /* 0x0B4 */ short saved_ground_height;
+                /* 0x0B6 */ short height;
+            } baloon;
+        } scratch;
+    } tail;
 } ActorRecord;                                    /* 0xBC: the pooled actor body */
 
 /* PlayerRecord: the dungeon player's body, 0x12C bytes after its static node header (initialize_dungeon_actor
@@ -355,7 +569,7 @@ typedef struct PlayerRecord {
     unsigned char pad_C4[4];
     /* 0x0C8 */ void * wait_object; /* borrowed menu/selection/transition node; waiters test its header flag 0x8000, then clear this pointer */
     /* 0x0CC */ unsigned char *action_frames;
-    /* 0x0D0 */ struct DungeonItemEntry *familiar_items[2]; /* the inventory entry bound to each deployed familiar, parallel to the two familiar actor slots the player keeps at +0xAC and +0xB0 (actor.unk_AC.address, actor.unk_B0.address): the floor restore stores &GAME_STATE->items[n] from the saved familiar item indexes, recall reads the familiar record index from the low five bits of the entry's flags byte, clears bit 0x20 there and clears the slot. FamiliarItemSlotView.item (dungeon/player.h) reads these two words at player + 4 * slot */
+    /* 0x0D0 */ struct DungeonItemEntry *familiar_items[2]; /* the inventory entry bound to each deployed familiar, parallel to the first two familiar actor slots the player keeps at +0xAC (actor.tail.player.familiars[slot]): the floor restore stores &GAME_STATE->items[n] from the saved familiar item indexes, recall reads the familiar record index from the low five bits of the entry's flags byte, clears bit 0x20 there and clears the slot. */
     /* 0x0D8 */ DungeonItemEntry *additional_display_item;
     /* 0x0DC */ unsigned char pad_DC[8];
     /* 0x0E4 */ void *menu_alternate[2]; /* menu cache alternate familiar slots */

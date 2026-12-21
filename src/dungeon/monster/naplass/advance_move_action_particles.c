@@ -148,7 +148,7 @@ void advance_move_action_particles(ActorRecord *action, ObjectPosition *position
             }
             sprite->flags &= 0xF7FF;
             play_sound_if_enabled(0x703);
-            action->unk_A8 = -1;
+            action->tail.scratch.naplass.particle_ticks = -1;
             action->action_phase++;
             return;
         }
@@ -177,7 +177,7 @@ void advance_move_action_particles(ActorRecord *action, ObjectPosition *position
     case 2:
         if (sprite->frame_index == 1 &&
             (sprite->flags & 0x1000)) {
-            action->unk_A8 = 4;
+            action->tail.scratch.naplass.particle_ticks = 4;
         }
         if ((u32)(((u8)(sprite->frame_index)) - 1) < 2U &&
             sprite->frameTable != naplass_frame_set_1) {
@@ -187,8 +187,8 @@ void advance_move_action_particles(ActorRecord *action, ObjectPosition *position
                 coords[5] = 0;
                 coords[4] = 0;
             }
-            action->unk_A8--;
-            if (action->unk_A8 >= 0) {
+            action->tail.scratch.naplass.particle_ticks--;
+            if (action->tail.scratch.naplass.particle_ticks >= 0) {
                 counter = 9;
                 effect_base = &secondary_sprite;
                 for (; counter >= 0; counter--) {

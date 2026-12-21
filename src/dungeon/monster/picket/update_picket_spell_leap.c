@@ -56,7 +56,7 @@ void update_picket_spell_leap(ActorRecord *action, ObjectPosition *motion, Sprit
     switch (state) {
 
     case 0:
-        action->unk_AC.halves.low = motion->z.w.i;
+        action->tail.scratch.picket.launch_height = motion->z.w.i;
         if ((actor->flags1C) & ACTOR_PLAYER_SIDE) {
             u16 action_kind;
 
@@ -237,8 +237,8 @@ void update_picket_spell_leap(ActorRecord *action, ObjectPosition *motion, Sprit
 
     case 4:
         motion->velocity_z.v += 0x20000;
-        if (!(((actor->flags1C) & ACTOR_GROUNDED) && (motion->z.w.i <= action->unk_AC.halves.low))) {
-            if (motion->z.w.i <= action->unk_AC.halves.low) {
+        if (!(((actor->flags1C) & ACTOR_GROUNDED) && (motion->z.w.i <= action->tail.scratch.picket.launch_height))) {
+            if (motion->z.w.i <= action->tail.scratch.picket.launch_height) {
                 return;
             }
         }

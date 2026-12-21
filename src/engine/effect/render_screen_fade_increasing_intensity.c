@@ -53,7 +53,7 @@ s16 render_screen_fade_increasing_intensity(TransitionSlot *fade)
     if (!done) {
         fade->elapsed_frames = (fade->elapsed_frames) + 1;
     }
-    *(u32 *)&poly->red = color;
+    *(u32 *)&poly->red = color; /* BYTES: Writing the channels separately changes the quad setup (B20-177a). */
     SetPolyF4(poly);
     SetSemiTrans(poly, 1);
     /* BYTES: local/global alloc priority: the loop note adds loop-weighted refs (REG_N_REFS) to a value; unwrap swaps callee-saved registers. */

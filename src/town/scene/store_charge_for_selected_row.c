@@ -7,7 +7,7 @@
 
 
 /* Call the handler with the current kind and store its result in the current slot and global. */
-void store_charge_for_selected_row(void) {
+s32 store_charge_for_selected_row(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
     u8 request[2];
     TownSceneChargeEntry *slot;
     s32 handler_result;
@@ -21,6 +21,7 @@ void store_charge_for_selected_row(void) {
     handler_result = town_scene_root->services->get_item_buy_money(request);
     scene_charge = handler_result;
     slot->charge = handler_result;
+    return handler_result;
 }
 
 /* MECHANISM

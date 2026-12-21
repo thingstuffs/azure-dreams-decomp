@@ -97,7 +97,7 @@ void update_actor_target_effect_action(ActorRecord *body, ObjectPosition *contex
         target_y = sprite->tile_y + (u16)dir_step_y[direction_offset >> 1];
         actor->target = 0;
 
-        if (body->unk_AC.parts.mode == 0) {
+        if (body->tail.scratch.manoeva.action.parts.mode == 0) {
             target = find_eligible_actor_at_tile_and_height(actor, target_x & 0xFFFF, target_y & 0xFFFF,
                                    actor->ground_height);
             actor->target = target;
@@ -119,7 +119,7 @@ void update_actor_target_effect_action(ActorRecord *body, ObjectPosition *contex
             }
         }
 
-        if (body->unk_AC.parts.mode < 2U) {
+        if (body->tail.scratch.manoeva.action.parts.mode < 2U) {
             if (actor->target == 0) {
                 tile_index = find_floor_item_at_world_position((s16)target_x, (s16)target_y,
                                      actor->ground_height);

@@ -117,7 +117,7 @@ void spawn_directional_particles_and_reset_actor(ActorRecord *state, ObjectPosit
                 position->z.w.i = ((u16)source_pos->z.w.i);
 
                 map = NODE_HEADER(state)->sprite;
-                if (get_sprite_attachment_vector((struct SpriteAttachmentEntry *)map->source, map, &map_offset, 1)) {
+                if (get_sprite_attachment_vector(map->source, map, &map_offset, 1)) {
                     position->x.w.i += map_offset.vx;
                     position->y.w.i += map_offset.vy;
                     position->z.w.i += map_offset.vz;
@@ -196,7 +196,7 @@ void spawn_directional_particles_and_reset_actor(ActorRecord *state, ObjectPosit
                     position->z.w.i = ((u16)source_pos->z.w.i);
 
                     map = NODE_HEADER(state)->sprite;
-                    if (resolve_record_orientation_or_fallback((struct SpriteAttachmentEntry *)map->source, map, &map_offset, 1)) {
+                    if (resolve_record_orientation_or_fallback(map->source, map, &map_offset, 1)) {
                         position->x.w.i += map_offset.vx;
                         position->y.w.i += map_offset.vy;
                         position->z.w.i += map_offset.vz;

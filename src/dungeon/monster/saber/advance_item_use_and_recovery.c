@@ -225,7 +225,7 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
             body->action_timer = 0x14;
             body->action_state_flags |= 0x80;
             sprite->flags |= 0x100;
-            body->unk_AC.halves.low = sprite->clut;
+            body->tail.scratch.saber.saved_clut = sprite->clut;
             sprite->clut = 0x7E80;
             body->action_phase++;
         }
@@ -245,7 +245,7 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
             }
             if (body->action_timer == 0x12) {
                 sprite->flags &= 0xFEFF;
-                sprite->clut = body->unk_AC.halves.low;
+                sprite->clut = body->tail.scratch.saber.saved_clut;
             }
             if (!(sprite->flags & 0xE000)) {
                 return;
@@ -256,7 +256,7 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
             motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             sprite->flags &= 0xFEFF;
-            sprite->clut = body->unk_AC.halves.low;
+            sprite->clut = body->tail.scratch.saber.saved_clut;
 
             if (sprite->frameTable != saber_direction_frames) {
                 u8 *animations;

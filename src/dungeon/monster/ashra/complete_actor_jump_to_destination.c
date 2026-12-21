@@ -41,14 +41,12 @@ void complete_actor_jump_to_destination(ActorRecord *jump, ObjectPosition *motio
         jump->action_state_flags |= 8;
         motion->velocity_z.v = 0xFFEE0000;
         actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
-        /* BYTES: ashra's jump keeps a 16.16 vertical accumulator in the +0xA8..+0xAB action scratch as one word (lw/sw) over the halfword ActorRecord declares there */
-        *(s32 *)&jump->unk_A8 = 0;
+        jump->tail.scratch.ashra.jump_height = 0;
         jump->action_phase++;
 
     case 1:
         frames_left = jump->action_timer;
-        /* BYTES: ashra's jump keeps a 16.16 vertical accumulator in the +0xA8..+0xAB action scratch as one word (lw/sw) over the halfword ActorRecord declares there */
-        jump->height_offset.value -= *(s32 *)&jump->unk_A8;
+        jump->height_offset.value -= jump->tail.scratch.ashra.jump_height;
         if (frames_left != 0) {
             s32 target_x;
             s32 current_x;
@@ -64,12 +62,10 @@ void complete_actor_jump_to_destination(ActorRecord *jump, ObjectPosition *motio
 
             motion->velocity_y.v = ((target_y - current_y) << 16) /
                 jump->action_timer;
-            /* BYTES: ashra's jump keeps a 16.16 vertical accumulator in the +0xA8..+0xAB action scratch as one word (lw/sw) over the halfword ActorRecord declares there */
-            *(s32 *)&jump->unk_A8 += motion->velocity_z.v;
+            jump->tail.scratch.ashra.jump_height += motion->velocity_z.v;
             motion->velocity_z.v += 0x40000;
         }
-        /* BYTES: ashra's jump keeps a 16.16 vertical accumulator in the +0xA8..+0xAB action scratch as one word (lw/sw) over the halfword ActorRecord declares there */
-        jump->height_offset.value += *(s32 *)&jump->unk_A8;
+        jump->height_offset.value += jump->tail.scratch.ashra.jump_height;
         if (jump->action_timer < 2) {
             jump->height_offset.value = 0;
             jump->action_state_flags &= 0xFFF7;

@@ -16,9 +16,9 @@ void initialize_nine_records_and_vectors(MenuTableSetup *setup) {
         __builtin_memcpy(&setup->blocks[i].fields.x, &display_block_defaults.fields.x, sizeof(s32));
         __builtin_memcpy(&setup->blocks[i].fields.depth, &display_block_defaults.fields.depth, sizeof(s32));
         setup->blocks[i].fields.mode = 4;
-        setup->vectors[i].unk0 = display_vector_defaults.unk0;
-        setup->vectors[i].unk4 = display_vector_defaults.unk4;
-        setup->vectors[i].unk8 = display_vector_defaults.unk8;
+        setup->vectors[i].words.unk0 = display_vector_defaults.unk0;
+        setup->vectors[i].words.unk4 = display_vector_defaults.unk4;
+        setup->vectors[i].words.unk8 = display_vector_defaults.unk8;
     }
 }
 

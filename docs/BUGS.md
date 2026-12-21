@@ -288,15 +288,24 @@ sites of the slot-index return-value defect described in DB003-DB006.
   [apply_timed_status_to_target](../src/dungeon/effect/sprite/create_radial_effect_from_source.c),
   [apply_conditional_target_effect](../src/dungeon/effect/shade/apply_conditional_target_effect.c).
 
+### Dungeon audit DB014
+
+- **DB014 — Manoeva writes before the familiar slots.** When the linked actor is absent
+  from all four slots, the lookup returns -1. The transfer uses that index for both
+  stores. The new actor pointer overwrites the player's attack spell fields and the
+  second store clears the word immediately before the alternate menu slots.
+  See [transfer_linked_object_state](../src/dungeon/monster/manoeva/linked_entity_state_g00259.c) and
+  [find_linked_object_slot_index](../src/dungeon/item/find_linked_object_slot_index.c).
+
 ## Searchable source markers and reconciliation
 
 Original-game defect comments begin with `BUG:`. Their wording, uncertainty and
 community attribution are preserved. Source links above name C symbols and do
 not depend on line numbers; a merged C file can contain several symbols.
 
-The current inventory contains 50 distinct IDs (including B009A/B009D,
-B015F/B015T/B015E/B015V, B016S, B026H and DB001-DB013), represented by 54
-comments: 53 detailed comments and the additional DB012 function summary.
+The current inventory contains 51 distinct IDs (including B009A/B009D,
+B015F/B015T/B015E/B015V, B016S, B026H and DB001-DB014), represented by 55
+comments including 54 detailed comments and the additional DB012 function summary.
 B005 is cited under both large-EXP community reports. Every tagged comment has
 an entry above; no confirmed numbered entry lacks its defect comment.
 B028 also cites `classify_adjacent_tile_height` and

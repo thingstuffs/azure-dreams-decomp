@@ -89,7 +89,7 @@ void *spawn_mandara_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s32 heading)
         actor->action_id = 0xFF;
         actor->route_room = -1;
         actor->unk_8C.handler = &update_creature_action_and_animation;
-        actor->unk_AC.halves.high = appearance_id;
+        actor->tail.scratch.mandara.palette = appearance_id;
 
         entry = monster->source;
         while (1) {

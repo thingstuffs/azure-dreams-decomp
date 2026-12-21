@@ -1,5 +1,6 @@
 #ifndef DUNGEON_MONSTER_BELDO_LARGE_DATA_H
 #define DUNGEON_MONSTER_BELDO_LARGE_DATA_H
+#include "shared/sprite_part_command.h"
 
 #include "common.h"
 #include "shared/object_node.h"
@@ -35,7 +36,7 @@ typedef struct { UA32 word[8]; } __attribute__((packed)) Table32;
 extern Table32 beldo_script_velocity_steps;
 extern s16 beldo_large_direction_offsets[16];
 extern u8 *multi_form_action_scripts[];
-extern u8 beldo_action_offset_sprite_source[];
+extern SpritePartCommand beldo_action_offset_sprite_source[];
 extern u8 beldo_initial_direction_frames[];
 extern u8 beldo_large_pixels[];
 

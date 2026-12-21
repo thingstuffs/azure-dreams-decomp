@@ -45,14 +45,14 @@ void update_rotating_effect_fade(RotatingFadeQuadBody *effect, ObjectPosition *m
     s16 frames_left;
     s32 frames_test;
 
-    scratch->vertices[0].vx = effect->vertices[0].x - (u16)motion_state->x.w.i;
-    scratch->vertices[1].vx = effect->vertices[1].x - (u16)motion_state->x.w.i;
-    scratch->vertices[2].vx = effect->vertices[2].x - (u16)motion_state->x.w.i;
-    scratch->vertices[3].vx = effect->vertices[3].x - (u16)motion_state->x.w.i;
-    scratch->vertices[0].vy = effect->vertices[0].y - (u16)motion_state->y.w.i;
-    scratch->vertices[1].vy = effect->vertices[1].y - (u16)motion_state->y.w.i;
-    scratch->vertices[2].vy = effect->vertices[2].y - (u16)motion_state->y.w.i;
-    scratch->vertices[3].vy = effect->vertices[3].y - (u16)motion_state->y.w.i;
+    scratch->vertices[0].vx = effect->vertices[0].xy.parts.x - (u16)motion_state->x.w.i;
+    scratch->vertices[1].vx = effect->vertices[1].xy.parts.x - (u16)motion_state->x.w.i;
+    scratch->vertices[2].vx = effect->vertices[2].xy.parts.x - (u16)motion_state->x.w.i;
+    scratch->vertices[3].vx = effect->vertices[3].xy.parts.x - (u16)motion_state->x.w.i;
+    scratch->vertices[0].vy = effect->vertices[0].xy.parts.y - (u16)motion_state->y.w.i;
+    scratch->vertices[1].vy = effect->vertices[1].xy.parts.y - (u16)motion_state->y.w.i;
+    scratch->vertices[2].vy = effect->vertices[2].xy.parts.y - (u16)motion_state->y.w.i;
+    scratch->vertices[3].vy = effect->vertices[3].xy.parts.y - (u16)motion_state->y.w.i;
     scratch->vertices[0].vz = effect->vertices[0].z - (u16)motion_state->z.w.i;
     scratch->vertices[1].vz = effect->vertices[1].z - (u16)motion_state->z.w.i;
 
@@ -90,14 +90,14 @@ void update_rotating_effect_fade(RotatingFadeQuadBody *effect, ObjectPosition *m
     motion_state->y.v = motion_state->y.v + motion_state->velocity_y.v;
     motion_state->z.v = motion_state->z.v + motion_state->velocity_z.v;
 
-    effect->vertices[0].x = scratch->rotated[0].vx + (u16)motion_state->x.w.i;
-    effect->vertices[1].x = scratch->rotated[1].vx + (u16)motion_state->x.w.i;
-    effect->vertices[2].x = scratch->rotated[2].vx + (u16)motion_state->x.w.i;
-    effect->vertices[3].x = scratch->rotated[3].vx + (u16)motion_state->x.w.i;
-    effect->vertices[0].y = scratch->rotated[0].vy + (u16)motion_state->y.w.i;
-    effect->vertices[1].y = scratch->rotated[1].vy + (u16)motion_state->y.w.i;
-    effect->vertices[2].y = scratch->rotated[2].vy + (u16)motion_state->y.w.i;
-    effect->vertices[3].y = scratch->rotated[3].vy + (u16)motion_state->y.w.i;
+    effect->vertices[0].xy.parts.x = scratch->rotated[0].vx + (u16)motion_state->x.w.i;
+    effect->vertices[1].xy.parts.x = scratch->rotated[1].vx + (u16)motion_state->x.w.i;
+    effect->vertices[2].xy.parts.x = scratch->rotated[2].vx + (u16)motion_state->x.w.i;
+    effect->vertices[3].xy.parts.x = scratch->rotated[3].vx + (u16)motion_state->x.w.i;
+    effect->vertices[0].xy.parts.y = scratch->rotated[0].vy + (u16)motion_state->y.w.i;
+    effect->vertices[1].xy.parts.y = scratch->rotated[1].vy + (u16)motion_state->y.w.i;
+    effect->vertices[2].xy.parts.y = scratch->rotated[2].vy + (u16)motion_state->y.w.i;
+    effect->vertices[3].xy.parts.y = scratch->rotated[3].vy + (u16)motion_state->y.w.i;
     effect->vertices[0].z = scratch->rotated[0].vz + (u16)motion_state->z.w.i;
 
     effect->vertices[1].z = scratch->rotated[1].vz + (u16)motion_state->z.w.i;

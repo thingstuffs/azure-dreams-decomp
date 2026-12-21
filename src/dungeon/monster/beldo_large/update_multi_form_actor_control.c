@@ -65,22 +65,22 @@ void update_multi_form_actor_control(ActorRecord *actor, ObjectPosition *context
     if (g_dungeon_status.flags & 0x1000) {
         actor->action_id = 0xEU;
         advance_multi_form_turn_path(actor, context, sprite, entity);
-        if (actor->unk_B0.parts.state != 1) {
+        if (actor->tail.scratch.beldo_large.state != 1) {
             return;
         }
-        actor->unk_AC.parts.action_marker++;
+        actor->tail.scratch.beldo_large.action.parts.action_marker++;
         g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count + 1);
         return;
     }
-    if (actor->unk_B0.parts.state == 1) {
-        if ((u8)actor->unk_AC.parts.action_marker != 0) {
-            g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - (u8)actor->unk_AC.parts.action_marker);
-            actor->unk_AC.parts.action_marker = 0U;
+    if (actor->tail.scratch.beldo_large.state == 1) {
+        if ((u8)actor->tail.scratch.beldo_large.action.parts.action_marker != 0) {
+            g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - (u8)actor->tail.scratch.beldo_large.action.parts.action_marker);
+            actor->tail.scratch.beldo_large.action.parts.action_marker = 0U;
         }
     }
     if (entity->mp == 0) {
         advance_actor_pending_action(actor, context, sprite, entity);
-        inactive_pose = actor->unk_AC.parts.mode;
+        inactive_pose = actor->tail.scratch.beldo_large.action.parts.mode;
         switch (inactive_pose) {
         case 0xD:
             if (sprite->frameTable == beldo_large_frame_set_13 + 8) {
@@ -110,7 +110,7 @@ void update_multi_form_actor_control(ActorRecord *actor, ObjectPosition *context
         return;
     }
     if (entity->flags1C & ACTOR_ASLEEP) {
-        flagged_pose = actor->unk_AC.parts.mode;
+        flagged_pose = actor->tail.scratch.beldo_large.action.parts.mode;
         switch (flagged_pose) {
         case 0xD:
             if (sprite->frameTable != &beldo_large_frame_set_4) {
@@ -156,7 +156,7 @@ check_idle_state:
         idle_state = 0xE;
         anim_state = actor->action_id;
         if (anim_state != idle_state) {
-            anim_state = actor->unk_AC.parts.mode;
+            anim_state = actor->tail.scratch.beldo_large.action.parts.mode;
             switch (anim_state) {
             case 0:
                 if (sprite->frameTable != beldo_large_frame_set_2) {
@@ -193,7 +193,7 @@ check_idle_state:
         }
         actor->action_state_flags = (u16) (actor->action_state_flags & 0xFFF3);
         if (entity->hp_delta != 0) {
-            active_pose = actor->unk_AC.parts.mode;
+            active_pose = actor->tail.scratch.beldo_large.action.parts.mode;
             switch (active_pose) {
             case 0:
                 if (begin_ready_actor_directional_action(actor, context, sprite, beldo_large_frame_set_19) != 0) {
@@ -306,7 +306,7 @@ check_idle_state:
         case 1:
         case 2:
         case 3:
-            action_pose = actor->unk_AC.parts.mode;
+            action_pose = actor->tail.scratch.beldo_large.action.parts.mode;
             switch (action_pose) {
             case 0:
                 begin_actor_spell_action(actor, context, sprite, beldo_large_frame_set_6, &update_multi_form_actor_control);
@@ -354,7 +354,7 @@ check_idle_state:
     if ((GAME_STATE->log.head.flags) & 8) {
         return;
     }
-    idle_pose = pose_actor->unk_AC.parts.mode;
+    idle_pose = pose_actor->tail.scratch.beldo_large.action.parts.mode;
     switch (idle_pose) {
     case 0:
         next_table = beldo_large_frame_set_2;

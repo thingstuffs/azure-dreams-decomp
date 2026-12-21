@@ -2,6 +2,7 @@
 #define TOWN_MINIGAME_KEIMA_H
 
 #include "common.h"
+#include "sdk/libgpu_types.h"
 #include "shared/entity.h"
 #include "shared/minigame_body.h"
 #include "shared/object_node.h"
@@ -94,12 +95,7 @@ typedef struct RaceTrackZone {
     s16 kind;
 } RaceTrackZone;
 
-typedef struct RaceTrackBox {
-    s16 x;
-    s16 y;
-    s16 w;
-    s16 h;
-} RaceTrackBox;
+typedef RECT RaceTrackBox;
 
 extern RaceTrackZone race_track_collision_zones[16];
 extern RaceTrackBox race_track_linked_boxes[];

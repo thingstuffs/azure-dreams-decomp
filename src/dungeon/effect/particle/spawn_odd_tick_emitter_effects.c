@@ -7,13 +7,9 @@
 
 extern s32 D_8010BF40;
 
-typedef struct S_7FFE99BC_3 {
-    u8 pad_00[0x13];
-    u8 unk_13;
-} S_7FFE99BC_3;   /* emitter source in spawn_odd_tick_emitter_effects */
-
 /* Spawn effects on early odd ticks and retire the emitter when its timer expires. */
 void spawn_odd_tick_emitter_effects(TimedParticleEmitter *emitter, ObjectPosition *origin, s32 spawn_param_2) {
+    EmitterHeightSource *emitter_data;
     s16 tick;
     u16 ticks_left;
     ObjectPosition *effect_state;
@@ -30,9 +26,10 @@ void spawn_odd_tick_emitter_effects(TimedParticleEmitter *emitter, ObjectPositio
             effect->body.initial_ticks = 0x1E;
             effect->header.update_callback = &D_8010BF40;
             effect_state = effect->header.position;
+            emitter_data = emitter->source;
             effect_state->z.w.i =
                 (u16)(effect_state->z.w.i -
-                (emitter_height_offsets[(u8)((S_7FFE99BC_3 *)(emitter->source))->unk_13] >> 1));
+                (emitter_height_offsets[emitter_data->height_index] >> 1));
             effect_config = effect->header.sprite;
             effect->body.command = odd_tick_emitter_sprite_command;
             effect_config->source = &effect->body.command;

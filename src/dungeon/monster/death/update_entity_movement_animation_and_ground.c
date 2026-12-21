@@ -128,11 +128,11 @@ void update_entity_movement_animation_and_ground(ActorRecord *body, ObjectPositi
 
                 if (frame_table == death_slot_a_direction_frames) {
                     if (sprite->frame_index == 3 && (sprite_flags & 0x1000)) {
-                        body->unk_AC.value = 0x60000;
-                        body->unk_B0.value = (s32)0xFFFF3000;
+                        body->tail.scratch.death.velocity = 0x60000;
+                        body->tail.scratch.death.acceleration = -0xD000;
                     }
-                    body->unk_A4.value += body->unk_AC.value;
-                    body->unk_AC.value += body->unk_B0.value;
+                    body->unk_A4.value += body->tail.scratch.death.velocity;
+                    body->tail.scratch.death.velocity += body->tail.scratch.death.acceleration;
                     if (body->unk_A4.value <= 0) {
                         body->unk_A4.value = 0;
                     }
@@ -219,7 +219,7 @@ void update_entity_movement_animation_and_ground(ActorRecord *body, ObjectPositi
                 u8 *frame_table = sprite->frameTable;
 
                 if (frame_table == death_slot_a_direction_frames) {
-                    body->unk_AC.value = 0;
+                    body->tail.scratch.death.velocity = 0;
                     body->unk_A4.value = 0;
                 } else if (frame_table == death_slot_a_hurt_direction_frames || frame_table == death_slot_a_defeat_direction_frames) {
                     body->unk_A4.value -= 0x40000;

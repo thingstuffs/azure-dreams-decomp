@@ -26,7 +26,7 @@ void resume_ghosh_action_when_idle(ActorRecord *object, ObjectPosition *unused_p
         object->action_phase = previous_count;
         if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count == 0) {
             create_scene_brighten_effect();
-            object->unk_B4.parts.mode = 1;
+            object->tail.scratch.ghosh.progress.parts.mode = 1;
             g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count + 1;
             object->action_phase = 0;
             object->unk_8C.handler = ghosh_action_resume_address;

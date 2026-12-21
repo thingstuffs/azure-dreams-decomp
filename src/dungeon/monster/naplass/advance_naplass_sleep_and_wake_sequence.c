@@ -112,7 +112,7 @@ void advance_naplass_sleep_and_wake_sequence(ActorRecord *body, ObjectPosition *
                     advance_actor_pending_action(body, transform, sprite, actor_state);
                     return;
                 }
-                body->unk_AA = ((actor_state->movement_facing
+                body->tail.scratch.naplass.saved_facing = ((actor_state->movement_facing
                     + 0x800) & 0xFFF);
                 return;
             }
@@ -232,7 +232,7 @@ void advance_naplass_sleep_and_wake_sequence(ActorRecord *body, ObjectPosition *
         effect_flags = body->action_state_flags;
         if (effect_flags & 0x8000) {
             body->action_state_flags = (u16)(effect_flags & 0x7FFF);
-            actor_state->facing = body->unk_AA;
+            actor_state->facing = body->tail.scratch.naplass.saved_facing;
             actor_state->pending_turn_updates = actor_state->pending_turn_updates + 1;
             body->action_phase = (u8)(body->action_phase + 1);
             return;

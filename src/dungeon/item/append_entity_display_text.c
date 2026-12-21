@@ -25,26 +25,26 @@ u8 *append_entity_display_text(void *record_arg, u8 *out)
     S_80099734_2 *table_page;
     u8 ch;
     do {
-
         if ((dungeon_actor_ring_anchor->flags1C & ACTOR_BLIND) &&
-            ((*((u8 *)&record->unk_10 + 3)) != 0)) {
+            (((u32)record->unk_10 >> 24) != 0)) {
             src = unseen_actor_name_pointer;
         } else if (record->flags14 & ACTOR_PARTY_MEMBER) {
             src = (u8 *)record + 0x34;
         } else {
-            text_index = (*((u8 *)&record->unk_10 + 3));
+            text_index = ((u32)record->unk_10 >> 24);
             if (text_index == MONSTER_STEALTH) {
-                if ((*(s16 *)((u8 *)&record->unk_A4 + 2)) != 0) {
+                if ((record->unk_A4 >> 16) != 0) {
                     src = unseen_actor_name_pointer;
                     break;
                 }
+                /* BYTES: Naming the species table changes the text lookup (B20-219a). */
                 table_page = (S_80099734_2 *)0x80070000;
             } else {
+                /* BYTES: Naming the species table changes the text lookup (B20-219a). */
                 table_page = (S_80099734_2 *)0x80070000;
             }
             src = (const u8 *)table_page->species[text_index].text_04;
         }
-
     } while (0);
     ch = *src;
     if (ch != 0) {

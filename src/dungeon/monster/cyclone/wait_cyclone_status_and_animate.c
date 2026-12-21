@@ -95,7 +95,7 @@ void wait_cyclone_status_and_animate(ActorRecord *body, ObjectPosition *position
                 current_value = body->height_offset.parts.high;
                 value_adjustment = body->unk_A4.halves.high;
                 body->unk_A4.halves.high = 0;
-                body->unk_AC.halves.low = 0;
+                body->tail.scratch.cyclone.correction_count = 0;
                 body->height_offset.parts.high = current_value - value_adjustment;
                 func_80174520(body, position, sprite, actor);
                 break;

@@ -19,27 +19,27 @@ s32 init_sequence_playback(void)
     s32 header_offset;
     PackedSequenceHeader *header;
 
-    audio_sequence_reset_state[0] = 0;
-    switch (audio_sequence_format[0]) {
+    audio_sequence_reset_state = 0;
+    switch (audio_sequence_format) {
     case 1:
         header_offset = find_sequence_magic_after_offset(0);
         slot->position = header_offset;
         if (header_offset == -1) {
             return 0;
         }
-        sequence_header_word[0] = read_big_endian_word(slot);
-        audio_sequence_multitrack_mode[0] = read_sequence_halfword(slot) & 0xFFFF;
+        sequence_header_word = read_big_endian_word(slot);
+        audio_sequence_multitrack_mode = read_sequence_halfword(slot) & 0xFFFF;
         audio_sequence_track_count[0] = read_sequence_halfword(slot) & 0xFFFF;
-        audio_sequence_timing_division[0] = read_sequence_halfword(slot) & 0xFFFF;
-        if (audio_sequence_multitrack_mode[0] == 0) {
+        audio_sequence_timing_division = read_sequence_halfword(slot) & 0xFFFF;
+        if (audio_sequence_multitrack_mode == 0) {
             s32 first_entry_offset;
-            audio_sequence_stream_limit[0] = 0x10000;
+            audio_sequence_stream_limit = 0x10000;
             first_entry_offset = find_sequence_entry_marker(0);
-            audio_sequence_stream_limit[0] = first_entry_offset;
+            audio_sequence_stream_limit = first_entry_offset;
             slot->next_position = first_entry_offset;
         } else {
             entry_index = 0;
-            audio_sequence_stream_limit[0] = 0x10000;
+            audio_sequence_stream_limit = 0x10000;
             if ((u32)stream_offset < (u32)audio_sequence_track_count[0]) {
                 do {
                     stream_offset = find_sequence_entry_marker(stream_offset);
@@ -47,16 +47,16 @@ s32 init_sequence_playback(void)
                     slot->next_position = stream_offset;
                 } while ((u32)entry_index < (u32)audio_sequence_track_count[0]);
             }
-            audio_sequence_stream_limit[0] = stream_offset;
+            audio_sequence_stream_limit = stream_offset;
         }
         break;
     case 0:
         slot->position = 8;
-        audio_sequence_timing_division[0] = read_sequence_halfword(slot) & 0xFFFF;
-        audio_sequence_multitrack_mode[0] = 0;
+        audio_sequence_timing_division = read_sequence_halfword(slot) & 0xFFFF;
+        audio_sequence_multitrack_mode = 0;
         audio_sequence_track_count[0] = 1;
-        audio_sequence_stream_limit[0] = 0x10000;
-        audio_sequence_stream_limit[0] = find_sequence_entry_marker(0);
+        audio_sequence_stream_limit = 0x10000;
+        audio_sequence_stream_limit = find_sequence_entry_marker(0);
         timing_divisor = read_big_endian_word(slot) >> 8;
         playback_rate = 0x3938700 / timing_divisor;
         slot->tempo = timing_divisor;
@@ -67,7 +67,7 @@ s32 init_sequence_playback(void)
         if (scaled_rate >= 0x100) {
             slot->tick_step = 0xFF;
         }
-        switch ((u32)audio_sequence_timing_division[0]) {
+        switch ((u32)audio_sequence_timing_division) {
         case 0x18:
         case 0x3C:
             slot->tick_step = (u32)slot->tick_step >> 1;
@@ -79,18 +79,18 @@ s32 init_sequence_playback(void)
         read_sequence_byte(slot);
         break;
     case 2:
-        audio_sequence_multitrack_mode[0] = 1;
-        header = (PackedSequenceHeader *)audio_sequence_data_base[0];
-        audio_sequence_timing_division[0] = header->timing_division;
+        audio_sequence_multitrack_mode = 1;
+        header = (PackedSequenceHeader *)audio_sequence_data_base;
+        audio_sequence_timing_division = header->timing_division;
         audio_sequence_track_count[0] = header->track_count;
-        audio_sequence_stream_limit[0] = header->stream_limit;
+        audio_sequence_stream_limit = header->stream_limit;
         break;
     }
-    if ((u32)audio_sequence_timing_division[0] >= 0x60) {
-        audio_sequence_timing_word[0] = audio_sequence_timing_division[0];
+    if ((u32)audio_sequence_timing_division >= 0x60) {
+        audio_sequence_timing_word = audio_sequence_timing_division;
     } else {
-        audio_sequence_timing_word[0] = 0;
+        audio_sequence_timing_word = 0;
     }
-    audio_sequence_timing_word[0] = audio_sequence_timing_division[0];
+    audio_sequence_timing_word = audio_sequence_timing_division;
     return 1;
 }

@@ -33,7 +33,7 @@ s32 audio_tick_sequence_tracks(void)
                 entity->tick_accumulator = tick_total & 0xFF;
                 if (delay_ticks == 0) {
                     do {
-                        if (audio_sequence_format[0] != 2) {
+                        if (audio_sequence_format != 2) {
                             dispatch_sequence_event(entity);
                             if (entity->track_finished != 0) {
                                 break;
@@ -47,7 +47,7 @@ s32 audio_tick_sequence_tracks(void)
                         } else if (entity->track_finished != 0) {
                             break;
                         }
-                        if (entity->delay_ticks != 0 && audio_sequence_timing_word[0] != 0) {
+                        if (entity->delay_ticks != 0 && audio_sequence_timing_word != 0) {
                             scale_value_with_remainder(entity);
                         }
                     } while (entity->delay_ticks == 0);

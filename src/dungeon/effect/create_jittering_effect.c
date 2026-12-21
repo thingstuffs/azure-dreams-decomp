@@ -6,12 +6,12 @@
 #include "engine/node.h"
 
 /* Create a positioned effect and set its animation and lifetime parameters. */
-ObjectNodeHeader *create_jittering_effect(void *source, s32 x, s32 y, s32 z, ObjectPosition *position, struct SpritePartCommand *command, s16 frame, ObjectPosition *anchor, s32 phase) {
+ObjectNodeHeader *create_jittering_effect(ObjectNodeHeader *previous, s32 x, s32 y, s32 z, ObjectPosition *position, struct SpritePartCommand *command, s16 frame, ObjectPosition *anchor, s32 phase) {
     ObjectNodeHeader *node;
     ObjectPosition *sprite;
     JitterEffectBody *work;
     SpriteFrameState *render;
-    node = allocate_list_node(0x212, source);
+    node = allocate_list_node(0x212, &previous->next);
     if (node != 0) {
         s32 index;
 

@@ -139,7 +139,7 @@ void change_equipped_item_and_notify(ActorRecord *actor, DungeonItemEntry *reque
         }
     }
 
-    equipped_item = actor->shield.item;
+    equipped_item = actor->shield;
     if (equipped_item != 0) {
         item_flags = equipped_item->flags;
         if (item_flags & 0x40) {
@@ -186,7 +186,7 @@ void change_equipped_item_and_notify(ActorRecord *actor, DungeonItemEntry *reque
         if (had_equipped != 0) {
             state = get_unused_text_buffer();
             text_end = write_text_byte_and_advance(8, state);
-            text_end = append_item_name_with_value(actor->shield.address, text_end);
+            text_end = append_item_name_with_value(actor->shield, text_end);
             text_end = expand_text_control_codes(shield_unequipped_suffix_text, text_end);
             clear_byte_and_advance(text_end);
             display_text_with_fullwidth_adjustment(state);
@@ -194,7 +194,7 @@ void change_equipped_item_and_notify(ActorRecord *actor, DungeonItemEntry *reque
 
     }
 
-    actor->shield.item = item;
+    actor->shield = item;
     play_sound_if_enabled(0x508);
     text_end = item_id;
     actor->defense_bonus = shield_defense_bonus_table[text_end];

@@ -16,7 +16,8 @@ void *spawn_unicorn(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 extern u8 unicorn_frame_set[];
 extern u8 unicorn_sleep_direction_frames[];
 /* Action continuation installed in ActorRecord.unk_8C by the spawn and move handlers. */
-extern u8 unicorn_action_continuation_address;
+void unicorn_action_continuation_address(ActorRecord *body, ObjectPosition *position,
+                                         SpriteFrameState *sprite, ActorRecord *actor);
 
 void D_80170A50(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
 struct MonsterTintTransition;

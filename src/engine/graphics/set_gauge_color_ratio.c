@@ -20,6 +20,5 @@ void set_gauge_color_ratio(MenuDisplayNode *outputs, s32 numerator, s32 denomina
     outputs->block->fields.depth = output_value;
 
     output_value = 0x400 - ratio_1024;
-    /* BYTES: store the Y rotation with sh at vector +2, preserving X in the same word. */
-    ((s16 *)outputs->vector)[1] = output_value;
+    outputs->vector->position.rotation_y = output_value;
 }

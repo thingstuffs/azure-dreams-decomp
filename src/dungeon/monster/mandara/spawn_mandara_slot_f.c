@@ -102,7 +102,7 @@ void *create_mandara_actor_with_parts(s32 spawn_flags, s16 pos_x, s16 pos_y, s16
         pin_actor->action_id = 0xFF;
         pin_actor->route_room = -1;
         pin_actor->unk_8C.address = mandara_slot_f_action_resume_address;
-        pin_actor->unk_AC.halves.high = actor_value;
+        pin_actor->tail.scratch.mandara.palette = actor_value;
 
         entry = part_b->source;
         while (1) {

@@ -372,12 +372,7 @@ typedef struct {
     s16 shift;
 } DungeonState;
 
-typedef struct {
-    u8 bytes[8];
-} __attribute__((packed)) Packed8;
-
 extern DungeonState scene_geometry;
-extern Packed8 map_boundary_lift_timed_sequence;
 
 /* Lift the scripted boundary: pick the mode from the reference tile position, clear the hidden bit on every listed tile and finish the owner. */
 void lift_scripted_map_boundary(void *owner) {
@@ -470,7 +465,7 @@ void lift_scripted_map_boundary(void *owner) {
     object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     player = primary_actor_record;
     do {
-        object = ((ActorRecord **)&player->unk_AC.address)[i];
+        object = player->tail.player.familiars[i];
         if (object != 0) {
             object->action_flags &= 0x7FFF;
         }
@@ -1016,7 +1011,7 @@ extern s8 spell_effect_selector_cache;
 void begin_active_object_action(void) {
     ActorRecord *actor = NODE_BODY(active_action_object);
 
-    actor->unk_B8 = 1;
+    actor->tail.scratch.kewne_uncached.event_state = 1;
     spell_effect_selector_cache = -1;
     g_dungeon_status.activity_counts.parts.pending_action_count++;
     GAME_STATE->log.head.flags |= 8;
@@ -1031,7 +1026,7 @@ void fade_cd_audio_fast(void) {
 void finish_active_object_action(void) {
     ActorRecord *entity = NODE_BODY(active_action_object);
 
-    entity->unk_B8 = 3;
+    entity->tail.scratch.kewne_uncached.event_state = 3;
     g_dungeon_status.activity_counts.parts.pending_action_count--;
     system_update_flags &= 0xFFF7;
     entity->movement_queue_state &= 0x7F;
@@ -1093,7 +1088,7 @@ s32 move_actor_beside_player(void) {
                 result = 1;
                 entity->action_phase = ((s16)(0x63));
                 next_state = 2;
-                entity->unk_B8 = next_state;
+                entity->tail.scratch.kewne_uncached.event_state = next_state;
                 return result;
             }
         }
@@ -1112,11 +1107,11 @@ s32 move_actor_beside_player(void) {
                           (s16)direction, &collision_flags);
             if (!(collision_flags & 0xB400)) {
                 direction_offset = (s16 *)&offsets + direction * 2;
-                entity->unk_AA = room->tile_x + (u16)direction_offset[0];
-                entity->unk_AC.halves.high = room->tile_y + (u16)direction_offset[1];
+                entity->tail.scratch.common.unk_AA = room->tile_x + (u16)direction_offset[0];
+                entity->tail.scratch.common.unk_AC.halves.high = room->tile_y + (u16)direction_offset[1];
                 if ((s16)check_left_tile_and_center_height(
-                        ((entity->unk_AA << 6) + 0x20) & 0xFFE0,
-                        ((entity->unk_AC.halves.high << 6) + 0x20) & 0xFFE0,
+                        ((entity->tail.scratch.common.unk_AA << 6) + 0x20) & 0xFFE0,
+                        ((entity->tail.scratch.common.unk_AC.halves.high << 6) + 0x20) & 0xFFE0,
                         collision->z.w.i) == 0) {
                     break;
                 }
@@ -1127,11 +1122,11 @@ s32 move_actor_beside_player(void) {
             }
         }
 
-        distance_x = entity->unk_AA;
+        distance_x = entity->tail.scratch.common.unk_AA;
         delta_y = target->tile_x;
         target_y = target->tile_y;
         distance_x -= delta_y;
-        delta_y = entity->unk_AC.halves.high;
+        delta_y = entity->tail.scratch.common.unk_AC.halves.high;
         if (distance_x < 0) {
             distance_x = -distance_x;
         }
@@ -1157,19 +1152,19 @@ s32 move_actor_beside_player(void) {
         /* fall through */
     case 1:
     move_entity:
-        world_x = entity->unk_AA;
+        world_x = entity->tail.scratch.common.unk_AA;
         world_x <<= 6;
         world_x += 0x20;
-        move_ticks = entity->unk_AC.halves.high << 6;
+        move_ticks = entity->tail.scratch.common.unk_AC.halves.high << 6;
         distance_y = move_ticks + 0x20;
         aligned_x = world_x & 0xFFE0;
         ground_height = (s16)sample_terrain_surface_height(aligned_x, distance_y & 0xFFE0, -0x400);
-        world_x = entity->unk_AA;
+        world_x = entity->tail.scratch.common.unk_AA;
         world_x <<= 6;
         world_x += 0x20;
         motion->velocity_x.v = ((world_x << 16) - motion->x.v) /
                     entity->action_timer;
-        motion->velocity_y.v = ((((entity->unk_AC.halves.high << 6) + 0x20) << 16) -
+        motion->velocity_y.v = ((((entity->tail.scratch.common.unk_AC.halves.high << 6) + 0x20) << 16) -
                      motion->y.v) /
                     entity->action_timer;
         motion->velocity_z.v = (((s16)ground_height - entity_aux->ground_height) << 16) /
@@ -1211,8 +1206,8 @@ s32 move_actor_beside_player(void) {
         break;
 
     case 2:
-        target->tile_x = entity->unk_AA;
-        target->tile_y = entity->unk_AC.halves.high;
+        target->tile_x = entity->tail.scratch.common.unk_AA;
+        target->tile_y = entity->tail.scratch.common.unk_AC.halves.high;
         motion->x.v = ((target->tile_x << 6) + 0x20) << 16;
         motion->y.v = ((target->tile_y << 6) + 0x20) << 16;
         motion->velocity_z.v = 0;
@@ -1230,7 +1225,7 @@ s32 move_actor_beside_player(void) {
             tile_flags = 0x300;
         }
         cycle_map_cell_flags(tile_x, tile_y, tile_flags);
-        entity->unk_B8 = state;
+        entity->tail.scratch.kewne_uncached.event_state = state;
         return 1;
     default:
         break;

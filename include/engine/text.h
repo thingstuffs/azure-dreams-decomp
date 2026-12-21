@@ -67,7 +67,7 @@ char *write_char_pair(u8 *buffer, char *code, s32 slot_index);
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 #include "shared/gpu_packets.h"
 #include "shared/menu_display.h"
-void initialize_text_entity_templates(MenuDisplayNode *entity, MenuDisplayBlock *main_data, DisplayPositionWords *aux_data);
+void initialize_text_entity_templates(MenuDisplayNode *entity, MenuDisplayBlock *main_data, StorageVector *aux_data);
 
 /* Flags per byte value: bits 0x10 and 0x20 select range A, 0x40 range B, 0x80 range C. */
 extern u8 glyph_code_flags[0x100];

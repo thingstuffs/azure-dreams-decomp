@@ -12,7 +12,7 @@ void audio_reset_sequence_tracks_and_channels(void) {
     s32 entry_flags;
 
     combined_flags = 0;
-    audio_master_level[0] = 0x7F;
+    audio_master_level = 0x7F;
     for (entry_index = 0; entry_index < 0x20; entry_index++) {
         audio_sequence_tracks[entry_index].position = 0;
         audio_sequence_tracks[entry_index].loop_position = 0;
@@ -35,7 +35,7 @@ void audio_reset_sequence_tracks_and_channels(void) {
         audio_sequence_tracks[entry_index].channel = 0;
     }
 
-    for (entry_index = 0; entry_index < audio_voice_count[0]; entry_index++) {
+    for (entry_index = 0; entry_index < audio_voice_count; entry_index++) {
         if ((u16)audio_voice_records[entry_index].channel < 0x10) {
             audio_voice_records[entry_index].index = entry_index;
             audio_voice_records[entry_index].active = 0;

@@ -2,6 +2,7 @@
 #define DUNGEON_OVL_1876800_H
 #include "shared/dungeon_trail_views.h"
 #include "common.h"
+#include "sdk/libgte_matrix.h"
 #include "modules/dungeon_native_abi.h"
 #include "dungeon/effect/spell_effect.h"
 
@@ -22,6 +23,27 @@ typedef struct JitteringFivePointEffect {
     u16 timer48;
     s16 state4A;
 } JitteringFivePointEffect;
+
+/* The projection callback reads the five points as GTE inputs and
+ * takes only the low byte of each texture coordinate and extent. */
+typedef struct FivePointProjectionBody {
+    FadingProjectileSpellBody *owner;
+    SVECTOR points[5];
+    u8 pad2C[8];
+    s32 color;
+    u8 u0;
+    u8 pad39;
+    u8 v0;
+    u8 pad3B;
+    u8 u_span;
+    u8 pad3D;
+    u8 v_span;
+    u8 pad3F;
+    u16 tpage;
+    u16 clut;
+    u8 pad44[2];
+    s16 width_divisor;
+} FivePointProjectionBody;
 
 /* The effect's own record; the 0x20-byte ObjectNodeHeader sits right before it. */
 typedef struct EffectRecord {

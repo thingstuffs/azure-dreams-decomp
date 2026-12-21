@@ -25,7 +25,7 @@ ObjectNodeHeader *create_animated_selection_menu_owner(ObjectNodeHeader *actor, 
             global_flags = object_flag_block.flags;
             node = 0;
             global_flags |= 0x8000;
-
+            /* BYTES: Naming the global flags changes the menu removal sequence (B20-243a). */
             global_page = (u8 *)0x80080000;
             flags = (ObjectFlagBlock *)(global_page + 0x14A0);
             flags->flags = global_flags;

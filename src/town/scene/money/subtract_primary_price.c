@@ -4,4 +4,6 @@
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
 
-void subtract_primary_price(void) { town_scene_root->town_state->money -= town_primary_price; }
+s32 subtract_primary_price(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
+    return (town_scene_root->town_state->money -= town_primary_price);
+}

@@ -68,8 +68,7 @@ void update_directional_actor_effect(TargetTintWork *state_data)
         } else {
             play_sound_if_enabled(AUDIO_RESUME_CD);
         }
-        /* BYTES: Low-byte store into halfword scratch unk_A8. */
-        *(u8 *)&primary_actor_record->unk_A8 = state->spell.spell_id;
+        primary_actor_record->tail.player.attack_spell_id = state->spell.spell_id;
         state->facing = primary_actor_record->facing;
         state->spell.phase++;
         break;

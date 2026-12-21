@@ -433,15 +433,15 @@ void dispatch_grineut_actions(ActorRecord *record, ObjectPosition *entity, Sprit
         select_sprite_entry(object,
             table[((g_game_work.view.camera_rotation.parts.viewAngle + other_entity->facing + 0x100) >> 9) & 7],
             0);
-        record->unk_AA = 1;
+        record->tail.scratch.grineut.animation_timer = 1;
     } else if (object->flags & 0x6000) {
-        s16 timer = record->unk_AA - 1;
+        s16 timer = record->tail.scratch.grineut.animation_timer - 1;
 
-        record->unk_AA = timer;
+        record->tail.scratch.grineut.animation_timer = timer;
         if (timer < 0) {
-            record->unk_AA = (rand() & 0x1F) + 0x20;
+            record->tail.scratch.grineut.animation_timer = (rand() & 0x1F) + 0x20;
         }
-        if (record->unk_AA < 2) {
+        if (record->tail.scratch.grineut.animation_timer < 2) {
             object->frameTable = grineut_frame_set_1;
         } else {
             object->frameTable = grineut_frame_set_3;
@@ -955,12 +955,12 @@ void hop_grineut_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             0);
         body->action_state_flags |= 8;
         actor->flags1C &= 0xF7FFFFFF;
-        body->unk_A8 = 5;
+        body->tail.scratch.grineut.timer = 5;
         body->unk_A4.value = 0;
         body->action_phase++;
 
     case 1:
-        move_ticks = body->unk_A8;
+        move_ticks = body->tail.scratch.grineut.timer;
         body->height_offset.value -= body->unk_A4.value;
         if (move_ticks != 0) {
             target_x = sprite->tile_x;
@@ -974,18 +974,18 @@ void hop_grineut_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             pos_y -= 0x20;
             motion->velocity_y.v =
                 (((sprite->tile_y << 6) - pos_y) << 16) /
-                body->unk_A8;
+                body->tail.scratch.grineut.timer;
 
             body->unk_A4.value =
-                (-rsin(body->unk_A8 * 0x199)) << 10;
+                (-rsin(body->tail.scratch.grineut.timer * 0x199)) << 10;
         }
 
         height_offset = body->height_offset.value;
         arc_offset = body->unk_A4.value;
-        next_move_ticks = (u16)body->unk_A8;
+        next_move_ticks = (u16)body->tail.scratch.grineut.timer;
         height_offset += arc_offset;
         next_move_ticks -= 1;
-        body->unk_A8 = next_move_ticks;
+        body->tail.scratch.grineut.timer = next_move_ticks;
         body->height_offset.value = height_offset;
         if ((next_move_ticks << 16) >= 0) {
             break;
@@ -1329,13 +1329,13 @@ copy_existing:
             sprite,
             grineut_spell_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
-        body->unk_A8 = 0x10;
+        body->tail.scratch.grineut.timer = 0x10;
         body->action_phase++;
         return;
 
     case 3:
-        sound_timer = body->unk_A8 - 1;
-        body->unk_A8 = sound_timer;
+        sound_timer = body->tail.scratch.grineut.timer - 1;
+        body->tail.scratch.grineut.timer = sound_timer;
         if (sound_timer == 0) {
             play_sound_if_enabled(0x610);
         }

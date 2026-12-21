@@ -184,18 +184,18 @@ s32 draw_four_shaded_quads(OffsetColorEffectBody *effect, ObjectPosition *positi
         vertex3 = &scratch->vertices[3];
 
         depth = RotAverage4(vertex0, vertex1, vertex2, vertex3,
-                          (s32 *)&scratch->screen[0].x, (s32 *)&scratch->screen[1].x,
-                          (s32 *)&scratch->screen[2].x, (s32 *)&scratch->screen[3].x,
+                          &scratch->screen[0].word, &scratch->screen[1].word,
+                          &scratch->screen[2].word, &scratch->screen[3].word,
                           &scratch->depth_cue, &scratch->gte_flag);
         scratch->ot_index = depth;
-        packet->x0 = scratch->screen[0].x;
-        packet->y0 = scratch->screen[0].y;
-        packet->x1 = scratch->screen[1].x;
-        packet->y1 = scratch->screen[1].y;
-        packet->x2 = scratch->screen[2].x;
-        packet->y2 = scratch->screen[2].y;
-        packet->x3 = scratch->screen[3].x;
-        packet->y3 = scratch->screen[3].y;
+        packet->x0 = scratch->screen[0].parts.x;
+        packet->y0 = scratch->screen[0].parts.y;
+        packet->x1 = scratch->screen[1].parts.x;
+        packet->y1 = scratch->screen[1].parts.y;
+        packet->x2 = scratch->screen[2].parts.x;
+        packet->y2 = scratch->screen[2].parts.y;
+        packet->x3 = scratch->screen[3].parts.x;
+        packet->y3 = scratch->screen[3].parts.y;
 
         if (scratch->ot_index < 0x1E0U) {
             full_window.y = 0;

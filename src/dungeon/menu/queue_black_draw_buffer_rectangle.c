@@ -30,14 +30,17 @@ void queue_black_draw_buffer_rectangle(InactiveTypeTwelveObjectBody *object) {
 
     rect_packet = g_game_work.draw_buffer->packetCursor;
     g_game_work.draw_buffer->packetCursor = rect_packet + 1;
+    /* BYTES: Separate color and command stores change the rectangle setup (B20-144a, B20-144b). */
     *(s32 *)&rect_packet->r0 = 0x60000000;
     setlen(rect_packet, 3);
+    /* BYTES: Writing the coordinates as halfwords changes the rectangle setup (B20-145a, B20-145b). */
     *(s32 *)&rect_packet->x0 = draw_rect[0];
     rect_y = rect_packet->y0;
     if (adjust_y) {
         rect_y -= 0xE0;
     }
     rect_packet->y0 = rect_y;
+    /* BYTES: Writing the dimensions as halfwords changes the rectangle setup (B20-146a, B20-146b). */
     *(s32 *)&rect_packet->w = draw_rect[1];
     AddPrim(ordering_table, rect_packet);
 

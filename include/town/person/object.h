@@ -24,6 +24,9 @@ void advance_entity_countdown(TownObjectRecord *object, ObjectPosition *context,
 /* advance_object_and_run_follow_up.c */
 void advance_object_and_run_follow_up(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite);
 
+/* Slot 18 of the object handler table forwards the dispatch arguments to setup. */
+void register_object_and_apply_setup(TownObjectRecord *object, ObjectPosition *update_context, SpriteFrameState *setup_context);
+
 /* apply_object_setup_and_update.c */
 void apply_object_setup_and_update(TownObjectRecord *object, ObjectPosition *update_context, SpriteFrameState *setup_context);
 
@@ -199,7 +202,7 @@ void update_object_orbit_and_timer(struct TownObjectRecord *object, ObjectPositi
 void update_person_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *display);
 
 /* update_transform_object_on_request.c */
-void update_transform_object_on_request(void *object, s32 request_data, s32 request_param, s32 check_param);
+void update_transform_object_on_request(TownObjectRecord *object, s32 request_data, s32 request_param, s32 check_param);
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 void initialize_object_entries(TownObjectRecord *state, SpriteFrameState *output, s32 *entries);

@@ -91,12 +91,10 @@ void dispatch_death_actions(ActorRecord *motion_in, ObjectPosition *context_in, 
                 entity_in->frame_ticks = 1;
                 motion_value_3 = motion_in->unk_A4.value;
                 motion_in->unk_A4.halves.high = 0;
-                /* BYTES: this action handler clears or keeps its +0xB8 action scratch as one halfword (sh/lhu) over the two bytes ActorRecord declares there (kewne uses them as two bytes) */
-                *(u16 *)&motion_in->unk_B8 = 0;
-                motion_in->unk_AC.value = 0;
-                motion_in->unk_B0.value = 0;
-                /* BYTES: this action handler saves the +0xA4 scratch word in the +0xA8..+0xAB action scratch as one word (sw) over the halfword ActorRecord declares there */
-                *(s32 *)&motion_in->unk_A8 = motion_value_3;
+                motion_in->tail.scratch.death.unk_B8 = 0;
+                motion_in->tail.scratch.death.velocity = 0;
+                motion_in->tail.scratch.death.acceleration = 0;
+                motion_in->tail.scratch.death.saved_motion = motion_value_3;
             }
             motion_in->action_id = next_state;
         }
@@ -120,13 +118,11 @@ void dispatch_death_actions(ActorRecord *motion_in, ObjectPosition *context_in, 
             offset_delta = motion_in->unk_A4.halves.high;
             motion_value = motion_in->unk_A4.value;
             motion_in->unk_A4.halves.high = 0;
-            /* BYTES: this action handler clears or keeps its +0xB8 action scratch as one halfword (sh/lhu) over the two bytes ActorRecord declares there (kewne uses them as two bytes) */
-            *(u16 *)&motion_in->unk_B8 = 0;
-            motion_in->unk_AC.value = 0;
-            motion_in->unk_B0.value = 0;
+            motion_in->tail.scratch.death.unk_B8 = 0;
+            motion_in->tail.scratch.death.velocity = 0;
+            motion_in->tail.scratch.death.acceleration = 0;
             motion_in->height_offset.parts.high = base_offset - offset_delta;
-            /* BYTES: this action handler saves the +0xA4 scratch word in the +0xA8..+0xAB action scratch as one word (sw) over the halfword ActorRecord declares there */
-            *(s32 *)&motion_in->unk_A8 = motion_value;
+            motion_in->tail.scratch.death.saved_motion = motion_value;
             func_801743F0(motion_in, context_in, entity_in, actor_in);
             return;
         }
@@ -255,11 +251,9 @@ void dispatch_death_actions(ActorRecord *motion_in, ObjectPosition *context_in, 
         entity_in->frame_ticks = 1;
         motion_value_2 = motion_in->unk_A4.value;
         motion_in->unk_A4.halves.high = 0;
-        /* BYTES: this action handler clears or keeps its +0xB8 action scratch as one halfword (sh/lhu) over the two bytes ActorRecord declares there (kewne uses them as two bytes) */
-        *(u16 *)&motion_in->unk_B8 = 0;
-        motion_in->unk_AC.value = 0;
-        motion_in->unk_B0.value = 0;
-        /* BYTES: this action handler saves the +0xA4 scratch word in the +0xA8..+0xAB action scratch as one word (sw) over the halfword ActorRecord declares there */
-        *(s32 *)&motion_in->unk_A8 = motion_value_2;
+        motion_in->tail.scratch.death.unk_B8 = 0;
+        motion_in->tail.scratch.death.velocity = 0;
+        motion_in->tail.scratch.death.acceleration = 0;
+        motion_in->tail.scratch.death.saved_motion = motion_value_2;
     }
 }

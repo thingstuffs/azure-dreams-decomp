@@ -63,7 +63,7 @@ void *spawn_clown_slot_c(s16 init_flags, s16 pos_x, s16 pos_y, s16 init_value)
         initialize_actor_sprite_and_animation(object, config_data, placement_data, init_flags);
         extended_state->action_id = 0xFF;
         extended_state->route_room = -1;
-        extended_state->unk_8C.word_ptr = &D_80159014;
+        extended_state->unk_8C.handler = D_80159014;
         state->flags1C = (s32)(state->flags1C | 0x40000);
         extended_state->height_offset.parts.high = -0x20;
         try_move_actor_to_valid_position(extended_state, config_data, placement_data, state);

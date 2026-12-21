@@ -70,7 +70,7 @@ void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *con
             return;
         }
         if (actor->action_id != 0xE) {
-            if (actor->unk_B0.parts.phase == 0) {
+            if (actor->tail.scratch.ghosh.phase == 0) {
                 current_anim = map_actor->frameTable;
                 idle_anim = ghosh_frame_set_3;
             } else {
@@ -86,7 +86,7 @@ void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *con
             actor->action_id = 0xEU;
         }
         actor->action_state_flags = (u16) (actor->action_state_flags & 0xFFF3);
-        if (actor->unk_B4.parts.mode == 0) {
+        if (actor->tail.scratch.ghosh.progress.parts.mode == 0) {
             if (!(GAME_STATE->log.head.flags & 8)) {
                 if (entity->hp_delta != 0) {
                     if (begin_ready_actor_directional_action(actor, context, map_actor, ghosh_ready_action_frames) != 0) {

@@ -26,7 +26,7 @@ ObjectNodeHeader *create_directional_effect(ActorRecord *body, ObjectPosition *i
         direction_state = NODE_BODY(effect);
         biased_angle = angle;
         direction_state->direction_index = (s16) (((angle % 4096) << 0x10) >> 0x19);
-        direction_state->base_clut = body->unk_B0.halves.low;
+        direction_state->base_clut = body->tail.scratch.cyclone.base_clut;
         sprite = effect->sprite;
         sprite->animation_resource = render_source->animation_resource;
         sprite->flags |= 0x100;

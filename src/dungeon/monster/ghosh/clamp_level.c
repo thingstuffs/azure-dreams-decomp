@@ -30,7 +30,7 @@ s16 sample_terrain_surface_height(u16, u16, s16);
 
 typedef struct S_8016B0E8_4 {
     u8 pad_00[0x3D7C];
-    s32 unk_3D7C;
+    ActorRecord *player;
 } S_8016B0E8_4;   /* page_e in update_ghosh_actor */
 
 /* Caps unsigned levels of 26 or higher at 25 and returns the 16-bit result. */
@@ -59,7 +59,6 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
     s32 motion_position;
     s32 motion_delta;
     u16 motion_flags;
-    u32 lookup_offset;
     register s32 level_seed;
     register u8 * direction_animations;
     register s32 actor_flags;
@@ -85,7 +84,6 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
     register ObjectNodeHeader *actor_header;
     register SpriteFrameState *linked_sprite;
     register ObjectNodeHeader *status_record;
-    register void *slot_cursor;
 
 
     ActorRecord *actor;
@@ -115,11 +113,11 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
             } while (!((u32) level_limits[actor->level] > (u32) actor->experience));
         }
     }
-    if (entity->unk_B4.parts.mode != 0) {
+    if (entity->tail.scratch.ghosh.progress.parts.mode != 0) {
         if (((g_dungeon_status.active_actor) != 0) || ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 1)) {
             return;
         }
-        if (entity->unk_B4.parts.mode == (s16)g_dungeon_status.activity_counts.parts.pending_action_count) {
+        if (entity->tail.scratch.ghosh.progress.parts.mode == (s16)g_dungeon_status.activity_counts.parts.pending_action_count) {
             message = ghosh_encounter_end_script;
 
 
@@ -132,14 +130,13 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
             inactive_mask = 0x80000000;
             actor->pending_turn_updates = 0U;
             entity->action_phase = 0;
-            entity->unk_B4.parts.mode = 0U;
+            entity->tail.scratch.ghosh.progress.parts.mode = 0U;
             do {
-                lookup_offset = actor_index * 4;
-                linked_actor = ((ActorRecord *)(lookup_offset + actors_page->unk_3D7C))->unk_AC.address;
+                linked_actor = actors_page->player->tail.player.familiars[actor_index];
                 if (linked_actor != 0) {
                     clear_actor_action_markers(linked_actor);
-                    actor_slot = (void *)(lookup_offset + actors_page->unk_3D7C);
-                    actor_header = NODE_HEADER(actor_slot->unk_AC.address);
+                    actor_slot = actors_page->player->tail.player.familiars[actor_index];
+                    actor_header = NODE_HEADER(actor_slot);
                     *(u32 *)&actor_header->update_callback |= inactive_mask;
                 }
                 actor_index += 1;
@@ -149,23 +146,21 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
 
     if (GAME_STATE->log.head.flags & 8) {
         actor_index = 1;
-        slot_cursor = (u8 *)dungeon_actor_ring_anchor + 4;
         do {
-            linked_entry = ((ActorRecord *)slot_cursor)->unk_AC.address;
+            linked_entry = dungeon_actor_ring_anchor->tail.player.familiars[actor_index];
             if (linked_entry != 0) {
                 linked_sprite = NODE_HEADER(linked_entry)->sprite;
                 linked_sprite->flags = (u16) (linked_sprite->flags & 0xFFBF);
             }
             actor_index -= 1;
-            slot_cursor -= 4;
         } while (actor_index >= 0);
     }
-    if (entity->unk_B0.parts.state != 0) {
-        countdown = entity->unk_B0.parts.step - 1;
-        entity->unk_B0.parts.step = countdown;
+    if (entity->tail.scratch.ghosh.state != 0) {
+        countdown = entity->tail.scratch.ghosh.countdown - 1;
+        entity->tail.scratch.ghosh.countdown = countdown;
         if (!(countdown & 0xFF)) {
             actor->flags14 = (s32) (actor->flags14 & 0xFFEFFFFF);
-            entity->unk_B0.parts.state = 0U;
+            entity->tail.scratch.ghosh.state = 0U;
             g_dungeon_status.activity_counts.parts.pending_action_count = (s16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
             status_record = entity->unk_A4.address;
             status_record->flags = (u16) (status_record->flags | 0x8000);

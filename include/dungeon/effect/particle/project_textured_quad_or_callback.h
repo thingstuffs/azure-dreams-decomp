@@ -60,7 +60,7 @@ typedef struct TexturedSparkSphereBody {
     s16 current_radius;
     s16 unk_1C;
     u8 pad1E[0xE];
-    SphereSpriteSource sprite_source;
+    SpritePartTexture sprite_source;
     ActorRecord *owner;
     ActorRecord *target;
     TargetParticleStatusSpellBody *spell;
@@ -83,9 +83,9 @@ extern s16 sphere_particle_effect_updated;
 extern const u8 no_effect_target_prefix[48];
 extern const u8 no_effect_target_period[4];
 extern u8 water_protect_text[38];
-extern SphereSpriteSource animated_effect_burst_sprite_source;
+extern SpritePartTexture animated_effect_burst_sprite_source;
 extern SpritePartTexture animated_effect_sprite_source;
-extern SphereSpriteSource animated_effect_target_sprite_source;
-extern SphereSpriteSource spark_burst_sprite_source;
+extern SpritePartTexture animated_effect_target_sprite_source;
+extern SpritePartTexture spark_burst_sprite_source;
 
 #endif

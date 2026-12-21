@@ -11,5 +11,7 @@
 #include "dungeon/effect/shaded_quad_scratch.h"
 
 
-s32 queue_projected_point_primitives_2(u8 *object_data, u16 *point_data);
+struct ObjectPosition;
+struct PointRecord;
+s32 queue_projected_point_primitives_2(struct PointRecord *item_data, struct ObjectPosition *coords);
 #endif

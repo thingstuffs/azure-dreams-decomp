@@ -52,7 +52,7 @@ void update_actor_knockback(ActorRecord *script, ObjectPosition *motion, SpriteF
             if (random == 0) {
                 create_knockback_travel_object(script, motion, tile, actor);
             }
-            script->unk_A8 = -1;
+            script->tail.scratch.manoeva.timer = -1;
             script->action_timer = 0;
             script->action_phase = 2;
             return;
@@ -63,9 +63,9 @@ void update_actor_knockback(ActorRecord *script, ObjectPosition *motion, SpriteF
         }
         script->action_timer = timer;
         if (random != 0) {
-            script->unk_A8 = -1;
+            script->tail.scratch.manoeva.timer = -1;
         } else {
-            script->unk_A8 = one;
+            script->tail.scratch.manoeva.timer = one;
         }
                         /* fall through */
     case 1:
@@ -80,8 +80,8 @@ void update_actor_knockback(ActorRecord *script, ObjectPosition *motion, SpriteF
         adjusted = value2;
         motion->velocity_y.v = value2 - (adjusted / 4);
 
-        timer = script->unk_A8 - 1;
-        script->unk_A8 = timer;
+        timer = script->tail.scratch.manoeva.timer - 1;
+        script->tail.scratch.manoeva.timer = timer;
         if ((timer << 16) == 0) {
             create_knockback_travel_object(script, motion, tile, actor);
         }
@@ -119,8 +119,8 @@ void update_actor_knockback(ActorRecord *script, ObjectPosition *motion, SpriteF
                 script->action_timer;
         }
 
-        timer = script->unk_A8 - 1;
-        script->unk_A8 = timer;
+        timer = script->tail.scratch.manoeva.timer - 1;
+        script->tail.scratch.manoeva.timer = timer;
         if ((timer << 16) == 0) {
             create_knockback_travel_object(script, motion, tile, actor);
         }

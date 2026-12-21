@@ -1435,7 +1435,7 @@ void advance_particle_fade_and_cleanup(ImpactFadeSpell *effect)
             /* The counter occupies the unsigned high half of the action scratch word. */
             pending_effect_count = (u16 *)&effect_owner->unk_A4 + 1;
             (*pending_effect_count)--;
-            *(u8 *)&effect_owner->unk_A8 = effect->spell.spell_id;
+            effect_owner->tail.player.attack_spell_id = effect->spell.spell_id;
             fade_state = effect->spell.phase;
             direction = primary_actor_record->facing;
             effect->spell.phase = fade_state + 1;

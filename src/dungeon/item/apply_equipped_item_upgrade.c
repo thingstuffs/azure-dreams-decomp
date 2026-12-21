@@ -58,7 +58,7 @@ s32 apply_equipped_item_upgrade(ActorRecord *target_addr, DungeonItemEntry *item
         return 1;
     }
 
-    linked_item = actor->shield.item;
+    linked_item = actor->shield;
     if (linked_item != 0) {
         u8 *text_end;
         u8 *message_end;

@@ -28,7 +28,7 @@ void advance_effect_ramp_and_spawn_pair(TownObjectRecord *updateState, s32 unuse
 
 /* Creates two offset objects, adjusts their components, and initializes the owner and color. */
 void create_paired_offset_effects(TownObjectRecord *owner, PairedEffectState *spawn_state, IntVector3 *origin, SpriteFrameState *color) {
-    s32 position[5];
+    ObjectPosition position;
     PairedEffectOffsets *offset_data;
     PairedEffectOffsets *second_offset_data;
     s32 y_component;
@@ -42,11 +42,11 @@ void create_paired_offset_effects(TownObjectRecord *owner, PairedEffectState *sp
 
     spawn_state->offsets = &paired_effect_spawn_offsets;
     offset_sum = paired_effect_spawn_offsets.first_component + paired_effect_spawn_offsets.second_component;
-    position[0] = origin->x + ((s32) (offset_sum + (offset_sum >> 0x1F)) >> 1);
+    position.x.v = origin->x + ((s32) (offset_sum + (offset_sum >> 0x1F)) >> 1);
     offset_data = spawn_state->offsets;
-    position[1] = origin->y + offset_data->first_component + offset_data->second_component;
-    position[2] = origin->z;
-    first_object = create_preset_sprite_object(position);
+    position.y.v = origin->y + offset_data->first_component + offset_data->second_component;
+    position.z.v = origin->z;
+    first_object = create_preset_sprite_object(&position);
     first_object->position->velocity_x.v = 0x10000;
     first_y_data = first_object->position;
     y_component = first_y_data->velocity_y.v;
@@ -56,17 +56,17 @@ void create_paired_offset_effects(TownObjectRecord *owner, PairedEffectState *sp
     first_z_data->velocity_z.v = (z_component / 4);
     object_body = NODE_BODY(first_object);
     object_body->unk_90 = 0;
-    spawn_person_radial_effects(position);
+    spawn_person_radial_effects(&position);
     second_offset_data = spawn_state->offsets;
-    position[0] = origin->x - ((second_offset_data->first_component
+    position.x.v = origin->x - ((second_offset_data->first_component
         + second_offset_data->second_component) / 3);
-    first_object = create_preset_sprite_object(position);
+    first_object = create_preset_sprite_object(&position);
     first_object->position->velocity_x.v = -0x8000;
     second_y_data = first_object->position;
     second_y_data->velocity_y.v = (second_y_data->velocity_y.v / 3);
     object_body = NODE_BODY(first_object);
     object_body->unk_90 = 0;
-    spawn_person_radial_effects(position);
+    spawn_person_radial_effects(&position);
     owner->state_callback.as_pm = update_three_axis_scale_effect;
     owner->timer = 0xA;
     color->color.c.b = 0x80;

@@ -110,7 +110,7 @@ void update_actor_approach_descent_return(ActorRecord *action, ObjectPosition *m
             if (actor->level >= current_dungeon_floor) {
                 slot = 0;
                 do {
-                    companion = (ActorRecord *)(&dungeon_actor_ring_anchor->unk_AC.address)[slot];
+                    companion = dungeon_actor_ring_anchor->tail.player.familiars[slot];
                     if ((companion != 0) && (companion != actor)) {
                         companion_type = get_entity_class(companion);
                         create_orbiting_teleport_effect(companion, actor_event_values[companion_type], (s16)slot, 0);
@@ -276,7 +276,7 @@ void update_actor_approach_descent_return(ActorRecord *action, ObjectPosition *m
     case 8:
         target_x = ((sprite->tile_x << 6) + 0x20) << 16;
         target_y = ((sprite->tile_y << 6) + 0x20) << 16;
-        target_z = (action->unk_B4.halves.low - 0x20) << 16;
+        target_z = (action->tail.scratch.baloon.saved_ground_height - 0x20) << 16;
         return_ticks = action->action_timer;
         if (return_ticks >= 0xE) {
             motion->velocity_x.v = (target_x - motion->x.v) / (return_ticks
@@ -335,7 +335,7 @@ void update_actor_approach_descent_return(ActorRecord *action, ObjectPosition *m
         action->unk_A0.parts.high = 0;
         action->unk_9E = 0;
         action->height_offset.parts.high = -0x20;
-        actor->ground_height = action->unk_B4.halves.low;
+        actor->ground_height = action->tail.scratch.baloon.saved_ground_height;
         motion->x.w.i = (sprite->tile_x << 6) + 0x20;
         motion->y.w.i = (sprite->tile_y << 6) + 0x20;
         motion->z.w.i = actor->ground_height +

@@ -52,7 +52,7 @@ void update_caster_sprite_copy_spell(TintedSpriteCopySpell *action, ObjectPositi
         shared_data = primary_actor_record;
         action->ticks_left = 10;
         shared_data->unk_A4.halves.high--;
-        (*(u8 *)&shared_data->unk_A8) = action->effect.spell_id;
+        shared_data->tail.player.attack_spell_id = action->effect.spell_id;
         effect = allocate_list_node(0x312, &scene_object_list_anchor.next);
         if (effect != 0) {
             ObjectPosition *owner_position;

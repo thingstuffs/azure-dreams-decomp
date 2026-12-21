@@ -296,8 +296,8 @@ void build_textured_sprite_strips(u16 screen_pos[2], TravelingSpriteEffectBody *
                 clut_value = (u16) part->clut;
                 packet->clut = clut_value;
             }
-            *(u16 *)&packet->u0 = (s16) ((u16) scratch->uv_v_start + (u16) scratch->uv_u_start);
-            *(u16 *)&packet->u1 = (s16) ((u16) scratch->uv_v_start +  scratch->uv_u_extent);
+            *(u16 *)&packet->u0 = (s16) ((u16) scratch->uv_v_start + (u16) scratch->uv_u_start); /* BYTES: Separate U and V stores change the texture setup (B20-18a, B20-18b). */
+            *(u16 *)&packet->u1 = (s16) ((u16) scratch->uv_v_start +  scratch->uv_u_extent); /* BYTES: Separate U and V stores change the texture setup (B20-19a). */
             tpage_offset = frame->tpage_abr;
 
             if (tpage_offset != 0) {
@@ -307,8 +307,8 @@ void build_textured_sprite_strips(u16 screen_pos[2], TravelingSpriteEffectBody *
                 tpage_value = (u16) part->tpage;
             }
             packet->tpage = tpage_value;
-            *(u16 *)&packet->u2 = (s16) ((u16) scratch->uv_v_extent | (u16) scratch->uv_u_start);
-            *(u16 *)&packet->u3 = (s16) ((u16) scratch->uv_v_extent | (u16) scratch->uv_u_extent);
+            *(u16 *)&packet->u2 = (s16) ((u16) scratch->uv_v_extent | (u16) scratch->uv_u_start); /* BYTES: Separate U and V stores change the texture setup (B20-20a). */
+            *(u16 *)&packet->u3 = (s16) ((u16) scratch->uv_v_extent | (u16) scratch->uv_u_extent); /* BYTES: Separate U and V stores change the texture setup (B20-21a). */
             if (packet->x0 > packet->x3) {
                 right_u = packet->u3;
                 packet->u3 = (u8) (right_u + 0xFF);
@@ -332,7 +332,7 @@ void build_textured_sprite_strips(u16 screen_pos[2], TravelingSpriteEffectBody *
                 frame->color.c.code = origin_byte;
             }
             first_quad = packet;
-            *(s32 *)&packet->r0 = frame->color.word;
+            *(s32 *)&packet->r0 = frame->color.word; /* BYTES: Separate channels change the quad setup (B20-22a, B20-22b). */
             sprite->strip_top = (u16) packet->y0;
             strip_bottom = (u16) packet->y0 + sprite->slot_offset[0];
             packet->y3 = strip_bottom;
@@ -565,7 +565,7 @@ s32 draw_linked_brightness_points(PointRecord *first_point, ObjectPosition *firs
                                        &scratch->xy, &scratch->depth);
 
         if (scratch->index < 0x1E0U) {
-            *(u32 *)&tile->r = point->color;
+            *(u32 *)&tile->r = point->color; /* BYTES: Channel stores change brightness scaling (B20-23a, B20-23b). */
 
             color_value = (s32)tile->r * point->brightness;
             if (color_value < 0) {

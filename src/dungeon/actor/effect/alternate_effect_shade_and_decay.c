@@ -18,7 +18,7 @@ void alternate_effect_shade_and_decay(AlternatingShadeBody *effect_arg, s32 tick
     frame = effect->frame + 1;
     effect->frame = frame;
     if (frame & 1) {
-        shade = (*(u8 *)&effect->intensity);
+        shade = (u8)effect->intensity;
     } else {
         shade = effect->intensity >> 3;
     }

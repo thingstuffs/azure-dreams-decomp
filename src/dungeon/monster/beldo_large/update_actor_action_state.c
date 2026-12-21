@@ -44,7 +44,7 @@ void update_beldo_large_action_state(ActorRecord *obj_arg, ObjectPosition *conte
         if (!(target_arg->flags & 0xE000)) {
             return;
         }
-        obj_kind = obj_arg->unk_AC.parts.mode;
+        obj_kind = obj_arg->tail.scratch.beldo_large.action.parts.mode;
         if (obj_kind == 0xE || (obj_kind < 0xF ? obj_kind == 0xD : obj_kind == 0xF)) {
             (target_arg->frameTable) = beldo_large_frame_set_4;
             select_sprite_entry(target_arg, beldo_large_frame_set_4[((g_game_work.view.camera_rotation.parts.viewAngle + actor_arg->facing + 0x100)
@@ -58,7 +58,7 @@ void update_beldo_large_action_state(ActorRecord *obj_arg, ObjectPosition *conte
         return;
 
     case 1:
-        obj_kind = obj_arg->unk_AC.parts.mode;
+        obj_kind = obj_arg->tail.scratch.beldo_large.action.parts.mode;
         if (obj_kind == 0xE || (obj_kind < 0xF ? obj_kind == 0xD : obj_kind == 0xF)) {
             if (target_arg->frameTable != beldo_large_frame_set_4) {
                 (target_arg->frameTable) = beldo_large_frame_set_4;
@@ -68,7 +68,7 @@ void update_beldo_large_action_state(ActorRecord *obj_arg, ObjectPosition *conte
         }
         target = target_arg;
         if ((get_entity_effect_value(actor_arg, STATUS_SLEEP) << 0x10) == 0) {
-            obj_kind = obj_arg->unk_AC.parts.mode;
+            obj_kind = obj_arg->tail.scratch.beldo_large.action.parts.mode;
             if (obj_kind == 0xE || (obj_kind < 0xF ? obj_kind == 0xD : obj_kind == 0xF)) {
                 (target->frameTable) = beldo_large_frame_set_7;
                 select_sprite_entry(target, beldo_large_frame_set_7[((g_game_work.view.camera_rotation.parts.viewAngle + actor_arg->facing + 0x100)
@@ -132,7 +132,7 @@ void update_beldo_large_action_state(ActorRecord *obj_arg, ObjectPosition *conte
             if ((get_entity_effect_value(actor_arg, STATUS_SLEEP) << 0x10) != 0) {
                 return;
             }
-            obj_kind = obj_arg->unk_AC.parts.mode;
+            obj_kind = obj_arg->tail.scratch.beldo_large.action.parts.mode;
             if (obj_kind == 0xE || (obj_kind < 0xF ? obj_kind == 0xD : obj_kind == 0xF)) {
                 (target->frameTable) = beldo_large_frame_set_7;
                 select_sprite_entry(target, beldo_large_frame_set_7[((g_game_work.view.camera_rotation.parts.viewAngle + actor_arg->facing + 0x100)

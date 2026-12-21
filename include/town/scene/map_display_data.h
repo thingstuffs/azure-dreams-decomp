@@ -11,4 +11,7 @@ typedef struct MapDisplayEntry {
 
 extern MapDisplayEntry map_display_entries[];
 
+/* Scene update callback selected by the resource dispatcher. */
+void build_display_entries_for_map_state(void);
+
 #endif

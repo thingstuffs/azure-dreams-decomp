@@ -54,7 +54,7 @@ void initialize_gauge_menu_display_rows(MenuSelectionWidgets *widgets, MenuSelec
         entry = *shared_entry;
         shared_entry++;
         layout_offset += 0x10;
-        *(s16 *) ((u8 *) entry->vector + 0x2) = shared_offset;
+        entry->vector->position.rotation_y = shared_offset;
         shared_offset += 0xC4;
     } while (shared_index < 0x10);
 
@@ -65,9 +65,9 @@ void initialize_gauge_menu_display_rows(MenuSelectionWidgets *widgets, MenuSelec
         entry = *fixed_entry;
         fixed_entry++;
         fixed_index++;
-        *(s16 *) ((u8 *) entry->vector + 0x2) = fixed_offset;
+        entry->vector->position.rotation_y = fixed_offset;
         fixed_offset += 0xC4;
     } while (fixed_index < 6);
 
-    *(s16 *) ((u8 *) widgets->rows[SELECTION_CURSOR]->vector + 0x6) = -4;
+    widgets->rows[SELECTION_CURSOR]->vector->position.offset_x = -4;
 }

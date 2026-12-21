@@ -12,7 +12,6 @@
 struct S_8009EE9C_0;
 struct SceneCollider;
 struct S_800B5264_0;
-struct S_800B6C94_0;
 struct ShopWindow;
 struct SpriteFrameState;
 
@@ -30,7 +29,7 @@ void position_shop_row_widgets(struct ShopWindow *menu);
 void set_display_entry_text_and_position(ItemMenuPart *entry, s32 text, s32 text_style, s16 x, s32 y);
 
 /* set_monster_status_display_position.c */
-void set_monster_status_display_position(struct S_800B6C94_0 *object, s16 x, s16 y);
+void set_monster_status_display_position(ItemMenuPart *display, s16 x, s16 y);
 
 /* update_item_menu_page_bounds.c */
 void update_item_menu_page_bounds(ItemMenuObject *obj);

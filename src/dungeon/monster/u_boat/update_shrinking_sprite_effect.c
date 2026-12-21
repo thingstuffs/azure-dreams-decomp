@@ -65,10 +65,10 @@ void update_u_boat_aura_effect(UBoatAuraEffectBody *effect, ObjectPosition *posi
             effect->duration = 20;
             effect->phase++;
         }
-        if (owner_data->unk_B0.parts.phase != 3) {
+        if (owner_data->tail.scratch.u_boat.phase != 3) {
             break;
         }
-        if (owner_data->unk_B0.parts.step != 2) {
+        if (owner_data->tail.scratch.u_boat.step != 2) {
             break;
         }
         effect->phase = 4;

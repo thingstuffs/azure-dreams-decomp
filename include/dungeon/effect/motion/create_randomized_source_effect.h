@@ -1,5 +1,6 @@
 #ifndef DUNGEON_OVL_193C848_H
 #define DUNGEON_OVL_193C848_H
+#include "shared/sprite_part_command.h"
 #include "dungeon/effect/spell_effect.h"
 #include "dungeon/level/tile_flags.h"
 #include "dungeon/effect/screen.h"
@@ -77,7 +78,7 @@ extern u8 D_80024048[];
 #include "modules/dungeon_ovl_1852800.h"
 #include "shared/entity.h"
 void D_80024288(ScaledRotatingEffectBody *, ObjectPosition *, SpriteFrameState *);
-extern M2C_UNK scaled_rotating_effect_commands;
+extern SpritePartCommand scaled_rotating_effect_commands;
 extern s32 clipped_sprite_renderer_address(u8 *first_data, s32 link_value, SpriteFrameState *value_record);
 void move_sprite_in_radial_direction(RandomizedSourceEffectBody *motion, ObjectPosition *position, SpriteFrameState *status);
 void *create_randomized_source_effect(TargetLiftSpellBody *parent);

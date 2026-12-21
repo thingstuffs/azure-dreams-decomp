@@ -65,7 +65,7 @@ extern ObjectNodeHeader *ghosh_side_sprite_node;
 extern ObjectNodeHeader *ghosh_boss_node;
 
 /* The script selector sets this halfword and the end command clears it. */
-#define GHOSH_COMMAND_ACTIVE(boss) ((boss)->unk_B0.halves.high)
+#define GHOSH_COMMAND_ACTIVE(boss) ((boss)->tail.scratch.ghosh_boss.script_active)
 
 /* Monster-owned imports; preserve their registered declaration contracts. */
 extern u8 ghosh_direction_frames[];

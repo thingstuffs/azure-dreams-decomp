@@ -2,6 +2,7 @@
 #define TOWN_DEVKIT_RUNTIME_CALLBACK_OWNER_DATA_H
 
 #include "common.h"
+#include "shared/town_lookup_data.h"
 #include "town/scene/list_setup.h"
 
 /* Callback owner in the 0x80700000-linked town devkit image. */
@@ -22,9 +23,6 @@ extern s32 devkit_entry_list_busy_flag[3];
 extern u8 devkit_redraw_assert_format[16];
 extern s32 * devkit_row_key_remap_table_ptr[];
 extern u8 devkit_runtime_scene_entry_indices[];
-typedef struct {
-    u8 bytes[4];
-} ByteTable;
 
 typedef struct DevEntry {
     u16 code;
@@ -36,13 +34,11 @@ typedef struct DevSlot {
     s32 unk_04;
 } DevSlot;
 
-typedef struct {
-    u8 bytes[4];
-} WordBytes;
+typedef TownLookupList WordBytes;
 
 extern DevEntry D_80700724[];
 extern DevSlot D_80700734[][2];
-extern ByteTable devkit_callback_lookup_bytes;
+extern TownLookupList devkit_callback_lookup_bytes;
 extern WordBytes D_80700C04;
 
 #endif

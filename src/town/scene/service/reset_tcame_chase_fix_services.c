@@ -5,6 +5,6 @@
 /* Call the scene object's 0x20C and 0x228 methods with 0. */
 void reset_tcame_chase_fix_services(void)
 {
-    (*(s32 (**)(s32))((u8 *)town_scene_root->services + 0x20C))(0);
+    town_scene_root->services->callback_20C(0);
     town_scene_root->services->tcame_chase_fix_reset(0);
 }

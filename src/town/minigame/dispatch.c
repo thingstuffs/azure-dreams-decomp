@@ -13,23 +13,23 @@ void load_minigame_module(void) {
 }
 
 /* start_mogura_func: initialize the mogura activity and reset its four control values. */
-void start_mogura_func(void) {
+s32 start_mogura_func(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
     load_minigame_module();
-    initialize_mole_minigame(0, 0, 0, 0);
+    return initialize_mole_minigame(0, 0, 0, 0);
 }
 
 
 /* Run start_tako_func initialization and reset the four control values. */
-void start_tako_func(void) {
+s32 start_tako_func(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
     load_minigame_module();
-    initialize_tako_minigame(0, 0, 0, 0);
+    return initialize_tako_minigame(0, 0, 0, 0);
 }
 
 
 /* Loads the minigame module and initializes the snowball game with four zero arguments. */
-void scr_func_sn_ball(void) {
+s32 scr_func_sn_ball(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
     load_minigame_module();
-    initialize_snowball_minigame(0, 0, 0, 0);
+    return initialize_snowball_minigame(0, 0, 0, 0);
 }
 
 
@@ -82,7 +82,7 @@ typedef struct InputRecord InputRecord;
 
 
 /* change_map_of: Change the map using the selected table entry. */
-s32 change_map_of(s32 map_index) {
+s32 change_map_of(s32 map_index, s32 unused_1, s32 unused_2, s32 unused_3) {
     change_map(scripted_map_change_inputs[map_index]);
     return 0;
 }

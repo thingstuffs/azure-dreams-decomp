@@ -161,7 +161,7 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
             effect_object->ground_height, return_effect_sprite_source, 0x2800, 0x208020, &return_magic_begin_address) == 0) {
             return;
         }
-        /* BYTES: The shared flag word of the object flag block is reached through the page base; naming it as the flag block member changes the compiled unit. */
+        /* BYTES: Naming the shared flags changes the removal code (B20-293a). */
         flags_page = (DungeonObjectFlagPage *)0x80080000;
         marked_object = effect->actor;
         NODE_HEADER(marked_object)->flags = (u16) (NODE_HEADER(marked_object)->flags
@@ -199,7 +199,7 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
             /* BYTES: The node's flag halfword is updated through the two bytes before the body pointer. The node header member form changes the generated code. */
             (*(u16 *)((u8 *)finished_object + -2)) = (u16) (NODE_HEADER(finished_object)->flags | NODE_REMOVE);
             final_object = return_magic_fade_object;
-            /* BYTES: The shared flag word of the object flag block is reached through the page base; naming it as the flag block member changes the compiled unit. */
+            /* BYTES: Naming the shared flags changes the removal code (B20-294a). */
             flags_page = (DungeonObjectFlagPage *)0x80080000;
             effect_flags = flags_page->objects.flags;
         } else {
@@ -219,7 +219,7 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
             /* BYTES: The node's flag halfword is updated through the two bytes before the body pointer. The node header member form changes the generated code. */
             (*(u16 *)((u8 *)finished_object + -2)) = (u16) (NODE_HEADER(finished_object)->flags | NODE_REMOVE);
             final_object = return_magic_fade_object;
-            /* BYTES: The shared flag word of the object flag block is reached through the page base; naming it as the flag block member changes the compiled unit. */
+            /* BYTES: Naming the shared flags changes the removal code (B20-294a). */
             flags_page = (DungeonObjectFlagPage *)0x80080000;
             effect_flags = flags_page->objects.flags;
         }

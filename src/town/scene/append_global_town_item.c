@@ -5,6 +5,6 @@
 
 extern DungeonItemEntry D_8001BE60;
 /* Passes the address of D_8001BE60 to append_town_item. */
-void append_global_town_item(void) {
+void append_global_town_item(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
     append_town_item(&D_8001BE60);
 }

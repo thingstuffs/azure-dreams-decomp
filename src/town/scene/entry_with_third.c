@@ -1,3 +1,4 @@
+#include "shared/object_node.h"
 #include "town/paired_indicators.h"
 #include "shared/sprite_frame_state.h"
 #include "common.h"
@@ -6,12 +7,12 @@
 #include "town/scene/score_sprite_data.h"
 #include "town/devkit/old_minigame_imports.h"
 
-
 #include "town/data.h"
 extern u8 D_8052E40C[0x2000];
 
 /* Per-frame portrait step: lay out the panel on first entry, blink its tint and ease it toward its target. */
-void animate_paired_threshold_indicators(PairedIndicators *hud) {
+void animate_paired_threshold_indicators(PairedIndicators *hud, struct ObjectPosition *unused_1,
+                                         struct SpriteFrameState *unused_2) {
     u8 frame_pad[32];
     ObjectNodeHeader *obj;
     IndicatorChild *child;

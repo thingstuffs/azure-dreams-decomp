@@ -317,7 +317,7 @@ s32 find_highest_surface_within_range(s32 world_x, s32 world_y, s16 height) {
                 grid_value = grid[scratch->lookup.index];
                 cell = map->cell_faces[grid_value & 0x3FFF];
                 face = (TownIndexedSurfaceCell *)cell;
-                if (!(((u8 *)&face->flags)[1] & 0x40)) {
+                /* BYTES: A full-width mask changes the surface test (B20-190a). */ if (!(((u8 *)&face->flags)[1] & 0x40)) {
                     cell--;
                     do {
                         if ((scratch->planes[cell->plane].z > 0) && !(cell->edge_flags & 1)) {
@@ -626,7 +626,7 @@ s32 find_greatest_cell_intersection(s32 x, s32 y, s32 z)
                 tile_value = tiles[scratch->lookup.index];
                 cell = map->cell_faces[tile_value & 0x3FFF];
                 for (;;) {
-                    if (scratch->planes[cell->plane].x > 0 &&
+                    /* BYTES: A full-width mask changes the surface test (B20-191a). */ if (scratch->planes[cell->plane].x > 0 &&
                         !(((u8 *)&cell->flags)[1] & 1)) {
                         s32 plane_x;
 
@@ -811,7 +811,7 @@ s32 find_lowest_surface_height(s32 world_x, s32 world_y, s32 z)
                 for (;;) {
                     u16 flags_2;
 
-                    if ((scratch->planes[record->plane].y < 0) && !(((u8 *)&record->flags)[1] & 1)) {
+                    /* BYTES: A full-width mask changes the surface test (B20-192a). */ if ((scratch->planes[record->plane].y < 0) && !(((u8 *)&record->flags)[1] & 1)) {
                         s32 height;
                         u32 vertex_index;
 
@@ -959,6 +959,7 @@ s32 find_highest_valid_cell_height(s32 world_x, s32 world_z, s32 world_y)
                 cell = map->cell_faces[tile_entry & 0x3FFF];
 
                 for (;;) {
+                    /* BYTES: A full-width mask changes the surface test (B20-193a). */
                     if (scratch->planes[cell->plane].y > 0 &&
                         !(((u8 *)&cell->flags)[1] & 1)) {
                         s32 cell_height;

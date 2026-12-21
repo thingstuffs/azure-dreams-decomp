@@ -11,5 +11,7 @@
 #include "dungeon/effect/shaded_quad_scratch.h"
 
 
-s32 build_projected_tile_packets(u8 *node_data, u16 *position);
+struct ObjectPosition;
+struct PointRecord;
+s32 build_projected_tile_packets(struct PointRecord *item_data, struct ObjectPosition *coords);
 #endif

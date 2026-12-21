@@ -53,12 +53,12 @@ void enter_actor_aura_mode(ActorRecord *body, ObjectPosition *position, SpriteFr
         phase_ticks = body->action_timer + 1;
         body->action_timer = phase_ticks;
         if (((s16)phase_ticks == 1) || (sprite->flags & 0x8000)) {
-            body->unk_B4.parts.aura_active = 1;
+            body->tail.scratch.u_boat.aura_active = 1;
             allocation_head_address = NODE_HEADER(body);
             allocation_head = allocation_head_address;
             effect = allocate_list_node(0x12,allocation_head);
             if (effect != NULL) {
-                body->unk_AC.address = effect;
+                body->tail.scratch.u_boat.effect = effect;
                 effect->update_callback = D_80170CEC;
                 register_node(effect, clipped_sprite_renderer_address);
                 effect_state = NODE_BODY(effect);
@@ -117,11 +117,11 @@ void enter_actor_aura_mode(ActorRecord *body, ObjectPosition *position, SpriteFr
         body->action_timer = second_delay;
         if (((second_delay << 0x10) <= 0) || (sprite->flags & 0x8000)) {
             body->action_timer = 0x1E;
-            body->unk_A8 = 0;
-            body->unk_B0.parts.step = 0;
-            body->unk_B0.parts.substep = 0;
-            body->unk_B4.parts.mode = 0;
-            body->unk_B0.parts.phase = 0;
+            body->tail.scratch.u_boat.ticks = 0;
+            body->tail.scratch.u_boat.step = 0;
+            body->tail.scratch.u_boat.substep = 0;
+            body->tail.scratch.u_boat.mode = 0;
+            body->tail.scratch.u_boat.phase = 0;
             body->action_phase++;
             body->action_state_flags &= 0xFFF7;
             sprite->depth_bias = 0;

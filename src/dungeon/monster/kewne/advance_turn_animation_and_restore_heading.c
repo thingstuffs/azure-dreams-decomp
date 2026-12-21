@@ -104,8 +104,8 @@ void advance_turn_animation_and_restore_heading(ActorRecord *actor, ObjectPositi
             select_sprite_entry(animation, animation_table[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + transform->facing
                 + 0x100) >> 9) & 7], 0);
             actor->unk_8C.handler = kewne_action_resume_address;
-            transform->facing = actor->unk_B0.halves.low;
-            actor->unk_B0.halves.high = 0;
+            transform->facing = actor->tail.scratch.kewne.saved_facing;
+            actor->tail.scratch.kewne.charge_ticks = 0;
             g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
         }
         return;

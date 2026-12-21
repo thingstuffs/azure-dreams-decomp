@@ -122,7 +122,7 @@ void *create_actor_status_panel(ActorRecord *owner)
             }
             else {
                 u8 **text_table = dungeon_menu_text_entries;
-                /* BYTES: The action text record pointer is stored through the node base (joint trial of both stores). A pointer to the body used here changes the generated code. */
+                /* BYTES: Storing through the body local changes the command assignment (B20-298a). */
                 ((ActorStatusPanel *)NODE_BODY(panel))->commands[3] = decode_fullwidth_text(prim, text_table[4] + 1, 0);
                 text_addr_2 = text_table[4];
                 prim_index = 4;
@@ -559,7 +559,7 @@ void build_floating_number_widget(s16 icon, s32 value_a, s32 value_b, s32 style,
                 value_a = count;
                 buf = hud_icon_record_lists[icon_held];
                 buf = copy_record_list((void *)slot_x, buf);
-                /* BYTES: The icon tint is stored through the node base. A pointer to the body used here changes the generated code. */
+                /* BYTES: Storing through the body local changes the icon tint update (B20-299a). */
                 ((FloatingNumberWidget *)NODE_BODY(obj))->tints[0] = 0x808080;
             } else {
                 value_a = 0;
@@ -737,7 +737,7 @@ void build_owned_floating_number_widget(struct DungeonItemEntry *owner, s32 valu
             or_record_list_halfword_flags(text_buffer, 0x20);
             or_flags_into_record_list(text_buffer, style_held);
             color_v0 = 0x808080;
-            /* BYTES: The icon tint is stored through the node base. A pointer to the body used here changes the generated code. */
+            /* BYTES: Storing through the body local changes the icon tint update (B20-300a). */
             ((FloatingNumberWidget *)NODE_BODY(widget))->tints[0] = color_v0;
             value_4 = get_unused_text_buffer();
             *append_item_name_with_value(item, value_4) = 0;

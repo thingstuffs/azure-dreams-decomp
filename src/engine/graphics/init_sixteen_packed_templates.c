@@ -1,3 +1,4 @@
+#include "shared/sprite_part_command.h"
 #include "common.h"
 #include "engine/graphics.h"
 
@@ -6,21 +7,21 @@
 void init_sixteen_packed_templates(void)
 {
     s32 record_index;
-    ShadedLineRenderTemplate *record;
+    SpritePartCommand *record;
 
     record = shaded_line_render_templates;
     record_index = 0;
     do {
-        record->f0 = 0xC0;
-        record->f1 = 0x2C;
-        record->f2 = 0;
-        record->f3 = 0;
-        record->f4 = 0xE;
-        record->f6 = 0x7080;
-        record->f8 = 0;
-        record->f9 = record_index << 4;
-        record->f10 = 0xFC;
-        record->f11 = 0x10;
+        record->flags = 0xC0;
+        record->code = 0x2C;
+        record->offset_x = 0;
+        record->offset_y = 0;
+        record->tpage = 0xE;
+        record->clut = 0x7080;
+        record->data.texture.u0 = 0;
+        record->data.texture.v0 = record_index << 4;
+        record->data.texture.width = 0xFC;
+        record->data.texture.height = 0x10;
         record_index++;
         record++;
     } while (record_index < 16);

@@ -65,13 +65,13 @@ void update_tyrant_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     }
 
     if (body->action_state_flags & 0x8000) {
-        wobble = (unsigned short)body->unk_AC.halves.low + 1;
-        body->unk_AC.halves.low = wobble;
+        wobble = (unsigned short)body->tail.scratch.tyrant.wobble + 1;
+        body->tail.scratch.tyrant.wobble = wobble;
         if (((s16)wobble >> 2) >= 2) {
-            body->unk_AC.halves.low = -8;
+            body->tail.scratch.tyrant.wobble = -8;
             play_sound_if_enabled(0x60B);
         }
-        wobble = (unsigned short)body->unk_AC.halves.low;
+        wobble = (unsigned short)body->tail.scratch.tyrant.wobble;
         wobble_base = (unsigned short)body->unk_A4.halves.high;
         wobble = (s16)wobble >> 2;
         if (wobble < 0) {
@@ -79,9 +79,9 @@ void update_tyrant_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         }
         wobble_base += wobble;
         sprite->clut = wobble_base;
-    } else if ((body->flags14 & ACTOR_ELEMENT_MASK) != body->unk_AA) {
+    } else if ((body->flags14 & ACTOR_ELEMENT_MASK) != body->tail.scratch.tyrant.element) {
         update_owner_class_bits(body);
-        body->unk_AA = body->flags14 & ACTOR_ELEMENT_MASK;
+        body->tail.scratch.tyrant.element = body->flags14 & ACTOR_ELEMENT_MASK;
     }
 
     part_flags = sprite->flags;

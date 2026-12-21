@@ -59,14 +59,14 @@ void spawn_randomized_quad_effects(void) {
 
             quad_data = NODE_BODY(effect);
             quad_data->frames_left = 0x20;
-            /* BYTES: Separate X and Y stores change the packed vertex copies. */
-            *(s32 *)&quad_data->vertices[0] = *(s32 *)&vertices[quad_index];
+            /* BYTES: Copy the source vector XY as a single word. */
+            quad_data->vertices[0].xy.word = *(s32 *)&vertices[quad_index];
             quad_data->vertices[0].z = vertices[quad_index].vz;
-            *(s32 *)&quad_data->vertices[1] = *(s32 *)right;
+            quad_data->vertices[1].xy.word = *(s32 *)right;
             quad_data->vertices[1].z = right->vz;
-            *(s32 *)&quad_data->vertices[2] = *(s32 *)&D_80026648[quad_index];
+            quad_data->vertices[2].xy.word = *(s32 *)&D_80026648[quad_index];
             quad_data->vertices[2].z = below->vz;
-            *(s32 *)&quad_data->vertices[3] = *(s32 *)&D_80026648[row_start + next_column];
+            quad_data->vertices[3].xy.word = *(s32 *)&D_80026648[row_start + next_column];
             quad_data->vertices[3].z = diagonal->vz;
 
             /* BYTES: Using the named color member for both stores changes their setup. */

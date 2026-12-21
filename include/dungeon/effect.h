@@ -181,7 +181,8 @@ struct TravelingSpellBody;
 struct SpriteFrameState;
 void update_pulsing_bolt_spell(struct TravelingSpellBody *spell, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
-/* advance_actor_removal_callback at 0x800B318C. */
+/* The action table forwards the same actor as the first and last arguments. */
+void advance_actor_removal_callback(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *context);
 void update_actor_transform_from_parent_callback(void *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 
 /* Linked copy of process_linked_states_mode_zero. */

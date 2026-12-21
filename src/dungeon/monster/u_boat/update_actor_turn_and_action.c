@@ -47,7 +47,7 @@ void update_actor_turn_and_action(ActorRecord *entity, ObjectPosition *context, 
     }
 
     if (actor->mp == 0) {
-        if (entity->unk_B4.parts.aura_active == 0) {
+        if (entity->tail.scratch.u_boat.aura_active == 0) {
             u8 *anim_table;
 
             advance_actor_pending_action(entity, context, sprite, actor);
@@ -88,7 +88,7 @@ void update_actor_turn_and_action(ActorRecord *entity, ObjectPosition *context, 
         if (entity->action_id != 0xE) {
             entity->action_id = 0xE;
         }
-        if (entity->unk_B4.parts.aura_active == 0) {
+        if (entity->tail.scratch.u_boat.aura_active == 0) {
             u8 *anim_table = uboat_default_frames;
             u8 is_active;
 
@@ -98,16 +98,16 @@ void update_actor_turn_and_action(ActorRecord *entity, ObjectPosition *context, 
                     anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                     0);
                 sprite->frame_ticks = 1;
-                is_active = entity->unk_B0.parts.state;
+                is_active = entity->tail.scratch.u_boat.state;
                 entity->unk_9E = 0;
                 entity->unk_A0.parts.high = 0;
             } else {
-                is_active = entity->unk_B0.parts.state;
+                is_active = entity->tail.scratch.u_boat.state;
             }
             if (is_active == 0) {
                 create_owner_linked_directional_object(entity, context, sprite);
             }
-            if (entity->unk_B4.parts.aura_active == 0) {
+            if (entity->tail.scratch.u_boat.aura_active == 0) {
                 actor->flags1C |= 0x40000;
                 entity->action_state_flags &= 0xFFF7;
             }
@@ -182,7 +182,7 @@ void update_actor_turn_and_action(ActorRecord *entity, ObjectPosition *context, 
             return;
 
         case 9:
-            if (entity->unk_B4.parts.aura_active == 0) {
+            if (entity->tail.scratch.u_boat.aura_active == 0) {
                 complete_actor_action(entity, context, sprite, actor);
                 return;
             }
@@ -190,7 +190,7 @@ void update_actor_turn_and_action(ActorRecord *entity, ObjectPosition *context, 
             return;
 
         case 10:
-            if (entity->unk_B4.parts.aura_active == 0) {
+            if (entity->tail.scratch.u_boat.aura_active == 0) {
                 finish_actor_effect_action(entity, context, sprite, actor);
                 return;
             }
@@ -204,7 +204,7 @@ void update_actor_turn_and_action(ActorRecord *entity, ObjectPosition *context, 
         case 5:
         case 6:
         case 7:
-            if (entity->unk_B4.parts.aura_active == 0) {
+            if (entity->tail.scratch.u_boat.aura_active == 0) {
                 ActorRecord *player;
                 s16 facing;
 
@@ -218,7 +218,7 @@ void update_actor_turn_and_action(ActorRecord *entity, ObjectPosition *context, 
                     update_actor_status_and_mp(actor);
                     return;
                 }
-                if (entity->unk_B4.parts.aura_active == 0) {
+                if (entity->tail.scratch.u_boat.aura_active == 0) {
                     prepare_actor_directional_action(entity, context, sprite, u_boat_spell_direction_frames, update_actor_turn_and_action);
                     return;
                 }
@@ -236,7 +236,7 @@ void update_actor_turn_and_action(ActorRecord *entity, ObjectPosition *context, 
         case 2:
         case 1:
         case 3:
-            if (entity->unk_B4.parts.aura_active == 0) {
+            if (entity->tail.scratch.u_boat.aura_active == 0) {
                 begin_actor_spell_action(entity, context, sprite, u_boat_spell_direction_frames, update_actor_turn_and_action);
                 return;
             } else {

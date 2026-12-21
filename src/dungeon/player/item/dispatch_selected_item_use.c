@@ -39,7 +39,7 @@ s16 dispatch_selected_item_use(PlayerRecord *player, s16 item_id, s16 other_item
         break;
     case ITEM_KIND_SHIELD:
         accessory_item = NULL;
-        if (selected_item_record_alias.item != actor->shield.address) {
+        if (selected_item_record_alias.item != actor->shield) {
             accessory_item = selected_item_record_alias.item;
         }
         change_equipped_item_and_notify(actor, accessory_item);

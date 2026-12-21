@@ -111,7 +111,7 @@ void update_directional_actor_effect(GrowingTargetSpellBody *input, ObjectPositi
     scene = primary_actor_record;
     input->ticks_left = 10;
     ((u16 *)&scene->unk_A4.value)[1] -= 1;
-    (*(u8 *)&scene->unk_A8) = input->spell.spell_id;
+    scene->tail.player.attack_spell_id = input->spell.spell_id;
     particle = allocate_list_node(0x312, &scene_object_list_anchor.next);
     if (particle != 0) {
         if (resolve_record_orientation_or_fallback(owner->sprite->source,

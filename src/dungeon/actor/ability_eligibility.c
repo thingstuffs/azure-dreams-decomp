@@ -463,7 +463,7 @@ s32 check_active_object_state_567(void) {
 
     index = 0;
     do {
-        object = (ActorRecord *)(&primary_actor_record->unk_AC.address)[index];
+        object = primary_actor_record->tail.player.familiars[index];
         if ((object != NULL) &&
             (state = object->action_flags, (state & 0x8000) != 0) &&
             ((u32)((state & 0x3FFF) - 5) < 3U)) {

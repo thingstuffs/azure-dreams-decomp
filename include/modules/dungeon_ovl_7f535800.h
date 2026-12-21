@@ -10,7 +10,7 @@
 struct ObjectNodeHeader;
 
 extern s32 clown_object_callback_2;
-extern s32 D_80159014;
+void D_80159014(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 extern u8 clown_slot_c_direction_frames[];
 extern u8 clown_slot_c_sleep_direction_frames[];
 

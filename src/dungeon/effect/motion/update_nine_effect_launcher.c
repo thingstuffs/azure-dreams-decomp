@@ -49,7 +49,7 @@ void advance_image_tint_transition(ImageTintTransitionBody *transition) {
         }
         active_state->trail_sprite_source = 0;
         tint_transition_source = source_data;
-        *(u8 *)&active_state->actor.unk_A8 = (u8) transition->spell.spell_id;
+        active_state->actor.tail.player.attack_spell_id = (u8) transition->spell.spell_id;
         clear_nonplayer_actor_node_flag(active_state);
         primary_actor_record->action_timer = 0x14;
         ((PlayerRecord *)primary_actor_record)->special_attack = 1;

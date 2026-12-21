@@ -11,7 +11,7 @@
 #include "town/data.h"
 
 /* Sets the global flag, runs the setup sequence, and processes both global data blocks. */
-void play_movie_and_reload_town_files(void) {
+void play_movie_and_reload_town_files(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
     scene_music_hold = 1;
     SD_Call(0x7F);
     drain_audio_commands_and_service_channels();

@@ -74,10 +74,10 @@ void draw_tinted_node_sprites(u8 *parent, struct CardDisplayNode *node)
             s32 trans_z;
 
             rotation = &work->rotation;
-            work->parent_vector.unk0 = node->vector->unk0;
-            work->parent_vector.unk4 = node->vector->unk4;
+            work->parent_vector.unk0 = node->vector->words.unk0;
+            work->parent_vector.unk4 = node->vector->words.unk4;
             parent_matrix = &work->parent_matrix;
-            work->parent_vector.unk8 = node->vector->unk8;
+            work->parent_vector.unk8 = node->vector->words.unk8;
             work->translation.vx = node->block->fields.x + (work->parent_vector.unk4 >> 16);
             work->translation.vy = node->block->fields.y + (s16)work->parent_vector.unk8;
             trans_z = node->block->fields.depth + (work->parent_vector.unk8 >> 16);
@@ -108,13 +108,13 @@ void draw_tinted_node_sprites(u8 *parent, struct CardDisplayNode *node)
                 work->block.words[2] = node->block->words[2];
                 work->block.words[3] = node->block->words[3];
                 /* BYTES: 2-word packed rotation copy from DisplayPositionWords into SVECTOR. */
-                *(u32 *)&work->rotation.vx = node->vector->unk0;
+                *(u32 *)&work->rotation.vx = node->vector->words.unk0;
                 /* BYTES: 2-word packed rotation copy from DisplayPositionWords into SVECTOR. */
-                *(u32 *)&work->rotation.vz = node->vector->unk4;
+                *(u32 *)&work->rotation.vz = node->vector->words.unk4;
                 RotMatrix(rotation, node_matrix);
-                work->translation.vx = (node->vector->unk4 >> 16);
-                work->translation.vy = (s16)node->vector->unk8;
-                work->translation.vz = (node->vector->unk8 >> 16) + work->block.fields.depth;
+                work->translation.vx = (node->vector->words.unk4 >> 16);
+                work->translation.vy = (s16)node->vector->words.unk8;
+                work->translation.vz = (node->vector->words.unk8 >> 16) + work->block.fields.depth;
                 TransMatrix(node_matrix, &work->translation);
                 CompMatrix(&work->parent_matrix, node_matrix, sprite_matrix);
                 work->block_scale.vx = work->block.fields.scale_x;

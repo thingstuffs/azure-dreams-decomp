@@ -33,6 +33,8 @@
 
 /* Updates an effect's movement, particles, target effects, and cleanup state. */
 void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
+    SpritePartTexture *source_part;
+    s32 part_tpage;
     SVECTOR offset;
     RECT texture_rect;
     SignedPair16 center;
@@ -331,7 +333,9 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             first_sprite->color.c.r = 0x80;
             child_effect->part = particle_cleanup_still_child_command;
             first_sprite->source = &child_effect->part;
-            ((SpritePartTexture *)first_sprite->source)->tpage = GetTPage(2, 2, 0x340, 0x154);
+            part_tpage = GetTPage(2, 2, 0x340, 0x154);
+            source_part = first_sprite->source;
+            source_part->tpage = part_tpage;
         }
         second_object = allocate_flagged_object_node(0x212);
         child_effect = NODE_BODY(second_object);
@@ -363,7 +367,9 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             second_sprite->color.c.r = 0x80;
             child_effect->part = particle_cleanup_bobbing_child_command;
             second_sprite->source = &child_effect->part;
-            ((SpritePartTexture *)second_sprite->source)->tpage = GetTPage(2, 1, 0x340, 0x1A8);
+            part_tpage = GetTPage(2, 1, 0x340, 0x1A8);
+            source_part = second_sprite->source;
+            source_part->tpage = part_tpage;
         }
         third_object = allocate_flagged_object_node(0x212);
         child_effect = NODE_BODY(third_object);

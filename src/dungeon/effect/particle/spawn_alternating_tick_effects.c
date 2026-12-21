@@ -7,13 +7,9 @@
 
 extern s32 D_8010CEE0;
 
-typedef struct S_7FFEB1CC_3 {
-    u8 pad_00[0x13];
-    u8 unk_13;
-} S_7FFEB1CC_3;   /* emitter source in spawn_alternating_tick_effects */
-
 /* Spawn effects on alternating early ticks and expire the source when its lifetime ends. */
 void spawn_alternating_tick_effects(TimedParticleEmitter *effect, ObjectPosition *origin, s32 init_param_2) {
+    EmitterHeightSource *emitter_data;
     s16 age;
     u16 remaining_life;
     EmitterParticleNode *spawned_effect;
@@ -31,9 +27,10 @@ void spawn_alternating_tick_effects(TimedParticleEmitter *effect, ObjectPosition
             spawned_effect->header.update_callback = &D_8010CEE0;
 
             position = spawned_effect->header.position;
+            emitter_data = effect->source;
             position->z.w.i =
                 position->z.w.i -
-                (emitter_height_offsets[(u8)((S_7FFEB1CC_3 *)(effect->source))->unk_13] >> 1);
+                (emitter_height_offsets[emitter_data->height_index] >> 1);
 
             part = spawned_effect->header.sprite;
             spawned_effect->body.command = alternating_tick_effect_sprite_command;

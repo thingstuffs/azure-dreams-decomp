@@ -29,8 +29,8 @@ void advance_actor_hop_animation(ActorRecord *body, ObjectPosition *position, Sp
     phase = body->action_phase;
     switch (phase) {
     case 0:
-        timer_value = body->unk_AA + 1;
-        body->unk_AA = timer_value;
+        timer_value = body->tail.scratch.baloon.timer + 1;
+        body->tail.scratch.baloon.timer = timer_value;
         if ((s16)timer_value < 2) {
             break;
         }
@@ -40,27 +40,27 @@ void advance_actor_hop_animation(ActorRecord *body, ObjectPosition *position, Sp
             0);
         body->action_state_flags |= 8;
         actor->flags1C &= 0xF7FFFFFF;
-        body->unk_AA = 5;
+        body->tail.scratch.baloon.timer = 5;
         body->unk_A4.value = 0;
         body->action_phase++;
                         /* fallthrough */
     case 1:
         body->height_offset.value -= body->unk_A4.value;
-        if (body->unk_AA != 0) {
+        if (body->tail.scratch.baloon.timer != 0) {
             position->velocity_x.v =
                 (((sprite->tile_x << 6) -
                   ({ position->x.w.i - 0x20; })) << 16) /
-                body->unk_AA;
+                body->tail.scratch.baloon.timer;
             y_offset = position->y.w.i - 0x20;
             position->velocity_y.v =
                 (((sprite->tile_y << 6) - y_offset) << 16) /
-                body->unk_AA;
+                body->tail.scratch.baloon.timer;
             body->unk_A4.value =
-                (-rsin(body->unk_AA * 0x199)) << 10;
+                (-rsin(body->tail.scratch.baloon.timer * 0x199)) << 10;
         }
         body->height_offset.value += body->unk_A4.value;
-        timer_value = body->unk_AA - 1;
-        body->unk_AA = timer_value;
+        timer_value = body->tail.scratch.baloon.timer - 1;
+        body->tail.scratch.baloon.timer = timer_value;
         if ((s16)timer_value < 0) {
             body->height_offset.parts.high = -0x10;
             body->action_state_flags &= 0xFFF7;

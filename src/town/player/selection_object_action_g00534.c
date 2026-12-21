@@ -60,8 +60,8 @@ void create_selected_town_object(void) {
     position = data->position;
     callback_data = data->sprite;
 
-    if (item_menu_scene_state.unk8 == 3) {
-        DungeonItemEntry *source = (DungeonItemEntry *)(unsigned long)(u32)item_menu_scene_state.unk0;
+    if (item_menu_scene_state.phase == 3) {
+        DungeonItemEntry *source = item_menu_scene_state.item;
 
         work.item.subtype = source->subtype;
         state_code = source->kind;
@@ -118,7 +118,7 @@ void create_selected_town_object(void) {
         if (state_is_12_or_13) {
             mode = is_available != 0;
         }
-        created_entry = create_selection_entry_object((DungeonItemEntry *)(unsigned long)(u32)item_menu_scene_state.unk0, work.pos, mode);
+        created_entry = create_selection_entry_object(item_menu_scene_state.item, work.pos, mode);
         if (created_entry != 0) {
             MovingCollider *state = &town_actor_control.collider;
             void *next_object;

@@ -20,9 +20,9 @@ void update_display_transition(DungeonMenuSetupBody *transition, MenuDisplayNode
     s32 flag_or_delay;
     s32 frames_left;
     s32 stage;
-    u16 *angle;
-    u16 *angle_step;
-    u16 *paired_angle;
+    s16 *angle;
+    s16 *angle_step;
+    s16 *paired_angle;
     u8 first_counter;
     u8 second_counter;
     u8 shade;
@@ -41,7 +41,7 @@ void update_display_transition(DungeonMenuSetupBody *transition, MenuDisplayNode
         stage = transition->turn_stage;
         switch (stage) {
         case DISPLAY_TURN_FIRST_QUARTER:
-            if ((((u16) *(u16 *)node->vector >> 0xA) & 3) == 1) {
+            if ((((u16)node->vector->position.rotation_x >> 0xA) & 3) == 1) {
                 SD_Call(0x504);
                 flag_or_delay = transition->label_pending;
                 stage = transition->turn_stage;
@@ -54,13 +54,13 @@ void update_display_transition(DungeonMenuSetupBody *transition, MenuDisplayNode
                 transition->label_shown = flag_or_delay;
             }
         case DISPLAY_TURN_SECOND_QUARTER:
-            if ((((u16) *(u16 *)node->vector >> 0xA) & 3) == 2) {
+            if ((((u16)node->vector->position.rotation_x >> 0xA) & 3) == 2) {
                 transition->turn_delay = 0x10;
                 transition->turn_stage = (s32) (transition->turn_stage + 1);
             }
             break;
         case DISPLAY_TURN_THIRD_QUARTER:
-            if ((((u16) *(u16 *)node->vector >> 0xA) & 3) == 3) {
+            if ((((u16)node->vector->position.rotation_x >> 0xA) & 3) == 3) {
                 SD_Call(0x504);
                 transition->turn_stage = DISPLAY_TURN_FIRST_QUARTER;
                 transition->label_shown = (s32) (transition->label_shown ^ 1);
@@ -91,9 +91,9 @@ void update_display_transition(DungeonMenuSetupBody *transition, MenuDisplayNode
         red_channel = node->block;
         green_channel = red_channel;
         blue_channel = red_channel;
-        angle = (u16 *)node->vector;
-        phase_offset = 0x400 - (((s16) *angle - 0x400) & 0x7FF);
-        if (((s16) *angle & 0x7FF) < 0x400) {
+        angle = &node->vector->position.rotation_x;
+        phase_offset = 0x400 - ((*angle - 0x400) & 0x7FF);
+        if ((*angle & 0x7FF) < 0x400) {
             shade = (phase_offset >> 4) - 0x80;
         } else {
             shade = (phase_offset >> 3) - 0x80;
@@ -109,16 +109,16 @@ void update_display_transition(DungeonMenuSetupBody *transition, MenuDisplayNode
         paired_color->color.r = paired_shade;
         flag_or_delay = transition->turn_delay;
         if (flag_or_delay == 0) {
-            angle_step = (u16 *)node->vector;
+            angle_step = &node->vector->position.rotation_x;
             *angle_step += 0x80;
-            paired_angle = (u16 *)transition->tables.nodes[8].vector;
+            paired_angle = &transition->tables.nodes[8].vector->position.rotation_x;
             *paired_angle += 0x80;
             frames_left = transition->turn_frames - 1;
             transition->turn_frames = frames_left;
             if (frames_left == 0) {
                 transition->turn_stage = DISPLAY_TURN_FIRST_QUARTER;
-                *(u16 *)node->vector = 0;
-                *(u16 *)transition->tables.nodes[8].vector = 0x800;
+                node->vector->position.rotation_x = 0;
+                transition->tables.nodes[8].vector->position.rotation_x = 0x800;
                 neutral_shade = 0x80U;
                 color_reset = node->block;
                 color_reset->color.b = neutral_shade;

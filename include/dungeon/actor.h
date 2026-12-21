@@ -13,6 +13,7 @@ void reserve_tw_mon_load(s32 request);
 
 void jyotyu_set_reserve_all(void);
 void jyotyu_set_reserve_dngn(void);
+void actor_motion_resume_address(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void announce_familiar_defeat(ActorRecord *input_data);
 void fade_out_and_remove_actor(ActorRecord *actor_data, s32 unused, SpriteFrameState *visual, ActorRecord *current_actor);
 void begin_action_33_and_dispatch(ActorRecord *object, ObjectPosition *unused_1, SpriteFrameState *unused_2, ActorRecord *target);

@@ -59,18 +59,13 @@ void grow_and_fade_tracking_sprite(HikewneExpandingFadeBody *effect_arg, ObjectP
 }
 
 /* Copies a sprite template into a gray directional effect linked to the source position. */
-void create_tracking_fade_sprite(ActorRecord *unused, ObjectPosition *source_pos, void *sprite_template, ActorRecord *facing_source) {
+void create_tracking_fade_sprite(ActorRecord *unused, ObjectPosition *source_pos, SpriteFrameState *sprite_template, ActorRecord *facing_source) {
     SpriteFrameState *sprite;
     ObjectNodeHeader *effect;
     HikewneExpandingFadeBody *effect_state;
     ObjectPosition *effect_pos;
-    AlignedBlock *template_data;
-    AlignedBlock *src;
-    AlignedBlock *dst;
-    AlignedBlock *end;
 
     effect = allocate_list_node(0x112, &scene_object_list_anchor.next);
-    template_data = sprite_template;
     if (effect != NULL) {
         effect_state = NODE_BODY(effect);
         effect_state->ticks_left = 7;
@@ -78,14 +73,7 @@ void create_tracking_fade_sprite(ActorRecord *unused, ObjectPosition *source_pos
         effect->update_callback = grow_and_fade_tracking_sprite;
         effect_state->source_position = source_pos;
         sprite = effect->sprite;
-        src = template_data;
-        dst = (AlignedBlock *)sprite;
-        end = src + 3;
-        do {
-            *dst = *src;
-            src++;
-            dst++;
-        } while (src != end);
+        *sprite = *sprite_template;
         sprite->scale_y = 0x1000;
         sprite->scale_x = 0x1000;
         sprite->color.c.b = 0x50;

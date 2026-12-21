@@ -78,7 +78,7 @@ s32 project_linked_shaded_points(PointRecord *start_node, ObjectPosition *start_
             s32 opcode;
             PointPacket *mode_packet;
 
-            *(u32 *)&packet->r = node->color;
+            *(u32 *)&packet->r = node->color; /* BYTES: Channel stores change brightness scaling (B20-84a). */
             color_or_tpage = packet->r * node->brightness;
             if (color_or_tpage < 0) {
                 color_or_tpage += 0xFF;

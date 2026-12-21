@@ -37,7 +37,7 @@ void audio_dispatch_midi_event(SequenceTrack *track_arg, s32 status, s32 first_d
     case 0xB0:
         if ((event_data & 0xFF) == 0x63) {
             if ((second_data & 0xFF) == 0x14) {
-                if (audio_sequence_multitrack_mode[0] != 0) {
+                if (audio_sequence_multitrack_mode != 0) {
                     for (track_index = 0; track_index < *(u32 *)&audio_sequence_track_count; track_index++) {
                         audio_sequence_tracks[track_index].loop_position = audio_sequence_tracks[track_index].position;
                         audio_sequence_tracks[track_index].loop_count = 0x14;
@@ -57,7 +57,7 @@ void audio_dispatch_midi_event(SequenceTrack *track_arg, s32 status, s32 first_d
                     if (track_arg->loop_count < 0x7FU) {
                         track_arg->loop_count = track_arg->loop_count - 1;
                     }
-                    if (audio_sequence_multitrack_mode[0] != 0) {
+                    if (audio_sequence_multitrack_mode != 0) {
                         for (track_index = 0; track_index < *(u32 *)&audio_sequence_track_count; track_index++) {
                             audio_sequence_tracks[track_index].position = audio_sequence_tracks[track_index].loop_position;
                             audio_sequence_tracks[track_index].delay_ticks = audio_sequence_tracks[track_index].unk_14;
@@ -74,7 +74,7 @@ void audio_dispatch_midi_event(SequenceTrack *track_arg, s32 status, s32 first_d
         }
         if ((event_data & 0xFF) == 6) {
             if (audio_channel_controls[channel & 0xFF].tone_parameter == 0x14) {
-                if (audio_sequence_multitrack_mode[0] != 0) {
+                if (audio_sequence_multitrack_mode != 0) {
                     if (audio_sequence_track_count[0] != 0) {
                         s32 repeat_count;
                         track_index = 0;

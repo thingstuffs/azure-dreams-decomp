@@ -16,7 +16,7 @@ struct ObjectPosition;
 struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
 
-extern u8 actor_motion_resume_address;
+#include "dungeon/actor.h"
 
 
 
@@ -36,7 +36,7 @@ void update_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *motion
 
     if (update_flags & 0x2000) {
         ActorActionHandler early_callback = body->unk_8C.handler;
-        if (early_callback == (ActorActionHandler)&actor_motion_resume_address) {
+        if (early_callback == actor_motion_resume_address) {
             early_callback(body, motion, part, body);
             return;
         } else {
@@ -55,12 +55,12 @@ void update_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *motion
     }
     actor_facing_callbacks[body->action_id](body, motion, part, body);
 
-    if (*(s16 *)&body->unk_B8 == 0) {
+    if (body->tail.scratch.damage.fade_complete == 0) {
         part->color.c.r += 4;
         part->color.c.g += 4;
         part->color.c.b += 4;
         if (part->color.c.r >= 0x40) {
-            *(s16 *)&body->unk_B8 = 1;
+            body->tail.scratch.damage.fade_complete = 1;
         }
     }
 

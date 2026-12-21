@@ -336,7 +336,7 @@ void update_effect_and_spawn_fragments(TargetFragmentEmitterBody *obj)
         obj->phase++;
     case 1:
         state_count = 14;
-        if (resolve_record_orientation_or_fallback((struct SpriteAttachmentEntry *)reference_tile_object.source, &reference_tile_object, hit, 0)) {
+        if (resolve_record_orientation_or_fallback(reference_tile_object.source, &reference_tile_object, hit, 0)) {
             obj->x.v += (hit[0] + view_reference_entity.x.w.i - obj->x.w.i) << 14;
             obj->y.v += (hit[1] + view_reference_entity.y.w.i - obj->y.w.i) << 14;
             obj->z.v += (hit[2] + view_reference_entity.z.w.i - obj->z.w.i) << 14;
@@ -353,7 +353,7 @@ void update_effect_and_spawn_fragments(TargetFragmentEmitterBody *obj)
             state_count = 4;
         }
         obj->angle += 2;
-        if (resolve_record_orientation_or_fallback((struct SpriteAttachmentEntry *)reference_tile_object.source, &reference_tile_object, hit, 0)) {
+        if (resolve_record_orientation_or_fallback(reference_tile_object.source, &reference_tile_object, hit, 0)) {
             obj->x.v += (hit[0] + view_reference_entity.x.w.i - obj->x.w.i) << 15;
             obj->y.v += (hit[1] + view_reference_entity.y.w.i - obj->y.w.i) << 15;
             obj->z.v += (hit[2] + view_reference_entity.z.w.i - obj->z.w.i) << 15;

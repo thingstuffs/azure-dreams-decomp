@@ -13,5 +13,7 @@
 
 /* Queues projected point primitives and draw modes for a linked list. */
 
-s32 queue_linked_object_draw_packets(u8 *item, u16 *coords);
+struct ObjectPosition;
+struct PointRecord;
+s32 queue_linked_object_draw_packets(struct PointRecord *item_data, struct ObjectPosition *coords);
 #endif

@@ -5,7 +5,7 @@
 #include "frontend/libcard/message.h"
 
 /* Copy and link entity templates, clear its state, and set primary field defaults. */
-void card_boot_initialize_message_render_templates(MenuDisplayNode *entity, MenuDisplayBlock *primary_data, DisplayPositionWords *secondary_data) {
+void card_boot_initialize_message_render_templates(MenuDisplayNode *entity, MenuDisplayBlock *primary_data, StorageVector *secondary_data) {
     MenuDisplayBlock *primary_template = &display_block_defaults;
     DisplayPositionWords *secondary_template = &display_vector_defaults;
     s32 *secondary_head;
@@ -16,9 +16,9 @@ void card_boot_initialize_message_render_templates(MenuDisplayNode *entity, Menu
     primary_data->words[2] = primary_template->words[2];
     primary_data->words[3] = primary_template->words[3];
 
-    secondary_data->unk0 = *secondary_head;
-    secondary_data->unk4 = secondary_template->unk4;
-    secondary_data->unk8 = secondary_template->unk8;
+    secondary_data->words.unk0 = *secondary_head;
+    secondary_data->words.unk4 = secondary_template->unk4;
+    secondary_data->words.unk8 = secondary_template->unk8;
 
     entity->block = primary_data;
     entity->vector = secondary_data;

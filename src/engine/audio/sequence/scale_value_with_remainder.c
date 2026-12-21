@@ -9,7 +9,7 @@
  * division by 2, 4, or 8; division by 3 discards the remainder.
  */
 void scale_value_with_remainder(SequenceTrack *state) {
-    switch (audio_sequence_timing_division[0]) {
+    switch (audio_sequence_timing_division) {
     case 0x30:
     {
         state->delay_ticks *= 10;

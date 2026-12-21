@@ -4,7 +4,7 @@
 #include "engine/text.h"
 
 /* Copy two templates into entity buffers, link them to the header, and apply defaults. */
-void initialize_text_entity_templates(MenuDisplayNode *entity, MenuDisplayBlock *main_data, DisplayPositionWords *aux_data) {
+void initialize_text_entity_templates(MenuDisplayNode *entity, MenuDisplayBlock *main_data, StorageVector *aux_data) {
     MenuDisplayBlock *main_template = &display_block_defaults;
     DisplayPositionWords *aux_template = &display_vector_defaults;
     s32 *aux_first_word;
@@ -15,9 +15,9 @@ void initialize_text_entity_templates(MenuDisplayNode *entity, MenuDisplayBlock 
     main_data->words[2] = main_template->words[2];
     main_data->words[3] = main_template->words[3];
 
-    aux_data->unk0 = *aux_first_word;
-    aux_data->unk4 = aux_template->unk4;
-    aux_data->unk8 = aux_template->unk8;
+    aux_data->words.unk0 = *aux_first_word;
+    aux_data->words.unk4 = aux_template->unk4;
+    aux_data->words.unk8 = aux_template->unk8;
 
     entity->block = main_data;
     entity->vector = aux_data;

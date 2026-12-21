@@ -6,7 +6,8 @@
 #include "town/minigame/brief_random_particle_body.h"
 
 /* Advance the position and flag the record and global state when its timer expires. */
-void advance_particle_until_timeout(BriefRandomParticleBody *record_data, ObjectPosition *motion) {
+void advance_particle_until_timeout(BriefRandomParticleBody *record_data, ObjectPosition *motion,
+                                    struct SpriteFrameState *unused_2) {
     u16 ticks_left;
 
     motion->x.v = (s32) (motion->x.v + motion->velocity_x.v);

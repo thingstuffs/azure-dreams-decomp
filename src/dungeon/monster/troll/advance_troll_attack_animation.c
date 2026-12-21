@@ -107,7 +107,7 @@ void advance_troll_attack_animation(ActorRecord *action, ObjectPosition *motion,
         if ((action->action_timer == 12) ||
             (sprite->flags & 0x8000)) {
             resolve_attack_damage_and_effects(entity, sprite, entity->facing,
-                action->unk_AA);
+                action->tail.scratch.troll.travel_steps);
         }
         if ((action->action_timer == 20) ||
             (sprite->flags & 0x8000)) {

@@ -54,8 +54,8 @@ u16 right_gain_arg;
     left_gain = left_gain_arg;
     tone = tone_arg;
     right_gain = right_gain_arg;
-    audio_update_guard.value = 1;
-    if ((audio_voice_count[0] - 1) < channel) {
+    audio_update_guard = 1;
+    if ((audio_voice_count - 1) < channel) {
         channel = -1;
     }
     if (channel != (-1)) {
@@ -176,6 +176,6 @@ u16 right_gain_arg;
             channel = -1;
         }
     }
-    audio_update_guard.value = 0;
+    audio_update_guard = 0;
     return channel;
 }

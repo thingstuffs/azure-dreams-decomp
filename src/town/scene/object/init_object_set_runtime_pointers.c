@@ -11,7 +11,7 @@
 
 
 /* Initializes town resources and stores their pointers in the runtime. */
-void init_object_set_runtime_pointers(void) {
+void init_object_set_runtime_pointers(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
     s16 *position;
     Rec_D_80016000 *runtime;
 

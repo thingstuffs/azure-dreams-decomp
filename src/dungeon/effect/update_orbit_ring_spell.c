@@ -18,7 +18,7 @@
 
 /* The object completion word, declared as a plain word: the removal stores below are scheduled as retail has
  * them only against a scalar. */
-/* BYTES: The scalar declaration keeps the completion-word store in retail order. */
+/* BYTES: Using the flag block changes the order of the removal updates (B20-292a). */
 extern s32 D_800814A0;
 
 

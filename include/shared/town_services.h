@@ -3,7 +3,7 @@
 #include "shared/game_state.h"
 
 /* Indirect-call table reached through the town root at +0x20.
- * Observed extent: through the word at +0x344; total allocation size unknown.
+ * Observed extent: through the word at +0x350; total allocation size unknown.
  * callback_XXX names state only the demonstrated calling role and byte offset.
  * A member with a parameter list takes what every call through it passes: integers
  * as int (the routine behind the entry may declare fewer or narrower formals) and
@@ -57,7 +57,9 @@ typedef struct TownServiceTable {
     /* 0x1F4 */ void (*callback_1F4)(int); /* reserve_tw_mon_load(s32) */
     /* 0x1F8 */ unsigned char pad_1F8[0x10];
     /* 0x208 */ void (*callback_208)(int); /* tcame_chase_set */
-    /* 0x20C */ unsigned char pad_20C[0xC];
+    /* 0x20C */ int (*callback_20C)(int); /* both chase reset paths pass zero */
+    /* 0x210 */ unsigned char pad_210[4];
+    /* 0x214 */ int (*callback_214)(int); /* called before callback_20C in reset_town_camera_chase */
     /* 0x218 */ TownChangeMapCallback change_map;
     /* 0x21C */ int (*callback_21C)();
     /* 0x220 */ void *(*set_item_w0)(signed char, signed char, signed char, signed char);
@@ -90,12 +92,12 @@ typedef struct TownServiceTable {
     /* 0x2A8 */ unsigned char pad_2A8[0x18];
     /* 0x2C0 */ void (*callback_2C0)(void); /* start_gym_func */
     /* 0x2C4 */ struct Node *(*psn_lookable_get)(short);
-    /* 0x2C8 */ unsigned char pad_2C8[4];
+    /* 0x2C8 */ int (*callback_2C8)(int); /* called with zero on slot setup */
     /* 0x2CC */ int (*callback_2CC)(int);
     /* 0x2D0 */ int (*callback_2D0)();
     /* 0x2D4 */ int (*callback_2D4)();
     /* 0x2D8 */ void (*came_bright_set)(unsigned int);
-    /* 0x2DC */ unsigned char pad_2DC[4];
+    /* 0x2DC */ int (*callback_2DC)(int);
     /* 0x2E0 */ int (*equip_item)(int, int);
     /* 0x2E4 */ void (*set_packed_flag)(int, int);
     /* 0x2E8 */ unsigned char pad_2E8[4];
@@ -103,7 +105,8 @@ typedef struct TownServiceTable {
     /* 0x2F0 */ unsigned char pad_2F0[4];
     /* 0x2F4 */ void (*callback_2F4)(int, int); /* town_se_reserve */
     /* 0x2F8 */ int (*callback_2F8)(int, int); /* town_seq_reserve; event service receiving the selected pair of signed town-event arguments */
-    /* 0x2FC */ unsigned char pad_2FC[8];
+    /* 0x2FC */ unsigned char *(*callback_2FC)(int); /* returns the message read by select_text_by_current_message */
+    /* 0x300 */ int (*callback_300)(int);
     /* 0x304 */ void (*callback_304)(int, int); /* receives a matched entry's value id and its selected value */
     /* 0x308 */ unsigned char pad_308[4];
     /* 0x30C */ int (*callback_30C)(int); /* town_sd_sq_callagain_sub */
@@ -114,6 +117,8 @@ typedef struct TownServiceTable {
     /* 0x338 */ unsigned char pad_338[8];
     /* 0x340 */ void (*callback_340)(int); /* town_sd_se_load_init */
     /* 0x344 */ int (*callback_344)();
+    /* 0x348 */ unsigned char pad_348[8];
+    /* 0x350 */ int (*callback_350)(int, int); /* event opcode dispatch tests its result before setting flags */
 } TownServiceTable;
 
 #endif

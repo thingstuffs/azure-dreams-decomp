@@ -13,7 +13,7 @@ s32 init_sound_slot(VabHdr *sound, s16 requested_slot)
     s32 result_index;
     SoundBankSlot *slot;
 
-    sound_slot_transfer_cursor.value = 0;
+    sound_slot_transfer_cursor = 0;
     slot_index = 0;
     selected_slot = requested_slot;
     if (selected_slot == -1) {

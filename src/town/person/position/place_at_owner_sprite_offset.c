@@ -9,6 +9,7 @@
 
 /* Computes an offset position and subtracts 0x20 from the output state. */
 void place_at_owner_sprite_offset(GraySpriteUserBody *object, ObjectPosition *out_pos, SpriteFrameState *state) {
+    SpritePartCommand *source_part;
     s32 z_product;
     SpriteFrameState *offsets;
     ObjectPosition *base_pos;
@@ -22,7 +23,8 @@ void place_at_owner_sprite_offset(GraySpriteUserBody *object, ObjectPosition *ou
     /* BUG: when the owner sprite's source is null, retail reads offset_y (the
      * byte at +3 of SpritePartCommand) from address 3. Harmless on the console: the low 64 KB is mapped kernel
      * RAM, so the load does not fault. */
-    z_product = ((SpritePartCommand *)offsets->source)->offset_y * offsets->scale_y;
+    source_part = offsets->source;
+    z_product = source_part->offset_y * offsets->scale_y;
     out_pos->z.v = base_pos->z.v + ((z_product / 4096) * owner_sprite_offset_z_scale);
     state->angle_z = (u16) (state->angle_z - 0x20);
 }

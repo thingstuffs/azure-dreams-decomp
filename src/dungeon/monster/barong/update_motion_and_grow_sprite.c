@@ -7,26 +7,9 @@
 #include "shared/object_flags.h"
 #include "records/Rec_D_80082E80.h"
 
-typedef struct S_80170D58_1 {
-    u8 pad_00[0x1A];
-    s16 unk_1A;
-    u8 pad_1C[0xA];
-    u16 unk_26;
-    u16 unk_28;
-    u8 pad_2A[0x2A];
-    s32 unk_54;
-    s32 unk_58;
-    s32 unk_5C;
-    s32 unk_60;
-    s32 unk_64;
-    s32 unk_68;
-} S_80170D58_1;   /* arg0 in update_motion_and_grow_sprite */
-
-
 /* Update motion with collision checks, grow the sprite, and flag expired objects. */
-void update_motion_and_grow_sprite(void *motion_arg, ObjectPosition *position_arg, SpriteFrameState *sprite)
+void update_motion_and_grow_sprite(BarongGrowingSpriteBody *motion, ObjectPosition *position_arg, SpriteFrameState *sprite)
 {
-    S_80170D58_1 *motion = motion_arg;
     ObjectPosition *position = position_arg;
     s32 height;
     u16 frame_count;
@@ -34,46 +17,46 @@ void update_motion_and_grow_sprite(void *motion_arg, ObjectPosition *position_ar
     u16 scale_y;
     u16 life_ticks;
 
-    position->x.v += motion->unk_54;
-    motion->unk_54 += motion->unk_60;
+    position->x.v += motion->velocity_x;
+    motion->velocity_x += motion->acceleration_x;
     if (((s16)sample_terrain_surface_height((u16)position->x.w.i, (u16)position->y.w.i,
                        position->z.w.i) < 0x200) &&
         ((s16)check_left_tile_and_center_height((u16)position->x.w.i, (u16)position->y.w.i,
                             position->z.w.i) != 0)) {
-        position->x.v -= motion->unk_54;
-        motion->unk_54 = 0;
-        motion->unk_60 = 0;
+        position->x.v -= motion->velocity_x;
+        motion->velocity_x = 0;
+        motion->acceleration_x = 0;
     }
 
-    position->y.v += motion->unk_58;
-    motion->unk_58 += motion->unk_64;
+    position->y.v += motion->velocity_y;
+    motion->velocity_y += motion->acceleration_y;
     if (((s16)sample_terrain_surface_height((u16)position->x.w.i, (u16)position->y.w.i,
                        position->z.w.i) < 0x200) &&
         ((s16)check_left_tile_and_center_height((u16)position->x.w.i, (u16)position->y.w.i,
                             position->z.w.i) != 0)) {
-        position->y.v -= motion->unk_58;
-        motion->unk_58 = 0;
-        motion->unk_64 = 0;
+        position->y.v -= motion->velocity_y;
+        motion->velocity_y = 0;
+        motion->acceleration_y = 0;
     }
 
-    position->z.v += motion->unk_5C;
-    motion->unk_5C += motion->unk_68;
+    position->z.v += motion->velocity_z;
+    motion->velocity_z += motion->acceleration_z;
     height = position->z.w.i;
     if ((s16)sample_terrain_surface_height((u16)position->x.w.i, (u16)position->y.w.i,
                       (u16)position->z.w.i - 4) - 0x10 < height) {
-        motion->unk_5C = 0;
+        motion->velocity_z = 0;
         position->z.w.i =
             (s16)sample_terrain_surface_height((u16)position->x.w.i, (u16)position->y.w.i,
                           (u16)position->z.w.i - 4) - 0x11;
         position->z.w.frac = 0;
-        if (motion->unk_1A == 0) {
-            motion->unk_1A = 1;
-            motion->unk_26 = 0;
+        if (motion->landed == 0) {
+            motion->landed = 1;
+            motion->life_ticks = 0;
         }
     }
 
-    frame_count = motion->unk_28 + 1;
-    motion->unk_28 = frame_count;
+    frame_count = motion->frame_count + 1;
+    motion->frame_count = frame_count;
     if ((frame_count & 3) == 0) {
         advance_sprite_animation_and_textures(sprite);
     }
@@ -90,8 +73,8 @@ void update_motion_and_grow_sprite(void *motion_arg, ObjectPosition *position_ar
         sprite->scale_y = 0x1000;
     }
 
-    life_ticks = motion->unk_26 - 1;
-    motion->unk_26 = life_ticks;
+    life_ticks = motion->life_ticks - 1;
+    motion->life_ticks = life_ticks;
     if ((s16)life_ticks <= 0) {
         NODE_HEADER(motion)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;

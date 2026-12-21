@@ -8,7 +8,7 @@
 
 /* Initialize the object and its two data blocks from defaults, then apply starting settings. */
 void init_gauge_blocks(struct MenuSelectionBody *owner, MenuDisplayNode *object,
-                       MenuDisplayBlock *primary_data, DisplayPositionWords *secondary_data) {
+                       MenuDisplayBlock *primary_data, StorageVector *secondary_data) {
     MenuDisplayBlock *primary_defaults = &display_block_defaults;
     DisplayPositionWords *secondary_defaults = &display_vector_defaults;
     s32 *secondary_first;
@@ -19,9 +19,9 @@ void init_gauge_blocks(struct MenuSelectionBody *owner, MenuDisplayNode *object,
     primary_data->words[2] = primary_defaults->words[2];
     primary_data->words[3] = primary_defaults->words[3];
 
-    secondary_data->unk0 = *secondary_first;
-    secondary_data->unk4 = secondary_defaults->unk4;
-    secondary_data->unk8 = secondary_defaults->unk8;
+    secondary_data->words.unk0 = *secondary_first;
+    secondary_data->words.unk4 = secondary_defaults->unk4;
+    secondary_data->words.unk8 = secondary_defaults->unk8;
 
     object->block = primary_data;
     object->vector = secondary_data;

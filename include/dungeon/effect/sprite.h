@@ -1,5 +1,6 @@
 #ifndef DUNGEON_EFFECT_SPRITE_H
 #define DUNGEON_EFFECT_SPRITE_H
+#include "shared/sprite_part_command.h"
 struct OrbitBurstSpell;
 #include "common.h"
 #include "shared/dungeon_trail_views.h"
@@ -526,7 +527,7 @@ extern u8 D_800241CC[];
 void D_80024BB0(PhaseColoredOrbitBody *, ObjectPosition *, SpriteFrameState *);
 void D_80024F4C(ColorCyclingShrinkEffect *, ObjectPosition *, SpriteFrameState *);
 extern u8 radial_sequence_ellipse_parameters[];
-extern u8 radial_sequence_sprite_commands[];
+extern SpritePartCommand radial_sequence_sprite_commands[];
 extern s16 radial_emitter_target_height;
 void D_800D7A78(RadialEffectState *);
 

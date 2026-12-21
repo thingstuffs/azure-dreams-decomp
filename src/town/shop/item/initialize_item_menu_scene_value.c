@@ -5,9 +5,9 @@
 
 
 
-/* Stores the supplied item-menu value, sets the field at offset 8 to 7, and returns one. */
-s32 initialize_item_menu_scene_value(s32 value) {
-    item_menu_scene_state.unk0 = value;
-    item_menu_scene_state.unk8 = 7;
+/* Save the selected item for phase 7 and return request code 1. */
+s32 initialize_item_menu_scene_value(struct DungeonItemEntry *item) {
+    item_menu_scene_state.item = item;
+    item_menu_scene_state.phase = 7;
     return 1;
 }

@@ -55,12 +55,11 @@ void update_actor_movement_and_height(ActorRecord *body, ObjectPosition *positio
     s32 divisor_magic;
     s32 height_step;
     DivProduct product;
-    u8 *slot;
     ActorRecord *linked_body;
     SpriteFrameState *record;
 
-    if (actor->unk_BB == 0 && (s16)g_dungeon_status.activity_counts.parts.pending_action_count == 0) {
-        actor->unk_BB = 1;
+    if (actor->tail.scratch.beldo.script_queued == 0 && (s16)g_dungeon_status.activity_counts.parts.pending_action_count == 0) {
+        actor->tail.scratch.beldo.script_queued = 1;
         queue_pool_service_script(beldo_effect_pool_script);
         actor->pending_turn_updates = 0;
         actor->action_phase = 0;
@@ -70,15 +69,13 @@ void update_actor_movement_and_height(ActorRecord *body, ObjectPosition *positio
     global_flags = *flag_word;
     if (global_flags & 8) {
         s32 slot_index = 1;
-        slot = ((u8 *)dungeon_actor_ring_anchor) + 4;
         do {
-            linked_body = ((ActorRecord *)slot)->unk_AC.address;
+            linked_body = dungeon_actor_ring_anchor->tail.player.familiars[slot_index];
             if (linked_body != 0) {
                 record = NODE_HEADER(linked_body)->sprite;
                 record->flags &= 0xFFBF;
             }
             slot_index--;
-            slot -= 4;
         } while (slot_index >= 0);
     }
 

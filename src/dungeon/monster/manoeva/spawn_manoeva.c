@@ -63,11 +63,11 @@ ActorRecord *spawn_manoeva(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
                 }
             }
             if (entity_spawn_variant_code < 10) {
-                actor->unk_AC.parts.mode = 2;
+                actor->tail.scratch.manoeva.action.parts.mode = 2;
             } else if (entity_spawn_variant_code < 20) {
-                actor->unk_AC.parts.mode = 1;
+                actor->tail.scratch.manoeva.action.parts.mode = 1;
             } else {
-                actor->unk_AC.parts.mode = 0;
+                actor->tail.scratch.manoeva.action.parts.mode = 0;
             }
         }
         initialize_actor_sprite_and_animation(obj, position, sprite, spawn_flags);

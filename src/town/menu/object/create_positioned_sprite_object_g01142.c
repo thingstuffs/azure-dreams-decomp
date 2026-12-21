@@ -11,7 +11,7 @@
 #include "town/menu/object.h"
 
 /* Creates a positioned object and initializes its state and sprite. */
-ObjectNodeHeader *create_emote_sprite_object(IntVector3 *position, EmoteObjectCallback on_ground, SpriteSourceEntry *graphic_id) {
+ObjectNodeHeader *create_emote_sprite_object(ObjectPosition *position, EmoteObjectCallback on_ground, SpriteSourceEntry *graphic_id) {
     ObjectNodeHeader *object;
     TownObjectRecord *object_state;
     ObjectPosition *transform;
@@ -24,12 +24,12 @@ ObjectNodeHeader *create_emote_sprite_object(IntVector3 *position, EmoteObjectCa
     object_state = NODE_BODY(object);
     transform = object->position;
     sprite = object->sprite;
-    transform->x.v = (s32) position->x;
-    transform->y.v = (s32) position->y;
+    transform->x.v = (s32) position->x.v;
+    transform->y.v = (s32) position->y.v;
     {
         s32 *height = &transform->z.v;
 
-        *height = (s32) (position->z + 0xFFDC0000);
+        *height = (s32) (position->z.v + 0xFFDC0000);
     }
     transform->velocity_x.v = emote_initial_xy_velocity[0];
     transform->velocity_y.v = emote_initial_xy_velocity[1];

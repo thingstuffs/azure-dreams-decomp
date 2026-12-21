@@ -12,12 +12,10 @@ struct ObjectNodeHeader;
 #include "shared/sprite_frame_state.h"
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
-#include "m2c_compat.h"
 #include "dungeon/actor/position.h"
 #include "dungeon/player/object.h"
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-extern M2C_UNK actor_tile_sprite_source;
 
 
 /* Create a dungeon object at the given tile and initialize its sprite and tile flags. */

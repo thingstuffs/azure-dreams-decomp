@@ -9,7 +9,6 @@
 #include "dungeon/actor.h"
 #include "dungeon/actor/position.h"
 
-extern u8 actor_motion_resume_address;
 
    /* entity in advance_actor_movement_to_tile */
 
@@ -24,15 +23,15 @@ void advance_actor_movement_to_tile(ActorRecord *entity_ptr, ObjectPosition *inp
 
     if (update_actor_movement_to_tile(entity_ptr, update_arg_1, update_arg_2, actor) != 0) {
         advance_status_timers(actor);
-        remaining_count = entity_ptr->unk_B4.halves.high - 1;
-        entity_ptr->unk_B4.halves.high = remaining_count;
+        remaining_count = entity_ptr->tail.scratch.common.unk_B4.halves.high - 1;
+        entity_ptr->tail.scratch.common.unk_B4.halves.high = remaining_count;
 
         if (((remaining_count << 16) <= 0 || ((GAME_STATE->log.head.flags) & 8)) &&
             actor->movement_queue_state == actor->unk_8A) {
             set_actor_action_state_eight(entity_ptr, update_arg_1, update_arg_2);
             return;
         }
-        entity_ptr->unk_8C.address = &actor_motion_resume_address;
+        entity_ptr->unk_8C.handler = actor_motion_resume_address;
     }
 
     if (g_dungeon_status.flags & 0x80) {

@@ -94,7 +94,7 @@ void *allocate_object_and_child_display_items(s32 kind, s32 part_x, s32 part_y, 
         stable_object->unk_8C.handler = D_8016B3A8;
         object->flags1C |= 0x40000;
         stable_object->height_offset.parts.high = -48;
-        stable_object->unk_A8 = 0;
+        stable_object->tail.scratch.univern.bob_frame = 0;
         stable_object->unk_9E = 1;
         stable_object->action_state_flags |= 0x4000;
 

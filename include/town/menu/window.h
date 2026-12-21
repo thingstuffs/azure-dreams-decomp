@@ -106,7 +106,6 @@ extern TownRectangle *town_overlap_slots[];
 typedef void (*TownObjectCallback)(TownObjectRecord *state, ObjectPosition *position, SpriteFrameState *sprite);
 extern TownObjectCallback town_object_callbacks[172];
 extern u16 town_facing_angles[];
-extern u8 window_node_list_storage[];
 extern TownSceneBanks town_scene_bucket_banks;
 extern TownServiceTable town_scene_service_callbacks;
 extern TownResourceLinks town_resource_links;

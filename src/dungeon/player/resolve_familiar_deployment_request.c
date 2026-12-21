@@ -68,7 +68,7 @@ void resolve_familiar_deployment_request(void *player_data, ObjectPosition *unus
 
     index = (s16)find_actor_ring_slot_by_value(object);
     if (index >= 0) {
-        object = ((FamiliarItemSlotView *)((u8 *)player + index * 4))->familiar;
+        object = player->actor.tail.player.familiars[index];
         if (object->flags14 & 0x20000000) {
             object->flags1C |= 0x10000;
             begin_actor_flagged_action(object, NODE_HEADER(object)->position,
@@ -81,7 +81,7 @@ void resolve_familiar_deployment_request(void *player_data, ObjectPosition *unus
 
     if (index >= 0) {
         void *tail_selected;
-        tail_selected = ((FamiliarItemSlotView *)((u8 *)player + index * 4))->familiar;
+        tail_selected = player->actor.tail.player.familiars[index];
         st = tail_selected;
         st->action_id = 2;
     } else {

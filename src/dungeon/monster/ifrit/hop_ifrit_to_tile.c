@@ -1,6 +1,7 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/monster/ifrit_frames.h"
 #include "common.h"
+#include "shared/vector.h"
 #include "dungeon/actor.h"
 #include "shared/actor_action_flags.h"
 #include "shared/sprite_frame_state.h"
@@ -17,12 +18,7 @@
 
 
 typedef struct {
-    u16 x;
-    u16 y;
-} HopScalePair;
-
-typedef struct {
-    HopScalePair point[8];
+    UnsignedPair16 point[8];
 } HopScaleTable;
 
 #include "dungeon/monster/ifrit.h"

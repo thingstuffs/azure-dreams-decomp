@@ -125,4 +125,7 @@ s32 resolve_entry_second_flag(struct ScenePositionEntry *, struct TownObjectSet 
 s32 is_state_at_least_two(struct TownObjectSet *set, s32 choice_index);
 s32 is_state_at_least_three(struct TownObjectSet *set, s32 choice_index);
 
+struct MapRuntimeState;
+void invoke_scene_callback_unless_pool_event(struct MapRuntimeState *unused_0, void *unused_1);
+
 #endif

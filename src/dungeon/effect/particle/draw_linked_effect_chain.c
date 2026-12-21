@@ -489,7 +489,7 @@ void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition
         /* The unsigned counter is the upper half of the action scratch word. */
         counter = (u16 *)&hit_world->unk_A4 + 1;
         (*counter)--;
-        *(u8 *)&hit_world->unk_A8 = entity->spell.spell_id;
+        hit_world->tail.player.attack_spell_id = entity->spell.spell_id;
         next_state = entity->spell.phase;
         angle = (*(ActorRecord **)(hit_world_page + 0x14A8))->facing;
         entity->spell.phase = next_state + 1;

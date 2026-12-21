@@ -1,3 +1,4 @@
+#include "dungeon/effect/projected_quad_scratch.h"
 #include "shared/audio_commands.h"
 /* Targeted attack motion, flickering effect vertices, and jittered triangle trails. */
 #include "modules/dungeon_ovl_1840800.h"
@@ -298,21 +299,21 @@ void update_flickering_effect_vertices(GroundTrailParticle *obj)
         size_random &= 7;
         size_random += 8;
         vertex_extent = vertex_size + size_random;
-        obj->vy1 = vertex_extent;
-        obj->vx0 = vertex_extent;
+        obj->vertices[1].vy = vertex_extent;
+        obj->vertices[0].vx = vertex_extent;
 
         size_random = rand();
-        /* Keep the vertex index displacement separate from the height offset. */
+        /* Starting the cursor at the last point folds the field offset into the initial displacement. */
         vertex_cursor = (u8 *)obj + 3 * sizeof(DungeonVertex);
         size_jitter = (size_random & 7) + 8;
         vertex_size += size_jitter;
         vertex_size = -vertex_size;
-        obj->vy3 = vertex_size;
-        obj->vx2 = vertex_size;
-        obj->vx3 = 0;
-        obj->vy2 = 0;
-        obj->vx1 = 0;
-        obj->vy0 = 0;
+        obj->vertices[3].vy = vertex_size;
+        obj->vertices[2].vx = vertex_size;
+        obj->vertices[3].vx = 0;
+        obj->vertices[2].vy = 0;
+        obj->vertices[1].vx = 0;
+        obj->vertices[0].vy = 0;
         obj->angle2 += 0x100;
 
         do {
@@ -320,8 +321,8 @@ void update_flickering_effect_vertices(GroundTrailParticle *obj)
             vertex_cursor -= sizeof(DungeonVertex);
         } while (--height_or_index >= 0);
 
-        packet.source = &obj->vx0;
-        packet.destination = &obj->vx0;
+        packet.source = obj->vertices;
+        packet.destination = obj->vertices;
         packet.rotation.vy = 0;
         packet.rotation.vx = 0;
         packet.rotation.vz = obj->angle;
@@ -345,11 +346,10 @@ void update_flickering_effect_vertices(GroundTrailParticle *obj)
     obj->color.c.g -= obj->color.c.g >> 2;
     obj->color.c.b -= obj->color.c.b >> 2;
     if ((s16)obj->timer < 10) {
-        DungeonFinalView *vertex_view = (DungeonFinalView *)obj;
         height_or_index = 3;
         do {
-            vertex_view->block.v[height_or_index].x += obj->dx.w.i;
-            vertex_view->block.v[height_or_index].y += obj->dy.w.i;
+            obj->vertices[height_or_index].vx += obj->dx.w.i;
+            obj->vertices[height_or_index].vy += obj->dy.w.i;
         } while (--height_or_index >= 0);
     }
 }
@@ -360,7 +360,10 @@ void update_flickering_effect_vertices(GroundTrailParticle *obj)
 /* Draw four jittered triangles per linked item into the ordering table. */
 s32 draw_jittered_triangle_trails(GroundTrailParticle *first_item)
 {
-    u16 screen_coords[3];
+    struct {
+        ScratchPair xy;
+        s32 projection;
+    } screen;
     GroundTrailParticle *list_item;
     GroundTrailParticle *item_data;
     GameWork *render_context;
@@ -371,6 +374,7 @@ s32 draw_jittered_triangle_trails(GroundTrailParticle *first_item)
     s32 blend_mode;
     s32 byte_offset;
     u32 *ot_entry_base;
+    TrailOrderEntry *entry;
     u32 ot_tag;
     ObjectNodeHeader *next;
 
@@ -398,15 +402,15 @@ s32 draw_jittered_triangle_trails(GroundTrailParticle *first_item)
             SetDrawMode(draw_mode, 0, 0,
                 GetTPage(0, blend_mode, 0, 0) & 0xFFFF, 0);
 
-            depth_index = RotTransPers(&((SVECTOR *)&item_data->vx0)[point_index],
-                (s32 *)screen_coords, &screen_coords[2], &screen_coords[2]) - 8;
+            depth_index = RotTransPers(&item_data->vertices[point_index],
+                &screen.xy.word, &screen.projection, &screen.projection) - 8;
 
-            triangle->x0 = screen_coords[0] + (rand() & 1) + 1;
-            triangle->y0 = screen_coords[1] + (rand() & 1) + 1;
-            triangle->x1 = screen_coords[0] - (rand() & 1) - 1;
-            triangle->y1 = screen_coords[1] + (rand() & 1) + 1;
-            triangle->x2 = screen_coords[0] + (rand() & 4) - 2;
-            triangle->y2 = screen_coords[1] - (rand() & 1) - 1;
+            triangle->x0 = screen.xy.parts.x + (rand() & 1) + 1;
+            triangle->y0 = screen.xy.parts.y + (rand() & 1) + 1;
+            triangle->x1 = screen.xy.parts.x - (rand() & 1) - 1;
+            triangle->y1 = screen.xy.parts.y + (rand() & 1) + 1;
+            triangle->x2 = screen.xy.parts.x + (rand() & 4) - 2;
+            triangle->y2 = screen.xy.parts.y - (rand() & 1) - 1;
 
             if (depth_index < 0x1E0U) {
                 u32 addr_mask = 0x00FFFFFF;
@@ -415,8 +419,9 @@ s32 draw_jittered_triangle_trails(GroundTrailParticle *first_item)
                 byte_offset = depth_index * 4;
                 setaddr(triangle, getaddr(&render_context->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth_index]));
                 ot_entry_base = (u32 *)(byte_offset + (long)render_context->draw_buffer);
-                ot_tag = ((TrailOrderEntry *)ot_entry_base)->tag;
-                (*(u32 *)((u8 *)ot_entry_base + 0xB0)) = (ot_tag & length_mask) |
+                entry = (TrailOrderEntry *)ot_entry_base;
+                ot_tag = entry->tag;
+                entry->tag = (ot_tag & length_mask) |
                     ((u32)triangle & addr_mask);
 
                 draw_mode->tag = (draw_mode->tag & length_mask) |

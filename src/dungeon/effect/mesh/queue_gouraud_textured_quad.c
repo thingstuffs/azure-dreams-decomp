@@ -17,10 +17,10 @@ s32 queue_gouraud_textured_quad(s32 color0, s32 color1, s32 color2, s32 color3) 
     s16 texture_page;
     RadialBandQuadScratch *band;
     MeshEffectOrigin *offsets;
-    u16 *screen0;
-    u16 *screen1;
-    u16 *screen2;
-    u16 *screen3;
+    s32 *screen0;
+    s32 *screen1;
+    s32 *screen2;
+    s32 *screen3;
     void *depth_cue;
     void *transform_flags;
     void *vertex0;
@@ -36,10 +36,10 @@ s32 queue_gouraud_textured_quad(s32 color0, s32 color1, s32 color2, s32 color3) 
     setlen(quad, 0xC);
     quad->code = 0x3E;
     texture_page = GetTPage(0, 3, 0x300, 0x100);
-    screen0 = &band->screen[0].x;
-    screen1 = &band->screen[1].x;
-    screen2 = &band->screen[2].x;
-    screen3 = &band->screen[3].x;
+    screen0 = &band->screen[0].word;
+    screen1 = &band->screen[1].word;
+    screen2 = &band->screen[2].word;
+    screen3 = &band->screen[3].word;
     quad->tpage = texture_page;
     quad->clut = 0x7DCF;
     quad->u0 = 0xC0;
@@ -83,14 +83,14 @@ s32 queue_gouraud_textured_quad(s32 color0, s32 color1, s32 color2, s32 color3) 
     vertex3 = &band->vertices[3];
     band->ot_index = RotAverage4(vertex0, vertex1, vertex2, vertex3, screen0, screen1, screen2, screen3,
         depth_cue, transform_flags);
-    quad->x0 = band->screen[0].x;
-    quad->y0 = band->screen[0].y;
-    quad->x1 = band->screen[1].x;
-    quad->y1 = band->screen[1].y;
-    quad->x2 = band->screen[2].x;
-    quad->y2 = band->screen[2].y;
-    quad->x3 = band->screen[3].x;
-    quad->y3 = band->screen[3].y;
+    quad->x0 = band->screen[0].parts.x;
+    quad->y0 = band->screen[0].parts.y;
+    quad->x1 = band->screen[1].parts.x;
+    quad->y1 = band->screen[1].parts.y;
+    quad->x2 = band->screen[2].parts.x;
+    quad->y2 = band->screen[2].parts.y;
+    quad->x3 = band->screen[3].parts.x;
+    quad->y3 = band->screen[3].parts.y;
     if (band->ot_index < 0x1E0U) {
         addPrim(band->ordering_table + band->ot_index, quad);
     }

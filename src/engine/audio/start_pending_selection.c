@@ -63,7 +63,7 @@ void start_pending_selection(void)
             break;
         }
     } else {
-        audio_sequence_task_phase[0] = 3;
+        audio_sequence_task_phase = 3;
     }
     sound_playback_state.flags00 |= 0x100;
     apply_scaled_sound_slot_volume();

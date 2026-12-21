@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "shared/gpu_packets.h"
+#include "shared/item_menu.h"
 
 /* Display nodes and blocks shared by engine selection menus and card panels.
  * Keep the existing tags for consumers that forward-declare them. The block
@@ -33,7 +34,7 @@ extern DisplayPositionWords display_vector_defaults;
 typedef struct CardDisplayNode {
     void *draw_commands; /* template or generated command list; null hides the node */
     MenuDisplayBlock *block;
-    DisplayPositionWords *vector;
+    StorageVector *vector;
     struct CardDisplayNode *next; /* next node of the chain, or zero (link_indexed_entry_chain, the card linkers) */
 } MenuDisplayNode;
 

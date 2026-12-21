@@ -1,5 +1,6 @@
 #ifndef DUNGEON_OVL_7E765800_H
 #define DUNGEON_OVL_7E765800_H
+#include "shared/sprite_part_command.h"
 
 struct SpriteFrameState;
 #include "dungeon/effect/spell_effect.h"
@@ -49,7 +50,7 @@ typedef struct TransformGrowthSpriteBody {
 } TransformGrowthSpriteBody;
 
 extern u8 D_80024020[];
-extern u8 transform_effect_sprite_source[];
+extern SpritePartCommand transform_effect_sprite_source[];
 void D_80024264(TransformGrowthSpriteBody *, ObjectPosition *, struct SpriteFrameState *);
 extern s32 transform_effect_tag;
 extern SpriteSourceEntry ice_wall_sprite_source[];

@@ -15,6 +15,7 @@ void *spawn_maximum(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 /* Frame tables the spawn factory installs: the default set, and the set used
  * when it starts the monster asleep. */
 
-extern u8 maximum_action_continuation_address[];
+void maximum_action_continuation_address(ActorRecord *body, ObjectPosition *position,
+                                         SpriteFrameState *sprite, ActorRecord *actor);
 
 #endif

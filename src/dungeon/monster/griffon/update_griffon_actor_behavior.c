@@ -442,16 +442,16 @@ void update_griffon_actor_behavior(ActorRecord *actor, ObjectPosition *position,
         select_sprite_entry(object,
             anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor_data->facing + 0x100) >> 9) & 7],
             0);
-        actor->unk_AA = 1;
+        actor->tail.scratch.griffon.animation_timer = 1;
     } else if (object->flags & 0x6000) {
         u8 *facing_frames;
-        s16 anim_timer = actor->unk_AA - 1;
+        s16 anim_timer = actor->tail.scratch.griffon.animation_timer - 1;
 
-        actor->unk_AA = anim_timer;
+        actor->tail.scratch.griffon.animation_timer = anim_timer;
         if (anim_timer < 0) {
-            actor->unk_AA = (rand() & 0x1F) + 0x20;
+            actor->tail.scratch.griffon.animation_timer = (rand() & 0x1F) + 0x20;
         }
-        if (actor->unk_AA < 2) {
+        if (actor->tail.scratch.griffon.animation_timer < 2) {
             object->frameTable = griffon_direction_frames;
         } else {
             object->frameTable = griffon_frame_set_4;
@@ -973,12 +973,12 @@ void hop_griffon_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFram
             0);
         action->action_state_flags |= 8;
         actor->flags1C &= 0xF7FFFFFF;
-        action->unk_A8 = 5;
+        action->tail.scratch.griffon.move_ticks = 5;
         action->unk_A4.value = 0;
         action->action_phase++;
 
     case 1:
-        move_ticks = action->unk_A8;
+        move_ticks = action->tail.scratch.griffon.move_ticks;
         action->height_offset.value -= action->unk_A4.value;
         if (move_ticks != 0) {
             target_x = sprite->tile_x;
@@ -992,18 +992,18 @@ void hop_griffon_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFram
             pos_y -= 0x20;
             motion->velocity_y.v =
                 (((sprite->tile_y << 6) - pos_y) << 16) /
-                action->unk_A8;
+                action->tail.scratch.griffon.move_ticks;
 
             action->unk_A4.value =
-                (-rsin(action->unk_A8 * 0x199)) << 10;
+                (-rsin(action->tail.scratch.griffon.move_ticks * 0x199)) << 10;
         }
 
         height_offset = action->height_offset.value;
         arc_offset = action->unk_A4.value;
-        next_move_ticks = (u16)action->unk_A8;
+        next_move_ticks = (u16)action->tail.scratch.griffon.move_ticks;
         height_offset += arc_offset;
         next_move_ticks -= 1;
-        action->unk_A8 = next_move_ticks;
+        action->tail.scratch.griffon.move_ticks = next_move_ticks;
         action->height_offset.value = height_offset;
         if ((next_move_ticks << 16) >= 0) {
             break;
@@ -2074,7 +2074,7 @@ void advance_griffon_replacement(ActorRecord *effect_state, ObjectPosition *posi
 
     case 1:
         run_cd_image_commands(griffon_image_commands, griffon_image_load_done, 0);
-        effect_state->unk_B0.halves.low = 0;
+        effect_state->tail.scratch.griffon.unk_B0 = 0;
         effect_state->action_phase++;
         saved_angle = actor->facing;
         actor->unk_8A = saved_angle;
@@ -2142,7 +2142,7 @@ void advance_griffon_replacement(ActorRecord *effect_state, ObjectPosition *posi
             effect_node->update_callback = finish_griffon_effect_and_tint;
             register_node(effect_node, project_griffon_sprite_chain);
             color = 0x00808080;
-            effect_state->unk_AC.address = effect_node;
+            effect_state->tail.scratch.griffon.effect = effect_node;
             effect_node->position->x.v = position->x.v;
             effect_node->position->y.v = position->y.v;
             effect_node->position->z.v =
@@ -2164,7 +2164,7 @@ void advance_griffon_replacement(ActorRecord *effect_state, ObjectPosition *posi
         }
 
     case 5:
-        effect_node = effect_state->unk_AC.address;
+        effect_node = effect_state->tail.scratch.griffon.effect;
         effect_sprite = effect_node->sprite;
         if (effect_sprite->flags & 0xE000) {
             effect_state->action_timer = 0x10;

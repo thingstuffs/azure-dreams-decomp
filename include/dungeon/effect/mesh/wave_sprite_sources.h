@@ -1,5 +1,6 @@
 #ifndef DUNGEON_EFFECT_MESH_WAVE_SPRITE_SOURCES_H
 #define DUNGEON_EFFECT_MESH_WAVE_SPRITE_SOURCES_H
+#include "shared/sprite_part_command.h"
 
 #include "dungeon/effect/spell_effect.h"
 #include "modules/dungeon_ovl_1918800.h"
@@ -26,15 +27,15 @@ typedef struct ProjectileSelf {
     u8 pad_98[0x4];
     s16 timed_wave_done;
     u8 pad_9E[0x4];
-    Copy12 copy12;
+    SpritePartTexture copy12;
     u8 pad_AE[0xC];
     u8 tile_x;
     u8 tile_y;
 } ProjectileSelf;
 
-extern Copy12 wave_target_hit_sprite_source;
-extern Copy12 wave_projectile_impact_sprite_source;
-extern Copy12 wave_target_flash_sprite_source;
-extern Copy12 wave_projectile_sprite_source;
+extern SpritePartTexture wave_target_hit_sprite_source;
+extern SpritePartTexture wave_projectile_impact_sprite_source;
+extern SpritePartTexture wave_target_flash_sprite_source;
+extern SpritePartTexture wave_projectile_sprite_source;
 
 #endif

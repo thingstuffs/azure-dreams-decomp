@@ -35,7 +35,7 @@ void prepare_multi_form_actor_transition(s32 unused0, s32 unused1, s32 unused2, 
     set_or_clear_actor_status_slot(body, STATUS_SPEED, 1);
     control->action_delay = 2;
     do {
-        item = (&dungeon_actor_ring_anchor->unk_AC.address)[i];
+        item = dungeon_actor_ring_anchor->tail.player.familiars[i];
         if (item != 0) {
             insert_node_before_primary_actor(NODE_HEADER(item));
         }

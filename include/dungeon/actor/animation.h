@@ -19,4 +19,8 @@ extern u8 spawn_animation_vram_rows[];
 extern SpritePartTexture linked_effect_direction_entries[];
 extern SpritePartTexture trailing_effect_frame_limit[];
 
+/* Active node update receives the body, motion record and sprite. */
+void animate_and_schedule_dungeon_spawn(EntityRec *state, struct ObjectPosition *unused_1,
+                                        struct SpriteFrameState *unused_2);
+
 #endif

@@ -62,7 +62,23 @@ extern u8 barong_direction_frames[];
 
 void update_barong_jump_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
-void update_motion_and_grow_sprite(void *motion, ObjectPosition *position, SpriteFrameState *sprite);
+/* The terrain test stops each blocked component. Landing starts the final countdown. */
+typedef struct BarongGrowingSpriteBody {
+    u8 pad_00[0x1A];
+    s16 landed;
+    u8 pad_1C[0xA];
+    u16 life_ticks;
+    u16 frame_count;
+    u8 pad_2A[0x2A];
+    s32 velocity_x;
+    s32 velocity_y;
+    s32 velocity_z;
+    s32 acceleration_x;
+    s32 acceleration_y;
+    s32 acceleration_z;
+} BarongGrowingSpriteBody;
+
+void update_motion_and_grow_sprite(BarongGrowingSpriteBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
 
 
 

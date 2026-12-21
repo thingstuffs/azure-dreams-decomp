@@ -58,7 +58,7 @@ void update_rotating_actor_aura(UBoatAuraEffectBody *effect, ObjectPosition *pos
         break;
     case 1:
         if ((entity_saved->action_id == 0x19) ||
-            (entity_saved->unk_B4.parts.aura_active == 0)) {
+            (entity_saved->tail.scratch.u_boat.aura_active == 0)) {
             effect->phase = state_bits + 1;
             effect->duration = 0x14;
             effect->ticks = 0x14;

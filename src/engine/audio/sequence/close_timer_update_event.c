@@ -14,12 +14,12 @@
 /* Stops the periodic-update counter, closes its event, and clears the mode and critical-section flags. */
 void close_timer_2_update_event(void)
 {
-    audio_timer_setup_guard.value = 1;
+    audio_timer_setup_guard = 1;
     EnterCriticalSection();
     StopRCnt(0xF2000002);
-    DisableEvent(audio_timer_event_handle[0]);
-    CloseEvent(audio_timer_event_handle[0]);
+    DisableEvent(audio_timer_event_handle);
+    CloseEvent(audio_timer_event_handle);
     ExitCriticalSection();
-    audio_update_guard.value = 0;
-    audio_timer_setup_guard.value = 0;
+    audio_update_guard = 0;
+    audio_timer_setup_guard = 0;
 }

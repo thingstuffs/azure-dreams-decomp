@@ -118,15 +118,15 @@ void draw_randomized_shaded_polylines(ObjectPosition *start_pos, ObjectPosition 
 
         scratch->ot_index = func_80065530(
             &scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2],
-            &scratch->screen[0].x, &scratch->screen[1].x, &scratch->screen[2].x,
+            &scratch->screen[0].word, &scratch->screen[1].word, &scratch->screen[2].word,
             &scratch->depth_cue, &scratch->gte_flag);
 
-        prim->x0 = scratch->screen[0].x;
-        prim->y0 = scratch->screen[0].y;
-        prim->x1 = scratch->screen[1].x;
-        prim->y1 = scratch->screen[1].y;
-        prim->x2 = scratch->screen[2].x;
-        prim->y2 = scratch->screen[2].y;
+        prim->x0 = scratch->screen[0].parts.x;
+        prim->y0 = scratch->screen[0].parts.y;
+        prim->x1 = scratch->screen[1].parts.x;
+        prim->y1 = scratch->screen[1].parts.y;
+        prim->x2 = scratch->screen[2].parts.x;
+        prim->y2 = scratch->screen[2].parts.y;
 
         depth = scratch->ot_index;
         if (depth < 0x1E0) {

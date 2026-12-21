@@ -56,8 +56,6 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
     u8 effect_y;
     void **object_slot16;
     void **object_slot4;
-    FamiliarItemSlotView *actor_entry16;
-    FamiliarItemSlotView *actor_entry4;
     s16 template_index;
     TownSlotSnapshot *template_base;
     DungeonActorPage *globals_page4;
@@ -111,7 +109,7 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
             create_orbiting_teleport_effect(state4_event,
                 actor_event_values[event_index],
                 (s32)state4_event
-                    == dungeon_actor_ring_anchor->unk_AC.value,
+                    == dungeon_actor_ring_anchor->tail.scratch.common.unk_AC.value,
                     event_mode);
             state->action_timer = 0;
             state->action_phase = 0x10;
@@ -169,12 +167,9 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
         mark_owned_linked_actor_actions(actor);
         actor_slot4 = (s16)find_linked_object_slot_index(actor);
         if (actor_slot4 >= 0) {
-            ActorRecord *actor_base4;
 
-            actor_base4 = dungeon_actor_ring_anchor;
-            actor_entry4 = (void *)((actor_slot4 * 4) + (unsigned long)actor_base4);
-            actor_entry4->familiar = 0;
-            actor_entry4->item = 0;
+            dungeon_actor_ring_anchor->tail.player.familiars[actor_slot4] = 0;
+            ((PlayerRecord *)dungeon_actor_ring_anchor)->familiar_items[actor_slot4] = 0;
         }
         globals_page4 = (void *)0x800E0000;
         if (globals_page4->player->pending_item_action != NULL) {
@@ -230,7 +225,7 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
         actor_type = actor->town_monster_slot;
         actor->unk_44 = 0;
         if ((get_entity_effect_value(actor, STATUS_FROG) << 0x10) != 0) {
-            actor->species = actor->unk_A8;
+            actor->species = actor->tail.scratch.common.unk_A8;
         }
         template_base = GAME_STATE->town_monsters;
         template_index = actor_type;
@@ -238,12 +233,9 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
         decrement_monster_entry_count(actor->species, 3);
         actor_slot16 = find_linked_object_slot_index(actor);
         if (actor_slot16 >= 0) {
-            ActorRecord *actor_base16;
 
-            actor_base16 = dungeon_actor_ring_anchor;
-            actor_entry16 = (void *)((actor_slot16 * 4) + (unsigned long)actor_base16);
-            actor_entry16->familiar = 0;
-            actor_entry16->item = 0;
+            dungeon_actor_ring_anchor->tail.player.familiars[actor_slot16] = 0;
+            ((PlayerRecord *)dungeon_actor_ring_anchor)->familiar_items[actor_slot16] = 0;
         }
         globals_page16 = (void *)0x800E0000;
         object_id16 =

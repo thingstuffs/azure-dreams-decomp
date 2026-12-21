@@ -44,7 +44,7 @@ void advance_screen_transition(ScreenTransitionSpellBody *body)
     object = primary_actor_record;
     ((PlayerRecord *)object)->trail_sprite_source = screen_effect_sprite_entries;
     object->action_timer = 0x14;
-    (*(u8 *)&object->unk_A8) = body->spell.spell_id;
+    object->tail.player.attack_spell_id = body->spell.spell_id;
     ((PlayerRecord *)primary_actor_record)->special_attack = 1;
 
     body->spell.phase++;

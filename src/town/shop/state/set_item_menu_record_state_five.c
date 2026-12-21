@@ -5,9 +5,9 @@
 
 
 
-/* Stores a value in the town record and sets its final field to 5. */
-s32 set_item_menu_record_state_five(s32 value) {
-    item_menu_scene_state.unk0 = value;
-    item_menu_scene_state.unk8 = 5;
+/* Save the selected item for phase 5 and return request code 1. */
+s32 set_item_menu_record_state_five(struct DungeonItemEntry *item) {
+    item_menu_scene_state.item = item;
+    item_menu_scene_state.phase = 5;
     return 1;
 }

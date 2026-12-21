@@ -16,7 +16,7 @@ s32 start_actor_fade_effect(void) {
         return 0;
     }
     flag = 1;
-    status->unk_B0.parts.state = flag;
-    status->unk_B0.parts.step = 60;
+    status->tail.scratch.ghosh.state = flag;
+    status->tail.scratch.ghosh.countdown = 60;
     return flag;
 }

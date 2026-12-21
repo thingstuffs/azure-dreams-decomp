@@ -74,7 +74,7 @@ void update_seven_by_seven_tile_grid_spell(void *object)
 
         ((PlayerRecord *)primary_actor_record)->trail_sprite_source = 0;
         ((PlayerRecord *)primary_actor_record)->special_attack = 1;
-        (*(u8 *)&primary_actor_record->unk_A8) = object_bytes->spell.spell_id;
+        primary_actor_record->tail.player.attack_spell_id = object_bytes->spell.spell_id;
 
         clear_row = terrain_effect_cell_surfaces[0];
         do {

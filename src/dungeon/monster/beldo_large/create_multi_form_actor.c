@@ -55,13 +55,13 @@ u8 *create_multi_form_actor(s16 init_flags, s32 value24, s32 value25, s32 value0
                 child->flags14 = child->flags14 | 0x2000;
                 child->flags1C = child->flags1C | 0x2000;
             }
-            child->unk_AC.parts.mode = 0;
+            child->tail.scratch.beldo_large.action.parts.mode = 0;
             second->flags = second->flags | 0x400;
             initialize_actor_sprite_and_animation(obj, first, second, saved_init_flags);
             child->action_id = 0xFF;
             child->route_room = -1;
             child->unk_8C.address = beldo_large_action_resume_address;
-            *(s8 *)&child->unk_AA = 0;
+            child->tail.scratch.beldo_large.shake_step = 0;
             second->flags = second->flags | 0x80;
             try_move_actor_to_valid_position(child, first, second, (ActorRecord *)result);
         }

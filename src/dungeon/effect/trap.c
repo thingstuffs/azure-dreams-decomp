@@ -1157,7 +1157,7 @@ s32 apply_frog_status_if_eligible(ActorRecord *entity, s8 action_arg) {
 
     initial_state = entity->species;
     if (initial_state != 0x2E) {
-        if (((initial_state != 0x1E) || ((entity->unk_A4.value == 0) && (entity->unk_AA == 0)))
+        if (((initial_state != 0x1E) || ((entity->unk_A4.value == 0) && (entity->tail.scratch.common.unk_AA == 0)))
             && ((get_entity_effect_value(entity, STATUS_FROG) << 0x10) == 0)) {
             prior_state = entity->species;
             if ((s16)set_or_clear_actor_status_slot(entity, STATUS_FROG, action_arg) >= 0) {
@@ -1771,7 +1771,7 @@ s32 update_trap_effect_grid(ActorRecord *record) {
                 triggerFlags = 1;
             }
         }
-        secondEntry = record->shield.item;
+        secondEntry = record->shield;
         if (secondEntry != NULL) {
 
             entryValue = secondEntry->subtype;
@@ -1824,7 +1824,7 @@ s32 update_trap_effect_grid(ActorRecord *record) {
                 }
             }
             if (triggerFlags & 2) {
-                secondLookupValue = append_item_name_with_affixes(record->shield.address, currentValue);
+                secondLookupValue = append_item_name_with_affixes(record->shield, currentValue);
                 {
 
                     if (!(entryFlags & 2)) {

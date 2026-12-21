@@ -32,7 +32,7 @@ s32 decrement_flagged_item_parameters(ActorRecord *object) {
             changed_count = 1;
         }
     }
-    entry = object->shield.item;
+    entry = object->shield;
     if (entry != 0) {
         u8 category = entry->kind;
         u8 column = entry->subtype;

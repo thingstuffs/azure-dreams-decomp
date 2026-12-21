@@ -1,3 +1,4 @@
+#include "shared/object_node.h"
 #include "dungeon/player/held_item_kind_data.h"
 #include "common.h"
 #include "dungeon/level.h"
@@ -20,7 +21,8 @@ typedef struct {
 void upload_vram_row_and_cache(void *, s32, s32, s32); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 
 /* Advance the animation and handle delayed object spawning. */
-void animate_and_schedule_dungeon_spawn(EntityRec *state) {
+void animate_and_schedule_dungeon_spawn(EntityRec *state, struct ObjectPosition *unused_1,
+                                        struct SpriteFrameState *unused_2) {
     DungeonItemEntry spawn_data;
     CoordBuf spawn_tile;
     s16 spawn_height;

@@ -34,12 +34,12 @@ void transfer_linked_object_state(ActorRecord *owner, ObjectPosition *object_id,
         if ((linked_state->species == 0x1E) && (linked_state->hp != 0)) {
             dest_state->pending_turn_updates = 1;
         }
-
+        /* BUG: A missing slot returns -1. Both stores use it unchecked, writing before their arrays. */
         if (dest_state->flags14 & 0x4000) {
             call_result = find_linked_object_slot_index(linked_state);
             state_table = dungeon_actor_ring_anchor;
             state_slot = (PlayerRecord *)state_table;
-            (&state_slot->actor.unk_AC.address)[(s16)call_result] = dest_state;
+            state_slot->actor.tail.player.familiars[(s16)call_result] = dest_state;
             state_slot->menu_alternate[(s16)call_result] = 0;
             if (state_table->target == linked_state) {
                 state_table->target = dest_state;

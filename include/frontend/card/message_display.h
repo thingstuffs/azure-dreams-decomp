@@ -19,7 +19,7 @@ typedef struct CardDevDialogDisplay {
     u8 pad_144[0xF0];
     u8 text_buffers[4][0x108];
     MenuDisplayBlock primary;
-    DisplayPositionWords secondary;
+    StorageVector secondary;
     DisplayPositionWords settings;
     MenuDisplayNode template_node;
     CardChoiceDisplayNode *entries[6];

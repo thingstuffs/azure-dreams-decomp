@@ -8,7 +8,7 @@ typedef void *(*TownCallback)(void);
 
 
 /* Invoke one of two callbacks using the current state index and return the resource it returns. */
-void *invoke_event_state_callback(void)
+void *invoke_event_state_callback(struct TownObjectSet *unused_0, s32 unused_1, s32 unused_2)
 {
     TownCallback callbacks[2] = {
         advance_event_state_and_get_resource,

@@ -113,11 +113,9 @@ DungeonItemEntry *find_unused_item_slot(void **slot_list)
     slot_base = loaded_base->slots;
     clear_bytes(used_slots, 0x14);
     if (*slot_cursor != 0) {
-        u8 *page;
         u8 *message;
 
         used_map = used_slots;
-        page = (u8 *)0x80010000;
         do {
             message = D_8001605C;
             if (used_map[(u32)(*slot_cursor - slot_base) >> 2] != 0) {
@@ -149,11 +147,9 @@ DungeonItemEntry *find_unused_item_slot(void **slot_list)
     }
 
     if (free_slot >= 0x14) {
-        u8 *page;
         Rec_D_80016000 *root;
         TownServiceTable *call_table;
 
-        page = (u8 *)0x80010000;
         root = town_scene_root;
         call_table = root->services;
         call_table->callback_168(lshop_assert_format, D_8001605C, 0x76);

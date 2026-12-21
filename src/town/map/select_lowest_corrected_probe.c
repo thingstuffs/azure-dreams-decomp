@@ -9,12 +9,12 @@ typedef struct { IntVector3 work; s32 unused[3]; TownMapVector *item; } WorkArea
 extern s16 find_min_qualifying_plane_height_at(); /* Unprototyped: two or three arguments; the third register argument is ignored. */
 
 /* Selects the item with the smallest corrected probe value across the offsets. */
-s16 select_lowest_corrected_probe(IntVector3 *origin, Vec4i *items, s32 count, TownMapVector **best_item,
+s16 select_lowest_corrected_probe(IntVector3 *origin, TownProbeSample *items, s32 count, TownMapVector **best_item,
                   s32 best_value, TownMapVector *initial_item)
 {
     WorkArea probe;
     TownMapVector *seed_item;
-    Vec4i *offset;
+    TownProbeSample *offset;
     s32 trunc_bias;
     s32 item_index;
     s32 radius;

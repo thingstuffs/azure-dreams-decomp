@@ -4,7 +4,7 @@
 
 #include "common.h"
 
-struct S_8004D45C_Src;
+struct SignedPositionView;
 struct CameraRotationTarget;
 struct ViewSlot;
 
@@ -36,7 +36,7 @@ void run_view_slot_callback(struct ViewSlot *active, struct ViewSlot *queued, s3
 void set_camera_targets(s16 *target_position, struct CameraRotationTarget *target_rotation, u16 transition_param);
 
 /* set_camera_targets_packed.c */
-void set_camera_targets_packed(struct S_8004D45C_Src *source, struct CameraRotationTarget *forwarded_ptr, u32 value, s32 forwarded_value);
+void set_camera_targets_packed(struct SignedPositionView *source, struct CameraRotationTarget *forwarded_ptr, u32 value, s32 forwarded_value);
 
 /* state_defaults.c */
 void reset_camera_transition_fields(void);

@@ -125,7 +125,7 @@ void pass_quarter_damage_to_target(ActorRecord *body, ActorRecord *target) {
     SpriteFrameState *source_sprite;
     SpriteFrameState *target_sprite;
 
-    shield = body->shield.item;
+    shield = body->shield;
     if (shield != NULL && shield->subtype == 0xB && !(generate_random_value() & 3)) {
         amount = ((s32)((u16)body->hp_delta << 0x10)) >> 0x12;
         signed_amount = amount;
@@ -441,7 +441,7 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
     }
     effect_elements = attack_elements << 0x10;
     if (attacker == dungeon_actor_ring_anchor) {
-        if (*(u8 *)&attacker->unk_A8 != 0) {
+        if (attacker->tail.player.attack_spell_id != 0) {
             return target;
         }
     }
@@ -546,9 +546,9 @@ ActorRecord *prepare_directional_attack(ActorRecord *a, SpriteFrameState *b, u32
     }
 
     if (ent2->species == 0) {
-        u8 *p = ent2->shield.address;
+        DungeonItemEntry *p = ent2->shield;
 
-        if (p != 0 && *p == 2) {
+        if (p != 0 && p->subtype == 2) {
             value -= (s16)value >> 2;
         }
     }
@@ -615,7 +615,7 @@ s32 get_masked_record_flags(ActorRecord *record, s32 mask, s32 mode) {
     s32 base_flags;
     s32 flags;
     s32 third_kind;
-    u8 *kind_ptr;
+    DungeonItemEntry *kind_ptr;
     s32 kind;
     DungeonItemEntry *detail;
 
@@ -656,9 +656,9 @@ s32 get_masked_record_flags(ActorRecord *record, s32 mask, s32 mode) {
         }
         return flags;
     }
-    kind_ptr = record->shield.address;
+    kind_ptr = record->shield;
     if (kind_ptr != NULL) {
-        kind = *kind_ptr;
+        kind = kind_ptr->subtype;
         if (kind == 8) {
             third_kind = mask & 1;
         } else if (kind == 9) {
@@ -827,7 +827,7 @@ s32 generate_random_value(void); /* Retail RNG at 0x800A6D30 reads no argument r
 s32 try_trigger_target_record_effect(ActorRecord *entity_in, s32 flags, void *record_in) {
     ActorRecord *entity = entity_in;
     Rec_D_800287A4 *record = record_in;
-    u8 *value_ptr;
+    DungeonItemEntry *value_ptr;
 
     if (!(flags & 8) && (record != NULL)) {
         if (flags & 1) {
@@ -847,9 +847,9 @@ s32 try_trigger_target_record_effect(ActorRecord *entity_in, s32 flags, void *re
             return 1;
         }
         if (record != NULL) {
-            value_ptr = entity->shield.address;
+            value_ptr = entity->shield;
             if (value_ptr != NULL) {
-                if ((*value_ptr == 3) && (record->unk_13 >= 0) && (generate_random_value() & 3)) {
+                if ((value_ptr->subtype == 3) && (record->unk_13 >= 0) && (generate_random_value() & 3)) {
                                             /* Duplicate return node #22. Try simplifying control flow for better match */
                     create_owner_linked_pulsing_effect(NODE_HEADER(entity)->position, entity, record);
                     return 1;

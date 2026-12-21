@@ -38,6 +38,7 @@ void *create_and_invoke_render_object(TownObjectRecord *owner, s32 resource_inde
 
 /* Compute an entity-relative position, or run fallback updates if its state check fails. */
 void update_entity_relative_position(TownObjectRecord *entity, ObjectPosition *out_pos) {
+    SpritePartCommand *source_part;
     TownObjectRecord *owner;
     ObjectPosition *base_pos;
     SpriteFrameState *height_info;
@@ -54,7 +55,8 @@ void update_entity_relative_position(TownObjectRecord *entity, ObjectPosition *o
     }
     out_pos->x.v = base_pos->x.v + (rsin(entity->parent->heading) * 0x140);
     out_pos->y.v = base_pos->y.v + (rcos(entity->parent->heading) * 0x140);
-    out_pos->z.v = base_pos->z.v + (((SpritePartCommand *)(height_info->source))->offset_y << 0x11) + 0x100000;
+    source_part = height_info->source;
+    out_pos->z.v = base_pos->z.v + (source_part->offset_y << 0x11) + 0x100000;
 }
 
 /* Invoke the object handler with the object and forwarded arguments. */

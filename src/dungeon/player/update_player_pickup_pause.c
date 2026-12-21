@@ -3,14 +3,14 @@
 #include "common.h"
 #include "shared/game_work.h"
 #include "dungeon/player.h"
-
+#include "dungeon/player/action_handlers_data.h"
 
 /* Waits for a countdown or global state change before resetting the object's handler. */
-void update_player_pickup_pause(ActorRecord *object) {
+void update_player_pickup_pause(ActorRecord *object, ObjectPosition *unused_1,
+                                SpriteFrameState *unused_2, ActorRecord *unused_3) {
     GameWork *shared_data = &g_game_work;
     u8 state = object->action_phase;
     u16 timer;
-
     switch (state) {
     case 0:
         object->action_timer = 0x10;

@@ -26,7 +26,7 @@ s32 begin_familiar_restoration_effects(void)
 
     slot = 0;
     do {
-        object = ((FamiliarItemSlotView *)((u8 *)dungeon_actor_ring_anchor + slot * 4))->familiar;
+        object = dungeon_actor_ring_anchor->tail.player.familiars[slot];
         if (object != 0) {
             linked_object = NODE_HEADER(object)->sprite;
             create_familiar_restoration_effect(linked_object->tile_x, linked_object->tile_y,
@@ -100,7 +100,7 @@ void update_familiar_restoration_effect(FamiliarRestorationBody *state, ObjectPo
         object_index = 0;
         reset_marker = 0xff;
         do {
-            object_entry = ((FamiliarItemSlotView *)((u8 *)dungeon_actor_ring_anchor + object_index * 4))->familiar;
+            object_entry = dungeon_actor_ring_anchor->tail.player.familiars[object_index];
             if (object_entry != NULL) {
                 object = object_entry;
                 step_index = 1;

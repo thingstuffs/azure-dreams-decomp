@@ -73,7 +73,7 @@ void update_placed_effect_animation(PlacedEffectSpellBody *state, ObjectPosition
             self->timer = 10;
             player_state->action_timer = 8;
             player_state->unk_A4.halves.high--;
-            (*(u8 *)&player_state->unk_A8) = self->spell.spell_id;
+            player_state->tail.player.attack_spell_id = self->spell.spell_id;
             facing_player = primary_actor_record;
             self->angle = facing_player->facing;
             self->spell.phase++;

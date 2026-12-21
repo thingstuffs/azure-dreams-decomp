@@ -9,10 +9,10 @@ s32 get_menu_actor_index(void *actor)
 {
     PlayerRecord *player;
 
-    if (actor == primary_actor_record->unk_AC.address) {
+    if (actor == primary_actor_record->tail.player.familiars[0]) {
         return 0;
     }
-    if (actor == primary_actor_record->unk_B0.address) {
+    if (actor == primary_actor_record->tail.player.familiars[1]) {
         return 1;
     }
     player = menu_player();
@@ -37,15 +37,15 @@ void *get_menu_actor(s32 index)
     if (index == 2) {
         actor = primary_actor_record;
     } else {
-        actor = (&primary_actor_record->unk_AC.address)[index];
+        actor = primary_actor_record->tail.player.familiars[index];
     }
     return actor;
 }
 
 s32 get_menu_actor_mask(void)
 {
-    s32 mask = primary_actor_record->unk_AC.address != 0;
-    if (primary_actor_record->unk_B0.address != 0) {
+    s32 mask = primary_actor_record->tail.player.familiars[0] != 0;
+    if (primary_actor_record->tail.player.familiars[1] != 0) {
         mask |= 2;
     }
     return mask;
@@ -58,12 +58,12 @@ s32 list_menu_actor_records(void **records, s32 include_primary)
         records[0] = primary_actor_record;
         count = 1;
     }
-    if (primary_actor_record->unk_B0.address != 0) {
-        records[count] = primary_actor_record->unk_B0.address;
+    if (primary_actor_record->tail.player.familiars[1] != 0) {
+        records[count] = primary_actor_record->tail.player.familiars[1];
         count++;
     }
-    if (primary_actor_record->unk_AC.address != 0) {
-        records[count] = primary_actor_record->unk_AC.address;
+    if (primary_actor_record->tail.player.familiars[0] != 0) {
+        records[count] = primary_actor_record->tail.player.familiars[0];
         count++;
     }
     return count;

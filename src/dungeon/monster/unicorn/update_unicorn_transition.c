@@ -65,7 +65,7 @@ void update_unicorn_transition(ActorRecord *action, ObjectPosition *position, Sp
 
     case 1:
         run_cd_image_commands(unicorn_image_commands, unicorn_image_load_done, 0);
-        action->unk_B0.halves.low = 0;
+        action->tail.scratch.unicorn.angle_step = 0;
         action->action_phase++;
         actor->unk_8A = actor->facing;
         actor->flags1C = (actor->flags1C & (0xFFFBFFFF));
@@ -133,7 +133,7 @@ void update_unicorn_transition(ActorRecord *action, ObjectPosition *position, Sp
         node->update_callback = D_801745D8;
         register_node(node, D_80173F68);
         color = 0x00808080;
-        action->unk_AC.address = node;
+        action->tail.scratch.unicorn.effect = node;
         node->position->x.v = position->x.v;
         node->position->y.v = position->y.v;
         node->position->z.v = position->z.v;
@@ -162,13 +162,13 @@ void update_unicorn_transition(ActorRecord *action, ObjectPosition *position, Sp
         old_timer_2 = action->action_timer;
         action->action_timer = old_timer_2 + 1;
         if ((s16)old_timer_2 < 30) {
-            s32 angle_step = action->unk_B0.halves.low;
+            s32 angle_step = action->tail.scratch.unicorn.angle_step;
 
             create_orbiting_tinted_sprite(action, position, entity, actor,
                           (s16)(angle_step << 7), 0);
-            action->unk_B0.halves.low++;
+            action->tail.scratch.unicorn.angle_step++;
         }
-        node = action->unk_AC.address;
+        node = action->tail.scratch.unicorn.effect;
         effect_sprite = node->sprite;
         if (effect_sprite->flags & 0xE000) {
             action->action_timer = 0x10;

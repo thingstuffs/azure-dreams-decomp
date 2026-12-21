@@ -3,7 +3,7 @@
 #include "town/shop.h"
 
 /* Fills ten output slots from the current page of records, zeroing unused slots. */
-void fill_ten_paged_output_slots(void *part_table, StoragePage *page_info, DungeonItemEntry **record_table) {
+void fill_ten_paged_output_slots(ItemMenuPart **part_table, StoragePage *page_info, DungeonItemEntry **record_table) {
     s32 slot;
     s32 page;
     s32 record_index;

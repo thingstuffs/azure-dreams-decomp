@@ -19,7 +19,7 @@ void initialize_item_menu_request_state(ItemMenuObject *object, ItemMenuStateNod
 
 s32 count_town_items(void);
 void arrange_ten_objects_in_columns(ItemMenuPart **objects);
-void fill_ten_paged_output_slots(void *part_table, StoragePage *page_info, DungeonItemEntry **record_table);
+void fill_ten_paged_output_slots(ItemMenuPart **part_table, StoragePage *page_info, DungeonItemEntry **record_table);
 
 struct ItemMenuPart;
 struct ItemMenuObject;
@@ -56,7 +56,7 @@ void *build_encoded_display_sequence(s32 source, u8 *outputBuffer);
 void collect_selected_record_values(DungeonItemEntry **output, ActorRecord *record);
 void close_twin_shop(ObjectNodeHeader *shop);
 s32 count_town_items_at_fixed_table(void);
-void ease_rgb_to_neutral_gray(u8 *object);
+void ease_rgb_to_neutral_gray(StorageMenuObject *object);
 void fill_display_slots(ActorRecord *source, ItemMenuPart **output);
 s32 find_target_index_in_list(void);
 DungeonItemEntry *find_unused_pool_slot(DungeonItemEntry **used_addrs, s32 pool_index, s32 slot_count);

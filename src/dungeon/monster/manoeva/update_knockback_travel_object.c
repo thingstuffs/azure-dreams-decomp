@@ -149,7 +149,7 @@ void update_knockback_travel_object(KnockbackTravelObjectBody *motion, ObjectPos
 
                 parent = linked_object->unk_A4.address;
                 if (parent != 0) {
-                    ((ActorRecord *)NODE_BODY(parent))->unk_AA++;
+                    ((ActorRecord *)NODE_BODY(parent))->tail.scratch.manoeva.unk_AA++;
                 }
 
                 owner = NODE_HEADER(created)->sprite;

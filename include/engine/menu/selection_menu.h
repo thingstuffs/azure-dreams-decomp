@@ -36,7 +36,7 @@ typedef struct MenuSelectionBody {
     struct ObjectNodeHeader *attachment;
     struct PrimitivePairEntry *secondary_draw_commands;
     MenuDisplayBlock gauge_block;
-    DisplayPositionWords gauge_vector;
+    StorageVector gauge_vector;
     u8 pad_4C[0xC];
     MenuDisplayNode gauge; /* The factory installs this embedded display at node +0x0C. */
     MenuSelectionWidgets *widgets;

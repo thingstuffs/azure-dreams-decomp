@@ -948,7 +948,7 @@ void update_familiar_selection_marker(FamiliarMarkerWork *state, ObjectPosition 
     tracked_target_2 = *state->target;
     if (tracked_target_2 == 0) {
         marker_arg->color.word = 0x808080;
-    } else if (tracked_target_2 == dungeon_actor_ring_anchor->unk_AC.address) {
+    } else if (tracked_target_2 == dungeon_actor_ring_anchor->tail.player.familiars[0]) {
         marker_arg->color.word = 0x101080;
     } else {
         marker_arg->color.word = 0x801010;
@@ -1102,14 +1102,14 @@ void update_item_target_marker(ItemTargetMarkerBody *work, ObjectPosition *out, 
                 s32 new_timer;
                 ActorRecord *object;
                 ActorRecord *left;
-                left = (dungeon_actor_ring_anchor)->unk_AC.address;
+                left = dungeon_actor_ring_anchor->tail.player.familiars[0];
                 if (is_selectable_menu_target(left)) {
                     status_page = resident_globals_page;
-                    if ((*(ActorRecord **)(status_page + 0x14A8))->unk_AC.address != (*work->target)) {
+                    if ((*(ActorRecord **)(status_page + 0x14A8))->tail.player.familiars[0] != (*work->target)) {
                         new_timer = 8;
                         object = dungeon_actor_ring_anchor;
                         work->timer = new_timer;
-                        work->target = (ActorRecord **)&object->unk_AC.address;
+                        work->target = &object->tail.player.familiars[0];
                         if (work->mode == 2) {
                             render->color.word = 0x00101080;
                         }
@@ -1121,14 +1121,14 @@ void update_item_target_marker(ItemTargetMarkerBody *work, ObjectPosition *out, 
                 s32 new_timer;
                 ActorRecord *object;
                 ActorRecord *right;
-                right = (dungeon_actor_ring_anchor)->unk_B0.address;
+                right = dungeon_actor_ring_anchor->tail.player.familiars[1];
                 if (is_selectable_menu_target(right)) {
                     status_page = resident_globals_page;
-                    if ((*(ActorRecord **)(status_page + 0x14A8))->unk_B0.address != (*work->target)) {
+                    if ((*(ActorRecord **)(status_page + 0x14A8))->tail.player.familiars[1] != (*work->target)) {
                         new_timer = 8;
                         object = dungeon_actor_ring_anchor;
                         work->timer = new_timer;
-                        work->target = (ActorRecord **)&object->unk_B0.address;
+                        work->target = &object->tail.player.familiars[1];
                         if (work->mode == 2) {
                             render->color.word = 0x00801010;
                         }
@@ -1174,7 +1174,7 @@ void update_item_target_marker(ItemTargetMarkerBody *work, ObjectPosition *out, 
                     amount = (s16)result;
                     object = dungeon_actor_ring_anchor;
                     append_packed_action_record(object, 0x50,
-                                  (*work->target) == object->unk_B0.address, amount);
+                                  (*work->target) == object->tail.player.familiars[1], amount);
                 }
             }
         }
@@ -1312,15 +1312,15 @@ void *create_item_target_selector(DungeonItemEntry *selection_data) {
             } else {
                 part_state->selection_data = selection_data;
             }
-            if (is_selectable_menu_target(global_page->ring_anchor->unk_AC.address) != 0) {
+            if (is_selectable_menu_target(global_page->ring_anchor->tail.player.familiars[0]) != 0) {
                 part_state->timer = 8;
-                part_state->target = (ActorRecord **)&global_page->ring_anchor->unk_AC.address;
+                part_state->target = &global_page->ring_anchor->tail.player.familiars[0];
                 if (part_state->mode == last_part) {
                     sprite->color.word = 0x101080;
                 }
-            } else if (is_selectable_menu_target(global_page->ring_anchor->unk_B0.address) != 0) {
+            } else if (is_selectable_menu_target(global_page->ring_anchor->tail.player.familiars[1]) != 0) {
                 part_state->timer = 8;
-                part_state->target = (ActorRecord **)&global_page->ring_anchor->unk_B0.address;
+                part_state->target = &global_page->ring_anchor->tail.player.familiars[1];
                 if (part_state->mode == last_part) {
                     sprite->color.word = 0x801010;
                 }
@@ -1342,7 +1342,7 @@ void *create_item_target_selector(DungeonItemEntry *selection_data) {
 /* Test flag 0x20000 for a valid object outside the excluded state. */
 s32 is_selectable_menu_target(ActorRecord *object) {
     s32 code;
-    if ((object == NULL) || ((object->species == 0x18) && (object->unk_B4.parts.aura_active == 1))) {
+    if ((object == NULL) || ((object->species == 0x18) && (object->tail.scratch.u_boat.aura_active == 1))) {
         return 0;
     }
     if ((object->flags1C & 0x20000)) {

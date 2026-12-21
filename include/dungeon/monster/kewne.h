@@ -1,5 +1,6 @@
 #ifndef DUNGEON_MONSTER_KEWNE_H
 #define DUNGEON_MONSTER_KEWNE_H
+#include "shared/sprite_part_command.h"
 
 #include "common.h"
 #include "shared/entity.h"
@@ -97,7 +98,7 @@ extern u8 kewne_ellipse_attack_rise_direction_frames[8];
 extern u8 kewne_ellipse_attack_strike_direction_frames[8];
 extern u16 kewne_item_action_choice;
 extern u8 kewne_leap_attack_direction_frames[];
-extern u8 kewne_linked_child_sprite_source[12];
+extern SpritePartCommand kewne_linked_child_sprite_source[1];
 extern u8 kewne_linked_ellipse_parameters[12];
 extern u8 kewne_trail_attack_leap_direction_frames[];
 extern u8 kewne_trail_attack_recover_direction_frames[];

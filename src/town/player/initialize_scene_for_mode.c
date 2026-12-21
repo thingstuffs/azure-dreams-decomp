@@ -10,6 +10,7 @@
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "town/player/initialize_scene_for_mode.h"
+#include "slus/window_node_list_data.h"
 #include "town/player/state_fields.h"
 #include "slus/map_state.h"
 #include "shared/tile_object.h"
@@ -230,7 +231,7 @@ void rebuild_menu_node_list(TownPlayerRecord *owner, ObjectPosition *node_in, Sp
         owner->carried_object = 0;
         submit_object_resource_data(work->overlap);
 
-        object = (ObjectNodeHeader *)window_node_list_storage;
+        object = &window_node_list_storage.task.header;
         ((func_80092C9C_ObjectCallback)object->update_callback)(NODE_BODY(object), 0, 0);
 
         if (service_script_controller() != 0) {

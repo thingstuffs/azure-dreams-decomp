@@ -66,8 +66,8 @@ void finish_staged_jump_at_tile_center(ActorRecord *action, ObjectPosition *moti
             0);
         play_sound_if_enabled(0x707);
         action->action_timer = 6;
-        action->unk_AC.value = 0x80000;
-        action->unk_B0.value = (s32)0xFFFE0000;
+        action->tail.scratch.death.velocity = 0x80000;
+        action->tail.scratch.death.acceleration = -0x20000;
         action->action_phase++;
         motion->velocity_x.v =
             -dir_step_x[(actor->facing >> 9) & 7] << 18;
@@ -76,8 +76,8 @@ void finish_staged_jump_at_tile_center(ActorRecord *action, ObjectPosition *moti
         return;
 
     case 2:
-        action->unk_A4.value += action->unk_AC.value;
-        action->unk_AC.value += action->unk_B0.value;
+        action->unk_A4.value += action->tail.scratch.death.velocity;
+        action->tail.scratch.death.velocity += action->tail.scratch.death.acceleration;
         if (action->action_timer < 2) {
             motion->velocity_x.v =
                 dir_step_x[(actor->facing >> 9) & 7] << 19;
@@ -96,8 +96,8 @@ void finish_staged_jump_at_tile_center(ActorRecord *action, ObjectPosition *moti
         return;
 
     case 3:
-        action->unk_A4.value += action->unk_AC.value;
-        action->unk_AC.value += action->unk_B0.value;
+        action->unk_A4.value += action->tail.scratch.death.velocity;
+        action->tail.scratch.death.velocity += action->tail.scratch.death.acceleration;
         if (!(sprite->flags & 0xE000)) {
             return;
         }

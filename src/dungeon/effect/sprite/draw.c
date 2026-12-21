@@ -325,7 +325,7 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
                             texture_value = (u16)layout->uv_u_extent;
                             column_or_x = packet->x0;
                             packed_uv = packed_uv + texture_value;
-                            /* BYTES: Store the two texture coordinates together. */
+                            /* BYTES: Separate U and V stores change the texture setup (B20-288a, B20-288b). */
                             *(u16 *)&packet->u3 = packed_uv;
                             if ((s32)packet->x3 < column_or_x) {
                                 u8 edge_uv, corner_uv;
@@ -360,7 +360,7 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
                                     state->color.c.code = (u8)opaque_command;
                                 }
                             }
-                            /* BYTES: The sprite color supplies the RGB and command bytes together. */
+                            /* BYTES: Separate channels change the quad setup (B20-289a, B20-289b). */
                             *(s32 *)&packet->r0 = state->color.word;
                             ot_tag = layout->ordering_table[layout->sort_depth];
                             packet_tag = packet->tag & 0xFF000000;
@@ -449,7 +449,7 @@ s32 draw_linked_shaded_tiles(JitteredCountdownParticleBody *first_point, ObjectP
                                        &scratch->xy, &scratch->depth);
 
         if (scratch->index < 0x1E0U) {
-            *(u32 *)&tile->r = point->color.word;
+            *(u32 *)&tile->r = point->color.word; /* BYTES: Channel stores change brightness scaling (B20-81a, B20-81b). */
 
             color_value = (s32)tile->r * point->brightness;
             if (color_value < 0) {

@@ -8,13 +8,9 @@
 
 extern s32 D_8010C460;
 
-typedef struct S_7FFEA1CC_4 {
-    u8 pad_00[0x13];
-    u8 unk_13;
-} S_7FFEA1CC_4;   /* emitter source in spawn_periodic_source_effect */
-
 /* Periodically spawns an effect and retires the source when its countdown expires. */
 void spawn_periodic_source_effect(TimedParticleEmitter *source, ObjectPosition *origin, s32 spawn_arg2) {
+    EmitterHeightSource *emitter_data;
     s16 elapsed_ticks;
     u16 remaining_ticks;
     ObjectPosition *effect_position;
@@ -31,8 +27,9 @@ void spawn_periodic_source_effect(TimedParticleEmitter *source, ObjectPosition *
             effect->body.initial_ticks = 0x1E;
             effect->header.update_callback = &D_8010C460;
             effect_position = effect->header.position;
+            emitter_data = source->source;
             effect_position->z.w.i = (u16) (effect_position->z.w.i
-                - (emitter_height_offsets[((S_7FFEA1CC_4 *)(source->source))->unk_13] >> 1));
+                - (emitter_height_offsets[emitter_data->height_index] >> 1));
             render_state = effect->header.sprite;
             memcpy(&effect->body.command, &periodic_source_effect_sprite_command, 0xC);
             render_state->source = &effect->body.command;

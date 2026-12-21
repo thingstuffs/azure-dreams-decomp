@@ -111,7 +111,7 @@ void advance_actor_movement_step(ActorRecord *movement_in, ObjectPosition *actio
                 return;
             }
         }
-    } else if (movement_in->unk_AC.parts.motion_flag) {
+    } else if (movement_in->tail.scratch.beldo_large.action.parts.motion_flag) {
         if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
             if (actor_flags & 0x20000) {
                 s32 direction;

@@ -1,5 +1,6 @@
 #ifndef ENGINE_GRAPHICS_H
 #define ENGINE_GRAPHICS_H
+#include "shared/sprite_part_command.h"
 
 #include "engine/graphics/sprite_packet.h"
 
@@ -323,19 +324,7 @@ struct CdCueEffectNode;
 struct Controller;
 void init_arc_motion_sprite(struct CdCueEffectNode *object, struct Controller *sub_object);
 
-typedef struct {
-    u8 f0;
-    u8 f1;
-    u8 f2;
-    u8 f3;
-    u16 f4;
-    u16 f6;
-    u8 f8;
-    u8 f9;
-    u8 f10;
-    u8 f11;
-} ShadedLineRenderTemplate;
 
-extern ShadedLineRenderTemplate shaded_line_render_templates[16];
+extern SpritePartCommand shaded_line_render_templates[16];
 
 #endif

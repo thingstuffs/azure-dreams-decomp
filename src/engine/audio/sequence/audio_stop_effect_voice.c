@@ -11,7 +11,7 @@
 /* Services an active SPU slot until completion and clears the busy flag. */
 s32 audio_stop_effect_voice(s16 slot_id)
 {
-    s32 *busy = &audio_update_guard.value;
+    s32 *busy = &audio_update_guard;
     SoundVoiceRecord *voices = audio_voice_records;
     s32 slot_index = slot_id;
     s32 slot_handle;
@@ -37,9 +37,9 @@ s32 audio_stop_effect_voice(s16 slot_id)
             }
         } while (status != 0);
     } else {
-        audio_update_guard.value = 0;
+        audio_update_guard = 0;
         return -1;
     }
-    audio_update_guard.value = 0;
+    audio_update_guard = 0;
     return 0;
 }

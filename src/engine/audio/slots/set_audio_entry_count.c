@@ -11,6 +11,6 @@ int set_audio_entry_count(int level_index) {
         return 0xFF;
     if (level_index == 0)
         return 0xFF;
-    audio_voice_count[0] = level_index;
+    audio_voice_count = level_index;
     return level_index;
 }

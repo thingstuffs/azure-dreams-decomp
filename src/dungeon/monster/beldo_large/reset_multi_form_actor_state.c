@@ -27,7 +27,7 @@ void reset_multi_form_actor_state(s32 reset_arg_a, s32 reset_arg_b, s32 reset_ar
     reset_timed_sequence_data();
     control->script_active = 0;
     do {
-        object = (&dungeon_actor_ring_anchor->unk_AC.address)[object_index];
+        object = dungeon_actor_ring_anchor->tail.player.familiars[object_index];
         if (object != 0) {
             insert_node_before_primary_actor(NODE_HEADER(object));
         }

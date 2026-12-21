@@ -309,12 +309,10 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
             sprite->frame_ticks = 1;
             saved_a4 = body->unk_A4.value;
             body->unk_A4.halves.high = 0;
-            /* BYTES: this action handler clears or keeps its +0xB8 action scratch as one halfword (sh/lhu) over the two bytes ActorRecord declares there (kewne uses them as two bytes) */
-            *(u16 *)&body->unk_B8 = 0;
-            body->unk_AC.value = 0;
-            body->unk_B0.value = 0;
-            /* BYTES: this action handler saves the +0xA4 scratch word in the +0xA8..+0xAB action scratch as one word (sw) over the halfword ActorRecord declares there */
-            *(s32 *)&body->unk_A8 = saved_a4;
+            body->tail.scratch.death.unk_B8 = 0;
+            body->tail.scratch.death.velocity = 0;
+            body->tail.scratch.death.acceleration = 0;
+            body->tail.scratch.death.saved_motion = saved_a4;
         }
         {
 

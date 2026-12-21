@@ -7,7 +7,7 @@
  * Increments scene_threshold_counter and wraps 21 to nine. Sets F_sbs12_pad13 at counts eight and
  * 20 and clears it at other counts.
  */
-void tick_cycling_threshold_counter(void) {
+void tick_cycling_threshold_counter(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
     scene_threshold_counter++;
     if (scene_threshold_counter >= 21) {
         scene_threshold_counter = 9;

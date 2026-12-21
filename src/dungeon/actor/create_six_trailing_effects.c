@@ -23,7 +23,7 @@ void *create_six_trailing_effects(s16 x, s16 y, s16 z, SpriteFrameState *source)
 
     ObjectPosition *coords;
     ObjectNodeHeader *object;
-    /* BYTES: one register holds the offset vector, then each node's sprite; separate locals move it. */
+    /* BYTES: Passing the offset vector directly changes sprite allocation code (B20-275a). */
     SpriteFrameState *render;
     ObjectNodeHeader *list_head;
 

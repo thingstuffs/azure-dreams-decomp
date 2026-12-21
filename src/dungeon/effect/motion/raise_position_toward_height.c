@@ -291,7 +291,7 @@ typedef struct S_func_8190B2D0_0 {
     u8 pad_8C[0x4];
     s16 child_done;
     u8 pad_92[0x4];
-    Packed12 unk_96;
+    SpritePartTexture unk_96;
     u8 unk_A2;
     u8 unk_A3;
 } S_func_8190B2D0_0;
@@ -480,6 +480,8 @@ const CoordTable rising_effect_octant_offsets = {{{32,0},{32,32},{0,32},{-32,32}
 /* Updates a moving effect, its target animation, and cleanup state. */
 void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, SpriteFrameState *sprite_arg)
 {
+    SpritePartTexture *source_part;
+    s32 part_tpage;
     s16 start_offset[3];
     Rect capture_rect;
     Point capture_point;
@@ -748,8 +750,9 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
             sprite->color.c.r = 0x80;
             child_data->part = rising_capture_child_source;
             sprite->source = &child_data->part;
-            ((SpritePartTexture *)sprite->source)->tpage =
-                GetTPage(2, 1, 0x340, 0x100);
+            part_tpage = GetTPage(2, 1, 0x340, 0x100);
+            source_part = sprite->source;
+            source_part->tpage = part_tpage;
         }
         current_frame = effect->unk_82;
         if (current_frame != (s16)spawn_frame) {

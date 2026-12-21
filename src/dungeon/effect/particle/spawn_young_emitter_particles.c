@@ -7,11 +7,6 @@
 
 extern s32 D_8010C994;
 
-typedef struct S_7FFEA9D4_3 {
-    u8 pad_00[0x13];
-    u8 unk_13;
-} S_7FFEA9D4_3;
-
 /* Spawns randomized particles while the emitter is young and marks it inactive when its timer expires. */
 void spawn_young_emitter_particles(TimedParticleEmitter *emitter, ObjectPosition *origin, s32 init_param_2) {
     s32 z_offset;
@@ -25,7 +20,7 @@ void spawn_young_emitter_particles(TimedParticleEmitter *emitter, ObjectPosition
     u16 active_count;
     u16 *flag_word;
     ObjectPosition *position;
-    S_7FFEA9D4_3 *emitter_data;
+    EmitterHeightSource *emitter_data;
     EmitterParticleNode *particle;
 
     age_or_flags = emitter->age + 1;
@@ -54,7 +49,7 @@ void spawn_young_emitter_particles(TimedParticleEmitter *emitter, ObjectPosition
                 emitter_data = emitter->source;
                 particle->body.origin_z = position->z.w.i;
                 rand_value = func_700750E0();
-                z_offset = emitter_height_offsets[emitter_data->unk_13];
+                z_offset = emitter_height_offsets[emitter_data->height_index];
                 pos_z = (u16)position->z.w.i;
                 z_offset += 0x20;
                 z_offset -= rand_value & 0xF;

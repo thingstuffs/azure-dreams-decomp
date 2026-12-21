@@ -8,22 +8,17 @@
 s32 check_entity_flag_20000000(ActorRecord *entity) {
     s32 slot_index;
     u32 state_mask;
-    u8 *slots_base;
-    u8 *slot;
     ActorRecord *candidate;
 
     if (entity->flags14 & 0x4000) {
         slot_index = 1;
-        slots_base = (u8 *)dungeon_actor_ring_anchor;
         state_mask = 0x20000000;
-        slot = slots_base + 4;
         while (slot_index >= 0) {
-            candidate = ((FamiliarItemSlotView *)slot)->familiar;
+            candidate = dungeon_actor_ring_anchor->tail.player.familiars[slot_index];
             if (candidate != 0 && (candidate->status_flags & state_mask)) {
                 return 1;
             }
             slot_index--;
-            slot -= 4;
         }
     } else {
         if (entity->status_flags & 0x20000000) {

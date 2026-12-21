@@ -14,8 +14,7 @@ void fade_effect_parts(MenuSelectionBody *effect, struct ObjectPosition *positio
     u8 color;
     MenuDisplayBlock *part;
 
-    /* BYTES: decrement the high halfword of the first vector word without loading or writing its low half. */
-    ((u16 *)gauge->vector)[1] -= 0x40;
+    gauge->vector->position.rotation_y -= 0x40;
     part = gauge->block;
     part->fields.depth += 0x20;
     part = gauge->block;

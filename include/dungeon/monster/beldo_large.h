@@ -92,7 +92,7 @@ typedef struct PlayerCenteredSequenceEffectBody {
     u8 pad_14[4];
     s16 frame;
     u8 pad_1A[0xE];
-    EncounterPositionVector initial_data;
+    SpritePartTexture initial_data;
     u8 pad_34[0x30];
     s32 launch_velocity;
 } PlayerCenteredSequenceEffectBody;

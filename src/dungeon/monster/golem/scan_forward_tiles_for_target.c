@@ -61,8 +61,8 @@ s32 scan_forward_tiles_for_target(ActorRecord *action_state, ObjectPosition *pos
     tile_y = sprite->tile_y;
     delta_x = (s16 *)((u8 *)dir_step_x + direction_offset);
     direction = dir_index;
-    action_state->unk_A8 = tile_x;
-    action_state->unk_AA = tile_y;
+    action_state->tail.scratch.golem.tile_x = tile_x;
+    action_state->tail.scratch.golem.tile_y = tile_y;
 
     do {
         s32 step_x;
@@ -99,8 +99,8 @@ s32 scan_forward_tiles_for_target(ActorRecord *action_state, ObjectPosition *pos
         step_y = (u16)(tile_y + step_y);
         target = find_eligible_entry_at_coordinates(actor, step_x, step_y);
         if (target != 0) {
-            action_state->unk_AC.parts.effect_state = 2;
-            action_state->unk_AC.halves.low = step_count + 1;
+            action_state->tail.scratch.golem.action.parts.effect_state = 2;
+            action_state->tail.scratch.golem.action.halves.low = step_count + 1;
             actor->target = target;
             break;
         }
@@ -110,8 +110,8 @@ s32 scan_forward_tiles_for_target(ActorRecord *action_state, ObjectPosition *pos
         tile_x = (s32)initial_direction;
         next_y = tile_y + (u16)*delta_y;
         tile_y = next_y;
-        action_state->unk_AA = next_y;
-        action_state->unk_A8 = (s32)initial_direction;
+        action_state->tail.scratch.golem.tile_y = next_y;
+        action_state->tail.scratch.golem.tile_x = (s32)initial_direction;
     } while (step_count < 8);
 
     action_state->action_id = 0x1A;
@@ -123,7 +123,7 @@ s32 scan_forward_tiles_for_target(ActorRecord *action_state, ObjectPosition *pos
     advance_status_timers(actor);
     actor->pending_turn_updates--;
     copy_dest = NODE_HEADER(actor);
-    if (action_state->unk_AC.parts.effect_state == 2) {
+    if (action_state->tail.scratch.golem.action.parts.effect_state == 2) {
         prepare_directional_attack(actor, sprite, actor->facing,
                       (s16)(step_count + 1), actor->target);
     } else {

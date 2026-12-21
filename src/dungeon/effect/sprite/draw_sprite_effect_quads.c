@@ -39,7 +39,7 @@ void *draw_sprite_effect_quads(u8 *sprite_list, ObjectPosition *position, Sprite
     if (sprite->entry_count > 0) {
         do {
             part = &sprite->entries[index];
-            quad = (SpritePartCommand *)part->source;
+            quad = part->source;
             for (;;) {
                 if (!(quad->flags & 0x20)) {
                     s16 x_3;

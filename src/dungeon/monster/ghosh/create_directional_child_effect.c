@@ -31,7 +31,7 @@ void create_directional_child_effect(ActorRecord *parent_data, ObjectPosition *s
     if (effect_object != NULL) {
         effect_data->action_timer = 0x78;
         effect_object->update_callback = &update_boss_actor_direction_state;
-        effect_data->unk_AC.address = parent_object;
+        effect_data->tail.scratch.ghosh_child.parent = parent_object;
         effect_data->sprite_direction = parent_data->facing;
         effect_data->facing = parent_data->facing;
         sprite = effect_object->sprite;
@@ -58,7 +58,7 @@ void create_directional_child_effect(ActorRecord *parent_data, ObjectPosition *s
         direction_index >>= 9;
         direction_index &= 7;
         sprite->depth_bias = (s16) (view_direction_depth_biases[direction_index] * 4);
-        parent_data->unk_B0.parts.state = (u8)(parent_data->unk_B0.parts.state + 1);
+        parent_data->tail.scratch.ghosh.state = (u8)(parent_data->tail.scratch.ghosh.state + 1);
         create_tracked_effect(effect_object, setup_mode, &sprite->frameTable, &effect_data->facing);
     }
 }

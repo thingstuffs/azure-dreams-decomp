@@ -9,12 +9,6 @@
 #include "town/shop.h"
 #include "town/shop/item.h"
 
-typedef struct ShopMenu {
-    GridMenuObject grid;
-    u8 *resume_script;
-    ScriptReturnStack returns;
-} ShopMenu;
-
 /* Save the address in variable 14 and the window's return stack. */
 void save_shop_script_state(ShopMenu *shop) {
     shop->resume_script = script_address_from_word(runtime_script_state.variables[14]);

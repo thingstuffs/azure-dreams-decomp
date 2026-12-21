@@ -351,12 +351,10 @@ void update_flame_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, 
                 if (subject_flags & 0x00040000) {
                     if (!(entity->flags & 0x40) &&
                         entity->frameTable == flame_direction_frames) {
-                        /* BYTES: The bob frame counter is read and written as one unsigned halfword. Another actor action uses its two bytes independently. */
-                        u16 bob_frame = *(u16 *)&actor->unk_B8;
+                        u16 bob_frame = actor->tail.scratch.flame.bob_frame;
 
-                        /* BYTES: The bob frame counter is read and written as one unsigned halfword. Another actor action uses its two bytes independently. */
-                        *(u16 *)&actor->unk_B8 = bob_frame + 1;
-                        actor->unk_B4.value +=
+                        actor->tail.scratch.flame.bob_frame = bob_frame + 1;
+                        actor->tail.scratch.flame.bob_offset.value +=
                             rsin((s16)bob_frame * 0xAA) << 5;
                     }
 
@@ -391,10 +389,9 @@ void update_flame_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, 
                     s16 reset_ground_height;
                     s16 reset_floor_offset;
 
-                    reset_bob_offset = actor->unk_B4.value;
-                    /* BYTES: The bob frame counter is read and written as one unsigned halfword. Another actor action uses its two bytes independently. */
-                    *(u16 *)&actor->unk_B8 = 0;
-                    actor->unk_B4.value = 0;
+                    reset_bob_offset = actor->tail.scratch.flame.bob_offset.value;
+                    actor->tail.scratch.flame.bob_frame = 0;
+                    actor->tail.scratch.flame.bob_offset.value = 0;
                     actor->height_offset.value -= reset_bob_offset;
                     if (!(actor->action_state_flags & 8)) {
                         reset_ground_height = sample_terrain_surface_height(
@@ -423,10 +420,9 @@ void update_flame_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, 
 
                 if (!(subject_flags & 0x00040000)) {
 
-                    bob_offset = actor->unk_B4.value;
-                    /* BYTES: The bob frame counter is read and written as one unsigned halfword. Another actor action uses its two bytes independently. */
-                    *(u16 *)&actor->unk_B8 = 0;
-                    actor->unk_B4.value = 0;
+                    bob_offset = actor->tail.scratch.flame.bob_offset.value;
+                    actor->tail.scratch.flame.bob_frame = 0;
+                    actor->tail.scratch.flame.bob_offset.value = 0;
                     actor->height_offset.value -= bob_offset;
                     if (!(actor->action_state_flags & 8)) {
                         ground_height = sample_terrain_surface_height(
@@ -444,12 +440,10 @@ void update_flame_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, 
                 } else {
                     if (!(entity->flags & 0x40) &&
                         entity->frameTable == flame_direction_frames) {
-                        /* BYTES: The bob frame counter is read and written as one unsigned halfword. Another actor action uses its two bytes independently. */
-                        u16 bob_frame = *(u16 *)&actor->unk_B8;
+                        u16 bob_frame = actor->tail.scratch.flame.bob_frame;
 
-                        /* BYTES: The bob frame counter is read and written as one unsigned halfword. Another actor action uses its two bytes independently. */
-                        *(u16 *)&actor->unk_B8 = bob_frame + 1;
-                        actor->unk_B4.value +=
+                        actor->tail.scratch.flame.bob_frame = bob_frame + 1;
+                        actor->tail.scratch.flame.bob_offset.value +=
                             rsin((s16)bob_frame * 0xAA) << 5;
                     }
 
@@ -491,7 +485,7 @@ void update_flame_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, 
 
             motion->z.w.i = subject->ground_height +
                                       actor->height_offset.parts.high -
-                                      actor->unk_B4.halves.high;
+                                      actor->tail.scratch.flame.bob_offset.halves.high;
             entity->flags |= 0x40;
         }
     }
@@ -559,9 +553,8 @@ void dispatch_flame_actions(ActorRecord *actor, ObjectPosition *actor_context, S
                 animation_table[((g_game_work.view.camera_rotation.parts.viewAngle + creature->facing + 0x100) >> 9) & 7],
                 0);
             sprite->frame_ticks = 1;
-            actor->unk_B4.halves.high = 0;
-            /* BYTES: This action reads and clears the scratch value as one unsigned halfword. Another actor action uses its two bytes independently. */
-            *(u16 *)&actor->unk_B8 = 0;
+            actor->tail.scratch.flame.bob_offset.halves.high = 0;
+            actor->tail.scratch.flame.bob_frame = 0;
         }
 
         creature->flags1C = (creature->flags1C | (0x40000));
@@ -577,10 +570,9 @@ void dispatch_flame_actions(ActorRecord *actor, ObjectPosition *actor_context, S
             s16 adjusted_offset;
 
             begin_actor_move_to_target_facing(actor, actor_context, sprite, creature);
-            adjusted_offset = actor->height_offset.parts.high - actor->unk_B4.halves.high;
-            actor->unk_B4.halves.high = 0;
-            /* BYTES: This action reads and clears the scratch value as one unsigned halfword. Another actor action uses its two bytes independently. */
-            *(u16 *)&actor->unk_B8 = 0;
+            adjusted_offset = actor->height_offset.parts.high - actor->tail.scratch.flame.bob_offset.halves.high;
+            actor->tail.scratch.flame.bob_offset.halves.high = 0;
+            actor->tail.scratch.flame.bob_frame = 0;
             actor->height_offset.parts.high = adjusted_offset;
             update_flame_parent_motion(actor, actor_context, sprite, creature);
             return;
@@ -1574,7 +1566,7 @@ void fade_sprites_and_remove_entity(ActorRecord *actor, ObjectPosition *unused, 
 /* Runs the shared hop and shrink update, then clears the record halfword at offset 0xB6. */
 void update_flame_hop_shrink(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     update_actor_hop_and_shrink(body, motion, sprite, actor);
-    body->unk_B4.halves.high = 0;
+    body->tail.scratch.flame.bob_offset.halves.high = 0;
 }
 
 /* Runs the shared actor removal sequence with the supplied callback arguments. */
@@ -1663,10 +1655,9 @@ void wait_flame_status_and_animate(ActorRecord *in_actor, ObjectPosition *in_con
 
             begin_actor_move_to_target_facing(in_actor, context, in_sprite, in_entity);
             stat_value = in_actor->height_offset.parts.high;
-            stat_delta = in_actor->unk_B4.halves.high;
-            in_actor->unk_B4.halves.high = 0;
-            /* BYTES: This action reads and clears the scratch value as one unsigned halfword. Another actor action uses its two bytes independently. */
-            *(u16 *)&in_actor->unk_B8 = 0;
+            stat_delta = in_actor->tail.scratch.flame.bob_offset.halves.high;
+            in_actor->tail.scratch.flame.bob_offset.halves.high = 0;
+            in_actor->tail.scratch.flame.bob_frame = 0;
             in_actor->height_offset.parts.high = stat_value - stat_delta;
             update_flame_parent_motion(in_actor, context, in_sprite, in_entity);
             return;
@@ -1802,10 +1793,9 @@ void wait_for_flame_mp(ActorRecord *entity, ObjectPosition *context, SpriteFrame
 
             begin_actor_move_to_target_facing(entity, context, anim, actor);
             entity_value = entity->height_offset.parts.high;
-            pending_delta = entity->unk_B4.halves.high;
-            entity->unk_B4.halves.high = 0;
-            /* BYTES: This action reads and clears the scratch value as one unsigned halfword. Another actor action uses its two bytes independently. */
-            *(u16 *)&entity->unk_B8 = 0;
+            pending_delta = entity->tail.scratch.flame.bob_offset.halves.high;
+            entity->tail.scratch.flame.bob_offset.halves.high = 0;
+            entity->tail.scratch.flame.bob_frame = 0;
             entity->height_offset.parts.high = entity_value - pending_delta;
             update_flame_parent_motion(entity, context, anim, actor);
             return;
@@ -2643,8 +2633,7 @@ void advance_flame_transition(ActorRecord *action, ObjectPosition *position, Spr
 
     case 1:
         run_cd_image_commands(flame_image_commands, flame_image_load_done, 0);
-        /* BYTES: Clear both adjacent action scratch bytes with one halfword store. */
-        *(s16 *)&action->unk_BA = 0;
+        action->tail.scratch.flame.unk_BA = 0;
         action->action_phase++;
         actor->unk_8A = actor->facing;
         actor->flags1C = (actor->flags1C & (0xFFFBFFFF));

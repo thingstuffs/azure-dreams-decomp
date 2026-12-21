@@ -36,7 +36,7 @@ void wait_multi_form_actor_mp(ActorRecord *context, ObjectPosition *callback_arg
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        kind = context->unk_AC.parts.mode;
+        kind = context->tail.scratch.beldo_large.action.parts.mode;
         if (kind == 0xE || (kind < 0xF ? kind == 0xD : kind == 0xF)) {
             (object_arg->frameTable) = beldo_large_frame_set_4;
             direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor_arg->facing + 0x100) >> 9;
@@ -45,7 +45,7 @@ void wait_multi_form_actor_mp(ActorRecord *context, ObjectPosition *callback_arg
         context->action_phase++;
         return;
     case 1:
-        kind = context->unk_AC.parts.mode;
+        kind = context->tail.scratch.beldo_large.action.parts.mode;
         if (kind == 0xE || (kind < 0xF ? kind == 0xD : kind == 0xF)) {
             current_table = object_arg->frameTable;
             expected_table = beldo_large_frame_set_4;
@@ -57,7 +57,7 @@ void wait_multi_form_actor_mp(ActorRecord *context, ObjectPosition *callback_arg
         }
         object = object_arg;
         if (actor_arg->mp != 0) {
-            kind = context->unk_AC.parts.mode;
+            kind = context->tail.scratch.beldo_large.action.parts.mode;
             if (kind == 0xE || (kind < 0xF ? kind == 0xD : kind == 0xF)) {
                 (object->frameTable) = beldo_large_frame_set_7;
                 select_sprite_entry(object,
@@ -101,7 +101,7 @@ void wait_multi_form_actor_mp(ActorRecord *context, ObjectPosition *callback_arg
         if (actor_arg->mp == 0) {
             return;
         }
-        kind = context->unk_AC.parts.mode;
+        kind = context->tail.scratch.beldo_large.action.parts.mode;
         if (kind == 0xE || (kind < 0xF ? kind == 0xD : kind == 0xF)) {
             (object->frameTable) = beldo_large_frame_set_7;
             select_sprite_entry(object,

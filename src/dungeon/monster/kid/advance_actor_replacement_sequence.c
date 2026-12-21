@@ -89,7 +89,7 @@ void advance_actor_replacement_sequence(ActorRecord *state, ObjectPosition *posi
         return;
     case 1:
         run_cd_image_commands(&kid_image_commands, &kid_image_load_done, 0);
-        state->unk_B0.halves.low = 0;
+        state->tail.scratch.kid.unk_B0 = 0;
         state->action_phase = (u8) (state->action_phase + 1);
         actor->unk_8A = actor->facing;
         actor->flags1C = (actor->flags1C & 0xFFFBFFFF);
@@ -141,7 +141,7 @@ void advance_actor_replacement_sequence(ActorRecord *state, ObjectPosition *posi
         effect->update_callback = &finish_kid_effect_and_tint;
         register_node(effect, &project_kid_sprite_chain);
         tint = 0x808080;
-        state->unk_AC.address = effect;
+        state->tail.scratch.kid.effect = effect;
         effect->position->x.v = (s32) position->x.v;
         effect->position->y.v = (s32) position->y.v;
         effect_position = effect->position;
@@ -170,8 +170,8 @@ void advance_actor_replacement_sequence(ActorRecord *state, ObjectPosition *posi
         } while (next_ray < 8);
         return;
     case 5:
-        sprite = state->unk_AC.address;
-        sprite = (S_80174B20_9 *)((ObjectNodeHeader *)sprite)->sprite;
+        effect = state->tail.scratch.kid.effect;
+        sprite = (S_80174B20_9 *)effect->sprite;
         if (sprite->unk_14 & 0xE000) {
             state->action_timer = 0x10U;
             state->action_phase = (u8) (state->action_phase + 1);

@@ -13,5 +13,7 @@
 
 /* Builds and links render packets for a list of positioned entries. */
 
-s32 queue_projected_point_primitives_2(u8 *entry_data, u16 *coords);
+struct ObjectPosition;
+struct PointRecord;
+s32 queue_projected_point_primitives_2(struct PointRecord *item_data, struct ObjectPosition *coords);
 #endif

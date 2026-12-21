@@ -1,4 +1,5 @@
 #include "shared/gpu_packets.h"
+#include "shared/sprite_part_command.h"
 #include "dungeon/effect/particle.h"
 /* Rowbase phase-2 landing shape (docs/rowbase_lane_phase2.md): natural plain C
  * at the Beldo region true base 0x80174334 — the function defines its
@@ -22,7 +23,7 @@ void draw_gouraud_textured_ribbon_quad(RibbonSegmentBody *quad, ObjectPosition *
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     GpuContext *draw_context;
     POLY_GT4 *packet;
-    u8 *texture;
+    SpritePartTexture *texture;
     s32 ot_index;
     u16 render_flags;
     u8 tex_flags;
@@ -51,10 +52,10 @@ void draw_gouraud_textured_ribbon_quad(RibbonSegmentBody *quad, ObjectPosition *
 
     texture = render_state->source;
     scratch->render_flags = render_state->flags;
-    scratch->uv_u_start = texture[8];
-    scratch->uv_v_start = texture[9];
-    scratch->uv_u_extent = texture[0xA];
-    scratch->uv_v_extent = texture[0xB];
+    scratch->uv_u_start = texture->u0;
+    scratch->uv_v_start = texture->v0;
+    scratch->uv_u_extent = texture->width;
+    scratch->uv_v_extent = texture->height;
     draw_context = g_game_work.draw_buffer;
     packet = draw_context->packetCursor;
     draw_context->packetCursor = packet + 1;
@@ -105,11 +106,10 @@ void draw_gouraud_textured_ribbon_quad(RibbonSegmentBody *quad, ObjectPosition *
                 if (scratch->render_flags & 0x100) {
                     packet->clut = render_state->clut;
                 } else {
-                    packet->clut = render_state->clut +
-                                              ((ObjectPosition *)texture)->y.w.i;
+                    packet->clut = render_state->clut + texture->clut;
                 }
             } else {
-                packet->clut = ((ObjectPosition *)texture)->y.w.i;
+                packet->clut = texture->clut;
             }
 
             /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
@@ -120,10 +120,9 @@ void draw_gouraud_textured_ribbon_quad(RibbonSegmentBody *quad, ObjectPosition *
                                        scratch->uv_u_extent;
 
             if (render_state->tpage_abr) {
-                packet->tpage = render_state->tpage_abr +
-                                           (((ObjectPosition *)texture)->y.w.frac & 0xFF9F);
+                packet->tpage = render_state->tpage_abr + (texture->tpage & 0xFF9F);
             } else {
-                packet->tpage = ((ObjectPosition *)texture)->y.w.frac;
+                packet->tpage = texture->tpage;
             }
 
             /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
@@ -153,7 +152,7 @@ void draw_gouraud_textured_ribbon_quad(RibbonSegmentBody *quad, ObjectPosition *
 
             SetPolyGT4(packet);
 
-            tex_flags = texture[1];
+            tex_flags = texture->code;
             render_state->color.c.code = tex_flags;
             render_flags = scratch->render_flags;
             if (render_flags & 8) {

@@ -529,29 +529,12 @@ void advance_motion_and_fade_sprite(EffectRecord *effect, ObjectPosition *motion
 }
 
 
-typedef struct DungeonShape {
-    u8 pad00[0x34];
-    s32 color;
-    u8 u0;
-    u8 pad39;
-    u8 v0;
-    u8 pad3B;
-    u8 u_span;
-    u8 pad3D;
-    u8 v_span;
-    u8 pad3F;
-    u16 tpage;
-    u16 clut;
-    u8 pad44[2];
-    s16 width_divisor;
-} DungeonShape;
-
 /* Project linked shapes and queue four textured quads for each visible shape. */
 s32 project_linked_shape_quads(void *shape_data)
 {
     u16 points[5][2];
     s32 half_width;
-    DungeonShape *shape;
+    FivePointProjectionBody *shape;
     GameWork *draw_state_p = &g_game_work;
     s32 depth_or_tag_mask;
     s32 y_span;
@@ -569,7 +552,7 @@ s32 project_linked_shape_quads(void *shape_data)
             s32 point_depth;
             s32 biased_depth_sum;
 
-            point_depth = RotTransPers((u8 *)shape + 4 + point_index * 8, (s32 *)points[point_index],
+            point_depth = RotTransPers(&shape->points[point_index], (s32 *)points[point_index],
                                    &half_width, &half_width);
             biased_depth_sum = depth_or_tag_mask - 8;
             depth_or_tag_mask = biased_depth_sum + point_depth;

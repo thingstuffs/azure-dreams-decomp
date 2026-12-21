@@ -75,7 +75,7 @@ void update_actor_animation_dungeon_actions(ActorRecord *actor, ObjectPosition *
 
         if (actor->action_id != next_state) {
             actor->action_id = next_state;
-            actor->unk_B4.halves.high = 0;
+            actor->tail.scratch.kewne_uncached.unk_B6 = 0;
         }
         current_anim = sprite->frameTable;
         if (current_anim == kewne_uncached_slot_b_turn_direction_frames) {

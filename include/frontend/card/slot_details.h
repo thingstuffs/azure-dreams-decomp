@@ -15,7 +15,7 @@ typedef struct CardDevSlotDetails {
     u8 text_buffers[7][0x108];
     u8 pad_7B8[0x318];
     MenuDisplayBlock primary;
-    DisplayPositionWords secondary;
+    StorageVector secondary;
     s32 settings[3];
     MenuDisplayNode template_node;
     CardDevMenuEntry *entries[21];
@@ -36,7 +36,7 @@ extern CardDevInfoNode card_dev_info_object;
 
 void initialize_menu_primitive_entries(CardDevSlotDetails *panel, s32 count);
 void initialize_menu_item_positions(CardDevSlotDetails *panel);
-void initialize_menu_primitive_settings(MenuDisplayNode *node, MenuDisplayBlock *block, DisplayPositionWords *position);
+void initialize_menu_primitive_settings(MenuDisplayNode *node, MenuDisplayBlock *block, StorageVector *position);
 MenuDisplayNode *register_owner_handler_table(CardDevMenuEntry **entries);
 
 typedef struct { s32 word; s8 byte; } CardSaveCountPrompt;

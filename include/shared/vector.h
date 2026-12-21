@@ -27,6 +27,12 @@ typedef struct SignedPair16 {
     short y;
 } SignedPair16;
 
+/* The two components are read as unsigned halves. Each user supplies its own scale. */
+typedef struct UnsignedPair16 {
+    u16 x;
+    u16 y;
+} UnsignedPair16;
+
 /* The GTE matrix and short vector are the Psy-Q MATRIX and SVECTOR (include/sdk/libgte_matrix.h). */
 #include "sdk/libgte_matrix.h"
 

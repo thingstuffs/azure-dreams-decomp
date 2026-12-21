@@ -1,5 +1,6 @@
 #ifndef DUNGEON_MONSTER_BELDO_LARGE_ENCOUNTER_CAMERA_H
 #define DUNGEON_MONSTER_BELDO_LARGE_ENCOUNTER_CAMERA_H
+#include "shared/sprite_part_command.h"
 
 #include "common.h"
 #include "dungeon/monster/beldo_large/encounter_position_data.h"
@@ -14,7 +15,7 @@ typedef struct EncounterCameraBody {
     u8 pad_1A[2];
     s16 phase; /* 0x1C */
     u8 pad_1E[0xA];
-    EncounterPositionVector sprite_source; /* 0x28 */
+    SpritePartTexture sprite_source; /* 0x28 */
 } EncounterCameraBody;
 
 void update_encounter_camera_focus(EncounterCameraBody *camera);

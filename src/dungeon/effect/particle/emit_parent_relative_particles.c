@@ -9,13 +9,9 @@
 
 extern s32 D_8010B4EC;
 
-typedef struct S_7FFE89B0_6 {
-    u8 pad_00[0x13];
-    u8 unk_13;
-} S_7FFE89B0_6;   /* emitter source in emit_parent_relative_particles */
-
 /* Emit particles at the parent-relative position and retire the emitter when its lifetime expires. */
 void emit_parent_relative_particles(TimedParticleEmitter *emitter, ObjectPosition *position, s32 spawn_context) {
+    EmitterHeightSource *emitter_data;
     s32 spawn_index;
     u16 age;
     u16 lifetime;
@@ -46,8 +42,9 @@ void emit_parent_relative_particles(TimedParticleEmitter *emitter, ObjectPositio
                 particle_state->velocity_x.v = (s32) (((func_700750E0() & 0x7FFF) - 0x4000) << 7);
                 particle_state->velocity_y.v = (s32) (((func_700750E0() & 0x7FFF) - 0x4000) << 7);
                 particle_state->velocity_z.v = (s32) (((func_700750E0() & 0x7FFF) - 0x4000) << 7);
+                emitter_data = emitter->source;
                 particle_state->z.w.i = (u16) (particle_state->z.w.i
-                    - (emitter_height_offsets[((S_7FFE89B0_6 *)(emitter->source))->unk_13] >> 1));
+                    - (emitter_height_offsets[emitter_data->height_index] >> 1));
             }
         } while (spawn_index < 4);
     }

@@ -3,6 +3,7 @@
 
 /* Function contracts owned by src/dungeon/effect/object/ (decision 74; maintained by tools/headers). */
 #include "common.h"
+struct ActorRecord;
 struct ObjectNodeHeader;
 struct SpritePartCommand;
 
@@ -18,6 +19,6 @@ typedef struct PayloadObjectBody {
 void create_oriented_offset_effect(ObjectNodeHeader *owner, struct SpritePartCommand *trail_source, s16 payloadShortValue);
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
-void *create_egg_bomb_effect(void *source, s32 *init_value, s16 unused_dispatch_mode);
+void *create_egg_bomb_effect(struct ActorRecord *source, s32 *init_value, s16 unused_dispatch_mode);
 
 #endif

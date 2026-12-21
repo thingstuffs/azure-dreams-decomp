@@ -60,9 +60,9 @@ void update_spiral_darkening_spell(TimedModelTintSpellBody *effect, void *color_
         actor_counters = *actor_slot;
         effect->countdown = 0x12;
         actor_counters->unk_A4.halves.high = actor_counters->unk_A4.halves.high - 1;
-        (*(u8 *)&actor_counters->unk_A8) = effect->spell.spell_id;
+        actor_counters->tail.player.attack_spell_id = effect->spell.spell_id;
         actor_state = *actor_slot;
-        ((u8 *)&actor_state->unk_A8)[1] = (u8)effect->spell.variant;
+        actor_state->tail.player.attack_spell_variant = (u8)effect->spell.variant;
         actor_state = *actor_slot;
         spiral_effect_stop_flag = 0;
         ready_stage = effect->spell.phase;

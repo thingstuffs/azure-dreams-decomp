@@ -43,9 +43,7 @@ void restore_inventory_and_familiars(PlayerRecord *dungeon, ActorRecord *actor, 
     s32 slot_i;
     s32 i;
     DungeonItemEntry *slot_ptr;
-    FamiliarItemSlotView *slot_rec;
     ActorRecord *spawned;
-    void *cursor;
     GameState *state;
     u8 item_index;
     s16 entry_idx;
@@ -53,7 +51,6 @@ void restore_inventory_and_familiars(PlayerRecord *dungeon, ActorRecord *actor, 
     s32 ff2;
     s32 sign_shift;
     s32 slot_index;
-    s32 slot_offset;
 
     state = GAME_STATE;
     flag_was_set = GAME_STATE->log.head.flags & 2;
@@ -92,9 +89,9 @@ void restore_inventory_and_familiars(PlayerRecord *dungeon, ActorRecord *actor, 
         entry_idx32 = i + (unsigned long)page_base;
         item_index = ((GameState *)entry_idx32)->carry.familiar_items[0];
         if (item_index != ff2) {
-            ((FamiliarItemSlotView *)((u8 *)dungeon + i * 4))->item = &GAME_STATE->items[item_index];
+            dungeon->familiar_items[i] = &GAME_STATE->items[item_index];
         } else {
-            ((FamiliarItemSlotView *)((u8 *)dungeon + i * 4))->item = 0;
+            dungeon->familiar_items[i] = 0;
         }
         i += 1;
     } while (i < 2);
@@ -118,13 +115,11 @@ void restore_inventory_and_familiars(PlayerRecord *dungeon, ActorRecord *actor, 
             i = 0;
             if (slot_ptr->flags & 0x20) {
                 scratch = 0;
-                cursor = dungeon;
                 do {
-                    if (((FamiliarItemSlotView *)cursor)->item == slot_ptr) {
+                    if (dungeon->familiar_items[i] == slot_ptr) {
                         scratch = i + 1;
                     }
                     i += 1;
-                    cursor += 4;
                 } while (i < 2);
                 if ((scratch << 0x10) != 0) {
                     scratch -= 1;
@@ -142,17 +137,14 @@ void restore_inventory_and_familiars(PlayerRecord *dungeon, ActorRecord *actor, 
                             actor->ground_height);
                         sign_shift = scratch << 16;
                         slot_index = sign_shift >> 16;
-                        slot_offset = slot_index * 4;
-                        slot_rec = (void *)((u32)slot_offset +
-                                            (unsigned long)dungeon);
-                        slot_rec->familiar = spawned;
+                        dungeon->actor.tail.player.familiars[slot_index] = spawned;
                         if (spawned != 0) {
                             func_80042640(spawned,
                                           spawned->species);
                             apply_actor_template_and_class(spawned,
                                           spawned->species,
                                           slot_ptr);
-                            slot_rec->item = slot_ptr;
+                            dungeon->familiar_items[slot_index] = slot_ptr;
                             slot_ptr->flags =
                                 (u8)(slot_ptr->flags | 0x20);
                             familiar_turn_counters_alias[slot_index] = 0;

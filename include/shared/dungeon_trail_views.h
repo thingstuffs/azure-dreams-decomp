@@ -1,6 +1,7 @@
 #ifndef SHARED_DUNGEON_TRAIL_VIEWS_H
 #define SHARED_DUNGEON_TRAIL_VIEWS_H
 #include "common.h"
+#include "sdk/libgte_matrix.h"
 #include "shared/gpu_packets.h"
 #include "dungeon/effect/spell_effect.h"
 /* Partial trail-effect and GPU views; offsets and access widths bind to retail. */
@@ -23,20 +24,6 @@ typedef struct {
     u16 pad;
 } DungeonVertex;
 
-/* Interior view of the four transformed points in a trail child; no separate allocation.
- * update_flickering_effect_vertices uses it to shift the points during the fade. */
-typedef struct {
-    u8 pad[0x10];
-    DungeonVertex v[4]; /* four transformed integer world-coordinate points, each with an eight-byte stride */
-} DungeonVertexBlock;
-
-/* Interior trail-child view used while moving the transformed points after the rise.
- * update_flickering_effect_vertices borrows it from the same GroundTrailParticle work allocation. */
-typedef struct {
-    u8 pad[0x18];
-    DungeonVertexBlock block; /* view whose four world-coordinate points begin at child work +0x28 */
-} DungeonFinalView;
-
 typedef struct GroundTrailParticle GroundTrailParticle;
 
 /* Trail particle initialized by the controller and used by both its updater and draw callback. */
@@ -51,22 +38,9 @@ struct GroundTrailParticle {
     s32 initial_dx;
     s32 initial_dy;
     s32 initial_dz;
-    u16 vx0; /* vertex 0 X, transformed in place from local offsets to integer world coordinates */
-    u16 vy0; /* vertex 0 Y, transformed in place from local offsets to integer world coordinates */
-    u16 vr0; /* vertex 0 height, seeded with 0..15 jitter before the in-place transform */
-    u16 pad2E;
-    u16 vx1; /* vertex 1 X, transformed in place from local offsets to integer world coordinates */
-    u16 vy1; /* vertex 1 Y, transformed in place from local offsets to integer world coordinates */
-    u16 vr1; /* vertex 1 height, seeded with 0..15 jitter before the in-place transform */
-    u16 pad36;
-    u16 vx2; /* vertex 2 X, transformed in place from local offsets to integer world coordinates */
-    u16 vy2; /* vertex 2 Y, transformed in place from local offsets to integer world coordinates */
-    u16 vr2; /* vertex 2 height, seeded with 0..15 jitter before the in-place transform */
-    u16 pad3E;
-    u16 vx3; /* vertex 3 X, transformed in place from local offsets to integer world coordinates */
-    u16 vy3; /* vertex 3 Y, transformed in place from local offsets to integer world coordinates */
-    u16 vr3; /* vertex 3 height, seeded with 0..15 jitter before the in-place transform */
-    u16 pad46;
+    /* The updater seeds four local points with random heights, transforms
+     * them in place and shifts their XY coordinates during the fade. */
+    SVECTOR vertices[4];
     /* UNION: update_flickering_effect_vertices changes the channels in the allocated child.
      * draw_jittered_triangle_trails copies the same child's packed color word. */
     SpriteColor color;

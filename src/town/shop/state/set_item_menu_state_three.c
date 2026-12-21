@@ -5,9 +5,9 @@
 
 
 
-/* Stores the value, sets the state to 3, and returns 2. */
-s32 set_item_menu_state_three(s32 value) {
-    item_menu_scene_state.unk0 = value;
-    item_menu_scene_state.unk8 = 3;
+/* Save the selected item for phase 3 and return request code 2. */
+s32 set_item_menu_state_three(struct DungeonItemEntry *item) {
+    item_menu_scene_state.item = item;
+    item_menu_scene_state.phase = 3;
     return 2;
 }

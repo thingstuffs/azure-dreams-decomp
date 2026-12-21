@@ -5,7 +5,7 @@
 
 
 /* Set object and global flags when the state is zero and subobject bit 3 is set. */
-void retire_scene_label_after_exit_flag(TakoLabelBody *object) {
+void retire_scene_label_after_exit_flag(TakoLabelBody *object, ObjectPosition *unused_1, SpriteFrameState *unused_2) {
     s16 state = object->state;
     TakoMinigameState *sub = object->parent;
 

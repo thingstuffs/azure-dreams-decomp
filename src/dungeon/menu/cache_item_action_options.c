@@ -10,8 +10,8 @@ s32 menu_has_familiar(void)
 {
     s32 active = 0;
 
-    if (primary_actor_record->unk_AC.address != 0 ||
-        primary_actor_record->unk_B0.address != 0) {
+    if (primary_actor_record->tail.player.familiars[0] != 0 ||
+        primary_actor_record->tail.player.familiars[1] != 0) {
         active = 1;
     }
     return active;

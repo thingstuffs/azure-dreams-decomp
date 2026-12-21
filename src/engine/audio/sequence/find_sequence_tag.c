@@ -10,18 +10,18 @@
  *
  * audio_sequence_stream_limit: [0] = table length/bound; accessed via %hi/%lo (forced size>8)
  *
- * Fixed 4-byte data blob compared against entries in the audio_sequence_data_base[0] table.
+ * Fixed 4-byte data blob compared against entries in the audio_sequence_data_base table.
  */
 s32 find_sequence_tag(s32 start_index)
 {
     s32 byte_index = start_index;
 
     do {
-        if (compare_byte_span(audio_sequence_track_tag, audio_sequence_data_base[0] + byte_index, 4) == 0) {
+        if (compare_byte_span(audio_sequence_track_tag, audio_sequence_data_base + byte_index, 4) == 0) {
             return byte_index + 4;
         }
         byte_index = byte_index + 1;
-    } while ((u32)audio_sequence_stream_limit[0] >= (u32)byte_index);
+    } while ((u32)audio_sequence_stream_limit >= (u32)byte_index);
 
     return -1;
 }

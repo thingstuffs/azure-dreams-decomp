@@ -5,6 +5,7 @@
 #include "dungeon/effect/sprite.h"
 #include "engine/graphics/sprite_scratch.h"
 #include "sdk/libgte.h"
+#include "dungeon/effect/projected_quad_scratch.h"
 
 typedef struct S_800247D4_0 {
     u8 pad_00[0x18];
@@ -23,7 +24,7 @@ typedef struct S_800247D4_0 {
     u8 pad_8C[0x28];
     s32 unk_B4;
     u8 pad_B8[0x20];
-    SpriteScratchScreenPoint screen[2];
+    ScratchPair screen[2];
     u8 pad_E0[0x14];
     s32 unk_F4;
     s32 unk_F8;
@@ -97,15 +98,15 @@ s32 draw_animated_shaded_lines(SpiralEffectController *effect, SpriteFrameState 
 
     do {
         u16 *start_pos;
-        u16 *start_screen;
+        s32 *start_screen;
         u16 *end_pos;
-        u16 *end_screen;
+        s32 *end_screen;
         s32 depth_sum;
         s32 depth_or_sign;
         s32 red;
         render_ctx = ctx_ref->draw_buffer;
         packet = render_ctx->packetCursor;
-        render_ctx->packetCursor = (u8 *)packet + 0x14;
+        render_ctx->packetCursor = packet + 1;
 
         packet->unk_00.at03.v = 4;
         packet->unk_07 = 0x50;
@@ -246,18 +247,18 @@ s32 draw_animated_shaded_lines(SpiralEffectController *effect, SpriteFrameState 
         project_work_a = &scratch->depth_cue;
         project_work_b = &scratch->gte_flag;
         start_pos = &scratch->unk_64;
-        start_screen = &scratch->screen[0].x;
-        start_depth = RotTransPers(start_pos, (s32 *)start_screen, project_work_a, project_work_b);
+        start_screen = &scratch->screen[0].word;
+        start_depth = RotTransPers(start_pos, start_screen, project_work_a, project_work_b);
         scratch->unk_F4 = start_depth;
         end_pos = &scratch->unk_6C;
-        end_screen = &scratch->screen[1].x;
-        end_depth = RotTransPers(end_pos, (s32 *)end_screen, project_work_a, project_work_b);
+        end_screen = &scratch->screen[1].word;
+        end_depth = RotTransPers(end_pos, end_screen, project_work_a, project_work_b);
         scratch->unk_F8 = end_depth;
 
-        packet->unk_08 = scratch->screen[0].x;
-        packet->unk_0A = scratch->screen[0].y;
-        packet->unk_10 = scratch->screen[1].x;
-        packet->unk_12 = scratch->screen[1].y;
+        packet->unk_08 = scratch->screen[0].parts.x;
+        packet->unk_0A = scratch->screen[0].parts.y;
+        packet->unk_10 = scratch->screen[1].parts.x;
+        packet->unk_12 = scratch->screen[1].parts.y;
 
         depth_sum = scratch->unk_F4;
         depth_or_sign = scratch->unk_F8;

@@ -15,7 +15,8 @@ struct ObjectPosition;
 struct SpriteFrameState;
 extern void initialize_actor_sprite_and_animation(struct ObjectNodeHeader *, struct ObjectPosition *, struct SpriteFrameState *, s32);
 
-extern u8 nyuel_slot_c_action_callback[];
+void nyuel_slot_c_action_callback(ActorRecord *body, ObjectPosition *position,
+                                  struct SpriteFrameState *sprite, ActorRecord *actor);
 extern u8 nyuel_frame_set_6[];
 extern u8 nyuel_slot_c_sleep_direction_frames[];
 extern void func_80158A98(void);

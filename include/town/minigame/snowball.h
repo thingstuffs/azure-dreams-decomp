@@ -2,6 +2,7 @@
 #define TOWN_MINIGAME_SNOWBALL_H
 
 #include "common.h"
+#include "shared/vector.h"
 
 extern void *snowball_scoreboard_column_labels[];
 extern void *snowball_scoreboard_row_label_pointer[];
@@ -26,10 +27,7 @@ extern u8 snowball_actor_fadeout_frames[];
 extern u8 snowball_actor_finish_frames[];
 extern u8 snowball_actor_throw_frames[];
 
-typedef struct {
-    u16 x;
-    u16 y;
-} SnowballTargetPosition;
+typedef UnsignedPair16 SnowballTargetPosition;
 
 typedef struct PtrSet {
     void *ptr[3];

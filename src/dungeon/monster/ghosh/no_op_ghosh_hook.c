@@ -1,5 +1,7 @@
 #include "common.h"
 #include "dungeon/monster/ghosh.h"
 
-/* Reserved callback slot. */
-void no_op_ghosh_hook(void) { }
+/* This actor action leaves the current state unchanged. */
+void no_op_ghosh_hook(ActorRecord *unused_0, ObjectPosition *unused_1,
+                      SpriteFrameState *unused_2, ActorRecord *unused_3) {
+}

@@ -20,7 +20,7 @@ struct ObjectNodeHeader;
 #include "shared/sprite_source.h"
 #include "dungeon/actor/position.h"
 
-extern u8 actor_motion_resume_address;
+#include "dungeon/actor.h"
 
 
 
@@ -86,11 +86,11 @@ void *create_player_tile_actor_at_coordinates(u16 tile_x, u16 tile_z, u16 height
         tail = state_tail;
         tail->action_id = 0xFF;
         tail->route_room = -1;
-        tail->unk_8C.address = &actor_motion_resume_address;
-        tail->unk_B4.halves.high = 0x10;
+        tail->unk_8C.handler = actor_motion_resume_address;
+        tail->tail.scratch.common.unk_B4.halves.high = 0x10;
         state->flags1C |= 0x40000;
         tail->height_offset.parts.high = -0x20;
-        tail->unk_AC.value = tint;
+        tail->tail.scratch.common.unk_AC.value = tint;
         create_source_linked_fading_effect(result_word4, tint_arg);
         register_node(entity, project_sprite_chain);
         set_or_clear_actor_status_slot(state, STATUS_NO_TILE_OCCUPANCY, 0);

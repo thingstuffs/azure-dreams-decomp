@@ -23,7 +23,7 @@ void sound_update_voice_modulation_slots(void) {
         sound_step_clamped_signed_ramp(entity);
     }
 
-    for (slot = 0; slot < audio_voice_count[0]; slot++) {
+    for (slot = 0; slot < audio_voice_count; slot++) {
         if ((u16)audio_voice_records[slot].channel < 0x10) {
             audio_update_voice_vibrato(&audio_voice_records[slot]);
             audio_update_voice_tremolo(&audio_voice_records[slot]);

@@ -1,5 +1,6 @@
 #ifndef DUNGEON_OVL_18B8824_H
 #define DUNGEON_OVL_18B8824_H
+#include "shared/sprite_part_command.h"
 #include "dungeon/effect/spell_effect.h"
 #include "dungeon/effect/launched_effect_scratch.h"
 #include "common.h"
@@ -51,7 +52,7 @@ typedef struct SpriteEffectWithDataBody {
     LaunchedEffectBody *owner;
 } SpriteEffectWithDataBody;
 extern void register_node(void *, void *);
-extern u8 random_rotation_particle_source[];
+extern SpritePartCommand random_rotation_particle_source[];
 #include "shared/sprite_source.h"
 extern SpriteSourceEntry randomized_grayscale_effect_sprite_sources[];
 extern SpriteSourceEntry counted_sprite_effect_sprite_sources[];

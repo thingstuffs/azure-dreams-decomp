@@ -32,7 +32,7 @@ void update_attached_sprite_burst(AttachedSpriteBurst *effect, ObjectPosition *p
         if (sprite->scale_y >= 0x140) {
             sprite->scale_x = sprite->scale_y = sprite->scale_y - 0x140;
         }
-        if (resolve_record_orientation_or_fallback((struct SpriteAttachmentEntry *)reference_tile_object.source,
+        if (resolve_record_orientation_or_fallback(reference_tile_object.source,
                                                    &reference_tile_object, &offset, 0)) {
             int ticks = effect->ticks;
             effect->x.v += (offset.vx + view_reference_entity.x.w.i - effect->x.w.i) << 14;
@@ -60,7 +60,7 @@ void update_attached_sprite_burst(AttachedSpriteBurst *effect, ObjectPosition *p
             sprite->scale_x = sprite->scale_y = 0x800;
         }
         remaining = 9;
-        if (resolve_record_orientation_or_fallback((struct SpriteAttachmentEntry *)reference_tile_object.source,
+        if (resolve_record_orientation_or_fallback(reference_tile_object.source,
                                                    &reference_tile_object, &offset, 0)) {
             effect->x.v += (offset.vx + view_reference_entity.x.w.i - effect->x.w.i) << 15;
             effect->y.v += (offset.vy + view_reference_entity.y.w.i - effect->y.w.i) << 15;
@@ -74,7 +74,7 @@ void update_attached_sprite_burst(AttachedSpriteBurst *effect, ObjectPosition *p
         break;
     case 3:
         remaining = 10;
-        if (resolve_record_orientation_or_fallback((struct SpriteAttachmentEntry *)reference_tile_object.source,
+        if (resolve_record_orientation_or_fallback(reference_tile_object.source,
                                                    &reference_tile_object, &offset, 0)) {
             effect->x.v += (offset.vx + view_reference_entity.x.w.i - effect->x.w.i) << 15;
             effect->y.v += (offset.vy + view_reference_entity.y.w.i - effect->y.w.i) << 15;

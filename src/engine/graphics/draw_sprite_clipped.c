@@ -73,7 +73,7 @@ void draw_sprite_clipped(void *context, ObjectPosition *position, SpriteFrameSta
     SetTransMatrix(&SPRITE_SCRATCH->matrix_50);
     SetRotMatrix(&SPRITE_SCRATCH->matrix_50);
 
-    entry = (SpritePartCommand *)sprite->source;
+    entry = sprite->source;
     scratchpad->sprite_flags = sprite->flags;
 
     for (;;) {

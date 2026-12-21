@@ -26,11 +26,6 @@ void call_service_2cc_with_zero(void);
 extern u8 D_80017AD0;
 extern struct InputRecord town_overlay_map_change_input;
 
-typedef struct TownServiceSlot2DC {
-    u8 pad_000[0x2DC];
-    int (*callback_2DC)();
-} TownServiceSlot2DC;
-
 typedef struct SceneCommandWords {
     s32 values[3];
 } SceneCommandWords;

@@ -1,5 +1,6 @@
 #ifndef DUNGEON_OVL_9C32D4_H
 #define DUNGEON_OVL_9C32D4_H
+#include "shared/sprite_part_command.h"
 
 #include "shared/sprite_frame_state.h"
 #include "shared/dir_step.h"
@@ -28,7 +29,7 @@ void emit_concentric_ellipse_quads(u16 radius_a_x, u16 radius_a_y, u16 radius_b_
                    u32 *draw_bucket, s32 start_segment, s32 end_segment);
 extern ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
 extern ObjectNodeHeader *func_8003FD64(s32 flags, ObjectNodeHeader **list_head);
-extern u8 kewne_ellipse_ring_sprite_source[12];
-extern u8 kewne_motion_particle_sprite_source[12];
+extern SpritePartCommand kewne_ellipse_ring_sprite_source[1];
+extern SpritePartCommand kewne_motion_particle_sprite_source[1];
 static __inline__ s16 project_ring_coordinate(s32 radius, s32 trig, u16 center);
 #endif

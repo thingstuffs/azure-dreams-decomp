@@ -109,7 +109,6 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
     void *next_link;
     SpriteFrameState *linked_sprite;
     ActorRecord *reset_actor;
-    u8 *companion_slot;
     ActorRecord *linked_actor;
     ActorRecord *actor;
     GameWork *world_object;
@@ -222,9 +221,8 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
                     companion_index = 1;
                     companion_counters = familiar_turn_counters_alias;
                     companion_fraction = &companion_counters[1];
-                    companion_slot = (u8 *)linked_actor + 4;
                     do {
-                        companion = ((FamiliarItemSlotView *)companion_slot)->familiar;
+                        companion = linked_actor->tail.player.familiars[companion_index];
                         if ((companion != 0) && (companion->mp != 0)) {
                             companion_total = (u32)*companion_fraction + companion->max_hp;
                             *companion_fraction = companion_total;
@@ -244,7 +242,6 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
                         }
                         companion_fraction -= 1;
                         companion_index -= 1;
-                        companion_slot -= 4;
                     } while (companion_index >= 0);
                 }
                 if (actor->flags1C & ACTOR_CURSED) {

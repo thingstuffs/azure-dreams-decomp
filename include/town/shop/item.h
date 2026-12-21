@@ -63,7 +63,7 @@ void initialize_item_menu_panel_rectangle(void *record);
 void initialize_item_menu_record_fields(ItemMenuTransition *record, ObjectNodeHeader *owner, s32 value_34, s32 value_28, u8 *entry_ids);
 
 /* initialize_item_menu_scene_value.c */
-s32 initialize_item_menu_scene_value(s32 value);
+s32 initialize_item_menu_scene_value(struct DungeonItemEntry *item);
 
 /* invoke_item_menu_object_callback.c */
 s32 invoke_item_menu_object_callback(ObjectNodeHeader *object, struct DungeonItemEntry *callback_arg);

@@ -4,6 +4,7 @@
 #ifndef DUNGEON_OVL_18D6800_H
 #define DUNGEON_OVL_18D6800_H
 #include "common.h"
+#include "dungeon/effect/projected_quad_scratch.h"
 #include "records/Rec_D_80082E80.h"
 #include "shared/dir_step.h"
 #include "shared/dungeon_status.h"
@@ -67,7 +68,7 @@ typedef struct RadialBandQuadScratch {
     /* 0x0C */ s32 gte_flag; /* RotAverage4 GTE flag output */
     /* 0x10 */ SVECTOR vertices[4];
     /* 0x30 */ VECTOR positions[4];
-    /* 0x70 */ SpriteScratchScreenPoint screen[4];
+    /* 0x70 */ ScratchPair screen[4];
 } RadialBandQuadScratch;
 #define RADIAL_BAND_SCRATCH ((RadialBandQuadScratch *)0x1F800000)
 /* The spark carries its spell and target into both callbacks of the radial bands. */

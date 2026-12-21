@@ -2617,7 +2617,7 @@ void advance_effect_sequence_and_restore_actor(ActorRecord *sequence, ObjectPosi
 
     case 1:
         run_cd_image_commands(arachne_image_commands, arachne_image_load_done, 0);
-        sequence->unk_AC.halves.low = 0;
+        sequence->tail.scratch.common.unk_AC.halves.low = 0;
         sequence->action_phase++;
         actor->unk_8A = actor->facing;
         return;

@@ -8,7 +8,7 @@
 
 
 /* Allocates an object, copies the source coordinates, and increments the object counter. */
-void *create_egg_bomb_effect(void *source, s32 *init_value, s16 unused_dispatch_mode) {
+void *create_egg_bomb_effect(ActorRecord *source, s32 *init_value, s16 unused_dispatch_mode) {
     u16 coord_z;
     ObjectPosition *src_coords;
     ObjectNodeHeader *object;

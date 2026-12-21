@@ -228,10 +228,8 @@ s32 render_linked_jittered_effect_strips(DirectionalActorEffectBody *node_data) 
                     if (step == 0) {
                         step = 1;
                     }
-                    primitive->x0 =
-                        (u16)(segment_start->vx - step);
-                    primitive->x1 =
-                        (u16)(segment_end->vx - step);
+                    primitive->x0 = (u16)(segment_start->vx - step);
+                    primitive->x1 = (u16)(segment_end->vx - step);
                     primitive->x2 =
                         (s16)(primitive->x0 + step);
                     primitive->x3 =

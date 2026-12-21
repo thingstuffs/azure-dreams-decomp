@@ -9,8 +9,8 @@
  * Advances the encounter overlay's slide phases, moving its target in y, and clears the overlay's
  * object slot and flags the node for removal when the animation ends.
  */
-void animate_encounter_overlay_slide(EncounterOverlayBody *transition_arg, ObjectPosition *target)
-{
+void animate_encounter_overlay_slide(EncounterOverlayBody *transition_arg, ObjectPosition *target,
+                                     struct SpriteFrameState *unused_2) {
     EncounterOverlayBody *transition = transition_arg;
     s32 state;
     u16 timer;

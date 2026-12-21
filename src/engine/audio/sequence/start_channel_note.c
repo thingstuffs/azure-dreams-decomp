@@ -49,7 +49,7 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
     program_count = 0;
     entry_idx = 0;
     channel = &audio_channel_controls[channel_id];
-    song = audio_bank_slots[audio_current_bank_slot[0]].source;
+    song = audio_bank_slots[audio_current_bank_slot].source;
     program_id = channel->f00;
     song_data = song;
     if ((s32)program_id != 0) {
@@ -83,7 +83,7 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                     if (channel_key == audio_voice_records[voice_idx].channel) {
                         break;
                     }
-                    if (++voice_idx >= audio_voice_count[0]) {
+                    if (++voice_idx >= audio_voice_count) {
                         voice_idx = -1;
                         break;
                     }
@@ -101,7 +101,7 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                         if (SpuGetKeyStatus(audio_voice_masks[voice_idx]) == 0) {
                             break;
                         }
-                        if (++voice_idx >= audio_voice_count[0]) {
+                        if (++voice_idx >= audio_voice_count) {
                             voice_idx = -1;
                             break;
                         }
@@ -116,7 +116,7 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                             if (voice_status == 0) {
                                 break;
                             }
-                            if (++voice_idx >= audio_voice_count[0]) {
+                            if (++voice_idx >= audio_voice_count) {
                                 voice_idx = -1;
                                 break;
                             }
@@ -172,7 +172,7 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                     if (SpuGetKeyStatus(audio_voice_masks[voice_idx]) == 0) {
                         break;
                     }
-                    if (++voice_idx >= audio_voice_count[0]) {
+                    if (++voice_idx >= audio_voice_count) {
                         voice_idx = -1;
                         break;
                     }
@@ -187,7 +187,7 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                         if (voice_status == 0) {
                             break;
                         }
-                        if (++voice_idx >= audio_voice_count[0]) {
+                        if (++voice_idx >= audio_voice_count) {
                             voice_idx = -1;
                             break;
                         }
@@ -230,7 +230,7 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                 }
                 entry_idx = 0;
                 sample_offset = 0;
-                bank_bytes = audio_bank_slots[audio_current_bank_slot[0]].source;
+                bank_bytes = audio_bank_slots[audio_current_bank_slot].source;
                 sample_sizes = (u16 *)((bank_bytes + (song->header.ps << 9))
                     + sizeof(SoundBankData));
                 sample_id = tone->vag;
@@ -243,7 +243,7 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                 audio_voice_request.volmode.right = 0;
                 audio_voice_request.voice = audio_voice_masks[voice_idx];
                 sample_offset <<= 3;
-                audio_voice_request.addr = audio_bank_slots[audio_current_bank_slot[0]].transfer.spu_address + sample_offset;
+                audio_voice_request.addr = audio_bank_slots[audio_current_bank_slot].transfer.spu_address + sample_offset;
                 adsr1 = tone->adsr1;
                 audio_voice_request.adsr1 = adsr1;
                 voice->adsr1 = adsr1;

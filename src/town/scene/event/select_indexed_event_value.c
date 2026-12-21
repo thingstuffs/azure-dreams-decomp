@@ -9,7 +9,7 @@
 #include "modules/town_ovl_3fe0d0_p00.h"
 
 /* Returns a fixed address or a state-indexed value, marking the first table lookup. */
-s32 select_indexed_event_value(s32 unused_arg0, s32 unused_arg1, s32 selector)
+s32 select_indexed_event_value(struct TownObjectSet *unused_0, s32 unused_1, s32 selector)
 {
     if (selector == 5) {
         return scene_mode_event_data;

@@ -1,6 +1,7 @@
 /* Complete resident-engine cohort contract. Review pending. */
 #ifndef DUNGEON_ENGINE_EFFECT_DISPATCH_H
 #define DUNGEON_ENGINE_EFFECT_DISPATCH_H
+#include "shared/sprite_part_command.h"
 #include "common.h"
 #include "dungeon/level/direction_offsets.h"
 #include "records/Rec_D_80082E80.h"
@@ -96,5 +97,5 @@ void advance_effect_motion_and_fade(VerticalParticleBurstBody *effect_data,
 
 
 #include "engine/scene.h"
-extern u8 central_effect_image[];
+extern SpritePartCommand central_effect_image[];
 #endif

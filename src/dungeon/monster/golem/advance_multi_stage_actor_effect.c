@@ -51,7 +51,7 @@ void advance_multi_stage_actor_effect(ActorRecord *body, ObjectPosition *incomin
         if (flags & 0x8000) {
             state_work->action_phase = 4;
             object->flags |= 0x6000;
-            if (state_work->unk_AC.parts.effect_state != 2) {
+            if (state_work->tail.scratch.golem.action.parts.effect_state != 2) {
                 return;
             }
             resolve_attack_damage_and_effects(actor, object, actor->facing, 1);
@@ -64,7 +64,7 @@ void advance_multi_stage_actor_effect(ActorRecord *body, ObjectPosition *incomin
             return;
         }
         play_sound_if_enabled(0x808);
-        state_work->unk_B0.address = create_randomized_offset_object(state_work, entity, object);
+        state_work->tail.scratch.golem.child = create_randomized_offset_object(state_work, entity, object);
         state_work->action_phase++;
         return;
 
@@ -97,7 +97,7 @@ void advance_multi_stage_actor_effect(ActorRecord *body, ObjectPosition *incomin
         select_sprite_entry(object,
             golem_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
-        state_work->unk_AC.parts.effect_state = 0;
+        state_work->tail.scratch.golem.action.parts.effect_state = 0;
         actor->flags14 &= ~0x40000000;
         entity->velocity_z.v = 0;
         entity->velocity_y.v = 0;
@@ -117,7 +117,7 @@ void advance_multi_stage_actor_effect(ActorRecord *body, ObjectPosition *incomin
         select_sprite_entry(object,
             golem_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
-        state_work->unk_AC.parts.effect_state = 0;
+        state_work->tail.scratch.golem.action.parts.effect_state = 0;
         actor->flags14 &= ~0x40000000;
         entity->velocity_z.v = 0;
         entity->velocity_y.v = 0;

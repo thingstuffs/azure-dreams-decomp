@@ -84,8 +84,8 @@ void *merge_creature_abilities_and_state(void *first, void *second, void *destin
 
     u8 *ability_data;
     ActorAbility *matched_output;
-    FamiliarItemSlotView *slot_addr;
-    u8 *slot_base;
+    DungeonItemEntry **slot_item;
+    PlayerRecord *slot_base;
     u8 matched_ability;
     u8 ability_level;
     u8 result_kind;
@@ -415,8 +415,7 @@ merge_donor_primary:
     if (destination == 0) {
         u8 *slot_page;
         u8 *slot_page_2;
-        u8 *runtime_base;
-        FamiliarItemSlotView *runtime_addr;
+        PlayerRecord *runtime_base;
 
         mark_owned_linked_actor_actions(donor);
         /*
@@ -428,12 +427,12 @@ merge_donor_primary:
         decrement_monster_entry_count(donor->species, 3);
         slot_index = find_linked_object_slot_index(donor);
         slot_page = resident_globals_page;
-        slot_base = *(u8 **) (slot_page + 0x14A8);
-        slot_addr = (FamiliarItemSlotView *)(((s32)(slot_index << 0x10) >> 0xE) + (unsigned long)slot_base);
+        slot_base = *(PlayerRecord **) (slot_page + 0x14A8);
+        slot_item = &slot_base->familiar_items[(s16)slot_index];
 
         slot_flags = donor->flags1C & 0x2000;
         donor_position = NODE_HEADER(donor)->sprite;
-        donor_runtime = slot_addr->item;
+        donor_runtime = *slot_item;
         room_x = donor_position->tile_x;
         room_y = donor_position->tile_y;
         map_mask = 0x3000;
@@ -454,10 +453,9 @@ merge_donor_primary:
         }
         slot_index = find_linked_object_slot_index(donor);
         slot_page_2 = resident_globals_page;
-        runtime_base = *(u8 **) (slot_page_2 + 0x14A8);
-        runtime_addr = (FamiliarItemSlotView *)(((s32)(slot_index << 0x10) >> 0xE) + (unsigned long)runtime_base);
+        runtime_base = *(PlayerRecord **) (slot_page_2 + 0x14A8);
 
-        runtime_addr->item = 0;
+        runtime_base->familiar_items[(s16)slot_index] = 0;
         zero_words(&familiar_record_storage[donor_runtime->flags & 0x1F], 0x23);
         familiar_record_slots[donor_runtime->flags & 0x1F] = 0;
         clear_item_slot(donor_runtime);

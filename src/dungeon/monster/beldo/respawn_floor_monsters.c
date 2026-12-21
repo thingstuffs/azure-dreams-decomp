@@ -11,7 +11,7 @@
  * Clears the floor and update flag bits, spawns the initial floor monsters and resets the timed
  * sequence data.
  */
-void respawn_floor_monsters(void) {
+void respawn_floor_monsters(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
     dungeon_floor_flags = (s32)(dungeon_floor_flags & 0xEFFFFFFF);
     spawn_initial_floor_monsters();
     GAME_STATE->log.head.flags = (s16)(GAME_STATE->log.head.flags & 0xFFF6);

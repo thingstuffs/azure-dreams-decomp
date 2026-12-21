@@ -194,7 +194,7 @@ S_800491F4 *build_menu_selection_chain(struct ItemMenuPart **parts) {
 
 /* Copies default display records into a selection widget and sets its position, depth, and flags. */
 void copy_display_defaults_to_menu_parts(void *unused, MenuDisplayNode *owner, MenuDisplayBlock *patch_data,
-                   DisplayPositionWords *aux_data) {
+                   StorageVector *aux_data) {
     MenuDisplayBlock *patch_defaults = &display_block_defaults;
     DisplayPositionWords *aux_defaults = &display_vector_defaults;
     s32 *aux_first_word;
@@ -205,9 +205,9 @@ void copy_display_defaults_to_menu_parts(void *unused, MenuDisplayNode *owner, M
     patch_data->words[2] = patch_defaults->words[2];
     patch_data->words[3] = patch_defaults->words[3];
 
-    aux_data->unk0 = *aux_first_word;
-    aux_data->unk4 = aux_defaults->unk4;
-    aux_data->unk8 = aux_defaults->unk8;
+    aux_data->words.unk0 = *aux_first_word;
+    aux_data->words.unk4 = aux_defaults->unk4;
+    aux_data->words.unk8 = aux_defaults->unk8;
 
     owner->block = patch_data;
     owner->vector = aux_data;

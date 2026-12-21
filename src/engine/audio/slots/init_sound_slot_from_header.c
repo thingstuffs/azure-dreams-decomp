@@ -15,7 +15,7 @@ s32 init_sound_slot_from_header(VabHdr *header, s16 requested_slot, u32 spu_addr
     VabHdr *header_fields;
 
     slot = 0;
-    sound_slot_transfer_cursor.value = 0;
+    sound_slot_transfer_cursor = 0;
     raw_slot = requested_slot;
     header_fields = header;
 

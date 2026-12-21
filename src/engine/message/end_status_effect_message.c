@@ -119,7 +119,7 @@ void end_status_effect_message(ActorRecord *actor, s16 action) {
 
             child = NODE_HEADER(actor)->sprite;
             entity_flags = actor->flags14;
-            actor->species = actor->unk_A8;
+            actor->species = actor->tail.scratch.common.unk_A8;
             if (entity_flags & 0x4000) {
                 spawn_mode = 3;
             }

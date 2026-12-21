@@ -3,7 +3,6 @@
 struct ObjectPosition;
 
 #include "common.h"
-#include "records/Rec_func_8008ACDC_arg0.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
@@ -24,7 +23,7 @@ typedef struct {
 
 
 void advance_linked_actor_motion(ActorRecord *state, ObjectPosition *context, SpriteFrameState *data, ActorRecord *extra_data);
-void dispatch_actor_state_handler(Rec_func_8008ACDC_arg0 *actor, ObjectPosition *position, SpriteFrameState *object, ActorRecord *state);
+void dispatch_actor_state_handler(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *object, ActorRecord *state);
 
 
 

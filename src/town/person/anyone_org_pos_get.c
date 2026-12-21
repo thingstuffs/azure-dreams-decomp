@@ -6,7 +6,7 @@
 #include "town/person.h"
 
 /* anyone_org_pos_get: copy the actor's original position to script variables. */
-void anyone_org_pos_get(s32 actor_id) {
+void anyone_org_pos_get(s32 actor_id, s32 unused_1, s32 unused_2, s32 unused_3) {
     ScriptController *controller = &runtime_script_state;
     ObjectNodeHeader *node;
     TownObjectRecord *body;

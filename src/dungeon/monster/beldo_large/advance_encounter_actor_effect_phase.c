@@ -53,7 +53,7 @@ void advance_encounter_actor_effect_phase(ActorRecord *effect, ObjectPosition *p
     count = 1;
     heading = NODE_BODY(beldo_actor_nodes);
     do {
-        linked_entity = (&dungeon_actor_ring_anchor->unk_AC.address)[count];
+        linked_entity = dungeon_actor_ring_anchor->tail.player.familiars[count];
         if (linked_entity != NULL) {
             linked_object = NODE_HEADER(linked_entity)->sprite;
             linked_object->flags = (u16)(linked_object->flags & 0xFFBF);

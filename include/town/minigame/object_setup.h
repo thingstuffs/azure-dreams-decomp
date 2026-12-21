@@ -1,5 +1,6 @@
 #ifndef TOWN_MINIGAME_OBJECT_SETUP_H
 #define TOWN_MINIGAME_OBJECT_SETUP_H
+#include "shared/sprite_part_command.h"
 #include "shared/town_object.h"
 #include "shared/sprite_part_command.h"
 
@@ -26,6 +27,6 @@ extern s32 snowball_target_sprite_sources[3];
 extern u8 nearby_activation_actor_sprite_sources[];
 extern u32 D_80024660[];
 extern u32 D_800246C0[];
-extern u8 minigame_paired_indicator_sprite_source[16];
+extern SpritePartCommand minigame_paired_indicator_sprite_source[1];
 extern u16 indicator_blink_flag_masks[8];
 #endif

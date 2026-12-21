@@ -63,17 +63,17 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Object
 
         motion->unk_28.v = motion->unk_2C.v = motion->unk_30.v = 0;
         motion->unk_34 = motion->unk_38 = motion->unk_3C = 0;
-        switch (actor->unk_AC.parts.effect_state) {
+        switch (actor->tail.scratch.golem.action.parts.effect_state) {
         case 1:
             source = motion->source_actor;
-            tile_x = actor->unk_A8;
+            tile_x = actor->tail.scratch.golem.tile_x;
             direction_offset = (source->facing >> 9) & 7;
             direction_table = dir_step_x;
             motion->unk_28.w.i =
                 (tile_x * 64) +
                 ((direction_table[direction_offset] + 1) * 32);
             motion->unk_2C.w.i =
-                (motion->owner->unk_AA * 64) +
+                (motion->owner->tail.scratch.golem.tile_y * 64) +
                 ((dir_step_y[direction_offset] + 1) * 32);
             distance_x = (u16)base.z.w.i;
             motion->unk_30.w.i = distance_x;
@@ -180,7 +180,7 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Object
         trajectory->z.v = motion->unk_30.v;
         motion->phase_ticks = 0;
         actor = motion->owner;
-        if (actor->unk_AC.parts.effect_state != 2) {
+        if (actor->tail.scratch.golem.action.parts.effect_state != 2) {
             s32 return_dz;
 
             trajectory->velocity_x.v = (base.x.v - trajectory->x.v) >> (motion->travel_steps + 1);
@@ -239,10 +239,10 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Object
 
         if (motion->phase_ticks >= 8) {
             ActorRecord *actor = motion->owner;
-            if (actor->unk_AC.parts.effect_state == 2) {
+            if (actor->tail.scratch.golem.action.parts.effect_state == 2) {
                 ActorRecord *source = motion->source_actor;
                 resolve_attack_damage_and_effects(source, motion->owner_sprite,
-                              source->facing, actor->unk_AC.halves.low);
+                              source->facing, actor->tail.scratch.golem.action.halves.low);
             }
             trajectory->velocity_x.v = (base.x.v - trajectory->x.v) >> (motion->travel_steps + 1);
             trajectory->velocity_y.v = (base.y.v - trajectory->y.v) >> (motion->travel_steps + 1);

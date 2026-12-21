@@ -200,7 +200,7 @@ s32 draw_red_triangle_fan(TimedTransformCopyEffectBody *effect, ObjectPosition *
             SVECTOR *start_vertex;
             SVECTOR *mid_vertex;
             SVECTOR *end_vertex;
-            SpriteScratchScreenPoint *screen_start;
+            s32 *screen_start;
             GpuContext *render_context;
             s32 end_y_scaled;
             ThreePointLinePacket *polyline;
@@ -251,17 +251,17 @@ s32 draw_red_triangle_fan(TimedTransformCopyEffectBody *effect, ObjectPosition *
             start_vertex = &scratch->vertices[0];
             mid_vertex = &scratch->vertices[1];
             end_vertex = &scratch->vertices[2];
-            screen_start = &scratch->screen[0];
+            screen_start = &scratch->screen[0].word;
             scratch->ot_index = func_80065530(
-                start_vertex, mid_vertex, end_vertex, screen_start, &scratch->screen[1], &scratch->screen[2],
+                start_vertex, mid_vertex, end_vertex, screen_start, &scratch->screen[1].word, &scratch->screen[2].word,
                 &scratch->depth_cue, &scratch->gte_flag);
 
-            polyline->x0 = scratch->screen[0].x;
-            polyline->y0 = scratch->screen[0].y;
-            polyline->x1 = scratch->screen[1].x;
-            polyline->y1 = scratch->screen[1].y;
-            polyline->x2 = scratch->screen[2].x;
-            polyline->y2 = scratch->screen[2].y;
+            polyline->x0 = scratch->screen[0].parts.x;
+            polyline->y0 = scratch->screen[0].parts.y;
+            polyline->x1 = scratch->screen[1].parts.x;
+            polyline->y1 = scratch->screen[1].parts.y;
+            polyline->x2 = scratch->screen[2].parts.x;
+            polyline->y2 = scratch->screen[2].parts.y;
 
             if (scratch->ot_index < 0x1E0) {
                 GpuContext *draw_context;

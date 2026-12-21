@@ -8,8 +8,8 @@
 #include "town/minigame.h"
 
 /* Initialize two child objects, blink their color, and ease their positions toward active or resting targets. */
-void update_minigame_child_positions(PairedIndicators *state)
-{
+void update_minigame_child_positions(PairedIndicators *state, struct ObjectPosition *unused_1,
+                                     struct SpriteFrameState *unused_2) {
     s32 second_pos;
     s32 rest_distance;
     s32 abs_rest_distance;

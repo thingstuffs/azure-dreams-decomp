@@ -36,7 +36,7 @@ void update_boss_actor_direction_state(ActorRecord *actor_arg, ObjectPosition *p
     actor = actor_arg;
     position = position_arg;
     sprite = sprite_arg;
-    owner = actor->unk_AC.address;
+    owner = actor->tail.scratch.ghosh_child.parent;
     linked = owner->sprite;
     source = owner->position;
     base = NODE_BODY(owner);

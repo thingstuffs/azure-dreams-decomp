@@ -704,19 +704,19 @@ L_zero:
                     dungeon_floor_flags |= 0x2000;
                     create_orbiting_teleport_effect(e, tbl[get_entity_class(e)], 0, 0);
                     p = dungeon_actor_ring_anchor;
-                    q = p->unk_AC.address;
+                    q = p->tail.player.familiars[0];
                     if (q != 0) {
                         create_orbiting_teleport_effect(q, tbl[get_entity_class(q)], 0, 0);
                     }
                     p2 = dungeon_actor_ring_anchor;
-                    q = p2->unk_B0.address;
+                    q = p2->tail.player.familiars[1];
                     if (q != 0) {
                         create_orbiting_teleport_effect(q, tbl[get_entity_class(q)], 1, 0);
                     }
                     w->player_in_room = 1;
                 } else if (e->flags14 & 0x4000) {
                     if (w->player_in_room == 0) {
-                        teleport_familiar_near_player(e, dungeon_actor_ring_anchor->unk_AC.address != e);
+                        teleport_familiar_near_player(e, dungeon_actor_ring_anchor->tail.player.familiars[0] != e);
                     }
                 } else {
                     if (w->player_in_room != 0) {
@@ -1603,8 +1603,8 @@ s32 prepare_quarter_damage_return(ActorRecord *object, ActorRecord *source) {
         if (-total_value >= (s16)adjustment) {
             return 0;
         }
-        if (object->shield.item != 0) {
-            mode = object->shield.item->subtype;
+        if (object->shield != 0) {
+            mode = object->shield->subtype;
             if ((u32)(mode - 1) < 2) {
                 adjustment = (adjustment - 1) / 2;
             } else if (mode == 10) {

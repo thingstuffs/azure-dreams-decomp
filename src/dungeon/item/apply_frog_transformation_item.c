@@ -61,7 +61,7 @@ s32 apply_frog_transformation_item(ActorRecord *entity, DungeonItemEntry *action
             u8 *message;
 
             if (entity_id == MONSTER_MANOEVA) {
-                if ((entity->unk_A4.value != 0) || (entity->unk_AA != 0)) {
+                if ((entity->unk_A4.value != 0) || (entity->tail.scratch.common.unk_AA != 0)) {
                     special_case = 1;
                 }
                 result = special_case;

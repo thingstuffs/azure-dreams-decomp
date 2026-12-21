@@ -8,7 +8,7 @@ void key_off_active_voices(s32 unused) {
     s32 flag_index;
 
     flags = 0;
-    for (flag_index = 0; flag_index < audio_voice_count[0]; flag_index++) {
+    for (flag_index = 0; flag_index < audio_voice_count; flag_index++) {
         flags |= audio_voice_masks[flag_index];
     }
     SpuSetKey(0, flags);

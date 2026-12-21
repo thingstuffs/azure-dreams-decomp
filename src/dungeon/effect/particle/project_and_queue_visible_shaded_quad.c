@@ -646,7 +646,7 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, ObjectPosition
         player_2 = primary_actor_record;
         effect->countdown = 33;
         player_2->unk_A4.halves.high = player_2->unk_A4.halves.high - 1;
-        (*(u8 *)&player_2->unk_A8) = effect->spell.spell_id;
+        player_2->tail.player.attack_spell_id = effect->spell.spell_id;
         player = primary_actor_record;
         heading = player->facing;
         effect->spell.phase = effect->spell.phase + 1;

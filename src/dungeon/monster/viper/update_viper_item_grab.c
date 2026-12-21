@@ -43,8 +43,8 @@ void update_viper_item_grab(ActorRecord *entity, ObjectPosition *motion, SpriteF
     switch (entity->action_phase) {
     case 0:
         direction = (actor->facing >> 9) & 7;
-        entity->unk_A8 = motion->x.w.i;
-        entity->unk_AA = motion->y.w.i;
+        entity->tail.scratch.viper.origin_x = motion->x.w.i;
+        entity->tail.scratch.viper.origin_y = motion->y.w.i;
         index = (s16)find_floor_item_at_world_position(effect->tile_x + dir_step_x[direction],
                                    effect->tile_y + dir_step_y[direction], actor->ground_height);
         records = dungeon_ground_items;
@@ -107,8 +107,8 @@ void update_viper_item_grab(ActorRecord *entity, ObjectPosition *motion, SpriteF
         motion->velocity_y.v = -dir_step_y[index] << 16;
         effect->frameTable = D_80174A74;
         select_sprite_entry(effect, D_80174A74[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
-        direction = abs(entity->unk_AA - motion->y.w.i);
-        distance = abs(entity->unk_A8 - motion->x.w.i);
+        direction = abs(entity->tail.scratch.viper.origin_y - motion->y.w.i);
+        distance = abs(entity->tail.scratch.viper.origin_x - motion->x.w.i);
         if (distance < direction) {
             distance = direction;
         }
@@ -121,8 +121,8 @@ void update_viper_item_grab(ActorRecord *entity, ObjectPosition *motion, SpriteF
         if (entity->action_timer > 0) {
             break;
         }
-        motion->x.v = entity->unk_A8 << 16;
-        motion->y.v = entity->unk_AA << 16;
+        motion->x.v = entity->tail.scratch.viper.origin_x << 16;
+        motion->y.v = entity->tail.scratch.viper.origin_y << 16;
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
         spend_actor_mp(actor, 0x100);

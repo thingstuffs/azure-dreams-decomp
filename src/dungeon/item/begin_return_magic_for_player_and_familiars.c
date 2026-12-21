@@ -25,7 +25,7 @@ s32 begin_return_magic_for_player_and_familiars(void)
     object_page = (DungeonActorPage *)0x800E0000;
     height_table = actor_event_values;
     do {
-        object = ((FamiliarItemSlotView *)((u8 *)object_page->player + slot_index * 4))->familiar;
+        object = object_page->player->actor.tail.player.familiars[slot_index];
         if (object != 0) {
             create_orbiting_teleport_effect(object, height_table[get_entity_class(object)],
                           (s16)slot_index, 0);

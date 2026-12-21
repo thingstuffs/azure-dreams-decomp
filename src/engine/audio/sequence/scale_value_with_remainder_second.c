@@ -21,17 +21,17 @@ s32 initialize_audio_sequence_tracks(void)
     s32 format;
     s32 mode;
 
-    audio_sequence_timing_word[0] = 0;
-    audio_sequence_format[0] = 1;
+    audio_sequence_timing_word = 0;
+    audio_sequence_format = 1;
     offset = 0;
-    format = *audio_sequence_data_base[0];
+    format = *audio_sequence_data_base;
     if (format == 0x70) {
-        audio_sequence_format[0] = 0;
+        audio_sequence_format = 0;
     } else if (format == 0x4B) {
-        audio_sequence_format[0] = 2;
+        audio_sequence_format = 2;
     }
     init_sequence_playback();
-    mode = audio_sequence_format[0];
+    mode = audio_sequence_format;
     if (mode >= 0) {
         if (mode >= 2) {
             if (mode != 2) {
@@ -45,7 +45,7 @@ s32 initialize_audio_sequence_tracks(void)
             default_value = 0x68;
             do {
                 entity = &audio_sequence_tracks[entity_index];
-                if (audio_sequence_format[0] == 1) {
+                if (audio_sequence_format == 1) {
                     entity->position = offset + 1;
                     entity->tick_step = default_value;
                     entity->tempo = default_value;
@@ -59,7 +59,7 @@ s32 initialize_audio_sequence_tracks(void)
                 entity->using_running_status = 0;
                 entity->track_finished = 0;
                 entity->delay_remainder = 0;
-                if (*(s32 *)&audio_sequence_timing_word != 0) {
+                if (audio_sequence_timing_word != 0) {
                     scale_value_with_remainder(entity);
                 }
                 entity_index++;
@@ -67,7 +67,7 @@ s32 initialize_audio_sequence_tracks(void)
             return 0;
         }
         offset = sizeof(*header);
-        header = (PackedSequenceHeader *)audio_sequence_data_base[0];
+        header = (PackedSequenceHeader *)audio_sequence_data_base;
         entity_index = 0;
         if (audio_sequence_track_count[0] == 0) {
             return 0;
@@ -91,7 +91,7 @@ s32 initialize_audio_sequence_tracks(void)
             entity->using_running_status = 0;
             entity->track_finished = 0;
             entity->delay_remainder = 0;
-            if (*(s32 *)&audio_sequence_timing_word != 0) {
+            if (audio_sequence_timing_word != 0) {
                 scale_value_with_remainder(entity);
             }
             entity_index++;

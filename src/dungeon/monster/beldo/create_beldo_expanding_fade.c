@@ -17,18 +17,13 @@
 
 
 /* Creates an effect using the supplied sprite data, transform, and facing. */
-void create_beldo_expanding_fade(ActorRecord *unused, ObjectPosition *source_transform, void *sprite_template, ActorRecord *facing_source) {
+void create_beldo_expanding_fade(ActorRecord *unused, ObjectPosition *source_transform, SpriteFrameState *sprite_template, ActorRecord *facing_source) {
     SpriteFrameState *sprite;
     ObjectNodeHeader *effect;
     BeldoExpandingFadeBody *effect_state;
     ObjectPosition *transform;
-    AlignedBlock *sprite_data;
-    AlignedBlock *src;
-    AlignedBlock *dst;
-    AlignedBlock *end;
 
     effect = allocate_list_node(0x112, &scene_object_list_anchor.next);
-    sprite_data = sprite_template;
     if (effect != NULL) {
         effect_state = NODE_BODY(effect);
         effect_state->ticks_left = 7;
@@ -36,14 +31,7 @@ void create_beldo_expanding_fade(ActorRecord *unused, ObjectPosition *source_tra
         effect->update_callback = D_80170D44;
         effect_state->source_position = source_transform;
         sprite = effect->sprite;
-        src = sprite_data;
-        dst = (AlignedBlock *)sprite;
-        end = src + 3;
-        do {
-            *dst = *src;
-            src++;
-            dst++;
-        } while (src != end);
+        *sprite = *sprite_template;
         sprite->scale_y = 0x1000;
         sprite->scale_x = 0x1000;
         sprite->color.c.b = 0x50;

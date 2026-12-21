@@ -2394,8 +2394,8 @@
       ],
       "recipe": {
         "ccver": "2.7.2-cdk",
-        "ccflags": "",
-        "asflags": ""
+        "ccflags": "-G0",
+        "asflags": "-G0"
       },
       "data": [
         {
@@ -2478,8 +2478,8 @@
       ],
       "recipe": {
         "ccver": "2.7.2-cdk",
-        "ccflags": "",
-        "asflags": ""
+        "ccflags": "-G0",
+        "asflags": "-G0"
       },
       "data": [
         {
@@ -2869,8 +2869,8 @@
         "include/slus/jtbl_80057D20.h"
       ],
       "recipe": {
-        "asflags": "",
-        "ccflags": "",
+        "asflags": "-G0",
+        "ccflags": "-G0",
         "ccver": "2.7.2-cdk"
       },
       "data": [
@@ -2986,8 +2986,8 @@
       ],
       "name": "jtbl_800595C0",
       "recipe": {
-        "asflags": "",
-        "ccflags": "",
+        "asflags": "-G0",
+        "ccflags": "-G0",
         "ccver": "2.7.2-cdk"
       },
       "source": "src/w_800595C0_jtbl_owned.c"

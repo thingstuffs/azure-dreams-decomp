@@ -4,6 +4,6 @@
 #include "town/player/script_flags.h"
 
 /* Calls set_script_flag_bit with ID 0xD83. */
-void set_script_flag_tt_pad82(void) {
+void set_script_flag_tt_pad82(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
     set_script_flag_bit(Ftt_pad82);
 }

@@ -28,7 +28,8 @@ extern u8 naplass_wake_effect_direction_frames[];
 
 extern u8 naplass_frame_set_4[8];
 extern u8 naplass_object_callback[];
-extern s32 naplass_slot_f_action_callback;
+void naplass_slot_f_action_callback(ActorRecord *body, ObjectPosition *position,
+                                    SpriteFrameState *sprite, ActorRecord *actor);
 
 void D_80173EC0(NaplassHomingParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 

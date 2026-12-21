@@ -1,5 +1,6 @@
 #ifndef DUNGEON_OVL_18C4828_H
 #define DUNGEON_OVL_18C4828_H
+#include "shared/sprite_part_command.h"
 #include "dungeon/effect/sprite/fading_entries.h"
 struct ObjectPosition;
 #include "common.h"
@@ -55,7 +56,7 @@ typedef struct RadialRingSpriteBody {
 s32 register_node(ObjectNodeHeader *, void *);
 extern u8 coordinate_effect_sprite_data[];
 #include "shared/sprite_source.h"
-extern u8 randomly_rotated_effect_sprite_commands[];
+extern SpritePartCommand randomly_rotated_effect_sprite_commands[];
 void apply_small_random_value_gain(ActorRecord *target, s32 effect_param, ActorRecord *record);
 void animate_randomly_rotated_sprite(struct OrbitRingSpell **source_ref, struct ObjectPosition *unused,
                    SpriteFrameState *target);

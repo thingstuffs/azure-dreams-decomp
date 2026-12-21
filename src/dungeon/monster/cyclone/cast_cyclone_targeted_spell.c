@@ -178,12 +178,12 @@ void cast_cyclone_targeted_spell(ActorRecord *anim, ObjectPosition *transform_ar
             return;
         }
         sprite->flags &= 0xF7FF;
-        anim->unk_AC.halves.high = 8;
+        anim->tail.scratch.cyclone.timer = 8;
         anim->action_phase++;
 
     case 2:
-        timer = anim->unk_AC.halves.high - 1;
-        anim->unk_AC.halves.high = timer;
+        timer = anim->tail.scratch.cyclone.timer - 1;
+        anim->tail.scratch.cyclone.timer = timer;
         if ((s16)timer > 0) {
             u16 scale;
 
@@ -213,7 +213,7 @@ void cast_cyclone_targeted_spell(ActorRecord *anim, ObjectPosition *transform_ar
             transform_arg->x.w.i += offset.distance[0];
             transform_arg->y.w.i += offset.distance[1];
             height_offset = offset.distance[2];
-            anim->unk_B0.halves.high = height_offset;
+            anim->tail.scratch.cyclone.offset = height_offset;
             anim->height_offset.parts.high =
                 transform_arg->z.w.i - actor->ground_height +
                 (s16)height_offset / 2;
@@ -228,72 +228,72 @@ void cast_cyclone_targeted_spell(ActorRecord *anim, ObjectPosition *transform_ar
 
         next_state_4 = anim->action_phase;
         timer = 8;
-        anim->unk_AC.halves.high = timer;
+        anim->tail.scratch.cyclone.timer = timer;
         next_state_4++;
         anim->action_phase = next_state_4;
         return;
 
     case 3:
-        timer = anim->unk_AC.halves.high - 1;
-        anim->unk_AC.halves.high = timer;
+        timer = anim->tail.scratch.cyclone.timer - 1;
+        anim->tail.scratch.cyclone.timer = timer;
         if ((s16)timer >= 0) {
             u16 scale;
 
             scale = sprite->scale_y + 0x100;
             sprite->scale_y = scale;
             sprite->scale_x = scale;
-            anim->height_offset.parts.high += anim->unk_B0.halves.high >> 4;
+            anim->height_offset.parts.high += anim->tail.scratch.cyclone.offset >> 4;
             return;
         }
-        anim->unk_AC.halves.high = 4;
+        anim->tail.scratch.cyclone.timer = 4;
         anim->action_state_flags |= 0x80;
         anim->action_phase++;
         return;
 
     case 4:
-        timer = anim->unk_AC.halves.high - 1;
-        anim->unk_AC.halves.high = timer;
+        timer = anim->tail.scratch.cyclone.timer - 1;
+        anim->tail.scratch.cyclone.timer = timer;
         if ((s16)timer >= 0) {
             return;
         }
         timer = 9;
-        anim->unk_B4.value = sprite->color.word;
-        ((S_80172FC0_0 *)anim)->unk_BA = sprite->tpage_abr;
-        ((S_80172FC0_0 *)anim)->unk_B8 = sprite->clut;
+        anim->tail.scratch.cyclone.saved_color = sprite->color.word;
+        anim->tail.scratch.cyclone.saved_tpage = sprite->tpage_abr;
+        anim->tail.scratch.cyclone.saved_clut = sprite->clut;
         sprite->clut -= 0x80;
 
         next_state_3 = anim->action_phase;
-        anim->unk_AC.halves.high = timer;
+        anim->tail.scratch.cyclone.timer = timer;
         next_state_3++;
         anim->action_phase = next_state_3;
         return;
 
     case 5:
-        timer = anim->unk_AC.halves.high - 1;
-        anim->unk_AC.halves.high = timer;
+        timer = anim->tail.scratch.cyclone.timer - 1;
+        anim->tail.scratch.cyclone.timer = timer;
         if ((s16)timer <= 0) {
             return;
         }
         actor->flags1C |= 0x10000000;
         sprite->flags |= 0xC;
         sprite->tpage_abr |= 0x20;
-        sprite->color.c.r -= sprite->color.c.r / anim->unk_AC.halves.high;
-        sprite->color.c.g -= sprite->color.c.g / anim->unk_AC.halves.high;
-        sprite->color.c.b -= sprite->color.c.b / anim->unk_AC.halves.high;
-        if (anim->unk_AC.halves.high != 1) {
+        sprite->color.c.r -= sprite->color.c.r / anim->tail.scratch.cyclone.timer;
+        sprite->color.c.g -= sprite->color.c.g / anim->tail.scratch.cyclone.timer;
+        sprite->color.c.b -= sprite->color.c.b / anim->tail.scratch.cyclone.timer;
+        if (anim->tail.scratch.cyclone.timer != 1) {
             return;
         }
 
         next_state_2 = anim->action_phase;
         timer = 8;
-        anim->unk_AC.halves.high = timer;
+        anim->tail.scratch.cyclone.timer = timer;
         next_state_2++;
         anim->action_phase = next_state_2;
         return;
 
     case 6:
-        timer = anim->unk_AC.halves.high - 1;
-        anim->unk_AC.halves.high = timer;
+        timer = anim->tail.scratch.cyclone.timer - 1;
+        anim->tail.scratch.cyclone.timer = timer;
         if ((s16)timer > 0 && !(sprite->flags & 0x8000)) {
             return;
         }
@@ -305,7 +305,7 @@ void cast_cyclone_targeted_spell(ActorRecord *anim, ObjectPosition *transform_ar
             u32 child_flags;
 
             pool_flags = D_800814A0;
-            anim->unk_AC.halves.low = 0;
+            anim->tail.scratch.cyclone.correction_count = 0;
             anim->unk_A4.value = 0;
             anim->height_offset.value = 0;
             active_child = ((S_80172FC0_0 *)anim)->unk_A0;
@@ -318,9 +318,9 @@ void cast_cyclone_targeted_spell(ActorRecord *anim, ObjectPosition *transform_ar
             ((S_80172FC0_0 *)anim)->unk_A0 = 0;
         }
         actor->flags1C &= 0xEFFFFFFF;
-        sprite->clut = ((S_80172FC0_0 *)anim)->unk_B8;
-        sprite->color.word = anim->unk_B4.value;
-        sprite->tpage_abr = ((S_80172FC0_0 *)anim)->unk_BA;
+        sprite->clut = anim->tail.scratch.cyclone.saved_clut;
+        sprite->color.word = anim->tail.scratch.cyclone.saved_color;
+        sprite->tpage_abr = anim->tail.scratch.cyclone.saved_tpage;
         transform_arg->velocity_z.v = 0;
         transform_arg->velocity_y.v = 0;
         transform_arg->velocity_x.v = 0;

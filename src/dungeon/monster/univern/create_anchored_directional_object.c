@@ -110,7 +110,7 @@ void *spawn_univern_actor(s32 kind, s32 tile_x, s32 tile_y, s32 copy_value)
         stable_object->unk_8C.address = dispatch_univern_actions;
         object->flags1C |= 0x40000;
         stable_object->height_offset.parts.high = -48;
-        stable_object->unk_A8 = 0;
+        stable_object->tail.scratch.univern.bob_frame = 0;
         stable_object->unk_9E = 1;
         stable_object->action_state_flags |= 0x4000;
 
@@ -280,15 +280,15 @@ void update_univern_motion_and_facing(ActorRecord *actor, ObjectPosition *motion
                 if (object->flags & 0x6000) {
                     actor->action_state_flags |= 0x8000;
                     if (object->frameTable == univern_direction_frames) {
-                        actor->unk_A8 = 0;
+                        actor->tail.scratch.univern.bob_frame = 0;
                     }
                 }
-                bob_wave = rsin((actor->unk_A8 << 12) / 21);
+                bob_wave = rsin((actor->tail.scratch.univern.bob_frame << 12) / 21);
                 bob = bob_wave >> 8;
                 if (actor->action_id == 0x12) {
                     bob = bob_wave >> 10;
                 }
-                actor->unk_A8++;
+                actor->tail.scratch.univern.bob_frame++;
             }
 
             if (!(actor->action_state_flags & 8)) {
@@ -304,7 +304,7 @@ void update_univern_motion_and_facing(ActorRecord *actor, ObjectPosition *motion
             }
         } else {
             movement_flags = actor->action_state_flags;
-            actor->unk_A8 = 0;
+            actor->tail.scratch.univern.bob_frame = 0;
             actor->action_state_flags = movement_flags & 0x7FFF;
             if (!(movement_flags & 8)) {
                 ground_offset = ((s16)sample_terrain_surface_height((u16)motion->x.w.i,
@@ -328,7 +328,7 @@ void update_univern_motion_and_facing(ActorRecord *actor, ObjectPosition *motion
         actor_state->flags1C = ((u32)(actor_state->flags1C & 0xF7FFFFFF));
 
         if (!(((u32)(actor_state->flags1C & 0xF7FFFFFF)) & 0x40000)) {
-            actor->unk_A8 = 0;
+            actor->tail.scratch.univern.bob_frame = 0;
             actor->height_offset.parts.high -= bob;
             bob = 0;
             if (!(actor->action_state_flags & 8)) {
@@ -366,15 +366,15 @@ void update_univern_motion_and_facing(ActorRecord *actor, ObjectPosition *motion
                 if (object->flags & 0x6000) {
                     actor->action_state_flags |= 0x8000;
                     if (object->frameTable == univern_direction_frames) {
-                        actor->unk_A8 = 0;
+                        actor->tail.scratch.univern.bob_frame = 0;
                     }
                 }
-                bob_wave = rsin((actor->unk_A8 << 12) / 21);
+                bob_wave = rsin((actor->tail.scratch.univern.bob_frame << 12) / 21);
                 bob = bob_wave >> 8;
                 if (actor->action_id == 0x12) {
                     bob = bob_wave >> 10;
                 }
-                actor->unk_A8++;
+                actor->tail.scratch.univern.bob_frame++;
             }
 
             if (!(actor->action_state_flags & 8)) {
@@ -390,7 +390,7 @@ void update_univern_motion_and_facing(ActorRecord *actor, ObjectPosition *motion
             }
         }
 
-        actor->unk_A8 = 0;
+        actor->tail.scratch.univern.bob_frame = 0;
         actor->action_state_flags &= 0x7FFF;
     }
 
@@ -466,11 +466,11 @@ void dispatch_univern_actions(ActorRecord *actor, ObjectPosition *context, Sprit
 
         if ((sprite->frameTable != univern_direction_frames) &&
             (sprite->frameTable != univern_alt_direction_frames)) {
-            actor->unk_A8 = 0;
+            actor->tail.scratch.univern.bob_frame = 0;
             (sprite->frameTable) = univern_alt_direction_frames;
             select_sprite_entry(
                 sprite,(u8)(univern_alt_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + status->facing + 0x100) >> 9) & 7]),
-                (actor->unk_A8));
+                (actor->tail.scratch.univern.bob_frame));
         }
 
         status->flags1C |= 0x40000;
@@ -484,7 +484,7 @@ void dispatch_univern_actions(ActorRecord *actor, ObjectPosition *context, Sprit
 
         if ((status->flags1C) & ACTOR_LIFTED) {
             begin_actor_move_to_target_facing(actor, context, sprite, status);
-            actor->unk_A8 = 0;
+            actor->tail.scratch.univern.bob_frame = 0;
             update_univern_parent_motion(actor, context, sprite, status);
             return;
         }
@@ -616,7 +616,7 @@ void advance_univern_stored_path(ActorRecord *motion, ObjectPosition *unused, Sp
             entity,
             univern_alt_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + path_state->facing + 0x100) >> 9) & 7],
             0);
-        motion->unk_A8 = 0;
+        motion->tail.scratch.univern.bob_frame = 0;
     }
 
     old_x = entity->tile_x;
@@ -1335,7 +1335,7 @@ void advance_univern_spell_action(ActorRecord *state, ObjectPosition *pos, Sprit
         if (state->action_timer <= 0 || (actor->flags & 0xE000)) {
             state->action_state_flags |= 0x80;
         }
-        if ((!(state->action_state_flags & 0x4000) && state->unk_A8 == 2) || (actor->flags & 0x8000)) {
+        if ((!(state->action_state_flags & 0x4000) && state->tail.scratch.univern.bob_frame == 2) || (actor->flags & 0x8000)) {
             state->action_state_flags |= 0x4000;
         }
         if (!(actor->flags & 0xE000)) {
@@ -1353,13 +1353,13 @@ void advance_univern_spell_action(ActorRecord *state, ObjectPosition *pos, Sprit
 
         if (actor->frameTable != univern_direction_frames &&
             actor->frameTable != univern_alt_direction_frames) {
-            state->unk_A8 = 0;
+            state->tail.scratch.univern.bob_frame = 0;
             state->action_state_flags &= 0xBFFF;
             actor->frameTable = (void (*)(void))univern_direction_frames;
             select_sprite_entry(
                 actor,
                 univern_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + ent->facing + 0x100) >> 9) & 7],
-                state->unk_A8);
+                state->tail.scratch.univern.bob_frame);
         }
 
         if ((g_dungeon_status.active_actor) != 0) {
@@ -1763,7 +1763,7 @@ void update_sleeping_univern(ActorRecord *actor_arg, ObjectPosition *motion_arg,
         }
         if (entity_flags & 0x80000) {
             begin_actor_move_to_target_facing(actor, motion, sprite, entity);
-            actor->unk_A8 = 0;
+            actor->tail.scratch.univern.bob_frame = 0;
             update_univern_parent_motion(actor, motion, sprite, entity);
             return;
         }
@@ -1828,7 +1828,7 @@ advance_state:
             return;
         }
         motion->velocity_z.v = 0xFFF80000;
-        actor->unk_A8 = 8;
+        actor->tail.scratch.univern.bob_frame = 8;
         actor->action_state_flags &= 0xBFFF;
         (sprite->frameTable) = univern_alt_direction_frames;
         select_sprite_entry(
@@ -1932,7 +1932,7 @@ void advance_univern_status_action(ActorRecord *action, ObjectPosition *context,
 
         if ((entity->flags1C) & ACTOR_LIFTED) {
             begin_actor_move_to_target_facing(action, context, sprite, entity);
-            action->unk_A8 = 0;
+            action->tail.scratch.univern.bob_frame = 0;
             update_univern_parent_motion(action, context, sprite, entity);
             return;
         }

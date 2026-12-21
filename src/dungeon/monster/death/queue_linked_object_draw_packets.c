@@ -1,16 +1,18 @@
 #include "dungeon/monster/death/queue_linked_object_draw_packets.h"
+#include "shared/dungeon_effect_views.h"
+#include "shared/object_node.h"
 #include "dungeon/effect/shaded_quad_scratch.h"
 #include "dungeon/monster/death.h"
 
 
 /* Projects linked effect positions and queues their colored pixel and drawing-mode packets by depth. */
-s32 queue_linked_object_draw_packets(u8 *item_data, u16 *coords)
+s32 queue_linked_object_draw_packets(PointRecord *item_data, ObjectPosition *coords)
 {
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     GameWork *globals = &g_game_work;
     GpuContext *render_state = globals->draw_buffer;
-    TILE_1 *first_packet = render_state->packetCursor;
-    TILE_1 *packet;
+    ProjectedPointPacket *first_packet = render_state->packetCursor;
+    ProjectedPointPacket *packet;
     s32 ot_index;
     u32 address_mask = 0x00FFFFFF;
     u32 length_mask = 0xFF000000;
@@ -18,35 +20,35 @@ s32 queue_linked_object_draw_packets(u8 *item_data, u16 *coords)
     scratch->ordering_table = &render_state->orderTag[GPU_ORDER_DEPTH_BASE];
     scratch->packet_cursor = first_packet;
     for (;;) {
-        u8 *next_node;
+        ObjectNodeHeader *next_node;
 
-        scratch->position.vx = coords[1];
+        scratch->position.vx = coords->x.w.i;
         packet = scratch->packet_cursor;
-        scratch->position.vy = coords[3];
-        scratch->position.vz = coords[5];
+        scratch->position.vy = coords->y.w.i;
+        scratch->position.vz = coords->z.w.i;
 
         scratch->packet_cursor = packet + 1;
-        ot_index = RotTransPers(&scratch->position, (s32 *)&packet->x0,
+        ot_index = RotTransPers(&scratch->position, &packet->xy,
                                  &scratch->depth_cue, &scratch->gte_flag);
         scratch->ot_index = ot_index;
 
         if ((u32)ot_index < 480U) {
             u16 tpage;
             DR_MODE *mode_packet;
+            u32 mode_address;
             u8 r;
             u8 g;
             u8 b;
 
-            /* BYTES: The tile color and command are loaded and stored together. Copying the individual members uses four byte loads and stores. */
-            *(u32 *)&packet->r0 = *(u32 *)(item_data + 8);
+            packet->color.word = item_data->color;
             setlen(packet, 2);
-            r = packet->r0;
-            g = packet->g0;
-            b = packet->b0;
-            packet->r0 = r;
-            packet->g0 = g;
-            packet->b0 = b;
-            packet->code = 106;
+            r = packet->color.c.r;
+            g = packet->color.c.g;
+            b = packet->color.c.b;
+            packet->color.c.r = r;
+            packet->color.c.g = g;
+            packet->color.c.b = b;
+            packet->color.c.code = 106;
 
             packet->tag = (packet->tag & length_mask) |
                           (scratch->ordering_table[scratch->ot_index] & address_mask);
@@ -61,18 +63,18 @@ s32 queue_linked_object_draw_packets(u8 *item_data, u16 *coords)
 
             mode_packet->tag = (mode_packet->tag & length_mask) |
                           (scratch->ordering_table[scratch->ot_index] & address_mask);
-            mode_packet = (DR_MODE *)((u32)mode_packet & address_mask);
+            mode_address = (u32)mode_packet & address_mask;
             scratch->ordering_table[scratch->ot_index] =
                                     (scratch->ordering_table[scratch->ot_index] & length_mask) |
-                                    (u32)mode_packet;
+                                    mode_address;
         }
 
-        next_node = *(u8 **)(item_data - 8);
+        next_node = NODE_HEADER(item_data)->chain_next;
 
         if (next_node == 0)
             break;
-        item_data = next_node + 0x20;
-        coords = (u16 *)*(u8 **)(next_node + 8);
+        item_data = NODE_BODY(next_node);
+        coords = next_node->position;
     }
 
     globals->draw_buffer->packetCursor = scratch->packet_cursor;

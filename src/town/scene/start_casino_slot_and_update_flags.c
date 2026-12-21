@@ -5,11 +5,6 @@
 #include "town/player/state.h"
 #include "town.h"
 
-typedef struct CallbackTable {
-    u8 pad_00[0x2C8];
-    s32 (*callback)(s32);
-} CallbackTable;
-
 #include "town/data.h"
 #include "town/scene.h"
 
@@ -21,11 +16,11 @@ void start_casino_slot_and_update_flags(void)
     s32 zero = 0;
     s32 (*callback)(s32);
     Rec_D_80016000 *owner;
-    CallbackTable *table;
+    TownServiceTable *table;
 
     owner = town_scene_root;
-    table = ((CallbackTable *)owner->services);
-    callback = table->callback;
+    table = owner->services;
+    callback = table->callback_2C8;
     D_800179D8 = &casino_slot_scene_record;
     callback(zero);
 

@@ -173,7 +173,8 @@ void mark_tiles_in_view_direction(void);
 /* Callback entry points. */
 struct CentralChildEffectState;
 s32 draw_linked_sprite_parts_as_quads(struct CentralChildEffectState *payload, ObjectPosition *position, SpriteFrameState *render_state);
-s32 queue_projected_mesh_points_and_texture_packets(u8 *node_data, u16 *position);
+struct PointRecord;
+s32 queue_projected_mesh_points_and_texture_packets(struct PointRecord *item_data, struct ObjectPosition *coords);
 void build_visible_tile_quads(MeshEffectObjectBody *tiles);
 void update_owner_linked_sprite_effect(OwnerLinkedSpriteEffectBody *object, ObjectPosition *unused, SpriteFrameState *state);
 

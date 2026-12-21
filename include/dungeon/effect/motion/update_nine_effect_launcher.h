@@ -1,3 +1,4 @@
+#include "shared/sprite_part_command.h"
 #include "shared/gpu_packets.h"
 #include "dungeon/globals.h"
 #include "engine/scene.h"
@@ -114,7 +115,7 @@ extern s32 double_ellipse_effect_commands;
 extern s32 double_ellipse_first_parameters;
 #include "engine/graphics/sprite_animation.h"
 extern u8 random_motion_particle_sprite_sources[];
-extern u8 positioned_motion_sprite_data[];
+extern SpritePartCommand positioned_motion_sprite_data[];
 extern s16 curved_trail_sample_count;
 /* The first sample saves only the integer halves of the three coordinates. */
 extern SignedPositionView curved_trail_position;

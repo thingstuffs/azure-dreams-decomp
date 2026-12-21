@@ -9,7 +9,7 @@
 #include "slus.h"
 
 /* Creates a black effect sprite at the view reference position. */
-void create_black_sprite_at_view_reference(void)
+void create_black_sprite_at_view_reference(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
 {
     ObjectNodeHeader *node;
     s16 *node_params;

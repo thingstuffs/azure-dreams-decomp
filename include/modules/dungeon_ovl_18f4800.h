@@ -1,8 +1,8 @@
 #ifndef DUNGEON_OVL_18F4800_H
 #define DUNGEON_OVL_18F4800_H
+#include "shared/sprite_part_command.h"
 #include "modules/dungeon_native_abi.h"
 #include "shared/entity.h"
-typedef struct Packed12 { u8 bytes[12]; } __attribute__((packed)) Packed12;
 typedef struct Packed8 { u8 bytes[8]; } __attribute__((packed)) Packed8;
 typedef struct PackedOffsets {
     struct { s16 x; u16 y; } pairs[8];
@@ -21,7 +21,7 @@ typedef struct TimedEffectBody {
     u8 pad_00[2];
     s16 ticks_left;
     u8 pad_04[0x1C];
-    Packed12 image_data;
+    SpritePartTexture image_data;
 } TimedEffectBody;
 
 void fade_and_rotate_timed_effect(TimedEffectBody *, ObjectPosition *, SpriteFrameState *);

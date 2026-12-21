@@ -5,7 +5,7 @@
 
 
 /* Look up a key in D_80018D78 and return the entry value. */
-void *lookup_entry_value(s32 unused_first, s32 unused_second, s32 lookup_key) {
+void *lookup_entry_value(struct TownObjectSet *unused_0, s32 unused_1, s32 lookup_key) {
     ScenePositionEntry *table_base = D_80018D78;
     s32 entry_index = find_eight_byte_entry_or_assert(table_base, lookup_key);
 

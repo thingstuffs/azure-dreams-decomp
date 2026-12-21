@@ -40,7 +40,7 @@ void audio_reset_all_voices(void) {
     audio_reset_sequence_tracks_and_channels();
 
     all_flags = 0;
-    for (slot = 0; slot < audio_voice_count[0]; slot++) {
+    for (slot = 0; slot < audio_voice_count; slot++) {
         audio_voice_records[slot].index = slot;
         audio_voice_records[slot].active = 0;
         audio_voice_records[slot].unk_18 = 0x40;

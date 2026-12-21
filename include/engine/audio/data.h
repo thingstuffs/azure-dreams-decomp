@@ -22,7 +22,7 @@ extern s8 scene_music_hold;
 
 /* Per-slot active flags and per-slot sequence format words (sized: addressed through the full-size path). */
 extern s32 audio_sequence_active[4];
-extern s32 audio_sequence_format[4];
+extern s32 audio_sequence_format;
 
 /* Stream requests issued since the last status reset (extent left open: both users address it in full). */
 extern s32 audio_stream_request_count[];

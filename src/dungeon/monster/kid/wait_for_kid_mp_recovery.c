@@ -93,7 +93,7 @@ void wait_for_kid_mp_recovery(ActorRecord *action, ObjectPosition *context, Spri
 
         if ((saved_entity->flags1C) & ACTOR_LIFTED) {
             begin_actor_move_to_target_facing(action, context, sprite, saved_entity);
-            action->unk_A8 = 0;
+            action->tail.scratch.kid.bob_frame = 0;
             func_80174218(action, context, sprite, saved_entity);
             return;
         }

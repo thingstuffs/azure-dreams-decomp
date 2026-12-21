@@ -3,6 +3,6 @@
 
 #include "common.h"
 
-extern u16 audio_master_level[8];
+extern u16 audio_master_level;
 
 #endif

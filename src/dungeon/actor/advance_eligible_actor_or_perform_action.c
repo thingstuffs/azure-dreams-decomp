@@ -17,7 +17,6 @@ u32 advance_eligible_actor_or_perform_action(ActorRecord *actor, s16 action_arg_
     s16 effect_result;
     s32 status_mask;
     s32 slot;
-    u8 *slot_entry;
     void *message_target;
     u8 *message;
     ActorRecord *linked_object;
@@ -31,10 +30,9 @@ u32 advance_eligible_actor_or_perform_action(ActorRecord *actor, s16 action_arg_
         DungeonActorPage *object_page;
 
         object_page = (DungeonActorPage *)0x800E0000;
-        slot_entry = (u8 *)object_page->player + 4;
         status_mask = 0x40000;
         do {
-            linked_object = ((FamiliarItemSlotView *)slot_entry)->familiar;
+            linked_object = object_page->player->actor.tail.player.familiars[slot];
             if ((linked_object != 0) && ((u32)(linked_object->status_flags) & status_mask)) {
                 message_target = actor;
                 message = status_flag_blocked_action_message;
@@ -42,7 +40,6 @@ u32 advance_eligible_actor_or_perform_action(ActorRecord *actor, s16 action_arg_
                 return 0;
             }
             slot--;
-            slot_entry -= 4;
         } while (slot >= 0);
     } else if (((u32)actor->status_flags) & 0x40000) {
         message_target = actor;

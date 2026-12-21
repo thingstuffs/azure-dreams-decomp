@@ -17,6 +17,13 @@ typedef struct EmitterParticleNode {
     FadingMotionParticleBody body;
 } EmitterParticleNode;
 
+/* The timed emitters select the vertical offset of a spawned particle
+ * with this byte of their source. */
+typedef struct EmitterHeightSource {
+    u8 pad_00[0x13];
+    u8 height_index;
+} EmitterHeightSource;
+
 extern SpritePartTexture alternating_tick_effect_sprite_command;
 extern SpritePartTexture odd_tick_emitter_sprite_command;
 extern SpritePartTexture scattered_emitter_sprite_command;

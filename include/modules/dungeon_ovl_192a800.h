@@ -7,7 +7,6 @@ typedef struct { s16 x,y; } Point;
 typedef struct { s16 x; u16 y; } OctantOffset; /* one of the eight 32-unit octant steps in rising_effect_octant_offsets */
 /* ABI view of this overlay's packed octant-step table. */
 typedef struct { OctantOffset value[8]; } __attribute__((packed)) CoordTable;
-typedef struct { u32 word[3]; } __attribute__((packed)) Packed12;
 extern const Rect rising_capture_clip_rect, rising_effect_texture_rect;
 extern const CoordTable rising_effect_octant_offsets;
 extern s16 rising_capture_update_flag;

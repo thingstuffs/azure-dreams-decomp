@@ -43,6 +43,7 @@ AnimatedMenuPanelNode *create_animated_menu_panel(s32 style_flags, s16 start_x, 
             global_flags = D_800814A0_load[0];
             entity = 0;
             global_flags |= 0x8000;
+            /* BYTES: Naming the shared flags changes the store sequence (B20-273a). */
             global_page = (s32 *)0x80080000;
             global_page[0x528] = global_flags;
         }

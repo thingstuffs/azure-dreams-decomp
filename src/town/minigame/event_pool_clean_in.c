@@ -13,7 +13,7 @@
 
 
 /* event_pool_clean_in: creates the pool cleaning object and initializes its motion and display. */
-s32 event_pool_clean_in(void)
+s32 event_pool_clean_in(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
 {
     ObjectPosition *origin;
     s32 color;

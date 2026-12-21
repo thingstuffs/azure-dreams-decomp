@@ -1,6 +1,7 @@
 /* Textured resource strips.
  * Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800A6420, CL:town/func_800A6A78, PD:town/engine:80100D88, PD:town/engine:80100D8A.
  */
+#include "shared/sprite_part_command.h"
 #include "town/map/textured_resource_strips_g00571.h"
 #include "shared/object_node.h"
 #include "town/map.h"
@@ -50,7 +51,7 @@ s32 emit_bidirectional_angular_segments(MenuAnimationPhaseObject *object, Object
     void *output;
     void *next_output;
     GpuContext *end_town;
-    S_800A3B80_2 *context_data;
+    SpritePartCommand *context_data;
     u16 origin_y;
     u16 origin_x;
     s32 forward_angle;
@@ -66,7 +67,7 @@ s32 emit_bidirectional_angular_segments(MenuAnimationPhaseObject *object, Object
     origin_x = (u16)town_display_offset;
     context_data = sprite->source;
     scratch->texture_table = sprite->source;
-    sprite->color.c.code = context_data->unk_01;
+    sprite->color.c.code = context_data->code;
 
     angle_or_coord = (u8)object->phase;
     view_angle = ((u16)g_game_work.view.camera_rotation.parts.viewAngle);

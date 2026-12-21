@@ -55,9 +55,9 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
     s32 signed_height;
     s32 height_offset;
 
-    if (body->unk_B0.parts.step == 0 &&
+    if (body->tail.scratch.beldo_large.step == 0 &&
         !(GAME_STATE->log.head.flags & 1) && (s16)g_dungeon_status.activity_counts.parts.pending_action_count == 0) {
-        body->unk_B0.parts.step = 1;
+        body->tail.scratch.beldo_large.step = 1;
         queue_pool_service_script(beldo_first_update_pool_script);
         body->pending_turn_updates = 0;
         body->action_phase = 0;
@@ -66,7 +66,7 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
     if ((GAME_STATE->log.head.flags) & 8) {
         slot_index = 1;
         do {
-            slot_entry = (&dungeon_actor_ring_anchor->unk_AC.address)[slot_index];
+            slot_entry = dungeon_actor_ring_anchor->tail.player.familiars[slot_index];
             if (slot_entry != NULL) {
                 slot_record = NODE_HEADER(slot_entry)->sprite;
                 slot_record->flags &= 0xFFBF;
@@ -75,7 +75,7 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
         } while (slot_index >= 0);
     }
 
-    if (body->unk_B0.parts.state == 1) {
+    if (body->tail.scratch.beldo_large.state == 1) {
         set_or_clear_actor_status_slot(actor, STATUS_SPEED, 1);
     } else {
         clear_slots_of_type(actor, STATUS_SPEED);

@@ -232,7 +232,7 @@ void submit_object_resource_data(ScriptedSceneObject *object) {
         }
         ensure_resource_at_front(option_bit, high_field, middle_field);
         data_base = 0x80016000;
-        data_offset = *(u16 *)&item->flags0;
+        data_offset = (u16)item->flags0;
         data = (u8 *)(data_base + data_offset);
     } else {
         data = object->script;

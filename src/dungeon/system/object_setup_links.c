@@ -11,29 +11,26 @@ static void initialize_nine_entry_links(MenuTableSetup *setup, s32 enable_flag);
    enabled scale. */
 static void initialize_nine_entry_links(MenuTableSetup *setup, s32 enable_flag) {
     s32 entry_index;
-    s32 record_offset;
 
     for (entry_index = 0; entry_index < 9; entry_index++) {
         setup->nodes[entry_index].block = &setup->blocks[entry_index];
     }
 
-    entry_index = 0;
-    record_offset = entry_index;
-    for (; entry_index < 9; entry_index++, record_offset += 0xC) {
-        setup->nodes[entry_index].vector = (DisplayPositionWords *)((s8 *)setup->vectors + record_offset);
+    for (entry_index = 0; entry_index < 9; entry_index++) {
+        setup->nodes[entry_index].vector = &setup->vectors[entry_index];
     }
 
     for (entry_index = 0; entry_index < 9; entry_index++) {
         setup->nodes[entry_index].draw_commands = setup->record_lists[entry_index];
     }
 
-    *(s16 *)((s8 *)setup->vectors + 0x12) = 0x5F;
-    *(s16 *)((s8 *)setup->vectors + 0x1E) = 0x61;
-    *(s16 *)((s8 *)setup->vectors + 0x44) = -0xF;
+    setup->vectors[1].position.offset_x = 0x5F;
+    setup->vectors[2].position.offset_x = 0x61;
+    setup->vectors[5].position.offset_y = -0xF;
     setup->blocks[8].fields.x = 0x9A;
     setup->blocks[8].fields.y = 0x69;
-    *(s16 *)((s8 *)setup->vectors + 0x68) = -0xF;
-    *(s16 *)((s8 *)setup->vectors + 0x60) = 0x800;
+    setup->vectors[8].position.offset_y = -0xF;
+    setup->vectors[8].position.rotation_x = 0x800;
 
     if (enable_flag != 0) {
         return set_object_value_and_negation(setup, 0x400);

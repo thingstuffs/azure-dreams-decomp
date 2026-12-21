@@ -23,7 +23,7 @@ void dispatch_target_action(ActorRecord *actor, ObjectPosition *action_context, 
 
     if (!(flags->flags & 0x1000)) {
         if (target->mp == 0) {
-            actor->unk_AC.parts.action_marker = 0;
+            actor->tail.scratch.common.unk_AC.parts.action_marker = 0;
             begin_actor_flagged_action(idle_actor, action_context, destination, target);
             return;
         }
@@ -52,7 +52,7 @@ void dispatch_target_action(ActorRecord *actor, ObjectPosition *action_context, 
                 }
 
                 if ((can_entity_gain_level(target) << 16) != 0) {
-                    actor->unk_AC.parts.action_marker = 0;
+                    actor->tail.scratch.common.unk_AC.parts.action_marker = 0;
                     begin_actor_flagged_action(actor, action_context, destination, target);
                     return;
                 }
@@ -71,12 +71,12 @@ void dispatch_target_action(ActorRecord *actor, ObjectPosition *action_context, 
             }
             if (find_compatible_adjacent_actor(target, destination->tile_x,
                               destination->tile_y) != 0) {
-                actor->unk_AC.parts.action_marker = 0;
+                actor->tail.scratch.common.unk_AC.parts.action_marker = 0;
                 begin_actor_flagged_action(actor, action_context, destination, target);
                 return;
             }
         } else {
-            actor->unk_AC.parts.action_marker = 0;
+            actor->tail.scratch.common.unk_AC.parts.action_marker = 0;
             begin_actor_flagged_action(actor, action_context, destination, target);
             return;
         }

@@ -24,7 +24,8 @@ extern u8 garuda_frame_set_1[];
 
 typedef struct S_80047784 S_80047784;
 struct SpriteFrameState;
-extern u8 garuda_action_resume_address[];
+void garuda_action_resume_address(ActorRecord *body, ObjectPosition *position,
+                                  SpriteFrameState *sprite, ActorRecord *actor);
 
 /* Functions defined in this translation unit. */
 void wait_garuda_status_and_animate(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);

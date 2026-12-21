@@ -11,7 +11,7 @@
  * Shrinks the sprite in staged steps, moves it vertically in state 2, and marks the effect for
  * removal in state 3.
  */
-void update_timed_effect_size_and_position(ViperTimedEffectBody *effect, ObjectPosition *position, SpriteFrameState *visual, void *unused_actor)
+void update_timed_effect_size_and_position(ViperTimedEffectBody *effect, ObjectPosition *position, SpriteFrameState *visual, ActorRecord *unused_actor)
 {
     s32 state;
     u16 size_or_state;

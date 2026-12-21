@@ -29,7 +29,7 @@ void initialize_entity_sprite_effect(ObjectNodeHeader *node, ObjectPosition *pos
     cycle_map_cell_flags(sprite->tile_x, sprite->tile_y,
                   (state->flags1C & 0x2000) ? 0x300 : 0x3000);
 
-    state->unk_AC.parts.action_marker = 1;
+    state->tail.scratch.common.unk_AC.parts.action_marker = 1;
     state->movement_queue_state = 0;
     state->flags1C |= 0x40000000;
     create_tracked_effect(node, 0, &sprite->frameTable, &state->facing);

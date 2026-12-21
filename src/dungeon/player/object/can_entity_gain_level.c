@@ -837,7 +837,7 @@ s32 distribute_experience_awards(ActorRecord *source)
     ActorRecord *final_target;
     ActorRecord *global_member;
     ActorRecord *member;
-    u8 *member_slot;
+    s32 member_slot;
     DungeonActorPage *global_page;
     s32 recipient_count;
     s32 member_index;
@@ -867,14 +867,14 @@ s32 distribute_experience_awards(ActorRecord *source)
         }
 
         member_index = recipient_count;
-        member_slot = (u8 *)dungeon_actor_ring_anchor + 4;
+        member_slot = 1;
         do {
-            member = ((FamiliarItemSlotView *)member_slot)->familiar;
+            member = dungeon_actor_ring_anchor->tail.player.familiars[member_slot];
             if ((member != NULL) && (member->hp != 0)) {
                 recipient_count++;
             }
             member_index--;
-            member_slot -= 4;
+            member_slot--;
         } while (member_index >= 0);
 
         rounded_exp = experience + recipient_count;
@@ -884,7 +884,7 @@ s32 distribute_experience_awards(ActorRecord *source)
         if (target->flags14 & ACTOR_PARTY_MEMBER) {
             member_index = 1;
             do {
-                member = ((ActorRecord *)((u8 *)dungeon_actor_ring_anchor + member_index * 4))->unk_AC.address;
+                member = ((ActorRecord *)((u8 *)dungeon_actor_ring_anchor + member_index * 4))->tail.scratch.common.unk_AC.address;
                 if ((member != NULL) && (member->hp != 0)) {
                     level_delta = member->level - source->level;
                     award = experience;
@@ -1018,7 +1018,7 @@ void mark_owned_linked_actor_actions(ActorRecord *owner_entity) {
 
     if (owner_entity->species == 0x1E) {
         if (owner_entity->flags14 & 0x4000) {
-            if (owner_entity->unk_AA != 0) {
+            if (owner_entity->tail.scratch.common.unk_AA != 0) {
                 sentinel = dungeon_actor_ring_anchor;
                 node = NODE_BODY(sentinel->next_actor_header);
                 if (node != sentinel) {
@@ -1046,7 +1046,7 @@ void mark_owned_linked_actor_actions(ActorRecord *owner_entity) {
 
 typedef struct S_800A32A4_1 {
     u8 pad_00[0x14A8];
-    s32 unk_14A8;
+    PlayerRecord *unk_14A8;
 } S_800A32A4_1;   /* page_base in detach_record_and_update_slot_state */
 
 extern void *familiar_record_slots[];
@@ -1056,7 +1056,6 @@ void * detach_record_and_update_slot_state(void *record_arg) {
     ActorRecord *record = record_arg;
     s16 update_mode;
     DungeonGlobalStatus *counter_base;
-    s32 slot_offset;
     s32 record_index;
     s32 state_flags;
     s32 tail_w0;
@@ -1064,8 +1063,7 @@ void * detach_record_and_update_slot_state(void *record_arg) {
     s32 tail_w8;
     s32 *tail_src;
     s32 slot_index;
-    FamiliarItemSlotView *dest_base;
-    FamiliarItemSlotView *slot;
+    PlayerRecord *player;
     DungeonItemEntry *entry;
     EntityCopyBlock *copy_dst;
     EntityCopyTail *tail_dst;
@@ -1090,20 +1088,17 @@ void * detach_record_and_update_slot_state(void *record_arg) {
         copy_base = familiar_record_storage;
         copy_end = (u8 *)record + 0x80;
 scan_slots:
-        slot_offset = slot_index * 4;
-        slot = slot_offset + page_base->unk_14A8;
-        slot_index += 1;
-        if (slot->familiar == record) {
+        player = page_base->unk_14A8;
+        if (player->actor.tail.player.familiars[slot_index] == record) {
             record->flags14 = (s32)(record->flags14 & (s32)copy_src);
-            slot->familiar = 0;
+            player->actor.tail.player.familiars[slot_index] = 0;
             state_flags = record->flags1C;
             state_flags |= 0x04000000;
             state_flags |= 0x00020000;
             record->flags1C = state_flags;
-            entry = slot->item;
+            entry = player->familiar_items[slot_index];
             entry->flags = (u8)(entry->flags & 0xDF);
-            dest_base = (void *)((u32)slot_offset + page_base->unk_14A8);
-            dest_base->item = 0;
+            page_base->unk_14A8->familiar_items[slot_index] = 0;
             update_mode = 3;
             copy_src = record;
             record_index = entry->flags & 0x1F;
@@ -1123,7 +1118,7 @@ scan_slots:
             tail_dst->words[0] = tail_w0;
             tail_dst->words[1] = tail_w4;
             tail_dst->words[2] = tail_w8;
-        } else if (slot_index < 4) {
+        } else if (++slot_index < 4) {
             goto scan_slots;
         }
     }

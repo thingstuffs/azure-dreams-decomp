@@ -79,7 +79,7 @@ void update_kewne_actor_state(ActorRecord *actor, ObjectPosition *context, Sprit
 
         if (actor->action_id != next_state) {
             actor->action_id = next_state;
-            actor->unk_B4.halves.high = 0;
+            actor->tail.scratch.kewne_uncached.unk_B6 = 0;
         }
         current_anim = sprite->frameTable;
         if (current_anim == kewne_uncached_slot_d_turn_direction_frames) {

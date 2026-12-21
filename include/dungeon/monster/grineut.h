@@ -125,7 +125,7 @@ void settle_entity_after_directional_motion(ActorRecord *body, ObjectPosition *m
 
 void *spawn_grineut(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
-extern u8 grineut_slot_b_action_callback;
+void grineut_slot_b_action_callback(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 extern u8 grineut_slot_b_defeat_direction_frames[];
 extern u8 grineut_slot_e_defeat_direction_frames[];
 extern u8 grineut_slot_e_direction_frames[];

@@ -103,7 +103,7 @@ void advance_timed_action_and_effects(ActorRecord *action, ObjectPosition *motio
         if ((action->action_timer == 12) ||
             (sprite->flags & 0x8000)) {
             resolve_attack_damage_and_effects(entity, sprite, entity->facing,
-                action->unk_AA);
+                action->tail.scratch.troll.travel_steps);
         }
         if ((action->action_timer == 20) ||
             (sprite->flags & 0x8000)) {

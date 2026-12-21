@@ -103,7 +103,7 @@ void advance_killer_jump_attack(ActorRecord *action_record, ObjectPosition *moti
             } else {
                 entity_data->flags1C &= ~ACTOR_ANGRY;
             }
-            entity_data->luck = action_record->unk_AC.parts.mode;
+            entity_data->luck = action_record->tail.scratch.killer.saved_luck;
             if (entity_data->pending_turn_updates == 0) {
                 entity_data->action_flags &= 0x7FFF;
             } else {

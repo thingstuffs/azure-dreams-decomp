@@ -7,7 +7,7 @@
 #include "town/scene/pool_scene_data.h"
 
 /* Dispatches state-dependent actions for two IDs, then invokes the town callback. */
-void toggle_player_mizugi_flag(void)
+void toggle_player_mizugi_flag(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
 {
     void *callback_arg;
 

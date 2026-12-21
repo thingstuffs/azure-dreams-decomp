@@ -64,7 +64,7 @@ void update_garuda_paired_move(ActorRecord *actor, ObjectPosition *motion, Sprit
     u32 final_y;
     void *reset_entity;
     void *finish_entity;
-    u32 saved_handler;
+    ActorActionHandler saved_handler;
     ActorActionHandler next_handler;
     u32 active_count;
     u32 height_value;
@@ -102,7 +102,7 @@ void update_garuda_paired_move(ActorRecord *actor, ObjectPosition *motion, Sprit
     partner_sprite = NODE_HEADER(partner)->sprite;
     switch (state) {
     case 0:
-        actor->unk_AC.value = (s32) partner_actor->unk_8C.word;
+        actor->tail.scratch.garuda.saved_handler = partner_actor->unk_8C.handler;
         if (partner->flags1C & 0x40000) {
             actor->action_state_flags = (u16) (actor->action_state_flags | 0x1000);
         } else {
@@ -352,8 +352,8 @@ place_actors:
         motion->velocity_x.v = 0;
         final_y = ((final_y << 6) + 0x20) << 0x10;
         motion->y.v = final_y;
-        saved_handler = actor->unk_AC.value;
-        partner_actor->unk_8C.word = saved_handler;
+        saved_handler = actor->tail.scratch.garuda.saved_handler;
+        partner_actor->unk_8C.handler = saved_handler;
         spend_actor_mp(reset_entity, 0x100);
         next_handler = &update_creature_animation_action;
         actor->unk_8C.handler = next_handler;

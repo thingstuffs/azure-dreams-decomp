@@ -9,8 +9,8 @@ void initialize_ghosh_script_state(void) {
     if (node != 0) {
         ActorRecord *state = NODE_BODY(node);
 
-        state->unk_B0.parts.substep = 1;
-        state->unk_AC.halves.high = 1;
+        state->tail.scratch.ghosh.script_active = 1;
+        state->tail.scratch.ghosh.relink_enabled = 1;
         ghosh_script_cursor = ghosh_default_action_script;
         ghosh_script_repeat_count = 0;
     }

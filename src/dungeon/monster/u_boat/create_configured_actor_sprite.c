@@ -82,7 +82,7 @@ void *create_configured_actor_sprite(s16 mode, s16 value_24, s16 value_25, s16 v
         work_copy->height_offset.parts.high = -0x20;
         try_move_actor_to_valid_position(work_copy, part_a, part_b, work);
 
-        work_copy->unk_B4.parts.aura_active = 0;
+        work_copy->tail.scratch.u_boat.aura_active = 0;
         saved_x = part_b->scale_x;
         saved_y = part_b->scale_y;
         part_b->scale_x = 0;

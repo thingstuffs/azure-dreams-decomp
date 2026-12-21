@@ -202,7 +202,7 @@ void handle_carrying_player_input(ActorRecord *object, ObjectPosition *aux_entit
                         data_50 = record->payload;
                         record = (void *) ((u32) (data_50 & 0x60) >> 5);
                         looked_up = select_item_record_pointer(data_50 & 0x1F);
-                        if (dispatch_dungeon_category_action((&object->unk_AC.address)[(u32)record], looked_up, 0x15,
+                        if (dispatch_dungeon_category_action(object->tail.player.familiars[(u32)record], looked_up, 0x15,
                             0) < 0) {
                             read_monster_script_entry();
                             return;
@@ -219,7 +219,7 @@ void handle_carrying_player_input(ActorRecord *object, ObjectPosition *aux_entit
                         slot = record->payload;
                         slot &= 0x60;
                         slot >>= 5;
-                        fourth = ((FamiliarItemSlotView *)(((slot * 4) + (u8 *)object)))->item;
+                        fourth = ((PlayerRecord *)object)->familiar_items[slot];
                         request_familiar_deployment_change(object, aux_entity, sprite, fourth, slot);
                         return;
                     case 0x70:

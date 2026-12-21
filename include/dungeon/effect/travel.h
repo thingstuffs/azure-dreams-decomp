@@ -1,5 +1,6 @@
 #ifndef DUNGEON_EFFECT_TRAVEL_H
 #define DUNGEON_EFFECT_TRAVEL_H
+#include "shared/sprite_part_command.h"
 
 #include "common.h"
 #include "shared/entity.h"
@@ -100,13 +101,13 @@ extern u8 warp_effect_palette_row[];
 extern u8 warp_effect_texture_image[];
 extern u8 warp_follower_ellipse_first_pass_parameters[12];
 extern u8 warp_follower_ellipse_second_pass_parameters[12];
-extern u8 warp_follower_sprite_source[12];
+extern SpritePartCommand warp_follower_sprite_source[1];
 extern u8 warp_phase_ellipse_parameters[9];
 extern s8 warp_piece_attachment_kinds[];
 extern u8 warp_piece_link_parents[];
-extern u8 warp_scatter_sprite_source[12];
+extern SpritePartCommand warp_scatter_sprite_source[1];
 extern u8 condition_projectile_ellipse_parameters[];
-extern u8 condition_projectile_sprite_source[];
+extern SpritePartCommand condition_projectile_sprite_source[];
 extern s16 D_800287A0;
 
 typedef struct WarpTrailMotion {

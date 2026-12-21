@@ -1,5 +1,6 @@
 #ifndef DUNGEON_EFFECT_PARTICLE_ACTOR_PARTICLE_IMAGES_H
 #define DUNGEON_EFFECT_PARTICLE_ACTOR_PARTICLE_IMAGES_H
+#include "shared/sprite_part_command.h"
 
 #include "dungeon/effect/spell_effect.h"
 #include "modules/dungeon_ovl_18f4800.h"
@@ -21,11 +22,11 @@ typedef struct Actor33 {
     s16 color_step;
     u16 accel;
     u8 pad8E[6];
-    Packed12 image_data;
+    SpritePartTexture image_data;
     s8 target_x;
     s8 target_z;
 } Actor33;
 
-extern Packed12 actor_particle_images;
+extern SpritePartTexture actor_particle_images;
 
 #endif

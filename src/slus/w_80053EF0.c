@@ -20,7 +20,7 @@ s32 read_sound_mode_blocking_status(s32 mode) {
         if (flags & 0x1000) {
             return 2;
         }
-        if (audio_sequence_task_phase[0] == 2) {
+        if (audio_sequence_task_phase == 2) {
             return 3;
         }
         if (flags & 0x100) {
@@ -35,7 +35,7 @@ s32 read_sound_mode_blocking_status(s32 mode) {
         if (flags & 0x4000) {
             return 2;
         }
-        if (sound_mode_four_pending_state[0] == 2) {
+        if (sound_mode_four_pending_state == 2) {
             return 3;
         }
         if (flags & 0x400) {

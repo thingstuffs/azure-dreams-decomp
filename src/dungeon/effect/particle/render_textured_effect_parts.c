@@ -123,7 +123,7 @@ s32 draw_shaded_point_chain(PointRecord *first_point, ObjectPosition *first_posi
                                        &scratch->xy, &scratch->depth);
 
         if (scratch->index < 0x1E0U) {
-            *(u32 *)&tile->r = point->color;
+            *(u32 *)&tile->r = point->color; /* BYTES: Channel stores change brightness scaling (B20-57a). */
 
             color_value = (s32)tile->r * point->brightness;
             if (color_value < 0) {

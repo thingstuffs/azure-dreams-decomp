@@ -257,10 +257,10 @@ s32 draw_indexed_shaded_quad(s32 texture_index, SpriteFrameState *color_source_a
     u32 depth_index;
     u32 write_depth;
     u32 ot_entry;
-    SpriteScratchScreenPoint *screen_xy0;
-    SpriteScratchScreenPoint *screen_xy1;
-    SpriteScratchScreenPoint *screen_xy2;
-    SpriteScratchScreenPoint *screen_xy3;
+    ScratchPair *screen_xy0;
+    ScratchPair *screen_xy1;
+    ScratchPair *screen_xy2;
+    ScratchPair *screen_xy3;
     s32 *depth_cue;
     s32 *transform_flags;
 
@@ -323,17 +323,17 @@ s32 draw_indexed_shaded_quad(s32 texture_index, SpriteFrameState *color_source_a
 
     scratch->ot_index = RotAverage4(
         &scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3],
-        (s32 *)screen_xy0, (s32 *)screen_xy1, (s32 *)screen_xy2, (s32 *)screen_xy3,
+        &screen_xy0->word, &screen_xy1->word, &screen_xy2->word, &screen_xy3->word,
         depth_cue, transform_flags);
 
-    packet->x0 = scratch->screen[0].x;
-    packet->y0 = scratch->screen[0].y;
-    packet->x1 = scratch->screen[1].x;
-    packet->y1 = scratch->screen[1].y;
-    packet->x2 = scratch->screen[2].x;
-    packet->y2 = scratch->screen[2].y;
-    packet->x3 = scratch->screen[3].x;
-    packet->y3 = scratch->screen[3].y;
+    packet->x0 = scratch->screen[0].parts.x;
+    packet->y0 = scratch->screen[0].parts.y;
+    packet->x1 = scratch->screen[1].parts.x;
+    packet->y1 = scratch->screen[1].parts.y;
+    packet->x2 = scratch->screen[2].parts.x;
+    packet->y2 = scratch->screen[2].parts.y;
+    packet->x3 = scratch->screen[3].parts.x;
+    packet->y3 = scratch->screen[3].parts.y;
 
     depth_index = scratch->ot_index;
     if (depth_index < 0x1E0) {

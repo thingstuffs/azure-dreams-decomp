@@ -29,7 +29,7 @@ void reset_map_state_and_process_entries(void) {
     sys_work = GAME_STATE;
     body = ghosh_actor_node + 1;
     actor_2 = body;
-    actor_2->unk_B0.parts.substep = 1;
+    actor_2->tail.scratch.ghosh.script_active = 1;
     sys_work->log.head.cursor = 0;
     sys_work->log.head.repeat = 0;
     sys_work->log.head.length = 0;
@@ -48,12 +48,12 @@ void reset_map_state_and_process_entries(void) {
     ghosh_script_cursor = ghosh_direction_action_scripts[(coord_result >> 9) & 7];
 
     for (entry_slot = 0; entry_slot < 2; entry_slot++) {
-        ActorRecord *actor = (&dungeon_actor_ring_anchor->unk_AC.address)[entry_slot];
+        ActorRecord *actor = dungeon_actor_ring_anchor->tail.player.familiars[entry_slot];
 
         if (actor != 0) {
             clear_actor_action_markers(actor);
-            unlink_entity_node((&dungeon_actor_ring_anchor->unk_AC.address)[entry_slot]);
-            entry = NODE_HEADER((&dungeon_actor_ring_anchor->unk_AC.address)[entry_slot]);
+            unlink_entity_node(dungeon_actor_ring_anchor->tail.player.familiars[entry_slot]);
+            entry = NODE_HEADER(dungeon_actor_ring_anchor->tail.player.familiars[entry_slot]);
             *(u32 *)&entry->update_callback |= 0x80000000;
         }
     }

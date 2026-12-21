@@ -38,7 +38,7 @@ extern MATRIX effect_view_matrix; /* view matrix the effect and linked-sprite re
 extern char *item_name_text_table[ 4 ];
 extern unsigned char menu_backdrop_link_indices[ 16 ];
 extern unsigned char selection_menu_link_indices[ 16 ];
-extern s32 audio_sequence_reset_state[ 4 ];
+extern s32 audio_sequence_reset_state;
 extern int *spu_delay_register_pointer[ 4 ];
 extern u8 D_800809C4[ ];
 extern int global_cd_command_six_payload;
@@ -59,11 +59,11 @@ typedef struct MessageAdvanceBytes {
 extern MessageAdvanceBytes message_advance_lookup_bytes;
 
 extern u8 audio_init_hook_data[ ];
-extern s32 sound_mode_four_pending_state[ 3 ];
+extern s32 sound_mode_four_pending_state;
 extern int sequence_tempo_step[ 4 ];
 extern u32 creature_default_name_pointers[ 3 ];
 extern void (*script_indexed_callbacks[])(void); /* script opcode 0x26 calls entry n with no argument and drops its result */
-extern u8 shared_fade_initial_sprite_commands[ 12 ];
+extern SpritePartCommand shared_fade_initial_sprite_commands[1];
 extern s32 (**script_group_callback_tables[])(u32); /* per service group: a table of message service handlers */
 extern u8 town_map_resource_stream[ ];
 extern u8 upper_frame_packet_limit[ 12 ];
@@ -73,20 +73,20 @@ extern u8 lower_frame_packet_limit[ 12 ];
  * and sprite records from the tail.  Declared as an unsized array so no .extern size reaches the assembly. */
 extern ObjectNodeHeader attached_window_node_storage[]; /* WINDOW_NODE_STORAGE */
 extern struct WindowModel attached_window_object_storage[];
-extern s16 audio_active_sequence_sub_id[ 8 ];
-extern s16 audio_current_bank_slot[ 8 ];
+extern s16 audio_active_sequence_sub_id;
+extern s16 audio_current_bank_slot;
 extern s32 audio_event_data_counts[ 16 ];
 extern u8 audio_force_center_pan[ 16 ];
 extern int audio_pending_channel_flags_alias[ 3 ];
 extern u8 audio_sequence_entry_marker[ 12 ];
 extern s8 audio_sequence_header_tag[ ];
-extern s32 audio_sequence_stream_limit[ 4 ];
-extern s32 audio_sequence_task_phase[ 3 ];
-extern s32 audio_sequence_timing_word[ 4 ];
+extern s32 audio_sequence_stream_limit;
+extern s32 audio_sequence_task_phase;
+extern s32 audio_sequence_timing_word;
 extern s8 audio_sequence_track_tag[ ];
 extern int audio_slot_service_word[ 3 ];
 extern u8 audio_staging_storage[ ];
-extern s32 audio_timer_event_handle[ 4 ];
+extern s32 audio_timer_event_handle;
 extern short audio_voice_drain_suppressed[ 5 ];
 extern s32 bitmap_fallback[ ];
 extern u8 callback_node_storage[ ];
@@ -233,7 +233,7 @@ extern s32 secondary_mode_resource_table;
 extern u8 secondary_packet_limit_indices[ 256 ];
 extern u8 selection_menu_animation_keys[ ];
 extern u8 selection_menu_shade_keys[ ];
-extern s32 sequence_header_word[ 4 ];
+extern s32 sequence_header_word;
 extern s32 sequence_payload_slot_18[ ];
 extern s32 sequence_payload_slot_20[ ];
 extern s32 sequence_payload_slot_24[ ];
@@ -281,7 +281,7 @@ extern s32 user_name_window_value[ ];
 extern s16 voice_packed_tone[ ];
 extern s16 voice_tremolo_left_volume_alias[ 8 ];
 extern s32 vram_row_upload_cache[ 128 ];
-extern u8 window_overlay_default_render_data[ ];
+extern SpritePartCommand window_overlay_default_render_data[];
 extern u16 window_overlay_field_12_values[ ];
 extern u16 window_overlay_field_2e_values[ ];
 extern u16 window_overlay_field_36_values[ ];
@@ -291,14 +291,7 @@ extern void *window_overlay_render_variants[ ];
 
 
 /* Imported data with no C definition (decision 74), formerly one-symbol headers. */
-/* The first word at 0x800737C0 is the setup guard. Padding retains the
- * retail hi/lo addressing for this large-data compiler view. */
-typedef struct AudioTimerSetupGuard {
-    s32 value;
-    s32 pad[2];
-} AudioTimerSetupGuard;
-
-extern AudioTimerSetupGuard audio_timer_setup_guard;
+extern s32 audio_timer_setup_guard;
 /* The timer-update enable flag at 0x80073824 is one word. Padding retains
  * retail hi/lo addressing in the two functions that access it. */
 typedef struct AudioTimerUpdateEnabled {
@@ -307,14 +300,7 @@ typedef struct AudioTimerUpdateEnabled {
 } AudioTimerUpdateEnabled;
 
 extern AudioTimerUpdateEnabled audio_timer_update_enabled;
-/* The first word at 0x80085F98 is the audio update guard. The trailing
- * compiler-view padding retains retail hi/lo addressing for its users. */
-typedef struct AudioUpdateGuard {
-    s32 value;
-    s32 pad[3];
-} AudioUpdateGuard;
-
-extern AudioUpdateGuard audio_update_guard;
+extern s32 audio_update_guard;
 /* Neutral textured quad command and color word at 0x80083208. */
 extern s32 default_textured_quad_color[];
 /* Resident SLUS facing angle at 0x80083228, read as a signed halfword. */

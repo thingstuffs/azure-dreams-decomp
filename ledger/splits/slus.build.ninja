@@ -3595,687 +3595,687 @@ build build/src/w_80053CFC_owned.o: cc src/w_80053CFC_owned.c | tools/cc.sh tool
 
 build build/src/w_80053D64.o: cc src/w_80053D64.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80053DF0.o: cc src/w_80053DF0.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80053E20.o: cc src/w_80053E20.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80053E90.o: cc src/w_80053E90.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80053EF0.o: cc src/w_80053EF0.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80053F98.o: cc src/w_80053F98.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_8005405C.o: cc src/w_8005405C.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_800540A8.o: cc src/w_800540A8.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80054104.o: cc src/w_80054104.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_800541E8.o: cc src/w_800541E8.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80054228.o: cc src/w_80054228.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_800542BC.o: cc src/w_800542BC.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_800543C8.o: cc src/w_800543C8.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_8005440C.o: cc src/w_8005440C.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_800544A4.o: cc src/w_800544A4.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80054538.o: cc src/w_80054538.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_800545F4.o: cc src/w_800545F4.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_800546B0.o: cc src/w_800546B0.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80054704.o: cc src/w_80054704.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80054788.o: cc src/w_80054788.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_8005497C.o: cc src/w_8005497C.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_800549FC.o: cc src/w_800549FC.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80054A7C.o: cc src/w_80054A7C.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80054B08.o: cc src/w_80054B08.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80054C58.o: cc src/w_80054C58.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80054CD4.o: cc src/w_80054CD4.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80054D64.o: cc src/w_80054D64.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80054E00.o: cc src/w_80054E00.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80054F9C_jtbl_owned.o: cc src/w_80054F9C_jtbl_owned.c | tools/cc.sh tools/ccproc.py  src/w_80054F9C.c include/common.h include/slus/jtbl_80054F9C.h config/slus_modules.json tools/slus_rodata_trim.py
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
   data_piece_step =  && python3 tools/slus_rodata_trim.py --manifest config/slus_modules.json --module jtbl_80054F9C --object build/src/w_80054F9C_jtbl_owned.o
 
 build build/src/w_8005500C.o: cc src/w_8005500C.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_800550E8.o: cc src/w_800550E8.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_800552C8.o: cc src/w_800552C8.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_8005537C.o: cc src/w_8005537C.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_800553D4.o: cc src/w_800553D4.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_8005552C.o: cc src/w_8005552C.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_8005560C.o: cc src/w_8005560C.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_800557C8.o: cc src/w_800557C8.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80055864.o: cc src/w_80055864.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_800558FC.o: cc src/w_800558FC.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_800559B4.o: cc src/w_800559B4.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80055ADC.o: cc src/w_80055ADC.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80055B44.o: cc src/w_80055B44.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80055BD8.o: cc src/w_80055BD8.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80055C50.o: cc src/w_80055C50.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80055CF4.o: cc src/w_80055CF4.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80055D84.o: cc src/w_80055D84.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80055E84.o: cc src/w_80055E84.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80056098.o: cc src/w_80056098.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_800561D8.o: cc src/w_800561D8.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_800563B0.o: cc src/w_800563B0.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80056408.o: cc src/w_80056408.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_800564A8.o: cc src/w_800564A8.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80056558.o: cc src/w_80056558.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_800565D8.o: cc src/w_800565D8.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80056654.o: cc src/w_80056654.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80056800.o: cc src/w_80056800.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_800568B4.o: cc src/w_800568B4.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80056948.o: cc src/w_80056948.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80056A08.o: cc src/w_80056A08.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80056C30.o: cc src/w_80056C30.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80056D44.o: cc src/w_80056D44.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80056DB4.o: cc src/w_80056DB4.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80056E10.o: cc src/w_80056E10.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80057948.o: cc src/w_80057948.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80057A50.o: cc src/w_80057A50.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80057A94_jtbl_owned.o: cc src/w_80057A94_jtbl_owned.c | tools/cc.sh tools/ccproc.py  src/w_80057A94.c include/common.h include/slus/jtbl_80057A94.h config/slus_modules.json tools/slus_rodata_trim.py
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
   data_piece_step =  && python3 tools/slus_rodata_trim.py --manifest config/slus_modules.json --module jtbl_80057A94 --object build/src/w_80057A94_jtbl_owned.o
 
 build build/src/w_80057D20_jtbl_owned.o: cc src/w_80057D20_jtbl_owned.c | tools/cc.sh tools/ccproc.py  src/w_80057D20.c include/common.h include/slus/jtbl_80057D20.h config/slus_modules.json tools/slus_rodata_trim.py
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
   data_piece_step =  && python3 tools/slus_rodata_trim.py --manifest config/slus_modules.json --module jtbl_80057D20 --object build/src/w_80057D20_jtbl_owned.o
 
 build build/src/w_80058494.o: cc src/w_80058494.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80058510.o: cc src/w_80058510.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_800585A0.o: cc src/w_800585A0.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_8005863C.o: cc src/w_8005863C.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_800586B0.o: cc src/w_800586B0.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80058700.o: cc src/w_80058700.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_800587B4.o: cc src/w_800587B4.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80058800.o: cc src/w_80058800.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80058850.o: cc src/w_80058850.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_800588C8.o: cc src/w_800588C8.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80058940.o: cc src/w_80058940.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_800589B8.o: cc src/w_800589B8.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80058A04.o: cc src/w_80058A04.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80058ABC.o: cc src/w_80058ABC.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80058B2C.o: cc src/w_80058B2C.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80058B70.o: cc src/w_80058B70.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80058E6C.o: cc src/w_80058E6C.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_800590E0.o: cc src/w_800590E0.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_8005914C.o: cc src/w_8005914C.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_8005947C.o: cc src/w_8005947C.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_800595C0_jtbl_owned.o: cc src/w_800595C0_jtbl_owned.c | tools/cc.sh tools/ccproc.py  src/w_800595C0.c include/common.h config/slus_modules.json tools/slus_rodata_trim.py
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
   data_piece_step =  && python3 tools/slus_rodata_trim.py --manifest config/slus_modules.json --module jtbl_800595C0 --object build/src/w_800595C0_jtbl_owned.o
 
 build build/src/w_800597A8.o: cc src/w_800597A8.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80059814.o: cc src/w_80059814.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_800599B0.o: cc src/w_800599B0.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80059BC4.o: cc src/w_80059BC4.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80059D1C.o: cc src/w_80059D1C.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80059D60.o: cc src/w_80059D60.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80059DAC.o: cc src/w_80059DAC.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80059E94.o: cc src/w_80059E94.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_80059F8C.o: cc src/w_80059F8C.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_8005A1D0.o: cc src/w_8005A1D0.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_8005A26C.o: cc src/w_8005A26C.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_8005A2FC.o: cc src/w_8005A2FC.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_8005A33C.o: cc src/w_8005A33C.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_8005A3F0.o: cc src/w_8005A3F0.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_8005A428.o: cc src/w_8005A428.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_8005A4E8.o: cc src/w_8005A4E8.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_8005A56C.o: cc src/w_8005A56C.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_8005A5C8.o: cc src/w_8005A5C8.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_8005A608.o: cc src/w_8005A608.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_8005A778.o: cc src/w_8005A778.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_8005A90C.o: cc src/w_8005A90C.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_8005AAA8.o: cc src/w_8005AAA8.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_8005AB50.o: cc src/w_8005AB50.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_8005AC30.o: cc src/w_8005AC30.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_8005AC68.o: cc src/w_8005AC68.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_8005ACDC.o: cc src/w_8005ACDC.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_8005AE08.o: cc src/w_8005AE08.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_8005AE90.o: cc src/w_8005AE90.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_8005AF74.o: cc src/w_8005AF74.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_8005AFF4.o: cc src/w_8005AFF4.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_8005B070.o: cc src/w_8005B070.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_8005B16C.o: cc src/w_8005B16C.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_8005B27C.o: cc src/w_8005B27C.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_8005B2C8.o: cc src/w_8005B2C8.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_8005B378.o: cc src/w_8005B378.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_8005B418.o: cc src/w_8005B418.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_8005B470.o: cc src/w_8005B470.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_8005B4D0.o: cc src/w_8005B4D0.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_8005BAB0.o: cc src/w_8005BAB0.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_8005BBFC.o: cc src/w_8005BBFC.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_8005C130.o: cc src/w_8005C130.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_8005C2C0.o: cc src/w_8005C2C0.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_8005C4D0.o: cc src/w_8005C4D0.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_8005C5D0.o: cc src/w_8005C5D0.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_8005C668.o: cc src/w_8005C668.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_8005C6B4.o: cc src/w_8005C6B4.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_8005C710.o: cc src/w_8005C710.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_8005C784.o: cc src/w_8005C784.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2-cdk
-  ccflags = 
-  asflags = 
+  ccflags = -G0
+  asflags = -G0
 
 build build/src/w_8005D7BC.o: cc src/w_8005D7BC.c | tools/cc.sh tools/ccproc.py 
   ccver = 2.7.2

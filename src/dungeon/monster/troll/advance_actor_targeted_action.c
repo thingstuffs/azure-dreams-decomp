@@ -122,7 +122,7 @@ void advance_actor_targeted_action(ActorRecord *action, ObjectPosition *transfor
                 return;
             }
             action->action_timer = 0x16;
-            action->unk_AC.halves.high = 0xE;
+            action->tail.scratch.troll.flash_radius = 0xE;
             action->action_phase++;
             return;
         }
@@ -155,7 +155,7 @@ void advance_actor_targeted_action(ActorRecord *action, ObjectPosition *transfor
 
     case 2:
         step = 0;
-        flash_ticks = &action->unk_AC.halves.high;
+        flash_ticks = &action->tail.scratch.troll.flash_radius;
         if (!(action->action_timer & 1) && *flash_ticks != 0) {
             (*flash_ticks)--;
         }

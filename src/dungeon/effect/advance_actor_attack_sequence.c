@@ -114,7 +114,7 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
         break;
     case 5:
         if (animation->flags & 0xE000) {
-            if ((u8)(player->actor.unk_A8) != 0) {
+            if (player->actor.tail.player.attack_spell_id != 0) {
                 attack_spell_used_flag[0] = 1;
                 player->actor.action_phase = (u8) (player->actor.action_phase + 1);
                 return;
@@ -170,7 +170,7 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
             set_sprite_animation_frame(animation, *(mix_animations + (((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
                 >> 9) & 7)), 0, 1);
             player->action_frames = player_attack_start_frames;
-            apply_spell_element_bonus((u8)(player->actor.unk_A8), actor->target, actor);
+            apply_spell_element_bonus(player->actor.tail.player.attack_spell_id, actor->target, actor);
             return;
         }
         break;
@@ -186,8 +186,8 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
 
                 attack_target = (ActorRecord *)resolve_attack_damage_and_effects(actor, animation, actor->facing, 1);
                 if (attack_target != 0) {
-                    update_attached_effect_state((u8)(player->actor.unk_A8), (s32)(unsigned long)attack_target, actor);
-                    (*(u8 *)&player->actor.unk_A8) = 0U;
+                    update_attached_effect_state(player->actor.tail.player.attack_spell_id, (s32)(unsigned long)attack_target, actor);
+                    player->actor.tail.player.attack_spell_id = 0U;
                 } else {
                     attack_target = actor->target;
                     if (attack_target != 0) {
@@ -219,8 +219,8 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
-            if ((u8)(player->actor.unk_A8) != 0) {
-                (*(u8 *)&player->actor.unk_A8) = 0U;
+            if (player->actor.tail.player.attack_spell_id != 0) {
+                player->actor.tail.player.attack_spell_id = 0U;
             }
             if (player->actor.action_timer <= 0) {
                 animation->frameTable = player_attack_followup_frames;

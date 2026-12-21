@@ -3,17 +3,14 @@
 #include "town/scene/dialogue.h"
 #include "shared/town_root.h"
 
-typedef s32 (*TownCallback)(s32);
-
-
 /* Selects a message based on the current message, callback result, and town state. */
 u8 *select_text_by_current_message(void)
 {
     u8 *message;
 
-    message = (*(u8 *(**)(s32))((u8 *)town_scene_root->services + 0x2FC))(0);
+    message = town_scene_root->services->callback_2FC(0);
     if (message != 0 && message[0] == 2 && message[1] == 0x13) {
-        if ((*(TownCallback *)((u8 *)town_scene_root->services + 0x300))(0) == -1) {
+        if (town_scene_root->services->callback_300(0) == -1) {
             if (town_scene_root->entry_index != 0x29) {
                 return D_80016300;
             }

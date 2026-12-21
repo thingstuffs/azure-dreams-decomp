@@ -104,7 +104,7 @@ void queue_framebuffer_strip_quads(void) {
     packet += 0xC;
     quad = packet;
     cmd_value = 0x2A000000;
-    *(u32 *)&quad->red = cmd_value;
+    *(u32 *)&quad->red = cmd_value; /* BYTES: Channel stores change the quad setup (B20-170a, B20-170b). */
     cmd_value = 1;
     quad->x2 = cmd_value;
     quad->x0 = cmd_value;
@@ -129,7 +129,7 @@ void queue_framebuffer_strip_quads(void) {
     packet += sizeof(POLY_F4);
     quad_4 = packet;
     cmd_value_2 = 0x2A000000;
-    *(u32 *)&quad_4->red = cmd_value_2;
+    *(u32 *)&quad_4->red = cmd_value_2; /* BYTES: Channel stores change the quad setup (B20-171a). */
     cmd_value_2 = 1;
     quad_4->x2 = cmd_value_2;
     quad_4->x0 = cmd_value_2;

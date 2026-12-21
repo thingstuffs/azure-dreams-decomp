@@ -54,4 +54,12 @@ char *select_message_text_by_pad14(struct TownObjectSet *unused_set, s32 unused_
 struct MapRuntimeState;
 void advance_dispatch_state_on_request(struct MapRuntimeState *unused_transition, void *unused_map_data);
 
+/* The scene choice table calls the predicate before the selected entry action. */
+s32 check_open_end_script_flag(struct TownObjectSet *unused_0, s32 unused_1);
+s32 run_event_14(struct TownObjectSet *unused_0, s32 unused_1);
+void *invoke_event_state_callback(struct TownObjectSet *unused_0, s32 unused_1, s32 unused_2);
+s32 select_indexed_event_value(struct TownObjectSet *unused_0, s32 unused_1, s32 selector);
+
+void clear_sbs10_pad22_and_pad30(struct MapRuntimeState *unused_0, void *unused_1);
+
 #endif

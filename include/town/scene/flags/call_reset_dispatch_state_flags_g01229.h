@@ -13,8 +13,6 @@
 
 typedef s32 Callback(s32);
 
-typedef s32 (*TownPairCallback)(s32, s32);
-
 typedef void *(*EventOpcodeHandler)(void);
 
 

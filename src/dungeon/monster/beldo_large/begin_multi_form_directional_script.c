@@ -13,7 +13,7 @@
 
 
 /* Set up the active object's handler and direction, then update its two linked entries. */
-void begin_multi_form_directional_script(void)
+void begin_multi_form_directional_script(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
 {
     u8 **direction_table;
     u16 unused_result;

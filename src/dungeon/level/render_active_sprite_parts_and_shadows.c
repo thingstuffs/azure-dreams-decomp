@@ -88,7 +88,6 @@ s32 render_active_sprite_parts_and_shadows(void *unused_0, ObjectPosition *unuse
     u16 corner_y_or_height;
     u16 pitch_bits;
     s32 bottom_right_uv;
-
     u16 ground_height;
     u16 projected_y;
     s32 ground_height_shifted;
@@ -131,7 +130,6 @@ s32 render_active_sprite_parts_and_shadows(void *unused_0, ObjectPosition *unuse
     matrix_base = (&sprite_projection_matrix);
     do {
     entry_table = floor_objects;
-
     entry_flags = entry_index + entry_table;
     if ((((!(entry_flags->flags & 0x80)) || (dungeon_floor_flags & FLOOR_TRAPS_VISIBLE))
          && (entry_flags->kind != 0)) && (entry_flags->subtype != 0)) {
@@ -234,15 +232,15 @@ s32 render_active_sprite_parts_and_shadows(void *unused_0, ObjectPosition *unuse
                             scr->uv_v_start <<= 8;
                             scr->uv_v_extent <<= 8;
                             quad->clut = part_header->clut;
-                            *(s16 *)&quad->u0 = (s16) ((scr->uv_v_start)
-                                + (scr->uv_u_start));
-                            *(s16 *)&quad->u1 = (s16) ((scr->uv_v_start)
-                                + (scr->uv_u_extent));
+                            /* BYTES: Separate U and V stores change the texture setup (B20-113a, B20-113b). */
+                            *(s16 *)&quad->u0 = (s16) ((scr->uv_v_start) + (scr->uv_u_start));
+                            /* BYTES: Separate U and V stores change the texture setup (B20-114a). */
+                            *(s16 *)&quad->u1 = (s16) ((scr->uv_v_start) + (scr->uv_u_extent));
                             quad->tpage = part_header->tpage;
-                            *(s16 *)&quad->u2 = (s16) ((scr->uv_v_extent)
-                                + (scr->uv_u_start));
-                            *(s16 *)&quad->u3 = (s16) ((scr->uv_v_extent)
-                                + (scr->uv_u_extent));
+                            /* BYTES: Separate U and V stores change the texture setup (B20-115a). */
+                            *(s16 *)&quad->u2 = (s16) ((scr->uv_v_extent) + (scr->uv_u_start));
+                            /* BYTES: Separate U and V stores change the texture setup (B20-116a). */
+                            *(s16 *)&quad->u3 = (s16) ((scr->uv_v_extent) + (scr->uv_u_extent));
 
                             *(s32 *)&quad->r0 = render_params->color.word;
                             SetPolyFT4(quad);
@@ -363,15 +361,16 @@ s32 render_active_sprite_parts_and_shadows(void *unused_0, ObjectPosition *unuse
                     }
                     scr->uv_v_start <<= 8;
                     scr->uv_v_extent <<= 8;
-                    *(s16 *)&quad->u0 = (s16) ((scr->uv_v_start)
-                        + (scr->uv_u_start));
+                    /* BYTES: Separate U and V stores change the texture setup (B20-118a). */
+                    *(s16 *)&quad->u0 = (s16) ((scr->uv_v_start) + (scr->uv_u_start));
                     quad->clut = part_header->clut;
-                    *(s16 *)&quad->u1 = (s16) ((scr->uv_v_start)
-                        + (scr->uv_u_extent));
+                    /* BYTES: Separate U and V stores change the texture setup (B20-119a). */
+                    *(s16 *)&quad->u1 = (s16) ((scr->uv_v_start) + (scr->uv_u_extent));
                     quad->tpage = part_header->tpage;
-                    *(s16 *)&quad->u2 = (s16) ((scr->uv_v_extent)
-                        + (scr->uv_u_start));
+                    /* BYTES: Separate U and V stores change the texture setup (B20-120a, B20-120b). */
+                    *(s16 *)&quad->u2 = (s16) ((scr->uv_v_extent) + (scr->uv_u_start));
                     bottom_right_uv = ((u16)scr->uv_v_extent) + ((u16)scr->uv_u_extent);
+                    /* BYTES: Separate U and V stores change the texture setup (B20-121a). */
                     *(s16 *)&quad->u3 = (s16) bottom_right_uv;
                     if (quad->x0 > quad->x3) {
                         quad->u1 = (u8) ((quad->u1) - 1);
@@ -451,26 +450,24 @@ s32 render_active_sprite_parts_and_shadows(void *unused_0, ObjectPosition *unuse
                         quad->y3 =
                             (u16) (((s32) (scr->projected_vertices[3].y)) + ((s32) (scr->screen_origin.y)));
                         setlen(quad, 9);
+                        /* BYTES: Writing the palette separately changes the UV transfer (B20-123a, B20-123b). */
                         *(s32 *)&quad->u0 =
-                            (((s32) (scr->uv_v_start)) + ((s32) (scr->uv_u_start)))
-                        + 0x7FC00000;
+                            (((s32) (scr->uv_v_start)) + ((s32) (scr->uv_u_start))) + 0x7FC00000;
                         shadow_yaw = (s32) (scr->uv_v_start);
                         shadow_yaw += ((s32) (scr->uv_u_extent));
-                        *(s32 *)&quad->u1 =
-                            shadow_yaw + ((((s16)(part_header->tpage))) << 0x10);
-                        *(s16 *)&quad->u2 =
-                            (s16) ((scr->uv_v_extent) + (scr->uv_u_start));
-                        *(s16 *)&quad->u3 =
-                            (s16) ((scr->uv_v_extent) + (scr->uv_u_extent));
-                        if (quad->x0
-                            > quad->x3) {
+                        /* BYTES: Writing the texture page separately changes the UV transfer (B20-124a, B20-124b). */
+                        *(s32 *)&quad->u1 = shadow_yaw + ((((s16)(part_header->tpage))) << 0x10);
+                        /* BYTES: Separate U and V stores change the texture setup (B20-125a). */
+                        *(s16 *)&quad->u2 = (s16) ((scr->uv_v_extent) + (scr->uv_u_start));
+                        /* BYTES: Separate U and V stores change the texture setup (B20-126a). */
+                        *(s16 *)&quad->u3 = (s16) ((scr->uv_v_extent) + (scr->uv_u_extent));
+                        if (quad->x0 > quad->x3) {
                             quad->u1 =
                                 (u8) ((quad->u1) - 1);
                             quad->u3 =
                                 (u8) ((quad->u3) - 1);
                         }
-                        if (quad->y0
-                            > quad->y3) {
+                        if (quad->y0 > quad->y3) {
                             quad->v2 =
                                 (u8) ((quad->v2) - 1);
                             quad->v3 =

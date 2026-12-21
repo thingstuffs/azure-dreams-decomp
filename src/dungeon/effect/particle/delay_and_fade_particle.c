@@ -65,7 +65,7 @@ void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *mot
     SpriteFrameState *target_sprite;
     ObjectNodeHeader *spawn_cb;
     SpriteSourceEntry *particle_anim;
-    u8 *step_y_table;
+    s16 *step_y_table;
     s32 pix_x;
     s32 origin_y;
     u8 origin_x;
@@ -77,7 +77,7 @@ void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *mot
     base_y = facing_shift & 0xE;
     /* The facing mask gives a byte offset into the two halfword tables. */
     step_x = dir_step_x[base_y >> 1];
-    step_y_table = (u8 *)dir_step_y;
+    step_y_table = dir_step_y;
     base_y = (s32)step_y_table + base_y;
     timer = owner->ticks_left - 1;
     base_y = *(s16 *)base_y;

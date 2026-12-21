@@ -115,9 +115,9 @@ void queue_radial_line_burst(FivePointOrbitBody *effect_data, ObjectPosition *or
     GpuContext *initial_context;
     LINE_G2 *line_packet;
     SVECTOR *start_vertex;
-    void *start_screen;
+    s32 *start_screen;
     SVECTOR *end_vertex;
-    void *end_screen;
+    s32 *end_screen;
     DR_MODE *draw_mode_packet;
     s32 radial_x;
     s32 radial_y;
@@ -167,9 +167,9 @@ void queue_radial_line_burst(FivePointOrbitBody *effect_data, ObjectPosition *or
         projection->vertices[1].vy = origin_coord;
         projection->vertices[0].vy = origin_coord;
         start_vertex = &projection->vertices[0];
-        start_screen = &projection->screen[0];
+        start_screen = &projection->screen[0].word;
         end_vertex = &projection->vertices[1];
-        end_screen = &projection->screen[1];
+        end_screen = &projection->screen[1].word;
         radial_y = ((rcos(angle + effect_data->angle)
             >> 4) * effect_data->scale) << 8;
         start_step_offset = radial_y / scale;
@@ -192,10 +192,10 @@ void queue_radial_line_burst(FivePointOrbitBody *effect_data, ObjectPosition *or
         projection->start_depth = RotTransPers(start_vertex, start_screen, render_ptr, origin_ptr);
         projection->end_depth = RotTransPers(end_vertex, end_screen, render_ptr,
             origin_ptr);
-        line_packet->x0 = projection->screen[0].x;
-        line_packet->y0 = projection->screen[0].y;
-        line_packet->x1 = projection->screen[1].x;
-        line_packet->y1 = projection->screen[1].y;
+        line_packet->x0 = projection->screen[0].parts.x;
+        line_packet->y0 = projection->screen[0].parts.y;
+        line_packet->x1 = projection->screen[1].parts.x;
+        line_packet->y1 = projection->screen[1].parts.y;
         avg_depth = ((projection->start_depth) + (projection->end_depth)) / 2;
         projection->ot_index = avg_depth;
         if (((u32) avg_depth) < 0x1E0U) {
@@ -308,22 +308,23 @@ void build_and_enqueue_five_translucent_quads_between_interpolated_points(FivePo
         scratch->ot_index = RotAverage4(
             &scratch->vertices[0], &scratch->vertices[1],
             &scratch->vertices[2], &scratch->vertices[3],
-            (s32 *)&scratch->screen[0], (s32 *)&scratch->screen[1],
-            (s32 *)&scratch->screen[2], (s32 *)&scratch->screen[3],
+            &scratch->screen[0].word, &scratch->screen[1].word,
+            &scratch->screen[2].word, &scratch->screen[3].word,
             &scratch->depth_cue, &scratch->gte_flag);
 
-        packet->x0 = scratch->screen[0].x;
-        packet->y0 = scratch->screen[0].y;
-        packet->x1 = scratch->screen[1].x;
-        packet->y1 = scratch->screen[1].y;
-        packet->x2 = scratch->screen[2].x;
-        packet->y2 = scratch->screen[2].y;
-        packet->x3 = scratch->screen[3].x;
-        packet->y3 = scratch->screen[3].y;
+        packet->x0 = scratch->screen[0].parts.x;
+        packet->y0 = scratch->screen[0].parts.y;
+        packet->x1 = scratch->screen[1].parts.x;
+        packet->y1 = scratch->screen[1].parts.y;
+        packet->x2 = scratch->screen[2].parts.x;
+        packet->y2 = scratch->screen[2].parts.y;
+        packet->x3 = scratch->screen[3].parts.x;
+        packet->y3 = scratch->screen[3].parts.y;
 
         depth = scratch->ot_index;
         if (depth < 0x1E0) {
             u32 packet_depth;
+            u32 mode_address;
             u32 addr_mask = 0x00FFFFFF;
             u32 length_mask = 0xFF000000;
 
@@ -342,10 +343,10 @@ void build_and_enqueue_five_translucent_quads_between_interpolated_points(FivePo
                 (scratch->ordering_table[scratch->ot_index] & addr_mask);
             packet_depth = scratch->ot_index;
 
-            mode_packet = (DR_MODE *)((u32)mode_packet & addr_mask);
+            mode_address = (u32)mode_packet & addr_mask;
             scratch->ordering_table[packet_depth] =
                 (scratch->ordering_table[packet_depth] & length_mask) |
-                (u32)mode_packet;
+                mode_address;
         }
 
         edge++;
@@ -408,10 +409,10 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect_in, ObjectPositio
     SVECTOR *v1;
     SVECTOR *v2;
     SVECTOR *v3;
-    SpriteScratchScreenPoint *sxy0;
-    SpriteScratchScreenPoint *sxy1;
-    SpriteScratchScreenPoint *sxy2;
-    SpriteScratchScreenPoint *sxy3;
+    s32 *sxy0;
+    s32 *sxy1;
+    s32 *sxy2;
+    s32 *sxy3;
     s32 *depth;
     s32 *flag;
     GpuContext *render_context = g_game_work.draw_buffer;
@@ -479,25 +480,25 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect_in, ObjectPositio
         v1 = &scratch->vertices[1];
         v2 = &scratch->vertices[2];
         v3 = &scratch->vertices[3];
-        sxy0 = &scratch->screen[0];
-        sxy1 = &scratch->screen[1];
-        sxy2 = &scratch->screen[2];
-        sxy3 = &scratch->screen[3];
+        sxy0 = &scratch->screen[0].word;
+        sxy1 = &scratch->screen[1].word;
+        sxy2 = &scratch->screen[2].word;
+        sxy3 = &scratch->screen[3].word;
         depth = &scratch->depth_cue;
         flag = &scratch->gte_flag;
         scratch->ot_index = RotAverage4(vertex_base, v1, v2, v3,
-                                   (s32 *)sxy0, (s32 *)sxy1, (s32 *)sxy2, (s32 *)sxy3,
+                                   sxy0, sxy1, sxy2, sxy3,
                                    depth, (scratch->vertices[2].vz = top_z,
                                     scratch->vertices[3].vz = top_z,
                                     flag));
-        quad->x0 = scratch->screen[0].x;
-        quad->y0 = scratch->screen[0].y;
-        quad->x1 = scratch->screen[1].x;
-        quad->y1 = scratch->screen[1].y;
-        quad->x2 = scratch->screen[2].x;
-        quad->y2 = scratch->screen[2].y;
-        quad->x3 = scratch->screen[3].x;
-        quad->y3 = scratch->screen[3].y;
+        quad->x0 = scratch->screen[0].parts.x;
+        quad->y0 = scratch->screen[0].parts.y;
+        quad->x1 = scratch->screen[1].parts.x;
+        quad->y1 = scratch->screen[1].parts.y;
+        quad->x2 = scratch->screen[2].parts.x;
+        quad->y2 = scratch->screen[2].parts.y;
+        quad->x3 = scratch->screen[3].parts.x;
+        quad->y3 = scratch->screen[3].parts.y;
         link = (u32 *)scratch->ot_index;
         if ((u32)link < 0x1E0U) {
             GpuContext *ctx;
@@ -566,19 +567,19 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect_in, ObjectPositio
         /* BYTES: The integer component is read directly as an unsigned halfword. A shift loads the full fixed-point word first. */
         y_step = ((u16 *)&scratch->step_y)[1];
         scratch->ot_index = RotAverage4(vertex_base, v1, v2, v3,
-                                   (s32 *)sxy0, (s32 *)sxy1, (s32 *)sxy2, (s32 *)sxy3,
+                                   sxy0, sxy1, sxy2, sxy3,
                                    depth, (next_end_y += y_step,
                                     scratch->vertices[3].vy = next_end_y,
                                     scratch->vertices[1].vy = next_end_y,
                                     flag));
-        quad->x0 = scratch->screen[0].x;
-        quad->y0 = scratch->screen[0].y;
-        quad->x1 = scratch->screen[1].x;
-        quad->y1 = scratch->screen[1].y;
-        quad->x2 = scratch->screen[2].x;
-        quad->y2 = scratch->screen[2].y;
-        quad->x3 = scratch->screen[3].x;
-        quad->y3 = scratch->screen[3].y;
+        quad->x0 = scratch->screen[0].parts.x;
+        quad->y0 = scratch->screen[0].parts.y;
+        quad->x1 = scratch->screen[1].parts.x;
+        quad->y1 = scratch->screen[1].parts.y;
+        quad->x2 = scratch->screen[2].parts.x;
+        quad->y2 = scratch->screen[2].parts.y;
+        quad->x3 = scratch->screen[3].parts.x;
+        quad->y3 = scratch->screen[3].parts.y;
         link = (u32 *)scratch->ot_index;
         if ((u32)link < 0x1E0U) {
             GpuContext *ctx;

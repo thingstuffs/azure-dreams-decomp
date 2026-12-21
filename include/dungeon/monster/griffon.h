@@ -168,7 +168,8 @@ void update_griffon_recoil(ActorRecord *action, ObjectPosition *motion, SpriteFr
 void D_8014CA50(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
 
 extern u8 griffon_slot_a_defeat_direction_frames[];
-extern u8 griffon_slot_b_action_callback;
+void griffon_slot_b_action_callback(ActorRecord *body, ObjectPosition *position,
+                                    struct SpriteFrameState *sprite, ActorRecord *actor);
 extern u8 griffon_slot_b_defeat_direction_frames[];
 extern u8 griffon_slot_d_defeat_direction_frames[];
 extern u8 griffon_slot_f_defeat_direction_frames[];

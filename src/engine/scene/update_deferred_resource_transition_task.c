@@ -47,6 +47,6 @@ void update_deferred_resource_transition_task(ScheduleDeferredResourceTransition
     global_flags = D_800814A0_load[0];
     global_flags |= 0x8000;
 
-    /* BYTES: separate address store preserves reload/store sequence on object_flag_block. */
+    /* BYTES: The named flags word changes the store sequence (B20-305a). */
     *(s32 *)0x800814A0 = global_flags;
 }

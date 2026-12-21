@@ -103,7 +103,7 @@ void *spawn_cyclone_actor(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
         table = part_b->source;
         value = (table[(index + count) * 2 + 3] >> 6) - 1;
         packet[1] = value;
-        actor->unk_B0.halves.low = value << 6;
+        actor->tail.scratch.cyclone.base_clut = value << 6;
         packet[2] = 256;
         packet[0] = 0;
         packet[3] = 1;

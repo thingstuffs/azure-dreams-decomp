@@ -292,7 +292,7 @@ void update_palette_particle_transition(PaletteTransitionSpellBody *state, Objec
             actor = primary_actor_record;
             state->countdown = 0x14;
             actor->unk_A4.halves.high -= 1; /* halfword counter at +0xA6 (high half of unk_A4) */
-            (*(u8 *)&actor->unk_A8) = state->spell.spell_id;
+            actor->tail.player.attack_spell_id = state->spell.spell_id;
             actor_facing = primary_actor_record->facing;
             state->spell.phase++;
             state->ticks = 0;

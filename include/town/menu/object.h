@@ -50,14 +50,14 @@ struct DoorTransitionEffect;
 ObjectNodeHeader *create_shaded_primitive_object(struct DoorTransitionEffect *parent, s32 index, struct ObjectPosition *unused_origin);
 
 /* create_positioned_sprite_object_g01142.c */
-ObjectNodeHeader *create_emote_sprite_object(IntVector3 *position, EmoteObjectCallback on_ground, SpriteSourceEntry *graphic_id);
+ObjectNodeHeader *create_emote_sprite_object(ObjectPosition *position, EmoteObjectCallback on_ground, SpriteSourceEntry *graphic_id);
 void load_emote_launch_velocity(struct TownObjectRecord *object, ObjectPosition *output, struct SpriteFrameState *unused);
 void invoke_emote_object_callback(struct TownObjectRecord *object, ObjectPosition *motion, struct SpriteFrameState *sprite);
 void advance_emote_motion(struct TownObjectRecord *object, ObjectPosition *motion, struct SpriteFrameState *unused);
 void advance_position_and_handle_ground_contact(struct TownObjectRecord *object, ObjectPosition *motion, struct SpriteFrameState *sprite);
 
 /* create_preset_sprite_object.c */
-ObjectNodeHeader *create_preset_sprite_object(IntVector3 *position);
+ObjectNodeHeader *create_preset_sprite_object(ObjectPosition *position);
 
 /* create_timed_effect_object.c */
 void create_timed_effect_object(struct TownObjectRecord *owner, ObjectPosition *position, struct SpriteFrameState *source);

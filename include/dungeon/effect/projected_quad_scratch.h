@@ -5,6 +5,17 @@
 #include "sdk/libgte_matrix.h"
 #include "engine/graphics/sprite_scratch.h"
 
+/* UNION: render_map_cell_mesh writes a vertex word to vtx and reads
+ * its X and Y halves. project_and_queue_textured_quad reads both halves of the
+ * xy1 and xy2 words written by RotAverage4 in its packet. The scratch
+ * screen points pass through the same projection and copy. The rotating
+ * quad creators copy XY words to their children, the update callbacks
+ * rotate the same X and Y halves and the drawers copy the words out. */
+typedef union ScratchPair {
+    s32 word;
+    struct { u16 x; u16 y; } parts;
+} ScratchPair;
+
 /* Scratchpad slots of the effect renderers that project two to four world vertices with RotTransPers,
  * RotAverage3 or RotAverage4: the SVECTOR vertices at +0x64 give the screen XY words at +0xD8 (copied into the packet),
  * the depth cue and flag words at +0x84/+0x88 and the ordering-table index kept at +0xB4; the line renderers keep the
@@ -19,7 +30,7 @@ typedef struct ProjectedQuadScratch {
     /* 0x08C */ u8 pad_08C[0x28];
     /* 0x0B4 */ u32 ot_index;
     /* 0x0B8 */ u8 pad_0B8[0x20];
-    /* 0x0D8 */ SpriteScratchScreenPoint screen[4];
+    /* 0x0D8 */ ScratchPair screen[4];
     /* 0x0E8 */ u8 pad_0E8[0xC];
     /* 0x0F4 */ s32 start_depth; /* RotTransPers return for the first endpoint of the line renderers */
     /* 0x0F8 */ s32 end_depth;

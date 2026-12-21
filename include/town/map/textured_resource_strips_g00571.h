@@ -17,11 +17,6 @@
 
 /* town in emit_bidirectional_angular_segments */
 
-/* arg2_temp in emit_bidirectional_angular_segments */
-typedef struct S_800A3B80_2 {
-    u8 pad_00[0x1];
-    u8 unk_01;
-} S_800A3B80_2;
 
 /* global_base in emit_bidirectional_angular_segments */
 

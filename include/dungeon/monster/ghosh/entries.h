@@ -1,5 +1,6 @@
 #ifndef DUNGEON_MONSTER_GHOSH_ENTRIES_H
 #define DUNGEON_MONSTER_GHOSH_ENTRIES_H
+#include "shared/sprite_part_command.h"
 
 #include "common.h"
 
@@ -21,7 +22,7 @@ void func_8017092C(struct ActorRecord *, struct ObjectPosition *, struct SpriteF
 
 void func_8016E264(void);
 void D_80170D60(void *, struct ObjectPosition *, struct SpriteFrameState *);
-extern u8 ghosh_conditional_item_sprite_source[];
+extern SpritePartCommand ghosh_conditional_item_sprite_source[];
 
 extern struct CameraRotationTarget ghosh_camera_rotation_target;
 extern u8 ghosh_frame_set[];

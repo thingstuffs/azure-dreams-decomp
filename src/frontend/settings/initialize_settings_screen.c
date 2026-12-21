@@ -92,7 +92,9 @@ void initialize_settings_screen(void) {
         settings->shade = (s16) ((u8) GAME_STATE->options.draw_mode >> 5);
         index = 2;
         (*(s16 *)((u8 *)settings + 0xE)) = (u8)GAME_STATE->options.option_color;
-        (*(s16 *)((u8 *)settings + 0x10)) = ((const u8 *)&GAME_STATE->options.option_color)[1];
+        (*(s16 *)((u8 *)settings + 0x10)) = /* BYTES: Shifting the options color changes the green channel load (B20-188a). */
+            ((const u8 *)&GAME_STATE->options.option_color)[1];
+        /* BYTES: Shifting the options color changes the blue channel load (B20-189a). */
         settings->color_channels[2] = ((const u8 *)&GAME_STATE->options.option_color)[2];
         do {
             if (settings->color_channels[index] >= 0xFF) {

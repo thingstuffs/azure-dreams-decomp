@@ -2,13 +2,10 @@
 #define TOWN_SHOP_HOME_RANK_H
 
 #include "common.h"
+#include "shared/town_lookup_data.h"
 
 s32 get_player_homerank(void);
 
-typedef struct {
-    u8 bytes[4];
-} FourBytes;
-
-extern FourBytes player_home_rank_building_ids;
+extern TownLookupList player_home_rank_building_ids;
 
 #endif

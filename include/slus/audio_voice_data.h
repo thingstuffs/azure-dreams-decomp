@@ -5,7 +5,7 @@
 #include "shared/spu_voice.h"
 
 /* Resident SLUS voice counts, masks, and current SPU request. */
-extern s32 audio_voice_count[4];
+extern s32 audio_voice_count;
 extern s32 audio_voice_masks[24];
 extern SpuVoiceAttr_ audio_voice_request;
 

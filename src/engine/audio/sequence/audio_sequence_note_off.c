@@ -21,7 +21,7 @@ void audio_sequence_note_off(s32 first_key, s32 second_key, s32 unused_velocity)
 
     record_index = 0;
     combined_mask = 0;
-    if (audio_voice_count[0] > 0) {
+    if (audio_voice_count > 0) {
         first_byte = first_key & 0xFF;
         second_byte = second_key & 0xFF;
         mask_entry = audio_voice_masks;
@@ -40,7 +40,7 @@ void audio_sequence_note_off(s32 first_key, s32 second_key, s32 unused_velocity)
                 }
             }
             mask_entry++;
-        } while (++record_index < audio_voice_count[0]);
+        } while (++record_index < audio_voice_count);
     }
     if (combined_mask != 0) {
         /* BYTES: local/global alloc priority: the loop note adds loop-weighted refs (REG_N_REFS) to a value; unwrap swaps callee-saved registers. */

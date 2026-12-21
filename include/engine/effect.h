@@ -200,7 +200,7 @@ void update_staged_motion_effect(CdCueEffectBody *obj, ObjectPosition *position,
 #include "shared/menu_display.h"
 void init_gauge_object(struct MenuSelectionBody *object, s32 selection);
 void set_gauge_context(struct MenuSelectionBody *object, s32 selection);
-void init_gauge_blocks(struct MenuSelectionBody *owner, struct CardDisplayNode *object, MenuDisplayBlock *primary_data, DisplayPositionWords *vector);
+void init_gauge_blocks(struct MenuSelectionBody *owner, struct CardDisplayNode *object, MenuDisplayBlock *primary_data, StorageVector *vector);
 
 s32 calc_gauge_fill(ActorRecord *state);
 

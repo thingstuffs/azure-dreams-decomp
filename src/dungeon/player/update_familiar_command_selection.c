@@ -52,7 +52,7 @@ void update_familiar_command_selection(PlayerRecord *state, ObjectPosition *posi
     void *selection_ready;
     s32 candidate_flags;
     s32 phase;
-    void **candidate_slot;
+    ActorRecord **candidate_slot;
     ActorRecord *candidate;
     ActorRecord *preview;
     ActorRecord *selection_data;
@@ -84,7 +84,7 @@ void update_familiar_command_selection(PlayerRecord *state, ObjectPosition *posi
         selection_code = (s16) selection_result;
         if (selection_code != 0xFFF) {
             state->selected_familiar->facing = selection_result;
-            append_packed_action_record(actor, 0x70, state->selected_familiar == state->actor.unk_B0.address,
+            append_packed_action_record(actor, 0x70, state->selected_familiar == state->actor.tail.player.familiars[1],
                 (selection_result << 0x10 >> 0x19) & 7);
         }
         if (state->familiar_command_from_menu == 0) {
@@ -93,7 +93,7 @@ void update_familiar_command_selection(PlayerRecord *state, ObjectPosition *posi
                 if ((reject_forbidden_familiar_recall(0) == 0) && !(actor->flags1C & 0x100000)) {
                     s32 tail_flags;
 
-                    actor->unk_8A = state->selected_familiar != state->actor.unk_AC.address;
+                    actor->unk_8A = state->selected_familiar != state->actor.tail.player.familiars[0];
                     selected_item_record_alias.item = 0;
                     if ((check_familiar_deployment_placement(state, position, sprite, &action_id, &action_arg,
                             selected_item_record_alias.item) << 0x10) != 0) {
@@ -114,7 +114,7 @@ void update_familiar_command_selection(PlayerRecord *state, ObjectPosition *posi
                     if ((dungeon_state->pressed_buttons) & 0x10) {
                         select_nearby_target_and_initialize_slot(NODE_HEADER(selection_data), NODE_HEADER(selection_data)->position, 8,
                             *camera_depth_target);
-                        slot_index = state->selected_familiar != state->actor.unk_AC.address;
+                        slot_index = state->selected_familiar != state->actor.tail.player.familiars[0];
                         actor->unk_8A = slot_index;
                         menu_action_argument = (s32) slot_index;
                         begin_player_menu_action(&state->actor, position, sprite, &familiar_menu_action_data);
@@ -125,7 +125,7 @@ void update_familiar_command_selection(PlayerRecord *state, ObjectPosition *posi
                         return;
                     }
                     if ((dungeon_state->pressed_buttons) & 0x20) {
-                        slot_index = state->selected_familiar != state->actor.unk_AC.address;
+                        slot_index = state->selected_familiar != state->actor.tail.player.familiars[0];
                         actor->unk_8A = slot_index;
                         menu_action_argument = (s32) slot_index;
                         begin_player_menu_action(&state->actor, position, sprite, &D_80023C58);
@@ -138,7 +138,7 @@ void update_familiar_command_selection(PlayerRecord *state, ObjectPosition *posi
                     if ((dungeon_state->pressed_buttons) & 0x40) {
                         select_nearby_target_and_initialize_slot(NODE_HEADER(selection_data), NODE_HEADER(selection_data)->position, 8,
                             *camera_depth_target);
-                        slot_index = state->selected_familiar != state->actor.unk_AC.address;
+                        slot_index = state->selected_familiar != state->actor.tail.player.familiars[0];
                         actor->unk_8A = slot_index;
                         menu_action_argument = (s32) slot_index;
                         begin_player_menu_action(&state->actor, position, sprite, D_8004F5F4);
@@ -150,13 +150,13 @@ void update_familiar_command_selection(PlayerRecord *state, ObjectPosition *posi
                     }
                 }
                 selection = state->selected_familiar;
-                if ((selection == state->actor.unk_AC.address)
+                if ((selection == state->actor.tail.player.familiars[0])
                     ? !(dungeon_state->buttons & 2)
-                    : ((selection != state->actor.unk_B0.address) || !(dungeon_state->buttons & 1))) {
+                    : ((selection != state->actor.tail.player.familiars[1]) || !(dungeon_state->buttons & 1))) {
                     if (dungeon_state->buttons & 3) {
-                        candidate_slot = &state->actor.unk_AC.address;
+                        candidate_slot = &state->actor.tail.player.familiars[0];
                         if (!(dungeon_state->buttons & 2)) {
-                            candidate_slot = &state->actor.unk_B0.address;
+                            candidate_slot = &state->actor.tail.player.familiars[1];
                         }
                         candidate = *candidate_slot;
                         if ((candidate != NULL) && (state->selected_familiar != candidate)) {

@@ -14,6 +14,8 @@ struct PanelRectangleCommands;
 void set_monster_status_panel_height(struct PanelRectangleCommands *panel, s32 height);
 
 struct DungeonItemEntry;
+s32 set_item_menu_state_three(struct DungeonItemEntry *item);
+s32 set_item_menu_record_state_five(struct DungeonItemEntry *item);
 s32 set_item_menu_flag_and_return_one(u8 *entry_ids, struct DungeonItemEntry *unused_entry);
 
 s32 test_indexed_flag(s32 flag_index);

@@ -33,6 +33,7 @@ struct SpriteFrameState;
 #include "dungeon/actor/animation.h"
 #include "dungeon/actor/motion.h"
 #include "dungeon/effect/sprite.h"
+#include "dungeon/effect/projected_quad_scratch.h"
 #include "dungeon/player/object.h"
 #include "dungeon/system.h"
 #include "dungeon/actor/status.h"
@@ -71,10 +72,7 @@ typedef struct R06_80174334_S_80174334_5 {
     u32 unk_10;
     /* UNION: project_and_queue_textured_quad reserves the packet at packetCursor. RotAverage4 fills xy1.word
      * and the bounds test reads both halves of that word. */
-    union {
-        s32 word;
-        struct { u16 x; u16 y; } parts;
-    } xy1;
+    ScratchPair xy1;
     /* UNION: project_and_queue_textured_quad writes the +0x18 UV pair on the packet reserved at packetCursor
      * and decrements U by byte for reversed edges. */
     union { u16 u16; u8 u8; } unk_18;   
@@ -82,10 +80,7 @@ typedef struct R06_80174334_S_80174334_5 {
     u32 unk_1C;
     /* UNION: project_and_queue_textured_quad reserves the packet at packetCursor. RotAverage4 fills xy2.word
      * and the bounds test reads both halves of that word. */
-    union {
-        s32 word;
-        struct { u16 x; u16 y; } parts;
-    } xy2;
+    ScratchPair xy2;
     /* UNION: project_and_queue_textured_quad writes the +0x24 UV pair on the packet reserved at packetCursor
      * and decrements V by byte for reversed edges. */
     union { struct { u16 v; } at00; struct { u8 pad[0x1]; u8 v; } at01; } unk_24;   

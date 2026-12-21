@@ -85,11 +85,9 @@ void update_return_magic_ascent(ReturnMagicAscentBody *obj, ObjectPosition *moti
             index_or_phase += 1;
         } while (index_or_phase < obj->streak_count);
     }
-
     if (obj->streak_count < 0x60) {
         obj->streak_count = (u16)obj->streak_count + 1;
     }
-
     area_state = *render_state_slot;
     area = area_state->packetCursor;
     area_state->packetCursor = area + 1;

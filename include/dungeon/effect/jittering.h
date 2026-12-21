@@ -7,7 +7,7 @@ struct ObjectNodeHeader;
 struct ObjectPosition;
 struct SpritePartCommand;
 
-struct ObjectNodeHeader *create_jittering_effect(void *source, s32 x, s32 y, s32 z,
+struct ObjectNodeHeader *create_jittering_effect(struct ObjectNodeHeader *previous, s32 x, s32 y, s32 z,
     struct ObjectPosition *position, struct SpritePartCommand *command, s16 frame,
     struct ObjectPosition *anchor, s32 phase);
 

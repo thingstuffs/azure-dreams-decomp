@@ -3,6 +3,6 @@
 #include "shared/town_root.h"
 #include "town/scene/service.h"
 
-void invoke_system_callback_11(void) {
-    town_scene_root->services->callback_238(0x11, 0x200);
+s32 invoke_system_callback_11(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
+    return town_scene_root->services->callback_238(0x11, 0x200);
 }

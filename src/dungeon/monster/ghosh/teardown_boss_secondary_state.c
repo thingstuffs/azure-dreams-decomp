@@ -33,7 +33,7 @@ void teardown_boss_secondary_state(void) {
 
     i = 0;
     do {
-        object = (&dungeon_actor_ring_anchor->unk_AC.address)[i];
+        object = dungeon_actor_ring_anchor->tail.player.familiars[i];
         if (object != 0) {
             insert_node_before_primary_actor(NODE_HEADER(object));
         }

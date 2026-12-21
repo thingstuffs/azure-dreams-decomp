@@ -8,12 +8,10 @@
 
 /* Passes a nonzero table entry to adjust_source_value_and_finalize when the global state is 1. */
 s32 reject_forbidden_familiar_recall(s32 entry_index) {
-    s32 *table_base;
     void *entry;
 
-    table_base = ((s32 *)&dungeon_actor_ring_anchor);
 
-    entry = *(void **)((s8 *)(((s32)(entry_index << 0x10) >> 0xE) + *table_base) + 0xAC);
+    entry = dungeon_actor_ring_anchor->tail.player.familiars[(s16)entry_index];
     if (entry != 0) {
         s32 active_state = 1;
 

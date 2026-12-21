@@ -83,7 +83,7 @@ typedef struct ActorSpriteView ActorSpriteView;
         behavior->route_room = -1;
         behavior->unk_8C.handler = &update_a_dungeon_actor_s_behavior_facing_animation_state;
         placement->flags = (u16) (placement->flags | 0xC);
-        behavior->unk_AA = (s16) ((u16) object_state->flags14 & 7);
+        behavior->tail.scratch.tyrant.element = (s16) ((u16) object_state->flags14 & 7);
         try_move_actor_to_valid_position(behavior, config, placement, object_state);
     }
     return object_state;

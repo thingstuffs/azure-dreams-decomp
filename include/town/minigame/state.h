@@ -109,4 +109,8 @@ void update_tile_row_position(struct SceneTileObject *object);
 void update_object_state_and_size(SceneTileObject *object);
 
 extern s16 slot_machine_symbol_payouts[16];
+/* Active node update receives the body, motion record and sprite. */
+void retire_scene_label_after_exit_flag(TakoLabelBody *object, struct ObjectPosition *unused_1,
+                                        struct SpriteFrameState *unused_2);
+
 #endif

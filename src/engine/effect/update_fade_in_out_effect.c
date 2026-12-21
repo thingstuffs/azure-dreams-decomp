@@ -70,6 +70,7 @@ void update_fade_in_out_effect(CdCueEffectBody *state, ObjectPosition *unused_ar
         NODE_HEADER(state)->flags |= 0x8000;
         flags = ((u32)object_flag_block.flags);
         flags |= 0x8000;
+        /* BYTES: Naming the shared flags changes the store sequence (B20-271a). */
         flags_page = (u8 *) 0x80080000;
         *((u32 *) (flags_page + 0x14A0)) = flags;
         break;
@@ -83,6 +84,7 @@ void update_fade_in_out_effect(CdCueEffectBody *state, ObjectPosition *unused_ar
         NODE_HEADER(state)->flags |= 0x8000;
         flags = ((u32)object_flag_block.flags);
         flags |= 0x8000;
+        /* BYTES: Naming the shared flags changes the store sequence (B20-272a). */
         flags_page = (u8 *) 0x80080000;
         *((u32 *) (flags_page + 0x14A0)) = flags;
         break;

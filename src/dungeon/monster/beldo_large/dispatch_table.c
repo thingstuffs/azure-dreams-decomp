@@ -31,7 +31,7 @@ void start_actor_directional_action(ActorRecord *state, ObjectPosition *unused, 
     u8 *direction_table;
 
     actor->movement_queue_state = actor->movement_queue_state & 0x7F;
-    table_kind = state->unk_AC.parts.mode;
+    table_kind = state->tail.scratch.beldo_large.action.parts.mode;
     state->action_id = 0x18;
     state->unk_8C.handler = 0;
     state->action_phase = 0;

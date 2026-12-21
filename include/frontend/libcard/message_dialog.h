@@ -24,7 +24,7 @@ typedef struct CardMessageDialogBody {
     u8 pad_F0[0x24];
     u8 text_buffers[5][0x180];
     MenuDisplayBlock frame_block;
-    DisplayPositionWords frame_vector;
+    StorageVector frame_vector;
     DisplayPositionWords vector;
     u8 display_data[0xC];
     struct S_800491F4 *chain;
@@ -35,5 +35,5 @@ typedef struct CardMessageDialogBody {
 void *card_boot_build_message_window_packets(ColorCommand *buffer, CardMessageDialogBody *layout);
 s32 card_boot_close_message_dialog(s32 flagLinkedRecord);
 void card_boot_initialize_dialog_draw_nodes(CardMessageDialogBody *entity, s32 node_count);
-extern void card_boot_initialize_message_render_templates(MenuDisplayNode *entity, MenuDisplayBlock *primary_data, DisplayPositionWords *secondary_data);
+extern void card_boot_initialize_message_render_templates(MenuDisplayNode *entity, MenuDisplayBlock *primary_data, StorageVector *secondary_data);
 #endif

@@ -450,9 +450,9 @@ void spawn_random_color_burst_particle(ActorRecord *source, ObjectPosition *posi
         effect_state->blue = random_byte_2;
         obj_or_angle = rand() & 0xFFF;
         data_or_speed =
-            (source->unk_AC.halves.high * rcos(obj_or_angle)) >> 0xC;
+            (source->tail.scratch.troll.flash_radius * rcos(obj_or_angle)) >> 0xC;
         effect_state->unk_62 =
-            (source->unk_AC.halves.high * rsin(obj_or_angle)) >> 0xC;
+            (source->tail.scratch.troll.flash_radius * rsin(obj_or_angle)) >> 0xC;
         obj_or_angle = rand() & 0xFFF;
         effect_state->unk_5A =
             (data_or_speed * rcos(obj_or_angle)) >> 0xC;

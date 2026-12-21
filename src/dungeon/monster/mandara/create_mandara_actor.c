@@ -100,7 +100,7 @@ void *create_mandara_actor(s16 mode, s32 value1, s16 value2, s16 value3)
         actor->action_id = 0xFF;
         actor->route_room = -1;
         actor->unk_8C.handler = update_mandara_behavior;
-        actor->unk_AC.halves.high = value;
+        actor->tail.scratch.mandara.palette = value;
 
         entry = monster->source;
         while (1) {

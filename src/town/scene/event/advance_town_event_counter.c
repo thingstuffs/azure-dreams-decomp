@@ -4,7 +4,7 @@
 #include "town/player/state.h"
 
 /* Advances a counter, wraps values above 20 to 9, and chooses the event handler for values 8 and 20. */
-void advance_town_event_counter(void)
+void advance_town_event_counter(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
 {
     s16 temp;
 

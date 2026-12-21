@@ -55,8 +55,8 @@ void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition 
     default:
         return;
     case 0:
-        body->unk_A8 = motion->x.w.i;
-        body->unk_AA = motion->y.w.i;
+        body->tail.scratch.viper.origin_x = motion->x.w.i;
+        body->tail.scratch.viper.origin_y = motion->y.w.i;
         if (sprite->flags & 0x8000) {
             body->action_phase = 5U;
             sprite->flags = (u16) (sprite->flags | 0x6000);
@@ -106,13 +106,13 @@ void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition 
     case 3:
         if (sprite->frame_index < 3) {
             if (resolve_record_orientation_or_fallback(sprite->source, sprite, ((void *)body) + 0xAC, 0) == 0) {
-                body->unk_B0.halves.low = 0U;
-                body->unk_AC.halves.high = 0U;
-                body->unk_AC.halves.low = 0U;
+                body->tail.scratch.viper.sum_z = 0U;
+                body->tail.scratch.viper.sum_y = 0U;
+                body->tail.scratch.viper.sum_x = 0U;
             }
-            body->unk_AC.halves.low = body->unk_AC.halves.low + ((u16)motion->x.w.i);
-            body->unk_AC.halves.high = body->unk_AC.halves.high + ((u16)motion->y.w.i);
-            body->unk_B0.halves.low = body->unk_B0.halves.low + ((u16)motion->z.w.i);
+            body->tail.scratch.viper.sum_x = body->tail.scratch.viper.sum_x + ((u16)motion->x.w.i);
+            body->tail.scratch.viper.sum_y = body->tail.scratch.viper.sum_y + ((u16)motion->y.w.i);
+            body->tail.scratch.viper.sum_z = body->tail.scratch.viper.sum_z + ((u16)motion->z.w.i);
         } else {
             effect = allocate_list_node(1, &scene_object_list_anchor.next);
             if (effect != NULL) {
@@ -123,26 +123,26 @@ void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition 
                 effect->update_callback = &expire_node_when_counter_below_limit;
                 register_node(effect, &draw_fading_linked_quads);
                 effect_data = NODE_BODY(effect);
-                effect_data->x1 = body->unk_AC.halves.low;
-                effect_data->y1 = body->unk_AC.halves.high;
-                effect_data->z1 = body->unk_B0.halves.low;
+                effect_data->x1 = body->tail.scratch.viper.sum_x;
+                effect_data->y1 = body->tail.scratch.viper.sum_y;
+                effect_data->z1 = body->tail.scratch.viper.sum_z;
                 has_offset = resolve_record_orientation_or_fallback(sprite->source, sprite, ((void *)body) + 0xAC, 0);
                 if (has_offset == 0) {
-                    body->unk_B0.halves.low = 0U;
-                    body->unk_AC.halves.high = 0U;
-                    body->unk_AC.halves.low = 0U;
+                    body->tail.scratch.viper.sum_z = 0U;
+                    body->tail.scratch.viper.sum_y = 0U;
+                    body->tail.scratch.viper.sum_x = 0U;
                 }
 
                 texture_span = 0x200020;
                 light_gray = 0xC0C0C0;
-                effect_coord = body->unk_AC.halves.low + ((u16)motion->x.w.i);
-                body->unk_AC.halves.low = effect_coord;
+                effect_coord = body->tail.scratch.viper.sum_x + ((u16)motion->x.w.i);
+                body->tail.scratch.viper.sum_x = effect_coord;
                 effect_data->x0 = effect_coord;
-                effect_coord = body->unk_AC.halves.high + ((u16)motion->y.w.i);
-                body->unk_AC.halves.high = effect_coord;
+                effect_coord = body->tail.scratch.viper.sum_y + ((u16)motion->y.w.i);
+                body->tail.scratch.viper.sum_y = effect_coord;
                 effect_data->y0 = effect_coord;
-                effect_coord = body->unk_B0.halves.low + ((u16)motion->z.w.i);
-                body->unk_B0.halves.low = effect_coord;
+                effect_coord = body->tail.scratch.viper.sum_z + ((u16)motion->z.w.i);
+                body->tail.scratch.viper.sum_z = effect_coord;
                 effect_data->z0 = effect_coord;
                 effect_data->facing = actor->facing;
                 effect_data->width = 0x10;
@@ -188,14 +188,14 @@ void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition 
         return;
     case 5:
         axis_distance = (s16) ((u16)motion->x.w.i);
-        start_coord = body->unk_A8;
+        start_coord = body->tail.scratch.viper.origin_x;
         axis_distance = axis_distance - start_coord;
         if (axis_distance < 0) {
             axis_distance = 0 - axis_distance;
         }
         if (axis_distance < 0x41) {
             axis_distance = (s16) ((u16)motion->y.w.i);
-            start_coord = body->unk_AA;
+            start_coord = body->tail.scratch.viper.origin_y;
             axis_distance = axis_distance - start_coord;
             if (axis_distance < 0) {
                 axis_distance = 0 - axis_distance;
@@ -206,10 +206,10 @@ void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition 
         } else {
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         }
-        if ((s16) ((u16)motion->x.w.i) != body->unk_A8) {
+        if ((s16) ((u16)motion->x.w.i) != body->tail.scratch.viper.origin_x) {
             return;
         }
-        if ((s16) ((u16)motion->y.w.i) != body->unk_AA) {
+        if ((s16) ((u16)motion->y.w.i) != body->tail.scratch.viper.origin_y) {
             return;
         }
         motion->velocity_y.v = 0;

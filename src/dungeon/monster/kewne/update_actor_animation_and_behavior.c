@@ -82,7 +82,7 @@ void update_actor_animation_and_behavior(ActorRecord *actor, ObjectPosition *con
 
         if (actor->action_id != 0xE) {
             actor->action_id = 0xE;
-            actor->unk_B0.halves.high = 0;
+            actor->tail.scratch.kewne.charge_ticks = 0;
         }
 
         current_anim = sprite->frameTable;

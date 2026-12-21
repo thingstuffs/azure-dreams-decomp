@@ -126,7 +126,7 @@ s32 transform_linked_quad_batches(struct QuadBatch *initial_batch, ObjectPositio
             primitive_flags = primitive->flags;
             if ((signed_flags >= 0) && (primitive_flags & 8)) {
                 reverse_winding = primitive_flags & 4;
-                /* BYTES: The facing test reads each screen point as one word. */
+                /* BYTES: Packing the three screen points from their components changes the facing test (B20-277a). */
                 if (NormalClip(
                         *(s32 *)&scratch->projected_vertices[0],
                         *(s32 *)&scratch->projected_vertices[1],
@@ -216,7 +216,7 @@ void *submit_textured_quad(u32 *ordering_bucket, SpriteFrameState *draw_settings
     /* BYTES: Copy the color word before setting the packet command. */
     *(u32 *)&packet->r0 = draw_settings->color.word;
     SetPolyFT4(packet);
-    /* BYTES: Reload the texture cursor between packet writes. */
+    /* BYTES: Sharing a command pointer across the palette store changes the texture page lookup (B20-278a). */
     packet->clut = (*texture_cursor)->clut;
     page_override = draw_settings->tpage_abr;
     if (page_override != 0) {

@@ -1,5 +1,6 @@
 #ifndef DUNGEON_OVL_1936800_H
 #define DUNGEON_OVL_1936800_H
+#include "shared/sprite_part_command.h"
 #include "dungeon/level/tile_flags.h"
 #include "dungeon/effect/screen.h"
 #include "sdk/libc.h"
@@ -112,10 +113,10 @@ void D_800241E4(DeceleratingSpriteEffect *, ObjectPosition *, SpriteFrameState *
 void D_8002441C(ScreenFlashBody *, ObjectPosition *, SpriteFrameState *);
 void D_8002457C(TargetCompletionEffectBody *, ObjectPosition *, struct SpriteFrameState *);
 #include "dungeon/effect/sprite/rotating_entries.h"
-extern s32 orbit_projectile_trail_commands;
+extern SpritePartCommand orbit_projectile_trail_commands;
 #include "dungeon/effect/sprite/rising_entries.h"
 extern u8 D_80024C0C[];
-extern u8 orbit_projectile_sprite_source[];
+extern SpritePartCommand orbit_projectile_sprite_source[];
 #include "dungeon/effect/sprite/shared_entries.h"
 void D_80025094(AttachedRandomAngleEffectBody *, ObjectPosition *, struct SpriteFrameState *);
 #include "shared/entity_height_offsets.h"

@@ -78,7 +78,7 @@ typedef struct CardBackgroundBody {
     MainPacket12 shared_packets[4];
     u8 pad_1A0[0x78 - 0x30];
     MenuDisplayBlock primary;
-    DisplayPositionWords secondary;
+    StorageVector secondary;
     s32 settings[3];
     MenuDisplayNode template_node;
     CardDevMenuEntry **entry_table;
@@ -244,7 +244,7 @@ s32 card_dev_has_selected_channel(void);
 void card_dev_init(void);
 
 /* card_dev_init_command_panel_frame.c */
-void card_dev_init_command_panel_frame(MenuDisplayNode *node, MenuDisplayBlock *block, DisplayPositionWords *vector);
+void card_dev_init_command_panel_frame(MenuDisplayNode *node, MenuDisplayBlock *block, StorageVector *vector);
 
 /* card_dev_init_output_pointers.c */
 void card_dev_init_output_pointers(CardDevMenu4 *panel);
@@ -268,7 +268,7 @@ void card_dev_init_slot_rows(CardDevSlotMenu *panel);
 void card_dev_advance_slot_stream_pair(CardDevSlotMenu *panel);
 
 /* card_dev_init_view_defaults.c */
-void card_dev_init_view_defaults(MenuDisplayNode *state, MenuDisplayBlock *main_config, DisplayPositionWords *aux_config);
+void card_dev_init_view_defaults(MenuDisplayNode *state, MenuDisplayBlock *main_config, StorageVector *aux_config);
 
 /* card_dev_layout_option_entries.c */
 void card_dev_layout_option_entries(CardDevMenu10 *window);

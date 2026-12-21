@@ -20,8 +20,8 @@ s32 queue_gouraud_triangle(s32 vertex_color0, s32 vertex_color1, s32 vertex_colo
     MeshEffectOrigin *vertex_offset;
     s32 texture_u;
     s32 texture_page;
-    void *screen_xy1;
-    void *screen_xy2;
+    s32 *screen_xy1;
+    s32 *screen_xy2;
     void *depth_cue_out;
     u32 ordering_link;
 
@@ -33,8 +33,8 @@ s32 queue_gouraud_triangle(s32 vertex_color0, s32 vertex_color1, s32 vertex_colo
     setlen(packet, 9);
     packet->code = 0x36;
     texture_page = GetTPage(0, 3, 0x300, 0x100);
-    screen_xy1 = &scratch->screen[1];
-    screen_xy2 = &scratch->screen[2];
+    screen_xy1 = &scratch->screen[1].word;
+    screen_xy2 = &scratch->screen[2].word;
     depth_cue_out = &scratch->depth_cue;
     packet->tpage = texture_page;
     packet->clut = 0x7DCF;
@@ -69,15 +69,15 @@ s32 queue_gouraud_triangle(s32 vertex_color0, s32 vertex_color1, s32 vertex_colo
 
     scratch->ot_index = func_80065530(
         &scratch->vertices[0], &scratch->vertices[1],
-        &scratch->vertices[2], &scratch->screen[0],
+        &scratch->vertices[2], &scratch->screen[0].word,
         screen_xy1, screen_xy2, depth_cue_out, &scratch->gte_flag);
 
-    packet->x0 = scratch->screen[0].x;
-    packet->y0 = scratch->screen[0].y;
-    packet->x1 = scratch->screen[1].x;
-    packet->y1 = scratch->screen[1].y;
-    packet->x2 = scratch->screen[2].x;
-    packet->y2 = scratch->screen[2].y;
+    packet->x0 = scratch->screen[0].parts.x;
+    packet->y0 = scratch->screen[0].parts.y;
+    packet->x1 = scratch->screen[1].parts.x;
+    packet->y1 = scratch->screen[1].parts.y;
+    packet->x2 = scratch->screen[2].parts.x;
+    packet->y2 = scratch->screen[2].parts.y;
 
     if (scratch->ot_index < 0x1E0U) {
         ordering_link = scratch->ordering_table[scratch->ot_index];

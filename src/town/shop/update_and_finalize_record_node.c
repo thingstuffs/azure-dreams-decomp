@@ -1,3 +1,4 @@
+#include "town/shop/dispatch_indexed_handler_g01154.h"
 #include "town/menu.h"
 #include "shared/object_node.h"
 

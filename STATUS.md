@@ -2,7 +2,7 @@
 
 **Azure Dreams (PlayStation, NTSC-U `SLUS-006.14`) rebuilt as readable C that compiles to the retail game's exact bytes.** This page is generated from the ledger by `tools/status.py`; every figure is computed, none is typed in.
 
-Generated 2026-12-20T16:26:44Z. Baseline: first-pass text frozen 2026-09-07.
+Generated 2026-12-21T04:33:51Z. Baseline: first-pass text frozen 2026-09-07.
 
 
 ## At a glance
@@ -78,7 +78,7 @@ Baseline NOT exact: 0 rows
 
 L0 byte-exact, L1 no fidelity blockers, L2 typed field access, L3 readable body landed in `src/`, L4 zero pins and placed in a module with a shared header and current make image proof, L5 nothing left (no fidelity site, goto table, inline asm or `NON_MATCHING`). Full definitions: docs/PLAN.md.
 
-On shared record headers (T7, `include/records/`): 3850 rows, 2,507,452 bytes (30.3%); records used: 20.
+On shared record headers (T7, `include/records/`): 3848 rows, 2,506,664 bytes (30.3%); records used: 20.
 
 L4 residue (rows below L4, by blocker; a row can carry more than one; parked containers excluded): pins 0 rows (0 B), tail_jump 0 rows (0 B), not_in_module 18,629 rows (6,977,532 B).
 
@@ -94,7 +94,7 @@ Defects still present in the current tree (files = source files, bytes = image b
 | any live audit site, unnarrowed | 1,595 | 2,673,912 | 32.3% |
 | do{}while(0) scheduling barrier | 18 | 146,736 | 1.8% |
 | fake dependency x=(e)+a;x-=a / arg+v-v | 1 | 408 | 0.0% |
-| local address-named struct | 163 | 242,376 | 2.9% |
+| local address-named struct | 153 | 232,548 | 2.8% |
 | clean shape | 7,872 | 7,918,680 | 95.6% |
 
 <details><summary>pinned first-pass text vs current tree, every defect</summary>
@@ -115,7 +115,7 @@ Defects still present in the current tree (files = source files, bytes = image b
 | maspsx marker pins (scaffolding) | 394 | 347,664 | 4.2% | 0 | 0 | 0.0% |
 | do{}while(0) scheduling barrier (scaffolding, pure C) | 227 | 156,008 | 1.9% | 18 | 146,736 | 1.8% |
 | fake dependency x=(e)+a;x-=a / arg+v-v (scaffolding, pure C) | 1 | 408 | 0.0% | 1 | 408 | 0.0% |
-| local address-named struct | 633 | 346,824 | 4.2% | 163 | 242,376 | 2.9% |
+| local address-named struct | 633 | 346,824 | 4.2% | 153 | 232,548 | 2.8% |
 | clean shape (none of boiler/M2C_FIELD/pins/goto/m2c names) | 630 | 154,292 | 1.9% | 7872 | 7,918,680 | 95.6% |
 
 </details>
@@ -133,20 +133,17 @@ Pin sites now: 0 in 0 rows; none left.  At the pin: 25,916; REG 12,815, KEEP 6,9
 
 The game is one `2.7.2-cdk -G0 -O2` build plus a town -O1 debug family and stock Sony/devkit/minigame objects. A row is listed when its recipe differs from the one its module's pin-free rows use. Module recipe = ledger/module_recipe_census.jsonl `best_recipe`; per row see src/<container>/INDEX.md.
 
-**Compilers are aligned: 0 rows differ from their module's recipe.** 30 rows sit at a registered recipe backed by per-row compiler evidence; 614 attributions are unconfirmed; 33 are Sony SDK library objects (not the game build); 4 rows sit at a recipe the module census cannot separate from the best one.
-
-
-<details><summary>class table</summary>
+**136 rows** differ from their module's recipe (0 pins among them). 30 rows sit at a registered recipe backed by per-row compiler evidence; 614 attributions are unconfirmed; 33 are Sony SDK library objects (not the game build); 4 rows sit at a recipe the module census cannot separate from the best one.
 
 | class | rows | slus / ovmovie / dungeon / town / main | pinned rows | pins |
 |---|---:|---|---:|---:|
 | late cell (2.8.x / egcs / 2.95.2: fitted) | 0 | 0 / 0 / 0 / 0 / 0 | 0 | 0 |
 | cdk cell + crutch flags, module is plain | 0 | 0 / 0 / 0 / 0 / 0 | 0 | 0 |
 | stock cell inside a cdk module | 0 | 0 / 0 / 0 / 0 / 0 | 0 | 0 |
-| other mismatch with the module recipe (-G, stock flavour, -O1) | 0 | 0 / 0 / 0 / 0 / 0 | 0 | 0 |
-| **total** | **0** | | **0** | **0** |
+| other mismatch with the module recipe (-G, stock flavour, -O1) | 136 | 136 / 0 / 0 / 0 / 0 | 0 | 0 |
+| **total** | **136** | | **0** | **0** |
 
-</details>
+- other mismatch with the module recipe (-G, stock flavour, -O1): slus/w_80053D64 2.7.2-cdk -G0 (yardstick 2.7.2-cdk); slus/w_80053DF0 2.7.2-cdk -G0 (yardstick 2.7.2-cdk); slus/w_80053E20 2.7.2-cdk -G0 (yardstick 2.7.2-cdk); slus/w_80053E90 2.7.2-cdk -G0 (yardstick 2.7.2-cdk); slus/w_80053EF0 2.7.2-cdk -G0 (yardstick 2.7.2-cdk); slus/w_80053F98 2.7.2-cdk -G0 (yardstick 2.7.2-cdk); slus/w_8005405C 2.7.2-cdk -G0 (yardstick 2.7.2-cdk); slus/w_800540A8 2.7.2-cdk -G0 (yardstick 2.7.2-cdk); slus/w_80054104 2.7.2-cdk -G0 (yardstick 2.7.2-cdk); slus/w_800541E8 2.7.2-cdk -G0 (yardstick 2.7.2-cdk); slus/w_80054228 2.7.2-cdk -G0 (yardstick 2.7.2-cdk); slus/w_800542BC 2.7.2-cdk -G0 (yardstick 2.7.2-cdk); slus/w_800543C8 2.7.2-cdk -G0 (yardstick 2.7.2-cdk); slus/w_8005440C 2.7.2-cdk -G0 (yardstick 2.7.2-cdk); slus/w_800544A4 2.7.2-cdk -G0 (yardstick 2.7.2-cdk); slus/w_80054538 2.7.2-cdk -G0 (yardstick 2.7.2-cdk); slus/w_800545F4 2.7.2-cdk -G0 (yardstick 2.7.2-cdk); slus/w_800546B0 2.7.2-cdk -G0 (yardstick 2.7.2-cdk); slus/w_80054704 2.7.2-cdk -G0 (yardstick 2.7.2-cdk); slus/w_80054788 2.7.2-cdk -G0 (yardstick 2.7.2-cdk); slus/w_8005497C 2.7.2-cdk -G0 (yardstick 2.7.2-cdk); slus/w_800549FC 2.7.2-cdk -G0 (yardstick 2.7.2-cdk); slus/w_80054A7C 2.7.2-cdk -G0 (yardstick 2.7.2-cdk); slus/w_80054B08 2.7.2-cdk -G0 (yardstick 2.7.2-cdk); slus/w_80054C58 2.7.2-cdk -G0 (yardstick 2.7.2-cdk); slus/w_80054CD4 2.7.2-cdk -G0 (yardstick 2.7.2-cdk); slus/w_80054D64 2.7.2-cdk -G0 (yardstick 2.7.2-cdk); slus/w_80054E00 2.7.2-cdk -G0 (yardstick 2.7.2-cdk); slus/w_80054F9C 2.7.2-cdk -G0 (yardstick 2.7.2-cdk); slus/w_8005500C 2.7.2-cdk -G0 (yardstick 2.7.2-cdk); slus/w_800550E8 2.7.2-cdk -G0 (yardstick 2.7.2-cdk); slus/w_800552C8 2.7.2-cdk -G0 (yardstick 2.7.2-cdk); slus/w_8005537C 2.7.2-cdk -G0 (yardstick 2.7.2-cdk); slus/w_800553D4 2.7.2-cdk -G0 (yardstick 2.7.2-cdk); slus/w_8005552C 2.7.2-cdk -G0 (yardstick 2.7.2-cdk); slus/w_8005560C 2.7.2-cdk -G0 (yardstick 2.7.2-cdk); slus/w_800557C8 2.7.2-cdk -G0 (yardstick 2.7.2-cdk); slus/w_80055864 2.7.2-cdk -G0 (yardstick 2.7.2-cdk); slus/w_800558FC 2.7.2-cdk -G0 (yardstick 2.7.2-cdk); slus/w_800559B4 2.7.2-cdk -G0 (yardstick 2.7.2-cdk); ... +96
 
 <details><summary>rows whose recipe the module census cannot separate from best_recipe (tie_with): 4</summary>
 

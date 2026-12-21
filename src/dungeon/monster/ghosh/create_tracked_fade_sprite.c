@@ -20,7 +20,7 @@ void create_tracked_fade_sprite(ActorRecord *owner, ObjectPosition *source_pos, 
 
     effect = allocate_list_node(0x12, &NODE_HEADER(owner)->next);
     if (effect != 0) {
-        owner->unk_AC.address = effect;
+        owner->tail.scratch.common.unk_AC.address = effect;
         effect->update_callback = update_boss_effect_growth;
         register_node(effect, draw_linked_sprites_clipped);
         effect_state = NODE_BODY(effect);

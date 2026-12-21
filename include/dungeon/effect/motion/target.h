@@ -11,10 +11,7 @@
 #include "shared/vector.h"
 
 /* Six scale settings selected by the directional attack timer. */
-typedef struct TargetSpriteScale {
-    u16 x;
-    u16 y;
-} TargetSpriteScale;
+typedef UnsignedPair16 TargetSpriteScale;
 
 extern TargetSpriteScale target_sprite_scale_pairs[6];
 void func_80065770(void *, void *, void *, void *, void *, s32);

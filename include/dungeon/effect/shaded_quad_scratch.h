@@ -4,6 +4,15 @@
 #include "common.h"
 #include "sdk/libgte_matrix.h"
 #include "engine/graphics/sprite_scratch.h"
+#include "shared/sprite_frame_state.h"
+
+/* One TILE_1 slot. Projection writes both coordinates together. The color
+ * is copied as a word before the command byte is set for a translucent point. */
+typedef struct ProjectedPointPacket {
+    u32 tag;
+    SpriteColor color;
+    s32 xy;
+} ProjectedPointPacket;
 
 /* Scratchpad slots of the shaded effect quad renderers. RotMatrix turns the angles into the local
  * matrix, whose translation is the effect position; CompMatrix composes it with the current GTE

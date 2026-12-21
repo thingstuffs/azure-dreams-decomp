@@ -13,7 +13,7 @@ s32 upload_sample_to_sound_slot(s32 src_addr, s32 sound_addr, s32 size, s16 requ
     SoundSampleSlot *slot;
     s32 reserved_addr;
 
-    sound_slot_transfer_cursor.value = 0;
+    sound_slot_transfer_cursor = 0;
     slot_id = 0;
     selected_slot = requested_slot;
     if (selected_slot == -1) {

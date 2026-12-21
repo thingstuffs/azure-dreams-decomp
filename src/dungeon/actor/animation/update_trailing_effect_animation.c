@@ -124,7 +124,7 @@ void update_trailing_effect_animation(ActorTrailWork *effect, ObjectPosition *tr
     transform->velocity_y.w.i = effect->history[4].y + (rand() & 0xF) - 8;
     transform->velocity_z.w.i = effect->history[4].z + (rand() & 0xF) - 8;
 
-    next_frame = (SpritePartTexture *)render_data->source;
+    next_frame = render_data->source;
     next_frame++;
     render_data->source = next_frame;
     if (trailing_effect_frame_limit < next_frame) {

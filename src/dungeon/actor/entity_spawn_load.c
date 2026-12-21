@@ -109,7 +109,7 @@ ActorRecord *advance_staged_entity_load(SpriteFrameState *unused, ActorRecord *e
     ObjectNodeHeader *shifted;
     SpriteFrameState *entity_data;
     s16 *mode_page;
-    FamiliarItemSlotView *record;
+    ActorRecord *player;
     DungeonItemEntry *record_data;
     ActorRecord *tail_dst;
     EntityCopyBlock *copy_src;
@@ -178,7 +178,7 @@ case 2:
         } while (copy_src != copy_end);
         *(EntityCopyTail *)copy_dst = *(EntityCopyTail *)copy_src;
         spawned->weapon = 0;
-        spawned->shield.address = 0;
+        spawned->shield = 0;
         spawned->next_actor_header = saved_next_header;
         spawned->previous_actor_header = saved_previous_header;
         func_80042640(spawned, spawned->species);
@@ -206,11 +206,8 @@ case 2:
         tail_dst->action_phase = base->action_phase;
 
         offset = find_linked_object_slot_index(entity);
-        record = (FamiliarItemSlotView *)primary_actor_record;
-        offset = (offset << 16) >> 14;
-        offset += (s32)record;
-        record = (FamiliarItemSlotView *)offset;
-        record->familiar = spawned;
+        player = primary_actor_record;
+        player->tail.player.familiars[(s16)offset] = spawned;
         update_map_cell_flags_with_item_limit(entity_data->tile_x, entity_data->tile_y, 0x300);
         unlink_entity_node(spawned);
         shifted = NODE_HEADER(spawned);
@@ -272,12 +269,9 @@ case 2:
         if (replacement != NULL) {
             replacement->flags14 |= ACTOR_PARTY_MEMBER;
             offset = find_linked_object_slot_index(entity);
-            record = (FamiliarItemSlotView *)primary_actor_record;
-            offset = (offset << 16) >> 14;
-            offset += (s32)record;
-            record = (FamiliarItemSlotView *)offset;
-            record_data = record->item;
-            record->familiar = replacement;
+            player = primary_actor_record;
+            record_data = ((PlayerRecord *)player)->familiar_items[(s16)offset];
+            player->tail.player.familiars[(s16)offset] = replacement;
             record_data->subtype = entity->species;
             familiar_record_slots[record_data->flags & 0x1F] = replacement;
 

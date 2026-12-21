@@ -9,10 +9,6 @@ struct ObjectPosition;
 struct SpriteFrameState;
 struct TargetParticleStatusSpellBody;
 
-/* A packed sprite command copied into both the rotating quad and the sphere. */
-typedef struct SphereSpriteSource {
-    SpritePartCommand command;
-} __attribute__((packed)) SphereSpriteSource;
 
 /* Quad body allocated by the animated target travel effect. */
 typedef struct RotatingEffectQuadBody {
@@ -20,7 +16,7 @@ typedef struct RotatingEffectQuadBody {
     s16 radius;
     s16 angle;
     u8 pad_0E[0x1E];
-    SphereSpriteSource sprite_source;
+    SpritePartTexture sprite_source;
     struct ActorRecord *source_actor;
     u8 pad_3C[8];
     struct ObjectPosition *source_position;

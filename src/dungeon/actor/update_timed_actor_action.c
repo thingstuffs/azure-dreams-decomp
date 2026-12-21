@@ -7,10 +7,10 @@
 #include "shared/dungeon_status.h"
 #include "dungeon/system.h"
 #include "dungeon/level.h"
-
+#include "dungeon/player/action_handlers_data.h"
 
 /* Waits for status slot 1 to clear, processes linked actors, and updates pending-action and dungeon flags. */
-void update_timed_actor_action(ActorRecord *object, s32 unused1, s32 unused2, ActorRecord *resource) {
+void update_timed_actor_action(ActorRecord *object, ObjectPosition *unused_1, SpriteFrameState *unused_2, ActorRecord *resource) {
     s32 state;
         /* MATCH: Keep the guard result in v0 across argument setup. */
     s32 guard;

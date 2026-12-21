@@ -9,7 +9,7 @@
 extern u8 D_80010000[];
 
 /* Town scene entry: queue requests 0x5C2 and 0x5BF, run the init hook, then invoke the town dispatch table's 0x340 and 0x218 handlers. */
-void enter_scene(void) {
+void enter_scene(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
     Rec_D_80016000 **root = &((TownResidentPage *)D_80010000)->scene_root;
     TownServiceTable *dispatch;
 

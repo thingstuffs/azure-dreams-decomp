@@ -18,8 +18,8 @@ s32 queue_offset_gouraud_triangle(s32 vertex_color0, s32 vertex_color1, s32 vert
     POLY_GT3 *packet;
     RadialBandQuadScratch *scratch = RADIAL_BAND_SCRATCH;
     MeshEffectOrigin *vertex_offset;
-    void *screen_xy1;
-    void *screen_xy2;
+    s32 *screen_xy1;
+    s32 *screen_xy2;
     void *depth_cue;
     void *transform_flags;
 
@@ -31,8 +31,8 @@ s32 queue_offset_gouraud_triangle(s32 vertex_color0, s32 vertex_color1, s32 vert
     setlen(packet, 9);
     packet->code = 0x36;
     packet->tpage = GetTPage(0, 3, 0x300, 0x100);
-    screen_xy1 = &scratch->screen[1];
-    screen_xy2 = &scratch->screen[2];
+    screen_xy1 = &scratch->screen[1].word;
+    screen_xy2 = &scratch->screen[2].word;
     depth_cue = &scratch->depth_cue;
     transform_flags = scratch;
     packet->clut = 0x7DCF;
@@ -66,15 +66,15 @@ s32 queue_offset_gouraud_triangle(s32 vertex_color0, s32 vertex_color1, s32 vert
 
     scratch->ot_index = func_80065530(
         &scratch->vertices[0], &scratch->vertices[1],
-        &scratch->vertices[2], &scratch->screen[0],
+        &scratch->vertices[2], &scratch->screen[0].word,
         screen_xy1, screen_xy2, depth_cue, transform_flags);
 
-    packet->x0 = scratch->screen[0].x;
-    packet->y0 = scratch->screen[0].y;
-    packet->x1 = scratch->screen[1].x;
-    packet->y1 = scratch->screen[1].y;
-    packet->x2 = scratch->screen[2].x;
-    packet->y2 = scratch->screen[2].y;
+    packet->x0 = scratch->screen[0].parts.x;
+    packet->y0 = scratch->screen[0].parts.y;
+    packet->x1 = scratch->screen[1].parts.x;
+    packet->y1 = scratch->screen[1].parts.y;
+    packet->x2 = scratch->screen[2].parts.x;
+    packet->y2 = scratch->screen[2].parts.y;
 
     if (scratch->ot_index < 0x1E0U) {
         u32 ordering_link = scratch->ordering_table[scratch->ot_index];

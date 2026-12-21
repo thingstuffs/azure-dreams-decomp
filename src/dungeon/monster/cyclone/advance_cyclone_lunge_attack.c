@@ -25,13 +25,13 @@ void advance_cyclone_lunge_attack(ActorRecord *action, ObjectPosition *motion, S
     state = action->action_phase;
     switch (state) {
     case 0:
-        action->unk_AC.halves.high = 6;
+        action->tail.scratch.cyclone.timer = 6;
         motion->velocity_x.v =
             -(((rcos(actor->facing) >> 4) << 13) /
-              action->unk_AC.halves.high);
+              action->tail.scratch.cyclone.timer);
         motion->velocity_y.v =
             -(((rsin(actor->facing) >> 4) << 13) /
-              action->unk_AC.halves.high);
+              action->tail.scratch.cyclone.timer);
         action->action_phase++;
 
     case 1:
@@ -45,8 +45,8 @@ void advance_cyclone_lunge_attack(ActorRecord *action, ObjectPosition *motion, S
             return;
         }
 
-        timer = action->unk_AC.halves.high - 1;
-        action->unk_AC.halves.high = timer;
+        timer = action->tail.scratch.cyclone.timer - 1;
+        action->tail.scratch.cyclone.timer = timer;
         if ((s16)timer < 0) {
             motion->velocity_x.v =
                 motion->velocity_y.v =
@@ -61,14 +61,14 @@ void advance_cyclone_lunge_attack(ActorRecord *action, ObjectPosition *motion, S
                 animation,
                 direction_anims[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                 0);
-            action->unk_AC.halves.high = 6;
+            action->tail.scratch.cyclone.timer = 6;
             motion->velocity_x.v =
                 ((rcos(actor->facing) >> 4) << 14) /
-                action->unk_AC.halves.high;
+                action->tail.scratch.cyclone.timer;
             motion->velocity_y.v =
                 ((rsin(actor->facing) >> 4) << 14) /
-                action->unk_AC.halves.high;
-            action->unk_AC.halves.high--;
+                action->tail.scratch.cyclone.timer;
+            action->tail.scratch.cyclone.timer--;
             create_directional_effect(action, motion, animation);
             create_offset_directional_effect(action, motion, animation);
             play_sound_if_enabled(0x80E);
@@ -78,8 +78,8 @@ void advance_cyclone_lunge_attack(ActorRecord *action, ObjectPosition *motion, S
         return;
 
     case 2:
-        timer = action->unk_AC.halves.high - 1;
-        action->unk_AC.halves.high = timer;
+        timer = action->tail.scratch.cyclone.timer - 1;
+        action->tail.scratch.cyclone.timer = timer;
         if ((s16)timer < 0) {
             motion->velocity_x.v =
                 motion->velocity_y.v =

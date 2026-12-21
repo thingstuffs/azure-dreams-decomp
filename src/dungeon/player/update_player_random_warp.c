@@ -1,51 +1,27 @@
 #include "common.h"
+#include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_status.h"
 #include "dungeon/level.h"
 #include "dungeon/player/object.h"
 #include "dungeon/player.h"
 
-typedef struct {
-    u8 pad0[0x92];
-    s16 height_offset;
-    u8 pad94[2];
-    u16 action_timer;
-    u16 action_state_flags;
-    u8 pad9A;
-    u8 state;
-    u8 pad9C[6];
-    u16 flagsA2;
-} FuncArg0;
-
-typedef struct {
-    u8 pad0[0x1C];
-    s32 state_flags;
-    u8 pad20[0xA];
-    u16 facing;
-    u8 pad2C[0x3E];
-    u16 movement_facing;
-    u8 pad6C[0x1C];
-    s16 ground_height;
-} FuncArg3;
-
 extern u8 D_800DCF58[9];
 
 /* Updates a spinning movement sequence and restores the actor's original rotation. */
-void update_player_random_warp(FuncArg0 *motion, ObjectPosition *position, SpriteFrameState *tile, FuncArg3 *actor_arg) {
-    FuncArg3 *actor;
+void update_player_random_warp(ActorRecord *motion, ObjectPosition *position, SpriteFrameState *tile, ActorRecord *actor) {
     register s32 flags_mask;
     s32 state;
     s32 height_offset;
     s32 actor_flags;
     u16 ticks_left;
 
-    actor = actor_arg;
-    state = motion->state;
+    state = motion->action_phase;
     switch (state) {
     case 0:
         actor->movement_facing = actor->facing & 0xFFF;
-        actor->state_flags &= 0xFFFEFFFF;
-        motion->state++;
+        actor->flags1C &= 0xFFFEFFFF;
+        motion->action_phase++;
     case 1:
         actor->facing += 0x200;
         position->velocity_z.v += 0xFFFF0000;
@@ -59,16 +35,16 @@ void update_player_random_warp(FuncArg0 *motion, ObjectPosition *position, Sprit
         height_offset = -0x400;
         actor->ground_height = sample_terrain_surface_height((u16)position->x.w.i, (u16)position->y.w.i,
                                        (D_800DCF58[0] = 1, height_offset));
-        motion->height_offset = -0x200;
+        motion->height_offset.parts.high = -0x200;
         motion->action_timer = 0x10;
         motion->action_state_flags &= 0xFFF7;
-        motion->state++;
+        motion->action_phase++;
         return;
     case 2:
         actor->facing += 0x200;
-        if (motion->flagsA2 & 0x10) {
+        if (motion->unk_A0.parts.high & 0x10) {
             motion->action_timer = 0x20;
-            motion->state++;
+            motion->action_phase++;
         }
         return;
     case 3:
@@ -77,12 +53,12 @@ void update_player_random_warp(FuncArg0 *motion, ObjectPosition *position, Sprit
             return;
         }
         cycle_map_cell_flags(tile->tile_x, tile->tile_y,
-                      (actor->state_flags & 0x2000) ? 0x300 : 0x3000);
+                      (actor->flags1C & 0x2000) ? 0x300 : 0x3000);
         flags_mask = 0xFFFEFFFF;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        actor_flags = actor->state_flags & flags_mask;
+        actor_flags = actor->flags1C & flags_mask;
         actor->facing = actor->movement_facing;
-        actor->state_flags = actor_flags;
+        actor->flags1C = actor_flags;
         restore_player_control_callback(motion, actor);
 
         return;

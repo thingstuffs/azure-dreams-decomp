@@ -135,8 +135,8 @@ void choose_heading_and_advance_actor(ActorRecord *body, ObjectPosition *positio
                 void *first_master;
                 void *second_master;
                 body->unk_A4.bytes[2] = 0;
-                first_master = primary_actor_record->unk_AC.address;
-                if (first_master == 0 || (second_master = primary_actor_record->unk_B0.address) == 0) {
+                first_master = primary_actor_record->tail.player.familiars[0];
+                if (first_master == 0 || (second_master = primary_actor_record->tail.player.familiars[1]) == 0) {
                     s32 dir;
                     s32 angle_delta;
                     s32 relative_angle;

@@ -58,7 +58,7 @@ void advance_actor_transition_state(ActorRecord *owner, ObjectPosition *unused, 
         primary_table = &view_reference_entity;
         secondary_table = &reference_tile_object;
         actor_map = dungeon_actor_ring_anchor;
-        ((u8 *)&owner->unk_A8)[1] = actor_index;
+        owner->tail.scratch.pulunpa.slot = actor_index;
         actor_map->unk_8A = actor_index;
         dungeon_actor_ring_anchor->target = actor;
         store_recalled_familiar(dungeon_actor_ring_anchor, primary_table, secondary_table, dungeon_actor_ring_anchor);
@@ -83,8 +83,8 @@ void advance_actor_transition_state(ActorRecord *owner, ObjectPosition *unused, 
             }
 
             map = ((u8 *)dungeon_actor_ring_anchor);
-            *(u32 *)(map + 0xAC + ((u8 *)&owner->unk_A8)[1] * 4) = 0;
-            *(u32 *)(map + 0xD0 + ((u8 *)&owner->unk_A8)[1] * 4) = 0;
+            dungeon_actor_ring_anchor->tail.player.familiars[owner->tail.scratch.pulunpa.slot] = 0;
+            *(u32 *)(map + 0xD0 + owner->tail.scratch.pulunpa.slot * 4) = 0;
             decrement_monster_entry_count(actor->species, 3);
             tile = NODE_HEADER(actor)->sprite;
             x = tile->tile_x;
@@ -96,8 +96,8 @@ void advance_actor_transition_state(ActorRecord *owner, ObjectPosition *unused, 
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
 
             actor_slot = ((PlayerRecord *)dungeon_actor_ring_anchor)->familiar_slot_state;
-            actor_slot[((u8 *)&owner->unk_A8)[1]] = state;
-            *(u8 *)&owner->unk_A8 = ((u8 *)&owner->unk_A8)[1] + 1;
+            actor_slot[owner->tail.scratch.pulunpa.slot] = state;
+            owner->tail.scratch.pulunpa.recalled_slot_plus_one = owner->tail.scratch.pulunpa.slot + 1;
             owner->action_phase++;
             return;
         }

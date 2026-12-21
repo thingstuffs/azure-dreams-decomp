@@ -18,12 +18,12 @@ s16 start_sequence_in_free_slot(s16 bank, s16 program, s16 tone, s16 note, s16 f
 {
     s32 slot;
 
-    audio_update_guard.value = 1;
+    audio_update_guard = 1;
 
     slot = 0;
     while (SpuGetKeyStatus(audio_voice_masks[slot]) != 0) {
         slot++;
-        if (slot > audio_voice_count[0] - 1) {
+        if (slot > audio_voice_count - 1) {
             slot = -1;
             break;
         }
@@ -36,7 +36,7 @@ s16 start_sequence_in_free_slot(s16 bank, s16 program, s16 tone, s16 note, s16 f
                 break;
             }
             slot++;
-            if (slot > audio_voice_count[0] - 1) {
+            if (slot > audio_voice_count - 1) {
                 slot = -1;
                 break;
             }
@@ -48,6 +48,6 @@ s16 start_sequence_in_free_slot(s16 bank, s16 program, s16 tone, s16 note, s16 f
             left_gain, right_gain);
     }
 
-    audio_update_guard.value = 0;
+    audio_update_guard = 0;
     return slot;
 }

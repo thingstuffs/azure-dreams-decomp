@@ -23,10 +23,10 @@ static inline s32 brighten_cached_menu_highlight(s32 shade, s32 frames, s32 tick
     return shade + (8 - shade) / (frames - tick + 1);
 }
 
-/* Only this player body uses both scratch pointers as indexed familiar links. */
+/* The player body keeps familiar links in tail.player.familiars. */
 static inline ActorRecord *read_cached_familiar_link(const u8 *actor_base)
 {
-    /* The link walk adds the constant offset (0xAC) of the first familiar field, unk_AC. */
+    /* The link walk adds the offset of the first familiar slot to the byte cursor. */
     return *(void *const *)(actor_base + 0xAC);
 }
 

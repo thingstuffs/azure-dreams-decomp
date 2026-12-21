@@ -21,7 +21,7 @@ void lower_entity_in_timed_stages(GhoshSideSpriteBody *entity, ObjectPosition *p
 
     switch (state) {
     case 0:
-        if (*(s16 *)&context->unk_AC == 0x11) {
+        if (context->tail.scratch.ghosh.script_index == 0x11) {
             entity->stage = initial_state + 1;
             entity->timer = 0;
             return;

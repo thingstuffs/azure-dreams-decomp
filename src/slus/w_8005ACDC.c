@@ -19,7 +19,7 @@ void drain_ready_sound_voice_flags(void)
 
     flags = 0;
     if (audio_voice_drain_suppressed[0] == 0) {
-        for (entry_index = 0; entry_index < audio_voice_count[0]; entry_index++) {
+        for (entry_index = 0; entry_index < audio_voice_count; entry_index++) {
             if (audio_voice_records[entry_index].active != 0) {
                 if (SpuGetKeyStatus(audio_voice_masks[entry_index]) == 3) {
                     s32 dispatch_state;

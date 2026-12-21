@@ -27,8 +27,8 @@ void reset_ghosh_actor_and_release_links(s32 unused0, s32 unused1, s32 unused2, 
     *(u16 *)&base->action_flags &= 0x7FFF;
     system_update_flags &= 0xFFF6;
     reset_timed_sequence_data();
-    base->unk_B0.parts.phase = 1;
-    base->unk_B0.parts.substep = 0;
+    base->tail.scratch.ghosh.phase = 1;
+    base->tail.scratch.ghosh.script_active = 0;
     if (linked->frameTable != ghosh_frame_set_4) {
         linked->frameTable = ghosh_frame_set_4;
         select_sprite_entry(linked,
@@ -38,7 +38,7 @@ void reset_ghosh_actor_and_release_links(s32 unused0, s32 unused1, s32 unused2, 
 
     i = 0;
     do {
-        object = (&dungeon_actor_ring_anchor->unk_AC.address)[i];
+        object = dungeon_actor_ring_anchor->tail.player.familiars[i];
         if (object != 0) {
             insert_node_before_primary_actor(NODE_HEADER(object));
         }

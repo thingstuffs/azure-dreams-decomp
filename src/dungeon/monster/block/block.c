@@ -915,7 +915,7 @@ void update_tile_movement_and_height(ActorRecord *action, ObjectPosition *motion
         action->action_phase = (u8) (action->action_phase + 1);
         action->unk_A4.halves.high = sample_terrain_surface_height((map_entry->tile_x << 6) | 0x20,
             (map_entry->tile_y << 6) | 0x20, (s16) (actor->ground_height - 0x20));
-        action->unk_A8 = motion->z.w.i;
+        action->tail.scratch.block.saved_height = motion->z.w.i;
                         /* fall through */
     case 1:
         move_frames = action->unk_9E;
@@ -946,26 +946,26 @@ void update_tile_movement_and_height(ActorRecord *action, ObjectPosition *motion
                 case 6:
                     flags_mask = 0xF7FF0000;
                     action->height_offset.value = (s32) (0xFFFE0000 - ((action->unk_A4.halves.high
-                        - action->unk_A8) << 0x10));
+                        - action->tail.scratch.block.saved_height) << 0x10));
                     flags_mask |= 0xFFFF;
                     actor->flags1C = (actor->flags1C & flags_mask);
                     break;
                 case 5:
                     flags_mask = 0xF7FF0000;
                     action->height_offset.value = (s32) (0 - ((action->unk_A4.halves.high
-                        - action->unk_A8) << 0x10));
+                        - action->tail.scratch.block.saved_height) << 0x10));
                     flags_mask |= 0xFFFF;
                     actor->flags1C = (actor->flags1C & flags_mask);
                     break;
                 case 4:
                     scaled_height_delta = (action->unk_A4.halves.high
-                        - action->unk_A8) * 3;
+                        - action->tail.scratch.block.saved_height) * 3;
                     action->height_offset.value = (s32) (0 - ((scaled_height_delta / 4) << 0x10));
                     actor->flags1C = (actor->flags1C & ACTOR_GROUNDED_CLEAR_MASK);
                     break;
                 case 3:
                     action->height_offset.value = (s32) (0 - ((((action->unk_A4.halves.high
-                        - action->unk_A8) * 2) / 5) << 0x10));
+                        - action->tail.scratch.block.saved_height) * 2) / 5) << 0x10));
                     break;
                 default:
                     action->height_offset.value = 0;
@@ -1298,7 +1298,7 @@ void update_block_value_reaction(ActorRecord *state, ObjectPosition *motion, Spr
     s16 phase;
     u16 ticks_left;
     s16 wait_ticks;
-    u8 *next_script;
+    ActorActionHandler next_script;
 
     phase = state->action_phase;
     switch (phase) {
@@ -1363,7 +1363,7 @@ void update_block_value_reaction(ActorRecord *state, ObjectPosition *motion, Spr
             g_dungeon_status.pending_display_owner = ((s32)g_dungeon_status.pending_display_owner) & 0x7FFFFFFF;
         }
         next_script = dispatch_actor_turn_and_motion;
-        state->unk_8C.address = next_script;
+        state->unk_8C.handler = next_script;
         return;
     }
 }
@@ -2254,7 +2254,7 @@ void replace_actor_with_faded_effect(ActorRecord *state, ObjectPosition *positio
     CB_80174D14_S_80C97514_7 *render_obj;
     ObjectNodeHeader *effect;
     void *render_storage;
-    void *new_model;
+    ActorRecord *new_model;
     ActorRecord *model;
 
     status = state->action_phase;
@@ -2321,7 +2321,7 @@ void replace_actor_with_faded_effect(ActorRecord *state, ObjectPosition *positio
         }
         effect->update_callback = finish_sprite_and_restore_tint;
         register_node(effect, project_sprite_chain);
-        state->unk_AC.address = effect;
+        state->tail.scratch.block.effect = effect;
         effect->position->x.v = (s32) position->x.v;
         effect->position->y.v = (s32) position->y.v;
         effect->position->z.v = (s32) position->z.v;
@@ -2344,8 +2344,8 @@ void replace_actor_with_faded_effect(ActorRecord *state, ObjectPosition *positio
         return;
     }
     case 5:
-        render_obj = state->unk_AC.address;
-        render_obj = (CB_80174D14_S_80C97514_7 *)((ObjectNodeHeader *)render_obj)->sprite;
+        effect = state->tail.scratch.block.effect;
+        render_obj = (CB_80174D14_S_80C97514_7 *)effect->sprite;
         if (render_obj->unk_14 & 0xE000) {
             state->action_phase = (u8) (state->action_phase + 1);
         }
@@ -2366,7 +2366,7 @@ void replace_actor_with_faded_effect(ActorRecord *state, ObjectPosition *positio
         return;
     case 7:
         new_model = advance_staged_entity_load(entity, actor);
-        actor->target = (ActorRecord *)new_model;
+        actor->target = new_model;
         if (new_model == NULL) {
             return;
         }

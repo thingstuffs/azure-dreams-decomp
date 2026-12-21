@@ -55,7 +55,7 @@ void advance_actor_entry_active_exit_states(ActorRecord *action, ObjectPosition 
             return;
         }
 
-        action->unk_AC.halves.high = sprite->clut;
+        action->tail.scratch.mandara.palette = sprite->clut;
         record = sprite->source;
         while (1) {
             index_twice = record_index << 1;
@@ -68,7 +68,7 @@ void advance_actor_entry_active_exit_states(ActorRecord *action, ObjectPosition 
         word_offset = index_twice + record_index;
         facing_record = (SpritePartCommand *)((unsigned long)(word_offset << 2) +
                        (unsigned long)sprite->source);
-        action->unk_AC.halves.low =
+        action->tail.scratch.mandara.angle =
             facing_record->clut & 0xFFC0;
 
         direction_table = mandara_frame_set_1;
@@ -84,7 +84,7 @@ void advance_actor_entry_active_exit_states(ActorRecord *action, ObjectPosition 
         if (effect != 0) {
             effect->update_callback = mandara_object_callback;
             effect_state->source_rect.x = 0;
-            facing = action->unk_AC.halves.low;
+            facing = action->tail.scratch.mandara.angle;
             effect_state->source_rect.w = 0x100;
             effect_state->source_rect.h = 1;
             effect_state->duration = 8;
@@ -105,7 +105,7 @@ void advance_actor_entry_active_exit_states(ActorRecord *action, ObjectPosition 
         s32 angle_remainder;
         u16 timer;
 
-        angle_shifted = (unsigned short)action->unk_AC.halves.high << 16;
+        angle_shifted = (unsigned short)action->tail.scratch.mandara.palette << 16;
         signed_angle = angle_shifted >> 16;
         rounded_angle = signed_angle;
         if (rounded_angle < 0) {
@@ -116,7 +116,7 @@ void advance_actor_entry_active_exit_states(ActorRecord *action, ObjectPosition 
             GetClut(
                 ((((s32)(angle_remainder << 16) >> 18) << 6) + 0x340),
                 ((angle_shifted >> 19) + 0x100)) -
-            action->unk_AC.halves.low;
+            action->tail.scratch.mandara.angle;
 
         timer = action->action_timer - 1;
         action->action_timer = timer;
@@ -125,7 +125,7 @@ void advance_actor_entry_active_exit_states(ActorRecord *action, ObjectPosition 
                 return;
             }
         }
-        sprite->clut = action->unk_AC.halves.high - 0x40;
+        sprite->clut = action->tail.scratch.mandara.palette - 0x40;
         action->action_phase++;
         return;
     }
@@ -143,7 +143,7 @@ void advance_actor_entry_active_exit_states(ActorRecord *action, ObjectPosition 
         void *check_actor;
         u16 facing;
 
-        if (action->unk_AC.halves.low == 0) {
+        if (action->tail.scratch.mandara.angle == 0) {
             record_index = 0;
             record = sprite->source;
             while (1) {
@@ -157,7 +157,7 @@ void advance_actor_entry_active_exit_states(ActorRecord *action, ObjectPosition 
             word_offset = index_twice + record_index;
             facing_record = (SpritePartCommand *)((unsigned long)(word_offset << 2) +
                            (unsigned long)sprite->source);
-            action->unk_AC.halves.low =
+            action->tail.scratch.mandara.angle =
                 facing_record->clut & 0xFFC0;
         }
 
@@ -174,7 +174,7 @@ void advance_actor_entry_active_exit_states(ActorRecord *action, ObjectPosition 
             if (effect != 0) {
                 effect->update_callback = mandara_object_callback;
                 effect_state->source_rect.x = 0;
-                facing = action->unk_AC.halves.low;
+                facing = action->tail.scratch.mandara.angle;
                 effect_state->source_rect.w = 0x100;
                 effect_state->source_rect.h = 1;
                 effect_state->duration = 8;
@@ -184,7 +184,7 @@ void advance_actor_entry_active_exit_states(ActorRecord *action, ObjectPosition 
                 effect_state->mode = 1;
             }
 
-            action->unk_AC.halves.high = sprite->clut + 0x40;
+            action->tail.scratch.mandara.palette = sprite->clut + 0x40;
             g_dungeon_status.activity_counts.parts.pending_action_count++;
 
             action->action_phase++;
@@ -278,7 +278,7 @@ second_call:
             u16 angle;
             effect->update_callback = mandara_object_callback;
             effect_state->source_rect.x = 0;
-            angle = action->unk_AC.halves.low;
+            angle = action->tail.scratch.mandara.angle;
             effect_state->source_rect.w = 0x100;
             effect_state->source_rect.h = 1;
             effect_state->duration = 8;
@@ -289,7 +289,7 @@ second_call:
         }
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         action->action_phase++;
-        action->unk_AC.halves.high = sprite->clut + 0x40;
+        action->tail.scratch.mandara.palette = sprite->clut + 0x40;
         return;
     }
 
@@ -301,7 +301,7 @@ second_call:
         s32 angle_remainder;
         u16 timer;
 
-        angle_shifted = (unsigned short)action->unk_AC.halves.high << 16;
+        angle_shifted = (unsigned short)action->tail.scratch.mandara.palette << 16;
         signed_angle = angle_shifted >> 16;
         rounded_angle = signed_angle;
         if (rounded_angle < 0) {
@@ -312,7 +312,7 @@ second_call:
             GetClut(
                 ((((s32)(angle_remainder << 16) >> 18) << 6) + 0x340),
                 ((angle_shifted >> 19) + 0x102)) -
-            action->unk_AC.halves.low;
+            action->tail.scratch.mandara.angle;
 
         if (!(sprite->flags & 0x8000)) {
             timer = action->action_timer - 1;
@@ -325,7 +325,7 @@ second_call:
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         actor->flags1C &= ~ACTOR_ASLEEP;
         action->unk_8C.address = mandara_action_resume_address;
-        sprite->clut = action->unk_AC.halves.high;
+        sprite->clut = action->tail.scratch.mandara.palette;
     }
     }
 

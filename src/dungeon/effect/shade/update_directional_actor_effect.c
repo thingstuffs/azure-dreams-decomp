@@ -427,7 +427,7 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
         if (*effect_arg->spell.context & 0x80) {
             effect_arg->ticks_left = 0xAU;
             primary_actor_record->unk_A4.halves.high--;
-            (*(u8 *)&primary_actor_record->unk_A8) = effect_arg->spell.spell_id;
+            primary_actor_record->tail.player.attack_spell_id = effect_arg->spell.spell_id;
             next_state_c1 = primary_actor_record->facing;
             effect_arg->spell.phase++;
             effect_arg->launch_facing = next_state_c1;

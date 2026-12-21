@@ -665,7 +665,7 @@ s32 draw_fading_linked_quads(ViperTrailBody *item)
                     context = *context_slot;
                     chain_tag = (primitive->tag & 0xFF000000) |
                         ((&context->orderTag[GPU_ORDER_DEPTH_BASE])[ordering_index] & address_mask);
-                    *(u32 *)&primitive->tag = chain_tag;
+                    *(u32 *)&primitive->tag = chain_tag; /* BYTES: Writing the tag directly changes the link update (B20-39a). */
                     draw_context = *context_slot;
                     ordering_context = draw_context;
                     (&ordering_context->orderTag[GPU_ORDER_DEPTH_BASE])[ordering_index] =

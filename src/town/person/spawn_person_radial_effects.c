@@ -10,8 +10,7 @@
    /* base in spawn_person_radial_effects */
 
 /* Spawns effects near the source position in evenly spaced directions. */
-void spawn_person_radial_effects(void *source) {
-    ObjectPosition *origin;
+void spawn_person_radial_effects(ObjectPosition *origin) {
     PersonRadialEffectSource effect;
     s32 angle;
     s32 effect_count;
@@ -20,7 +19,6 @@ void spawn_person_radial_effects(void *source) {
     s16 effect_angle;
     __typeof__(effect_count != 0) cond_1;
 
-    origin = source;
     effect_count = (rand() & 7) | 4;
     angle_step = 0x1000 / effect_count;
     effects_spawned = 0;

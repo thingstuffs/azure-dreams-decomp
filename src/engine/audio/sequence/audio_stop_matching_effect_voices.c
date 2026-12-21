@@ -15,9 +15,9 @@ void audio_stop_matching_effect_voices(s32 packed_key, s32 packed_channel)
 
     slot_index = 0;
     combined_flags = slot_index;
-    audio_update_guard.value = 1;
+    audio_update_guard = 1;
 
-    if (audio_voice_count[0] > 0) {
+    if (audio_voice_count > 0) {
         slot_flags = audio_voice_masks;
         slot = audio_voice_records;
 loop:
@@ -35,11 +35,11 @@ loop:
         slot_flags++;
         slot++;
         slot_index++;
-        if (slot_index < audio_voice_count[0]) {
+        if (slot_index < audio_voice_count) {
             goto loop;
         }
     }
 
     SpuSetKey(0, combined_flags);
-    audio_update_guard.value = 0;
+    audio_update_guard = 0;
 }

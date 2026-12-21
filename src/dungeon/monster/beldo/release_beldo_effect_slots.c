@@ -20,7 +20,7 @@ void release_beldo_effect_slots(void)
     state->action_flags &= 0x7FFF;
     func_80173A48();
     do {
-        object = (&dungeon_actor_ring_anchor->unk_AC.address)[slot];
+        object = dungeon_actor_ring_anchor->tail.player.familiars[slot];
         if (object != 0) {
             insert_node_before_primary_actor(NODE_HEADER(object));
         }

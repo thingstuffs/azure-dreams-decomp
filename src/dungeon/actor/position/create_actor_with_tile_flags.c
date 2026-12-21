@@ -13,13 +13,13 @@ struct ObjectNodeHeader;
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
 #include "dungeon/actor/position.h"
+#include "dungeon/actor/callback.h"
 #include "dungeon/player/object.h"
 
 
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 
-extern u8 actor_default_action_address;
 #include "dungeon/monster/action_effects.h"
 
 /* Creates an object at the given tile and height, initializing its sprite and tile flags. */

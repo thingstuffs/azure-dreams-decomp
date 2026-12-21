@@ -30,7 +30,7 @@ void *spawn_stealth(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
         object->update_callback = func_80158A8C;
         result->species = MONSTER_STEALTH;
         register_node(object, project_sprite_chain);
-        part0 = *(void ** *)&object->position;
+        part0 = object->position;
         part0->z.w.i = spawn_height;
         part1 = object->sprite;
         part1->tile_y = tile_y;

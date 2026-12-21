@@ -300,7 +300,7 @@ void update_selection_menu_animation(Objects *menu_in, ObjectPosition *motion_in
                 side_index = menu->unk_26;
                 player_2 = &world_page->player->actor;
                 cell = menu->extra[side_index]->sprite;
-                actor = ((ActorRecord **)&player_2->unk_AC.address)[side_index];
+                actor = player_2->tail.player.familiars[side_index];
                 direction = ((u32)get_rounded_facing_and_rounding_flag(1, 1, cell->tile_x, cell->tile_y,
                     &target_y) >> 9) & 7;
 
@@ -859,16 +859,14 @@ void update_selection_menu_controller(SelectionController *owner)
 
     for (source_slot = 0; source_slot < 2; source_slot++) {
     flag_page = (S_80026190_15 *)0x80080000;
-    /* BYTES: The preview walks the two adjacent familiar slots in one indexed load. */
-    source = *(ActorRecord **)((unsigned long)&dungeon_actor_ring_anchor->unk_AC.address +
-                             source_slot * sizeof(dungeon_actor_ring_anchor->unk_AC));
+    source = dungeon_actor_ring_anchor->tail.player.familiars[source_slot];
     if (source != NULL) {
         object_or_kind = 0x1E;
         if (!(source->flags14 & 0x20000000)) {
             object_or_kind = source->species;
         }
         if (source->species == 0x2E) {
-            object_or_kind = (u16)source->unk_A8;
+            object_or_kind = (u16)source->tail.scratch.common.unk_A8;
             set_troll_spawn_variant_code(source);
         } else {
             set_troll_spawn_variant_code(source);

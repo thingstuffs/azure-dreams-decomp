@@ -81,8 +81,8 @@ ObjectNodeHeader *spawn_manoeva_from_record(ActorRecord *body, ObjectPosition *u
     if (spawn_data->flags14 & 0x4000) {
         table_offset = find_linked_object_slot_index(spawn_data);
         table_base = (PlayerRecord *)dungeon_actor_ring_anchor;
-        previous_entity = (&table_base->actor.unk_AC.address)[(s16)table_offset];
-        (&table_base->actor.unk_AC.address)[(s16)table_offset] = entity;
+        previous_entity = table_base->actor.tail.player.familiars[(s16)table_offset];
+        table_base->actor.tail.player.familiars[(s16)table_offset] = entity;
         table_base->menu_alternate[(s16)table_offset] = previous_entity;
     }
     result = NULL;

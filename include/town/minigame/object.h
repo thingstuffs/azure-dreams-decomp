@@ -1,5 +1,6 @@
 #ifndef TOWN_MINIGAME_OBJECT_H
 #define TOWN_MINIGAME_OBJECT_H
+#include "shared/sprite_part_command.h"
 /* Prototypes of the functions defined in src/town/minigame/object/ (one true prototype each; maintained by tools/headers). */
 
 #include "common.h"
@@ -190,8 +191,8 @@ struct TakoProjectileBody;
 void update_object_movement_proximity_reactions(struct TakoProjectileBody *state, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 extern u8 D_800200B4[];
-extern u8 proximity_reaction_negative_y_sprite_source[];
-extern u8 proximity_reaction_positive_y_sprite_source[];
+extern SpritePartCommand proximity_reaction_negative_y_sprite_source[];
+extern SpritePartCommand proximity_reaction_positive_y_sprite_source[];
 extern u8 spawn_controller_actor_frames[];
 
 extern u8 minigame_display_callback_a[];

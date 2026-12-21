@@ -72,12 +72,12 @@ void advance_transition_animation(ActorRecord *state, ObjectPosition *motion, Sp
                 for (;;) {
                     ActorRecord *entry;
 
-                    entry = (&dungeon_actor_ring_anchor->unk_AC.address)[entry_index];
+                    entry = dungeon_actor_ring_anchor->tail.player.familiars[entry_index];
                     if (entry != 0) {
                         ObjectNodeHeader *resource_header;
 
                         clear_actor_action_markers(entry);
-                        resource_header = NODE_HEADER((&dungeon_actor_ring_anchor->unk_AC.address)[entry_index]);
+                        resource_header = NODE_HEADER(dungeon_actor_ring_anchor->tail.player.familiars[entry_index]);
                         *(u32 *)&resource_header->update_callback |= resource_flag;
                     }
                     entry_index++;

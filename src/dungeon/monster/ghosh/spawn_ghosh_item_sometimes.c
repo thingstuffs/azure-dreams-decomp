@@ -55,7 +55,7 @@ void spawn_ghosh_item_sometimes(void) {
             sprite->scale_y = 0x1000;
             sprite->scale_x = 0x1000;
             sprite->depth_bias = (s16) (ghosh_effect_direction_offsets[(source_state->facing >> 9) & 7].y * 6);
-            source_state->unk_AA = 0x4D;
+            source_state->tail.scratch.ghosh.unk_AA = 0x4D;
             rounded_x = source_pos->x.w.i;
             effect_state->tile_x = (s8) (rounded_x / 64);
             rounded_y = source_pos->y.w.i;

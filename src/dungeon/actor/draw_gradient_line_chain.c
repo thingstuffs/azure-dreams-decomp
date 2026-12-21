@@ -5,6 +5,7 @@
  * docs/evidence/r121_rem_escalation.md. */
 #include "shared/gpu_packets.h"
 #include "common.h"
+#include "dungeon/effect/particle/update_random_particle_field.h"
 #include "shared/object_node.h"
 #include "shared/game_work.h"
 #include "town/line_packets.h"
@@ -14,21 +15,11 @@
 #include "sdk/libgte.h"
 #include "sdk/libgte_matrix.h"
 
-typedef struct S_80024740_0 {
-    u8 pad_00[0x1E];
-    u16 unk_1E;
-    u8 pad_20[0x2];
-    u16 unk_22;
-    u8 pad_24[0x2];
-    u16 unk_26;
-} S_80024740_0;   /* node in draw_gradient_line_chain */
-
-
 /* Writes the packed start and end colors into the line primitive. */
 static __inline__ void init_line_colors(TownGradientLinePacket *line, u32 color0, u32 color1) { line->first_color = color0; line->second_color = color1; }
 
 /* Draw depth-sorted gradient lines for the linked nodes. */
-s32 draw_gradient_line_chain(S_80024740_0 *node)
+s32 draw_gradient_line_chain(FallingParticleEffectBody *node)
 {
     SVECTOR endpoint;
     s32 projection_param;
@@ -49,9 +40,9 @@ s32 draw_gradient_line_chain(S_80024740_0 *node)
         init_line_colors(line, 0x202020, 0);
         SetLineG2(line);
         SetSemiTrans(line, 1);
-        endpoint.vx = node->unk_1E;
-        endpoint.vy = node->unk_22;
-        endpoint.vz = node->unk_26;
+        endpoint.vx = node->pos_x.w.i;
+        endpoint.vy = node->pos_y.w.i;
+        endpoint.vz = node->pos_z.w.i;
         start_depth = RotTransPers(&endpoint, &line->first_xy, &projection_param, &projection_flags);
         mean_depth = (start_depth + RotTransPers((u8 *)node + 0xC, &line->second_xy, &projection_param,
                                                  &projection_flags)) >> 1;

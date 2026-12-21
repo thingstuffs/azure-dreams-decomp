@@ -4,7 +4,7 @@
 #include "dungeon/monster/beldo/command_ticks_data.h"
 
 /* Loads the selected table entry and marks the object state with its index. */
-void load_beldo_effect_script(s32 entry_index) {
+void load_beldo_effect_script(s32 entry_index, s32 unused_1, s32 unused_2, s32 unused_3) {
     BeldoEffectScriptState *state_data;
 
     beldo_command_ticks = 0;

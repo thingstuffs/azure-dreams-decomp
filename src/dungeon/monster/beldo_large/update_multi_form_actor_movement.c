@@ -17,7 +17,7 @@ void update_multi_form_actor_movement(ActorRecord *object, ObjectPosition *updat
     u8 *mode_table;
     u8 *current_table;
 
-    mode = object->unk_AC.parts.mode;
+    mode = object->tail.scratch.beldo_large.action.parts.mode;
     switch (mode) {
     case 0:
         current_table = state->frameTable;

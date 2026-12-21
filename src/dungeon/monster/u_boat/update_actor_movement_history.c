@@ -34,21 +34,21 @@ void update_actor_movement_history(ActorRecord *motion, ObjectPosition *position
     u16 timer_3;
     u16 timer_2;
     angle = object->facing;
-    state = motion->unk_B0.parts.phase;
+    state = motion->tail.scratch.u_boat.phase;
     direction = (angle >> 9) & 7;
     if (state == 0) {
-    switch (motion->unk_B0.parts.step) {
+    switch (motion->tail.scratch.u_boat.step) {
     case 0:
-        switch (motion->unk_B0.parts.substep) {
+        switch (motion->tail.scratch.u_boat.substep) {
         case 0:
             if (record->flags & 0x8000) {
-                motion->unk_B0.parts.phase = 2;
+                motion->tail.scratch.u_boat.phase = 2;
                 break;
             }
-            if (motion->unk_B4.parts.mode >= 7U) {
+            if (motion->tail.scratch.u_boat.mode >= 7U) {
                 if ((angle & 0x3FF) == 0) {
-                    motion->unk_B0.parts.step = 1;
-                    motion->unk_B0.parts.substep = 0;
+                    motion->tail.scratch.u_boat.step = 1;
+                    motion->tail.scratch.u_boat.substep = 0;
                     motion->action_timer = 0;
                     break;
                 }
@@ -58,12 +58,12 @@ void update_actor_movement_history(ActorRecord *motion, ObjectPosition *position
 
                     next_state = 0x1E;
                     motion->action_timer = next_state;
-                    next_state = motion->unk_B0.parts.phase;
-                    history = motion->unk_AC.address;
-                    motion->unk_B0.parts.substep = 0;
-                    motion->unk_B0.parts.step = 0;
+                    next_state = motion->tail.scratch.u_boat.phase;
+                    history = motion->tail.scratch.u_boat.effect;
+                    motion->tail.scratch.u_boat.substep = 0;
+                    motion->tail.scratch.u_boat.step = 0;
                     next_state++;
-                    motion->unk_B0.parts.phase = next_state;
+                    motion->tail.scratch.u_boat.phase = next_state;
                     if (history != 0) {
                         u16 position_y;
 
@@ -77,7 +77,7 @@ void update_actor_movement_history(ActorRecord *motion, ObjectPosition *position
                     break;
                 }
             }
-            motion->unk_B0.parts.substep = 2;
+            motion->tail.scratch.u_boat.substep = 2;
             break;
 
         case 1:
@@ -86,7 +86,7 @@ void update_actor_movement_history(ActorRecord *motion, ObjectPosition *position
 
             motion->action_timer = timer - 1;
             if ((timer << 16) <= 0) {
-                motion->unk_B0.parts.substep = 0;
+                motion->tail.scratch.u_boat.substep = 0;
             }
             break;
         }
@@ -97,9 +97,9 @@ void update_actor_movement_history(ActorRecord *motion, ObjectPosition *position
             if (((signed short)(next_angle)) >= 0x1000) {
                 object->facing = 0;
             }
-            motion->unk_B0.parts.substep = 1;
+            motion->tail.scratch.u_boat.substep = 1;
             motion->action_timer = 1;
-            motion->unk_B4.parts.mode++;
+            motion->tail.scratch.u_boat.mode++;
             break;
 
         default:
@@ -108,21 +108,21 @@ void update_actor_movement_history(ActorRecord *motion, ObjectPosition *position
         break;
 
     case 1:
-        switch (motion->unk_B0.parts.substep) {
+        switch (motion->tail.scratch.u_boat.substep) {
         case 0:
             if (record->flags & 0x8000) {
-                motion->unk_B0.parts.phase = 2;
+                motion->tail.scratch.u_boat.phase = 2;
                 break;
             }
             if (check_forward_collision_and_height(position, object) != 0) {
                 motion->action_timer = 0x1E;
-                motion->unk_B0.parts.substep = 0;
-                motion->unk_B0.parts.step = 0;
-                motion->unk_B0.parts.phase++;
+                motion->tail.scratch.u_boat.substep = 0;
+                motion->tail.scratch.u_boat.step = 0;
+                motion->tail.scratch.u_boat.phase++;
                 break;
             }
             motion->action_timer = 3;
-            motion->unk_B0.parts.substep++;
+            motion->tail.scratch.u_boat.substep++;
                                     /* fall through */
 
         case 1:
@@ -131,7 +131,7 @@ void update_actor_movement_history(ActorRecord *motion, ObjectPosition *position
 
             motion->action_timer = timer - 1;
             if ((timer << 16) <= 0) {
-                motion->unk_B0.parts.substep = 0;
+                motion->tail.scratch.u_boat.substep = 0;
             }
             (position->x.w.i) = actor_direction_step_pairs[direction].x * 16 + (((u16)(position->x.w.i)));
             (position->y.w.i) = actor_direction_step_pairs[direction].y * 16 + (((u16)(position->y.w.i)));
@@ -146,26 +146,26 @@ void update_actor_movement_history(ActorRecord *motion, ObjectPosition *position
     default:
         break;
     }
-    state = motion->unk_B0.parts.phase;
+    state = motion->tail.scratch.u_boat.phase;
     }
 
     if (state == 1) {
         if (record->flags & 0x8000) {
-            motion->unk_B0.parts.phase = 2;
+            motion->tail.scratch.u_boat.phase = 2;
         } else {
             u16 elapsed_ticks;
             ObjectNodeHeader *history_check;
 
-            elapsed_ticks = motion->unk_A8;
+            elapsed_ticks = motion->tail.scratch.u_boat.ticks;
 
-            motion->unk_A8 = elapsed_ticks + 1;
+            motion->tail.scratch.u_boat.ticks = elapsed_ticks + 1;
             if ((signed short)elapsed_ticks >= 300) {
-                motion->unk_B0.parts.phase = 3;
-                motion->unk_B0.parts.step = 0;
+                motion->tail.scratch.u_boat.phase = 3;
+                motion->tail.scratch.u_boat.step = 0;
                 goto state3_test;
             }
 
-            history_check = motion->unk_AC.address;
+            history_check = motion->tail.scratch.u_boat.effect;
 
             if (history_check != 0) {
                 history_base = NODE_BODY(history_check);
@@ -173,12 +173,12 @@ void update_actor_movement_history(ActorRecord *motion, ObjectPosition *position
                      history_base->history[1].y != 0) &&
                     history_base->history[0].x == position->x.w.i &&
                     history_base->history[0].y == position->y.w.i) {
-                    motion->unk_B0.parts.phase = 3;
-                    motion->unk_B0.parts.step = 0;
+                    motion->tail.scratch.u_boat.phase = 3;
+                    motion->tail.scratch.u_boat.step = 0;
                     goto state3_test;
                 }
 
-                history_load = (unsigned long)motion->unk_AC.address;
+                history_load = (unsigned long)motion->tail.scratch.u_boat.effect;
 
                 if (history_load != 0) {
                     history_node = (ObjectNodeHeader *)history_load;
@@ -192,8 +192,8 @@ void update_actor_movement_history(ActorRecord *motion, ObjectPosition *position
                         do {
                             if (history_x == history_base->history[history_index].x &&
                                 history_base->history[1].y == history_base->history[history_index].y) {
-                                motion->unk_B0.parts.phase = 3;
-                                motion->unk_B0.parts.step = 0;
+                                motion->tail.scratch.u_boat.phase = 3;
+                                motion->tail.scratch.u_boat.step = 0;
                                 goto state3_test;
                             }
                             history_index++;
@@ -202,29 +202,29 @@ void update_actor_movement_history(ActorRecord *motion, ObjectPosition *position
                 }
             }
 
-            switch (motion->unk_B0.parts.step) {
+            switch (motion->tail.scratch.u_boat.step) {
             case 0:
 state1_call:
                 if (check_forward_collision_and_height(position, object) == 0) {
-                    motion->unk_B0.parts.step = 2;
-                    motion->unk_B0.parts.substep = 0;
+                    motion->tail.scratch.u_boat.step = 2;
+                    motion->tail.scratch.u_boat.substep = 0;
                     goto state1_case2;
                 }
-                motion->unk_B0.parts.step = 1;
-                motion->unk_B0.parts.substep = 0;
+                motion->tail.scratch.u_boat.step = 1;
+                motion->tail.scratch.u_boat.substep = 0;
                                 /* fall through */
 
             case 1:
-                switch (motion->unk_B0.parts.substep) {
+                switch (motion->tail.scratch.u_boat.substep) {
                 case 0:
                     next_angle = object->facing + 0x200;
                     object->facing = next_angle;
                     if (((signed short)(next_angle)) >= 0x1000) {
                         object->facing = 0;
                     }
-                    next_phase = motion->unk_B0.parts.substep;
+                    next_phase = motion->tail.scratch.u_boat.substep;
                     motion->action_timer = 0;
-                    motion->unk_B0.parts.substep = next_phase + 1;
+                    motion->tail.scratch.u_boat.substep = next_phase + 1;
                     break;
 
                 case 1:
@@ -236,19 +236,19 @@ state1_call:
                         break;
                     }
                     if ((object->facing & 0x3FF) != 0) {
-                        motion->unk_B0.parts.substep = 0;
+                        motion->tail.scratch.u_boat.substep = 0;
                         next_angle = object->facing + 0x200;
                         object->facing = next_angle;
                         if (((signed short)(next_angle)) >= 0x1000) {
                             object->facing = 0;
                         }
-                        next_phase = motion->unk_B0.parts.substep;
+                        next_phase = motion->tail.scratch.u_boat.substep;
                         motion->action_timer = 0;
-                        motion->unk_B0.parts.substep = next_phase + 1;
+                        motion->tail.scratch.u_boat.substep = next_phase + 1;
                         break;
                     }
-                    motion->unk_B0.parts.step = 0;
-                    motion->unk_B0.parts.substep = 0;
+                    motion->tail.scratch.u_boat.step = 0;
+                    motion->tail.scratch.u_boat.substep = 0;
                     goto state1_call;
                 }
 
@@ -259,10 +259,10 @@ state1_call:
 
             case 2:
 state1_case2:
-                turn_phase = motion->unk_B0.parts.substep;
+                turn_phase = motion->tail.scratch.u_boat.substep;
                 switch (turn_phase) {
                 case 0:
-                    motion->unk_B0.parts.substep = (turn_phase == 0);
+                    motion->tail.scratch.u_boat.substep = (turn_phase == 0);
                     motion->action_timer = 3;
                                             /* fall through */
 
@@ -280,7 +280,7 @@ state1_case2:
                         break;
                     }
 
-                    history_copy = motion->unk_AC.address;
+                    history_copy = motion->tail.scratch.u_boat.effect;
 
                     if (history_copy != 0) {
                         history_base = NODE_BODY(history_copy);
@@ -301,13 +301,13 @@ state1_case2:
                         object->facing = saved_angle + 0xC00;
                     }
                     if (check_forward_collision_and_height(position, object) != 0) {
-                        motion->unk_B0.parts.substep = 0;
-                        motion->unk_B0.parts.step = 0;
+                        motion->tail.scratch.u_boat.substep = 0;
+                        motion->tail.scratch.u_boat.step = 0;
                         object->facing = saved_angle;
                         break;
                     }
-                    motion->unk_B0.parts.step = 3;
-                    motion->unk_B0.parts.substep = 0;
+                    motion->tail.scratch.u_boat.step = 3;
+                    motion->tail.scratch.u_boat.substep = 0;
                     object->facing = saved_angle;
                     break;
                 }
@@ -318,7 +318,7 @@ state1_case2:
                 break;
 
             case 3:
-                switch (motion->unk_B0.parts.substep) {
+                switch (motion->tail.scratch.u_boat.substep) {
                 case 0:
 state1_minus_angle:
                     old_angle = object->facing;
@@ -327,9 +327,9 @@ state1_minus_angle:
                     if ((next_angle << 16) < 0) {
                         object->facing = old_angle + 0xE00;
                     }
-                    next_phase = motion->unk_B0.parts.substep;
+                    next_phase = motion->tail.scratch.u_boat.substep;
                     motion->action_timer = 0;
-                    motion->unk_B0.parts.substep = next_phase + 1;
+                    motion->tail.scratch.u_boat.substep = next_phase + 1;
                     break;
 
                 case 1:
@@ -341,11 +341,11 @@ state1_minus_angle:
                         break;
                     }
                     if ((object->facing & 0x3FF) != 0) {
-                        motion->unk_B0.parts.substep = 0;
+                        motion->tail.scratch.u_boat.substep = 0;
                         goto state1_minus_angle;
                     }
-                    motion->unk_B0.parts.step = 2;
-                    motion->unk_B0.parts.substep = 0;
+                    motion->tail.scratch.u_boat.step = 2;
+                    motion->tail.scratch.u_boat.substep = 0;
                     goto state1_case2;
                 }
 
@@ -358,14 +358,14 @@ state1_minus_angle:
                 break;
             }
         }
-        state = motion->unk_B0.parts.phase;
+        state = motion->tail.scratch.u_boat.phase;
     }
     if (state == 2) {
         object->facing = (object->facing & (0xFC00));
         motion->action_phase++;
         record->flags |= 0x80;
         motion->height_offset.parts.high = 0;
-        motion->unk_B0.parts.step = 0;
+        motion->tail.scratch.u_boat.step = 0;
         motion->action_timer = 0;
         motion->unk_A0.parts.high = 0;
         pack_and_submit_cell_height_levels();
@@ -373,16 +373,16 @@ state1_minus_angle:
         play_sound_if_enabled(0x80F);
     }
 state3_test:
-    if (motion->unk_B0.parts.phase == 3) {
-        state = motion->unk_B0.parts.step;
+    if (motion->tail.scratch.u_boat.phase == 3) {
+        state = motion->tail.scratch.u_boat.step;
         switch (state) {
 
         case 0:
         {
-            u16 next_state = motion->unk_B0.parts.step;
+            u16 next_state = motion->tail.scratch.u_boat.step;
 
             motion->action_timer = 10;
-            motion->unk_B0.parts.step = next_state + 1;
+            motion->tail.scratch.u_boat.step = next_state + 1;
         }
 
         case 1:
@@ -392,13 +392,13 @@ state3_test:
             if ((timer_4 << 16) > 0) {
                 break;
             }
-            motion->unk_B0.parts.step++;
+            motion->tail.scratch.u_boat.step++;
             break;
 
         case 2:
             record->flags |= 0x80;
             motion->action_timer = 20;
-            motion->unk_B0.parts.step++;
+            motion->tail.scratch.u_boat.step++;
             break;
 
         case 3:
@@ -410,7 +410,7 @@ state3_test:
             }
 
             motion->action_timer = 20;
-            motion->unk_B0.parts.step++;
+            motion->tail.scratch.u_boat.step++;
             break;
 
         case 4:
@@ -424,7 +424,7 @@ state3_test:
             motion->action_phase++;
             record->flags |= 0x80;
             motion->height_offset.parts.high = 0;
-            motion->unk_B0.parts.step = 0;
+            motion->tail.scratch.u_boat.step = 0;
             motion->action_timer = 0;
             motion->unk_A0.parts.high = 0;
             pack_and_submit_cell_height_levels();

@@ -1,5 +1,6 @@
 #ifndef DUNGEON_ITEM_H
 #define DUNGEON_ITEM_H
+#include "shared/sprite_part_command.h"
 
 /* Function contracts owned by src/dungeon/item/ (decision 74; maintained by tools/headers). */
 #include "common.h"
@@ -197,7 +198,7 @@ extern u8 monster_equipment_period[];
 extern u8 monster_equipment_space_text[];
 extern u8 monster_location_reveal_message[];
 extern u8 owner_attached_color_effect_ellipse_parameters[12];
-extern u8 owner_attached_color_effect_sprite_source[12];
+extern SpritePartCommand owner_attached_color_effect_sprite_source[1];
 extern u8 party_level_up_message[];
 extern u8 poison_applied_message[17];
 extern u8 return_magic_cast_message[];

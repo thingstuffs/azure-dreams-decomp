@@ -12,7 +12,7 @@ typedef struct {
 
 
 /* Store the value in the first word of the current state entry. */
-void set_current_entry_value(s32 value) {
+void set_current_entry_value(s32 value, s32 unused_1, s32 unused_2, s32 unused_3) {
     State *state = (State *)town_scene_root;
 
     state->base[state->count * 2] = value;

@@ -1825,7 +1825,7 @@ void advance_clown_cd_cue_effect(ActorRecord *state, ObjectPosition *position, S
         effect->update_callback = fade_entity_colors_to_neutral;
         register_node(effect, project_clown_sprite_chain);
         color = 0x808080;
-        state->unk_AC.address = effect;
+        state->tail.scratch.clown.effect = effect;
         effect_model = model;
         effect->position->x.v = (s32) position->x.v;
         effect->position->y.v = (s32) position->y.v;
@@ -1866,7 +1866,7 @@ void advance_clown_cd_cue_effect(ActorRecord *state, ObjectPosition *position, S
                 trail_count = next_trail;
             } while (next_trail < 8);
         }
-        effect = state->unk_AC.address;
+        effect = state->tail.scratch.clown.effect;
         effect_sprite = effect->sprite;
         if (effect_sprite->flags & 0xE000) {
             state->action_phase = (u8) (state->action_phase + 1);

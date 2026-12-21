@@ -5,6 +5,6 @@
 #include "town/scene/event.h"
 
 /* Calls set_script_flag_bit with ID 0xD82. */
-void set_script_flag_tt_pad81(void) {
+void set_script_flag_tt_pad81(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
     set_script_flag_bit(Ftt_pad81);
 }

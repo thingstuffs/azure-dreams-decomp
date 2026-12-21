@@ -4,7 +4,7 @@
 #include "slus/data.h"
 
 /* Set 17 objects' data pointers using table-selected groups and 12-byte entries. */
-void assign_menu_object_data_pointers(MenuSelectionWidgets *widgets, DisplayPositionWords **group_bases)
+void assign_menu_object_data_pointers(MenuSelectionWidgets *widgets, StorageVector **group_bases)
 {
     s32 object_index;
     u32 entry_index;

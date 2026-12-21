@@ -7,8 +7,8 @@
 #include "town/minigame.h"
 
 // Clamp the value to 999999 and format it into the text buffer.
-void update_minigame_text_value(MinigameTextValueObject *text_value)
-{
+void update_minigame_text_value(MinigameTextValueObject *text_value, struct ObjectPosition *unused_1,
+                                struct SpriteFrameState *unused_2) {
     if (pickup_reward_total[0] > 0xF423F) {
         pickup_reward_total[0] = 0xF423F;
     }

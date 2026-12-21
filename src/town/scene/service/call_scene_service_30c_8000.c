@@ -3,6 +3,6 @@
 #include "shared/town_root.h"
 #include "town/scene/service.h"
 
-void call_scene_service_30c_8000(void) {
-    town_scene_root->services->callback_30C(0x8000);
+s32 call_scene_service_30c_8000(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
+    return town_scene_root->services->callback_30C(0x8000);
 }

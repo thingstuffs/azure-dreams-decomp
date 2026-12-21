@@ -5,12 +5,6 @@
 #include "shared/dungeon_floor.h"
 #include "shared/record_ptrs.h"
 
-typedef struct {
-    u8 pad[0xB0];
-    s16 boss_active;
-    s16 script_active;
-} StateData;
-
 /* Activate the boss script and reset the two linked entries.
  * Copy the first word without assuming alignment, then point the log
  * at the original byte stream for subsequent reads.
@@ -20,15 +14,15 @@ void initialize_ghosh_boss_script(void)
     GameState *state_page;
     Unaligned32 *destination;
     s32 entry_index;
-    StateData *state_data;
+    ActorRecord *state_data;
     ObjectNodeHeader *entry_header;
 
     ghosh_command_stream = ghosh_boss_default_command_stream;
     state_data = NODE_BODY(ghosh_boss_node);
     ghosh_command_ticks = 0;
 
-    state_data->script_active = 1;
-    state_data->boss_active = 1;
+    state_data->tail.scratch.ghosh_boss.script_active = 1;
+    state_data->tail.scratch.ghosh_boss.boss_active = 1;
 
     destination = (Unaligned32 *)GAME_STATE->log_data;
     *destination = ghosh_boss_script_log_data;
@@ -42,12 +36,12 @@ void initialize_ghosh_boss_script(void)
     state_page->log.head.flags = (state_page->log.head.flags | 9) & 0xFFEF;
 
     for (entry_index = 0; entry_index < 2; entry_index++) {
-        ActorRecord *entry = (&dungeon_actor_ring_anchor->unk_AC.address)[entry_index];
+        ActorRecord *entry = dungeon_actor_ring_anchor->tail.player.familiars[entry_index];
 
         if (entry != 0) {
             clear_actor_pending_update_markers(entry);
-            unlink_entity_node((&dungeon_actor_ring_anchor->unk_AC.address)[entry_index]);
-            entry_header = NODE_HEADER((&dungeon_actor_ring_anchor->unk_AC.address)[entry_index]);
+            unlink_entity_node(dungeon_actor_ring_anchor->tail.player.familiars[entry_index]);
+            entry_header = NODE_HEADER(dungeon_actor_ring_anchor->tail.player.familiars[entry_index]);
             *(u32 *)&entry_header->update_callback |= 0x80000000;
         }
     }

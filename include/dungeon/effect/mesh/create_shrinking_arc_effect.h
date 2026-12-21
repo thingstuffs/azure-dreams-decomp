@@ -1,3 +1,4 @@
+#include "shared/sprite_part_command.h"
 #include "dungeon/level/tile_flags.h"
 #include "dungeon/effect/screen.h"
 #include "engine/scene.h"
@@ -25,7 +26,7 @@
 #include "sdk/libgte.h"
 #include "sdk/rand.h"
 #include "sdk/libgpu_packets.h"
-extern u8 shrinking_arc_sprite_source[9];
+extern SpritePartCommand shrinking_arc_sprite_source[1];
 static __inline__ s32 radial_coordinate(s32 center, s32 trig, s16 radius);
 void advance_shrinking_arc_effect(RandomAngleSpriteEffectBody *state, ObjectPosition *motion, SpriteFrameState *visual);
 void * create_shrinking_arc_effect(ApproachingImpactSpellBody *owner, ObjectPosition *source_position);

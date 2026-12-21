@@ -204,7 +204,7 @@ void update_actor_action_target_and_animation(ActorRecord *action, ObjectPositio
         if (sprite->frameTable != kraken_frame_set_1) {
             if (sprite->flags & 0x6000) {
                 visual->flags = (u16) (visual->flags | 0x8000);
-                action->unk_A8 = 0;
+                action->tail.scratch.kraken.unk_A8 = 0;
                 sprite->frameTable = kraken_frame_set_1;
                 select_sprite_entry(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)
                     + kraken_frame_set_1), 0);

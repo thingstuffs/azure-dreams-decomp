@@ -1,6 +1,7 @@
 /* Named dungeon globals with builtin types; independent of record-layout imports. */
 #ifndef DUNGEON_GLOBALS_H
 #define DUNGEON_GLOBALS_H
+#include "shared/sprite_part_command.h"
 
 #include "common.h"
 
@@ -13,7 +14,7 @@ extern u8 player_tile_motion_frames[ ];
 
 extern s16 actor_hop_target_height;
 extern s16 lift_jitter_offsets[2];
-extern s32 visual_object_sprite_data;
+extern SpritePartCommand visual_object_sprite_data;
 
 /* Number of frames left in the dungeon camera target transition. */
 extern u8 camera_transition_timer;

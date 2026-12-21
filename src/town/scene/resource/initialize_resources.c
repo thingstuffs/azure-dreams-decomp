@@ -14,7 +14,7 @@
 #include "shared/timed_stream.h"
 #include "town/data.h"
 /* Initialize town resources and configure the scene. */
-void initialize_resources(void)
+void initialize_resources(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
 {
     void *resource_data;
     play_movie_with_fixed_display_flag(1, 0x73);

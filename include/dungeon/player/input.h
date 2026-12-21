@@ -37,7 +37,8 @@ s32 update_dungeon_camera_from_pad(ActorRecord *actor, ObjectPosition *unused_mo
 void handle_sleeping_player_input(PlayerRecord *controller, ObjectPosition *move_state,
     SpriteFrameState *entity, ActorRecord *actor);
 
-void *refresh_actor_lists_and_select_controller(ActorRecord *body, ObjectPosition *unused_1, SpriteFrameState *unused_2, ActorRecord *actor);
+ActorActionHandler refresh_actor_lists_and_select_controller(
+    ActorRecord *body, ObjectPosition *unused_1, SpriteFrameState *unused_2, ActorRecord *actor);
 
 void begin_targeted_player_action(ActorRecord *action, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
 

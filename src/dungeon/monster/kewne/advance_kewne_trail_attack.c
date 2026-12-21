@@ -135,15 +135,15 @@ void advance_kewne_trail_attack(ActorRecord *action, ObjectPosition *motion, Spr
         velocity_y_2 = -directions_y[(actor->facing >> 9) & 7] << 18;
         velocity_y_2 += velocity_y_2 >> 2;
         motion->velocity_y.v = velocity_y_2;
-        (*(s32 *)&action->unk_A8) = motion->velocity_x.v / 24;
-        action->unk_AC.value = motion->velocity_y.v / 24;
+        action->tail.scratch.kewne.velocity_step_x = motion->velocity_x.v / 24;
+        action->tail.scratch.kewne.velocity_step_y = motion->velocity_y.v / 24;
         action->action_timer = 12;
         action->action_phase++;
         return;
 
     case 3:
-        motion->velocity_x.v -= (*(s32 *)&action->unk_A8);
-        motion->velocity_y.v -= action->unk_AC.value;
+        motion->velocity_x.v -= action->tail.scratch.kewne.velocity_step_x;
+        motion->velocity_y.v -= action->tail.scratch.kewne.velocity_step_y;
         if (action->unk_A0.parts.high > 0) {
             action->unk_A0.parts.high -= 0x10;
         } else {

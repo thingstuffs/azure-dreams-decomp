@@ -481,11 +481,11 @@ s32 try_begin_troll_attack(ActorRecord *action_state, ObjectPosition *facing, Sp
         actor->target =
             scan_actor_along_heading(actor, origin->tile_x,
                           origin->tile_y, actor->facing, 10);
-        action_state->unk_AC.halves.low = 0;
+        action_state->tail.scratch.troll.unk_AC = 0;
         if (actor->target != 0) {
             s16 target_distance = get_tile_chebyshev_distance(
                 NODE_HEADER(actor->target)->sprite, origin);
-            action_state->unk_AA = target_distance;
+            action_state->tail.scratch.troll.travel_steps = target_distance;
             prepare_directional_attack(actor, origin, actor->facing, target_distance,
                           actor->target);
 
@@ -498,8 +498,8 @@ loop:
                 next_x = actor->target_tile_x;
                 next_y = actor->target_tile_y;
                 resolve_attack_damage_and_effects(actor, origin, actor->facing,
-                              action_state->unk_AA);
-                range_left -= action_state->unk_AA;
+                              action_state->tail.scratch.troll.travel_steps);
+                range_left -= action_state->tail.scratch.troll.travel_steps;
                 if (range_left != 0) {
                     origin->tile_x = next_x;
                     origin->tile_y = next_y;
@@ -514,7 +514,7 @@ loop:
                         origin->tile_y = origin_y;
                         retry_target_distance = get_tile_chebyshev_distance(
                             NODE_HEADER(actor->target)->sprite, origin);
-                        action_state->unk_AA = retry_target_distance;
+                        action_state->tail.scratch.troll.travel_steps = retry_target_distance;
                         prepare_directional_attack(actor, origin, actor->facing, retry_target_distance,
                                       actor->target);
                         if (actor->flags14 & 0x04000000) {
@@ -522,7 +522,7 @@ loop:
                         }
                     } else {
                         prepare_directional_attack(actor, origin, actor->facing, 1, 0);
-                        action_state->unk_AA = 1;
+                        action_state->tail.scratch.troll.travel_steps = 1;
                     }
                 }
                 origin->tile_x = origin_x;
@@ -530,7 +530,7 @@ loop:
             }
         } else {
             prepare_directional_attack(actor, origin, actor->facing, 1, 0);
-            action_state->unk_AA = 1;
+            action_state->tail.scratch.troll.travel_steps = 1;
         }
 
         direction = (actor->movement_facing >> 9) & 7;
@@ -543,7 +543,7 @@ loop:
             actor->ground_height, 8, 0x300);
     } else {
         prepare_directional_attack(actor, origin, actor->facing, 1, 0);
-        action_state->unk_AA = 1;
+        action_state->tail.scratch.troll.travel_steps = 1;
     }
 
     return result;
@@ -585,11 +585,11 @@ void begin_troll_attack(ActorRecord *action_input, ObjectPosition *x_offset_inpu
         actor->target =
             scan_actor_along_heading(actor, position_input->tile_x,
                           position_input->tile_y, actor->facing, 10);
-        action_input->unk_AC.halves.low = 0;
+        action_input->tail.scratch.troll.unk_AC = 0;
         if (actor->target != 0) {
             s16 travel_steps = get_tile_chebyshev_distance(
                 NODE_HEADER((actor->target))->sprite, position_input);
-            action_input->unk_AA = travel_steps;
+            action_input->tail.scratch.troll.travel_steps = travel_steps;
             prepare_directional_attack(actor, position_input, actor->facing, travel_steps,
                           actor->target);
 
@@ -602,8 +602,8 @@ loop:
                 next_x = actor->target_tile_x;
                 next_y = actor->target_tile_y;
                 resolve_attack_damage_and_effects(actor, position_input, actor->facing,
-                              action_input->unk_AA);
-                remaining_steps -= action_input->unk_AA;
+                              action_input->tail.scratch.troll.travel_steps);
+                remaining_steps -= action_input->tail.scratch.troll.travel_steps;
                 if (remaining_steps != 0) {
                     position_input->tile_x = next_x;
                     position_input->tile_y = next_y;
@@ -618,7 +618,7 @@ loop:
                         position_input->tile_y = saved_y;
                         retry_travel_steps = get_tile_chebyshev_distance(
                             NODE_HEADER((actor->target))->sprite, position_input);
-                        action_input->unk_AA = retry_travel_steps;
+                        action_input->tail.scratch.troll.travel_steps = retry_travel_steps;
                         prepare_directional_attack(actor, position_input, actor->facing, retry_travel_steps,
                                       actor->target);
                         if (actor->flags14 & 0x04000000) {
@@ -626,7 +626,7 @@ loop:
                         }
                     } else {
                         prepare_directional_attack(actor, position_input, actor->facing, 1, 0);
-                        action_input->unk_AA = 1;
+                        action_input->tail.scratch.troll.travel_steps = 1;
                     }
                 }
 
@@ -635,7 +635,7 @@ loop:
             }
         } else {
             prepare_directional_attack(actor, position_input, actor->facing, 1, 0);
-            action_input->unk_AA = 1;
+            action_input->tail.scratch.troll.travel_steps = 1;
         }
 
         direction = ((u16)actor->movement_facing >> 9) & 7;
@@ -648,7 +648,7 @@ loop:
             actor->ground_height, 8, 0x300);
     } else {
         prepare_directional_attack(actor, position_input, actor->facing, 1, 0);
-        action_input->unk_AA = 1;
+        action_input->tail.scratch.troll.travel_steps = 1;
     }
 
     action_state = actor->carried_item.subtype;

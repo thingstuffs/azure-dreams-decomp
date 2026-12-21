@@ -51,7 +51,7 @@ void create_owner_linked_directional_object(ActorRecord *owner_data, ObjectPosit
         sprite->depth_bias =
             view_direction_depth_biases[((g_game_work.view.camera_rotation.parts.viewAngle +
                 owner_data->facing + 0x100) >> 9) & 7] * 4;
-        owner_data->unk_B0.parts.state++;
+        owner_data->tail.scratch.u_boat.state++;
         create_tracked_effect(object, 0, &sprite->frameTable, &object_data->facing);
     }
 }

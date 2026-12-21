@@ -60,10 +60,14 @@ void create_viewport_transition_object(void) {
             render_data->angle_x = 0;
             render_data->angle_y = 0;
             render_data->angle_x = 0;
+            /* BYTES: Halfword stores change the viewport setup (B20-140a, B20-140b). */
             *(s32 *)&object_state->view_x = config_word;
+            /* BYTES: Halfword stores change the viewport setup (B20-141a, B20-141b). */
             *(s32 *)&object_state->target_x = config_word;
             config_word2 = ((struct ConfigWord *)&GAME_STATE->map_view.rect[2])->value;
+            /* BYTES: Halfword stores change the viewport setup (B20-142a, B20-142b). */
             *(s32 *)&object_state->view_width = config_word2;
+            /* BYTES: Halfword stores change the viewport setup (B20-143a, B20-143b). */
             *(s32 *)&object_state->target_width = config_word2;
             flags = dungeon_floor_flags;
             object_state->frames_left = 4;

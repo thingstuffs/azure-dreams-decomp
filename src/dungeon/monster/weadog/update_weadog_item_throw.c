@@ -202,9 +202,9 @@ move:
                     motion->acceleration_y = 0;
                 } else {
                     motion->spawner_tile_x +=
-                        *(u8 *)&((SignedPair16 *)((u8 *)direction_base + (motion->direction << 2)))->x;
+                        (u8)((SignedPair16 *)((u8 *)direction_base + (motion->direction << 2)))->x;
                     motion->spawner_tile_y +=
-                        *(u8 *)&((SignedPair16 *)((u8 *)direction_base + (motion->direction << 2)))->y;
+                        (u8)((SignedPair16 *)((u8 *)direction_base + (motion->direction << 2)))->y;
                 }
                 animation->depth_bias = 0;
             }

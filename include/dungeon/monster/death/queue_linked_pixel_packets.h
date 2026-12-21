@@ -13,5 +13,7 @@
 
 /* Builds and links rendering packets for a chain of positioned entries. */
 
-s32 queue_linked_pixel_packets(u8 *entry, u16 *position);
+struct ObjectPosition;
+struct PointRecord;
+s32 queue_linked_pixel_packets(struct PointRecord *item_data, struct ObjectPosition *coords);
 #endif

@@ -1181,7 +1181,7 @@ void advance_current_entry_code(void)
 
         index *= 4;
 
-        entry = (u8 *)((u32)index + (unsigned long)base);
+        entry = base + index;
 
         if (*entry == 2) {
             *entry = 0x39;

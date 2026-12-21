@@ -129,7 +129,7 @@ void advance_noise_sprite_copy_action(ActorRecord *effect_state, ObjectPosition 
             spawn_position->z.w.i = anchor_z;
             if (actor->target == 0) {
                 owner_sprite = owner->sprite;
-                if (resolve_record_orientation_or_fallback((struct SpriteAttachmentEntry *)owner_sprite->source,
+                if (resolve_record_orientation_or_fallback(owner_sprite->source,
                                                            owner_sprite, &delta, 0) != 0) {
                     spawn_position->x.w.i += delta.vx;
                     spawn_position->y.w.i += delta.vy;

@@ -40,7 +40,6 @@ void update_boss_actor_movement(ActorRecord *entity, ObjectPosition *motion, Spr
     s32 previous_direction;
     u8 *direction_tiles;
     s32 slot_index;
-    u8 *actor_slot;
     void *linked_body;
     SpriteFrameState *linked_sprite;
 
@@ -54,15 +53,13 @@ void update_boss_actor_movement(ActorRecord *entity, ObjectPosition *motion, Spr
 
     if (system_update_flags & 8) {
         slot_index = 1;
-        actor_slot = ((u8 *)dungeon_actor_ring_anchor) + 4;
         do {
-            linked_body = ((ActorRecord *)actor_slot)->unk_AC.address;
+            linked_body = dungeon_actor_ring_anchor->tail.player.familiars[slot_index];
             if (linked_body != 0) {
                 linked_sprite = NODE_HEADER(linked_body)->sprite;
                 linked_sprite->flags &= 0xFFBF;
             }
             slot_index--;
-            actor_slot -= 4;
         } while (slot_index >= 0);
     }
 

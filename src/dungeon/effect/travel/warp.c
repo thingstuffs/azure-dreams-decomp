@@ -61,7 +61,7 @@ void run_warp_effect_sequence(EventState *event) {
         warp_attack_option = event_option;
         warp_attack_event = event->spell.caster;
         ((PlayerRecord *)object)->trail_sprite_source = 0;
-        (*(u8 *)&object->unk_A8) = ((u8 *)event)[8];
+        object->tail.player.attack_spell_id = ((u8 *)event)[8];
         ((PlayerRecord *)primary_actor_record)->special_attack = 1;
         event->spell.phase++;
     }

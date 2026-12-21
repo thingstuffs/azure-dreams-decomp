@@ -7,15 +7,15 @@
 /* Return the index of the callback value in the byte table, or its terminator. */
 s32 find_devkit_callback_value_index(void)
 {
-    ByteTable byte_table;
+    TownLookupList byte_table;
     s32 callback_value;
     s32 index;
 
     byte_table = devkit_callback_lookup_bytes;
     callback_value = devkit_callback_owner[0]->query(11);
     index = 0;
-    while (byte_table.bytes[index] != 0) {
-        if (byte_table.bytes[index] == callback_value) {
+    while (byte_table.ids[index] != 0) {
+        if (byte_table.ids[index] == callback_value) {
             break;
         }
         index++;

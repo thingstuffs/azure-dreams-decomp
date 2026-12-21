@@ -227,7 +227,7 @@ void advance_item_action_sequence(ActorRecord *action, ObjectPosition *motion, S
 
             if (animation != alternate_animation && (sprite->flags & 0x6000)) {
                 child->flags |= 0x8000;
-                action->unk_A8 = 0;
+                action->tail.scratch.kid.bob_frame = 0;
                 if (sprite->frameTable == kid_frame_set_1) {
                     next_animation = alternate_animation;
                 }

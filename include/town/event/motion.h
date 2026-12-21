@@ -5,6 +5,7 @@ struct TownPlayerRecord;
 /* Prototypes of the functions defined in src/town/event/motion/ (one true prototype each; maintained by tools/headers). */
 
 #include "common.h"
+#include "shared/vector.h"
 #include "records/Rec_D_800CFCB4.h"
 #include "shared/town_object.h"
 #include "shared/entity.h"
@@ -46,9 +47,6 @@ void update_motion_toward_shared_target(TownObjectRecord *state, struct MovingCo
 /* update_motion_toward_town_target.c */
 void update_motion_toward_town_target(TownObjectRecord *state, struct MovingCollider *context, ObjectPosition *motion, struct SpriteFrameState *sprite);
 
-typedef struct MotionDelta {
-    u16 x;
-    u16 y;
-} MotionDelta;
+typedef UnsignedPair16 MotionDelta;
 
 #endif

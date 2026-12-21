@@ -23,7 +23,7 @@ struct CardDevMenu10;
 struct CardDevMenuEntry;
 struct CardDisplayNode;
 union CardDisplayBlock;
-struct DisplayPositionWords;
+union StorageVector;
 struct CardBackgroundBody;
 struct EllipseFanCommand;
 struct MainPacket12;
@@ -61,7 +61,7 @@ void position_linked_dialog_and_bind_object_data(struct CardDevDialogDisplay *di
 struct CardDevCommandPanel;
 void card_dev_initialize_command_panel(struct CardDevCommandPanel *panel, struct ObjectNodeHeader *owner);
 void func_80404708(void *templates, void *primary, void *secondary);
-void func_80402974(struct CardDisplayNode *templates, union CardDisplayBlock *primary, struct DisplayPositionWords *secondary);   /* card_dev_init_view_defaults */
+void func_80402974(struct CardDisplayNode *templates, union CardDisplayBlock *primary, union StorageVector *secondary);   /* card_dev_init_view_defaults */
 void func_80403DA0(struct CardDevMenuEntry *entry, union CardDisplayBlock *placement, s32 *settings, s32 slot_index);   /* card_dev_init_row_view */
 void func_80404254(struct CardDevMenu10 *record, s32 entry_count);
 void card_dev_set_slot_index_and_owner(struct CardDevMenu10 *record, struct ObjectNodeHeader *owner, s32 slot_index);   /* the server copy of card_boot_set_slot_index_and_owner */

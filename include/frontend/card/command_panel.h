@@ -25,7 +25,7 @@ typedef struct CardDevCommandPanel {
     s32 start_row;
     u8 labels[4][0x3C];
     MenuDisplayBlock primary;
-    DisplayPositionWords secondary;
+    StorageVector secondary;
     s32 settings[3];
     MenuDisplayNode template_node;
     CardMenuDisplayNode *entries[CARD_OPTION_ENTRIES];

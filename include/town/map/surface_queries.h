@@ -44,14 +44,6 @@ typedef struct SurfaceQueryPosition {
     Fixed1616 z;
 } SurfaceQueryPosition;
 
-/* One 16-byte entry of a table of integer offsets added to a query position (the fourth word is unused). */
-typedef struct SurfaceQueryOffset {
-    s32 x;
-    s32 y;
-    s32 z;
-    s32 pad;
-} SurfaceQueryOffset;
-
 /* The offset query's stack scratch: the summed position followed by unused words. */
 typedef struct SurfaceQueryScratch {
     SurfaceQueryPosition position;
@@ -70,7 +62,7 @@ int find_highest_valid_cell_height(int world_x, int world_z, int world_y);
 int find_min_qualifying_plane_height(unsigned int query_x, unsigned int query_y, short query_height, TownMapVector **plane_out);
 short find_smallest_surface_x_across_tiles(int query_x, int query_y, int query_z);
 int sign_of_q12_dot_product(int recordTableAddress, int index, TownMapVector *weights);
-s16 select_lowest_corrected_probe(IntVector3 *origin, Vec4i *items, s32 count, TownMapVector **best_item,
+s16 select_lowest_corrected_probe(IntVector3 *origin, TownProbeSample *items, s32 count, TownMapVector **best_item,
                                   s32 best_value, TownMapVector *initial_item);
 
 #endif

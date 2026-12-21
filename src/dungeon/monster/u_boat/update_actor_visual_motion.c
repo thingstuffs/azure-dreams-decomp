@@ -221,7 +221,7 @@ void update_actor_visual_motion(ActorRecord *body, ObjectPosition *motion_arg, S
             }
         }
 
-        if (body->unk_B4.parts.aura_active != 0) {
+        if (body->tail.scratch.u_boat.aura_active != 0) {
             body->height_offset.parts.high = 0;
         }
     }

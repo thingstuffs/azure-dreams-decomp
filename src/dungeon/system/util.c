@@ -656,7 +656,6 @@ s32 release_entity_slot_and_update_flags(DungeonItemEntry *handle, s32 extra_cle
     void **object_slot;
     void **object_table;
     ActorRecord *object;
-    FamiliarItemSlotView *state_entry;
     SpriteFrameState *owner;
     u8 sound_x;
     u8 sound_y;
@@ -676,9 +675,8 @@ s32 release_entity_slot_and_update_flags(DungeonItemEntry *handle, s32 extra_cle
     if (handle->flags & 0x20) {
         index = (s16)find_linked_object_slot_index(object);
         if (index >= 0) {
-            state_entry = (void *)(index * 4 + ((long)dungeon_actor_ring_anchor));
-            state_entry->familiar = 0;
-            state_entry->item = 0;
+            dungeon_actor_ring_anchor->tail.player.familiars[index] = 0;
+            ((PlayerRecord *)dungeon_actor_ring_anchor)->familiar_items[index] = 0;
         }
 
         if ((get_entity_effect_value(object, STATUS_NO_TILE_OCCUPANCY) << 16) == 0) {

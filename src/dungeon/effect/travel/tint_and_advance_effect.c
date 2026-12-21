@@ -1,3 +1,4 @@
+#include "dungeon/effect/shaded_quad_scratch.h"
 #include "engine/graphics/sprite_list.h"
 #include "shared/audio_commands.h"
 #include "shared/dungeon_height_query.h"
@@ -726,7 +727,7 @@ s32 queue_projected_point_primitives(JitteredSparkEffectBody *node_data, ObjectP
     GpuContext **render_slot = (GpuContext **)(resident_globals_page + 0x3160);
     u32 addr_mask = 0x00FFFFFF;
     u32 length_mask = 0xFF000000;
-    TILE_1 *packet;
+    ProjectedPointPacket *packet;
     /* UNION: queue_projected_point_primitives addresses the ordering-table entry at scratch->sort_depth
      * through the pointer view to link the point packet, then rebuilds the same entry's address in the
      * integer view to link the draw-mode packet. Byte trials: one unsigned long local with casts, and one
@@ -747,15 +748,14 @@ s32 queue_projected_point_primitives(JitteredSparkEffectBody *node_data, ObjectP
         packet = scratch->packet_cursor;
         scratch->packet_cursor = packet + 1;
         scratch->sort_depth = RotTransPers(
-            &scratch->position, (s32 *)&packet->x0, &scratch->depth_cue, &scratch->gte_flag);
+            &scratch->position, &packet->xy, &scratch->depth_cue, &scratch->gte_flag);
         if (scratch->sort_depth < 0x1E0) {
             u32 depth_index;
             DR_MODE *mode;
             s32 color = appearance->color.word;
             setlen(packet, 2);
-            /* BYTES: The color word is copied before the primitive code is set. */
-            *(u32 *)&packet->r0 = color;
-            packet->code = 0x6A;
+            packet->color.word = color;
+            packet->color.c.code = 0x6A;
             packet->tag = (packet->tag & length_mask) |
                 (scratch->ordering_table[scratch->sort_depth] & addr_mask);
             depth_index = scratch->sort_depth;

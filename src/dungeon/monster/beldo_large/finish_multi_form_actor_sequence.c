@@ -26,7 +26,7 @@ void finish_multi_form_actor_sequence(void)
     func_8016ECFC();
     i = 0;
     do {
-        familiar = (&dungeon_actor_ring_anchor->unk_AC.address)[i];
+        familiar = dungeon_actor_ring_anchor->tail.player.familiars[i];
         if (familiar != 0) {
             insert_node_before_primary_actor(NODE_HEADER(familiar));
         }

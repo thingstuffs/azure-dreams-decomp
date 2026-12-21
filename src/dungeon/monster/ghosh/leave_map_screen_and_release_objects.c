@@ -29,7 +29,7 @@ void leave_map_screen_and_release_objects(void)
 
     i = 0;
     do {
-        object = (&dungeon_actor_ring_anchor->unk_AC.address)[i];
+        object = dungeon_actor_ring_anchor->tail.player.familiars[i];
         if (object != 0) {
             insert_node_before_primary_actor(NODE_HEADER(object));
         }

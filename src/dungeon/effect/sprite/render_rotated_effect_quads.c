@@ -403,6 +403,7 @@ void draw_effect_and_restore_clip(OrbChildEffect *draw_data, RECT *clip_rect, Si
             rect_y -= 0xE0;
         }
         fill_packet->y = rect_y;
+        /* BYTES: Packing the width and height separately changes the fill command (B20-83a). */
         fill_packet->size = *(s32 *)&clip_rect->w;
         fill_packet->tag.addr = *order_table;
         *order_table = (*order_table & tag_mask) |

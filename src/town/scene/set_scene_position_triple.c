@@ -5,8 +5,8 @@
 #include "shared/town_root.h"
 
 
-/* Copy three signed 16-bit components into the current 32-bit component array. */
-void set_scene_position_triple(s16 *components) {
+/* Copy three signed 16-bit components into the current 32-bit component array and return the last component. */
+s32 set_scene_position_triple(s16 *components) {
     Rec_D_80016000 *context;
 
     {
@@ -15,5 +15,5 @@ void set_scene_position_triple(s16 *components) {
     }
     context = town_scene_root;
     context->position->x = components[1];
-    context->position->y = components[2];
+    return (context->position->y = components[2]);
 }

@@ -135,10 +135,10 @@ void advance_actor_transition_sequence(ActorRecord *state_arg, ObjectPosition *w
                 state->action_phase = 0;
 
                 for (object_index = 0; object_index < 2; object_index++) {
-                    object = (&dungeon_actor_ring_anchor->unk_AC.address)[object_index];
+                    object = dungeon_actor_ring_anchor->tail.player.familiars[object_index];
                     if (object != 0) {
                         func_80164BA4(object);
-                        object_header = NODE_HEADER((&dungeon_actor_ring_anchor->unk_AC.address)[object_index]);
+                        object_header = NODE_HEADER(dungeon_actor_ring_anchor->tail.player.familiars[object_index]);
                         *(u32 *)&object_header->update_callback |= 0x80000000;
                     }
                 }

@@ -65,7 +65,7 @@ s32 draw_actor_effect_points(ReturningParticleBody *object, ObjectPosition *posi
             &scratch->xy, &scratch->depth);
 
         if (scratch->index < 0x1E0U) {
-            *(u32 *)&tile_prim->r = object->color;
+            *(u32 *)&tile_prim->r = object->color; /* BYTES: Channel stores change brightness scaling (B20-58a). */
 
             tile_prim->r = (tile_prim->r * object->intensity) / 0x100;
             tile_prim->g = (tile_prim->g * object->intensity) / 0x100;

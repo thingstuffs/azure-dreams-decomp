@@ -148,12 +148,12 @@ void refresh_familiar_slot_markers(ItemMenuPart **parts, CachedFamiliarPrompt *p
 
     parts[23]->handler = 0;
     parts[24]->handler = 0;
-    if (primary_actor_record->unk_AC.address == 0 && (prompt->available_slots & 1)) {
+    if (primary_actor_record->tail.player.familiars[0] == 0 && (prompt->available_slots & 1)) {
         parts[23]->position->x = 49;
         parts[23]->position->y = -1;
         parts[23]->handler = get_familiar_slot_marker(0);
     }
-    if (primary_actor_record->unk_B0.address == 0 && (prompt->available_slots & 2)) {
+    if (primary_actor_record->tail.player.familiars[1] == 0 && (prompt->available_slots & 2)) {
         parts[24]->position->x = 25;
         parts[24]->position->y = -1;
         parts[24]->handler = get_familiar_slot_marker(1);

@@ -35,7 +35,7 @@ void store_recalled_familiar(s32 slot_table, ObjectPosition *unused_arg1, void *
     void *unused_ptr2;
     void *unused_ptr3;
 
-    slot_entry = ((FamiliarItemSlotView *)(((owner->unk_8A * 4) + slot_table)))->item;
+    slot_entry = ((PlayerRecord *)slot_table)->familiar_items[owner->unk_8A];
     flags_index = slot_entry->flags;
     cleared_flags = flags_index & 0xDF;
     flags_index &= 0x1F;
@@ -47,7 +47,7 @@ void store_recalled_familiar(s32 slot_table, ObjectPosition *unused_arg1, void *
     record_slot = source_table + record_index;
     source_record = *record_slot;
     if ((get_entity_effect_value(source_record, STATUS_FROG) << 0x10) != 0) {
-        source_record->species = (source_record->unk_A8);
+        source_record->species = (source_record->tail.scratch.common.unk_A8);
     }
     record_storage = &familiar_record_storage[record_index];
     *record_slot = record_storage;
@@ -55,7 +55,7 @@ void store_recalled_familiar(s32 slot_table, ObjectPosition *unused_arg1, void *
     record_table = familiar_record_slots;
     stored_record = record_table[saved_index];
     stored_record->flags14 = (s32) (stored_record->flags14 & ~0x4000);
-    ((FamiliarItemSlotView *)(((owner->unk_8A * 4) + slot_table)))->item = 0;
+    ((PlayerRecord *)slot_table)->familiar_items[owner->unk_8A] = 0;
     owner_state = owner->target;
     owner_state->flags1C = (s32) (owner_state->flags1C | 0x400000);
     owner_record = owner->target;

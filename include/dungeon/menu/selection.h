@@ -23,7 +23,7 @@ typedef struct TextEditorChild {
     ColorCommand variant_marker;
     ColorCommand selection_marker;
     MenuDisplayBlock block;
-    DisplayPositionWords vector;
+    StorageVector vector;
     ItemMenuDisplayPosition part_vector;
     MenuDisplayNode display;
     struct ItemMenuPart **parts;
@@ -58,7 +58,7 @@ ColorCommand *initialize_variant_packet(ColorCommand *packet, s32 variant);
 void set_descriptor_fields_and_flag(ColorCommand *packet);
 S_800491F4 *build_menu_selection_chain(struct ItemMenuPart **parts);
 void copy_display_defaults_to_menu_parts(void *unused, MenuDisplayNode *owner, MenuDisplayBlock *patch_data,
-                   DisplayPositionWords *aux_data);
+                   StorageVector *aux_data);
 void initialize_object_destination_fields(TextEditorChild *child, struct ItemMenuPart **parts);
 void initialize_selection_child_type(TextEditorChild *child, ObjectNodeHeader *parent, s32 type_code, char *text);
 void initialize_selection_child_state(TextEditorChild *child, ObjectNodeHeader *parent, s32 type, char *text);

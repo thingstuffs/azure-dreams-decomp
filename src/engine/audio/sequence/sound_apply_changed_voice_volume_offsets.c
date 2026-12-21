@@ -13,7 +13,7 @@ void sound_apply_changed_voice_volume_offsets(void) {
     s32 offset;
     u32 reference_offset;
 
-    for (entry_index = 0; entry_index < audio_voice_count[0]; entry_index++) {
+    for (entry_index = 0; entry_index < audio_voice_count; entry_index++) {
         entry = &audio_voice_records[entry_index];
         reference_offset = entry->applied_tremolo_offset;
         offset = entry->tremolo_offset;

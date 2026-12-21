@@ -9,15 +9,14 @@ void decay_gauge_counters(MenuSelectionBody *object, struct ObjectPosition *posi
     s32 elem_index;
     for (elem_index = SELECTION_FIRST_ENTRY; elem_index < SELECTION_FIRST_ENTRY + 6; elem_index++) {
         MenuDisplayNode *elem = object->widgets->rows[elem_index];
-        /* BYTES: the drawer copies three words, but the counter uses signed halfword loads and stores at vector +2. */
-        s16 *rotation = (s16 *)elem->vector;
-        if (rotation[1] > 0) {
-            rotation[1] = rotation[1] - 0x100;
+        s16 *rotation = &elem->vector->position.rotation_y;
+        if (*rotation > 0) {
+            *rotation = *rotation - 0x100;
         } else {
-            rotation[1] = 0;
+            *rotation = 0;
         }
     }
-    if ((object->widgets->rows[SELECTION_FIRST_ENTRY + 5]->vector->unk0 >> 16) == 0) {
+    if ((object->widgets->rows[SELECTION_FIRST_ENTRY + 5]->vector->words.unk0 >> 16) == 0) {
         object->callback = handle_selection_menu_object_input;
     }
     handle_selection_menu_input(object);

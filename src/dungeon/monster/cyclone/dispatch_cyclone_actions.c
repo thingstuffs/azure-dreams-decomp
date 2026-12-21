@@ -93,7 +93,7 @@ void dispatch_cyclone_actions(ActorRecord *actor_arg, ObjectPosition *context_ar
                 0);
             sprite_arg->frame_ticks = 1;
             actor_arg->unk_A4.halves.high = 0;
-            actor_arg->unk_AC.halves.low = 0;
+            actor_arg->tail.scratch.cyclone.correction_count = 0;
         }
 
         flags = stats->flags1C;
@@ -117,7 +117,7 @@ void dispatch_cyclone_actions(ActorRecord *actor_arg, ObjectPosition *context_ar
             begin_actor_move_to_target_facing(actor_arg, context_arg, sprite_arg, stats);
             actor_arg->height_offset.parts.high -= actor_arg->unk_A4.halves.high;
             actor_arg->unk_A4.halves.high = 0;
-            actor_arg->unk_AC.halves.low = 0;
+            actor_arg->tail.scratch.cyclone.correction_count = 0;
             func_80174520(actor_arg, context_arg, sprite_arg, stats);
             return;
         }

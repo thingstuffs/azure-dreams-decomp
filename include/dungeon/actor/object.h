@@ -1,5 +1,6 @@
 #ifndef DUNGEON_ACTOR_OBJECT_H
 #define DUNGEON_ACTOR_OBJECT_H
+#include "shared/sprite_part_command.h"
 struct SpriteFrameState;
 
 /* Function contracts owned by src/dungeon/actor/object/ (decision 74; maintained by tools/headers). */
@@ -26,7 +27,7 @@ void initialize_object_with_six_tick_counter(struct TownObjectRecord *object, Ob
 
 void *create_positioned_graphic_object(s16 x, s16 y, s16 z, s16 graphic_index, s32 state_value);
 
-extern s32 offset_sprite_object_source;
+extern SpritePartCommand offset_sprite_object_source;
 extern s32 short_countdown_heading_entries[];
 extern s32 long_countdown_heading_entries[];
 

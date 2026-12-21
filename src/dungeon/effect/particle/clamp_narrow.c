@@ -114,7 +114,7 @@ void update_targeted_ribbon_trail(TargetedRibbonBody *effect_data, ObjectPositio
             phase_threshold = 0x32;
         if (trail_index == 2)
             phase_threshold = 0x1E;
-        motion_table = (u8 *)0x80170000;
+
         if (phase_threshold >= effect_data->ticks_left) {
             effect_data->phase++;
             effect_data->acceleration_x = (s32) ((s32) ((target_pos->x.v

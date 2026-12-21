@@ -893,7 +893,7 @@ void update_block_hop_slot_a(ActorRecord *action, ObjectPosition *motion, Sprite
         action->action_phase = (u8) (action->action_phase + 1);
         action->unk_A4.halves.high = sample_terrain_surface_height((map_entry->tile_x << 6) | 0x20,
             (map_entry->tile_y << 6) | 0x20, (s16) (actor->ground_height - 0x20));
-        action->unk_A8 = motion->z.w.i;
+        action->tail.scratch.block.saved_height = motion->z.w.i;
                         /* fall through */
     case 1:
         move_frames = action->unk_9E;
@@ -924,26 +924,26 @@ void update_block_hop_slot_a(ActorRecord *action, ObjectPosition *motion, Sprite
                 case 6:
                     flags_mask = 0xF7FF0000;
                     action->height_offset.value = (s32) (0xFFFE0000 - ((action->unk_A4.halves.high
-                        - action->unk_A8) << 0x10));
+                        - action->tail.scratch.block.saved_height) << 0x10));
                     flags_mask |= 0xFFFF;
                     actor->flags1C = (actor->flags1C & flags_mask);
                     break;
                 case 5:
                     flags_mask = 0xF7FF0000;
                     action->height_offset.value = (s32) (0 - ((action->unk_A4.halves.high
-                        - action->unk_A8) << 0x10));
+                        - action->tail.scratch.block.saved_height) << 0x10));
                     flags_mask |= 0xFFFF;
                     actor->flags1C = (actor->flags1C & flags_mask);
                     break;
                 case 4:
                     scaled_height_delta = (action->unk_A4.halves.high
-                        - action->unk_A8) * 3;
+                        - action->tail.scratch.block.saved_height) * 3;
                     action->height_offset.value = (s32) (0 - ((scaled_height_delta / 4) << 0x10));
                     actor->flags1C = (actor->flags1C & ACTOR_GROUNDED_CLEAR_MASK);
                     break;
                 case 3:
                     action->height_offset.value = (s32) (0 - ((((action->unk_A4.halves.high
-                        - action->unk_A8) * 2) / 5) << 0x10));
+                        - action->tail.scratch.block.saved_height) * 2) / 5) << 0x10));
                     break;
                 default:
                     action->height_offset.value = 0;
@@ -2290,7 +2290,7 @@ void update_block_replacement_slot_a(ActorRecord *state, ObjectPosition *positio
         }
         effect->update_callback = restore_scene_tint_slot_a;
         register_node(effect, project_sprite_chain);
-        state->unk_AC.address = effect;
+        state->tail.scratch.block.effect = effect;
         effect->position->x.v = (s32) position->x.v;
         effect->position->y.v = (s32) position->y.v;
         effect->position->z.v = (s32) position->z.v;
@@ -2312,9 +2312,9 @@ void update_block_replacement_slot_a(ActorRecord *state, ObjectPosition *positio
         return;
     }
     case 5:
-        render_obj = state->unk_AC.address;
-        render_obj = render_obj->unk_0C;
-        if (render_obj->unk_14 & 0xE000) {
+        effect = state->tail.scratch.block.effect;
+        effect_sprite = effect->sprite;
+        if (effect_sprite->flags & 0xE000) {
             state->action_phase = (u8) (state->action_phase + 1);
         }
     case 6:
