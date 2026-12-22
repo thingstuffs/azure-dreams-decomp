@@ -108,7 +108,6 @@ struct Node *psn_lookable_get(s16 target_id);
 
 s32 check_town_target_and_callback(const void *object);
 
-#include "records/Rec_D_80082D58.h"
 void *create_and_invoke_render_object(TownObjectRecord *owner, s32 resource_index);
 void initialize_mother_event_actor(TownObjectRecord *actor, struct ObjectPosition *state, SpriteFrameState *init_param);
 void set_bounce_velocity(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *unused_output);

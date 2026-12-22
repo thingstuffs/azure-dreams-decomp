@@ -6,8 +6,8 @@
 #include "shared/object_flags.h"
 #include "shared/object_node.h"
 #include "engine/entity.h"
+#include "dungeon/effect/sprite/fading_entries.h"
 
-extern u8 uboat_aura_cancel_frames[];
 
 /* Update the effect rotation, position, and fade, marking it finished when needed. */
 void update_rotating_actor_aura(UBoatAuraEffectBody *effect, ObjectPosition *position, SpriteFrameState *visual) {

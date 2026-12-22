@@ -214,11 +214,14 @@ s32 create_active_entity_effect_or_message(ActorRecord *entity)
         status = get_entity_effect_value(entity, 0x1C);
         if ((status << 0x10) == 0) {
             if ((set_or_clear_actor_status_slot(entity, 0x1C, 0x10) << 0x10) >= 0) {
+                s16 *transition;
+
                 effect = allocate_flagged_object_node(2);
                 effect_id = 0x10;
                 effect->update_callback = advance_timed_z_transition;
                 effect_id_half = effect_id;
-                *(s16 *)((u8 *)effect + 0x24) = effect_id_half;
+                transition = NODE_BODY(effect);
+                transition[2] = effect_id_half;
                 g_dungeon_status.activity_counts.parts.pending_action_count = (u16)(g_dungeon_status.activity_counts.parts.pending_action_count + 1);
                 initialize_timed_motion_step(effect_id, 8);
                 play_sound_if_enabled(0x818);
@@ -1740,7 +1743,7 @@ s32 update_trap_effect_grid(ActorRecord *record) {
     if (has_anchor_linked_object_flag(record) == 0) {
         s16 probability;
         s32 random_mod;
-        firstEntry = (DungeonItemEntry *)record->weapon;
+        firstEntry = record->weapon;
         if (firstEntry != NULL) {
 
             entryFlags = 1;

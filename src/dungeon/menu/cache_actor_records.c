@@ -5,7 +5,7 @@ static inline PlayerRecord *menu_player(void)
     return (PlayerRecord *)primary_actor_record;
 }
 
-s32 get_menu_actor_index(void *actor)
+s32 get_menu_actor_index(ActorRecord *actor)
 {
     PlayerRecord *player;
 

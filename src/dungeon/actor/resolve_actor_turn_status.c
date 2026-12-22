@@ -20,7 +20,7 @@ void resolve_actor_turn_status(ActorRecord *actor, ObjectPosition *position, Spr
         }
     }
     if (state->pending_turn_updates > 0) {
-        old_count = (s8)(((u8 *)state)[0x6D] + 0);
+        old_count = (s8)((u8)state->pending_turn_updates + 0);
         state->target = 0;
         update_actor_status_and_mp(state);
         if ((old_count != 0) && (state->pending_turn_updates == 0)) {

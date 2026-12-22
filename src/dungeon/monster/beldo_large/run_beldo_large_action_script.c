@@ -11,9 +11,9 @@
 #include "dungeon/data.h"
 #include "dungeon/monster/beldo_large_frames.h"
 #include "dungeon/monster/beldo_large_data.h"
+#include "dungeon/effect/sprite/beldo_pulse_data.h"
 
 
-extern u8 beldo_pulse_fade_trigger;
 
 /* Interprets timed direction commands, relative script jumps, and form changes while updating actor status
  * and MP. */

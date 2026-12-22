@@ -6,7 +6,6 @@
 #include "shared/object_flags.h"
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
-#include "records/Rec_func_800AD058_arg0.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/state.h"
 #include "dungeon/effect.h"

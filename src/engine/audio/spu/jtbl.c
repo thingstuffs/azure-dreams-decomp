@@ -284,8 +284,8 @@ void SpuGetVoiceAttr(SpuVoiceAttr_ *voice_attr)
     u16 adsr_high;
     s32 voice_index;
     s32 voice_bit;
-    S_8005FA34_ent *voice_regs;
-    S_8005FA34_ent *voice;
+    SpuVoiceRegisters *voice_regs;
+    SpuVoiceRegisters *voice;
     s32 voice_offset;
     u16 *pitch_regs;
     u16 *envelope_regs;
@@ -311,14 +311,14 @@ void SpuGetVoiceAttr(SpuVoiceAttr_ *voice_attr)
     }
     left_mode = 0;
     voice_offset = voice_index * 16;
-    voice_regs = (S_8005FA34_ent *)spu_registers;
+    voice_regs = (SpuVoiceRegisters *)spu_registers;
     volume_word = voice_index * 2;
     voice_word = voice_index * 8;
-    voice = (S_8005FA34_ent *)(voice_offset + (unsigned long)voice_regs);
-    volume_or_note = voice->unk0;
+    voice = (SpuVoiceRegisters *)(voice_offset + (unsigned long)voice_regs);
+    volume_or_note = voice->volume_left;
     /* BYTES: sched1/sched2 region barrier or tie: unwrap reorders independent insns (no memory dependence). */
     do {
-        right_volume = voice->unk2;
+        right_volume = voice->volume_right;
     } while (0);
     if (volume_or_note & 0x8000) {
         switch (volume_or_note & 0xF000) {

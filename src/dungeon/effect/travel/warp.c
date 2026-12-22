@@ -56,17 +56,17 @@ void run_warp_effect_sequence(EventState *event) {
         upload_vram_row_and_cache(warp_effect_palette_row, 0x7AC0, 1, 2);
         object = primary_actor_record;
         D_800287A0 = 1;
-        event_option = ((u8 *)event)[9];
+        event_option = event->spell.variant;
         warp_position_phase = 0;
         warp_attack_option = event_option;
         warp_attack_event = event->spell.caster;
         ((PlayerRecord *)object)->trail_sprite_source = 0;
-        object->tail.player.attack_spell_id = ((u8 *)event)[8];
+        object->tail.player.attack_spell_id = event->spell.spell_id;
         ((PlayerRecord *)primary_actor_record)->special_attack = 1;
         event->spell.phase++;
     }
     case 1:
-        if ((**(u16 **)((u8 *)event + 4) & 0x80) == 0) {
+        if ((*event->spell.context & 0x80) == 0) {
             break;
         }
         event->result = create_warp_phase_effect(NODE_HEADER(event->spell.caster)->position, event->spell.caster);
@@ -133,7 +133,6 @@ void run_warp_effect_sequence(EventState *event) {
 }
 
 #include "shared/slus_callbacks.h"
-#include "records/Rec_func_800249DC_arg0.h"
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/effect/travel/warp_phase_effect.h"
 
@@ -1085,11 +1084,11 @@ void *create_fading_copy_effect(AnimFrame *source_frame, ObjectPosition *source_
     return object;
 }
 
-#include "records/Rec_func_80025D28_arg0.h"
+#include "dungeon/effect/travel/waving_segment_body.h"
 
 
 /* Update two animated points, fade their intensity, and flag expiration. */
-void animate_waving_point_pair_and_fade(Rec_func_80025D28_arg0 *state, ObjectPosition *points, SpriteFrameState *appearance) {
+void animate_waving_point_pair_and_fade(WavingSegmentEffectBody *state, ObjectPosition *points, SpriteFrameState *appearance) {
     s32 phase_angle;
     s32 phase_step;
     s32 side_offset_x;
@@ -1107,59 +1106,59 @@ void animate_waving_point_pair_and_fade(Rec_func_80025D28_arg0 *state, ObjectPos
     u16 ticks_left;
     u8 intensity;
 
-    phase_step = state->unk_38;
+    phase_step = state->wave_phase;
     phase_angle = (s16)(phase_step << 6);
     *warp_effect_counters = *warp_effect_counters + 1;
     start_wave_x = rsin(phase_angle);
-    points->x.v = (state->unk_1C << 0x10) +
-        ((s32)(start_wave_x * rcos(state->unk_36
-            + 0x400) * state->unk_3E) >> 7);
+    points->x.v = (state->origin_x << 0x10) +
+        ((s32)(start_wave_x * rcos(state->angle
+            + 0x400) * state->wave_radius) >> 7);
     start_wave_y = rsin(phase_angle);
-    points->y.v = (state->unk_1E << 0x10) +
-        ((s32)(start_wave_y * rsin(state->unk_36
-            + 0x400) * state->unk_3E) >> 7);
-    points->z.v = (state->unk_20 << 0x10) +
-        ((rcos(phase_angle) * state->unk_3E) << 5);
+    points->y.v = (state->origin_y << 0x10) +
+        ((s32)(start_wave_y * rsin(state->angle
+            + 0x400) * state->wave_radius) >> 7);
+    points->z.v = (state->origin_z << 0x10) +
+        ((rcos(phase_angle) * state->wave_radius) << 5);
     end_wave_x = rsin(phase_angle);
-    direction_x = rcos(state->unk_36 + 0x400);
-    side_direction_x = rcos(state->unk_36 + 0x800);
+    direction_x = rcos(state->angle + 0x400);
+    side_direction_x = rcos(state->angle + 0x800);
     radial_offset_x = end_wave_x * direction_x;
     do {
-        radial_offset_x *= state->unk_3E;
+        radial_offset_x *= state->wave_radius;
     } while (0);
-    side_offset_x = side_direction_x * state->unk_40;
-    points->velocity_x.v = (state->unk_1C << 0x10) +
+    side_offset_x = side_direction_x * state->segment_length;
+    points->velocity_x.v = (state->origin_x << 0x10) +
         (radial_offset_x >> 7) + (side_offset_x << 6);
     end_wave_y = rsin(phase_angle);
-    direction_y = rsin(state->unk_36 + 0x400);
-    side_direction_y = rsin(state->unk_36 + 0x800);
+    direction_y = rsin(state->angle + 0x400);
+    side_direction_y = rsin(state->angle + 0x800);
     radial_offset_y = end_wave_y * direction_y;
     do {
-        radial_offset_y *= state->unk_3E;
+        radial_offset_y *= state->wave_radius;
     } while (0);
-    side_offset_y = side_direction_y * state->unk_40;
-    points->velocity_y.v = (state->unk_1E << 0x10) +
+    side_offset_y = side_direction_y * state->segment_length;
+    points->velocity_y.v = (state->origin_y << 0x10) +
         (radial_offset_y >> 7) + (side_offset_y << 6);
-    points->velocity_z.v = (state->unk_20 << 0x10) +
-        ((rcos(phase_angle) * state->unk_3E) << 5);
-    state->unk_40 = (u16)state->unk_40 + 2;
-    state->unk_38 = (u16)state->unk_38 + 1;
+    points->velocity_z.v = (state->origin_z << 0x10) +
+        ((rcos(phase_angle) * state->wave_radius) << 5);
+    state->segment_length = (u16)state->segment_length + 2;
+    state->wave_phase = (u16)state->wave_phase + 1;
     intensity = appearance->color.c.g;
     appearance->color.c.g = intensity - (intensity >> 3);
-    ticks_left = state->unk_30 - 1;
-    state->unk_30 = ticks_left;
+    ticks_left = state->ticks_left - 1;
+    state->ticks_left = ticks_left;
     if ((ticks_left << 0x10) <= 0) {
         (NODE_HEADER(state)->flags) |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
-    state->unk_34 = state->unk_34 + 1;
+    state->elapsed_ticks = state->elapsed_ticks + 1;
 }
 
 
 
 /* Creates an effect at the supplied position and initializes its rendering and state. */
 void *create_positioned_linked_mesh_effect(s16 x, s16 y, s16 z, s16 effect_param) {
-    Rec_func_80025D28_arg0 *effect_state;
+    WavingSegmentEffectBody *effect_state;
     ObjectNodeHeader *effect;
     ObjectPosition *position;
     SpriteFrameState *render_state;
@@ -1183,14 +1182,14 @@ void *create_positioned_linked_mesh_effect(s16 x, s16 y, s16 z, s16 effect_param
         render_state->flags = 0xC;
         render_state->source = &warp_sprite_entries;
         render_state->tpage_abr = 0x20;
-        effect_state->unk_30 = 0x20;
-        effect_state->unk_3E = 0x10;
-        effect_state->unk_36 = effect_param;
-        effect_state->unk_40 = 0x18;
-        effect_state->unk_38 = rand();
-        effect_state->unk_1C = x;
-        effect_state->unk_1E = y;
-        effect_state->unk_20 = z;
+        effect_state->ticks_left = 0x20;
+        effect_state->wave_radius = 0x10;
+        effect_state->angle = effect_param;
+        effect_state->segment_length = 0x18;
+        effect_state->wave_phase = rand();
+        effect_state->origin_x = x;
+        effect_state->origin_y = y;
+        effect_state->origin_z = z;
     }
     return effect;
 }

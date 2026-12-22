@@ -12,7 +12,7 @@
 /* Per-frame shop-panel step: advance the panel's mode machine and spawn its sparkle particles. */
 void advance_shop_item_panel(RisingScorePanel *object, ObjectPosition *position, SpriteFrameState *sprite)
 {
-    TownScoreCounterView *base;
+    TownScoreCounterBody *base;
     RisingEffectObject local;
     ScoreTimingStep *cell;
     ScoreColumnMotion *record;

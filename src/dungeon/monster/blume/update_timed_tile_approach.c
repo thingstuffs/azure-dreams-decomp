@@ -36,7 +36,7 @@ void update_timed_tile_approach(ActorRecord *body, ObjectPosition *motion, Sprit
         if ((sprite->flags & 0x6000) == 0) {
             break;
         }
-        sprite->frameTable = (u32)blume_hop_direction_frames;
+        sprite->frameTable = blume_hop_direction_frames;
         facing_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
         select_sprite_entry(sprite, blume_hop_direction_frames[facing_index & 7], 0);
         body->action_state_flags |= 8;
@@ -81,7 +81,7 @@ void update_timed_tile_approach(ActorRecord *body, ObjectPosition *motion, Sprit
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        sprite->frameTable = (u32)blume_landing_direction_frames;
+        sprite->frameTable = blume_landing_direction_frames;
         facing_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
         select_sprite_entry(sprite, blume_landing_direction_frames[facing_index & 7], 0);
         body->action_phase = 3;

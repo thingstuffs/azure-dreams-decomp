@@ -16,7 +16,6 @@
 extern int D_800814A0;
 extern void release_null_terminated_entries(u16 **a0);
 #include "town/shop/monster_status_display_chains_g00632.h"
-struct Rec_func_800B683C_arg0;
 
 /* Functions defined in this translation unit. */
 void release_monster_status_entries(ItemMenuPart **entries);

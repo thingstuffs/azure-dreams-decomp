@@ -52,9 +52,7 @@ void advance_attack_animation(ActorRecord *action, ObjectPosition *motion, Sprit
             work = g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100;
             work = ((s32)work >> 9) & 7;
             work += (u32)glacier_attack_direction_frames;
-            select_sprite_entry(animation,
-                *(u8 *)work,
-                0);
+            select_sprite_entry(animation, *(u8 *)work, 0); /* BYTES: the integer sum keeps the addu operand order; table index spellings swap it (bytes-20261221-m26) */
             play_sound_if_enabled(0x809);
             current_state = action->action_phase;
             action->action_timer = 0;

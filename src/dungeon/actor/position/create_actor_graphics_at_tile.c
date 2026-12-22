@@ -20,7 +20,6 @@ struct ObjectNodeHeader;
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 
-void advance_actor_status_turn_second(ActorRecord *actor, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *state);
 #include "shared/sprite_source.h"
 #include "dungeon/actor/position.h"
 #include "dungeon/effect/transform.h"

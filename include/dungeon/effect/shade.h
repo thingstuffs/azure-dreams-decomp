@@ -192,4 +192,11 @@ void D_800240C0(MotionCopyQuadBody *);
 void D_80024A08(DimmedCopyBody *, ObjectPosition *, SpriteFrameState *);
 s32 D_800D5AC0(u8 *, u16 *);
 
+/* Node callbacks with no C caller: the runtime shows each installed by its creator and called by the node
+ * update or draw dispatcher. Declared here so the definitions are checked against one prototype. */
+s32 draw_shaded_textured_quad(MotionCopyQuadBody *sprite, ObjectPosition *position);
+void animate_color_cycling_sprite_burst(ColorCyclingBurstEffect *effect, ObjectPosition *motion_arg, SpriteFrameState *visual);
+void update_fading_drift_effect(DimmedCopyBody *state, ObjectPosition *position, SpriteFrameState *visual);
+void update_fading_intensity_effect(MotionCopyQuadBody *obj);
+
 #endif

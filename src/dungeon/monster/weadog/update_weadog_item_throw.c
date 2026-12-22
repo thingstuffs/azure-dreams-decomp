@@ -169,7 +169,7 @@ move:
         interp_goal = motion->direction;
         interp_goal <<= 2;
         rounded = motion->acceleration_y;
-        step = (SignedPair16 *)((u8 *)direction_base + interp_goal);
+        step = (SignedPair16 *)((u8 *)direction_base + interp_goal); /* BYTES: the byte-offset sum keeps the shifted offset in its own register; table index spellings reallocate it (bytes-20261221-m30) */
         interp_goal = motion->spawner_tile_x;
         coord += rounded;
         motion->velocity_y = coord;

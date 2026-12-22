@@ -88,7 +88,7 @@ void snapshot_inventory_and_familiars(void *input_state) {
     saved_setting = state_base->fruit_counter;
     state_base->egg_counter_saved = field_value;
     state_base->fruit_counter_saved = saved_setting;
-    field_value = *(u16 *)state->pad_F8;
+    field_value = state->luck_phase;
     state_base->carry.player_F8 = field_value;
     field_value = state->dungeon_money;
     state_base->carry.dungeon_money = field_value;

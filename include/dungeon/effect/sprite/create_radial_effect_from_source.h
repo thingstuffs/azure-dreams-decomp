@@ -35,8 +35,17 @@ extern s16 radial_glow_quad_count;
 #include "dungeon/data.h"
 extern u8 D_80026474[];
 
-struct RadialColorEffectBody;
-void create_radial_effect_from_source(struct RadialColorEffectBody *, ObjectPosition *);
+/* Body of the node create_object_ring_effect allocates for its target: create_radial_effect_from_source runs it
+ * through colour buildup, flicker and fade. */
+typedef struct RadialColorEffectBody {
+    ActorRecord *target;
+    u8 pad4[6];
+    s16 state;
+    u8 padC[0xC];
+    s16 timer;
+    u16 ticks;
+} RadialColorEffectBody;
+void create_radial_effect_from_source(RadialColorEffectBody *, ObjectPosition *);
 s32 queue_glow_grid_quads(void);
 
 /* Row beginning sixteen points into staged_glow_data. */

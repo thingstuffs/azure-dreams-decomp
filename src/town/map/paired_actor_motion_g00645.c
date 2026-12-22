@@ -351,7 +351,7 @@ void init_paired_actor_motion(TownObjectRecord *object, ObjectPosition *params, 
     u8 state;
 
     NODE_HEADER(object)->update_callback = update_randomized_actor_movement;
-    object->state_callback.as_s32 = 0;
+    object->state_callback = 0;
     register_node(NODE_HEADER(object), project_sprite_chain);
 
     object->unk_A0 = params->x.v;

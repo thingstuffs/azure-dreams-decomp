@@ -104,7 +104,7 @@ void update_directional_sprite_loop(TownObjectRecord *object, ObjectPosition *un
 /* Initializes the record and its associated resources. */
 void init_directional_sprite_loop(TownObjectRecord *record, ObjectPosition *init_context, SpriteFrameState *resource_target) {
     NODE_HEADER(record)->update_callback = &D_800BC764;
-    record->state_callback.as_s32 = 0;
+    record->state_callback = 0;
     register_node(NODE_HEADER(record), project_sprite_chain);
     record->creation_argument = (s32) directional_sprite_loop_interaction_script_pointer;
     select_record_entry_and_value(resource_target, &town_directional_sprite_entries, 0);

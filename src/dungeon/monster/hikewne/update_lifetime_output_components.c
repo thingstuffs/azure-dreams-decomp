@@ -7,7 +7,7 @@
 #include "dungeon/monster/hikewne/apply_countdown_scaled_effect_intensity.h"
 
 /* Updates three output components from the remaining lifetime and flags expiry. */
-void update_lifetime_output_components(HikewneCountdownBody *effect, void *unused, SpriteFrameState *output) {
+void update_lifetime_output_components(HikewneCountdownBody *effect, ObjectPosition *unused, SpriteFrameState *output) {
     s16 ticks_left;
     s32 fade_level;
 

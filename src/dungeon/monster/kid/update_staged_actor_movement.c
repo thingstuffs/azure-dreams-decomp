@@ -72,8 +72,8 @@ void update_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, S
     heading_byte = (u32)heading_raw >> 8;
     direction_offset = heading_byte & 0xE;
     x_step_base = x_step_entry;
-    x_step = *(s16 *)(direction_offset + x_step_base);
-    y_step = *(s16 *)(direction_offset + (u8 *)dir_step_y);
+    x_step = *(s16 *)(direction_offset + x_step_base); /* BYTES: the integer sum keeps the addu operand order; table index spellings change the unit (bytes-20261221-m35) */
+    y_step = dir_step_y[direction_offset >> 1];
     action->action_timer--;
 
     if ((u32)(action->action_phase - 1) < 3U) {

@@ -85,6 +85,6 @@ void create_scripted_encounter_object(void) {
         update_map_cell_flags_with_item_limit(cell_x, cell_y, cell_mask);
         unlink_entity_node(st);
         beldo_script_node = object;
-        object->update_callback = (s32 *) ((s32) *(s32 * *)&object->update_callback | 0x80000000);
+        *(u32 *)&object->update_callback |= 0x80000000;
     }
 }

@@ -11,7 +11,6 @@
 #include "shared/sprite_source.h"
 #include "shared/vector.h"
 
-struct Rec_D_80082D58;
 struct DoorProjectionChild;
 struct SpriteFrameState;
 struct TownObject;

@@ -8,10 +8,10 @@
 
 /* Cache the selected record's index and value, then return its value. */
 s32 cache_selected_entry_charge(void) {
-    TownSceneChargeEntry *selected_record;
+    TownProgressEntry *selected_record; /* this scene's charge entry: the charge in value, the row in event_index */
 
-    selected_record = (TownSceneChargeEntry *)town_scene_root->event_data + town_scene_root->entry_index;
-    selected_scene_row_index = (s32) selected_record->row_index;
-    scene_charge = selected_record->charge;
-    return selected_record->charge;
+    selected_record = town_scene_root->event_data + town_scene_root->entry_index;
+    selected_scene_row_index = (s32) selected_record->event_index;
+    scene_charge = selected_record->value;
+    return selected_record->value;
 }

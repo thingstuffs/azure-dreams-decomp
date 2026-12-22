@@ -6,7 +6,6 @@ struct TownPlayerRecord;
 
 #include "common.h"
 #include "shared/vector.h"
-#include "records/Rec_D_800CFCB4.h"
 #include "shared/town_object.h"
 #include "shared/entity.h"
 #include "shared/position_views.h"

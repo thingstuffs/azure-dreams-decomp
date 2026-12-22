@@ -74,7 +74,7 @@ void update_player_eating_action(ActorRecord *controller, ObjectPosition *target
             spawned_state->visibility = 2;
             spawned_state->source_sprite = actor;
             spawned_state->target_position = target_position;
-            spawned_state->item = (DungeonItemEntry *)player->pad_108;
+            spawned_state->item = &player->shown_item;
             text_cursor = get_unused_text_buffer();
             text_start = text_cursor;
             text_cursor = write_text_byte_and_advance(8, text_cursor);

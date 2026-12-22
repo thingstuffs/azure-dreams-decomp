@@ -20,11 +20,6 @@
 
 
 
-typedef struct S_80173D78_5 {
-    u8 pad_00[0x10];
-    u32 unk_10;
-} S_80173D78_5;   /* base in update_actor_target_effect_action */
-
 #include "dungeon/data.h"
 #include "shared/dungeon_floor.h"
 
@@ -41,7 +36,7 @@ void update_actor_target_effect_action(ActorRecord *body, ObjectPosition *contex
     ActorRecord *target;
     ObjectNodeHeader *effect;
     ObjectNodeHeader *object;
-    S_80173D78_5 *callback_flags;
+    ObjectNodeHeader *callback_flags;
     void *node_storage;
     s32 target_x;
     s32 target_y;
@@ -164,7 +159,7 @@ void update_actor_target_effect_action(ActorRecord *body, ObjectPosition *contex
             sprite->flags |= 0xC;
             unlink_entity_node(actor);
             callback_flags = node_storage;
-            callback_flags->unk_10 |= 0x80000000;
+            *(u32 *)&callback_flags->update_callback |= 0x80000000;
             body->action_phase = body->action_phase + 1;
             return;
         }

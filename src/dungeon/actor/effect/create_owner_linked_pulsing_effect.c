@@ -20,7 +20,7 @@ struct ObjectNodeHeader;
 extern M2C_UNK pulsing_effect_sprite_source;
 
 /* Create and register an object using the spawn position, source state, and owner. */
-void *create_owner_linked_pulsing_effect(ObjectPosition *spawn_pos_arg, ActorRecord *source_state, void *owner_arg) {
+void *create_owner_linked_pulsing_effect(ObjectPosition *spawn_pos_arg, ActorRecord *source_state, Rec_D_800287A4 *owner_arg) {
     Rec_D_800287A4 *owner = owner_arg;
     ObjectPosition *spawn_pos = spawn_pos_arg;
     u16 object_flags;

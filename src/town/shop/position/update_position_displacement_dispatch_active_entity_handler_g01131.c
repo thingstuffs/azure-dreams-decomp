@@ -100,7 +100,7 @@ void start_entity_bob(TownObjectRecord *entity, TownObjectRecord *state, ObjectP
     position->velocity_z.v = 0;
     entity->unk_A0 = 0xFFE00000;
     position->z.v = 0xFFE00000;
-    entity->state_callback.as_pm = D_8009EE9C;
+    entity->state_callback = D_8009EE9C;
     entity->timer = scale_random_by_limit(0x1000);
     variant_id = 0x12;
     if (entity->item_kind != variant_id) {
@@ -121,7 +121,7 @@ void start_slot_entity_move_toward_view(TownObjectRecord *entity, SceneCollider 
     callback = &D_8009EF88;
     action->active = 0;
     state = entity->item_kind;
-    entity->state_callback.as_pv = callback;
+    entity->state_callback = callback;
     entity->timer = 8;
 
     if (state == 0x13) {
@@ -194,7 +194,7 @@ void jitter_and_pulse_entity_scale(TownObjectRecord *entity, TownObjectRecord *s
 /* Call unlink_node_if_registered and set the record handler. */
 void unlink_entity_and_set_bob_handler(TownObjectRecord *record, SceneCollider *unused_entry, ObjectPosition *unused_motion, SpriteFrameState *unused_context) {
     unlink_node_if_registered(record);
-    record->state_callback.as_pm = &D_8009F2A8;
+    record->state_callback = &D_8009F2A8;
 }
 
 /*
@@ -237,6 +237,6 @@ void snapshot_entity_slot_and_start_jitter(TownObjectRecord *entity, SceneCollid
     record_value = game->town_monsters[record_index].flags14;
     func_8003E188(entity->item_subtype, 1);
     set_window_sprite_for_mode(entity, context, entity->item_subtype, record_value);
-    entity->state_callback.as_pm = &jitter_and_pulse_entity_scale;
+    entity->state_callback = &jitter_and_pulse_entity_scale;
     entity->timer = 0xA;
 }

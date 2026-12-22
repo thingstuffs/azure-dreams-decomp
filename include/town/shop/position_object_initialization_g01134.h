@@ -11,7 +11,6 @@
 #include "town/event/object_setup.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
-#include "records/Rec_D_800CFCB4.h"
 #include "town/menu/window.h"
 #include "shared/dungeon_moving_views.h"
 #include "shared/dungeon_item_entries.h"

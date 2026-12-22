@@ -8,7 +8,6 @@ struct ItemViewBody;
 #include "shared/menu_display.h"
 #include "town/shop/storage_menu.h"
 #include "shared/timed_stream.h"
-#include "records/Rec_func_80027328_arg0.h"
 #include "shared/game_work.h"
 #include "shared/object_node.h"
 #include "shared/object_flags.h"
@@ -141,8 +140,8 @@ s32 find_menu_entry_pair_occurrence(s32 target_value, s32 prefix_value, s32 targ
 s32 find_menu_entry_by_pair_from_index(s32 match_byte_2, s32 match_byte_1, s32 start_index);
 s32 pack_selected_menu_entries(s32 held_entry_set, s32 position, s32 entry_count);
 s32 build_menu_text_page(s32 context, s32 scroll_y, s32 entry_count, s32 list_type);
-void *refresh_menu_record_resource(Rec_func_80027328_arg0 *record, s32 resource_arg);
-void *rebuild_menu_resource(Rec_func_80027328_arg0 *record, s32 resource_arg);
+void *refresh_menu_record_resource(MenuPanelResource *record, s32 resource_arg);
+void *rebuild_menu_resource(MenuPanelResource *record, s32 resource_arg);
 void *refresh_menu_derived_value(ovl_1831cd8_818123E4_S_800273E4_0 *state, s32 replacementInput, s32 calculationInput);
 void dispatch_menu_state_update(s32 *state, s32 mode, s32 value, s32 extra_value);
 void reset_menu_countdown_object(MenuProgressState *progress);
@@ -161,8 +160,8 @@ void dispatch_menu_update_callback(MenuProgressState *state);
 void tick_menu_countdown(MenuProgressState *state);
 void run_menu_countdown_callback(MenuProgressState *state);
 void advance_menu_value_fade(MenuProgressState *progress);
-S_800491F4 *link_menu_record_nodes(S_800491F4 **nodes);
-S_800491F4 *build_menu_entry_chain(S_800491F4 **nodes);
+S_800491F4 *link_menu_record_nodes(MenuPanelParts *parts);
+S_800491F4 *build_menu_entry_chain(MenuPanelParts *parts);
 void *initialize_menu_record_for_mode(MenuProgressCommands *object, s32 mode);
 void initialize_menu_header_records(MenuProgressState *unused, ItemMenuDisplayLinks *header,
                                     StorageDisplayBlock *block, ItemMenuDisplayPosition *position);

@@ -12,9 +12,7 @@ typedef void (*TownCameraCallback)(TownCameraState *);
 struct TownCameraState {
     /* 0x00 */ IntVector3 *target;
     /* 0x04 */ IntVector3 *previous_target;
-    /* 0x08 */ s32 x;
-    /* 0x0C */ s32 y;
-    /* 0x10 */ s32 z;
+    /* 0x08 */ IntVector3 position; /* the point the view follows (set_view_triplet_source) */
     /* 0x14 */ s32 unk14;
     /* 0x18 */ s32 unk18;
     /* 0x1C */ s32 unk1C;

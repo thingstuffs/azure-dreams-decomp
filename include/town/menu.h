@@ -50,7 +50,6 @@ struct TownRectangle **reset_script_rect_list(void);
 struct TownRectangle **append_scaled_rect_to_script_list(s32 x, s32 y, s32 width, s32 height,
                                                         struct TownRectangle *rectangle);
 
-#include "records/Rec_D_80082D58.h"
 s32 classify_record_by_state_and_position(struct TownObjectRecord *object, struct ObjectPosition *position);
 
 #include "shared/town_object.h"

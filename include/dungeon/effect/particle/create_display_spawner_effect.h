@@ -4,6 +4,7 @@
 #include "modules/dungeon_native_abi.h"
 #include "shared/slus_callbacks.h"
 #include "shared/game_work.h"
+#include "shared/sprite_part_command.h"
 struct PaletteTransitionSpellBody;
 #include "dungeon/effect/particle/display_copy_records.h"
 struct FreeSlotDisplayEffectBody;
@@ -25,6 +26,8 @@ void fade_primitive_effect(TransitionParticlePayload *particle, ObjectPosition *
 void update_palette_particle_transition(struct PaletteTransitionSpellBody *, ObjectPosition *, SpriteFrameState *);
 extern const RectTable linked_particle_texture_rects;
 extern PackedVec3 D_8002533C;
+/* Sprite source of the display a free rectangle slot shows. */
+extern SpritePartTexture free_slot_display_sprite_source;
 #include "dungeon/data.h"
 #include "dungeon/effect/particle.h"
 void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void *screen_pos, s32 clear_bg, s16 draw_flags);

@@ -32,8 +32,8 @@ extern u8 offset_seed_effect_frames[];
 extern s32 offset_seed_effect_frames_source_alias[];
 struct RisingScorePanel;
 void D_8052EA14(struct RisingScorePanel *, struct ObjectPosition *, struct SpriteFrameState *);
-struct TownScoreCounterView;
-void D_8052EDB8(struct TownScoreCounterView *);
+struct TownScoreCounterBody;
+void D_8052EDB8(struct TownScoreCounterBody *);
 void D_8052FA64(void *, ObjectPosition *, SpriteFrameState *);
 struct RisingScoreTextDisplay;
 void D_8052FD0C(struct RisingScoreTextDisplay *);
@@ -41,5 +41,9 @@ struct RisingScoreTextDisplay;
 void D_8052FD60(struct RisingScoreTextDisplay *);
 
 extern MovieListNode town_scene_movie_callback_node;
+
+struct BouncingScoreBody;
+struct ObjectPosition;
+void create_bouncing_score_sprite(struct BouncingScoreBody *source_data, struct ObjectPosition *initial_data);
 
 #endif

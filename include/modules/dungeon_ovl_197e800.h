@@ -69,9 +69,6 @@ typedef struct {
     u8 pad14[2];
     s16 z;
 } Target;
-typedef struct S_func_819615E4_3 {
-    void *unk_00;
-} S_func_819615E4_3;
 /* ABI view of one packed screen coordinate and depth entry in Quad. */
 typedef struct QuadVertex {
     u32 xy;
@@ -195,18 +192,6 @@ typedef struct S_8195FD40_0 {
     u16 unk_102;
     u16 unk_104;
 } S_8195FD40_0;
-typedef struct {
-    u8 pad0[0xC];
-    u8 red;
-    u8 green;
-    u8 blue;
-    u8 padF[7];
-    u16 x;
-    u16 y;
-    u8 pad1A[6];
-    u16 dx;
-    u16 dy;
-} Effect;
 typedef struct S_8195FB34_3 {
     s32 unk_00;
     s16 unk_04;
@@ -238,14 +223,6 @@ typedef struct HeightGridQuadScratch {
     u8 pad_108[0x14];
     MATRIX camera_matrix; /* current GTE rotation saved by ReadRotMatrix */
 } HeightGridQuadScratch;
-typedef struct S_8195F43C_2 {
-    u16 unk_00;
-    u16 unk_02;
-} S_8195F43C_2;
-typedef struct S_8195F43C_3 {
-    u16 unk_00;
-    u16 unk_02;
-} S_8195F43C_3;
 typedef struct {
     u8 pad0[0x48];
     s16 active;
@@ -272,12 +249,12 @@ typedef struct SettlingTileMeshBody {
     s16 height_offset;
     s16 starting_height;
 } SettlingTileMeshBody;
-typedef struct S_8002401C_0 {
+typedef struct SevenBySevenTileSpellBody {
     SpellEffectHeader spell;
     void * unk_0C;
     u8 pad_10[0xC];
     s16 unk_1C;
-} S_8002401C_0;
+} SevenBySevenTileSpellBody;
 void update_seven_by_seven_tile_grid_spell(void *object);
 struct BrighteningFadeBody;
 void update_brightening_fading_effect(struct BrighteningFadeBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
@@ -320,7 +297,7 @@ s32 draw_linked_lit_meshes(void *body, struct ObjectPosition *position, struct S
 struct MATRIX *CompMatrix(void *, void *, void *);
 void PushMatrix();
 #include "sdk/libgte_matrix.h"
-struct MATRIX *ReadRotMatrix(void *);
+struct MATRIX *ReadRotMatrix(struct MATRIX *);
 struct MATRIX *ScaleMatrix(void *, void *);
 void SetRotMatrix(void *);
 void SetTransMatrix(void *);

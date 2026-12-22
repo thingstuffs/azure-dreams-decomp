@@ -3,12 +3,9 @@
 #include "common.h"
 #include "modules/dungeon_native_abi.h"
 #include "dungeon/effect/particle/display_copy_records.h"
-typedef struct { s16 x,y; } Point;
-typedef struct { s16 x; u16 y; } OctantOffset; /* one of the eight 32-unit octant steps in rising_effect_octant_offsets */
-/* ABI view of this overlay's packed octant-step table. */
-typedef struct { OctantOffset value[8]; } __attribute__((packed)) CoordTable;
+#include "shared/vector.h"
 extern const Rect rising_capture_clip_rect, rising_effect_texture_rect;
-extern const CoordTable rising_effect_octant_offsets;
+extern const UnalignedDirectionSteps rising_effect_octant_offsets; /* the eight 32-unit octant steps */
 extern s16 rising_capture_update_flag;
 struct ActorRecord;
 void try_lower_actor_level(struct ActorRecord *target, s32 threshold_arg, struct ActorRecord *owner_context);

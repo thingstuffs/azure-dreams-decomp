@@ -7,7 +7,7 @@
 #include "engine/entity.h"
 
 /* Selects the target dispatch pointer from the source type and flags. */
-void restore_player_control_callback(void *target_data, void *source) {
+void restore_player_control_callback(void *target_data, ActorRecord *source) {
     s32 type_match;
     ActorRecord *target = target_data;
     ActorRecord *source_actor = source;

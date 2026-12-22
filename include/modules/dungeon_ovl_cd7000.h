@@ -36,14 +36,6 @@ struct SpriteFrameState;
 #include "sdk/libgte.h"
 #include "sdk/rand.h"
 
-typedef struct {
-    u8 pad0[2];
-    u16 x;
-    u8 pad4[2];
-    u16 y;
-    u8 pad8[2];
-    u16 z;
-} CL_CD7000_8017087C_CopyFields;
 
 #include "dungeon/monster/block/expand_shrink_effect.h"
 
@@ -374,7 +366,7 @@ extern s16 relink_entity_and_clear_high_flag(void *context, void *position, Acto
  * is the existing certified fa7000 contract, not a per-function flag. */
 extern s16 sample_terrain_surface_height(s32,s32,s16);
 
-void func_8014C87C(ObjectNodeHeader *object, ActorRecord *owner, CL_CD7000_8017087C_CopyFields *source_coords);
+void func_8014C87C(ObjectNodeHeader *object, ActorRecord *owner, struct ObjectPosition *source_coords);
 void update_growing_rotating_fade_slot_a(ExpandShrinkEffectBody *effect, ObjectPosition *unused, SpriteFrameState *visual);
 void *spawn_block_slot_a(s16 spawn_flags, s16 attr_a, s16 attr_b, s32 attr_c);
 void dispatch_block_turn_actions_slot_a(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);

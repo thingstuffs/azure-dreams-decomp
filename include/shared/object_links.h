@@ -1,15 +1,6 @@
 #ifndef SHARED_OBJECT_LINKS_H
 #define SHARED_OBJECT_LINKS_H
 
-/* Partial link view immediately before a sprite or actor working record.
- * Keep the 0x14-byte extent: existing callers access this view with [-1].
- * This is an interior slice, not an allocation header. */
-/* Interior header slice beginning 0x14 bytes before actor work; allocate_list_node writes the sprite pointer.
- * The 0x14-byte stride makes [-1] reach node +0x0C from work at node +0x20. */
-typedef struct SpriteLinkPrefixView {
-    void *sprite; /* owning node sprite/frame part pointer, used to read the actor tile */
-    unsigned char pad_04[0x10];
-} SpriteLinkPrefixView;
 
 
 /* Exact access views shared across registered binary consumers. */

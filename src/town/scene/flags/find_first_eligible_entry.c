@@ -11,8 +11,7 @@
 s32 find_first_eligible_entry(TownObjectSet *set, s32 unused_group_bits) {
     s32 entry_index;
 
-    /* BYTES: Pass the table as an integer: a pointer argument swaps the operands of one addu. */
-    process_town_records((unsigned long)set->flag_dependencies, set->flag_dependency_count);
+    process_town_records(set->flag_dependencies, set->flag_dependency_count);
     do {
         scene_entry_rescan_requested = 0;
         entry_index = 0;

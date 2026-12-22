@@ -4,22 +4,16 @@
 
 
 /* Exact access views shared across registered binary consumers. */
-/* Unsigned countdown/state halfword at +A; preserves wrap and signed tests at each use. */
-typedef struct UnsignedCountdownView {
-    unsigned char pad_00[0xA];
-    unsigned short unk_0A;
-} UnsignedCountdownView;
-
-/* Signed integer halves at +2/+6/+A of a twelve-byte 16.16 position (x, y, z words).  It views a position the
- * caller supplies, and it also types the standalone curved_trail_position global, whose integer halves
- * update_nine_effect_launcher.c reads and writes. */
-typedef struct SignedPositionView {
-    unsigned char pad_00[0x2];
+/* Twelve-byte 16.16 position (x, y, z words) read by its signed integer halves at +2/+6/+A.  It views a position
+ * the caller supplies, and it also types the standalone curved_trail_position and warp_motion_target globals,
+ * whose integer halves the nine-effect launcher and the warp motion read and write. */
+typedef struct FixedPosition3D {
+    unsigned char pad_00[0x2]; /* fraction of X */
     short x; /* signed integer X component, in world units */
-    unsigned char pad_04[0x2];
+    unsigned char pad_04[0x2]; /* fraction of Y */
     short y; /* signed integer Y component, in world units */
-    unsigned char pad_08[0x2];
+    unsigned char pad_08[0x2]; /* fraction of Z */
     short z; /* signed integer height component, in world units */
-} SignedPositionView;
+} FixedPosition3D;
 
 #endif

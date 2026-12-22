@@ -27,7 +27,9 @@ typedef struct S_800422DC_Self {
     unsigned char  ai_mode;
     unsigned char  species;
     unsigned int   flags14;
-    unsigned char  pad18[0x2B];
+    unsigned char  pad18[0x1C];
+    unsigned char  name[13];      /* ActorRecord.name, copied with the record words */
+    unsigned char  pad41[2];
     unsigned char  town_monster_slot;
     unsigned char  unk_44;
     unsigned char  pad45[7];

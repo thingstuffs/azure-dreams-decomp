@@ -1,6 +1,5 @@
 #include "common.h"
 #include "town/scene/list_setup.h"
-#include "records/Rec_D_800CFCB4.h"
 #include "town/scene.h"
 
 
@@ -9,8 +8,7 @@
  * Initializes the scene-list record with the supplied values and sets its mode byte at offset 0x14
  * to 4.
  */
-void init_scene_node_mode_4(void *record, struct ObjectPosition *position, struct CollisionBounds *bounds) {
-    SceneCollider *node = record;
+void init_scene_node_mode_4(TownObjectRecord *record, struct ObjectPosition *position, struct CollisionBounds *bounds) {
     init_scene_list_node(record, position, bounds);
-    node->mode = 4;
+    record->scene_mode = 4;
 }

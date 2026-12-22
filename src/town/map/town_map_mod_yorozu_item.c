@@ -208,5 +208,5 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 spawn_value)
     name_buffer[entry_index] = 1;
     y_or_state = (s32)body;
     *((void **) (y_or_state + 0x48)) = name_buffer;
-    init_scene_node_mode_1(body, object->position, yorozu_prop_collision_bounds + (yorozu_prop_bounds_indices[object_type] * 0x18));
+    init_scene_node_mode_1(body, object->position, &yorozu_prop_collision_bounds[yorozu_prop_bounds_indices[object_type]]);
 }

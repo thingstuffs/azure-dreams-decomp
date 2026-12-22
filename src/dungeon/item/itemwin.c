@@ -71,11 +71,11 @@ void select_item_window_entry_data(ItemWindowBody *object)
     ItemWindowBody *window = object;
 
     if (has_text_editor_content(window->owner_body->children[ITEM_VIEW_SELECTION])) {
-        **(void ***)((u8 *)*(void **)((u8 *)object + 0x54) + 0x30) = 0;
+        object->parts[12]->handler = 0;
         return;
     }
 
-    **(void ***)((u8 *)*(void **)((u8 *)object + 0x54) + 0x30) = inventory_default_entry_data;
+    object->parts[12]->handler = inventory_default_entry_data;
 }
 
 /* Returns whether the selected action is 4 and the item view's selection node fails the byte-pair content check. */
@@ -146,7 +146,7 @@ void handle_item_window_input(ItemWindowBody *menu) {
 }
 
 /* Calls handle_item_window_input with menu. */
-void update_inventory_menu(void *menu) { handle_item_window_input(menu); }
+void update_inventory_menu(ItemWindowBody *menu) { handle_item_window_input(menu); }
 
 /* Steps the inventory opening transform for five updates, then installs its regular menu callback. */
 void step_inventory_open_animation(ItemWindowBody *entity) {
@@ -234,7 +234,7 @@ void init_small_editor_descriptor(ColorCommand *packet) {
  * result.
  */
 struct ItemMenuPart *create_item_window_chain(struct ItemMenuPart **parts) {
-    return (ItemMenuPart *)build_reverse_indexed_chain((S_800491F4 **)parts,
+    return (ItemMenuPart *)build_reverse_indexed_chain(parts,
                                                        item_window_chain_indices, 13);
 }
 
@@ -386,7 +386,7 @@ void release_item_window_handle(struct ItemMenuPart **parts) {
  * For a nonnull object, releases its referenced handle and display entries, then sets the object
  * and global removal flags.
  */
-void close_item_window(void *object)
+void close_item_window(ObjectNodeHeader *object)
 {
     u16 object_flags;
     s32 global_flags;

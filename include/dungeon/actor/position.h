@@ -74,5 +74,7 @@ void update_position_history_and_shading(struct ActorTrailWork *obj, ObjectPosit
 
 void D_800D20D8(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
 void D_800D4158(ActorRecord *, ObjectPosition *, SpriteFrameState *);
+void advance_actor_status_turn_second(ActorRecord *actor, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *state);
+void process_actor_status_transitions(ActorRecord *actor, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *state);
 
 #endif

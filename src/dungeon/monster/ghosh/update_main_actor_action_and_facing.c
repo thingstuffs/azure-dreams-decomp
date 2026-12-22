@@ -80,7 +80,7 @@ void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *con
             if (current_anim != idle_anim) {
                 map_actor->frameTable = idle_anim;
                 action_data = (u8 *)(((s32) (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7);
-                action_data += (u32)idle_anim;
+                action_data += (u32)idle_anim; /* BYTES: the integer sum keeps the addu operand order; table index spellings swap it (bytes-20261221-m27) */
                 select_sprite_entry(map_actor, *action_data, 0);
             }
             actor->action_id = 0xEU;

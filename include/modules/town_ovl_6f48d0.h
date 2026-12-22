@@ -4,10 +4,6 @@
 #include "shared/town_root.h"
 #include "shared/record_ptrs.h"
 
-typedef void (*Callback)(void);
-typedef struct CallbackEntry {
-    Callback callback;
-    void *data;
-} CallbackEntry;
+#include "town/scene/dispatch_town_callback_fallback_g00763.h" /* Callback, CallbackEntry */
 
 #endif

@@ -6,7 +6,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/entity_height_offsets.h"
 #include "shared/town_state.h"
-#include "records/Rec_D_800CFCB4.h"
 #include "town/scene/flags.h"
 #include "town/scene.h"
 #include "town/player/record.h"
@@ -59,7 +58,7 @@ void update_actor_with_controlled_motion(TownObjectRecord *actor, struct MovingC
         }
     }
 
-    actor_callback = actor->state_callback.as_pm;
+    actor_callback = actor->state_callback;
     if ((actor_callback != update_actor_surface_motion) &&
         (actor_callback != update_actor_slots_and_output) &&
         (actor_callback != update_actor_with_controlled_motion)) {

@@ -16,6 +16,6 @@ void unregister_sprite_when_timer_expires(TownObjectRecord *object, s32 value) {
     if ((remaining_ticks << 0x10) <= 0) {
         unlink_node_if_registered(object);
         object->unk_90 = 0xAU;
-        object->state_callback.as_pm = register_sprite_when_timer_expires;
+        object->state_callback = register_sprite_when_timer_expires;
     }
 }

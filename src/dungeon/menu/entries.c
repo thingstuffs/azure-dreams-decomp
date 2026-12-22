@@ -286,10 +286,10 @@ s32 build_menu_text_page(s32 context, s32 scroll_y, s32 entry_count, s32 list_ty
  * Flags the old resource for removal, refreshes the stored half-byte length, and creates a
  * replacement resource; returns the record.
  */
-void *refresh_menu_record_resource(Rec_func_80027328_arg0 *record, s32 resource_arg) {
-    flag_object_for_removal(record->unk_08);
-    record->unk_04 = get_indexed_string_half_length(record->unk_00);
-    record->unk_08 = configure_menu_resource(record->unk_00, resource_arg);
+void *refresh_menu_record_resource(MenuPanelResource *record, s32 resource_arg) {
+    flag_object_for_removal(record->names);
+    record->count = get_indexed_string_half_length(record->kind);
+    record->names = configure_menu_resource(record->kind, resource_arg);
     return record;
 }
 
@@ -297,13 +297,13 @@ void *refresh_menu_record_resource(Rec_func_80027328_arg0 *record, s32 resource_
  * Flags the old resource for removal, counts matching entries, and packs a replacement resource
  * using that count; returns the record.
  */
-void *rebuild_menu_resource(Rec_func_80027328_arg0 *record, s32 resource_arg) {
+void *rebuild_menu_resource(MenuPanelResource *record, s32 resource_arg) {
     s32 resource_value;
 
-    flag_object_for_removal(record->unk_08);
-    resource_value = count_menu_entry_matches(record->unk_00);
-    record->unk_04 = resource_value;
-    record->unk_08 = pack_selected_menu_entries(record->unk_00, resource_arg, resource_value);
+    flag_object_for_removal(record->names);
+    resource_value = count_menu_entry_matches(record->kind);
+    record->count = resource_value;
+    record->names = pack_selected_menu_entries(record->kind, resource_arg, resource_value);
     return record;
 }
 
@@ -730,16 +730,13 @@ void advance_menu_value_fade(MenuProgressState *progress) {
     invoke_enabled_menu_callback(progress);
 }
 
-/*
- * Calls build_reverse_indexed_chain with nodes, & menu_context_chain_indices, 15 and returns its
- * result.
- */
-S_800491F4 *link_menu_record_nodes(S_800491F4 **nodes) {
-    return build_reverse_indexed_chain(nodes, &menu_context_chain_indices, 15);
+/* Links the panel parts in the context draw order (menu_context_chain_indices) and returns the chain head. */
+S_800491F4 *link_menu_record_nodes(MenuPanelParts *parts) {
+    return build_reverse_indexed_chain(parts, &menu_context_chain_indices, 15);
 }
 
-/* Calls build_reverse_indexed_chain with nodes, menu_entry_chain_indices, 15 and returns its result. */
-S_800491F4 *build_menu_entry_chain(S_800491F4 **nodes) { return build_reverse_indexed_chain(nodes, menu_entry_chain_indices, 15); }
+/* Links the panel parts in the entry draw order (menu_entry_chain_indices) and returns the chain head. */
+S_800491F4 *build_menu_entry_chain(MenuPanelParts *parts) { return build_reverse_indexed_chain(parts, menu_entry_chain_indices, 15); }
 
 /*
  * Copies the two-line template. In mode one it sets both line positions and widths before
@@ -879,7 +876,7 @@ void initialize_menu_object_state(ObjectNodeHeader *node, s32 initial_value) {
     state->cell_index = 0;
     dispatch_menu_state_update(&state->resource.kind, state->mode, 0, state->resource_argument);
     initialize_menu_record_for_mode(state->commands, state->mode);
-    state->linked_parts = link_menu_record_nodes((S_800491F4 **)state->entries);
+    state->linked_parts = link_menu_record_nodes(state->entries);
     clear_menu_value_objects(state->entries);
     mark_menu_object_ready(node);
     NODE_HEADER(state)->update_callback = (void *)dispatch_menu_update_callback;
@@ -898,7 +895,7 @@ void install_menu_object_handler(ObjectNodeHeader *node) {
     dispatch_menu_state_update(&object_state->resource.kind, object_state->mode, 0,
         object_state->resource_argument);
     initialize_menu_record_for_mode(object_state->commands, object_state->mode);
-    object_state->linked_parts = link_menu_record_nodes((S_800491F4 **)object_state->entries);
+    object_state->linked_parts = link_menu_record_nodes(object_state->entries);
     clear_menu_value_objects(object_state->entries);
     mark_menu_object_ready(node);
     NODE_HEADER(object_state)->update_callback = (void *)dispatch_menu_update_callback;
@@ -916,7 +913,7 @@ void *create_menu_child_object(ObjectNodeHeader *parent, s32 descriptor_value)
         sub = NODE_BODY(obj);
         if (allocate_menu_object_buffers(sub, 15) != 0) {
             obj->sprite = (struct SpriteFrameState *)&sub->progress.display_binding;
-            sub->progress.linked_parts = build_menu_entry_chain((S_800491F4 **)sub->progress.entries);
+            sub->progress.linked_parts = build_menu_entry_chain(sub->progress.entries);
             initialize_menu_object_from_data(&sub->progress, parent, descriptor_value);
             register_node(obj, (void *)draw_tinted_node_sprites_scratch);
             clear_menu_embedded_state(obj);

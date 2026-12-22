@@ -38,7 +38,7 @@ void begin_deferred_item_action(ActorRecord *record, ObjectPosition *unused_posi
 ObjectNodeHeader *begin_holding_item(void *actor, ObjectPosition *position, struct SpriteFrameState *sprite, struct DungeonItemEntry *item);
 void copy_item_category_damage(u8 *entry, struct DungeonItemEntry *item);
 void snapshot_inventory_familiar_records(void);
-void begin_deferred_player_item_effect(void *object, ObjectPosition *unused_position, void *unused_2, ActorRecord *actor);
+void begin_deferred_player_item_effect(void *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_2, ActorRecord *actor);
 
 
 /* The final context is null for state 0x2D; a non-null context selects 0x2C. */

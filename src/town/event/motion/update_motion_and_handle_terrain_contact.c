@@ -2,7 +2,6 @@
 #include "town/scene/collision.h"
 #include "common.h"
 #include "shared/entity.h"
-#include "records/Rec_D_800CFCB4.h"
 #include "shared/object_links.h"
 #include "town/scene/flags.h"
 #include "town/scene.h"
@@ -42,7 +41,7 @@ void update_motion_and_handle_terrain_contact(TownObjectRecord *object, struct M
         ((Callback *)object->state_handlers)[1](object, collision, motion, callback_arg);
     }
     if ((NODE_HEADER(object)->flags & 0x8000) == 0 &&
-        update_actor_surface_motion == object->state_callback.as_pm) {
+        update_actor_surface_motion == object->state_callback) {
         s32 tile_type;
 
         tile_type = check_masked_value_in_current_range((u16)read_map_cell_at_world_position(

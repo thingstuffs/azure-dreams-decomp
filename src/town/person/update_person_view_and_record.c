@@ -42,16 +42,16 @@ void update_person_view_and_record(TownObjectRecord *object, ObjectPosition *pos
             object->unk_90 = 100;
         }
     }
-    ((TownIndexedHandler)object->state_callback.as_pm)(object, position, record);
+    ((TownIndexedHandler)object->state_callback)(object, position, record);
     if ((NODE_HEADER(object)->flags & 0x8000) != 0) {
         return;
     }
 
     index = quantize_heading_to_sector(object->heading, (s16)object->direction_count);
-    if ((s16)object->direction_index.as_u16 != index) {
+    if ((s16)object->direction_index != index) {
         clear_object_status_and_dispatch_target(object, record, object->direction_animations[index],
                       record->frame_index);
-        object->direction_index.as_u16 = index;
+        object->direction_index = index;
     }
 
     if ((object->flip_inverted & 1) == 0) {

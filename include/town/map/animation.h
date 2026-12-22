@@ -19,15 +19,10 @@ typedef struct BuildingSelectionHandlerBody {
 
 /* The randomized spawner seeds the three anchor halves at +0C and the
  * integer halves of the embedded motion at +1C. The animation callback
- * updates both representations before spawning the impact sprite. */
-typedef struct TownMapEffectMotion {
-    Fixed1616 x, y, z;
-    Fixed1616 velocity_x, velocity_y, velocity_z;
-} TownMapEffectMotion;
-
-/* The falling object's 16.16 motion; the line callback reads the integer halves as unsigned shifts. */
+ * updates both representations before spawning the impact sprite.
+ * The falling object's 16.16 motion (an ObjectPosition); the line callback reads the integer halves as unsigned shifts. */
 typedef struct TownMapFallingMotion {
-    TownMapEffectMotion fixed;
+    ObjectPosition fixed;
 } TownMapFallingMotion;
 
 typedef struct TownMapFallingObject {

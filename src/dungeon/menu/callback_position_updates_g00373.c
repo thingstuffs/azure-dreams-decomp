@@ -71,14 +71,14 @@ void slide_menu_cursor_to_index(DungeonMenuSetupBody *state)
     u8 *positions;
     MenuDisplayNode *holder;
     MenuDisplayBlock *position;
-    S_800DC724_1 *target;
+    UnsignedPair16 *target;
 
     positions = menu_cursor_target_positions;
     index = state->unk_50;
     holder = state->tables.nodes;
     target = (index * 4) + positions;
-    target_x = target->unk_00;
-    target_y = target->unk_02;
+    target_x = target->x;
+    target_y = target->y;
     position = holder->block;
     state->unk_58 = 0;
     delta_x = (s16)target_x - position->fields.x;

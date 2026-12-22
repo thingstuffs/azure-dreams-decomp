@@ -291,9 +291,7 @@ void update_golem_actor_behavior(ActorRecord *actor, ObjectPosition *context, Sp
 
         sprite->frameTable = next_anims;
         anim_sprite = sprite;
-        anim_entry = (u8 *)((unsigned long)
-            (((g_game_work.view.camera_rotation.parts.viewAngle + stats->facing + 0x100) >> 9) & 7) +
-            (unsigned long)next_anims);
+        anim_entry = &next_anims[((g_game_work.view.camera_rotation.parts.viewAngle + stats->facing + 0x100) >> 9) & 7];
     }
 
     select_sprite_entry(anim_sprite, *anim_entry, 0);

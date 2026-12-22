@@ -5,7 +5,6 @@
 
 struct CollisionBounds;
 struct SpriteFrameState;
-struct Rec_D_800CFCB4;
 
 
 void initialize_object_resources_and_state(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *state);

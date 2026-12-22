@@ -1,4 +1,5 @@
 #include "engine/graphics/sprite_animation.h"
+#include "shared/ot_link.h"
 #include "slus/stream_cue.h"
 #include "dungeon/player/object/experience.h"
 #include "shared/object_node.h"
@@ -1788,9 +1789,7 @@ void project_visible_effect_quad(RadialBandSegment *body, ObjectPosition *positi
 
     mode->tag = (mode->tag & 0xFF000000) |
         (g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] & 0x00FFFFFF);
-    g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] =
-        (g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] & 0xFF000000) |
-        ((u32)mode & 0x00FFFFFF);
+    OT_SETADDR(&g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE], mode, 0xFF000000, 0x00FFFFFF);
 
     render_state = g_game_work.draw_buffer;
     packet = render_state->packetCursor;
@@ -1847,9 +1846,7 @@ void project_visible_effect_quad(RadialBandSegment *body, ObjectPosition *positi
 
             packet->tag = (packet->tag & 0xFF000000) |
                 (scratch->ordering_table[scratch->ot_index] & 0x00FFFFFF);
-            scratch->ordering_table[scratch->ot_index] =
-                (scratch->ordering_table[scratch->ot_index] & 0xFF000000) |
-                ((u32)packet & 0x00FFFFFF);
+            OT_SETADDR(&scratch->ordering_table[scratch->ot_index], packet, 0xFF000000, 0x00FFFFFF);
 
             mode = render_state_ptr->draw_buffer->packetCursor;
             render_state_ptr->draw_buffer->packetCursor = mode + 1;
@@ -1857,9 +1854,7 @@ void project_visible_effect_quad(RadialBandSegment *body, ObjectPosition *positi
             SetDrawMode(mode, 0, 0, texture_page, 0);
             mode->tag = (mode->tag & 0xFF000000) |
                 (scratch->ordering_table[scratch->ot_index] & 0x00FFFFFF);
-            scratch->ordering_table[scratch->ot_index] =
-                (scratch->ordering_table[scratch->ot_index] & 0xFF000000) |
-                ((u32)mode & 0x00FFFFFF);
+            OT_SETADDR(&scratch->ordering_table[scratch->ot_index], mode, 0xFF000000, 0x00FFFFFF);
         }
     }
 

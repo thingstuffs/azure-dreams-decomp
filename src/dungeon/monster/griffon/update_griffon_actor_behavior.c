@@ -1175,7 +1175,7 @@ void advance_griffon_attack(ActorRecord *action, ObjectPosition *motion, SpriteF
             direction_step = *x_step;
             motion->velocity_x.v =
                 (direction_step * 3 << 16) + ((direction_step * 3 << 16) >> 2);
-            y_step = (s16 *)((u8 *)&dir_step_y + (direction_offset & 0xE));
+            y_step = (s16 *)((u8 *)&dir_step_y + (direction_offset & 0xE)); /* BYTES: the byte-offset sum keeps the unit; both table index spellings change it (bytes-20261221-m34) */
             direction_step = *y_step;
             motion->velocity_z.v = 0xFFF70000;
             motion->velocity_y.v =

@@ -48,6 +48,6 @@ void fukidasi_set(s32 entry_index, s32 part_index, s32 body_index, s32 body_valu
         body->item_slot = part_index;
         body->variant = body_index;
         callbacks = fukidasi_callbacks;
-        body->state_callback.as_pm = callbacks[body_index];
+        body->state_callback = callbacks[body_index];
     }
 }

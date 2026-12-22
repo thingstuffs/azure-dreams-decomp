@@ -8,6 +8,11 @@
 /* Display nodes and blocks shared by engine selection menus and card panels.
  * Keep the existing tags for consumers that forward-declare them. The block
  * is sixteen bytes and the node links it alongside its position-vector data. */
+/* UNION: draw_tinted_node_sprites reads one node block through fields (x, y, depth, scales, mode) and its
+ * colour through words[0], and copies the child block into its work area as four words before reading fields
+ * of that copy; fade_effect_parts steps fields.depth and fields.x of one block and then rewrites its colour
+ * bytes through color; animate_six_entry_selection_cursor stores fields.y of the cursor block and reads the
+ * same halfword back through unsigned_position. */
 typedef union CardDisplayBlock {
     s32 words[4];
     struct {

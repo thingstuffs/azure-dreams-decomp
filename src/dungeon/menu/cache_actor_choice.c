@@ -657,6 +657,6 @@ void initialize_cached_compact_panel_rectangle(CachedStoragePanelPacket *packet)
 
 ItemMenuPart *link_familiar_behavior_parts(ItemMenuPart **parts)
 {
-    return (ItemMenuPart *)build_reverse_indexed_chain((struct S_800491F4 **)parts,
+    return (ItemMenuPart *)build_reverse_indexed_chain(parts,
                                                        cached_familiar_behavior_draw_order, 13);
 }

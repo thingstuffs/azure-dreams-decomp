@@ -173,7 +173,7 @@ update_fall:
         rounded = motion->acceleration_y;
         interp_goal = motion->direction;
         interp_goal <<= 2;
-        point = (SignedPair16 *)((u8 *)grid_base + interp_goal);
+        point = (SignedPair16 *)((u8 *)grid_base + interp_goal); /* BYTES: the byte-offset sum keeps the shifted offset in its own register; table index spellings reallocate it (bytes-20261221-m32) */
         interp_goal = motion->spawner_tile_x;
         coord += rounded;
         motion->velocity_y = coord;

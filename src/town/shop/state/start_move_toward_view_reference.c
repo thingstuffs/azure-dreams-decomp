@@ -11,6 +11,6 @@
  */
 void start_move_toward_view_reference(TownObjectRecord *state, MovingCollider *collider) {
     collider->head.active = 0;
-    state->state_callback.as_pm = &move_toward_view_reference;
+    state->state_callback = &move_toward_view_reference;
     state->timer = 8;
 }

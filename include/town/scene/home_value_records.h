@@ -3,12 +3,10 @@
 
 #include "common.h"
 #include "town/map/variant_data.h"
+#include "shared/vector.h"
 
 /* Each scene selection supplies a pair for the last two fields of a spawn entry. */
-typedef struct TownSpawnOffset {
-    u16 x;
-    u16 y;
-} TownSpawnOffset;
+typedef UnsignedPair16 TownSpawnOffset;
 
 void fill_records_from_selection_kinds(TownSpawnEntry *records, TownSpawnOffset **value_sets);
 

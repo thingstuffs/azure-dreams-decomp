@@ -19,7 +19,6 @@ void initialize_reaction_movement(struct TownObjectRecord *object, struct Object
 void start_adjustment_when_timer_ends(struct TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void restart_reaction_when_timer_ends(struct TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
-struct Rec_D_800CFCB4;
 
 void initialize_reaction_context(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *state);
 void initialize_record_from_table_index(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *state);

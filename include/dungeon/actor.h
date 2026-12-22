@@ -153,7 +153,7 @@ extern u8 party_stage_advanced_message[];
 extern u8 status_flag_blocked_action_message[];
 extern u8 summoned_creature_removed_message[];
 extern u8 egg_bomb_monster_removed_message[];
-void draw_paired_clipped_sprites(void *left_object, void *right_object);
+void draw_paired_clipped_sprites(ActorRecord *left_object, ActorRecord *right_object);
 s32 roll_sleep_effect(ActorRecord *record, s16 chance, s8 action);
 
 extern u8 D_800260DC[];

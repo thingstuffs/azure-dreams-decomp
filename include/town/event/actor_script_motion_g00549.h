@@ -12,7 +12,6 @@ struct SpriteFrameState;
 #include "common.h"
 #include "town/player/scene_action_setup.h"
 #include "town/scene/collision.h"
-#include "records/Rec_D_800CFCB4.h"
 #include "shared/position_query.h"
 #include "shared/town_state.h"
 struct Actor;

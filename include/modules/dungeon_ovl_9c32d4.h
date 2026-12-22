@@ -17,12 +17,12 @@
 #include "sdk/rand.h"
 #define DUNGEON_INITIAL (g_game_work.draw_buffer)
 #define DUNGEON_FROM_PAGE (g_game_work.draw_buffer)
-typedef struct ovl_9c32d4_809A38E4_RingRadii {
+typedef struct EllipseRingRadii {
     u16 inner_x;
     u16 inner_y;
     u16 outer_x;
     u16 outer_y;
-} ovl_9c32d4_809A38E4_RingRadii;
+} EllipseRingRadii;
 extern s32 register_node(ObjectNodeHeader *entry, void *registration_id);
 void emit_concentric_ellipse_quads(u16 radius_a_x, u16 radius_a_y, u16 radius_b_x, u16 radius_b_y,
                    u16 center_x, s16 center_y, s32 *color_b_ptr, s32 *color_a_ptr,

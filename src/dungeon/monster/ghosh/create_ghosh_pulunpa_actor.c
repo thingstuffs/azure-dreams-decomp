@@ -59,6 +59,6 @@ void create_ghosh_pulunpa_actor(u16 x, u16 y, s32 z) {
         update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);
         unlink_entity_node(state);
         ghosh_pulunpa_node = object;
-        object->update_callback = (s32 *)((s32)object->update_callback | 0x80000000);
+        *(u32 *)&object->update_callback |= 0x80000000;
     }
 }

@@ -1,4 +1,5 @@
 #include "sdk/libc.h"
+#include "shared/ot_link.h"
 #include "shared/dungeon_effect_views.h"
 #include "dungeon/effect/shaded_quad_scratch.h"
 /* Death effect projection, motion, fading, and object creation. */
@@ -38,7 +39,6 @@ s32 build_projected_tile_packets(PointRecord *item_data, ObjectPosition *coords)
         if ((u32)ot_index < 480U) {
             u16 tpage;
             DR_MODE *mode_packet;
-            u32 mode_address;
             u8 r;
             u8 g;
             u8 b;
@@ -55,9 +55,7 @@ s32 build_projected_tile_packets(PointRecord *item_data, ObjectPosition *coords)
 
             packet->tag = (packet->tag & length_mask) |
                           (scratch->ordering_table[scratch->ot_index] & address_mask);
-            scratch->ordering_table[scratch->ot_index] =
-                                    (scratch->ordering_table[scratch->ot_index] & length_mask) |
-                                    ((u32)packet & address_mask);
+            OT_SETADDR(&scratch->ordering_table[scratch->ot_index], packet, length_mask, address_mask);
 
             mode_packet = scratch->packet_cursor;
             scratch->packet_cursor = mode_packet + 1;
@@ -66,10 +64,7 @@ s32 build_projected_tile_packets(PointRecord *item_data, ObjectPosition *coords)
 
             mode_packet->tag = (mode_packet->tag & length_mask) |
                           (scratch->ordering_table[scratch->ot_index] & address_mask);
-            mode_address = (u32)mode_packet & address_mask;
-            scratch->ordering_table[scratch->ot_index] =
-                                    (scratch->ordering_table[scratch->ot_index] & length_mask) |
-                                    mode_address;
+            OT_SETADDR(&scratch->ordering_table[scratch->ot_index], mode_packet, length_mask, address_mask);
         }
 
         next_node = NODE_HEADER(item_data)->chain_next;

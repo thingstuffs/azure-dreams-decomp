@@ -3,7 +3,6 @@
 /* Prototypes of the functions defined in src/town/shop/position/ (one true prototype each; maintained by tools/headers). */
 
 #include "common.h"
-#include "records/Rec_D_800CFCB4.h"
 #include "shared/town_object.h"
 #include "shared/dungeon_delay_views.h"
 #include "shared/entity.h"

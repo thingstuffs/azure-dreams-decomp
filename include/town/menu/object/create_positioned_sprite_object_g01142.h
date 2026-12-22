@@ -11,7 +11,6 @@
 #include "shared/slus_callbacks.h"
 #include "shared/vector.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082D58.h"
 #include "town/person/position.h"
 #include "shared/town_object.h"
 

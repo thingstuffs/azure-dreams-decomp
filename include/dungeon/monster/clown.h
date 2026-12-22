@@ -22,7 +22,6 @@ struct ObjectPosition;
 #include "records/Rec_func_800A9E70_arg0.h"
 #include "shared/def_table.h"
 #include "shared/object_flags.h"
-#include "records/Rec_func_801732A4_arg0.h"
 #include "shared/sprite_frame_state.h"
 #include "sdk/libc.h"
 #include "sdk/libgte.h"

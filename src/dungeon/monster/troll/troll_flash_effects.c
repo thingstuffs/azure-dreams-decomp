@@ -270,8 +270,8 @@ void create_targeted_motion_effect(ActorRecord *body, ObjectPosition *position, 
             effect_x = coords->x.w.i;
             grid_axis = (u32)grid_axis >> 7;
             grid_axis &= 0x1C;
-            grid_axis += (u32)direction_table;
-            x_entry = (s16 *)grid_axis;
+            grid_axis += (u32)direction_table; /* BYTES: the integer sum keeps the addu operand order; table index spellings change the unit (bytes-20261221-m39) */
+            x_entry = (s16 *)grid_axis; /* BYTES: the integer sum keeps the addu operand order; table index spellings change the unit (bytes-20261221-m40) */
             target_coords = NODE_HEADER(tracked_target)->position;
             x_offset = *x_entry;
             target_x = target_coords->x.w.i;
@@ -284,8 +284,8 @@ void create_targeted_motion_effect(ActorRecord *body, ObjectPosition *position, 
             centered_coord = target_coords->y.w.i;
             effect_z = coords->y.w.i;
             y_table_addr = (y_table_addr >> 7) & 0x1C;
-            y_table_addr += (u32)direction_table;
-            y_entry = (s16 *)y_table_addr;
+            y_table_addr += (u32)direction_table; /* BYTES: the integer sum keeps the addu operand order; table index spellings change the unit (bytes-20261221-m41) */
+            y_entry = (s16 *)y_table_addr; /* BYTES: the integer sum keeps the addu operand order; table index spellings change the unit (bytes-20261221-m42) */
             y_offset = y_entry[1];
             centered_coord = centered_coord - effect_z;
             y_offset <<= 4;
@@ -655,7 +655,7 @@ void *create_actor_entity(s16 spawn_flags, s32 sprite_x, s32 sprite_y, s32 initi
         mode = spawn_flags & 3;
 
         if (mode == 1) {
-            /* The cast keeps this store relative to the actor body. */
+            /* BYTES: The cast keeps this store relative to the actor body. (bytes-20261221-m13) */
             *(u32 *)&result->flags14 |= (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
             branch_flags = result->flags1C;
             global_kind = (u8)entity_spawn_variant_code;
@@ -746,7 +746,7 @@ void *create_actor_entity(s16 spawn_flags, s32 sprite_x, s32 sprite_y, s32 initi
             direction_index = ((g_game_work.view.camera_rotation.parts.viewAngle + result->facing + 0x100) >> 9) & 7;
             select_sprite_entry(sprite,
                 *(u8 *)((u32)direction_index + (unsigned long)frame_table),
-                0);
+                0); /* BYTES: the integer sum keeps the addu operand order; table index spellings swap it (bytes-20261221-m21) */
         }
     }
     return result;

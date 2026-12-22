@@ -351,15 +351,6 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
     effect->unk_18 = frame_count + 1;
 }
 
-typedef struct RadialColorEffectBody {
-    ActorRecord *target;
-    u8 pad4[6];
-    s16 state;
-    u8 padC[0xC];
-    s16 timer;
-    u16 ticks;
-} RadialColorEffectBody;
-
 #include "slus/animation_tick_data.h"
 
 /* Advances the effect through color buildup, flicker, and fade, then restores the object color. */

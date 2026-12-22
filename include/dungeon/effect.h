@@ -184,4 +184,9 @@ void update_actor_transform_from_parent_callback(void *, struct ObjectPosition *
 /* Linked copy of process_linked_states_mode_zero. */
 s32 D_80166D14(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 
+/* Node callbacks with no C caller: the runtime shows each installed by its creator and called by the node
+ * update or draw dispatcher. Declared here so the definitions are checked against one prototype. */
+struct DungeonOpeningCameraWork;
+void blend_entity_toward_target_state(struct DungeonOpeningCameraWork *camera);
+
 #endif

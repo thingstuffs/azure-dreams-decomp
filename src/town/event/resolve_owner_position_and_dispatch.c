@@ -4,7 +4,6 @@
 #include "common.h"
 #include "shared/entity_objects.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082D58.h"
 #include "engine/script.h"
 #include "shared/position_views.h"
 #include "town/scene.h"

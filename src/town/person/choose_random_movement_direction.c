@@ -45,5 +45,5 @@ void choose_random_movement_direction(TownObjectRecord *entity, ObjectPosition *
 
     entries = entity->animation_tables.as_pps32[1];
     initialize_object_entries(entity, context, entries);
-    entity->state_callback.as_pv = D_800C355C;
+    entity->state_callback = D_800C355C;
 }

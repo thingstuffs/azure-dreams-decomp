@@ -1,4 +1,5 @@
 #include "shared/sprite_part_command.h"
+#include "shared/ot_link.h"
 #include "engine/graphics/sprite_animation.h"
 #include "slus/stream_cue.h"
 #include "engine/graphics/image_commands.h"
@@ -1960,7 +1961,6 @@ s32 append_linked_shaded_point_packets(PointRecord *point, ObjectPosition *verte
             s32 blend_mode;
             s32 page_x;
             s32 tile_code;
-            u32 mode_address;
 
             /* BYTES: Splitting the color word changes the subsequent per-channel scaling code (bytes-20261220-601, bytes-20261220-602). */
             *(u32 *)&packet->r = point->color;
@@ -2002,10 +2002,7 @@ s32 append_linked_shaded_point_packets(PointRecord *point, ObjectPosition *verte
             SetDrawMode(mode_packet, 0, 0, (u16)shade_or_page, 0);
 
             setaddr(mode_packet, getaddr(scratch->ot + scratch->index));
-            mode_address = (u32)mode_packet & 0x00FFFFFF;
-            scratch->ot[scratch->index] =
-                (scratch->ot[scratch->index] & 0xFF000000) |
-                mode_address;
+            OT_SETADDR(&scratch->ot[scratch->index], mode_packet, 0xFF000000, 0x00FFFFFF);
         }
 
         previous = NODE_HEADER(point)->chain_next;
@@ -2253,9 +2250,7 @@ void project_and_queue_textured_quad(FlameStripPiece *quad, ObjectPosition *posi
             packet->unk_00 = (packet->unk_00 & 0xFF000000) |
                 (scratch->ordering_table[scratch->ot_index] & 0x00FFFFFF);
 
-            scratch->ordering_table[scratch->ot_index] =
-                (scratch->ordering_table[scratch->ot_index] & 0xFF000000) |
-                ((u32)packet & 0x00FFFFFF);
+            OT_SETADDR(&scratch->ordering_table[scratch->ot_index], packet, 0xFF000000, 0x00FFFFFF);
         }
     }
 

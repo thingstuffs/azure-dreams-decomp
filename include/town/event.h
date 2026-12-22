@@ -9,9 +9,7 @@ struct DungeonItemEntry;
 #include "shared/sprite_frame_state.h"
 #include "shared/vector.h"
 #include "shared/town_object.h"
-#include "records/Rec_D_80082D58.h"
 
-struct Rec_D_800CFCB4;
 struct MovingCollider;
 struct MeshQuadRecord;
 struct SpriteFrameState;
@@ -45,7 +43,7 @@ s32 get_query_result_for_check_type(s32 check_type);
 s32 check_slot_threshold_or_fallback(s32 slot);
 s32 classify_item_check_result(s32 input);
 s32 classify_listed_entry_type(struct DungeonItemEntry *entry);
-s32 filter_entry_by_kind(s32 unused, u8 *entry);
+s32 filter_entry_by_kind(s32 unused, struct DungeonItemEntry *entry);
 u8 *get_group_record_table_entry(s32 group_id, void *record);
 void increment_query_group_count_capped_at_three(s32 entry_index);
 s32 is_expected_movie_state(void);

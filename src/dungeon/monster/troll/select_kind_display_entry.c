@@ -36,7 +36,7 @@ void select_kind_display_entry(ActorRecord *owner, ObjectPosition *context, Spri
         if (current_table != selected_table) {
             display->frameTable = selected_table;
             direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9;
-            select_sprite_entry(display, *(u8 *)((direction_index & 7) + (unsigned long)selected_table), 0);
+            select_sprite_entry(display, selected_table[direction_index & 7], 0);
         }
         break;
     case 14:
@@ -50,7 +50,7 @@ void select_kind_display_entry(ActorRecord *owner, ObjectPosition *context, Spri
         if (current_table != selected_table) {
             display->frameTable = selected_table;
             direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9;
-            select_sprite_entry(display, *(u8 *)((direction_index & 7) + (unsigned long)selected_table), 0);
+            select_sprite_entry(display, selected_table[direction_index & 7], 0);
         }
         break;
     case 15:
@@ -64,7 +64,7 @@ void select_kind_display_entry(ActorRecord *owner, ObjectPosition *context, Spri
         if (current_table != selected_table) {
             display->frameTable = selected_table;
             direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9;
-            select_sprite_entry(display, *(u8 *)((direction_index & 7) + (unsigned long)selected_table), 0);
+            select_sprite_entry(display, *(u8 *)((direction_index & 7) + (unsigned long)selected_table), 0); /* BYTES: the integer sum keeps the addu operand order; table index spellings swap it (bytes-20261221-m19) */
         }
         break;
     default:

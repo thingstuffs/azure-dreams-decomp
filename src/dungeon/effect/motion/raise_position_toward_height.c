@@ -307,7 +307,7 @@ void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, ObjectPo
     SpriteFrameState *transform = transform_arg;
     Rect rect;
     Rect draw_rect;
-    Point center;
+    SignedPair16 center;
     ObjectPosition *source_position;
     s16 timer;
     u16 next_x;
@@ -474,7 +474,7 @@ void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, ObjectPo
     }
 }
 
-const CoordTable rising_effect_octant_offsets = {{{32,0},{32,32},{0,32},{-32,32},{-32,0},{-32,65504},{0,65504},{32,65504}}};
+const UnalignedDirectionSteps rising_effect_octant_offsets = {{{32,0},{32,32},{0,32},{-32,32},{-32,0},{-32,65504},{0,65504},{32,65504}}};
 
 
 /* Updates a moving effect, its target animation, and cleanup state. */
@@ -484,8 +484,8 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
     s32 part_tpage;
     s16 start_offset[3];
     Rect capture_rect;
-    Point capture_point;
-    CoordTable directions;
+    SignedPair16 capture_point;
+    UnalignedDirectionSteps directions;
     ActorRecord *owner;
     ObjectNodeHeader *owner_base;
     register ObjectPosition *source_pos;
@@ -601,9 +601,9 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
         /* Rebind after computing the travel duration to keep the velocity stores together. */
         motion = binding;
         motion->velocity_x.v =
-            (s32)directions.value[effect->unk_7E].x << 16;
+            (s32)directions.entries[effect->unk_7E].x << 16;
         motion->velocity_y.v =
-            (s32)directions.value[effect->unk_7E].y << 16;
+            (s32)directions.entries[effect->unk_7E].y << 16;
         motion->velocity_z.v =
             (((s32)(s16)effect->unk_78 << 16) - motion->z.v) /
             effect->unk_7B;

@@ -167,7 +167,7 @@ void allocate_effect_and_initialize_sprite(ObjectNodeHeader *effect_data, u16 *e
         color = 0x80;
         state = NODE_BODY(effect);
         state->phase = 0;
-        *((s16 *) (((s8 *) state) + 0xE)) = 0;
+        state->creation_clear = 0;
         state->source_node = effect_data;
         state->target_node = &scene_object_list_anchor;
         state->spell_context = effect_param;

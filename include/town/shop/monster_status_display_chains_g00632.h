@@ -5,7 +5,6 @@
 
 #include "town/shop/object.h"
 #include "common.h"
-#include "records/Rec_func_800B683C_arg0.h"
 #include "shared/item_menu.h"
 
 extern u8 monster_status_chain_indices[];

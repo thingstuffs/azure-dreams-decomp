@@ -27,7 +27,7 @@ void apply_mother_event_motion_offset(TownObjectRecord *object, ObjectPosition *
         }
     }
 
-    frames_left = --mother_event_ticks.value;
+    frames_left = --mother_event_ticks;
     if (frames_left <= 0) {
         install_stored_value_handler(object, position, update_arg);
         clear_mother_event_record_field(object, position, update_arg);
@@ -47,7 +47,7 @@ void apply_mother_event_motion_offset(TownObjectRecord *object, ObjectPosition *
 /* Reset the object callback when the shared countdown expires after a zero check result. */
 void reset_mother_event_callback_on_expiry(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *init_data, s32 check_arg) {
     if (select_object_setup_path(object, motion, init_data) == 0) {
-        if (--mother_event_ticks.value <= 0) {
+        if (--mother_event_ticks <= 0) {
             start_mother_event_ticks(object, motion, init_data);
         }
     }
@@ -58,7 +58,7 @@ void initialize_mother_event_actor(TownObjectRecord *actor, ObjectPosition *stat
     state->velocity_y.v = 0;
     state->velocity_x.v = 0;
     initialize_object_entries(actor, init_param, mother_event_idle_heading_entries);
-    actor->state_callback.as_pv = D_800C7604;
+    actor->state_callback = D_800C7604;
     actor->timer = (s16) (scale_random_by_limit(0x3F) + 0x15);
 }
 
@@ -133,15 +133,15 @@ void choose_mother_event_direction(TownObjectRecord *entity, ObjectPosition *bou
     } while (attempts < 0x10);
 
     initialize_object_entries(entity, context, mother_event_object_entries);
-    entity->state_callback.as_pv = advance_mother_event_bounded_motion;
+    entity->state_callback = advance_mother_event_bounded_motion;
 }
 
 /* Initialize the object callback and set the shared timer to 16. */
 void start_mother_event_ticks(TownObjectRecord *object, ObjectPosition *unused, SpriteFrameState *init_data) {
-    Timer *timer;
+    s32 *timer;
 
     initialize_object_entries(object, init_data, mother_event_object_entries);
-    object->state_callback.as_pm = D_800C78A8;
+    object->state_callback = D_800C78A8;
     timer = &mother_event_ticks;
-    timer->value = 0x10;
+    *timer = 0x10;
 }

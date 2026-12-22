@@ -1,7 +1,6 @@
 #include "shared/sprite_frame_state.h"
 #include "common.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_func_800AD058_arg0.h"
 #include "shared/entity.h"
 #include "dungeon/system.h"
 #include "dungeon/actor.h"

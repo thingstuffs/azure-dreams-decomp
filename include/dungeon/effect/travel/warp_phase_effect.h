@@ -2,6 +2,7 @@
 #define DUNGEON_EFFECT_TRAVEL_WARP_PHASE_EFFECT_H
 
 #include "common.h"
+#include "shared/position_views.h"
 
 /* Body allocated by create_warp_phase_effect and advanced by
  * advance_effect_phases. The caster's node is stored at body offset 8. */
@@ -17,15 +18,7 @@ typedef struct WarpPhaseEffectBody {
     s16 initialized;
 } WarpPhaseEffectBody;
 
-typedef struct Coord {
-    s16 unk0;
-    s16 x;
-    s16 unk4;
-    s16 y;
-    s16 unk8;
-    s16 z;
-} Coord;
 
-extern Coord warp_motion_target;
+extern FixedPosition3D warp_motion_target;
 
 #endif

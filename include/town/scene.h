@@ -16,7 +16,8 @@ s32 dispatch_first_failed_entry(void);
 void *select_data_by_cell_code(s32 input_a, s32 input_b, s32 input_c, s32 input_d);
 
 /* process_town_records.c */
-void process_town_records(u32 records_address, s32 record_count);
+struct TownFlagDependency;
+void process_town_records(const struct TownFlagDependency *records, s32 record_count);
 
 
 /* select_data_for_requested_kind.c */
@@ -226,12 +227,12 @@ s32 blend_point_2s_by_signed_weight(struct SignedPair16 *base_point, struct Sign
 void fetch_scene_position_xy(struct SignedPair16 *output, s32 handler_arg);
 
 
-struct TownSpawnOffset;
+struct UnsignedPair16;
 TownSpawnEntry *build_entry_list(s32 entry_index);
 TownSpawnEntry *build_selected_entry_output(s32 selected_index);
 TownSpawnEntry *build_three_value_block(void);
 void init_scene_node_mode_3(void *record, struct ObjectPosition *position, void *bounds);
-void copy_town_record_pair_fields(TownSpawnEntry *dest, const struct TownSpawnOffset *src);
+void copy_town_record_pair_fields(TownSpawnEntry *dest, const struct UnsignedPair16 *src);
 void copy_words(s32 *dst, s32 *src, s32 count);
 s32 find_entry_index_by_grid_bytes(s32 match_byte_1, s32 match_byte_0);
 u8 *get_special_data_by_id(s32 id);
@@ -256,7 +257,7 @@ void advance_town_events_and_dispatch_entry(void);
 s32 apply_record_value_when_enabled(struct TownObjectSet *entry, s32 entry_index);
 void blit_default_rectangle(void);
 s32 is_bar_top_flag_set(void);
-void init_scene_node_mode_4(void *record, struct ObjectPosition *position, struct CollisionBounds *bounds);
+void init_scene_node_mode_4(TownObjectRecord *record, struct ObjectPosition *position, struct CollisionBounds *bounds);
 void set_dispatch_mode_two(s32 state_input);
 s32 find_eligible_entry(struct TownObjectSet *set, s32 unused_group_bits);
 s32 get_linked_record_value(void);
@@ -390,12 +391,14 @@ void func_80000C8C(void);
 s32 apply_stored_value_17974(void);
 s32 select_table_entry_zero(void);
 
-typedef struct Struct8032FBA4Entry {
+/* A 28-byte cell status record: restaurant_cell_record_entries holds a table of them, init_entry_pointers installs it
+ * as scene_current_cell_pointer, and mark_indexed_records_8000 sets bit 0x8000 of flags for each listed index. */
+typedef struct SceneCellRecord {
     u32 flags;
     u8 pad[24];
-} Struct8032FBA4Entry;
+} SceneCellRecord;
 
-void mark_indexed_records_8000(Struct8032FBA4Entry *entries, u8 *entry_indices);
+void mark_indexed_records_8000(SceneCellRecord *entries, u8 *entry_indices);
 
 void *select_mode_response_by_kind(s32 unused_0, s32 unused_1, s32 data_kind);
 
@@ -433,5 +436,17 @@ s32 store_lookup_in_state_7_entry(struct TownObjectSet *set, s32 entry_index);
 s32 store_mode_2_selection_in_entry(struct TownObjectSet *set, s32 entry_index);
 s32 store_state_selected_entry_pointer(struct TownObjectSet *set, s32 entry_index);
 s32 store_value_in_state_1_record(struct TownObjectSet *set, s32 record_index);
+
+/* Scene routines reached from other files under another name or through a table; declared here so the
+ * definitions see one prototype. */
+void attach_scene_event_data(void);
+void init_first_buffer_pointer(void);
+void invoke_enabled_entry_callback(s32 slot_id);
+void multiply_array_value_by_eight_and_add_offset(void);
+void *point_d_80018e50_at_d_80018ce8(s32 unused);
+s32 post_entry_gates_allow_handler(s32 id);
+void reset_byte_pointer(void);
+void set_script_flag_sbs20_pad07(void);
+void setup_data_and_resolve_record_indices(s32 unused_list_length, s32 unused_record_value);
 
 #endif

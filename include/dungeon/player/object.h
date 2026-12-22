@@ -28,7 +28,7 @@ u32 check_entity_interaction_compatibility(ActorRecord *entity, ActorRecord *oth
 
 void mark_owned_linked_actor_actions(struct ActorRecord *owner_entity);
 
-void * detach_record_and_update_slot_state(void *record);
+void * detach_record_and_update_slot_state(ActorRecord *record);
 
 
 void update_lift_object(PlayerRecord *effect_state, void *saved_effect_id, SpriteFrameState *animation, PlayerRecord *owner);

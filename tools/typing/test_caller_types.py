@@ -354,6 +354,14 @@ class SliceMatch(unittest.TestCase):
         self.assertEqual(CT.record_kind('EntityRec', 'include/shared/entity.h'), 'not_target')
         self.assertEqual(CT.record_kind('ActorRecord', 'include/shared/entity.h'), 'named')
 
+    def test_generated_needs_an_address_run(self):
+        for real in ('PlacedEffectSpellBody', 'FadeEffect', 'ExpandingFadeEffectBody', 'ScatteredSeedEffectBody',
+                     'SourceLinkedFadeEffectBody', 'ShopEmbeddedDataObject'):
+            self.assertEqual(CT.record_kind(real, 'include/x.h'), 'named', real)
+        for generated in ('Entry80084960', 'S_80083178State', 'Unk818DAD38Target', 'ColorState800517CC',
+                          'Object_800128C8', 'town_map_7FFEE778_S_8008BED8_0', 'Func8094D708Object'):
+            self.assertEqual(CT.record_kind(generated, 'include/x.h'), 'generated', generated)
+
     def test_split_params(self):
         self.assertEqual(CT.split_params('void (*)(u8 *, struct X *, int)'), (['u8 *', 'struct X *', 'int'], True))
         self.assertEqual(CT.split_params('void (*)(void)'), ([], True))

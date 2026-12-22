@@ -60,9 +60,6 @@ s32 test_indexed_flag_bit(s32 bit);
 s32 mirror_sbs11_pad32_flag(void);
 
 #include "shared/entity.h"
-#include "records/Rec_D_800CFCB4.h"
-#include "records/Rec_func_8008F2D4_arg0.h"
-#include "records/Rec_func_8008F2D4_arg1.h"
 struct ScenePositionEntry;
 s32 get_selected_flag_stage(s32 unused_captured_value);
 s32 query_referenced_flag_for_table_entry(struct ScenePositionEntry *entry_table, struct TownObjectSet *context, s32 entry_key);
@@ -133,5 +130,8 @@ s32 is_state_at_least_three(struct TownObjectSet *set, s32 choice_index);
 
 struct MapRuntimeState;
 void invoke_scene_callback_unless_pool_event(struct MapRuntimeState *unused_0, void *unused_1);
+
+void call_entry_has_bit_0(s32 row, s32 column);
+void pass_pair_16_bit_table(void);
 
 #endif

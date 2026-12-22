@@ -86,9 +86,9 @@ void update_jump_movement_and_landing(ActorRecord *jump, ObjectPosition *motion,
     case 1:
         x_table = dir_step_x;
         y_entry = (s16 *)((actor->facing >> 8) & 0xE);
-        x_entry = (s16 *)((s32)y_entry + (u8 *)x_table);
+        x_entry = (s16 *)((s32)y_entry + (u8 *)x_table); /* BYTES: the integer sum keeps the addu operand order; table index spellings swap it (bytes-20261221-m28) */
         y_table = dir_step_y;
-        y_entry = (s16 *)((s32)y_entry + (u8 *)y_table);
+        y_entry = (s16 *)((s32)y_entry + (u8 *)y_table); /* BYTES: the integer sum keeps the addu operand order; table index spellings swap it (bytes-20261221-m29) */
         arc = *x_entry;
         y_entry = (s16 *)(*y_entry);
         step_x = arc << 16;

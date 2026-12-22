@@ -9,7 +9,6 @@
 #include "shared/object_flags.h"
 #include "shared/dungeon_status.h"
 #include "records/Rec_D_80082E80.h"
-#include "records/Rec_D_80083460.h"
 #include "dungeon/actor.h"
 #include "engine/node.h"
 #include "engine/node/allocation.h"

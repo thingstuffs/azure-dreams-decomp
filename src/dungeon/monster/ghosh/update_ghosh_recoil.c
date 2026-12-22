@@ -159,7 +159,7 @@ void update_ghosh_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             if (current_frames != anim_table) {
                 sprite->frameTable = anim_table;
                 facing = g_game_work.view.camera_rotation.parts.viewAngle + actor->facing;
-                select_sprite_entry(sprite, *(u8 *)((u32)(((facing + 0x100) >> 9) & 7) + (unsigned long)anim_table), 0);
+                select_sprite_entry(sprite, *(u8 *)((u32)(((facing + 0x100) >> 9) & 7) + (unsigned long)anim_table), 0); /* BYTES: the integer sum keeps the addu operand order; table index spellings swap it (bytes-20261221-m24) */
             }
         }
         if ((g_dungeon_status.pending_display_owner) == NODE_HEADER(actor)) {

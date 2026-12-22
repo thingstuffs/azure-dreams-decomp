@@ -32,9 +32,9 @@ void build_object_set_and_select_lists_rev_b(TownObjectSet *entries, TownSpawnEn
 
             bucket_bits = flags >> 19;
             bank_bits = (flags >> 23) & 1;
-            if ((((TownResourceGroupView *)((bucket_bits & 0x7E0) +
+            if ((((TownSpawnGroup *)((bucket_bits & 0x7E0) +
                           *((s32 *)((u8 *)(town_scene_root->unk_30) +
-                                    (bank_bits * 4)))))->unk_0A != 0) ||
+                                    (bank_bits * 4)))))->marked != 0) ||
                 (bank_bits != 0)) {
                 if (entry->cd_header != 0) {
                     s32 choice_index = run_flag_test_callbacks(entry);

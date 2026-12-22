@@ -7,7 +7,7 @@
 #include "dungeon/monster/hikewne/apply_countdown_scaled_effect_intensity.h"
 
 /* Scale the color by the remaining countdown, then decrement it and flag completion. */
-void fade_countdown_color(HikewneCountdownBody *effect, void *unused, SpriteFrameState *color)
+void fade_countdown_color(HikewneCountdownBody *effect, ObjectPosition *unused, SpriteFrameState *color)
 {
     s16 ticks_left;
     s32 intensity;

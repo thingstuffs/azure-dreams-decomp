@@ -23,7 +23,7 @@ void finalize_transform_object_or_callback(TownObjectRecord *object, ObjectPosit
         NODE_HEADER(object)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     } else {
-        callback = object->state_callback.as_pv;
+        callback = object->state_callback;
         callback(object, position, sprite);
     }
 }

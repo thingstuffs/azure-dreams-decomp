@@ -5,7 +5,7 @@
 #include "shared/object_links.h"
 #include "shared/sprite_source.h"
 #include "shared/object_node.h"
-#include "records/Rec_func_800249DC_arg0.h"
+#include "dungeon/effect/motion/target_easing_body.h"
 #include "dungeon/effect/particle.h"
 
 /* Directional particle travel, target impact geometry, and timed status effects. */
@@ -22,7 +22,7 @@
 /* Body of the moving trail child: its callback's target/velocity record, whose first word is the parent
  * effect, and the phase after it (the impact child keeps its phase at the same offset). */
 typedef struct DirectionalTrailBody {
-    Rec_func_800249DC_arg0 motion;
+    TargetEasingEffectBody motion;
     s16 state;
 } DirectionalTrailBody;
 
@@ -93,13 +93,13 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
                 particle_data = NODE_BODY(particle);
                 particle->position->z.w.i = (u16)((u16)motion->z.w.i +
                                                   (rand() & 0xf) - 8);
-                particle_data->motion.unk_1C = motion->x.v;
-                particle_data->motion.unk_20 = motion->y.v;
-                particle_data->motion.unk_24 = motion->z.v;
-                particle_data->motion.unk_34 = motion->velocity_x.v;
-                particle_data->motion.unk_38 = motion->velocity_y.v;
-                particle_data->motion.unk_3C = motion->velocity_z.v;
-                particle_data->motion.unk_48 = effect->ticks_left;
+                particle_data->motion.target_x = motion->x.v;
+                particle_data->motion.target_y = motion->y.v;
+                particle_data->motion.target_z = motion->z.v;
+                particle_data->motion.vel_x = motion->velocity_x.v;
+                particle_data->motion.vel_y = motion->velocity_y.v;
+                particle_data->motion.vel_z = motion->velocity_z.v;
+                particle_data->motion.ticks_left = effect->ticks_left;
 
                 render_data->scale_y = 4096;
                 render_data->scale_x = 4096;
@@ -112,7 +112,7 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
                 render_data->source = tpl->source;
                 render_data->frame_index = 0;
                 render_data->frame_ticks = 0;
-                particle_data->motion.unk_00 = effect;
+                particle_data->motion.owner = effect;
                 particle_data->state = 0;
             }
             distance--;

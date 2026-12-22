@@ -111,7 +111,8 @@ typedef struct TownServiceTable {
     /* 0x308 */ unsigned char pad_308[4];
     /* 0x30C */ int (*callback_30C)(int); /* town_sd_sq_callagain_sub */
     /* 0x310 */ int (*callback_310)(int, int, int); /* tw_sd_sq_ld_call_sub */
-    /* 0x314 */ unsigned char pad_314[0x1C];
+    /* 0x314 */ s16 *(*callback_314)(int, int); /* returns a halfword the home event selection stores 0x25 through */
+    /* 0x318 */ unsigned char pad_318[0x18];
     /* 0x330 */ int (*callback_330)(int); /* akichi_vivian_chk */
     /* 0x334 */ int (*callback_334)(int); /* event_fountain_chk */
     /* 0x338 */ unsigned char pad_338[8];

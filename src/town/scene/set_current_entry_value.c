@@ -4,16 +4,10 @@
 #include "town/scene.h"
 #include "shared/town_root.h"
 
-typedef struct {
-    u8 unk0[8];
-    s32 count;
-    u8 unk0c[0x34];
-    s32 *base;
-} State;
 
 /* Store the value in the first word of the current state entry. */
 void set_current_entry_value(s32 value, s32 unused_1, s32 unused_2, s32 unused_3) {
-    State *state = (State *)town_scene_root;
+    Rec_D_80016000 *root = town_scene_root;
 
-    state->base[state->count * 2] = value;
+    root->event_data[root->entry_index].value = value;
 }

@@ -35,4 +35,5 @@ typedef struct FloorItemPosition {
 } FloorItemPosition;
 extern u8 random_pickup_enabled;
 extern s16 pickup_event_latch;
+s32 D_800A7CC4(s32 unused0, s32 unused1, SpriteFrameState *render_params);
 #endif

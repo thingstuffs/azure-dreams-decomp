@@ -32,7 +32,7 @@ void initialize_actor_with_visual_child(TownObjectRecord *object, ObjectPosition
     ObjectPosition *child_position;
 
     NODE_HEADER(object)->update_callback = advance_actor_state_nearby_activation;
-    object->state_callback.as_s32 = 0;
+    object->state_callback = 0;
     register_node(NODE_HEADER(object), project_sprite_chain);
     position->x.v = 0x0F200000;
     position->y.v = 0x02600000;

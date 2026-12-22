@@ -9,6 +9,7 @@ refused so that one physical TU is never silently proved as two row compiles.
 from __future__ import annotations
 
 import argparse
+import collections
 import hashlib
 import json
 import os
@@ -133,6 +134,205 @@ def normalize_local_labels(stream):
     return LOCAL_LABEL.sub(b'$L', stream)
 
 
+# ---- relocation classes (owner ruling O4, 12-21: a relocation-only difference is identical when the linked text is)
+# The relocated bits of each MIPS REL relocation (its in-place addend field).  Any other relocation type, a RELA
+# section or an object that does not parse has no view: it is then never reloc_only or reloc_added.
+RELOCATED_FIELD = {2: 0xFFFFFFFF,     # R_MIPS_32
+                   4: 0x03FFFFFF,     # R_MIPS_26: the J/JAL target
+                   5: 0x0000FFFF,     # R_MIPS_HI16
+                   6: 0x0000FFFF,     # R_MIPS_LO16
+                   7: 0x0000FFFF}     # R_MIPS_GPREL16
+RELOCATION_NAME = {2: 'R_MIPS_32', 4: 'R_MIPS_26', 5: 'R_MIPS_HI16', 6: 'R_MIPS_LO16', 7: 'R_MIPS_GPREL16'}
+_SHN = {0xFFF1: '*ABS*', 0xFFF2: '*COMMON*'}
+
+
+class NoRelocationView(ValueError):
+    """The object cannot be put in relocation-masked form (it is then never relocation-only)."""
+
+
+class _Elf:
+    """The parts of an ELF32 little-endian REL object the relocation classes read."""
+
+    def __init__(self, data):
+        import struct
+        try:
+            if len(data) < 52 or data[:6] != b'\x7fELF\x01\x01':
+                raise NoRelocationView('not an ELF32 little-endian object')
+            shoff = struct.unpack_from('<I', data, 32)[0]
+            shentsize, count, shstrndx = struct.unpack_from('<HHH', data, 46)
+            self.heads = heads = [struct.unpack_from('<10I', data, shoff + shentsize * n) for n in range(count)]
+            self.bodies = [b'' if h[1] == 8 else data[h[4]:h[4] + h[5]] for h in heads]   # SHT_NOBITS: no bytes
+            shstr = self.bodies[shstrndx]
+            self.names = names = [self._cstr(shstr, h[0]) for h in heads]
+            if any(h[1] == 4 for h in heads):
+                raise NoRelocationView('RELA section')
+            tabs = [n for n, h in enumerate(heads) if h[1] == 2]
+            if len(tabs) > 1:
+                raise NoRelocationView('several symbol tables')
+            self.symbols = []
+            if tabs:
+                strtab = self.bodies[heads[tabs[0]][6]]
+                raw = self.bodies[tabs[0]]
+                for off in range(0, len(raw) - 15, 16):
+                    name, value, size, info, other, shndx = struct.unpack_from('<IIIBBH', raw, off)
+                    sname = names[shndx] if info & 15 == 3 and shndx < count else self._cstr(strtab, name)
+                    self.symbols.append((sname, value, size, info & 15, info >> 4, other, shndx))
+            self.relocs = {}       # target section index -> [(offset, type, symbol)] in file order
+            for n, h in enumerate(heads):
+                if h[1] != 9:
+                    continue
+                raw = self.bodies[n]
+                for off in range(0, len(raw) - 7, 8):
+                    r_off, r_info = struct.unpack_from('<II', raw, off)
+                    if (r_info >> 8) >= len(self.symbols):
+                        raise NoRelocationView('relocation symbol index out of range')
+                    self.relocs.setdefault(h[7], []).append((r_off, r_info & 0xFF, self.symbols[r_info >> 8][0]))
+            self.kept = [n for n, h in enumerate(heads) if n and h[1] not in (2, 3, 9)]
+            for target, rows in self.relocs.items():
+                if target not in self.kept:
+                    raise NoRelocationView('relocations against section %d' % target)
+                for r_off, r_type, _ in rows:
+                    if r_type not in RELOCATED_FIELD:
+                        raise NoRelocationView('relocation type %d in %s' % (r_type, names[target]))
+                    if heads[target][1] == 8 or r_off + 4 > len(self.bodies[target]):
+                        raise NoRelocationView('relocation outside %s' % names[target])
+        except (struct.error, IndexError) as exc:
+            raise NoRelocationView('unparsed: %s' % exc) from None
+
+    @staticmethod
+    def _cstr(table, off):
+        end = table.find(b'\0', off)
+        return table[off:end if end >= 0 else len(table)].decode('latin-1')
+
+    def sections(self):
+        """(name, type, flags, size) of every kept section, in order."""
+        return [(self.names[n], self.heads[n][1], self.heads[n][2], self.heads[n][5]) for n in self.kept]
+
+    def defined(self):
+        """Every defined symbol (section and file symbols left out), sorted."""
+        count = len(self.heads)
+        return sorted((s[0], s[1], s[2], s[3], s[4], s[5],
+                       _SHN.get(s[6]) or (self.names[s[6]] if s[6] < count else '#%d' % s[6]))
+                      for s in self.symbols[1:] if s[6] != 0 and s[3] not in (3, 4))
+
+    @staticmethod
+    def word(body, offset):
+        import struct
+        return struct.unpack_from('<I', body, offset)[0]
+
+    def masked(self, n, sites):
+        """Section n's bytes with the field of every (offset, type) in sites zeroed."""
+        import struct
+        content = bytearray(self.bodies[n])
+        for r_off, r_type in sites:
+            if r_off + 4 > len(content):
+                raise NoRelocationView('relocation outside %s' % self.names[n])
+            word = struct.unpack_from('<I', content, r_off)[0]
+            struct.pack_into('<I', content, r_off, word & ~RELOCATED_FIELD[r_type] & 0xFFFFFFFF)
+        return bytes(content)
+
+
+def relocation_view(data):
+    """(masked, rows) of an ELF32 little-endian MIPS object.
+
+    masked: every section except the symbol/string tables and the REL sections, in section order, as (name, type,
+    flags, size, bytes with each relocated field zeroed, [(offset, type) of its relocations]), plus every DEFINED
+    symbol (name, value, size, type, bind, other, section name; section and file symbols left out).  Two objects with
+    equal views differ at most in which symbol each relocation names and in the addend held in its field.
+    rows: [(section, offset, type, symbol, field)] for every relocation, in file order (symbol: a section symbol
+    gets its section's name)."""
+    elf = _Elf(data)
+    masked, rows = [], []
+    for n in elf.kept:
+        sites = [(o, t) for o, t, _ in elf.relocs.get(n, [])]
+        for o, t, sym in elf.relocs.get(n, []):
+            rows.append((elf.names[n], o, t, sym, elf.word(elf.bodies[n], o) & RELOCATED_FIELD[t]))
+        masked.append((elf.names[n], elf.heads[n][1], elf.heads[n][2], elf.heads[n][5],
+                       elf.masked(n, sites).hex(), sites))
+    return (masked, elf.defined()), rows
+
+
+def relocation_masked_sha256(data):
+    """SHA-256 of relocation_view(data)'s masked form, or None when the object has no view."""
+    try:
+        masked, _ = relocation_view(data)
+    except NoRelocationView:
+        return None
+    return digest(json.dumps(masked, separators=(',', ':')).encode())
+
+
+def relocation_rows(data):
+    """relocation_view(data)'s rows as lists (JSON-ready), or None when the object has no view."""
+    try:
+        return [list(r) for r in relocation_view(data)[1]]
+    except NoRelocationView:
+        return None
+
+
+def relocation_added(base, head):
+    """(True, rows) when the head object only ADDS relocations to the base object, else (False, reason).
+
+    Holds when: both objects have a relocation view; the kept sections (name, type, flags, size) and the defined
+    symbols are equal; every base relocation is still there at the same (section, offset, type) (its symbol may
+    differ); at least one relocation is added, each of a type in RELOCATED_FIELD and inside an allocated PROGBITS
+    section (text or data); an added R_MIPS_HI16 is followed, past any further HI16, by an R_MIPS_LO16 against the
+    same symbol, and an added R_MIPS_LO16 has an R_MIPS_HI16 against its symbol in that section; and every section's
+    bytes are equal once the HEAD's relocation fields are zeroed on both sides (so the immediate the base held where
+    the head now has a relocation is masked).  It says nothing about the value the new relocation resolves to: only
+    the linked image does (rcheck).  rows: one dict per added relocation and per kept site whose symbol or field
+    changed: section, offset, type, symbol now there, the base's value of the field (old_field) and the head's."""
+    try:
+        b, h = _Elf(base), _Elf(head)
+    except NoRelocationView as exc:
+        return False, 'no relocation view: %s' % exc
+    if b.sections() != h.sections():
+        return False, 'sections differ'
+    if b.defined() != h.defined():
+        return False, 'defined symbols differ'
+    rows, added_any = [], False
+    for nb, nh in zip(b.kept, h.kept):
+        name, head_rows = h.names[nh], h.relocs.get(nh, [])
+        base_sites = collections.Counter((o, t) for o, t, _ in b.relocs.get(nb, []))
+        head_sites = collections.Counter((o, t) for o, t, _ in head_rows)
+        gone = base_sites - head_sites
+        if gone:
+            o, t = min(gone)
+            return False, 'relocation removed or retyped: %s+0x%X type %d' % (name, o, t)
+        new = head_sites - base_sites
+        base_at = {(o, t): sym for o, t, sym in b.relocs.get(nb, [])}
+        hi_symbols = {sym for _, t, sym in head_rows if t == 5}
+        for i, (o, t, sym) in enumerate(head_rows):
+            old = b.word(b.bodies[nb], o) & RELOCATED_FIELD[t]
+            now = h.word(h.bodies[nh], o) & RELOCATED_FIELD[t]
+            row = {'section': name, 'offset': '0x%X' % o, 'type': RELOCATION_NAME[t], 'symbol': sym,
+                   'old_field': '0x%X' % old, 'new_field': '0x%X' % now}
+            if new[(o, t)] > 0:
+                new[(o, t)] -= 1
+                added_any = True
+                header = h.heads[nh]
+                if header[1] != 1 or not header[2] & 0x2:
+                    return False, 'relocation added outside text or data: %s+0x%X' % (name, o)
+                if t == 5:
+                    j = i + 1
+                    while j < len(head_rows) and head_rows[j][1] == 5:
+                        j += 1
+                    if j == len(head_rows) or head_rows[j][1] != 6 or head_rows[j][2] != sym:
+                        return False, 'added R_MIPS_HI16 without its R_MIPS_LO16: %s+0x%X %s' % (name, o, sym)
+                if t == 6 and sym not in hi_symbols:
+                    return False, 'added R_MIPS_LO16 without an R_MIPS_HI16: %s+0x%X %s' % (name, o, sym)
+                rows.append(dict(row, added=True))
+            elif base_at.get((o, t)) != sym or old != now:
+                rows.append(row)
+        sites = [(o, t) for o, t, _ in head_rows]
+        mb, mh = b.masked(nb, sites), h.masked(nh, sites)
+        if mb != mh:
+            off = next(i for i, (x, y) in enumerate(zip(mb, mh)) if x != y)
+            return False, 'bytes differ outside relocated fields: %s+0x%X' % (name, off - off % 4)
+    if not added_any:
+        return False, 'no relocation added'
+    return True, rows
+
+
 _PRODUCTION = {}
 EVIDENCE_ENV = ('MASPSX_NORETURN_FILE', 'MASPSX_SIBCALL_FILE')
 
@@ -204,8 +404,14 @@ def production_compiles(root, rel, recipe):
     return list(out.values())
 
 
-def capture_one(root, rel, recipe, *, observe_object=None):
-    """Compile and hash a TU. Optionally pass each raw object to an in-memory observer."""
+def capture_one(root, rel, recipe, *, observe_object=None, relocations=False, with_objects=False):
+    """Compile and hash a TU. Optionally pass each raw object to an in-memory observer.
+
+    relocations=True also records reloc_masked_sha256 (relocation_masked_sha256 of the raw object, None when it has
+    no relocation view) and, for several production compiles, variant_reloc_masked_sha256 (recipe id -> the same);
+    with_objects=True adds objects ({'primary': raw object bytes, recipe id: that compile's object bytes for several
+    production compiles}) for a caller that keeps them outside its receipt (tu_identity --reloc-only).  Both are off
+    by default: no other caller's record changes."""
     root = Path(root).resolve()
     source = root / rel
     if not source.is_file():
@@ -227,6 +433,7 @@ def capture_one(root, rel, recipe, *, observe_object=None):
             raw = out.read_bytes()
             stream = (out.parent / 'a.proc.s').read_bytes()
             asflags, evidence, variants, others = recipe['asflags'], {}, None, []
+            reloc_variants, kept = None, {}
             if observe_object is not None:
                 observe_object(None, raw)
         else:
@@ -258,9 +465,14 @@ def capture_one(root, rel, recipe, *, observe_object=None):
             primary = compiles[0]
             stream, raw = streams[(primary['cell'], tuple(primary['flags']))], objects[0]
             asflags, evidence = primary['asflags'], primary['evidence']
-            variants = None
+            variants = reloc_variants = None
+            kept = {}
             if len(compiles) > 1:
                 variants = {rid: digest(objects[n]) for n, c in enumerate(compiles) for rid in c['ids']}
+                if relocations:
+                    reloc_variants = {rid: relocation_masked_sha256(objects[n])
+                                      for n, c in enumerate(compiles) for rid in c['ids']}
+                kept = {rid: objects[n] for n, c in enumerate(compiles) for rid in c['ids']}
             others = [streams[k] for k in sorted(streams) if streams[k] is not stream]
         canonical_stream = canonical(stream)
         # Another cell/cc flags compiles another stream: the assembly digests cover every stream.
@@ -278,6 +490,12 @@ def capture_one(root, rel, recipe, *, observe_object=None):
         # Several distinct production compiles: each linked recipe's raw object (recipe id -> sha).  raw_sha256
         # is the primary's; one stream through different maspsx flags is covered by the assembly digests.
         result['variant_raw_sha256'] = variants
+    if relocations:
+        result['reloc_masked_sha256'] = relocation_masked_sha256(raw)
+        if reloc_variants:
+            result['variant_reloc_masked_sha256'] = reloc_variants
+    if with_objects:
+        result['objects'] = dict(kept, primary=raw)
     return result
 
 

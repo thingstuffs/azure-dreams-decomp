@@ -22,12 +22,12 @@
 #include "slus.h"
 #include "shared/sprite_source.h"
 #include "town/player/state.h"
+#include "town/person/person_record_history_g00592.h"
 
 
 extern u8 D_80020224[];
 extern s32 town_money[];
 
-extern s16 D_800834C8;
 
 /* Updates slot machine bets, reel stops, winning lines, and coin payouts. */
 void process_slot_machine_state(SlotMachineState *state, ObjectPosition *position)

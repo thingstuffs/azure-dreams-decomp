@@ -24,7 +24,7 @@ struct ProjectileTrailFlashBody;
 void update_projectile_trail_flash(struct ProjectileTrailFlashBody *effect, s32 unused, SpriteFrameState *primitive);
 s32 draw_chained_mesh_records(struct StarEdgeEffectBody *record, ObjectPosition *context, SpriteFrameState *data);
 struct RandomRadialVectorEffectBody;
-struct SignedPositionView;
+struct FixedPosition3D;
 s32 project_shaded_points_to_ordering_table(struct RandomRadialVectorEffectBody *points, ObjectPosition *position, struct SpriteFrameState *sprite);
 struct StarSequenceBody;
 void initialize_star_effect_sequence(struct StarSequenceBody *state_data, ObjectPosition *source_position);

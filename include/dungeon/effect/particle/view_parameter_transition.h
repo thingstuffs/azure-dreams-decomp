@@ -22,6 +22,7 @@ typedef struct RotatingFadeBody {
     s32 center_x;
     s32 center_y;
 } RotatingFadeBody;
+/* Each native module importing these text bytes declares them in a header of its own module contract. */
 extern const u8 no_effect_target_prefix[48];
 extern const u8 no_effect_target_period[4];
 extern const EffectDirectionOffsets transition_direction_offsets;

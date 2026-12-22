@@ -275,7 +275,7 @@ void update_landing_particle_fade(struct ScatterLandingSparksOnGridBody *object,
 
 
 struct ObjectNodeHeader;
-void create_forward_layered_sprite_pulse(s32 unused_phase, void *unused_target_state);
+void create_forward_layered_sprite_pulse(s32 unused_phase, ActorRecord *unused_target_state);
 void create_layered_sprite_pulse(ObjectPosition *origin);
 void create_random_velocity_child_effect(struct ObjectNodeHeader *parent, s32 state_value, s16 pair_value, s16 offset_x, s16 offset_y, s16 offset_z);
 void create_short_lived_child_particle(struct ObjectNodeHeader *source, s16 effect_param, s32 state_value, s16 offset_x, s16 offset_y, s16 offset_z, s32 motion_z);
@@ -381,7 +381,7 @@ void create_source_positioned_object(ObjectPosition *source_pos, s16 initial_val
 /* Body of the coloured particle emitter the colored-effect creators make (each image's copy of the creator stores
  * the node it follows, the colour and the lifetime): the callbacks increment age and decrement lifetime. */
 typedef struct TimedParticleEmitter {
-    void *source;
+    struct EmitterHeightSource *source; /* read only for the height byte that places a spawned particle */
     u8 pad_04[0x8];
     s32 color; /* the colour its particles take */
     u8 pad_10[0x6];
@@ -432,5 +432,11 @@ void advance_rising_quad_countdown(RisingPointEffectBody *state, ObjectPosition 
 s32 project_scaled_colored_point(RisingPointEffectBody *record, ObjectPosition *position);
 
 void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *motion, SpriteFrameState *sprite);
+
+/* Node callbacks with no C caller: the runtime shows each installed by its creator and called by the node
+ * update or draw dispatcher. Declared here so the definitions are checked against one prototype. */
+struct PointRecord;
+void update_eight_frame_animation_effect(ParticleCleanupEffectBody *anim_state, ObjectPosition *unused_arg, SpriteFrameState *render_state);
+void update_randomized_motion_and_completion(struct PointRecord *state, ObjectPosition *position, SpriteFrameState *linked_state);
 
 #endif

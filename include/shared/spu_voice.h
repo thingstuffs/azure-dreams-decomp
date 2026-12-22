@@ -34,16 +34,17 @@ typedef struct SpuVoiceAttr_ {
     u16 adsr2;          /* 0x3C */
 } SpuVoiceAttr_;
 
-typedef struct {
-    u16 unk0;
-    u16 unk2;
-    u16 unk4;
-    u16 unk6;
-    u16 unk8;
-    u16 unkA;
-    u16 unkC;
-    u16 unkE;
-} S_8005FA34_ent;
+/* One SPU hardware voice: eight halfword registers at a 16-byte stride from the SPU register base. */
+typedef struct SpuVoiceRegisters {
+    u16 volume_left;
+    u16 volume_right;
+    u16 pitch;
+    u16 start_address;
+    u16 adsr1;
+    u16 adsr2;
+    u16 adsr_volume;
+    u16 repeat_address;
+} SpuVoiceRegisters;
 
 
 #endif

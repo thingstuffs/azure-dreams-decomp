@@ -10,6 +10,6 @@
 
 void initialize_actor_reaction_and_fixed_state(TownObjectRecord *actor, ObjectPosition *state, SpriteFrameState *output) {
     initialize_object_entries(actor, output, person_reaction_object_entries);
-    actor->state_callback.as_pv = D_800CDA6C;
+    actor->state_callback = D_800CDA6C;
     state->velocity_z.v = -10 * 0x10000;
 }

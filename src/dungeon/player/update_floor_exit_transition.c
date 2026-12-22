@@ -19,15 +19,11 @@
 #include "dungeon/item/effect.h"
 #include "dungeon/player.h"
 #include "dungeon/data.h"
+#include "dungeon/actor/actor_page.h"
 #include "dungeon/menu.h"
 extern M2C_UNK D_80021268;
 
 extern u8 resident_globals_page[];
-
-typedef struct S_800930F0_8 {
-    u8 pad_00[0x3CD0];
-    u8 unk_3CD0;
-} S_800930F0_8;
 
 typedef struct S_800930F0_9 {
     u8 pad_00[0x2E76];
@@ -46,7 +42,7 @@ typedef struct {
 void update_floor_exit_transition(PlayerRecord *state, ObjectPosition *unused,
                                   SpriteFrameState *tile, ActorRecord *actor)
 {
-    s32 *transition_base;
+    DungeonActorPage *transition_base;
     s32 slot_index;
     ActorRecord *slot_object;
     void *load_status;
@@ -86,12 +82,12 @@ void update_floor_exit_transition(PlayerRecord *state, ObjectPosition *unused,
         if ((s16) wait_ticks < 0x3D) {
             break;
         }
-        transition_base = (s32 *)0x800E0000;
+        transition_base = (DungeonActorPage *)0x800E0000;
         if (GAME_STATE->log.head.flags & 4) {
-            if (((S_800930F0_8 *)transition_base)->unk_3CD0 != 0) {
+            if (transition_base->button_latch != 0) {
                 break;
             }
-            ((S_800930F0_8 *)transition_base)->unk_3CD0 = 1;
+            transition_base->button_latch = 1;
             request_scene_dispatch_state(3U);
             break;
         }
@@ -151,12 +147,12 @@ void update_floor_exit_transition(PlayerRecord *state, ObjectPosition *unused,
         state->actor.action_phase = (u8) (state->actor.action_phase + 1);
         break;
     case 16:
-        transition_base = (s32 *)0x800E0000;
+        transition_base = (DungeonActorPage *)0x800E0000;
         if (GAME_STATE->log.head.flags & 4) {
-            if (((S_800930F0_8 *)transition_base)->unk_3CD0 != 0) {
+            if (transition_base->button_latch != 0) {
                 break;
             }
-            ((S_800930F0_8 *)transition_base)->unk_3CD0 = 1;
+            transition_base->button_latch = 1;
             request_scene_dispatch_state(3U);
             break;
         }

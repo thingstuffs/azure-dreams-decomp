@@ -3,7 +3,6 @@
 /* Prototypes of the functions defined in src/town/event/state/ (one true prototype each; maintained by tools/headers). */
 
 #include "common.h"
-#include "records/Rec_D_800CFCB4.h"
 #include "shared/town_object.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"

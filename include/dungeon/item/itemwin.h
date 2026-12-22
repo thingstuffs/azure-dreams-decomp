@@ -65,7 +65,7 @@ s32 store_item_text_if_changed(ItemWindowBody *window);
 void select_item_window_entry_data(ItemWindowBody *object);
 s32 is_final_action_text_empty(ItemWindowBody *window);
 void handle_item_window_input(ItemWindowBody *menu);
-void update_inventory_menu(void *menu);
+void update_inventory_menu(ItemWindowBody *menu);
 void step_inventory_open_animation(ItemWindowBody *entity);
 void clear_item_window_entry_data(struct ItemMenuPart **parts);
 void set_item_window_entry_default_data(struct ItemMenuPart **parts);

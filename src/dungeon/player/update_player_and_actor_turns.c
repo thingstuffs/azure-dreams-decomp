@@ -39,7 +39,6 @@ struct ObjectPosition;
 struct Dst;
 struct Elem;
 
-typedef s32 (*Callback4)(void *, void *, void *, void *);
 #include "dungeon/data.h"
 #include "engine/texture.h"
 #include "dungeon/player/input.h"
@@ -62,8 +61,8 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
     GameWork *world_state;
     s32 repeat_pass;
     s32 pending_action;
-    s32 (*update_callback)(void *, void *, void *, void *);
-    s32 (*current_callback)(void *, void *, void *, void *);
+    ActorActionHandler update_callback;
+    ActorActionHandler current_callback;
     ObjectNodeHeader *record_or_page;
     DungeonObjectFlagPage *flags_page;
     DungeonGlobalStatus *early_status;
@@ -111,7 +110,7 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
     ActorRecord *reset_actor;
     ActorRecord *linked_actor;
     ActorRecord *actor;
-    GameWork *world_object;
+    GameView *world_object;
     s32 *companion_counters;
     DungeonGlobalStatus *status_base;
     DungeonGlobalStatus *callback_status;
@@ -125,7 +124,7 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
     initial_flags = GAME_STATE->log.head.flags;
     sprite_or_root = in_sprite;
     actor = linked_actor;
-    world_object = (u8 *)world_state + 0x18;
+    world_object = &world_state->view;
     if (initial_flags & 4) {
         record_or_page = (s32 *)0x80080000;
         if ((dungeon_button_latch == 0) && ((world_state->pressed_buttons) != 0)) {
@@ -160,7 +159,7 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
         queue_view_slot(1);
         set_camera_targets(0, &dungeon_camera_targets.rotation, 2);
     }
-    linked_actor->unk_9E = (s16) (((u16) world_object->view.view_offset.parts.view_offset_z >> 9) & 7);
+    linked_actor->unk_9E = (s16) (((u16) world_object->camera_rotation.parts.viewAngle >> 9) & 7);
     status_base = &g_dungeon_status;
     status_base->flags = (u16) (status_base->flags & 0xFFCF);
     previous_input = &previous_dungeon_activity_snapshot;
@@ -245,32 +244,32 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
                     } while (companion_index >= 0);
                 }
                 if (actor->flags1C & ACTOR_CURSED) {
-                    slow_phase = (*(u16 *)((u8 *)linked_actor + 0xF8));
-                    (*(u16 *)((u8 *)linked_actor + 0xF8)) = (u16) (slow_phase + 1);
+                    slow_phase = ((PlayerRecord *)linked_actor)->luck_phase;
+                    ((PlayerRecord *)linked_actor)->luck_phase = (u16) (slow_phase + 1);
                     actor->luck = (s8) ((rsin((s16) slow_phase) >> 8) + 0x30);
                 } else {
-                    normal_phase = (*(u16 *)((u8 *)linked_actor + 0xF8));
-                    (*(u16 *)((u8 *)linked_actor + 0xF8)) = (u16) (normal_phase + 1);
+                    normal_phase = ((PlayerRecord *)linked_actor)->luck_phase;
+                    ((PlayerRecord *)linked_actor)->luck_phase = (u16) (normal_phase + 1);
                     actor->luck = (s8) ((rsin((s16) normal_phase) >> 7) + 0x40);
                 }
                 ((PlayerRecord *)linked_actor)->turn_random = (s32) (generate_random_value() & 0xFFFF);
                 if (!(GAME_STATE->log.head.flags & 8)) {
-                    (*(u16 *)((u8 *)linked_actor + 0x118)) = (u16) ((*(u16 *)((u8 *)linked_actor + 0x118)) + 1);
+                    ((PlayerRecord *)linked_actor)->floor_turns = (u16) (((PlayerRecord *)linked_actor)->floor_turns + 1);
                 }
                 advance_status_timers(actor);
-                current_callback = (*(s32 (**)(void *, void *, void *, void *))((u8 *)linked_actor + 0x8C));
-                if (current_callback == (Callback4)destination_motion_resume_address) {
+                current_callback = linked_actor->unk_8C.handler;
+                if (current_callback == destination_motion_resume_address) {
 
                     if ((get_entity_effect_value(actor, STATUS_FROG) << 0x10) == 0) {
 
                         state_or_address = (s32)handle_player_input;
-                        (*(Callback4 *)((u8 *)linked_actor + 0x8C)) = (Callback4)state_or_address;
+                        linked_actor->unk_8C.handler = (ActorActionHandler)state_or_address;
                         (&g_dungeon_status)->flags = (u16)((&g_dungeon_status)->flags | 4);
                     }
 
-                } else if (current_callback == (Callback4)handle_player_input) {
+                } else if (current_callback == handle_player_input) {
                     if ((get_entity_effect_value(actor, STATUS_FROG) << 0x10) != 0) {
-                        (*(Callback4 *)((u8 *)linked_actor + 0x8C)) = (Callback4)destination_motion_resume_address;
+                        linked_actor->unk_8C.handler = destination_motion_resume_address;
                         (&g_dungeon_status)->flags = (u16)((&g_dungeon_status)->flags | 4);
                     }
                 }
@@ -323,7 +322,7 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
     } else {
         sprite_or_root->flags = (u16) (sprite_or_root->flags | 0x6000);
     }
-    update_callback = (*(s32 (**)(void *, void *, void *, void *))((u8 *)linked_actor + 0x8C));
+    update_callback = linked_actor->unk_8C.handler;
     if (update_callback != 0) {
         update_callback(linked_actor, in_motion, sprite_or_root, actor);
     }
@@ -562,8 +561,8 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
         if ((dungeon_floor_flags & 0x100000) && ((has_pending_actor_or_turn_action(0) << 0x10) == 0)) {
             actor = dungeon_actor_ring_anchor;
 apply_pending_points:
-            pending_high = (*((u8 *)actor + 0x41));
-            pending_low = (*((u8 *)actor + 0x42));
+            pending_high = actor->pending_experience_high;
+            pending_low = (u8)actor->pending_experience_low;
             actor->pending_experience_low = 0U;
             actor->pending_experience_high = 0U;
             actor->experience = (s32) (actor->experience + ((pending_high << 8) | pending_low));

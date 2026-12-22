@@ -2,7 +2,6 @@
 #include "common.h"
 
 #include "shared/entity_objects.h"
-#include "records/Rec_D_80082D58.h"
 #include "slus.h"
 #include "town/minigame/state.h"
 #include "town/person.h"

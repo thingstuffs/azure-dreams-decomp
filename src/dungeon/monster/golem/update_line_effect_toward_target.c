@@ -299,7 +299,7 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Object
     }
 
     if (motion->phase != 0) {
-        select_nearby_target_and_initialize_slot((u8 *)motion - 0x20, trajectory, 8, 0x300);
+        select_nearby_target_and_initialize_slot(NODE_HEADER(motion), trajectory, 8, 0x300);
     }
 #undef base
 }

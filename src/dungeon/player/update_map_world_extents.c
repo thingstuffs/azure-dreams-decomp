@@ -130,7 +130,7 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
                 effect->visibility = 2;
                 effect->source_sprite = sprite;
                 effect->target_position = target_position;
-                effect->item = (DungeonItemEntry *)body->pad_108;
+                effect->item = &body->shown_item;
 
                 entity = body->pending_item_action;
                 if (entity != 0 && entity->kind == ITEM_KIND_BALL &&

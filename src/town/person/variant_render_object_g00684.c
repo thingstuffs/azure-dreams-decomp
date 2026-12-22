@@ -63,7 +63,7 @@ void update_entity_relative_position(TownObjectRecord *entity, ObjectPosition *o
 void invoke_object_handler(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     void (*handler)(TownObjectRecord *, TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 
-    handler = object->state_callback.as_pm;
+    handler = object->state_callback;
     handler(object, object, position, sprite);
 }
 

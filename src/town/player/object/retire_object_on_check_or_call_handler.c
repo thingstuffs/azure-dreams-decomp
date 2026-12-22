@@ -21,7 +21,7 @@ void retire_object_on_check_or_call_handler(TownObjectRecord *object, ObjectPosi
         return;
     }
 
-    callback = object->state_callback.as_pv;
+    callback = object->state_callback;
     if (callback != 0) {
         callback(object, position, callback_data);
     }

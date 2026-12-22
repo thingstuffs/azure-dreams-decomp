@@ -9,18 +9,18 @@
 /* Call the handler with the current kind and store its result in the current slot and global. */
 s32 store_charge_for_selected_row(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
     u8 request[2];
-    TownSceneChargeEntry *slot;
+    TownProgressEntry *slot; /* this scene's charge entry: the charge in value, the row in event_index */
     s32 handler_result;
     u8 kind;
 
-    slot = (TownSceneChargeEntry *)town_scene_root->event_data + town_scene_root->entry_index;
+    slot = town_scene_root->event_data + town_scene_root->entry_index;
     kind = (u8)selected_scene_row_index;
     request[1] = 0x19;
     request[0] = kind;
-    slot->row_index = kind;
+    slot->event_index = kind;
     handler_result = town_scene_root->services->get_item_buy_money(request);
     scene_charge = handler_result;
-    slot->charge = handler_result;
+    slot->value = handler_result;
     return handler_result;
 }
 

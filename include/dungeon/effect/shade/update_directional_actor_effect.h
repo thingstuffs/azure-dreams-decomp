@@ -33,7 +33,7 @@ typedef struct EffectAndInitializeSpriteBody {
     ObjectNodeHeader *target_node;
     u16 *spell_context;
     u16 phase;
-    u8 pad_0E[0x2];
+    s16 creation_clear; /* zeroed by allocate_effect_and_initialize_sprite; no reader */
     u16 unk_10;
     u16 unk_12;
 } EffectAndInitializeSpriteBody;

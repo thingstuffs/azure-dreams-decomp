@@ -27,7 +27,7 @@ s32 select_random_replacement_item(DungeonItemEntry *selection, ActorRecord *act
         ItemRecord *records_2;
 
         category_index = random_dungeon_range_16(1, 19);
-        candidate_category = (ItemCategory *)((u32)((u8)category_index * sizeof(ItemCategory))
+        candidate_category = (ItemCategory *)((u32)((u8)category_index * sizeof(ItemCategory)) /* BYTES: the integer sum keeps the addu operand order; table index spellings change the unit (bytes-20261221-m48) */
             + (unsigned long)item_category_table);
 
         if (candidate_category->count == 1 || (u8)category_index == 18 || (u8)category_index == 14) {

@@ -5,10 +5,10 @@
 #include "dungeon/monster/beldo_large.h"
 #include "dungeon/system.h"
 #include "dungeon/effect/particle.h"
+#include "dungeon/effect/sprite/ribbon_entries.h"
 #include "sdk/memory.h"
 
 
-extern u8 ribbon_texture_command[12];
 
 /* Advances the color fade and creates two rows of animated textured geometry. */
 /* Fades the effect color while creating two textured rows with copied vertices and cycling texture

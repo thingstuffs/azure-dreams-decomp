@@ -284,7 +284,7 @@ const u8 cached_selection_panel_draw_order[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
 
 ItemMenuPart *link_selection_panel_entries(ItemMenuPart **parts)
 {
-    return (ItemMenuPart *)build_reverse_indexed_chain((struct S_800491F4 **)parts,
+    return (ItemMenuPart *)build_reverse_indexed_chain(parts,
                                                        cached_selection_panel_draw_order, 10);
 }
 

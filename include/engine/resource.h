@@ -4,7 +4,6 @@ struct ResourceTransitionBody;
 /* Prototypes of the functions defined in src/engine/resource/ (one true prototype each; maintained by tools/headers). */
 
 #include "common.h"
-#include "records/Rec_D_80082D58.h"
 #include "shared/runtime_dispatch.h"
 
 struct FadeManagerBody;

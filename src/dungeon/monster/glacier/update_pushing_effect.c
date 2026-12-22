@@ -111,9 +111,9 @@ void update_pushing_effect(GlacierPushEffectBody *effect, ObjectPosition *motion
                 }
                 effect->tile_x += (u8)glacier_direction_offsets[effect->direction].x;
                 collision_coord = effect->direction << 2;
-                collision_coord += (s32)glacier_direction_offsets;
+                collision_coord += (s32)glacier_direction_offsets; /* BYTES: the integer sum keeps the addu operand order; table index spellings change the unit (bytes-20261221-m36) */
                 next_tile = ((u8)effect->tile_y);
-                next_tile += ((S_func_810332A4_8 *)collision_coord)->unk_02;
+                next_tile += ((S_func_810332A4_8 *)collision_coord)->unk_02; /* BYTES: the integer sum keeps the addu operand order; table index spellings change the unit (bytes-20261221-m37) */
                 effect->tile_y = next_tile;
                 step_x = effect->tile_x;
                 pos_y = effect->tile_y << 6;

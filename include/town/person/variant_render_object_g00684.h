@@ -11,7 +11,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
-#include "records/Rec_D_80082D58.h"
 #include "shared/vector.h"
 #include "records/Rec_D_80082E80.h"
 #include "sdk/libgte.h"
@@ -19,7 +18,6 @@
 #include "town/person/position.h"
 #include "engine/node.h"
 
-struct Rec_D_800CFCB4;
 
 
 struct Rec_D_80082E80;

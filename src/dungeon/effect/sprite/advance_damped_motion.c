@@ -7,6 +7,7 @@
 #include "dungeon/effect/sprite_effect_count_data.h"
 #include "shared/entity.h"
 #include "dungeon/effect/screen/transform_shade_and_queue_model_quads.h"
+#include "dungeon/effect/sprite.h"
 
 /* Advance and damp motion, flagging completion when the timer expires or motion slows. */
 void advance_damped_motion(RingSparkBody *spark, ObjectPosition *motion) {

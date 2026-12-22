@@ -12,7 +12,7 @@ void retarget_entity_to_nearest_entry(TownObjectRecord *object, struct MovingCol
     position->velocity_x.v = 0;
     position->velocity_y.v = 0;
     position->velocity_z.v = 0;
-    object->state_callback.as_pm = move_item_to_shop_target_and_store;
+    object->state_callback = move_item_to_shop_target_and_store;
     object->timer = 0xA;
     if (object->item_kind == 0x13) {
         result = shop_kind_19_target_entry;

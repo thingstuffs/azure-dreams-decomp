@@ -2,14 +2,6 @@
 #define SHARED_DUNGEON_MOVING_VIEWS_H
 #include "common.h"
 /* Partial moving-effect views. */
-typedef struct SignedWordView {
-    u16 unk_00;
-} SignedWordView;   /* D_80026470 in func_80024050 */
-
-typedef struct SignedHalfView {
-    u16 unk_00;
-} SignedHalfView;   /* D_80026474 in func_80024050 */
-
 typedef struct MovingParameter {
     u8 pad_00[0x8];
     u32 outer_color;

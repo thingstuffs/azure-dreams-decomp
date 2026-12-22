@@ -107,7 +107,7 @@ void advance_actor_timed_tile_motion(ActorRecord *controller, ObjectPosition *tr
         transform->velocity_y.v = 0;
         transform->velocity_x.v = 0;
         set_record_integer_tile_center(transform, entity->tile_x, entity->tile_y);
-        if (((s32)g_dungeon_status.pending_display_owner) == (s32)actor - 0x20) {
+        if (g_dungeon_status.pending_display_owner == NODE_HEADER(actor)) {
             *(s32 *)&g_dungeon_status.pending_display_owner &= 0x7FFFFFFF;
         }
         controller->unk_8C.handler = update_troll_behavior;

@@ -1,6 +1,5 @@
 #include "common.h"
 #include "town/scene/list_setup.h"
-#include "records/Rec_D_800CFCB4.h"
 #include "town/scene.h"
 
 

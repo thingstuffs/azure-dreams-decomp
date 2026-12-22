@@ -11,7 +11,7 @@
 #include "shared/sprite_frame_state.h"
 
 /* Eases a sprite toward its moving target, advances its animation, and removes it after brightening. */
-void move_effect_toward_target(Rec_func_800249DC_arg0 *motion, ObjectPosition *position, SpriteFrameState *visual) {
+void move_effect_toward_target(TargetEasingEffectBody *motion, ObjectPosition *position, SpriteFrameState *visual) {
     s32 current_x;
     s32 current_y;
     s32 current_z;
@@ -19,28 +19,28 @@ void move_effect_toward_target(Rec_func_800249DC_arg0 *motion, ObjectPosition *p
     u16 ticks_left;
     DirectionalEffectWork *owner;
 
-    owner = motion->unk_00;
+    owner = motion->owner;
     owner->child_flags |= 0x8000;
 
-    ticks_left = motion->unk_48 - 1;
-    motion->unk_48 = ticks_left;
+    ticks_left = motion->ticks_left - 1;
+    motion->ticks_left = ticks_left;
     if ((ticks_left << 16) > 0) {
-        motion->unk_1C = (s32)(motion->unk_1C + motion->unk_34);
-        motion->unk_20 = (s32)(motion->unk_20 + motion->unk_38);
-        motion->unk_24 = (s32)(motion->unk_24 + motion->unk_3C);
+        motion->target_x = (s32)(motion->target_x + motion->vel_x);
+        motion->target_y = (s32)(motion->target_y + motion->vel_y);
+        motion->target_z = (s32)(motion->target_z + motion->vel_z);
     }
 
-    delta = motion->unk_1C;
+    delta = motion->target_x;
     current_x = position->x.v;
     delta -= current_x;
     position->x.v =
         (s32)(current_x + (delta / 5));
-    delta = motion->unk_20;
+    delta = motion->target_y;
     current_y = position->y.v;
     delta -= current_y;
     position->y.v =
         (s32)(current_y + (delta / 5));
-    delta = motion->unk_24;
+    delta = motion->target_z;
     current_z = position->z.v;
     delta -= current_z;
     position->z.v =

@@ -40,7 +40,7 @@ void initialize_door_variant(TownObjectRecord *record_data, ObjectPosition *posi
             handler = &create_door_shared_object;
             record_data->origin_heading = 0;
         }
-        record_data->state_callback.as_pm = handler;
+        record_data->state_callback = handler;
     }
     ((SceneCollider *)record_data)->position = position;
     ((SceneCollider *)record_data)->bounds = &town_door_collision_bounds;
@@ -68,7 +68,7 @@ void update_door_object(TownObjectRecord *object, ObjectPosition *position, Spri
         object_flag_block.flags = (s32)(object_flag_block.flags | OBJECT_REMOVE_PENDING);
         return;
     } else {
-        callback = callback_object->state_callback.as_pm;
+        callback = callback_object->state_callback;
         callback(callback_object, callback_object, position, sprite);
     }
 }
@@ -79,7 +79,7 @@ void create_door_shared_object(TownObjectRecord *object, TownObjectRecord *unuse
     u8 status_byte = ((u8)(object->state_index));
 
     if (create_default_display_object(object, active_flag, origin, status_byte) != 0) {
-        object->state_callback.as_pm = &check_door_entry_and_open;
+        object->state_callback = &check_door_entry_and_open;
     }
 }
 
@@ -94,7 +94,7 @@ void check_door_entry_and_open(TownObjectRecord *entity, TownObjectRecord *colli
         return;
     }
     if (check_door_input_and_angle(entity, collision_body) != 0) {
-        entity->state_callback.as_pm = open_door_to_target;
+        entity->state_callback = open_door_to_target;
         position_x = position->x.w.i;
         initialize_player_entity_callbacks(entity->heading, position_x, position->y.w.i);
     }
@@ -109,7 +109,7 @@ void open_door_to_target(TownObjectRecord *object, TownObjectRecord *context) {
     if ((s16) rampValue >= 0x400) {
         object->origin_heading = 0x400U;
         change_door_map(object, context->creation_argument);
-        object->state_callback.as_pm = &door_no_op;
+        object->state_callback = &door_no_op;
     }
 }
 
@@ -125,7 +125,7 @@ void advance_door_open_angle(TownObjectRecord *door) {
     door->origin_heading = opening_angle;
     if ((s16) opening_angle >= 0x400) {
         door->origin_heading = 0x400U;
-        door->state_callback.as_pv = &tick_door_open_countdown;
+        door->state_callback = &tick_door_open_countdown;
     }
 }
 
@@ -136,7 +136,7 @@ void tick_door_open_countdown(TownObjectRecord *state) {
     countdown = state->timer - 1;
     state->timer = countdown;
     if ((countdown << 0x10) <= 0) {
-        state->state_callback.as_pv = &advance_door_close_angle;
+        state->state_callback = &advance_door_close_angle;
     }
 }
 
@@ -148,7 +148,7 @@ void advance_door_close_angle(TownObjectRecord *door) {
     door->origin_heading = opening_angle;
     if ((opening_angle << 0x10) <= 0) {
         door->origin_heading = 0U;
-        door->state_callback.as_pv = &check_door_entry_and_open;
+        door->state_callback = &check_door_entry_and_open;
     }
 }
 
@@ -192,7 +192,7 @@ void door_open_demo_set_sub(s32 door_id, s16 demo_angle) {
     door_object = find_door_keyed_node(door_id);
     door = NODE_BODY(door_object);
     if (door_object != 0) {
-        door->state_callback.as_pv = &advance_door_open_angle;
+        door->state_callback = &advance_door_open_angle;
         door->timer = demo_angle;
     }
 }
@@ -223,7 +223,7 @@ void into_dn_door_demo_set(void) {
     door = NODE_BODY(door_object);
     if (door_object != 0) {
         door->unk_90 = 6;
-        door->state_callback.as_pv = &start_door_transition_effect;
+        door->state_callback = &start_door_transition_effect;
     }
 }
 
@@ -242,7 +242,7 @@ void check_door_entry_and_change_map(TownObjectRecord *actor, TownObjectRecord *
         return;
     }
     change_door_map(actor, target->creation_argument);
-    actor->state_callback.as_pm = &door_no_op;
+    actor->state_callback = &door_no_op;
     initialize_entity_handlers_and_position(actor->heading, position->x.w.i, position->y.w.i);
 }
 
@@ -274,7 +274,7 @@ void create_door_transition_objects(TownObjectRecord *entity, TownObjectRecord *
     step_result = create_display_object_series(entity, entity->spawn_active, origin, entity->unk_90);
     entity->unk_90 = step_result;
     if ((step_result << 0x10) == 0) {
-        entity->state_callback.as_pv = &start_door_entry_or_wait;
+        entity->state_callback = &start_door_entry_or_wait;
     }
 }
 
@@ -283,11 +283,11 @@ void start_door_entry_or_wait(TownObjectRecord *script_state, TownObjectRecord *
     if (check_door_input_and_angle(script_state, collision_body) != 0) {
         if (count_used_item_slots() < 6) {
             script_state->unk_90 = 6;
-            script_state->state_callback.as_pm = &start_door_transition_effect;
+            script_state->state_callback = &start_door_transition_effect;
             initialize_entity_handlers_and_position(script_state->heading, position->x.w.i, position->y.w.i);
             return;
         }
-        script_state->state_callback.as_pm = &resume_door_entry_when_script_idle;
+        script_state->state_callback = &resume_door_entry_when_script_idle;
         set_player_block_value(script_state->heading);
     }
 }
@@ -295,7 +295,7 @@ void start_door_entry_or_wait(TownObjectRecord *script_state, TownObjectRecord *
 /* Set the object handler when service_script_controller returns zero. */
 void resume_door_entry_when_script_idle(TownObjectRecord *object, TownObjectRecord *unused_context, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
     if (service_script_controller() == 0) {
-        object->state_callback.as_pm = &start_door_entry_or_wait;
+        object->state_callback = &start_door_entry_or_wait;
     }
 }
 
@@ -307,7 +307,7 @@ void start_door_transition_effect(TownObjectRecord *door, TownObjectRecord *unus
     door->unk_90 = state;
     if ((s32)(state << 0x10) == 0) {
         no_op_callback_a(&door_transition_state, position, sprite);
-        door->state_callback.as_pv = update_door_transition_spin;
+        door->state_callback = update_door_transition_spin;
         load_indexed_resource_package(0);
         sound_set_cd_cue_parameters(0, cd_cue_base, 0x0600065E, 0x030008B6);
         SD_Call(0x300);
@@ -320,7 +320,7 @@ void update_door_transition_spin(TownObjectRecord *state, TownObjectRecord *unus
     state->origin_heading = (u16)(state->origin_heading + 0x10);
     if (animate_spinning_shrinking_object(&door_transition_state, position, sprite) != 0) {
         state->timer = 0x20;
-        state->state_callback.as_pv = &tick_door_countdown;
+        state->state_callback = &tick_door_countdown;
     }
 }
 
@@ -333,7 +333,7 @@ void tick_door_countdown(TownObjectRecord *object, TownObjectRecord *source, Obj
     object->timer = remaining_count;
     if ((remaining_count << 0x10) <= 0) {
         change_door_map(object, source->creation_argument);
-        object->state_callback.as_pv = &door_no_op;
+        object->state_callback = &door_no_op;
         into_dn_door_jobs();
     }
 }

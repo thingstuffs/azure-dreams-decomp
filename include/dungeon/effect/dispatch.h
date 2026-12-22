@@ -16,6 +16,28 @@
 #include "shared/record_ptrs.h"
 #include "shared/slus_callbacks.h"
 #include "shared/sprite_frame_state.h"
+#include "engine/graphics/sprite_scratch.h"
+
+/* Scratchpad layout transform_mesh_and_append_draw_packets works in. */
+typedef struct MeshTransformScratch {
+    u8 pad_00[0x20];
+    u32 *ordering_table; /* the current draw context's depth buckets */
+    u8 pad_24[0x4];
+    SVECTOR origin;
+    VECTOR scale;
+    u8 pad_40[0x10];
+    MATRIX local_matrix; /* RotMatrix and ScaleMatrix output; its translation takes the mesh position */
+    PackedQuadVertex vertices[3];
+    u8 pad_88[0x38];
+    s32 unk_C0;
+    s32 unk_C4;
+    s32 unk_C8;
+    s32 unk_CC;
+    MATRIX composed_matrix; /* CompMatrix of the caller's matrix and local_matrix; loaded with SetRotMatrix/SetTransMatrix */
+    s32 origin_screen;
+    u8 pad_F4[0x20];
+    s32 unk_114;
+} MeshTransformScratch;
 
 /* Room-collapse work in the static node floor_collapse_node: create_record_with_effect_callback clears its 0x10 words and
  * installs dispatch_action_callback_by_opcode as the update callback, which reads every field below as a halfword. */

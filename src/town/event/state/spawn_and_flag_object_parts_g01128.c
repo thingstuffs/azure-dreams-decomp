@@ -62,7 +62,7 @@ ObjectNodeHeader *create_town_effect_object(ObjectNodeHeader *parent, IntVector3
     object_position = object->position;
     render = object->sprite;
     object->update_callback = update_callback;
-    state->state_callback.as_pv = state_callback;
+    state->state_callback = state_callback;
     if (parent != 0) {
         state->parent = NODE_BODY(parent);
     }
@@ -79,7 +79,7 @@ ObjectNodeHeader *create_town_effect_object(ObjectNodeHeader *parent, IntVector3
 
 /* Invoke the object's callback. */
 void run_object_secondary_callback(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *context) {
-    ((void (*)(TownObjectRecord *, ObjectPosition *, SpriteFrameState *))object->state_callback.as_pm)(object, motion, context);
+    ((void (*)(TownObjectRecord *, ObjectPosition *, SpriteFrameState *))object->state_callback)(object, motion, context);
 }
 
 /* Clear state, initialize the context resource, and set a 30-tick countdown and handler. */
@@ -89,7 +89,7 @@ void initialize_timed_fade_object(TownObjectRecord *object, ObjectPosition *unus
     sprite->frame_ticks = 0;
     register_node(NODE_HEADER(object), project_sprite_chain);
     object->timer = 30;
-    object->state_callback.as_pv = D_8009C4E8;
+    object->state_callback = D_8009C4E8;
 }
 
 /* Updates a timed object, expiring it or stopping its motion at the height limit. */
@@ -119,7 +119,7 @@ void update_timed_object_to_height_limit(TownObjectRecord *object, ObjectPositio
         appearance->color.c.r = 0x40;
         appearance->tpage_abr = 0x20;
         appearance->flags |= 0x1C;
-        object->state_callback.as_pm = D_8009C5D8;
+        object->state_callback = D_8009C5D8;
     }
 }
 

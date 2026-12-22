@@ -15,7 +15,6 @@
 struct S_8003FE78;
 
 #include "slus/map_state.h"
-#include "records/Rec_D_800CFCB4.h"
 #include "town/data.h"
 #include "shared/dungeon_projectile_views.h"
 #include "town/scene.h"

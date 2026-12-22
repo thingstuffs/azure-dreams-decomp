@@ -9,7 +9,7 @@ void update_person_coordinates(TownObjectRecord *state, ObjectPosition *coords) 
     u16 timer;
 
     if (state->unk_90 < 100) {
-        state->state_callback.as_pm = move_person_toward_sample;
+        state->state_callback = move_person_toward_sample;
     }
     coords->x.w.i = ((u32)coords->velocity_x.v >> 16);
     coords->y.w.i = ((u32)coords->velocity_y.v >> 16);
@@ -17,7 +17,7 @@ void update_person_coordinates(TownObjectRecord *state, ObjectPosition *coords) 
     timer = state->timer - 1;
     state->timer = timer;
     if ((s16)timer < 0) {
-        state->state_callback.as_pm = advance_person_state_value;
+        state->state_callback = advance_person_state_value;
         state->timer = 10;
     }
 }

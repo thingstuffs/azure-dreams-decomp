@@ -14,7 +14,6 @@
 #include "shared/monster_ids.h"
 #include "shared/object_flags.h"
 #include "shared/sprite_frame_state.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/monster/clown.h"
 #include "engine/cd.h"
 #include "shared/entity.h"
@@ -1736,7 +1735,7 @@ void fade_entity_colors_to_neutral(MonsterTintTransition *entity, ObjectPosition
 
 /* Loads transition effects, fades the view tint, emits particles, and starts loading the replacement
  * actor. */
-void advance_clown_cd_cue_effect(ActorRecord *state, ObjectPosition *position, SpriteFrameState *actor, void *model) {
+void advance_clown_cd_cue_effect(ActorRecord *state, ObjectPosition *position, SpriteFrameState *actor, ActorRecord *model) {
     s16 next_spawn;
     s16 next_trail;
     s16 spawn_count;
@@ -1765,25 +1764,20 @@ void advance_clown_cd_cue_effect(ActorRecord *state, ObjectPosition *position, S
         state->action_phase = (u8) (state->action_phase + 1);
         return;
     case 1:
-    {
-        Rec_D_80082E80 *model_view = model;
         run_cd_image_commands(clown_image_commands, &clown_image_load_done, 0);
         state->unk_A4.halves.high = 0;
         state->action_phase = (u8) (state->action_phase + 1);
-        model_view->unk_8A = (u16) model_view->unk_2A;
-        model_view->unk_1C =
-            (s32) (model_view->unk_1C & 0xFFFBFFFF);
-    }
+        model->unk_8A = model->facing;
+        model->flags1C &= 0xFFFBFFFF;
     case 2:
     {
-        Rec_D_80082E80 *model_view = model;
-        direction = ((s32) (g_game_work.view.camera_rotation.parts.viewAngle + (s16) model_view->unk_2A + 0x100)
+        direction = ((s32) (g_game_work.view.camera_rotation.parts.viewAngle + model->facing + 0x100)
             >> 9) & 7;
         if (clown_image_load_done == 0 || direction != 2) {
             if (direction == 2) {
                 return;
             }
-            model_view->unk_2A = (u16) (model_view->unk_2A + 0x200);
+            model->facing += 0x200;
             return;
         }
         run_cd_image_commands(clown_image_commands, &clown_image_load_done, 1);
@@ -1873,7 +1867,6 @@ void advance_clown_cd_cue_effect(ActorRecord *state, ObjectPosition *position, S
         }
     case 6:
     {
-        Rec_D_80082E80 *model_view = model;
         if (state->action_phase != 6) {
             return;
         }
@@ -1882,7 +1875,7 @@ void advance_clown_cd_cue_effect(ActorRecord *state, ObjectPosition *position, S
         }
         state->action_timer = 0x10U;
         state->action_phase = (u8) (state->action_phase + 1);
-        decrement_monster_entry_count(model_view->unk_13, 3);
+        decrement_monster_entry_count(model->species, 3);
         update_map_cell_flags_with_item_limit(actor->tile_x, actor->tile_y, 0x300);
         unlink_entity_node(model);
         effect = NODE_HEADER(model);
@@ -1890,10 +1883,7 @@ void advance_clown_cd_cue_effect(ActorRecord *state, ObjectPosition *position, S
         return;
     }
     case 7:
-    {
-        Rec_D_80082E80 *model_view = model;
-        model_view->unk_60 = advance_staged_entity_load(actor, model);
+        model->target = advance_staged_entity_load(actor, model);
         return;
-    }
     }
 }

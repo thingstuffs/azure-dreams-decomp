@@ -86,11 +86,11 @@ void update_actor_surface_motion(TownObjectRecord *actor, MovingCollider *subjec
             motion->velocity_x.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_z.v = 0;
-            actor->state_callback.as_pv = actor_output_update_address;
+            actor->state_callback = actor_output_update_address;
         }
     }
     dispatch_active_town_object_script(actor, subject, motion, context);
-    actor_callback = actor->state_callback.as_pv;
+    actor_callback = actor->state_callback;
     if (actor_callback != actor_surface_callback_address && actor_callback != actor_output_update_address && actor_callback != update_actor_with_controlled_motion) {
         values = actor->animation_tables.as_pv;
         if (values != 0)
@@ -116,7 +116,7 @@ void update_actor_slots_and_output(TownObjectRecord *state_owner, MovingCollider
         resolve_collider_overlaps(update_target, update_context);
         dispatch_active_town_object_script(state_owner, update_target, update_context, output);
     }
-    current_state = state_owner->state_callback.as_pm;
+    current_state = state_owner->state_callback;
     if (current_state != actor_surface_callback_address && current_state != actor_output_update_address && current_state != update_actor_with_controlled_motion) {
         values = state_owner->animation_tables.as_pv;
         if (values != 0) {

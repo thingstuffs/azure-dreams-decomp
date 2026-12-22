@@ -10,14 +10,11 @@ struct ObjectNodeHeader;
 #include "shared/dungeon_status.h"
 #include "shared/dungeon_moving_views.h"
 #include "sdk/libc.h"
+#include "dungeon/effect/emission_data.h"
 
 
 
 
-typedef struct S_800D4DE8_8 {
-    u8 pad_00[0x13];
-    u8 unk_13;
-} S_800D4DE8_8;   /* emitter->source in emit_particles_until_expired */
 
 /* Emit particles around the parent position and retire the emitter when its lifetime expires. */
 void emit_particles_until_expired(TimedParticleEmitter *emitter, ObjectPosition *position, s32 init_param) {
@@ -60,7 +57,7 @@ void emit_particles_until_expired(TimedParticleEmitter *emitter, ObjectPosition 
                     ((rand() & 0x7FFF) - 0x4000) << 7;
                 particle_motion->z.w.i =
                     (u16)particle_motion->z.w.i -
-                    (entity_height_offsets[((S_800D4DE8_8 *)(emitter->source))->unk_13] >> 1);
+                    (entity_height_offsets[emitter->source->height_index] >> 1);
             }
             particle_index += 1;
         } while (particle_index < 4);

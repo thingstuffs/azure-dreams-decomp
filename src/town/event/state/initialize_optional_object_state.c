@@ -23,5 +23,5 @@ void initialize_optional_object_state(TownObjectRecord *object, ObjectPosition *
         select_object_value_by_height_band(object, object, context, sprite);
         return;
     }
-    object->state_callback.as_pm = &noop_hook;
+    object->state_callback = &noop_hook;
 }

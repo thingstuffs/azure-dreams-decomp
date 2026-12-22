@@ -7,7 +7,7 @@
 /* Processes a state-zero record and sets record/global flags if its linked record has bit 3 set. */
 void update_number_display_record(RisingScoreTextDisplay *record) {
     u16 *flags;
-    TownScoreCounterView *linked_record;
+    TownScoreCounterBody *linked_record;
 
     linked_record = record->controller;
     if (record->state == 0) {

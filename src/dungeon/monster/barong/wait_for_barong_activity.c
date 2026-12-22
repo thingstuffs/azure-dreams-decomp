@@ -23,8 +23,9 @@ void wait_for_barong_activity(ActorRecord *body, ObjectPosition *unused, SpriteF
     s32 direction_index;
 
     state_data = &barong_turn_probe_actor;
-    *(u16 *)&state_data->turn_fraction = *(u16 *)&actor->turn_fraction;
-    *(u16 *)&state_data->turn_speed = *(u16 *)&actor->turn_speed;
+    /* turn_fraction..pending_turn_updates is one 8.8 halfword (see ActorRecord): copied as its two bytes */
+    __builtin_memcpy(&state_data->turn_fraction, &actor->turn_fraction, 2);
+    __builtin_memcpy(&state_data->turn_speed, &actor->turn_speed, sizeof(state_data->turn_speed));
     apply_scaled_entity_velocity(state_data);
 
     if (state_data->pending_turn_updates != 0) {

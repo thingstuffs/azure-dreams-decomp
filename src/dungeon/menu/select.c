@@ -95,6 +95,7 @@ void follow_selection_and_blink_sprite(SelectionBlinkBody *blink, ObjectPosition
 ObjectNodeHeader *create_selection_blink_sprite(Objects *owner) {
     SpriteFrameState *sprite;
     ObjectNodeHeader *object;
+    SelectionBlinkBody *blink;
 
     object = allocate_flagged_object_node(0x12);
     if (object != NULL) {
@@ -106,7 +107,8 @@ ObjectNodeHeader *create_selection_blink_sprite(Objects *owner) {
         sprite->color.word = 0x2C808080;
         sprite->tpage_abr = 0x20;
         sprite->flags = (u16) (sprite->flags | 0xC);
-        ((SelectionBlinkBody *)NODE_BODY(object))->owner = owner;
+        blink = NODE_BODY(object);
+        blink->owner = owner;
     }
     return object;
 }
@@ -115,6 +117,7 @@ ObjectNodeHeader *create_selection_blink_sprite(Objects *owner) {
    objects. */
 void update_selection_menu_animation(Objects *menu_in, ObjectPosition *motion_in, SpriteFrameState *appearance_in) {
     s32 *side_ptr;
+    SelectionPreview *preview;
     u16 target_y;
     u16 entry_counter;
     void *side_data;
@@ -343,7 +346,8 @@ void update_selection_menu_animation(Objects *menu_in, ObjectPosition *motion_in
                     selection_blink_target[0] = (u16) menu->unk_26;
                     selection_blink_timer[0] = (s16) (0x20 / (s32) last_frame_ticks);
                 }
-                ((SelectionPreview *)NODE_BODY(menu->extra[menu->unk_26]))->move_ticks = 1;
+                preview = NODE_BODY(menu->extra[menu->unk_26]);
+                preview->move_ticks = 1;
             }
             if ((state_base->pressed_buttons) & 8) {
                 menu->unk_20 = (u16) (menu->unk_20 - 0x200);
@@ -415,15 +419,16 @@ void update_selection_menu_animation(Objects *menu_in, ObjectPosition *motion_in
                     s32 object_or_flags;
                     s32 flags_or_page;
                     s32 object_or_state;
+                    ObjectNodeHeader *main_node;
 
                     NODE_HEADER(menu)->flags = (u16) (NODE_HEADER(menu)->flags | NODE_REMOVE);
                     flags_or_page = ((S_8002520C_17 *)side_ptr)->unk_14A0;
-                    object_or_state = (s32) menu->main;
+                    main_node = menu->main;
                     object_or_flags = flags_or_page | 0x8000;
                     ((S_8002520C_17 *)side_ptr)->unk_14A0 = object_or_flags;
-                    if (object_or_state != 0) {
-                        ((ObjectNodeHeader *)((void *) object_or_state))->flags =
-                            (u16) (((ObjectNodeHeader *)((void *) object_or_state))->flags | 0x8000);
+                    if (main_node != 0) {
+                        main_node->flags =
+                            (u16) (main_node->flags | 0x8000);
                     }
                     side_count = 0;
                     side_data = side_ptr;
@@ -715,6 +720,7 @@ void update_preview_monster_fade(SelectionPreview *object_arg, ObjectPosition *p
    linked states. */
 void switch_selected_preview(ObjectNodeHeader *object, s16 new_index) {
     s16 old_index;
+    SelectionPreview *preview;
     s32 entry_index;
     s32 direction;
     SpriteFrameState *entry_offsets;
@@ -727,7 +733,8 @@ void switch_selected_preview(ObjectNodeHeader *object, s16 new_index) {
     if (old_index != new_index) {
         entries = index_state->menu;
         if (entries != NULL) {
-            ((SelectionPreview *)NODE_BODY(entries->extra[old_index]))->move_ticks = 4;
+            preview = NODE_BODY(entries->extra[old_index]);
+            preview->move_ticks = 4;
             entry_index = index_state->selected;
             entry_offsets = index_state->menu->extra[entry_index]->sprite;
             direction = (GAME_STATE->familiar_direction[entry_index] + 2) & 7;

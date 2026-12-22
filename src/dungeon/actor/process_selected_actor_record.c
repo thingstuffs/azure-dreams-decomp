@@ -12,7 +12,6 @@ struct ObjectPosition;
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_node.h"
-#include "records/Rec_D_80083460.h"
 #include "dungeon/actor.h"
 #include "dungeon/player/object.h"
 #include "dungeon/effect.h"

@@ -28,9 +28,9 @@ void reset_and_release_beldo_effect_slots(void) {
     state_flags = page->log.head.flags;
     beldo_command_ticks = 0;
     /* Signed halfword stores keep the script load after the three clears. */
-    *(s16 *)&page->log.head.cursor = 0;
-    *(s16 *)&page->log.head.repeat = 0;
-    *(s16 *)&page->log.head.length = 0;
+    *(s16 *)&page->log.head.cursor = 0; /* BYTES: the member store moves the script load (bytes-20261221-m4) */
+    *(s16 *)&page->log.head.repeat = 0; /* BYTES: the member store moves the script load (bytes-20261221-m5) */
+    *(s16 *)&page->log.head.length = 0; /* BYTES: the member store moves the script load (bytes-20261221-m6) */
     state_flags = (state_flags | 9) & 0xFFEF;
     page->log.head.flags = state_flags;
     saved_state = beldo_reset_log_script_pointer;

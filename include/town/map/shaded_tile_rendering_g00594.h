@@ -89,17 +89,6 @@ typedef struct MapTilePacketCoords {
  * casts reschedules the setup loads. */
 typedef union { S_func_800AED64_4 *ptr; u32 address; } ScratchAddress;
 
-typedef struct Slot800AF9D8 {
-    u8 pad00[0x1C];
-    s32 position;
-    s32 decrement;
-    u8 pad24[8];
-    s32 remaining;
-    s32 increment;
-    u8 pad34[8];
-    s32 phase;
-} Slot800AF9D8;
-
 /* The empty-cell loop biases the scratch base by the edge index first.
  * The selected edge remains 0x1C bytes beyond that address. */
 typedef struct MapEdgeCursor {

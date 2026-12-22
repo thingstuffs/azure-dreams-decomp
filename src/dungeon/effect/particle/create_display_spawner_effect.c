@@ -51,7 +51,6 @@ void fade_linked_display_sprite(FreeSlotDisplayEffectBody *effect, ObjectPositio
 #include "shared/record_ptrs.h"
 #include "shared/slus_callbacks.h"
 
-extern SpritePartTexture free_slot_display_sprite_source;
 
 /* Creates an object in the first free rectangle slot and decrements the owner timer. */
 void spawn_free_slot_display_effect(DisplaySpawnerEffectBody *owner) {

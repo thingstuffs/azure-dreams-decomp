@@ -1,4 +1,5 @@
 #include "shared/gpu_packets.h"
+#include "shared/ot_link.h"
 #include "dungeon/effect/projected_quad_scratch.h"
 #include "common.h"
 #include "shared/game_work.h"
@@ -133,9 +134,7 @@ void draw_randomized_shaded_polylines(ObjectPosition *start_pos, ObjectPosition 
             prim->unk_00.at00.v =
                 (prim->unk_00.at00.v & length_mask) |
                 (scratch->ordering_table[depth] & addr_mask);
-            scratch->ordering_table[scratch->ot_index] =
-                (scratch->ordering_table[scratch->ot_index] & length_mask) |
-                ((u32)prim & addr_mask);
+            OT_SETADDR(&scratch->ordering_table[scratch->ot_index], prim, length_mask, addr_mask);
         }
 
         line_index++;

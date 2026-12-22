@@ -12,7 +12,6 @@ struct SpriteFrameState;
 #include "common.h"
 #include "shared/entity_objects.h"
 #include "shared/entity.h"
-#include "records/Rec_D_800CFCB4.h"
 #include "shared/town_object.h"
 #include "shared/dungeon_delay_views.h"
 #include "shared/slus_callbacks.h"

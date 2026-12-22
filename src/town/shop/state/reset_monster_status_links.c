@@ -1,5 +1,4 @@
 #include "common.h"
-#include "records/Rec_func_800B683C_arg0.h"
 #include "town/shop/state.h"
 #include "town/shop/object.h"
 #include "town/shop/monster_status_initialization_g00634.h"

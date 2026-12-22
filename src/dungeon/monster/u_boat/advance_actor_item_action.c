@@ -90,22 +90,22 @@ void advance_actor_item_action(ActorRecord *actor_state, ObjectPosition *motion,
             actor_state->action_state_flags &= 0xFF7F;
             use_player_test = use_player;
             if (use_player_test != 0) {
-                u8 *linked_sprite;
+                SpriteFrameState *linked_sprite;
 
                 linked_actor = primary_actor_record;
                 actor->target = linked_actor;
-                linked_sprite = *(u8 * *)&NODE_HEADER(linked_actor)->sprite;
-                actor->target_tile_x = linked_sprite[0x24];
-                offset_x = linked_sprite[0x25];
+                linked_sprite = NODE_HEADER(linked_actor)->sprite;
+                actor->target_tile_x = linked_sprite->tile_x;
+                offset_x = linked_sprite->tile_y;
                 actor->target_tile_y = offset_x;
             } else if (item_action_definitions[*item_id].kind == 2) {
                 linked_actor = actor->target;
                 if (linked_actor != 0) {
-                    u8 *linked_sprite;
+                    SpriteFrameState *linked_sprite;
 
-                    linked_sprite = *(u8 * *)&NODE_HEADER(linked_actor)->sprite;
-                    actor->target_tile_x = linked_sprite[0x24];
-                    offset_x = linked_sprite[0x25];
+                    linked_sprite = NODE_HEADER(linked_actor)->sprite;
+                    actor->target_tile_x = linked_sprite->tile_x;
+                    offset_x = linked_sprite->tile_y;
                     actor->target_tile_y = offset_x;
                 }
             } else {
@@ -190,8 +190,7 @@ void advance_actor_item_action(ActorRecord *actor_state, ObjectPosition *motion,
 
                 anim_table = u_boat_item_action_effect_direction_frames;
                 effect_sprite->frameTable = anim_table;
-                anim_entry = (u8 *)((u32)(((g_game_work.view.camera_rotation.parts.viewAngle +
-                          actor->facing + 0x100) >> 9) & 7) + (u32)anim_table);
+                anim_entry = &anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7];
                 select_sprite_entry(effect_sprite, *anim_entry, 0);
                 effect_sprite->flags &= 0xFFF3;
 

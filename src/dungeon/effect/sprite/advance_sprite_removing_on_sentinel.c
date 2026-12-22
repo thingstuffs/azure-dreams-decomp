@@ -5,6 +5,7 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/effect/sprite/sentinel_sprite_body.h"
+#include "dungeon/effect/sprite.h"
 
 /* Sets the node's removal flag and the pending-removal flag when the body's removal sentinel is 0xFF, then advances
  * the sprite's animation and textures. */

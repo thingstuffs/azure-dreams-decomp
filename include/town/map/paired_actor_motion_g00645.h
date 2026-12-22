@@ -13,7 +13,6 @@ struct SpriteFrameState;
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_flags.h"
-#include "records/Rec_D_80082D58.h"
 #include "records/Rec_D_80082E80.h"
 #include "shared/slus_callbacks.h"
 #include "shared/object_links.h"
@@ -35,10 +34,6 @@ typedef struct EventToriChildBody {
 } EventToriChildBody;
 
 typedef struct {
-    s32 words[4];
-} Copy16;
-
-typedef struct {
     s32 words[2];
 } Copy8;
 
@@ -57,14 +52,6 @@ typedef struct EventToriInBody {
     /* 0x20 */ s16 state;
     /* 0x22 */ u16 ticks;
 } EventToriInBody;
-
-typedef struct LinkedMotionObject {
-    u8 pad_00[0x10];
-    u8 pad_10[0x4];
-    u8 pad_14[0x14];
-    Copy16 position;
-    Copy8 motion;
-} LinkedMotionObject;
 
 typedef struct MotionSource {
     EventToriOriginCopy position;

@@ -144,7 +144,7 @@ void create_tracked_fade_sprite(ActorRecord *owner, ObjectPosition *source_pos, 
 void update_boss_effect_growth(struct GhoshTrackedFadeBody *effect, ObjectPosition *position, SpriteFrameState *transform);
 void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite);
 
-void create_fixed_offset_effect_sprite(void *unused, ObjectPosition *origin, SpriteFrameState *unused_sprite);
+void create_fixed_offset_effect_sprite(ActorRecord *unused, ObjectPosition *origin, SpriteFrameState *unused_sprite);
 
 void update_boss_actor_direction_state(ActorRecord *actor_arg, ObjectPosition *position_arg, SpriteFrameState *sprite_arg);
 s32 read_or_increment_second_capped_counter(s32 read_only);

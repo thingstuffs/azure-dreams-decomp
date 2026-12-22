@@ -172,7 +172,7 @@ fall:
         world_coord = motion->acceleration_y;
         interp_goal = motion->direction;
         interp_goal <<= 2;
-        step = (SignedPair16 *)((u8 *)step_table + interp_goal);
+        step = (SignedPair16 *)((u8 *)step_table + interp_goal); /* BYTES: the byte-offset sum keeps the shifted offset in its own register; table index spellings reallocate it (bytes-20261221-m31) */
         interp_goal = motion->spawner_tile_x;
         coord += world_coord;
         motion->velocity_y = coord;

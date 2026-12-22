@@ -16,7 +16,7 @@ void update_object_position_or_cleanup(TownObjectRecord *object, ObjectPosition 
 
     check_result = classify_object_against_bounds(object, position);
     if (check_result != 0) {
-        if ((check_result != 2) || (object->state_callback.as_s32 != &call_object_callback)) {
+        if ((check_result != 2) || (object->state_callback != &call_object_callback)) {
             unlink_scene_list_node(object);
             state_flag = object->spawn_active;
             if (state_flag != 0) {
@@ -50,7 +50,7 @@ void update_object_motion_and_flags(TownObjectRecord *obj, ObjectPosition *callb
         node->bounds = &person_fallback_collision_bounds;
     }
 
-    ((FuncPtr)obj->state_callback.as_pm)(obj, callback_arg, motion);
+    ((FuncPtr)obj->state_callback)(obj, callback_arg, motion);
     if (!(NODE_HEADER(obj)->flags & 0x8000)) {
         table_index = quantize_heading_to_sector(obj->heading, obj->direction_count);
         movement = (TargetObj *)obj;

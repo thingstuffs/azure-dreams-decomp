@@ -14,62 +14,11 @@
 #include "dungeon/player/item.h"
 #include "sdk/libgte.h"
 #include "dungeon/system.h"
+#include "dungeon/level.h"
 #include "engine/texture.h"
 #include "dungeon/data.h"
 #include "dungeon/effect/particle.h"
-
-typedef struct S_80171D74_0 {
-    s32 unk_00;
-} S_80171D74_0;   /* D_8008333C in advance_linked_actor_motion_script */
-
-
-
-
-
-typedef struct S_80171D74_13 {
-    u8 pad_00[0x4];
-    u16 unk_04;
-} S_80171D74_13;
-
-typedef struct S_80171D74_14 {
-    u8 pad_00[0x4];
-    u16 unk_04;
-} S_80171D74_14;
-
-typedef struct S_80171D74_15 {
-    u8 pad_00[0x4];
-    u16 unk_04;
-} S_80171D74_15;
-
-typedef struct S_80171D74_16 {
-    u8 pad_00[0x4];
-    u16 unk_04;
-} S_80171D74_16;
-
-typedef struct S_80171D74_17 {
-    u8 pad_00[0x4];
-    u16 unk_04;
-} S_80171D74_17;
-
-typedef struct S_80171D74_18 {
-    u8 pad_00[0x4];
-    u16 unk_04;
-} S_80171D74_18;
-
-typedef struct S_80171D74_19 {
-    u8 pad_00[0x4];
-    u16 unk_04;
-} S_80171D74_19;
-
-typedef struct S_80171D74_20 {
-    u8 pad_00[0x4];
-    u16 unk_04;
-} S_80171D74_20;
-
-typedef struct S_80171D74_21 {
-    u8 pad_00[0x4];
-    u16 unk_04;
-} S_80171D74_21;
+#include "dungeon/effect/sprite/beldo_pulse_data.h"
 
 
 
@@ -81,7 +30,6 @@ static __inline__ Resource10DirectionOffset *script_direction_at(Resource10Direc
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "slus.h"
 s32 ground_items_lack_special_pair();
-extern Table32 beldo_direction_steps;
 
 /* Advances a scripted movement sequence and updates the sprite facing. */
 /* Runs Beldo's timed leaps, turns, and sprite effects, changes map flags, and saves party state for a
@@ -131,15 +79,15 @@ void advance_linked_actor_motion_script(ActorRecord *state_in, ObjectPosition *m
     s32 hop_vel_z;
     ActorRecord *owner_state;
     ObjectPosition *target_pos;
-    S_80171D74_13 *tile_nw;
-    S_80171D74_14 *tile_n;
-    S_80171D74_15 *tile_ne;
-    S_80171D74_16 *tile_w;
-    S_80171D74_17 *tile_center;
-    S_80171D74_18 *tile_e;
-    S_80171D74_19 *tile_sw;
-    S_80171D74_20 *tile_s;
-    S_80171D74_21 *tile_se;
+    TerrainMapCell *tile_nw;
+    TerrainMapCell *tile_n;
+    TerrainMapCell *tile_ne;
+    TerrainMapCell *tile_w;
+    TerrainMapCell *tile_center;
+    TerrainMapCell *tile_e;
+    TerrainMapCell *tile_sw;
+    TerrainMapCell *tile_s;
+    TerrainMapCell *tile_se;
     s32 angle_tmp;
     s32 pos_x;
     s32 vel_x;
@@ -156,7 +104,7 @@ void advance_linked_actor_motion_script(ActorRecord *state_in, ObjectPosition *m
     offset_table = *((&beldo_direction_steps));
     direction_table = *((&beldo_script_velocity_steps));
     map_info = &g_game_work.map;
-    map_tiles = ((S_80171D74_0 *)((s32 *)(&g_game_work.map)))->unk_00;
+    map_tiles = *(s32 *)&g_game_work.map.cells;
     owner_state = NODE_BODY(beldo_script_node);
     advance_sprite_animation_and_textures(sprite_in);
     phase = state_in->action_id;
@@ -405,23 +353,23 @@ void advance_linked_actor_motion_script(ActorRecord *state_in, ObjectPosition *m
         state_in->action_timer = 0x14U;
         state_in->action_id = (u8) (state_in->action_id + 1);
         tile_nw = ((0x1F << map_info->shiftX) * 6) + map_tiles + 0xBA;
-        tile_nw->unk_04 = (u16) (tile_nw->unk_04 & 0x7FFF);
+        tile_nw->flags = (u16) (tile_nw->flags & 0x7FFF);
         tile_n = ((0x1F << map_info->shiftX) * 6) + map_tiles + 0xC0;
-        tile_n->unk_04 = (u16) (tile_n->unk_04 & 0x7FFF);
+        tile_n->flags = (u16) (tile_n->flags & 0x7FFF);
         tile_ne = ((0x1F << map_info->shiftX) * 6) + map_tiles + 0xC6;
-        tile_ne->unk_04 = (u16) (tile_ne->unk_04 & 0x7FFF);
+        tile_ne->flags = (u16) (tile_ne->flags & 0x7FFF);
         tile_w = ((0x20 << map_info->shiftX) * 6) + map_tiles + 0xBA;
-        tile_w->unk_04 = (u16) (tile_w->unk_04 & 0x7FFF);
+        tile_w->flags = (u16) (tile_w->flags & 0x7FFF);
         tile_center = ((0x20 << map_info->shiftX) * 6) + map_tiles + 0xC0;
-        tile_center->unk_04 = (u16) (tile_center->unk_04 & 0x7FFF);
+        tile_center->flags = (u16) (tile_center->flags & 0x7FFF);
         tile_e = ((0x20 << map_info->shiftX) * 6) + map_tiles + 0xC6;
-        tile_e->unk_04 = (u16) (tile_e->unk_04 & 0x7FFF);
+        tile_e->flags = (u16) (tile_e->flags & 0x7FFF);
         tile_sw = ((0x21 << map_info->shiftX) * 6) + map_tiles + 0xBA;
-        tile_sw->unk_04 = (u16) (tile_sw->unk_04 & 0x7FFF);
+        tile_sw->flags = (u16) (tile_sw->flags & 0x7FFF);
         tile_s = ((0x21 << map_info->shiftX) * 6) + map_tiles + 0xC0;
-        tile_s->unk_04 = (u16) (tile_s->unk_04 & 0x7FFF);
+        tile_s->flags = (u16) (tile_s->flags & 0x7FFF);
         tile_se = ((0x21 << map_info->shiftX) * 6) + map_tiles + 0xC6;
-        tile_se->unk_04 = (u16) (tile_se->unk_04 & 0x7FFF);
+        tile_se->flags = (u16) (tile_se->flags & 0x7FFF);
         motion_in->velocity_x.v = target_pos->x.v;
         motion_in->velocity_y.v = target_pos->y.v;
         motion_in->velocity_z.v = target_pos->z.v;

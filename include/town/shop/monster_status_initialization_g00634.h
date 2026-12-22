@@ -7,7 +7,6 @@ struct ShopFirstCallbackObject;
 #include "town/shop/object.h"
 #include "shared/sprite_part_command.h"
 #include "common.h"
-#include "records/Rec_func_800B683C_arg0.h"
 
 extern SpritePartCommand *shop_monster_type_sprite_commands[4];
 

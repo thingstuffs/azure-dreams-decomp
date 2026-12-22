@@ -9,7 +9,7 @@
 
 /* Installs object handlers, sets its status, and clears its object and slot state bytes. */
 void initialize_object_handlers(TownObjectRecord *object, ObjectPosition *unused_context, SpriteFrameState *unused_setup) {
-    object->state_callback.as_pm = call_object_callback;
+    object->state_callback = call_object_callback;
     object->animation_hold = 1;
     object->handler = dispatch_record_handler;
     object->scene_active = 0;

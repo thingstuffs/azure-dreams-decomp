@@ -10,11 +10,6 @@
 #include "dungeon/monster/beldo_large_data.h"
 #include "dungeon/data.h"
 
-typedef struct S_8016EE8C_1 {
-    u8 pad_00[0x296C];
-    s32 unk_296C;
-} S_8016EE8C_1;   /* page_800e in begin_multi_form_ring_script */
-
 #include "dungeon/level/unlink_entity_node_api.h"
 
 /*

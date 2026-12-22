@@ -75,11 +75,6 @@ void create_positioned_view_marker(s16 x, s16 y) {
 
 void sound_set_cd_cue_parameters(int value_0, int value_1, int value_2, int value_3);
 
-typedef struct S_807AE960_6 {
-    u8 pad_00[0x4];
-    u16 unk_04;
-} S_807AE960_6;
-
 /* Step the marker's turn state machine with its CD cues and shake its height; when it rests off its rest angle, restart the turn and flag a map cell. */
 void update_view_marker_rotation(SlotViewMarkerBody *state, ObjectPosition *position, LitMeshSprite *target) {
     s16 steps;
@@ -93,7 +88,7 @@ void update_view_marker_rotation(SlotViewMarkerBody *state, ObjectPosition *posi
     s32 table_base;
     MapGrid *map_grid;
     GameWork *dungeon_data;
-    S_807AE960_6 *entry;
+    TerrainMapCell *entry;
 
     dungeon_data = &g_game_work;
     map_grid = &dungeon_data->map;
@@ -190,7 +185,7 @@ void update_view_marker_rotation(SlotViewMarkerBody *state, ObjectPosition *posi
     }
     state->state = 4U;
     entry = ((0x3E << map_grid->shiftX) * 6) + table_base + 0xBA;
-    entry->unk_04 = (u16) (entry->unk_04 | 0x8000);
+    entry->flags = (u16) (entry->flags | 0x8000);
     return;
 }
 
@@ -254,7 +249,7 @@ void trigger_view_marker_rotation(void *data)
     s32 slot_index;
     DungeonGlobalStatus *flags;
 
-    if (*(s32 *)&GAME_STATE->log.head.repeat == 3) {
+    if (GAME_STATE->log.head.repeat == 3 && GAME_STATE->log.head.cursor == 0) {
         slot_index = 1;
         flags = &g_dungeon_status;
         state_table = view_marker_slots;
@@ -284,11 +279,6 @@ void trigger_view_marker_rotation(void *data)
 #include "shared/sys_flags.h"
 #include "dungeon/data.h"
 
-typedef struct S_800F65CC_2 {
-    u8 pad_00[0x4];
-    u16 unk_04;
-} S_800F65CC_2;
-
 /* Initializes effect state and sets the high flag bit on three adjacent entries. */
 void start_view_marker_transition(void) {
     SlotViewMarkerBody **state_slot;
@@ -302,7 +292,7 @@ void start_view_marker_transition(void) {
     s32 state_code;
     u16 entry_flags;
     ObjectNodeHeader *effect;
-    S_800F65CC_2 *entry;
+    TerrainMapCell *entry;
 
     world_state = &g_game_work;
     map_grid = &world_state->map;
@@ -342,9 +332,9 @@ void start_view_marker_transition(void) {
     index = 0x1E;
     do {
         entry = ((index + (0x3E << map_grid->shiftX)) * 6) + entries_base;
-        entry_flags = entry->unk_04;
+        entry_flags = entry->flags;
         index += 1;
-        entry->unk_04 = entry_flags | 0x8000;
+        entry->flags = entry_flags | 0x8000;
     } while (index < 0x21);
 }
 #include "shared/record_ptrs.h"
@@ -663,11 +653,11 @@ s32 draw_linked_particle_effect_primitives(LinkedParticleEffectBody *object, u16
             intensity = intensity / (16 - level);
         }
         quad = packet_cursor;
-        quad->red2 = (*(s32 *)((u8 *)object->owner + 0x14) & 1) ? intensity : 0;
+        quad->red2 = (object->owner->flags14 & 1) ? intensity : 0;
         quad->red3 = quad->red2;
-        quad->green2 = (*(s32 *)((u8 *)object->owner + 0x14) & 4) ? intensity : 0;
+        quad->green2 = (object->owner->flags14 & 4) ? intensity : 0;
         quad->green3 = quad->green2;
-        quad->blue2 = (*(s32 *)((u8 *)object->owner + 0x14) & 2) ? intensity : 0;
+        quad->blue2 = (object->owner->flags14 & 2) ? intensity : 0;
         quad->blue3 = quad->blue2;
 
         scratch->length = RotTransPers(&scratch->x70, (s32 *)&quad->x0,

@@ -14,7 +14,9 @@ typedef struct DungeonActorPage {
     s32 floor_flags;
     u8 pad_2970[0xD58];
     DungeonItemPosition ground_item_positions[64];
-    u8 pad_39C8[0x3B4];
+    u8 pad_39C8[0x308];
+    u8 button_latch; /* the byte dungeon_button_latch names: set by the first button press while the log flag 4 is set, so the scene request is made once */
+    u8 pad_3CD1[0xAB];
     PlayerRecord *player;
     u8 pad_3D80[0x68];
     ObjectNodeHeader *update_cursor;

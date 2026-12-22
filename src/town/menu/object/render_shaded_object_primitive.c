@@ -5,11 +5,6 @@
 #include "town/menu/state.h"
 #include "sdk/libgte.h"
 
-typedef struct S_800A1D1C_2 {
-    u8 pad_00[0x14A0];
-    s32 unk_14A0;
-} S_800A1D1C_2;   /* global_page in render_shaded_object_primitive */
-
 typedef struct DoorProjectionScratch {
     u8 pad_00[0x2C];
     SVECTOR position;

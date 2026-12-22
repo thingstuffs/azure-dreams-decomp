@@ -51,7 +51,7 @@ void begin_parameterized_actor_action(void *object, ObjectPosition *unused_1, vo
 
 void begin_player_menu_action(ActorRecord *actor, ObjectPosition *unused_1, SpriteFrameState *unused_2, void *action_value);
 
-void begin_player_trap_trigger(PlayerRecord *player, void *unused_1, SpriteFrameState *unused_2, void *shared_value);
+void begin_player_trap_trigger(PlayerRecord *player, ObjectPosition *unused_1, SpriteFrameState *unused_2, ActorRecord *shared_value);
 
 void create_familiar_deployment_overlay(void *owner_body, ObjectPosition *source_pos, SpriteFrameState *owner);
 void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, SpriteFrameState *entity, ActorRecord *context);
@@ -66,7 +66,7 @@ void equip_item_and_update_status(ActorRecord *context, DungeonItemEntry *item);
 
 void change_equipped_item_and_notify(ActorRecord *actor, struct DungeonItemEntry *requested_item);
 
-void restore_player_control_callback(void *target, void *source);
+void restore_player_control_callback(void *target, ActorRecord *source);
 
 s16 get_item_slot_number(DungeonItemEntry *item);
 

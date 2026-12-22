@@ -173,7 +173,7 @@ void update_minigame_transition(MinigameTransitionObject *digit, ObjectPosition 
 extern u8 D_80020014[];             /* callback data word shared by the casino models */
 extern RECT casino_palette_rect_init;   /* initializer of the casino palette rectangle (112, 449, 48, 1) */
 extern SpritePartTexture casino_banner_glyph_buffer[];
-extern u8 casino_main_model_bounds[];             /* betting model mode-three parameters */
+extern CollisionBounds casino_main_model_bounds[]; /* bounds of the betting model's scene node */
 extern CollisionBounds casino_digit_bounds[];
 extern s32 casino_digit_source_ids[];            /* payout digit mesh ids */
 struct KeimaPathActor;

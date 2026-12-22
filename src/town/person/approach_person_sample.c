@@ -13,7 +13,7 @@ void approach_person_sample(TownObjectRecord *state, ObjectPosition *coords) {
     u16 ticks_left;
 
     if (state->unk_90 < 100) {
-        state->state_callback.as_pm = move_person_toward_sample;
+        state->state_callback = move_person_toward_sample;
     }
     load_position_history_entry(sampled_coords, 4);
     z_offset = get_map_cell_step_size(coords);
@@ -24,7 +24,7 @@ void approach_person_sample(TownObjectRecord *state, ObjectPosition *coords) {
         coords->velocity_x.w.i = coords->x.w.i = sampled_coords[0].w.i;
         coords->velocity_y.w.i = coords->y.w.i = sampled_coords[1].w.i;
         coords->velocity_z.w.i = coords->z.w.i = sampled_coords[2].w.i;
-        state->state_callback.as_pm = update_person_coordinates;
+        state->state_callback = update_person_coordinates;
         state->timer = 150;
         return;
     }

@@ -64,7 +64,7 @@ void *format_compared_stat_pairs(void *text, ActorRecord *stats) {
     char format_buf[12];
     s32 first_indicator;
     s32 second_indicator;
-    Vec3s *prefix = text;
+    Text3 *prefix = text;
 
     *prefix = compared_stats_text_prefix;
     first_indicator = compare_values_to_display_code(stats->base_attack, stats->current_attack);

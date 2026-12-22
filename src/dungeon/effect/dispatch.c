@@ -44,26 +44,6 @@ struct ObjectPosition;
 #include "dungeon/player/camera_pitch_index_data.h"
 #include "engine/node/registration.h"
 
-typedef struct S_800C55F4_1 {
-    u8 pad_00[0x20];
-    u32 *ordering_table; /* the current draw context's depth buckets */
-    u8 pad_24[0x4];
-    SVECTOR origin;
-    VECTOR scale;
-    u8 pad_40[0x10];
-    MATRIX local_matrix; /* RotMatrix and ScaleMatrix output; its translation takes the mesh position */
-    PackedQuadVertex vertices[3];
-    u8 pad_88[0x38];
-    s32 unk_C0;
-    s32 unk_C4;
-    s32 unk_C8;
-    s32 unk_CC;
-    MATRIX composed_matrix; /* CompMatrix of the caller's matrix and local_matrix; loaded with SetRotMatrix/SetTransMatrix */
-    s32 origin_screen;
-    u8 pad_F4[0x20];
-    s32 unk_114;
-} S_800C55F4_1;   /* scratch in transform_mesh_and_append_draw_packets */
-
 
    /* root in transform_mesh_and_append_draw_packets */
 
@@ -82,7 +62,7 @@ void transform_mesh_and_append_draw_packets(OrbitingTeleportEffectBody *body, Ob
     ObjectPosition *record = record_arg;
     MATRIX saved_matrix;
     s16 depth_bias = depth_offset;
-    S_800C55F4_1 *scratch;
+    MeshTransformScratch *scratch;
     s32 shade_base;
     void *perspective_out;
     void *flags_out;
@@ -114,7 +94,7 @@ void transform_mesh_and_append_draw_packets(OrbitingTeleportEffectBody *body, Ob
 
     PushMatrix();
 
-    scratch = (S_800C55F4_1 *)0x1F800000;
+    scratch = (MeshTransformScratch *)0x1F800000;
 
     scratch->scale.vx = sprite->scale_x;
 
@@ -1540,16 +1520,6 @@ void blend_entity_toward_target_state(DungeonOpeningCameraWork *camera) {
         g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count - 1;
     }
 }
-
-typedef void (*Callback)(s16, s16, s16, s16);
-
-typedef struct IndexedEffectCallbackEntry {
-    Callback callback;
-    s16 stored_arg0;
-    s16 stored_arg1;
-    s16 stored_arg2;
-    s16 stored_arg3;
-} IndexedEffectCallbackEntry;
 
 /* Runs the selected callback list (after submitting its CD entry) with each entry's stored arguments. */
 void run_indexed_callback_list(s16 list_index) {

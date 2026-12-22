@@ -13,8 +13,8 @@
 #include "slus.h"
 #include "town/scene/object.h"
 #include "town/data.h"
+#include "town/player/initialize_scene_for_mode.h"
 
-extern CollisionBounds view_reference_bounds;
 
 
 

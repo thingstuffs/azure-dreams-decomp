@@ -436,6 +436,7 @@ void dispatch_grineut_actions(ActorRecord *record, ObjectPosition *entity, Sprit
         record->tail.scratch.grineut.animation_timer = 1;
     } else if (object->flags & 0x6000) {
         s16 timer = record->tail.scratch.grineut.animation_timer - 1;
+        u8 *facing_frames;
 
         record->tail.scratch.grineut.animation_timer = timer;
         if (timer < 0) {
@@ -446,8 +447,9 @@ void dispatch_grineut_actions(ActorRecord *record, ObjectPosition *entity, Sprit
         } else {
             object->frameTable = grineut_frame_set_3;
         }
+        facing_frames = object->frameTable;
         select_sprite_entry(object,
-            ((u8 *)object->frameTable)[
+            facing_frames[
                 ((g_game_work.view.camera_rotation.parts.viewAngle + other_entity->facing + 0x100) >> 9) & 7],
             0);
     }

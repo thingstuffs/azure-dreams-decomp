@@ -423,8 +423,7 @@ void update_volcano_turn_action(ActorRecord *actor_in, ObjectPosition *context_i
 update_table:
     sprite_in->frameTable = anim_table;
     select_sprite_entry(sprite_in,
-        *(u8 *)((u32)(((g_game_work.view.camera_rotation.parts.viewAngle + status->facing + 0x100) >> 9) & 7) +
-                (u32)anim_table),
+        anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + status->facing + 0x100) >> 9) & 7],
         0);
 }
 #include "dungeon/monster/volcano.h"

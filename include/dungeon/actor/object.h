@@ -5,7 +5,8 @@ struct SpriteFrameState;
 
 /* Function contracts owned by src/dungeon/actor/object/ (decision 74; maintained by tools/headers). */
 #include "common.h"
-s32 count_occupied_entity_slots(void *entity);
+struct ActorRecord;
+s32 count_occupied_entity_slots(struct ActorRecord *entity);
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 struct ActorRecord;

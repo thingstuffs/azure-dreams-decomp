@@ -36,7 +36,7 @@ typedef struct ViewSlot {
  * (dungeon/func_800C6654, func_800C1E70, func_800B2614: flat gameWork fields miss by 19-63 words), and
  * slus/w_8004D5D0's TU declares it on its own at 0x80083178 (it keeps that local extern, D_80083178).
  * "View": 0x094..0x0B3 are four x,y,z,pad short vectors (8 bytes each; slus/w_80044724 copies them as 8-byte
- * aggregates into D_80083CE8, game.h struct S_80083178State) from which slus/w_8004D4AC builds the GTE view
+ * aggregates into D_80083CE8, SavedViewVectors in shared/saved_view_vectors.h) from which slus/w_8004D4AC builds the GTE view
  * transform (RotMatrix of 0x09C and 0x0AC, RotTrans of 0x094 and of -0x0A4..0x0A8, CompMatrix, SetRotMatrix /
  * SetTransMatrix); w_8004D294 sets position (0x0A4) and rotation (0x0AC, 12-bit angles) targets through the
  * slots; w_8004D5D0 loads 0x0A4..0x0A8 from D_80083780's integer x/y/z.

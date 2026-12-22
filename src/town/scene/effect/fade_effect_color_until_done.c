@@ -5,7 +5,7 @@
 
 /* Waits for linked flag 8, then decreases field +8 until the object is marked for removal. */
 void fade_effect_color_until_done(RisingScoreFade *effect) {
-    TownScoreCounterView *controller;
+    TownScoreCounterBody *controller;
     s32 state;
     s32 value;
 

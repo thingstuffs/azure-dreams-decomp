@@ -28,7 +28,7 @@
 #include "dungeon/system.h"
 
 void (*const dungeon_18f4800_entry)(struct Actor33 *, ObjectPosition *, SpriteFrameState *) = update_actor_effect_particles_and_cleanup;
-const PackedOffsets dungeon_18f4800_offsets = { {
+const UnalignedDirectionSteps dungeon_18f4800_offsets = { {
     {16, 0}, {16, 16}, {0, 16}, {-16, 16},
     {-16, 0}, {-16, 0xFFF0}, {0, 0xFFF0}, {16, 0xFFF0}
 } };
@@ -209,7 +209,7 @@ void fade_and_rotate_timed_effect(TimedEffectBody *body, ObjectPosition *unused,
 void update_actor_effect_particles_and_cleanup(Actor33 *actor, ObjectPosition *motion, SpriteFrameState *render)
 {
     SVECTOR position_delta;
-    PackedOffsets offsets;
+    UnalignedDirectionSteps offsets;
     ActorRecord *entity;
     ObjectNodeHeader *owner;
     ObjectPosition *owner_motion;
@@ -303,14 +303,13 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, ObjectPosition *m
         }
         actor->countdown = distance * 4 - 3;
         {
-            typedef __typeof__(offsets.pairs[0]) ActorStep;
-            ActorStep *offset_base = offsets.pairs;
+            OctantStep *offset_base = offsets.entries;
             {
-                ActorStep *offset = &offset_base[actor->direction];
+                OctantStep *offset = &offset_base[actor->direction];
                 motion->velocity_x.v = offset->x << 16;
             }
             {
-                ActorStep *offset = &offset_base[actor->direction];
+                OctantStep *offset = &offset_base[actor->direction];
                 motion->velocity_y.v = offset->y << 16;
             }
         }

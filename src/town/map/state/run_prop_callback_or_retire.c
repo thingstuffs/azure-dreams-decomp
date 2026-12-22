@@ -29,7 +29,7 @@ void run_prop_callback_or_retire(TownObjectRecord *object, ObjectPosition *posit
         return;
     }
     register_node_if_unregistered(object, (draw_linked_shaded_quad_rings));
-    callback = object->state_callback.as_pm;
+    callback = object->state_callback;
     if (callback != 0) {
         callback(object, position, sprite);
     }

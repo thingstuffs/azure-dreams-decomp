@@ -19,7 +19,7 @@
 
 
 /* Spawn sixteen effects offset in the current object's facing direction with increasing sizes. */
-void create_forward_layered_sprite_pulse(s32 unused_phase, void *unused_target_state)
+void create_forward_layered_sprite_pulse(s32 unused_phase, ActorRecord *unused_target_state)
 {
     Table32 direction_offsets;
     s32 size_step;

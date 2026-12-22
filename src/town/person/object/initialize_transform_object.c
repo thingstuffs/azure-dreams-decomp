@@ -12,5 +12,5 @@
 void initialize_transform_object(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
     NODE_HEADER(object)->update_callback = finalize_transform_object_or_callback;
     object->slot = object->variant;
-    object->state_callback.as_s32 = transform_object_state_callbacks[((u8)(object->state_index))];
+    object->state_callback = transform_object_state_callbacks[((u8)(object->state_index))];
 }

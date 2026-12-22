@@ -25,7 +25,6 @@ struct ObjectPosition;
 #include "records/Rec_D_80082E80.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/def_table.h"
-#include "records/Rec_D_80083460.h"
 #include "sdk/libc.h"
 #include "sdk/libgpu.h"
 #include "dungeon/actor/animation.h"

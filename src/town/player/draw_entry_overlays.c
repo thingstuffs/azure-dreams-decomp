@@ -104,6 +104,7 @@ s32 draw_entry_overlays(void) {
                 textured = CUR_PAGE->packetCursor;
                 CUR_PAGE->packetCursor = textured + 1;
                 color = 0x808080;
+                /* BYTES: The colour and code bytes are stored as one word; four byte stores or setRGB0 change the unit (bytes-20261221-tf3). */
                 *(u32 *)&textured->r0 = color;
                 SetPolyFT4(textured);
                 texture_depth = 2;

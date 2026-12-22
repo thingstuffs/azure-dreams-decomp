@@ -18,7 +18,7 @@ typedef struct S_807B09A0_0 {
  * advance_linked_particle_effect_state as its update callback, which registers draw_linked_particle_effect_primitives
  * as the same node's draw callback. */
 typedef struct LinkedParticleEffectBody {
-    void *owner;            /* 0x00: the body the controller was created for; its word at +0x14 selects the colour channels */
+    ActorRecord *owner;     /* 0x00: the actor the controller was created for; its flags14 bits 1/4/2 select the red/green/blue channels */
     u8 pad_04[4];
     s16 state;              /* 0x08 */
     u16 owner_halfword;     /* 0x0A: copied from the owner's halfword at +0x2A */
@@ -63,7 +63,7 @@ typedef struct ActionLogEntry {
 void *advance_monster_timed_sequence(void);
 s16 *read_monster_script_entry(void);
 void disable_item_window(struct ObjectNodeHeader *node);
-void close_item_window(void *object);
+void close_item_window(struct ObjectNodeHeader *object);
 void select_item_window_final_action(struct ObjectNodeHeader *node);
 void reset_timed_sequence_data(void);
 void tick_monster_spawn_timer(void);
@@ -79,7 +79,7 @@ void create_terrain_particle_emitter(s16 tile_x, s16 tile_y, s16 initial_value);
 
 #include "dungeon/item/position.h"
 
-void adjust_source_value_and_finalize(void *context, const void *source);
+void adjust_source_value_and_finalize(ActorRecord *actor, const void *source);
 
 /* Callback entry points. */
 s32 begin_return_magic_for_player_and_familiars(void);

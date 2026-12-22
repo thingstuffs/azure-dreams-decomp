@@ -33,4 +33,7 @@ s32 draw_linked_object_chain(BallisticTileFragmentBody *payload, struct ObjectPo
 
 extern u8 terrain_effect_height_steps[][8];
 
+/* Texture command of the brightening terrain quads; the grid updater animates its U and V each frame. */
+extern SpritePartTexture bright_effect_palette_work;
+
 #endif

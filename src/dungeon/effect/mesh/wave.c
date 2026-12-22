@@ -29,7 +29,7 @@
 void (*const dungeon_1918800_entry)(struct ProjectileSelf *self, struct ObjectPosition *position, struct SpriteFrameState *render_data) = update_wave_projectile_effect;
 const PackedGpuRect wave_texture_rect = {832, 340, {.half = {96, 84}}};
 const PackedGpuRect wave_source_rect = {832, 256, {.half = {96, 84}}};
-const Copy24 wave_direction_steps = {{{32,0},{32,32},{0,32},{-32,32},{-32,0},{-32,65504},{0,65504},{32,65504}}};
+const UnalignedDirectionSteps wave_direction_steps = {{{32,0},{32,32},{0,32},{-32,32},{-32,0},{-32,65504},{0,65504},{32,65504}}};
 
 #include "shared/game_work.h"
 
@@ -900,10 +900,10 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
     ObjectPosition *target_pos;
     ObjectPosition *origin;
     OutPair out_pair;
-    Copy24 velocities;
+    UnalignedDirectionSteps velocities;
     s32 state;
 
-    Copy24 *velocity_table;
+    UnalignedDirectionSteps *velocity_table;
     ObjectNodeHeader *impact;
     parent = self->effect.caster;
     velocities = wave_direction_steps;

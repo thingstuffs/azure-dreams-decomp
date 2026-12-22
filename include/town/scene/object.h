@@ -183,4 +183,6 @@ extern u8 object_count_trace_second_format[0x10];
 extern u8 object_select_count_expression_second_label[0x10];
 extern u8 object_set_count_expression_second_label[0x10];
 
+void create_colored_object_at_position(s32 color, s32 x, s32 y, s32 z);
+
 #endif

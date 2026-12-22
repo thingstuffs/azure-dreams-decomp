@@ -3,10 +3,11 @@
 
 #include "common.h"
 
-/* Town map motion defaults at 0x800D20CC; callers pass its address only. */
-extern u8 town_map_motion_defaults[];
+#include "town/scene/collision.h"
 
-struct CollisionBounds;
+/* Collision bounds the town map's wandering and paired objects hand to their scene list node. */
+extern CollisionBounds town_map_motion_defaults[];
+
 extern struct CollisionBounds town_default_node_bounds;
 
 #endif

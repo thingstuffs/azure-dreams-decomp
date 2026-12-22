@@ -81,7 +81,7 @@ DungeonItemEntry *move_eligible_item(SpriteFrameState *origin, ActorRecord *acto
                 return 0;
             }
 
-            item_ptr = (DungeonItemEntry *)(count + (u8 *)GAME_STATE->items);
+            item_ptr = (DungeonItemEntry *)(count + (u8 *)GAME_STATE->items); /* BYTES: the integer sum keeps the addu operand order; table index spellings change the unit (bytes-20261221-m46) */
             item_data = *(s32 *)item_ptr;
             shared_base = picket_slot_d_item_result;
             *(s32 *)shared_base = item_data;

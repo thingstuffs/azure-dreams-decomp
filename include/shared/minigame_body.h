@@ -9,7 +9,7 @@ typedef struct MinigameProgressPair16 {
 
 /* The shop display stores three panel nodes before its timing and score fields. */
 struct RisingScorePanelNode;
-typedef struct TownScoreCounterView {
+typedef struct TownScoreCounterBody {
     struct RisingScorePanelNode *panels[3];
     short state;
     short timer;
@@ -19,6 +19,6 @@ typedef struct TownScoreCounterView {
     unsigned short counter;
     short area;
     unsigned short flags;
-} TownScoreCounterView;
+} TownScoreCounterBody;
 
 #endif

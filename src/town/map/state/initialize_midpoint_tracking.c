@@ -10,8 +10,8 @@ void initialize_midpoint_tracking(TownCameraState *state) {
     state->target = &town_position_reference_state;
     state->previous_target = &town_position_reference_state;
     state->other = &town_position_reference_state;
-    state->x = town_position_reference_state.x;
-    state->y = state->other->y;
-    state->z = state->other->z;
-    set_view_triplet_source((IntVector3 *)&state->x);
+    state->position.x = town_position_reference_state.x;
+    state->position.y = state->other->y;
+    state->position.z = state->other->z;
+    set_view_triplet_source(&state->position);
 }

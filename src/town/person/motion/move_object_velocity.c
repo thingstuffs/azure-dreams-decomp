@@ -19,6 +19,6 @@ void move_object_velocity(TownObjectRecord *owner, ObjectPosition *position, Spr
     position->z.v += velocity_z;
     add_vertical_gravity(position);
     if (position->velocity_z.v >= 0) {
-        owner->state_callback.as_pm = &step_falling_object;
+        owner->state_callback = &step_falling_object;
     }
 }

@@ -44,7 +44,8 @@ typedef struct OwnerLinkedPulseBody {
     u8 pulse_tick;
 } OwnerLinkedPulseBody;
 
-void *create_owner_linked_pulsing_effect(ObjectPosition *spawn_pos, ActorRecord *source_state, void *owner);
+struct Rec_D_800287A4;
+void *create_owner_linked_pulsing_effect(ObjectPosition *spawn_pos, ActorRecord *source_state, struct Rec_D_800287A4 *owner);
 
 
 

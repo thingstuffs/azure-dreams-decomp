@@ -4,7 +4,6 @@
 #include "modules/dungeon_native_abi.h"
 #include "shared/animation_views.h"
 #include "shared/entity.h"
-#include "records/Rec_func_800249DC_arg0.h"
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/effect/travel/linked_warp_projectile.h"
 #include "dungeon/effect/screen/transform_shade_and_queue_model_quads.h"
@@ -50,9 +49,9 @@ void set_effect_gte_matrix(AnimFrame *base_matrix, ObjectPosition *position, Spr
 void fade_warp_color_by_half(AnimFrame *owner, ObjectPosition *unused, SpriteFrameState *sprite);
 s32 draw_warp_pieces(AnimFrame *frame, ObjectPosition *position, SpriteFrameState *sprite);
 void *create_fading_copy_effect(AnimFrame *source_frame, ObjectPosition *source_position, SpriteFrameState *source_state);
-struct Rec_func_80025D28_arg0;
+struct WavingSegmentEffectBody;
 struct SpriteFrameState;
-void animate_waving_point_pair_and_fade(struct Rec_func_80025D28_arg0 *state, ObjectPosition *points, struct SpriteFrameState *appearance);
+void animate_waving_point_pair_and_fade(struct WavingSegmentEffectBody *state, ObjectPosition *points, struct SpriteFrameState *appearance);
 void *create_positioned_linked_mesh_effect(s16 x, s16 y, s16 z, s16 effect_param);
 #include "dungeon/effect/travel.h"
 void *spawn_warp_trail_sprites(s16 x, s16 y, s16 z, s16 angle, s16 spawn_actor);

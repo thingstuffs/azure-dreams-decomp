@@ -15,11 +15,7 @@
 #include "sdk/libc.h"
 #include "dungeon/system.h"
 #include "dungeon/effect/travel.h"
-
-typedef struct MotionWork {
-    ObjectPosition destination;
-    GteOffset offset;
-} MotionWork;
+#include "dungeon/effect/travel/cycle_seven_color_fade.h"
 
 extern s32 create_random_spin_effect(FacingTravelSpell *, ObjectPosition *);
 
@@ -33,7 +29,7 @@ void update_facing_travel_effect(FacingTravelSpell *state, ObjectPosition *motio
     ObjectPosition *target_pos;
     void *position_or_step;
     s16 *table_x_entry;
-    MotionWork work;
+    ReachableTileWork work;
     s32 index;
     s32 state_index;
     u16 timer_value;

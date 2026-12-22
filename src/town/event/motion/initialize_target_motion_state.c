@@ -10,6 +10,6 @@ void initialize_target_motion_state(TownObjectRecord *state, struct MovingCollid
     values->velocity_x.v = 0;
     values->velocity_y.v = 0;
     values->velocity_z.v = 0;
-    state->state_callback.as_pm = &update_motion_toward_shared_target;
+    state->state_callback = &update_motion_toward_shared_target;
     state->timer = 7;
 }

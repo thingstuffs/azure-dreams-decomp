@@ -12,8 +12,8 @@ canonical signature per function and from code a reader can follow:
      with at most two non-pad members (casts spelled as structs: `{ u8 pad_00[0x2A]; u16 unk_2A; }`);
   5. duplicate #include lines, stale tool comments, placeholder identifiers (argN, var_, temp_);
   6. signature quality: parameters of .c function definitions declared `void *`, a byte pointer, a
-     generated view (S_<addr>, Row_, Rec_, B<n>_, R<n>_, *_pre, Func<addr>, any 8-hex name: caller_types.py's
-     pattern) or a struct typedef of the same .c file (prototype-style parameter lists only);
+     generated view (S_<addr>, Row_, Rec_, B<n>_, R<n>_, *_pre, Func<addr>, any name holding an
+     8-hex address run with at least one decimal digit: caller_types.py's pattern, minus its all-letter runs) or a struct typedef of the same .c file (prototype-style parameter lists only);
   7. m2c artifacts: M2C_ tokens (src and include), m2c_compat.h includers by what they use (nothing, NULL
      only, other), m2c-numbered labels and gotos, `/* extern */` comments, unkNN and field_XX tokens.
 
@@ -77,9 +77,12 @@ UNK_NUMBERED = re.compile(r'\bunk[0-9A-F]{2,}\b')
 FIELD_NUMBERED = re.compile(r'\bfield_?[0-9A-F]{2,}\b')
 COMPAT_HEADER = 'include/m2c_compat.h'
 M2C_CLASSES = ('nothing', 'NULL only', 'other')
-# Weak parameter kinds (signature quality); GENERATED_VIEW is tools/typing/caller_types.py's GENERATED.
+# Weak parameter kinds (signature quality); GENERATED_VIEW is tools/typing/caller_types.py's GENERATED except that
+# its last branch (an address glued into a name: S_80083178State, Entry80084960, ovl_1831370_8181140C_MenuState)
+# needs a decimal digit in the 8-hex run: every address has one, and an all-letter run is an English word
+# (PlacedEffectSpellBody: "acedEffe", FadeEffect, ExpandingFadeEffectBody, ScatteredSeedEffectBody).
 GENERATED_VIEW = re.compile(r'(?:^|_)S_(?:func_)?[0-9A-Fa-f]{6,8}(?:_|$)|^Row_|^Rec_|^R\d+_|^B\d+_|_pre$|'
-                            r'^Func[0-9A-Fa-f]{8}|[0-9A-Fa-f]{8}')
+                            r'^Func[0-9A-Fa-f]{8}|(?=[0-9A-Fa-f]{0,7}[0-9])[0-9A-Fa-f]{8}')
 BYTE_TYPES = frozenset({'u8', 's8', 'char', 'unsigned char', 'signed char'})
 WEAK_KINDS = ('void', 'generated', 'file_local', 'byte')
 PARAM_POINTER = re.compile(r'^((?:(?:const|volatile|struct|union|register)\s+)*)([A-Za-z_]\w*(?:\s+[A-Za-z_]\w*)*?)'

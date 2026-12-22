@@ -9,7 +9,7 @@
 #include "slus.h"
 
 /* Creates and configures a node at a fixed offset from the given position. */
-void create_fixed_offset_effect_sprite(void *unused, ObjectPosition *origin, SpriteFrameState *unused_sprite) {
+void create_fixed_offset_effect_sprite(ActorRecord *unused, ObjectPosition *origin, SpriteFrameState *unused_sprite) {
     ObjectNodeHeader *node;
     SpriteFrameState *node_sub;
     ObjectPosition *position;

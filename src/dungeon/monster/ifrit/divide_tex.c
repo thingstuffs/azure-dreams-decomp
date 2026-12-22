@@ -1,4 +1,5 @@
 /* Ifrit texture division and linked textured-strip rendering. */
+#include "shared/ot_link.h"
 #include "shared/gpu_packets.h"
 #include "common.h"
 #include "shared/game_work.h"
@@ -299,9 +300,7 @@ s32 render_linked_textured_strips(IfritStripEffectBody *item_data)
                 prim->tag = (prim->tag & tag_mask) |
                     (*(u32 *)((u8 *)&context->orderTag[16] + ot_offset) & addr_mask);
                 context2 = render_state->draw_buffer;
-                *(u32 *)((u8 *)&context2->orderTag[16] + ot_offset) =
-                    (*(u32 *)((u8 *)&context2->orderTag[16] + ot_offset) & tag_mask) |
-                    ((u32)prim & addr_mask);
+                OT_SETADDR((u8 *)&context2->orderTag[16] + ot_offset, prim, tag_mask, addr_mask);
 
                 i++;
             } while (i < 0x17);

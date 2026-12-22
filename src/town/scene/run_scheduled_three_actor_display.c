@@ -32,7 +32,7 @@
 extern u16 D_801328F8;
 
 /* Per-frame town-state step: run the arrival/idle/departure machine and drive its actors. */
-void run_scheduled_three_actor_display(TownScoreCounterView *town_state)
+void run_scheduled_three_actor_display(TownScoreCounterBody *town_state)
 {
     RisingScorePanelNode *actor;
     s32 i;

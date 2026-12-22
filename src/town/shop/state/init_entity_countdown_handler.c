@@ -14,7 +14,7 @@ void init_entity_countdown_handler(TownObjectRecord *record_data, MovingCollider
     values->velocity_x.v = 0;
     values->velocity_y.v = 0;
     values->velocity_z.v = 0;
-    record_data->state_callback.as_pm = &update_entity_until_countdown_ends;
+    record_data->state_callback = &update_entity_until_countdown_ends;
     record_data->timer = 7;
     NODE_HEADER(record_data)->update_callback = &invoke_entity_callback_and_follow_up;
 }

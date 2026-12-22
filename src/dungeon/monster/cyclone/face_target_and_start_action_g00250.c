@@ -99,7 +99,7 @@ s32 search_ahead_and_start_action(ActorRecord *action_state, ObjectPosition *act
 
         floor_y = dir_step_y;
         floor_x = (((try_x + *x_step) << 6) + 0x20) & 0xFFE0;
-        y_step = (s16 *)(step_offset + (u8 *)floor_y);
+        y_step = (s16 *)(step_offset + (u8 *)floor_y); /* BYTES: the integer sum keeps the addu operand order; table index spellings change the unit (bytes-20261221-m38) */
         floor_y = (((try_y + *y_step) << 6) + 0x20) & 0xFFE0;
         floor_height = sample_terrain_surface_height(floor_x,
                               floor_y,

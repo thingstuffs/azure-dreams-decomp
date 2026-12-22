@@ -76,20 +76,6 @@ typedef struct LitMeshSprite {
     unsigned short scale[3];
 } LitMeshSprite;
 
-/* Exact partial view used by the actor callback/facing handlers. The table
- * pointer remains unsigned char *, independently of SpriteFrameState's void *.
- * Size 0x30 and alignment 4 describe this view, not an allocation extent. */
-typedef struct SpriteAnimationTableView {
-    unsigned char pad_00[0x4];
-    signed char frame_index; /* current source/frame entry index retained when selecting a facing-dependent source */
-    unsigned char pad_05[0xF];
-    unsigned short flags; /* sprite animation/render flags */
-    unsigned char pad_16[0xE];
-    unsigned char tile_x; /* map column, in tiles */
-    unsigned char tile_y; /* map row, in tiles */
-    unsigned char pad_26[0x6];
-    unsigned char *frame_table; /* direction-indexed animation table */
-} SpriteAnimationTableView;
 
 
 /* Exact access views shared across registered binary consumers. */

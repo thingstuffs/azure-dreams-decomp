@@ -59,7 +59,7 @@ typedef struct TownObjectRecord {
     /* 0x4D */ u8 item_kind; /* The kind half of the same pair: the item category of window and shop items; event objects test it, and the emote and falling objects store it. */
     /* 0x4E */ u8 unk_4E;
     /* 0x4F */ u8 unk_4F;
-    /* 0x50 */ union { void * as_pm; void * as_pv; s32 as_s32; } state_callback;   /* opaque handler address and alternate pointer/word views; callable views retain their contracts */
+    /* 0x50 */ void *state_callback; /* handler address: routines of several signatures are installed here, and callers keep their own contracts */
     /* 0x54 */ void * handler; /* A routine: the per-tick countdown routine of person objects, the landing routine of positioned sprite objects, the unlink routine of carried objects (callable views retain their own contracts). */
     /* 0x58 */ void *state_handlers; /* Person states and event scripts use different callback signatures. */
     /* 0x5C */ TownIndexedHandler *indexed_handlers; /* dispatch_record_handler indexes this table for IDs starting at 0x16. */
@@ -73,7 +73,8 @@ typedef struct TownObjectRecord {
     /* 0x70 */ u8 bounds_index;
     /* 0x71 */ u8 flip_inverted;
     /* 0x72 */ s16 heading; /* current facing angle; anyone_now_ang_get reports it to scripts */
-    /* 0x74 */ union { void * as_pv; u16 as_u16; } direction_index;
+    /* 0x74 */ u16 direction_index;
+    /* 0x76 */ u8 pad_76[0x2];
     /* 0x78 */ s32 * direction_animations;
     /* 0x7C */ union { s32 ** as_pps32; void * as_pv; } animation_tables;
     /* 0x80 */ PersonDescriptor *descriptor; /* descriptor table of the object script (TownObjectRecord spelling) */

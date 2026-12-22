@@ -67,7 +67,7 @@ void create_paired_offset_effects(TownObjectRecord *owner, PairedEffectState *sp
     object_body = NODE_BODY(first_object);
     object_body->unk_90 = 0;
     spawn_person_radial_effects(&position);
-    owner->state_callback.as_pm = update_three_axis_scale_effect;
+    owner->state_callback = update_three_axis_scale_effect;
     owner->timer = 0xA;
     color->color.c.b = 0x80;
     color->color.c.g = 0x80;

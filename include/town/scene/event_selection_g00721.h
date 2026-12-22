@@ -23,8 +23,6 @@ typedef void (*UseValue)(s16, s32);
 
 typedef void (*CallPair)(s32, s32);
 
-typedef s16 *(*GetHalfword)(s32, s32);
-
 #include "town/scene.h"
 #include "town/scene/event.h"
 #include "town/data.h"

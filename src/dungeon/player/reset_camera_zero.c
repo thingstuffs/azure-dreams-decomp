@@ -31,7 +31,7 @@ void play_reset_pose_until_player_input(ActorRecord *actor, ObjectPosition *moti
         }
         break;
     case 1:
-        if (*(u16 *)(&camera->buttons) != 0) {
+        if ((u16)camera->buttons != 0) {
             animation->frameTable = player_camera_reset_exit_direction_frames;
             set_sprite_animation_frame(animation,
                 player_camera_reset_exit_direction_frames[((camera->view.camera_rotation.parts.viewAngle +

@@ -7,7 +7,7 @@ s16 get_clamped_adjusted_value(ActorRecord *actor) {
 
     adjusted_value = (u8)actor->attack_bonus;
     if (actor->weapon != 0) {
-        modifier_byte = *((u8 *)actor->weapon + 2);
+        modifier_byte = actor->weapon->amount;
         adjusted_value += (s8)modifier_byte;
     }
     if (adjusted_value < 0) {

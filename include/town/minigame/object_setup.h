@@ -2,6 +2,7 @@
 #define TOWN_MINIGAME_OBJECT_SETUP_H
 #include "shared/sprite_part_command.h"
 #include "shared/town_object.h"
+#include "town/scene/collision.h"
 #include "shared/sprite_part_command.h"
 
 struct SpriteFrameState;
@@ -15,13 +16,13 @@ extern u8 D_800223D8[8];
 extern u8 D_800223E0[8];
 extern void *minigame_reward_total_text;
 extern void *minigame_display_banner_message_address;
-extern u8 slot_machine_lit_mesh_bounds[];
+extern CollisionBounds slot_machine_lit_mesh_bounds[];
 extern SpritePartTexture slot_machine_banner_glyph_buffer[];
-extern u8 cursor_animation_object_bounds[];
+extern CollisionBounds cursor_animation_object_bounds[];
 extern s32 cursor_animation_interaction_script_pointer[3];
-extern u8 proximity_triggered_object_bounds[];
+extern CollisionBounds proximity_triggered_object_bounds[];
 extern s32 proximity_triggered_interaction_script_pointer;
-extern u8 nearby_activation_actor_bounds[];
+extern CollisionBounds nearby_activation_actor_bounds[];
 extern s32 nearby_activation_interaction_script_pointer[];
 extern s32 snowball_target_sprite_sources[3];
 extern u8 nearby_activation_actor_sprite_sources[];

@@ -1,7 +1,6 @@
 #include "common.h"
 #include "town/scene/collision.h"
 #include "shared/entity_objects.h"
-#include "records/Rec_D_800CFCB4.h"
 #include "shared/entity.h"
 #include "town/event/motion.h"
 #include "town/scene/motion.h"
@@ -19,6 +18,6 @@ void initialize_target_motion(TownObjectRecord *owner, struct MovingCollider *ta
     parameters->velocity_z.v = 0;
     parameters->z.v = combinedValue;
     resolve_collider_overlaps(target, parameters);
-    owner->state_callback.as_pm = update_motion_toward_town_target;
+    owner->state_callback = update_motion_toward_town_target;
     owner->timer = 4;
 }

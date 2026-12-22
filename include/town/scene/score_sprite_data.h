@@ -24,7 +24,7 @@ extern ScoreTimingStep town_display_timing_table[][10];
 /* The panel stores its address in the rising sprite's initial body. The sprite
  * copies that address to both children, which set the panel flag while shrinking. */
 typedef struct RisingScorePanel {
-    TownScoreCounterView *score;
+    TownScoreCounterBody *score;
     u8 work[0x48];
     u8 *resource;
     s16 mode;
@@ -50,7 +50,7 @@ typedef struct RisingScoreTextDisplay {
     u8 pad_02[2];
     const char *text;
     s16 *value;
-    TownScoreCounterView *controller;
+    TownScoreCounterBody *controller;
     u32 color;
     s16 x;
     s16 y;
@@ -61,7 +61,7 @@ typedef struct RisingScoreTextDisplay {
 typedef struct RisingScoreFade {
     s16 state;
     u8 pad_02[2];
-    TownScoreCounterView *controller;
+    TownScoreCounterBody *controller;
     s32 color;
     s16 x;
     s16 y;
@@ -78,7 +78,7 @@ void create_object_position_configures_color(u32 color, s32 x, s32 y, s32 z);
 void create_object_initializes_position_sprite(const RisingEffectObject *init_data, s32 y_position, s32 unused);
 void create_rising_score_sprite(const RisingEffectObject *init_data, s32 y_position);
 
-void run_scheduled_three_actor_display(TownScoreCounterView *controller);
+void run_scheduled_three_actor_display(TownScoreCounterBody *controller);
 void set_record_flags_when_linked(RisingScoreTextDisplay *record);
 void update_number_display_record(RisingScoreTextDisplay *record);
 

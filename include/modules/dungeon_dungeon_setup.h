@@ -21,7 +21,6 @@ struct ObjectPosition;
 #include "dungeon/player/held_item_kind_data.h"
 #include "shared/dungeon_floor.h"
 #include "m2c_compat.h"
-#include "records/Rec_D_80083460.h"
 #include "shared/runtime_dispatch.h"
 #include "shared/sys_flags.h"
 #include "shared/tile_object.h"
@@ -39,11 +38,6 @@ typedef struct {
     s8 green;
     s8 blue;
 } dungeon_setup_80283000_ColorState;
-typedef struct dungeon_setup_8028325C_S_8001625C_2 {
-    u8 pad_00[0x4];
-    s32 unk_04;
-    s32 unk_08;
-} dungeon_setup_8028325C_S_8001625C_2;
 typedef struct dungeon_setup_802835B8_S_800165B8_3 {
     u8 pad_00[0x8];
     s32 unk_08;
@@ -66,17 +60,12 @@ typedef struct {
 } __attribute__((packed)) dungeon_setup_802835B8_Copy13;
 typedef struct
 {
-    u8 value[4];
-}
-dungeon_setup_80284068_UnalignedWord;
-typedef struct
-{
     u8 pad0000[0x244];
-    dungeon_setup_80284068_UnalignedWord src;
+    DungeonItemEntry src;
     u8 pad0248[0x50];
     void *arg;
     u8 pad029C[0x1F48];
-    dungeon_setup_80284068_UnalignedWord dest;
+    DungeonItemEntry dest;
 }
 dungeon_setup_80284068_Cursor;
 /* UNION: init_koh_properties_and_entry_tables steps the cursor back four bytes at a time and copies entries

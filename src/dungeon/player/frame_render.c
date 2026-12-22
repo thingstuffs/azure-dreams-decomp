@@ -14,7 +14,6 @@
 #include "shared/game_work.h"
 #include "shared/gpu_packets.h"
 #include "shared/sys_flags.h"
-#include "records/Rec_D_80083160.h"
 #include "shared/dungeon_floor.h"
 #include "shared/object_node.h"
 #include "shared/record_ptrs.h"

@@ -8,11 +8,8 @@ struct TownObjectSet;
 #include "shared/town_pointees.h"
 #include "shared/town_root.h"
 
+#include "town/scene/dispatch_town_callback_fallback_g00763.h" /* CallbackEntry: the eight-byte event_data entries */
 typedef void (*SceneCallType2)(void);
-typedef struct {
-    SceneCallType2 callback;
-    s32 unused;
-} CallbackEntry;
 /* The scene context pointer slot: each step of the scene start chain stores the address of its data in the
  * first word. */
 typedef struct {

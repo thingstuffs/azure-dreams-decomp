@@ -103,20 +103,20 @@ s32 classify_listed_entry_type(DungeonItemEntry *entry) {
 }
 
 /* Check whether the entry passes its kind-specific value filter. */
-s32 filter_entry_by_kind(s32 unused, u8 *entry) {
-    s32 k = entry[1];
+s32 filter_entry_by_kind(s32 unused, DungeonItemEntry *entry) {
+    s32 k = entry->kind;
 
     if (k == 13) {
-        if (entry[0] == 4) {
+        if (entry->subtype == 4) {
             return 1;
         }
-        if (entry[0] == 3) {
+        if (entry->subtype == 3) {
             return 1;
         }
         return 0;
     }
     if (k == 1) {
-        return entry[0] != 8;
+        return entry->subtype != 8;
     }
     return 1;
 }

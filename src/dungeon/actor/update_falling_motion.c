@@ -41,7 +41,7 @@ void update_falling_motion(TownObjectRecord *owner, MovingCollider *actor, Objec
         ((Callback *)owner->state_handlers)[1](owner, actor, motion, sprite);
     }
     if ((NODE_HEADER(owner)->flags & 0x8000) == 0 &&
-        owner->state_callback.as_pv == actor_surface_callback_address) {
+        owner->state_callback == actor_surface_callback_address) {
         s32 tile_type;
 
         tile_type = check_masked_value_in_current_range((u16)read_map_cell_at_world_position(

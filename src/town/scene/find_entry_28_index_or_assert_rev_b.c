@@ -24,7 +24,7 @@ s32 find_event_entry_or_assert(s32 *entries, s32 target_key)
     s32 key_or_offset;
 
     entry_index = 0;
-    if (((TownEventEntryValueView *)entries)->value != 0) {
+    if (entries[2] != 0) {
         entry = entries;
         while (1) {
             key_or_offset = *entry;
@@ -32,11 +32,11 @@ s32 find_event_entry_or_assert(s32 *entries, s32 target_key)
                 break;
             entry += 7;
             entry_index++;
-            if (((TownEventEntryValueView *)entry)->value == 0)
+            if (entry[2] == 0)
                 break;
         }
         key_or_offset = entry_index * 8;
-        if (((TownEventEntryValueView *)((key_or_offset - entry_index) * 4 + (u8 *)entries))->value != 0) {
+        if (((s32 *)((key_or_offset - entry_index) * 4 + (u8 *)entries))[2] != 0) {
             return entry_index;
         }
     }

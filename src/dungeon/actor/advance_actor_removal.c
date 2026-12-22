@@ -158,10 +158,7 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
             clear_byte_and_advance(expand_text_control_codes(state4_event, state4_result));
             display_text_with_fullwidth_adjustment(event_source);
         } else {
-            u16 *state4_global;
-
-            state4_global = (u16 *)&pending_marked_actor_count;
-            (*state4_global)--;
+            pending_marked_actor_count--;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
         }
         mark_owned_linked_actor_actions(actor);

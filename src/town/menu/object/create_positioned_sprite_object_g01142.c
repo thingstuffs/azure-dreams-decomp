@@ -48,12 +48,12 @@ ObjectNodeHeader *create_emote_sprite_object(ObjectPosition *position, EmoteObje
 /* Copy the indexed table value to the output and advance the object state. */
 void load_emote_launch_velocity(TownObjectRecord *object, ObjectPosition *output, SpriteFrameState *unused) {
     output->velocity_z.v = emote_launch_z_velocities[object->unk_90];
-    object->state_callback.as_pm = &D_800A7360;
+    object->state_callback = &D_800A7360;
 }
 
 /* Invoke the object's callback. */
 void invoke_emote_object_callback(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite) {
-    EmoteObjectCallback callback = object->state_callback.as_pm;
+    EmoteObjectCallback callback = object->state_callback;
 
     callback(object, motion, sprite);
 }
@@ -65,7 +65,7 @@ void advance_emote_motion(TownObjectRecord *object, ObjectPosition *motion, stru
     motion->z.v = (s32) (motion->z.v + (motion->velocity_z.v));
     add_vertical_gravity(motion);
     if (motion->velocity_z.v >= 0) {
-        object->state_callback.as_pm = &advance_position_and_handle_ground_contact;
+        object->state_callback = &advance_position_and_handle_ground_contact;
     }
 }
 

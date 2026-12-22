@@ -15,7 +15,7 @@
 #include "dungeon/data.h"
 
 /* Advances actor animation states, periodic events, and handler transitions. */
-void update_player_sleep_action(ActorRecord *controller, ObjectPosition *unused_position, SpriteAnimationTableView *animation, ActorRecord *actor) {
+void update_player_sleep_action(ActorRecord *controller, ObjectPosition *unused_position, SpriteFrameState *animation, ActorRecord *actor) {
     s32 event_code;
     GameWork *scene = &g_game_work;
 
@@ -23,7 +23,7 @@ void update_player_sleep_action(ActorRecord *controller, ObjectPosition *unused_
     switch (controller->action_phase) {
     case 0:
         if (animation->flags & 0xE000) {
-            animation->frame_table = &player_sleep_frames;
+            animation->frameTable = &player_sleep_frames;
             set_sprite_animation_frame(animation, (&player_sleep_frames)[((s32)(scene->view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0,
                 1);
             controller->unk_8C.address = handle_sleeping_player_input;
@@ -44,7 +44,7 @@ void update_player_sleep_action(ActorRecord *controller, ObjectPosition *unused_
                 g_dungeon_status.flags |= 0x80;
             }
             if ((get_entity_effect_value(actor, STATUS_SLEEP) << 0x10) == 0) {
-                animation->frame_table = return_magic_frames;
+                animation->frameTable = return_magic_frames;
                 set_sprite_animation_frame(animation, return_magic_frames[((s32)(g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                     0, 1);
                 controller->unk_8C.handler = 0;

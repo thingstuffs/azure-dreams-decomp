@@ -138,8 +138,7 @@ void update_actor_action_target_and_animation(ActorRecord *action, ObjectPositio
             anim_table = kraken_item_use_direction_frames;
             visual->flags = (u16) (visual->flags & 0x7FFF);
             (effect_sprite->frameTable) = anim_table;
-            select_sprite_entry(effect_sprite, *((u8 *) ((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)
-                + (s32) anim_table)), 0);
+            select_sprite_entry(effect_sprite, anim_table[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
             if (create_actor_spell_effect(actor, entry, is_special, &action->action_state_flags) == 0) {
                 return;
             }

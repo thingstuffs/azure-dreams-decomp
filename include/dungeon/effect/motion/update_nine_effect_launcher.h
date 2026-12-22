@@ -120,7 +120,7 @@ extern u8 random_motion_particle_sprite_sources[];
 extern SpritePartCommand positioned_motion_sprite_data[];
 extern s16 curved_trail_sample_count;
 /* The first sample saves only the integer halves of the three coordinates. */
-extern SignedPositionView curved_trail_position;
+extern FixedPosition3D curved_trail_position;
 void apply_attack_power_and_element_effects(ActorRecord *, s16, s16, s16, s16, void *, u16);
 s32 calculate_planar_heading(s16 start_x, s16 start_y, s16 end_x, s16 end_y);
 void spawn_blinking_sprite_flash();

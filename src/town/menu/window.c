@@ -682,7 +682,7 @@ void retire_or_run_record_callback(TownObjectRecord *object, ObjectPosition *pos
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
         return;
     }
-    update = object->state_callback.as_pm;
+    update = object->state_callback;
     update(object, object, position, sprite);
     if (!(NODE_HEADER(object)->flags & 0x8000)) {
         set_state_bytes_from_flags(update_object_and_clear_status_fields(position), object);
@@ -701,7 +701,7 @@ void invoke_entity_callback_and_follow_up(TownObjectRecord *entity, ObjectPositi
     u16 *flags = &NODE_HEADER(entity)->flags;
     TownWindowStateHandler *update;
 
-    update = (TownWindowStateHandler *)entity->state_callback.as_pm;
+    update = (TownWindowStateHandler *)entity->state_callback;
     update(entity, entity, position, callback_data);
     if (!(*flags & 0x8000)) {
         set_state_bytes_from_flags(update_state_when_active(position), entity);
@@ -726,7 +726,7 @@ void dispatch_object_or_switch_alternate_state(TownObjectRecord *object, ObjectP
         return;
     }
 
-    update = (TownWindowStateHandler *)object->state_callback.as_pm;
+    update = (TownWindowStateHandler *)object->state_callback;
     update(object, object, position, sprite);
     if (!(NODE_HEADER(object)->flags & 0x8000)) {
         set_state_bytes_from_flags(update_state_when_active(position), object);
@@ -826,8 +826,7 @@ s32 store_target_record_script_state(void) {
     runtime_script_state.variables[0] = (s8)town_target_record->value;
     runtime_script_state.variables[1] = item_kind_script_words[town_target_record->kind];
     runtime_script_state.variables[2] =
-        (u32)((u8 *)0x80010AB4 +
-              ((town_target_record->monster_index & 0x3F) * 0x54));
+        (u32)GAME_STATE->town_monsters[town_target_record->monster_index & 0x3F].name;
     return 0;
 }
 
@@ -851,12 +850,11 @@ s32 close_monster_status_window(void) {
 // Processes the selected town record and saves the returned result.
 s32 create_selected_record_view(void)
 {
-    func_800A0C10_TownRecord *townRecords = (func_800A0C10_TownRecord *)0x80010AB4;
     s32 selectedRecordIndex = town_target_record->monster_index & 0x3F;
 
     active_item_view = create_item_view_for_entry(
         0,
-        townRecords[selectedRecordIndex].bytes,
+        GAME_STATE->town_monsters[selectedRecordIndex].name,
         GAME_STATE->town_monster_entries[selectedRecordIndex].subtype);
     return 0;
 }
@@ -868,7 +866,7 @@ s32 get_current_high_bit_flag(void) {
 
 /* kewn_namewin_open: Open the name window and store its handle. */
 s32 kewn_namewin_open(void) {
-    active_item_view = create_item_view_for_entry(0, (void *)0x80010AB4,
+    active_item_view = create_item_view_for_entry(0, GAME_STATE->town_monsters[0].name,
                                   GAME_STATE->town_monster_entries[0].subtype);
     return 0;
 }
@@ -880,13 +878,11 @@ s32 kewn_namewin_close_check(void) {
 
     close_flag = active_item_view->flags & NODE_REMOVE & 0xFFFF;
     if (close_flag != 0) {
-        strcpy(GAME_STATE->kewne_name, (void *)0x80010AB4);
+        strcpy(GAME_STATE->kewne_name, GAME_STATE->town_monsters[0].name);
         matched_item = find_item_by_kind_and_type(2, 0x13);
         if (matched_item != 0) {
-            strcpy(
-                   (void *)(0x80010324 +
-                            ((matched_item->flags & 0x1F) * 0x54)),
-                   (void *)0x80010AB4);
+            strcpy(GAME_STATE->item_monsters[matched_item->flags & 0x1F].name,
+                   GAME_STATE->town_monsters[0].name);
         }
     }
     return close_flag;

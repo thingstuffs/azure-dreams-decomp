@@ -22,7 +22,7 @@ void decrement_callback_object_timer(TownObjectRecord *self, ObjectPosition *exp
         return;
     }
 
-    callback = (void (*)(TownObjectRecord *))self->state_callback.as_pm;
+    callback = (void (*)(TownObjectRecord *))self->state_callback;
     if (callback != 0) {
         callback(self);
     }

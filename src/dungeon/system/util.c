@@ -350,7 +350,6 @@ void create_timed_status_object(void) {
     g_dungeon_status.activity_counts.parts.pending_action_count += 1;
 }
 #include "shared/entity.h"
-#include "records/Rec_func_800A5DFC_arg1.h"
 
 
 
@@ -402,7 +401,6 @@ void place_actor_item(ActorRecord *actor, struct DungeonItemEntry *target) {
     clear_item_slot(target);
     g_dungeon_status.activity_counts.parts.pending_action_count--;
 }
-#include "records/Rec_D_80083160.h"
 
 
 /* Advance a rectangle's right edge toward 320 and queue it for rendering. */

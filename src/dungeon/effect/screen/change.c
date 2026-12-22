@@ -894,7 +894,7 @@ void process_global_buffer_and_submit(void) {
 
 /* Update packed map levels for the current region or neighboring tiles, then submit the map. */
 void update_packed_map_levels(void) {
-    TransitionWords map_params;
+    UnalignedRect map_params;
     MapGrid *grid;
     SpriteFrameState *obj;
     DungeonRoom *room;
@@ -970,8 +970,8 @@ void update_packed_map_levels(void) {
 
 /* Refresh nonzero packed grid nibbles from clamped table values, then pass on the saved data. */
 void refresh_packed_grid_nibbles(void) {
-    TransitionWords saved_data;
-    TransitionWords *data_source;
+    UnalignedRect saved_data;
+    UnalignedRect *data_source;
     register u8 *base;
     u8 *cursor;
     GameWork *state;
@@ -1065,7 +1065,7 @@ struct Other;
 
 /* Pack dungeon cell height levels into nibbles and submit the buffer. */
 void pack_and_submit_cell_height_levels(void) {
-    TransitionWords upload_pair;
+    UnalignedRect upload_pair;
     MapGrid *config;
     GameWork *dungeon_data;
     u8 *buffer;

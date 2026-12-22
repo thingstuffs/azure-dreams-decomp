@@ -11,5 +11,5 @@ void initialize_person_transform(TownObjectRecord *object, ObjectPosition *posit
     /* The transform uses the start of its body as the secondary list link. */
     init_secondary_list_record((TownMotionListNode *)object, position, person_transform_defaults[(u8)object->state_index]);
     object->scene_mode = 1;
-    object->state_callback.as_pm = D_800C283C;
+    object->state_callback = D_800C283C;
 }

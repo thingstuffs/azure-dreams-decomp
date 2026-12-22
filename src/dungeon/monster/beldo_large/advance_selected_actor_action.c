@@ -31,7 +31,7 @@ void advance_selected_actor_action(ActorRecord *action, ObjectPosition *transfor
     u8 action_state;
     u8 *action_slot;
     u8 *direction_table;
-    u8 *action_control;
+    SpriteFrameState *target_sprite;
     DungeonGlobalStatus *status_block;
     s32 target_mode;
     s32 flagged_action;
@@ -96,18 +96,18 @@ void advance_selected_actor_action(ActorRecord *action, ObjectPosition *transfor
             if (mode_copy != 0) {
                 target = primary_actor_record;
                 actor->target = target;
-                action_control = ((SpriteLinkPrefixView *)target)[-1].sprite;
-                actor->target_tile_x = action_control[0x24];
-                actor->target_tile_y = action_control[0x25];
+                target_sprite = NODE_HEADER(target)->sprite;
+                actor->target_tile_x = target_sprite->tile_x;
+                actor->target_tile_y = target_sprite->tile_y;
             } else {
                 u8 *action_defs = item_action_definitions;
                 u8 *definition = action_defs + *action_slot * 20;
                 if (definition[0x12] == 2) {
                     target = actor->target;
                     if (target != 0) {
-                        action_control = ((SpriteLinkPrefixView *)target)[-1].sprite;
-                        actor->target_tile_x = action_control[0x24];
-                        actor->target_tile_y = action_control[0x25];
+                        target_sprite = NODE_HEADER(target)->sprite;
+                        actor->target_tile_x = target_sprite->tile_x;
+                        actor->target_tile_y = target_sprite->tile_y;
                     }
                 } else {
                     actor->target = scan_actor_along_heading(

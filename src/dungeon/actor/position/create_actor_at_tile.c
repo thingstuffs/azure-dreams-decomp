@@ -18,7 +18,6 @@ struct ObjectNodeHeader;
 #include "dungeon/data.h"
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-void process_actor_status_transitions(ActorRecord *actor, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *state);
 
 /* Creates a dungeon object at the given tile and height, initializing its sprite and tile flags. */
 void *create_actor_at_tile(s16 spawn_kind, u16 tile_x, u16 tile_y, s16 height) {

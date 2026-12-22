@@ -7,6 +7,7 @@
 #include "shared/game_work.h"
 #include "shared/gpu_packets.h"
 #include "sdk/libgpu_packets.h"
+#include "sdk/libgpu.h"
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/actor/effect.h"
 
@@ -343,7 +344,7 @@ void render_actor_sprite_parts(void *unused, MovingPosition *position, SpriteFra
                     /* BYTES: A word copy changes the color store (P20-11b). */
                     *(u32 *)&packet->r2 = color2;
                     color3 = sprite->color.word;
-                    ((GpuLinkTag *)&packet->tag)->len = 0xC;
+                    setlen(packet, 0xC);
                     packet->code = 0x3C;
                     /* BYTES: A word copy changes the color store (P20-12b). */
                     *(u32 *)&packet->r3 = color3;

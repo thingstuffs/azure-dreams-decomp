@@ -21,7 +21,7 @@ static __inline__ void set_direction_table(SpriteFrameState *object, ActorRecord
 
     object->frameTable = table;
     direction_index = ((s32)(g_game_work.view.camera_rotation.parts.viewAngle + input->facing + 0x100) >> 9) & 7;
-    select_sprite_entry(object, *((u8 *)((u32)direction_index + (unsigned long)table)), 0);
+    select_sprite_entry(object, *((u8 *)((u32)direction_index + (unsigned long)table)), 0); /* BYTES: the integer sum keeps the addu operand order; table index spellings swap it (bytes-20261221-m23) */
 }
 
 /* Advance the timed dungeon object sequence and update its direction table. */

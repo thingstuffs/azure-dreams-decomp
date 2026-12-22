@@ -72,7 +72,6 @@ void advance_actor_transition_state(ActorRecord *owner, ObjectPosition *unused, 
     case 2:
         {
             u8 *actor_slot;
-            u8 *map;
             SpriteFrameState *tile;
             u8 x;
             u8 y;
@@ -82,9 +81,8 @@ void advance_actor_transition_state(ActorRecord *owner, ObjectPosition *unused, 
                 return;
             }
 
-            map = ((u8 *)dungeon_actor_ring_anchor);
             dungeon_actor_ring_anchor->tail.player.familiars[owner->tail.scratch.pulunpa.slot] = 0;
-            *(u32 *)(map + 0xD0 + owner->tail.scratch.pulunpa.slot * 4) = 0;
+            ((PlayerRecord *)dungeon_actor_ring_anchor)->familiar_items[owner->tail.scratch.pulunpa.slot] = 0;
             decrement_monster_entry_count(actor->species, 3);
             tile = NODE_HEADER(actor)->sprite;
             x = tile->tile_x;

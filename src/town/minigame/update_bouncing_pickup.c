@@ -13,9 +13,9 @@
 #include "town/minigame/pickup_data.h"
 #include "town/minigame/source_bounds_data.h"
 #include "town/data.h"
+#include "town/player/initialize_scene_for_mode.h"
 #include "shared/sprite_source.h"
 
-extern CollisionBounds view_reference_bounds;
 
 
 

@@ -3,17 +3,13 @@
 #include "shared/sprite_part_command.h"
 #include "modules/dungeon_native_abi.h"
 #include "shared/entity.h"
-typedef struct Packed8 { u8 bytes[8]; } __attribute__((packed)) Packed8;
-typedef struct PackedOffsets {
-    struct { s16 x; u16 y; } pairs[8];
-} __attribute__((packed)) PackedOffsets;
 struct ReturningParticleBody;
 struct Actor33;
 void update_actor_effect_particles_and_cleanup(struct Actor33 *, ObjectPosition *, SpriteFrameState *);
 s32 draw_actor_effect_points(struct ReturningParticleBody *object, ObjectPosition *position);
 void accelerate_particle_toward_source(struct ReturningParticleBody *motion, ObjectPosition *position);
 void create_accelerating_return_particle(ObjectNodeHeader *, s32, s32, s32, s32, s32, s32);
-extern const PackedOffsets dungeon_18f4800_offsets;
+extern const UnalignedDirectionSteps dungeon_18f4800_offsets;
 extern s16 actor_effect_particle_update_flag[5];
 /* Body installed by the timed particle creator. */
 /* ABI view of the allocated timed-effect body used by the fade callback. */

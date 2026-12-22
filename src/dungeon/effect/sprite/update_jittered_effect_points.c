@@ -36,13 +36,12 @@ extern u32 D_800814A0[];
  * (retail 0x80024000, the row symbol add_flag_adjusted_target_value).  The state table of the switch below follows
  * it at 0x80024008 (gcc's .align 3 for jump tables), and the code starts after the table. */
 
-void (*const dungeon_19c6800_entry)(AttackSequenceController *, void *) = run_jittered_point_sequence;
+void (*const dungeon_19c6800_entry)(AttackSequenceController *, ObjectPosition *) = run_jittered_point_sequence;
 
 
 /* Runs a timed object creation sequence with visual effects and final cleanup. */
-void run_jittered_point_sequence(AttackSequenceController *sequence, void *out_position_arg)
+void run_jittered_point_sequence(AttackSequenceController *sequence, ObjectPosition *out_position)
 {
-    ObjectPosition *out_position = out_position_arg;
     ActorRecord *owner = sequence->spell.caster;
     SpriteFrameState *owner_sprite = NODE_HEADER(owner)->sprite;
     ObjectNodeHeader *record;

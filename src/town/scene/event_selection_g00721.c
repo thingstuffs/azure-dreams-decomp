@@ -56,11 +56,9 @@ s32 start_event_or_init_selection(s32 fallback_first, s32 fallback_second) {
         (((Rec_D_80016000 *)((*(void * *)((u8 *)page + 0x6000))))->position)->default_script = home_default_script;
 
         if (page->scene_root->services->callback_2D4(0) == 2) {
-            *(*(GetHalfword *)((u8 *)page->scene_root->services + 0x314))(0xC20,
-                0x4A0) = 0x25;
+            *page->scene_root->services->callback_314(0xC20, 0x4A0) = 0x25;
 
-            *(*(GetHalfword *)((u8 *)page->scene_root->services + 0x314))(0xD20,
-                0x4A0) = 0x25;
+            *page->scene_root->services->callback_314(0xD20, 0x4A0) = 0x25;
         }
         return 1;
     }

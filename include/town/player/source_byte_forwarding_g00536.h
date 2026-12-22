@@ -5,7 +5,6 @@
 
 #include "common.h"
 #include "shared/town_handler.h"
-#include "records/Rec_D_80082D58.h"
 #include "engine/graphics.h"
 
 #include "slus/animation_tick_data.h"

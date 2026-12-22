@@ -3,7 +3,6 @@
 #include "shared/sprite_frame_state.h"
 #include "town/event/object_setup.h"
 #include "town/scene/list_setup.h"
-#include "records/Rec_D_800CFCB4.h"
 #include "slus.h"
 #include "town/person/object.h"
 #include "town/event/state.h"

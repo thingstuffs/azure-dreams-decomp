@@ -33,7 +33,7 @@ void create_person_object(void) {
         register_node_if_unregistered(state, project_sprite_chain);
         fill_position_history();
         state->unk_90 = 0;
-        state->state_callback.as_pm = person_approach_state_address;
+        state->state_callback = person_approach_state_address;
         state->sequence_step = 0;
         position->x.w.i = (u16) ((u16)view_reference_entity.x.w.i);
         position->y.w.i = (u16) ((u16)view_reference_entity.y.w.i);

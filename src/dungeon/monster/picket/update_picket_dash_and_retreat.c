@@ -51,11 +51,11 @@ void update_picket_dash_and_retreat(ActorRecord *state, ObjectPosition *motion, 
     direction_offset = raw_direction >> 8;
     direction_offset &= 0xE;
     state_id = state->action_phase;
-    x_step_ptr = (s16 *)((u8 *)x_step_ptr + direction_offset);
-    direction_offset += (u32)((u8 *)dir_step_y);
+    x_step_ptr = &x_step_ptr[direction_offset >> 1];
+    direction_offset += (u32)((u8 *)dir_step_y); /* BYTES: the integer sum keeps the addu operand order; table index spellings change the unit (bytes-20261221-m43) */
     raw_direction = state_id < 6;
     x_step = *x_step_ptr;
-    y_step = *(s16 *)direction_offset;
+    y_step = *(s16 *)direction_offset; /* BYTES: the integer sum keeps the addu operand order; table index spellings change the unit (bytes-20261221-m44) */
     if (!raw_direction) {
         return;
     }

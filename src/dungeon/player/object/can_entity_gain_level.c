@@ -748,7 +748,7 @@ s16 try_claim_dungeon_action_slot(ActorRecord *actor) {
 }
 
 /* Return whether any checked global state value or flag is set. */
-s32 has_pending_dungeon_activity(void *unused_actor) {
+s32 has_pending_dungeon_activity(ActorRecord *unused_actor) {
     if (g_dungeon_status.active_actor != 0 ||
         g_dungeon_status.pending_display_owner != 0 ||
         ((s32)(g_dungeon_status.activity_counts.word)) != 0 ||
@@ -759,7 +759,7 @@ s32 has_pending_dungeon_activity(void *unused_actor) {
 }
 
 /* Returns whether any of the state fields at offsets 0x0A, 0x0C, and 0x10 is nonzero. */
-s32 has_pending_actor_or_turn_action(void *unused_actor) {
+s32 has_pending_actor_or_turn_action(ActorRecord *unused_actor) {
 
     if (g_dungeon_status.active_actor != 0 || g_dungeon_status.pending_display_owner != 0 || (s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
         return 1;
@@ -1052,7 +1052,7 @@ typedef struct S_800A32A4_1 {
 extern void *familiar_record_slots[];
 
 /* Detach a record from its slot, preserve its data, and update its count and state. */
-void * detach_record_and_update_slot_state(void *record_arg) {
+void * detach_record_and_update_slot_state(ActorRecord *record_arg) {
     ActorRecord *record = record_arg;
     s16 update_mode;
     DungeonGlobalStatus *counter_base;

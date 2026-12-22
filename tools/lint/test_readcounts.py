@@ -126,6 +126,23 @@ class ReadCounts(unittest.TestCase):
         self.assertEqual(R.parameter_kind('struct Node *node', {'Node'}), 'file_local')
         self.assertEqual(R.parameter_kind('ActorRecord *a', set()), None)
 
+    def test_generated_view_needs_an_address_run(self):
+        # real names whose letters happen to be hex ("acedEffe", "adeEffec", "dSeedEff"): not generated
+        for real in ('PlacedEffectSpellBody', 'FadeEffect', 'ExpandingFadeEffectBody', 'ScatteredSeedEffectBody',
+                     'SourceLinkedFadeEffectBody', 'ShopEmbeddedDataObject', 'DecadeFacade'):
+            self.assertIsNone(R.GENERATED_VIEW.search(real), real)
+            self.assertIsNone(R.parameter_kind('%s *p' % real, set()), real)
+        # the generated shapes the tree uses (tools/typing/caller_types.py, readcounts weak_parameters.tsv)
+        for generated in ('S_8008ECC0', 'S_80174B3C_1', 'S_func_8065C05C_0', 'Rec_func_800A9E70_arg0',
+                          'Rec_D_80082E80', 'Row_x', 'B22_81893474_EffectState', 'R3_Thing', 'Thing_pre',
+                          'Func8094D708Object', 'Func8008E3F0Arg', 'Object_800128C8',
+                          'ovl_1831370_8181140C_MenuState', 'town_map_7FFEE778_S_8008BED8_0',
+                          'floor_generate_isolated_802895E4_Pos', 'ColorState800517CC', 'Entry80084960',
+                          'S_80083178State', 'Struct8032FBA4Entry', 'Unk818DAD38Target', 'D80083160_t',
+                          'Msg8005B3D8', 'Slot800AF9D8', 'D_FFFFFE94'):
+            self.assertTrue(R.GENERATED_VIEW.search(generated), generated)
+            self.assertEqual(R.parameter_kind('%s *p' % generated, set()), 'generated', generated)
+
     def test_hygiene(self):
         h = self.report()['hygiene']
         self.assertEqual(h['include_dups'], 1)

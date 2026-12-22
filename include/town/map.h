@@ -9,7 +9,6 @@ struct TownObjectRecord;
 /* Prototypes of the functions defined in src/town/map/ (one true prototype each; maintained by tools/headers). */
 
 #include "common.h"
-#include "records/Rec_func_800A0668_arg0.h"
 #include "shared/dungeon_delay_views.h"
 #include "shared/dungeon_moving_views.h"
 #include "shared/entity.h"

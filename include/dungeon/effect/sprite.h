@@ -398,7 +398,7 @@ typedef struct FallingFadingSpriteBody {
 void update_falling_fading_sprite(FallingFadingSpriteBody *body, ObjectPosition *motion, SpriteFrameState *color);
 void create_quad_fragment_effects(void);
 void update_mesh_fade_color(void *effect, ObjectPosition *unused, SpriteFrameState *color);
-void run_jittered_point_sequence(struct AttackSequenceController *sequence, void *out_position);
+void run_jittered_point_sequence(struct AttackSequenceController *sequence, ObjectPosition *out_position);
 void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 void update_jittered_effect_points(SpriteTrailBody *effect);
 void update_pulsing_actor_color(FixedTileEffectIfAvailableBody *state_data, ObjectPosition *unused, SpriteFrameState *actor_data);
@@ -551,5 +551,19 @@ s32 func_8002589C(ObjectNodeHeader *, s32, s32);
 void func_80026548(MATRIX *dest, LinkedSpriteFrame *source);
 void func_800266D0(SpriteFrameState *sprite, s16 entry_index);
 void D_80024330(ExpandingSpiralBody *, ObjectPosition *, SpriteFrameState *);
+
+/* Node callbacks with no C caller: the runtime shows each installed by its creator and called by the node
+ * update or draw dispatcher. Declared here so the definitions are checked against one prototype. */
+struct RingSparkBody;
+struct SentinelSpriteEffectBody;
+struct MotionRecord;
+void advance_damped_motion(struct RingSparkBody *spark, ObjectPosition *motion);
+void advance_sprite_removing_on_sentinel(struct SentinelSpriteEffectBody *body, ObjectPosition *unused, SpriteFrameState *sprite);
+void update_following_color_blend_effect(FollowingColorEffect *state, ObjectPosition *pos, SpriteFrameState *tint);
+void update_growing_sprite_effect(GrowingSparkBody *spark, ObjectPosition *unused, SpriteFrameState *state);
+void update_orbital_motion_effect(PhaseColoredOrbitBody *motion, ObjectPosition *position, SpriteFrameState *object);
+void update_ring_effect(FollowingColorBlendEffectBody *state, ObjectPosition *values, SpriteFrameState *parameters);
+void update_speed_damped_effect(struct MotionRecord *motion, ObjectPosition *position);
+void update_triple_flash_effect(ChannelTintedFlashBody *state, ObjectPosition *unused, SpriteFrameState *primitive);
 
 #endif

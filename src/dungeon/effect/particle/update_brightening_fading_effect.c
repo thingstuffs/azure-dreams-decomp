@@ -31,7 +31,6 @@
    /* display in update_seven_by_seven_tile_grid_spell */
 
 extern s32 D_80027328;
-extern u8 bright_effect_palette_work[];
 
 /* The module entry occupies the
  * first read-only word. The aligned switch
@@ -41,7 +40,7 @@ void (*const dungeon_197e800_entry)(void *) = update_seven_by_seven_tile_grid_sp
 /* Advances the object's state and draws its 7-by-7 grid. */
 void update_seven_by_seven_tile_grid_spell(void *object)
 {
-    S_8002401C_0 *object_bytes = object;
+    SevenBySevenTileSpellBody *object_bytes = object;
     GameWork *palette = &g_game_work;
     ActorRecord *source;
     s32 *row;
@@ -167,8 +166,8 @@ void update_seven_by_seven_tile_grid_spell(void *object)
     }
 
     terrain_effect_update_count = 0;
-    bright_effect_palette_work[8] = (palette->frame_counter & 0x1F) + 0x80;
-    bright_effect_palette_work[9] = palette->frame_counter & 0x1F;
+    bright_effect_palette_work.u0 = (palette->frame_counter & 0x1F) + 0x80;
+    bright_effect_palette_work.v0 = palette->frame_counter & 0x1F;
 }
 #include "shared/slus_callbacks.h"
 #include "dungeon/effect/particle/brightening_fade.h"
@@ -494,8 +493,8 @@ void project_height_grid_object_quad(SpritePartTexture *tile_command, ObjectPosi
     GpuContext *render_ctx;
     TerrainQuadPacket *packet;
     SpritePartTexture *texture;
-    S_8195F43C_2 *height_row;
-    S_8195F43C_3 *next_height_row;
+    u16 *height_row;
+    u16 *next_height_row;
     u32 depth;
     s16 left;
     s16 right;
@@ -520,19 +519,19 @@ void project_height_grid_object_quad(SpritePartTexture *tile_command, ObjectPosi
     scratch->object_matrix.t[1] = origin->y.w.i + ((tile_y - 3) << 6);
     scratch->object_matrix.t[2] = origin->z.w.i;
 
-    height_row = (S_8195F43C_2 *)((u32)(tile_y * 2) +
+    height_row = (u16 *)((u32)(tile_y * 2) +
         (unsigned long)(height_grid + tile_x * 0x10));
     height_grid += 0x10;
-    next_height_row = (S_8195F43C_3 *)((u32)(tile_y * 2) +
+    next_height_row = (u16 *)((u32)(tile_y * 2) +
         (unsigned long)(height_grid + tile_x * 0x10));
     {
 
-        depth = height_row->unk_00;
+        depth = height_row[0];
         scratch->vertices[0].vz = (s16)depth / 2;
     }
-    scratch->vertices[1].vz = (s16)next_height_row->unk_00 / 2;
-    scratch->vertices[2].vz = (s16)height_row->unk_02 / 2;
-    scratch->vertices[3].vz = (s16)next_height_row->unk_02 / 2;
+    scratch->vertices[1].vz = (s16)next_height_row[0] / 2;
+    scratch->vertices[2].vz = (s16)height_row[1] / 2;
+    scratch->vertices[3].vz = (s16)next_height_row[1] / 2;
 
     packet = render_ctx->packetCursor;
     PushMatrix();
@@ -837,7 +836,7 @@ void advance_ballistic_fading_effect(BallisticTileFragmentBody *state, ObjectPos
    /* Transform a textured quad and add it to the ordering table if visible. */
 void draw_depth_biased_textured_quad(s32 unused, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias)
 {
-    s32 view_matrix[8];
+    MATRIX view_matrix;
     S_8195FD40_0 *scratch = (S_8195FD40_0 *)0x1F800000;
     GpuContext **render_context = &g_game_work.draw_buffer;
     u32 *ot_entry;
@@ -1300,16 +1299,6 @@ void draw_buffered_textured_quad_pair(void *draw_data, s32 draw_mode)
  * across packet setup. The output buffer is
  * selected from the comparison with the current context. */
 
-extern u8 bright_effect_palette_work[12];
-typedef struct TextureConfig {
-    u8 pad0[4];
-    u16 word4;
-    u16 word6;
-    u8 byte8;
-    u8 byte9;
-    u8 byteA;
-    u8 byteB;
-} TextureConfig;
 
 /* Subtracts the 160-pixel screen center from X and adds the supplied offset. */
 static __inline__ u16 translate_x(s32 x, u16 offset) { x -= 0xA0; return offset + x; }
@@ -1323,7 +1312,7 @@ void build_shaded_textured_quad(s32 y_offset, Input *origin, Input *quad_data, s
     TableEntry *vertex_table;
     Bank56_8196096C_Scratch *scratch;
     s32 saved_y_offset = y_offset;
-    TextureConfig *texture_config;
+    SpritePartTexture *texture_config;
     u16 texture_word;
     s32 corner_uv;
     s32 neutral_color;
@@ -1366,18 +1355,18 @@ void build_shaded_textured_quad(s32 y_offset, Input *origin, Input *quad_data, s
         scratch->vertices[0].xy = 0;
         scratch->vertices[2].xy = 0x400000;
         scratch->vertices[3].xy = 0x400040;
-        texture_config = (TextureConfig *)bright_effect_palette_work;
-        texture_word = texture_config->word4;
+        texture_config = &bright_effect_palette_work;
+        texture_word = texture_config->tpage;
         record->uv1.h.attr = texture_word;
-        texture_word = texture_config->word6;
+        texture_word = texture_config->clut;
         record->uv0.h.attr = texture_word;
-        record->uv2.b.texel_u = texture_config->byte8;
+        record->uv2.b.texel_u = texture_config->u0;
         record->uv0.b.texel_u = record->uv2.b.texel_u;
-        record->uv3.b.texel_u = texture_config->byte8 + texture_config->byteA;
+        record->uv3.b.texel_u = texture_config->u0 + texture_config->width;
         record->uv1.b.texel_u = record->uv3.b.texel_u;
-        record->uv1.b.texel_v = texture_config->byte9;
+        record->uv1.b.texel_v = texture_config->v0;
         record->uv0.b.texel_v = record->uv1.b.texel_v;
-        record->uv3.b.texel_v = texture_config->byte9 + texture_config->byteB;
+        record->uv3.b.texel_v = texture_config->v0 + texture_config->height;
         record->uv2.b.texel_v = record->uv3.b.texel_v;
         shade = ((u8)brightening_effect_fade_tick << 7) / 240;
         record->color.c.r = shade;
@@ -1795,7 +1784,7 @@ void interpolate_target_and_finish_transition(State *state, Target *target, Spri
         position.vy = ((u16)view_reference_entity.y.w.i);
         position.vz = dungeon_actor_ring_anchor->ground_height - 0x50;
         transform_offset = ((g_game_work.view.camera_rotation.parts.viewAngle + dungeon_actor_ring_anchor->facing + 0x100) >> 7) & 0x1C;
-        resolve_record_orientation_or_fallback(((S_func_819615E4_3 *)((s32)transform_offset + (unsigned long)actor_direction_sprites))->unk_00, ((&reference_tile_object)),
+        resolve_record_orientation_or_fallback(*(void **)((s32)transform_offset + (unsigned long)actor_direction_sprites), ((&reference_tile_object)),
                       &position_offset, 0);
         position.vx += position_offset.vx;
         state->x = position.vx;

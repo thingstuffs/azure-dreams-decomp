@@ -12,7 +12,6 @@ struct ObjectPosition;
 #include "common.h"
 #include "town/scene/collision.h"
 #include "shared/entity.h"
-#include "records/Rec_D_800CFCB4.h"
 #include "town/scene/secondary_object_list_g00528.h"
 #include "shared/game_work.h"
 #include "shared/position_query.h"

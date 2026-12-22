@@ -1,4 +1,5 @@
 #include "shared/gpu_packets.h"
+#include "shared/ot_link.h"
 #include "shared/dungeon_effect_views.h"
 #include "shared/object_node.h"
 #include "common.h"
@@ -42,7 +43,6 @@ s32 queue_projected_mesh_points_and_texture_packets(PointRecord *item_data, Obje
         if ((u32)ot_index < 480U) {
             u16 tpage;
             DR_MODE *mode_packet;
-            u32 mode_address;
             u8 r;
             u8 g;
             u8 b;
@@ -59,9 +59,7 @@ s32 queue_projected_mesh_points_and_texture_packets(PointRecord *item_data, Obje
 
             packet->tag = (packet->tag & length_mask) |
                           (scratch->ordering_table[scratch->ot_index] & address_mask);
-            scratch->ordering_table[scratch->ot_index] =
-                                    (scratch->ordering_table[scratch->ot_index] & length_mask) |
-                                    ((u32)packet & address_mask);
+            OT_SETADDR(&scratch->ordering_table[scratch->ot_index], packet, length_mask, address_mask);
 
             mode_packet = scratch->packet_cursor;
             scratch->packet_cursor = mode_packet + 1;
@@ -70,10 +68,7 @@ s32 queue_projected_mesh_points_and_texture_packets(PointRecord *item_data, Obje
 
             mode_packet->tag = (mode_packet->tag & length_mask) |
                           (scratch->ordering_table[scratch->ot_index] & address_mask);
-            mode_address = (u32)mode_packet & address_mask;
-            scratch->ordering_table[scratch->ot_index] =
-                                    (scratch->ordering_table[scratch->ot_index] & length_mask) |
-                                    mode_address;
+            OT_SETADDR(&scratch->ordering_table[scratch->ot_index], mode_packet, length_mask, address_mask);
         }
 
         next_node = NODE_HEADER(item_data)->chain_next;

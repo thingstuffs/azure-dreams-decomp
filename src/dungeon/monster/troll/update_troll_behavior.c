@@ -296,6 +296,6 @@ void update_troll_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFr
     }
     (sprite->frameTable) = next_row;
     select_sprite_entry(sprite, *(u8 *)((unsigned long)(((s32) (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9) & 7)
-        + (unsigned long)next_row), 0);
+        + (unsigned long)next_row), 0); /* BYTES: the integer sum keeps the addu operand order; table index spellings swap it (bytes-20261221-m22) */
     return;
 }

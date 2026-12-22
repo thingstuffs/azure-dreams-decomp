@@ -13,10 +13,6 @@ typedef void (*Func)(void *, MenuDisplayNode *);
 /* arg0 in slide_menu_cursor_to_index */
 struct DungeonMenuSetupBody;
 
-typedef struct S_800DC724_1 {
-    u16 unk_00;
-    u16 unk_02;
-} S_800DC724_1;
 
 
 

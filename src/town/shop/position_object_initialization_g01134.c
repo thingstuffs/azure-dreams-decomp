@@ -16,7 +16,7 @@ void start_item_object_motion(TownObjectRecord *object, TownObjectRecord *state,
     position->velocity_y.v = 0;
     position->velocity_z.v = 0xFFF20000;
     add_motion_deltas_to_position(position);
-    object->state_callback.as_pm = &D_8009BC44;
+    object->state_callback = &D_8009BC44;
 }
 
 /* Creates an object at the supplied position and initializes its graphics and state. */

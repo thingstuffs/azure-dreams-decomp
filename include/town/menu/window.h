@@ -11,7 +11,6 @@
 struct SpriteFrameState;
 #include "common.h"
 #include "shared/sprite_frame_state.h"
-#include "records/Rec_D_80082D58.h"
 #include "records/Rec_D_80082E80.h"
 #include "shared/town_object.h"
 #include "shared/game_work.h"
@@ -43,10 +42,6 @@ typedef struct TownWindowRectangle {
     u16 width;
     u16 height;
 } TownWindowRectangle;
-
-typedef struct func_800A0C10_TownRecord {
-    u8 bytes[0x54];
-} func_800A0C10_TownRecord;
 
 typedef struct TownWindowItemRecord { u8 pad_00[0x14]; u8 unk_14; u8 pad_15[0x37]; u8 kind; u8 type; s8 value; u8 monster_index; } TownWindowItemRecord;
 

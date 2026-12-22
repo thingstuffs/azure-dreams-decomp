@@ -4,7 +4,6 @@
 
 #include "town/person/object_setup.h"
 #include "town/person/object.h"
-#include "records/Rec_D_800CFCB4.h"
 #include "engine/window.h"
 #include "town/person.h"
 #include "town/person/mother_event_motion_g00670.h"

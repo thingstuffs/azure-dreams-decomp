@@ -57,11 +57,5 @@ enum {
     TOWN_PROGRESS_TOTAL_ENTRY = 34
 };
 
-/* Exact access views shared across registered binary consumers. */
-/* Town resource group selector at +0xA, separate from signed motion height. */
-typedef struct TownResourceGroupView {
-    unsigned char pad_00[0xA];
-    short unk_0A;
-} TownResourceGroupView;
 
 #endif

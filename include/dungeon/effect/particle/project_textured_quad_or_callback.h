@@ -80,6 +80,7 @@ void spawn_randomized_spark_burst(TexturedSparkSphereBody *, ObjectPosition *, S
 void apply_water_protect_status(ActorRecord *entity, s32 direction, ActorRecord *caster);
 /* Signed two-byte view of the first counter; indexed reads use its address. */
 extern s16 sphere_particle_effect_updated;
+/* Each native module importing these text bytes declares them in a header of its own module contract. */
 extern const u8 no_effect_target_prefix[48];
 extern const u8 no_effect_target_period[4];
 extern u8 water_protect_text[38];

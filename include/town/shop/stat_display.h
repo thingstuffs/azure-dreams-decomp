@@ -16,17 +16,15 @@ typedef struct {
 } __attribute__((packed)) Text5;
 
 typedef struct {
-    s8 x;
-    s8 y;
-    s8 z;
-} Vec3s;
+    s8 text[3];
+} Text3;
 
 extern PlayerRecord *primary_actor_record;
 extern Text5 stat_gauge_text_prefix;
 extern u8 stat_gauge_half_unit_marker[];
 extern u8 stat_gauge_text_suffix[];
 
-extern Vec3s compared_stats_text_prefix;
+extern Text3 compared_stats_text_prefix;
 extern char stat_text_format_separator[];
 extern char compared_attack_value_prefix[];
 extern char attack_defense_value_separator[];

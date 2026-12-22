@@ -19,9 +19,9 @@ void follow_camera_target(TownCameraState *state) {
         interpolate_camera_to_target(state);
         return;
     }
-    state->x = values->x;
-    state->y = state->target->y;
-    state->z = state->target->z;
+    state->position.x = values->x;
+    state->position.y = state->target->y;
+    state->position.z = state->target->z;
 }
 
 /* Restart interpolation when the target changes, otherwise advance toward its position. */
@@ -39,9 +39,9 @@ void interpolate_camera_to_target(TownCameraState *state) {
         follow_camera_target(state);
         return;
     }
-    state->x += (target->x - state->x) / state->steps;
-    state->y += (state->target->y - state->y) / state->steps;
-    state->z += (state->target->z - state->z) / state->steps;
+    state->position.x += (target->x - state->position.x) / state->steps;
+    state->position.y += (state->target->y - state->position.y) / state->steps;
+    state->position.z += (state->target->z - state->position.z) / state->steps;
     steps_left = state->steps - 1;
     state->steps = steps_left;
     if (steps_left <= 0) {

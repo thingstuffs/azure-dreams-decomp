@@ -5,7 +5,6 @@
 #include "shared/sprite_part_command.h"
 #include "dungeon/menu.h"
 #include "shared/game_work.h"
-#include "records/Rec_D_80083160.h"
 #include "slus.h"
 #include "sdk/libgpu.h"
 #include "sdk/libgpu_packets.h"

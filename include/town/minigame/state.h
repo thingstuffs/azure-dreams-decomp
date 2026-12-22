@@ -5,7 +5,6 @@ struct SceneTileObject;
 
 #include "common.h"
 #include "town/scene/collision.h"
-#include "records/Rec_D_80082D58.h"
 #include "shared/sprite_frame_state.h"
 #include "town/minigame/position.h"
 

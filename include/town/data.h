@@ -392,7 +392,7 @@ extern struct TownFourWords required_building_slot_values;
 extern s16 timed_actor_action_z_offsets[];
 extern u8 *town_follow_up_action_direction_frames[];
 extern void *town_map_entry_pairs_by_kind[][2];
-extern s32 transform_object_state_callbacks[];
+extern void *transform_object_state_callbacks[];
 extern s32 mia_initial_descriptor_entries[];
 extern s32 person_advance_state_entries[];
 extern s32 person_apex_transition_entries[];

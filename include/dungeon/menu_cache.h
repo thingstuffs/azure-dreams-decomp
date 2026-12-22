@@ -40,7 +40,7 @@ static inline ActorRecord *get_cached_player_familiar(s32 slot)
     return read_cached_familiar_link(slot_address);
 }
 
-s32 get_menu_actor_index(void *actor);
+s32 get_menu_actor_index(struct ActorRecord *actor);
 void *get_menu_actor(s32 index);
 s32 get_menu_actor_mask(void);
 s32 list_menu_actor_records(void **records, s32 include_primary);

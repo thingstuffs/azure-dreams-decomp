@@ -581,19 +581,19 @@ typedef struct PlayerRecord {
     /* 0x0EC */ unsigned char pad_EC[4];
     /* 0x0F0 */ void *selected_floor_entry; /* selected four-byte floor/map item entry, or null */
     /* 0x0F4 */ struct SpritePartCommand *trail_sprite_source;                       /* player transition data */
-    /* 0x0F8 */ unsigned char pad_F8[2];
+    /* 0x0F8 */ unsigned short luck_phase; /* advanced once per player turn; the turn update sets luck from rsin(luck_phase) (a smaller swing around a lower base while cursed); carried across floors in GAME_STATE->carry.player_F8 */
     /* 0x0FA */ unsigned char familiar_slot_state[2]; /* the blue collar unlocks slot one, deployment checks the slot state */
     /* 0x0FC */ int dungeon_money; /* gold collected during this dungeon visit */
     /* 0x100 */ short trap_index; /* signed: the destination-move handlers start the trap trigger when it is zero or more */
     /* 0x102 */ unsigned char special_attack;            /* player transition flag */
     /* 0x103 */ unsigned char pad_103[1];
     /* 0x104 */ ActorRecord *selected_familiar; /* selected familiar actor address during command selection; cleared when player input starts a new selection */
-    /* 0x108 */ unsigned char pad_108[4];
+    /* 0x108 */ DungeonItemEntry shown_item; /* item entry the eating action and the item-use display point their held-item attachment at */
     /* 0x10C */ unsigned short damage_reaction_flags;           /* completion/status bits of the timed sequence */
     /* 0x10E */ short action_frame_index;
     /* 0x110 */ struct DungeonItemEntry *pending_item_action; /* item whose use is deferred until the player's action runs; stored only when the owner is the player */
     /* 0x114 */ int upgrade_effect_color;                      /* word stores 0x202080 / 0x802020 before item-effect dispatch */
-    /* 0x118 */ unsigned char pad_118[2];
+    /* 0x118 */ unsigned short floor_turns; /* player turns taken on this floor: floor setup clears it, the turn update adds one per turn unless the log flag 8 is set; set_monster_reachability_flag compares it with 0x401 */
     /* 0x11A */ short saved_facing; /* restored when the player returns to its tile after the target-facing hop */
     /* 0x11C */ struct ActorRecord *message_actor; /* actor a pending player message names: the lift path stores an actor it cannot lift and update_lift_object prints its name; begin_actor_spell_action stores the casting actor */
     /* 0x120 */ short familiar_command_from_menu;

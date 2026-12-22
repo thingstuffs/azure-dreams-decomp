@@ -136,4 +136,12 @@ void *create_familiar_selection_marker(ActorRecord **entity_ref);
 
 void update_selection_tile_markers(ActorRecord *entity, s32 selection);
 
+/* Node callbacks with no C caller: the runtime shows each installed by its creator and called by the node
+ * update or draw dispatcher. Declared here so the definitions are checked against one prototype. */
+struct ScreenTransitionSpellBody;
+struct ObjectPosition;
+struct SpriteFrameState;
+void advance_screen_transition(struct ScreenTransitionSpellBody *body);
+void advance_linked_segment_flash(ScreenTransitionEffectBody *effect, struct ObjectPosition *position, struct SpriteFrameState *color);
+
 #endif

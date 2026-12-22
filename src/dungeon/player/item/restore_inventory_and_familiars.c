@@ -59,7 +59,7 @@ void restore_inventory_and_familiars(PlayerRecord *dungeon, ActorRecord *actor, 
     spawn_y = base_y;
     restore_marked_item_flags();
     restore_actor_stats_from_snapshot(actor, &GAME_STATE->carry.player);
-    *(u16 *)dungeon->pad_F8 = GAME_STATE->carry.player_F8;
+    dungeon->luck_phase = GAME_STATE->carry.player_F8;
     dungeon->dungeon_money = GAME_STATE->carry.dungeon_money;
     i = 0;
     do {

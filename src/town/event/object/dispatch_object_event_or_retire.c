@@ -2,7 +2,6 @@
 #include "engine/node/registration.h"
 #include "shared/object_flags.h"
 #include "shared/object_node.h"
-#include "records/Rec_D_80082D58.h"
 #include "shared/object_links.h"
 #include "shared/town_object.h"
 #include "town/scene/object.h"
@@ -37,7 +36,7 @@ void dispatch_object_event_or_retire(TownObjectRecord *object, ObjectPosition *p
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
         return;
     }
-    update = object->state_callback.as_pm;
+    update = object->state_callback;
     update(object, object, saved_position, saved_sprite);
     if (!(NODE_HEADER(object)->flags & 0x8000)) {
         set_state_bytes_from_flags(update_object_and_clear_status_fields(saved_position), object);

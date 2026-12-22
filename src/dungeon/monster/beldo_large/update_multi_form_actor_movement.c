@@ -46,7 +46,7 @@ void update_multi_form_actor_movement(ActorRecord *object, ObjectPosition *updat
     }
     if (current_table != mode_table) {
         state->frameTable = mode_table;
-        select_sprite_entry(state, *(u8 *)((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + input->facing + 0x100) >> 9) & 7)
+        select_sprite_entry(state, *(u8 *)((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + input->facing + 0x100) >> 9) & 7) /* BYTES: the integer sum keeps the addu operand order; table index spellings change the unit (bytes-20261221-m47) */
             + (u32) mode_table), 0);
     }
 

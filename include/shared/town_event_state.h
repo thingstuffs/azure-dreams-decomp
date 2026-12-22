@@ -21,13 +21,6 @@ extern TownEventState *town_event_state;
 
 
 /* Exact access views shared across registered binary consumers. */
-/* Town event entries expose a signed result at +8; their callers supply stride. */
-/* Value/result slice in caller-owned town entry tables; observed callers use 0x10 or 0x1C strides.
- * Store callbacks fill +8 with a command result or pointer; search callbacks treat zero as the terminator. */
-typedef struct TownEventEntryValueView {
-    unsigned char pad_00[8];
-    int value; /* entry value/result word; zero terminates searched tables, and callers supply the record stride */
-} TownEventEntryValueView;
 
 /* Paired town-event arguments returned by select_event_data_table. */
 /* Two signed arguments selected from the town event data tables by select_event_data_table.

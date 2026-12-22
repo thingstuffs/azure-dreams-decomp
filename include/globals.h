@@ -13,6 +13,4 @@ extern void *menu_count_template_table[];
 
 extern int card_server_initialized;
 
-extern struct S_80083178State saved_view_vectors;
-
 #endif /* GLOBALS_H */

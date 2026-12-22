@@ -31,7 +31,7 @@ void retire_object_on_check_or_callback(TownObjectRecord *body, ObjectPosition *
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
     }
-    callback = body->state_callback.as_pv;
+    callback = body->state_callback;
     if (callback != 0) {
         callback(body, body, position, sprite);
     }

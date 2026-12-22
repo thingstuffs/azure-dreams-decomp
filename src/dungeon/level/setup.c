@@ -2,6 +2,7 @@
 #include "dungeon/player/held_item_kind_data.h"
 #include "shared/game_state.h"
 #include "shared/gpu_packets.h"
+#include "shared/saved_view_vectors.h"
 #include "dungeon/player/camera_depth_presets_data.h"
 #include "shared/dungeon_floor.h"
 #include "shared/actor_property_flags.h"
@@ -132,8 +133,8 @@ void reset_dungeon_runtime_state(void) {
     sprite_resource_base = &dungeon_resource_buffer;
     player_turn_fraction = 0;
     reset_values = &player_turn_fraction;
-    ((dungeon_setup_8028325C_S_8001625C_2 *)reset_values)->unk_04 = 0;
-    ((dungeon_setup_8028325C_S_8001625C_2 *)reset_values)->unk_08 = 0;
+    reset_values[1] = 0;
+    reset_values[2] = 0;
     D_800DCF58 = 1;
     scripted_boundary_active = 0;
     if (scene_mode_code != 5) {
@@ -394,7 +395,7 @@ retry_position:
     bind_count = 1;
     bind_angle = &player->actor.facing;
     player->actor.sprite_direction = -1;
-    *(s16 *)player->pad_118 = 0;
+    player->floor_turns = 0;
     entity->facing = 0x400 - (((u16)g_game_work.view.camera_rotation.parts.viewAngle + 0x100) & 0xE00);
     create_tracked_effect(&scene_object_list_anchor, bind_count, &state->frameTable, bind_angle);
 
@@ -661,17 +662,17 @@ void clear_dungeon_state_bytes(void) {
 
 /* Clear x and y together and z separately, leaving each vector's pad intact. */
 void clear_shared_state_values(void) {
-    struct S_80083178Vector *vectors = saved_view_vectors.v;
+    SVECTOR *vectors = saved_view_vectors.v;
     s32 *words = (s32 *)vectors;
 
     words[0] = 0;
-    vectors[0].z = 0;
+    vectors[0].vz = 0;
     words[2] = 0;
-    vectors[1].z = 0;
+    vectors[1].vz = 0;
     words[4] = 0;
-    vectors[2].z = 0;
+    vectors[2].vz = 0;
     words[6] = 0;
-    vectors[3].z = 0;
+    vectors[3].vz = 0;
 }
 
 /* Sets initial player properties and restores familiar records, inventory links, and saved entry tables. */

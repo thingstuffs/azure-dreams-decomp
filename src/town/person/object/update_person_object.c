@@ -32,7 +32,7 @@ void update_person_object(TownObjectRecord *object, ObjectPosition *position, Sp
         return;
     }
     update_state_when_active(position);
-    ((PersonStateUpdate)object->state_callback.as_pm)(object, object, position, display);
+    ((PersonStateUpdate)object->state_callback)(object, object, position, display);
     if (!(NODE_HEADER(object)->flags & 0x8000)) {
         s32 display_flags;
         s16 *direction_index = (s16 *)&object->direction_index;

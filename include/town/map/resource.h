@@ -3,6 +3,7 @@
 /* Prototypes of the functions defined in src/town/map/resource/ (one true prototype each; maintained by tools/headers). */
 
 #include "common.h"
+#include "town/scene/collision.h"
 
 /* create_building_resource_object.c */
 void create_building_resource_object(void);
@@ -44,6 +45,6 @@ extern const YorozuPoseSources yorozu_pose_sprite_sources;
 extern struct SpriteSourceEntry *yorozu_prop_sprite_sources[];
 extern struct SpriteSourceEntry *yorozu_toggle_prop_sprite_sources[][2];
 extern s8 yorozu_prop_bounds_indices[];
-extern u8 yorozu_prop_collision_bounds[];
+extern CollisionBounds yorozu_prop_collision_bounds[];
 extern u8 yorozu_prop_name_buffers[];
 #endif

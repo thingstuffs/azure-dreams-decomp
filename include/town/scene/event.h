@@ -99,4 +99,7 @@ s32 select_indexed_event_value(struct TownObjectSet *unused_0, s32 unused_1, s32
 
 void clear_sbs10_pad22_and_pad30(struct MapRuntimeState *unused_0, void *unused_1);
 
+s32 check_town_event_flags_clear(s32 grid_y, s32 grid_x);
+void dispatch_state_entry_event_8(void);
+
 #endif

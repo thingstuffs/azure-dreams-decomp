@@ -77,14 +77,14 @@ void update_entity_sprite_and_effects(TownObjectRecord *entity, ObjectPosition *
     s32 frame_index;
     s32 height_or_shade;
 
-    ((EntityCallback)entity->state_callback.as_pv)(entity, entity, position, sprite);
+    ((EntityCallback)entity->state_callback)(entity, entity, position, sprite);
     if (!(NODE_HEADER(entity)->flags & 0x8000)) {
         set_state_bytes_from_flags(update_object_and_clear_status_fields(position), entity);
 
         frame_index = quantize_heading_to_sector(entity->heading, (s16)entity->direction_count);
-        if ((s16)entity->direction_index.as_u16 != frame_index) {
+        if ((s16)entity->direction_index != frame_index) {
             select_record_entry_and_value(sprite, ((void **)entity->direction_animations)[frame_index], sprite->frame_index);
-            entity->direction_index.as_u16 = frame_index;
+            entity->direction_index = frame_index;
         }
 
         if ((check_heading_past_half_sector(entity->heading, (s16)entity->direction_count) << 0x10) != 0) {
@@ -136,7 +136,7 @@ void start_bicycle_at_view_reference(TownObjectRecord *object, TownObjectRecord 
     motion->velocity_x.v = 0;
     motion->velocity_y.v = 0;
     motion->velocity_z.v = 0;
-    object->state_callback.as_pv = update_bicycle_position_and_heading;
+    object->state_callback = update_bicycle_position_and_heading;
     initialize_object_entries(object, sprite, entries);
     update_target_from_previous_state();
     motion->x.v = view_reference_entity.x.v;

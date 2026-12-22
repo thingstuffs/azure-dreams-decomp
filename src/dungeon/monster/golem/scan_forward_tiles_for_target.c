@@ -59,7 +59,7 @@ s32 scan_forward_tiles_for_target(ActorRecord *action_state, ObjectPosition *pos
     direction_offset = dir_index * 2;
     tile_x = sprite->tile_x;
     tile_y = sprite->tile_y;
-    delta_x = (s16 *)((u8 *)dir_step_x + direction_offset);
+    delta_x = &dir_step_x[dir_index];
     direction = dir_index;
     action_state->tail.scratch.golem.tile_x = tile_x;
     action_state->tail.scratch.golem.tile_y = tile_y;
@@ -69,7 +69,7 @@ s32 scan_forward_tiles_for_target(ActorRecord *action_state, ObjectPosition *pos
         u32 step_y;
         u16 next_y;
 
-        delta_x = (s16 *)((u8 *)dir_step_x + direction_offset);
+        delta_x = &dir_step_x[dir_index];
         signed_x = (s16)tile_x;
         world_x = (signed_x << 6) & 0xFFC0;
         signed_y = (s16)tile_y;
@@ -81,7 +81,7 @@ s32 scan_forward_tiles_for_target(ActorRecord *action_state, ObjectPosition *pos
         }
 
         next_world_x = (((signed_x + *delta_x) << 6) + 0x20) & 0xFFE0;
-        delta_y = (s16 *)((u8 *)dir_step_y + direction_offset);
+        delta_y = (s16 *)((u8 *)dir_step_y + direction_offset); /* BYTES: the byte-offset sum keeps the unit; both table index spellings change it (bytes-20261221-m33) */
         next_height = sample_terrain_surface_height(
             next_world_x,
             (((signed_y + *delta_y) << 6) + 0x20) & 0xFFE0,

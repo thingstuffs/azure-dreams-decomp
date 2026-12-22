@@ -2,6 +2,9 @@
 #define DUNGEON_NATIVE_ABI_H
 #include "common.h"
 #include "shared/object_node.h"
+#include "dungeon/effect/sprite/directional_entries.h"
+/* The overlays copy their eight-direction step tables whole, with unaligned word transfers. */
+typedef SpriteDirectionSteps UnalignedDirectionSteps __attribute__((aligned(1)));
 /* Links through *head and returns the allocated 0x20-byte node header.
  * Retail 8004491C: stores/compares a callback address key and returns 0 or 1.
  * Retail 800478B8: updates the supplied render entry in place; callers discard no value.

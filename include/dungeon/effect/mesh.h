@@ -231,6 +231,7 @@ typedef struct FivePointOrbitBody {
 
 void *create_five_point_orbit_effect(struct ApproachingImpactSpellBody *owner, ObjectPosition *source_data, s16 ground_height);
 
+/* Each native module importing these text bytes declares them in a header of its own module contract. */
 extern const u8 no_effect_target_prefix[48];
 extern const u8 no_effect_target_period[4];
 /* Full-screen fade keeps its owning spell active until the countdown ends. */
@@ -313,5 +314,12 @@ void func_80025508(PlacedEffectSpellBody *, ObjectPosition *);
 void expand_fade(ExpandingFadeEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 void func_80024770(s32, s32, s32);
 void func_800257B8(void);
+
+/* Node callbacks with no C caller: the runtime shows each installed by its creator and called by the node
+ * update or draw dispatcher. Declared here so the definitions are checked against one prototype. */
+struct ObjectNodeHeader;
+void create_particle_burst_effect(struct ObjectNodeHeader *line);
+s32 draw_shaded_rotating_vertex_strip(ShadedVertexStripRecord *record);
+void update_timed_movement_sequence(InterpolatedLineBody *entity);
 
 #endif

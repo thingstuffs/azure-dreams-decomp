@@ -56,7 +56,7 @@ void update_carrying_player_step(PlayerRecord *entity_in, ObjectPosition *motion
         process_unflagged_linked_entries(actor->actor.next_actor_header);
         g_dungeon_status.flags = (u16) (g_dungeon_status.flags | 0x812);
         entity->actor.action_state_flags = (u16) (entity->actor.action_state_flags & 0xFFF3);
-        set_sprite_animation_frame(sprite, *(*(u8 **)((u8 *)sprite + 0x2C) + (((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->actor.facing + 0x100) >> 9) & 7)), 0, 1);
+        set_sprite_animation_frame(sprite, ((u8 *)sprite->frameTable)[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->actor.facing + 0x100) >> 9) & 7], 0, 1);
         entity->actor.action_phase = (u8) (entity->actor.action_phase + 1);
         return;
     case 1:
@@ -100,7 +100,7 @@ void update_carrying_player_step(PlayerRecord *entity_in, ObjectPosition *motion
         return;
         }
         sprite->frameTable = player_landing_frame_set;
-        set_sprite_animation_frame(sprite, *(*(u8 **)((u8 *)sprite + 0x2C) + (((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->actor.facing + 0x100) >> 9) & 7)), 0, 1);
+        set_sprite_animation_frame(sprite, ((u8 *)sprite->frameTable)[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->actor.facing + 0x100) >> 9) & 7], 0, 1);
         g_dungeon_status.movement_frames_left = 1;
 block_19:
         entity->actor.action_phase = (u8) (entity->actor.action_phase + 1);

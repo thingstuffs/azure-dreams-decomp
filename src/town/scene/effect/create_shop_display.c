@@ -22,7 +22,7 @@ s32 create_shop_display(void)
 {
     u8 *copy_ptr;
     RootPair roots[2];
-    TownScoreCounterView *base;
+    TownScoreCounterBody *base;
     ObjectNodeHeader *obj;
     RisingScorePanelNode **slot;
     s32 label_y;

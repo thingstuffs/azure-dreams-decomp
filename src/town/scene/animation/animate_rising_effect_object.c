@@ -39,11 +39,11 @@ void animate_rising_effect_object(RisingEffectObject *obj, ObjectPosition *state
     s16 scale;
     u16 kind;
     register RisingScorePanel *root;
-    TownScoreCounterView *root_obj;
+    TownScoreCounterBody *root_obj;
     ObjectPosition *position;
-    TownScoreCounterView *data0;
-    TownScoreCounterView *data1;
-    TownScoreCounterView *spawn_data;
+    TownScoreCounterBody *data0;
+    TownScoreCounterBody *data1;
+    TownScoreCounterBody *spawn_data;
     SpriteFrameState *child_sprite;
     u32 *money;
     s32 delta;

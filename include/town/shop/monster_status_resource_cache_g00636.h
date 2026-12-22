@@ -6,14 +6,12 @@
 #include "town/shop/object.h"
 #include "shared/sprite_part_command.h"
 #include "common.h"
-#include "records/Rec_func_800B683C_arg0.h"
 #include "shared/resident_resources.h"
 #include "engine/entity.h"
 #include "sdk/libgpu.h"
 
 
 
-struct Rec_func_800B683C_arg0;
 
 #include "engine/resource.h"
 extern void *bzero(void *dst, s32 size);

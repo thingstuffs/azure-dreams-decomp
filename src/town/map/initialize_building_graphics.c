@@ -6,9 +6,8 @@
 #include "town/map.h"
 #include "town/map/building_grid_g00638.h"
 #include "slus/data.h"
+#include "town/data.h"
 
-
-extern u8 building_texture_frame_zero[], building_texture_backup[], building_palette_backup[];
 /* Initialize drawing state and upload image and palette data. */
 void initialize_building_graphics(void)
 {

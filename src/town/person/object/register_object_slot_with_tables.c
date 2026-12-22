@@ -18,7 +18,7 @@ void register_object_slot_with_tables(TownObjectRecord *object, s32 slot_index, 
     s32 registered_slot;
 
     NODE_HEADER(object)->update_callback = update_object_position_or_cleanup;
-    object->state_callback.as_pm = initialize_person_object;
+    object->state_callback = initialize_person_object;
     object->slot = slot_index;
     object->state_handlers = field_58_value;
     object->indexed_handlers = field_5c_value;

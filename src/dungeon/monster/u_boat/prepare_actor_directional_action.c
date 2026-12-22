@@ -18,24 +18,6 @@ struct ObjectPosition;
 #include "dungeon/monster/u_boat.h"
 #include "dungeon/player/object.h"
 
-typedef struct S_801717D0_0 {
-    u8 pad_00[0x14];
-    s32 unk_14;
-    u8 pad_18[0x4];
-    s32 unk_1C;
-    u8 pad_20[0xA];
-    s16 unk_2A;
-    u8 pad_2C[0x1A];
-    s16 unk_46;
-    u8 pad_48[0x18];
-    void *unk_60;
-    u8 pad_64[0x9];
-    u8 unk_6D;
-    u8 pad_6E[0x3];
-    u8 unk_71;
-} S_801717D0_0;   /* self in prepare_actor_directional_action */
-
-
 typedef struct S_801717D0_3 {
     u8 pad_00[0x98];
     s32 unk_98;
@@ -46,9 +28,8 @@ typedef struct S_801717D0_3 {
 /* Prepares an entity action, updates its directional animation, and advances the counter. */
 void prepare_actor_directional_action(ActorRecord *entity, ObjectPosition *action_param, SpriteFrameState *action_sprite, u8 *frame_table, ActorActionHandler fallback_handler)
 {
-    S_801717D0_0 *self;
+    ActorRecord *self;
     S_801717D0_3 *player;
-    u8 *action_slot;
     DefEntry *action_table;
     DefEntry *action_entry;
     u16 *action_flags;
@@ -60,10 +41,10 @@ void prepare_actor_directional_action(ActorRecord *entity, ObjectPosition *actio
     s32 state_flags;
 
     special_action = 0;
-    self = (S_801717D0_0 *)entity;
-    self->unk_71 &= 0x7F;
+    self = entity;
+    self->movement_queue_state &= 0x7F;
 
-    if ((self->unk_1C & ACTOR_PLAYER_SIDE) && ((self->unk_46 & 0x3FFF) >= 5)) {
+    if ((self->flags1C & ACTOR_PLAYER_SIDE) && (((s16)self->action_flags & 0x3FFF) >= 5)) {
         special_action = 1;
         if ((unsigned short)dungeon_actor_ring_anchor->unk_A4.halves.high == 2) {
             counter = g_dungeon_status.activity_counts.parts.pending_action_count;
@@ -79,8 +60,8 @@ void prepare_actor_directional_action(ActorRecord *entity, ObjectPosition *actio
             *(u16 *)&player->unk_98 |= 0x1000;
             g_dungeon_status.activity_counts.parts.pending_action_count++;
         } else {
-            advance_status_timers((ActorRecord *)self);
-            self->unk_6D--;
+            advance_status_timers(self);
+            self->pending_turn_updates--;
             entity->unk_8C.handler = fallback_handler;
             return;
         }
@@ -88,41 +69,39 @@ void prepare_actor_directional_action(ActorRecord *entity, ObjectPosition *actio
         if (g_dungeon_status.flags & 8) {
             return;
         }
-        if ((try_claim_dungeon_action_slot((ActorRecord *)self) << 16) != 0) {
+        if ((try_claim_dungeon_action_slot(self) << 16) != 0) {
             return;
         }
 
         select_nearby_target_and_initialize_slot(NODE_HEADER(self), action_param, 8, 0x300);
-        if ((try_claim_dungeon_action_slot((ActorRecord *)self) << 16) != 0) {
+        if ((try_claim_dungeon_action_slot(self) << 16) != 0) {
             return;
         }
     }
     if (special_action == 0) {
-        if (self->unk_1C & ACTOR_CONFUSED) {
-            state_flags = self->unk_14;
+        if (self->flags1C & ACTOR_CONFUSED) {
+            state_flags = self->flags14;
             if (!(state_flags & 0x80000000)) {
                 state_flags |= 0x80000000;
-                self->unk_14 = state_flags;
-                self->unk_2A = (u16)self->unk_2A + ((generate_random_value() & 7) << 9);
+                self->flags14 = state_flags;
+                self->facing = (u16)self->facing + ((generate_random_value() & 7) << 9);
             }
         }
 
-        action_flags = (u16 *)((u8 *)self + 0x46);
+        action_flags = &self->action_flags;
         if (!(*action_flags & 0x4000)) {
             action_word = *action_flags;
             selection_index = action_word & 0x3FFF;
             entry_index = selection_index - 1;
             action_table = item_action_definitions;
-            action_slot = (u8 *)self;
-            action_slot += entry_index * 3;
-            entry_index = action_slot[8];
+            entry_index = self->abilities[entry_index].id;
             action_entry = &action_table[entry_index];
             if (action_entry->kind == 2) {
-                self->unk_60 =
-                    scan_actor_along_heading((ActorRecord *)self,
+                self->target =
+                    scan_actor_along_heading(self,
                                   action_sprite->tile_x,
                                   action_sprite->tile_y,
-                                  self->unk_2A,
+                                  self->facing,
                                   action_entry->range);
             }
         }
@@ -136,7 +115,7 @@ void prepare_actor_directional_action(ActorRecord *entity, ObjectPosition *actio
 
     if (frame_table != 0) {
         (action_sprite->frameTable) = frame_table;
-        selection_index = (g_game_work.view.camera_rotation.parts.viewAngle + self->unk_2A + 0x100) >> 9;
+        selection_index = (g_game_work.view.camera_rotation.parts.viewAngle + self->facing + 0x100) >> 9;
         select_sprite_entry(action_sprite, frame_table[selection_index & 7], 0);
     }
 

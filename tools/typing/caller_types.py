@@ -77,8 +77,10 @@ HERE = Path(__file__).resolve().parent
 TOOLS = HERE.parent
 DEFAULT_ROOT = TOOLS.parent
 
+# The last branch (an address glued into a name: Entry80084960, S_80083178State) needs a decimal digit in the
+# 8-hex run: every address has one; an all-letter run is an English word (PlacedEffectSpellBody: "acedEffe").
 GENERATED = re.compile(r'(?:^|_)S_(?:func_)?[0-9A-Fa-f]{6,8}(?:_|$)|^Row_|^Rec_|^R\d+_|^B\d+_|_pre$|'
-                       r'^Func[0-9A-Fa-f]{8}|[0-9A-Fa-f]{8}')
+                       r'^Func[0-9A-Fa-f]{8}|(?=[0-9A-Fa-f]{0,7}[0-9])[0-9A-Fa-f]{8}')
 VIEW_NAME = re.compile(r'Views?$')
 # Named records that are documented overlays rather than allocated objects: never a fold target.
 # ScratchPad is the generic b[]/h[]/w[] index view of the scratchpad (R13): it fits any shape.

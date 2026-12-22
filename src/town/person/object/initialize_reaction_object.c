@@ -10,5 +10,5 @@
 /* Initialize the object and set its handler. */
 void initialize_reaction_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     initialize_object_entries(object, sprite, primary_reaction_entries);
-    object->state_callback.as_pm = &D_800C9864;
+    object->state_callback = &D_800C9864;
 }

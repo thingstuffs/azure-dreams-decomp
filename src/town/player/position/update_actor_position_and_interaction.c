@@ -72,7 +72,7 @@ void update_actor_position_and_interaction(TownPlayerRecord *actor, ObjectPositi
         init_motion_action_callback(actor, body, context);
 
         entity = actor->carried_object;
-        handler = entity->state_callback.as_pv;
+        handler = entity->state_callback;
         if ((handler != &update_motion_toward_shared_target) && (handler != &update_motion_toward_town_target)) {
             if (handler != resolve_owner_position_and_dispatch) {
                 actor->carried_object = 0;

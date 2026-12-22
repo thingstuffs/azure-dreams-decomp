@@ -7,7 +7,7 @@
 #include "sdk/libgte.h"
 #include "dungeon/effect/projected_quad_scratch.h"
 
-typedef struct S_800247D4_0 {
+typedef struct AnimatedLineScratch {
     u8 pad_00[0x18];
     u32 * unk_18;
     u8 pad_1C[0x48];
@@ -28,7 +28,7 @@ typedef struct S_800247D4_0 {
     u8 pad_E0[0x14];
     s32 unk_F4;
     s32 unk_F8;
-} S_800247D4_0;   /* scratch in draw_animated_shaded_lines */
+} AnimatedLineScratch;   /* scratch in draw_animated_shaded_lines */
 
    /* ctx in draw_animated_shaded_lines */
 
@@ -72,7 +72,7 @@ s32 draw_animated_shaded_lines(SpiralEffectController *effect, SpriteFrameState 
     s32 color_base;
     s32 delta_mask;
     s32 radial_step;
-    S_800247D4_0 *scratch;
+    AnimatedLineScratch *scratch;
     s32 lines_left;
     S_800247D4_2 *packet;
     void *project_work_a = 0;
@@ -93,7 +93,7 @@ s32 draw_animated_shaded_lines(SpiralEffectController *effect, SpriteFrameState 
     delta_mask = 0xFFFF0000;
     color_base = 0x40;
     radial_step = 0x15;
-    scratch = (S_800247D4_0 *)0x1F800000;
+    scratch = (AnimatedLineScratch *)0x1F800000;
     scratch->unk_18 = &initial_render_ctx->orderTag[GPU_ORDER_DEPTH_BASE];
 
     do {

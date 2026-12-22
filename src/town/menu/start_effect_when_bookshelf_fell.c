@@ -9,6 +9,6 @@
 void start_effect_when_bookshelf_fell(TownObjectRecord *object) {
     if (test_resident_bitmap_bit(F_bookshelf_fall) != 0) {
         object->unk_90 = 0;
-        object->state_callback.as_pm = &advance_effect_ramp_and_spawn_pair;
+        object->state_callback = &advance_effect_ramp_and_spawn_pair;
     }
 }

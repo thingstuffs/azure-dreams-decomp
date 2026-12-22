@@ -107,7 +107,7 @@ void advance_timed_actor_effect_sequence(ActorRecord *sequence, ObjectPosition *
         if (current_anim_table != anim_table) {
             sprite->frameTable = anim_table;
             direction = ((s32)(g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
-            select_sprite_entry(sprite, *(u8 *)((u32)direction + (unsigned long)anim_table), 0);
+            select_sprite_entry(sprite, *(u8 *)((u32)direction + (unsigned long)anim_table), 0); /* BYTES: the integer sum keeps the addu operand order; table index spellings swap it (bytes-20261221-m25) */
         }
         goto advance;
 

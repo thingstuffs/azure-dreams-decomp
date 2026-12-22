@@ -9,13 +9,6 @@
 typedef GpuRect PackedGpuRect __attribute__((aligned(1)));
 
 #include "shared/vector.h"
-typedef struct {
-    s16 x;
-    u16 y;
-} Copy4;
-typedef struct {
-    Copy4 entries[8];
-} __attribute__((packed)) Copy24;
 
 /* Wave body built by the projectile impact (allocate_flagged_object_node(0x212)): its 0x60 levels are the per-row
  * displacement amplitudes, rotation_angle the starting sine phase and phase_step the phase step per strip; the node
@@ -40,21 +33,19 @@ typedef struct ParticleState {
     s16 wave_axis; /* draw_wave_distorted_sprite: zero displaces rows along X, nonzero columns along Y */
 } ParticleState;
 
-typedef struct WaveScreenOrigin {
-    u16 x;
-    u16 y;
-} WaveScreenOrigin; /* screen position draw_wave_sprite_in_draw_area draws the wave sprite at */
+/* Screen position draw_wave_sprite_in_draw_area draws the wave sprite at. */
+typedef UnsignedPair16 WaveScreenOrigin;
 
 extern s16 wave_effect_update_flag;
 extern const PackedGpuRect wave_texture_rect;
 extern const PackedGpuRect wave_source_rect;
-extern const Copy24 wave_direction_steps;
+extern const UnalignedDirectionSteps wave_direction_steps;
 struct CountdownRecord;
 struct PointRecord;
 struct ProjectileSelf;
 struct SpriteFrameState;
 
-void draw_wave_distorted_sprite(struct WaveScreenOrigin *screen_pos, struct ParticleState *wave, void *context, u32 *ordering_table, s32 draw_control);
+void draw_wave_distorted_sprite(WaveScreenOrigin *screen_pos, struct ParticleState *wave, void *context, u32 *ordering_table, s32 draw_control);
 void draw_wave_sprite_in_draw_area(struct ParticleState *wave, void *context, GpuRect *restore_area, SignedPair16 *draw_pos, u32 clear_area, s32 draw_option);
 s32 draw_linked_brightness_points(struct PointRecord *start_node, ObjectPosition *start_coords);
 void create_random_jitter_child( ObjectNodeHeader *parent, s16 field_34, s32 field_28, s16 field_52, s16 offset_x, s16 offset_y, s16 offset_z);

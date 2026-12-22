@@ -7,7 +7,7 @@
 
 
 /* Counts the two occupied slots when the current entity has flag 8 set. */
-s32 count_occupied_entity_slots(void *entity) {
+s32 count_occupied_entity_slots(ActorRecord *entity) {
     s32 slot_index;
     s32 active_count;
     ActorRecord *player;

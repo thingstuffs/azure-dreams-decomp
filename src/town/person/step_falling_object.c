@@ -1,6 +1,5 @@
 #include "common.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082D58.h"
 #include "town/person/position.h"
 #include "engine/node.h"
 #include "town/player.h"

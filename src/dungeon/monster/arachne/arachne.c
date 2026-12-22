@@ -1,4 +1,5 @@
 #include "engine/graphics/line_packet.h"
+#include "shared/ot_link.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "engine/graphics/sprite_animation.h"
 #include "slus/stream_cue.h"
@@ -1071,7 +1072,7 @@ void advance_arachne_attack(ActorRecord *body, ObjectPosition *position, SpriteF
             (sprite->flags & 0x8000)) {
             sprite->flags |= 0x800;
             body->action_timer = 0x10;
-            if (resolve_record_orientation_or_fallback(*(s32 *)&sprite->source, sprite, effect_offset,(s16)(0)) == 0) {
+            if (resolve_record_orientation_or_fallback(sprite->source, sprite, effect_offset,(s16)(0)) == 0) {
                 effect_offset[2] = 0;
                 effect_offset[1] = 0;
                 effect_offset[0] = 0;
@@ -1515,7 +1516,7 @@ void advance_entity_fade_effect(ActorRecord *body, ObjectPosition *position, Spr
 }
 
 /* Runs the shared hop and shrink sequence for the actor with the supplied callback arguments. */
-void advance_arachne_hop_and_shrink(ActorRecord *state, void *motion, void *position, void *actor)
+void advance_arachne_hop_and_shrink(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor)
 {
     update_actor_hop_and_shrink(state, motion, position, actor);
 }
@@ -1986,15 +1987,11 @@ grid_loop:
 
                     line->tag = (line->tag & 0xFF000000) |
                         ((*(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE))) & addr_mask);
-                    (*(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE))) =
-                        ((*(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE))) & 0xFF000000) |
-                        ((u32)line & addr_mask);
+                    OT_SETADDR(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE), line, 0xFF000000, addr_mask);
 
                     tpage->tag = (tpage->tag & 0xFF000000) |
                         ((*(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE))) & addr_mask);
-                    (*(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE))) =
-                        ((*(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE))) & 0xFF000000) |
-                        ((u32)tpage & addr_mask);
+                    OT_SETADDR(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE), tpage, 0xFF000000, addr_mask);
                 }
                 xy--;
                 vertex_depth--;
@@ -2039,15 +2036,11 @@ grid_loop:
 
                     line->tag = (line->tag & 0xFF000000) |
                         ((*(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE))) & addr_mask);
-                    (*(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE))) =
-                        ((*(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE))) & 0xFF000000) |
-                        ((u32)line & addr_mask);
+                    OT_SETADDR(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE), line, 0xFF000000, addr_mask);
 
                     tpage->tag = (tpage->tag & 0xFF000000) |
                         ((*(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE))) & addr_mask);
-                    (*(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE))) =
-                        ((*(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE))) & 0xFF000000) |
-                        ((u32)tpage & addr_mask);
+                    OT_SETADDR(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE), tpage, 0xFF000000, addr_mask);
                 }
                 ring_xy--;
                 ring_depth--;
